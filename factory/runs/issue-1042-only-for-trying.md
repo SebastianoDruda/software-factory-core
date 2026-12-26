@@ -47,3 +47,40 @@ feature check, Doodle's in-kobble.md, build/docs/keys.md, examples/acme.
   test that would have deleted the owner's file, so nothing deletes it.
 - Until then Needs setup shows Kobble's GitHub entry as not set.
 - A test of `demoCase` code must pass its own `before` and `home`.
+
+## Feature check, round 1 (26 Dec): back to Build
+
+### Change list
+
+1. A trying entry a card added leaves Needs setup (and Settings) as soon as the
+   card reaches Review: its copy is removed and `addedByCopies` reads only
+   worktrees. Seen with a real Bolt card (demo #918): two Twilio entries while
+   building (`issue-1042-check-bolt-added.png`), none in Review
+   (`issue-1042-check-entry-gone.png`).
+2. Bolt's entry can be one nothing reads: #918 added `TWILIO_TEST_ACCOUNT_SID`
+   and `TWILIO_TEST_AUTH_TOKEN`, but `till/send-text.mjs` reads only
+   `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`. `build/docs/keys.md` asks for "a
+   setting of its own" without saying the code must read it.
+3. Smaller: #1041's name is carried over only when `demo:case -- real-github`
+   first runs; until then Needs setup says "not set".
+
+### Journeys
+
+1. Board and Settings, both kinds, popup, `sk_live_` refused, Not now, set up in
+   Settings (a made-up entry in a demo worktree). Works. 409 in the console is
+   the refusal.
+2. German, Italian, English at 390px: no sideways scroll.
+   ![German](issue-1042-check-de-phone.png)
+3. Trial copy started by `withCopyProducts` (made-up react product,
+   `factory/scratch/trial`): not set up, api.stripe.com and example.com refused;
+   set up with a made-up `sk_test_` key, api.stripe.com answered 401 and
+   example.com was refused.
+4. Doodle: card payment plan says "It needs a Stripe account; a free test
+   account will do for now."; two heading requests named no account.
+5. Bolt: #916 asked what to build (the demo's origin already had the entry),
+   #917 (heading) added no entry, #918 (Twilio) see the change list.
+6. `claude -p` with the deny rule was refused Read on the trying folder.
+
+### Later
+
+- The deny rule names `~/.software-factory` only, not a `SOFTWARE_FACTORY_HOME`.
