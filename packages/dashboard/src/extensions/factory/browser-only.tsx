@@ -4,13 +4,14 @@ import { Smartphone } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { CardPanel } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
 import { PhoneDialog } from "./phone-setup";
 
-export function BrowserOnly({
-  why,
-}: Readonly<{ why: "setup" | "memory" | "own-build" }>) {
+type Why = NonNullable<NonNullable<CardPanel["page"]>["browserOnly"]>;
+
+export function BrowserOnly({ why }: Readonly<{ why: Why }>) {
   const t = useTranslation().t;
   const [open, setOpen] = useState(false);
   return (

@@ -1,0 +1,267 @@
+// The one simulator of an agent's step. A call answers in time, also while the
+// phone starts or another has it: the agent's side gives a call up after about
+// a minute. One start (or opening of the app) is under way at a time, later
+// calls join it, and the step's end stops it.
+
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+
+import type { BrowserOnly } from "../../../page-view.ts";
+import type { Platform } from "./computer.ts";
+import type { Control } from "./control.ts";
+import { type App, pause, PhoneProblem } from "./device.ts";
+import type { Phones, Session } from "./phones.ts";
+
+export type Timing = {
+  // The first answer about a phone that is not ready comes this soon.
+  firstMs: number;
+  // A later call waits this long for it, so coming back is not spinning.
+  holdMs: number;
+  // Every call has answered by then.
+  callMs: number;
+  // A phone nobody asked for this long is closed, and started again if wanted.
+  idleMs: number;
+};
+
+const TIMING: Timing = {
+  firstMs: 2_000,
+  holdMs: 30_000,
+  callMs: 45_000,
+  idleMs: 10 * 60_000,
+};
+
+export type PhoneAsked = {
+  phones: Phones;
+  platform: Platform;
+  app: App;
+  control: () => Promise<Control>;
+  // Said on the card.
+  onActivity: (line: string) => void;
+  timing?: Partial<Timing>;
+};
+
+export const text = (words: string, isError = false): CallToolResult => ({
+  content: [{ type: "text", text: words }],
+  ...(isError ? { isError: true } : {}),
+});
+
+const IN_BROWSER =
+  "Or try the app in the browser, and leave open what only a phone shows.";
+
+const WAITING = {
+  waiting:
+    "The phone is in use on this computer. Your turn is kept: go on with other checks, and call `screen` again before you finish.",
+  starting:
+    "The phone is starting and opening the app; it takes a minute or two. Call `screen` again.",
+};
+
+const failure = (error: Error) => {
+  const app = error instanceof PhoneProblem && error.why.startsWith("app-");
+  return text(
+    app
+      ? `The app did not open on the phone, also at the second try: ${error.message}\n\`open\` tries again. ${IN_BROWSER}`
+      : `The phone did not work: ${error.message}\n\`open\` tries again. ${IN_BROWSER}`,
+    true,
+  );
+};
+
+// What the card says when its app was never seen on the phone.
+function whyOf(problem: Error): BrowserOnly {
+  if (!(problem instanceof PhoneProblem)) return "start";
+  if (problem.why === "expo-go") return "setup";
+  if (problem.why === "app-error") return "crashed";
+  return problem.why.startsWith("app-") ? "app" : "start";
+}
+
+class AgentPhone {
+  private session: Session | null = null;
+  private control: Control | null = null;
+  private job: Promise<void> | null = null;
+  private stage: keyof typeof WAITING = "starting";
+  private problem: Error | null = null;
+  // The app was opened and no call has seen it yet: `open` need not again.
+  private fresh = false;
+  // The agent was told to come back, so the next call waits.
+  private told = false;
+  private asked_ = false;
+  private served = false;
+  private over = false;
+  private idle: NodeJS.Timeout | null = null;
+  private readonly asked: PhoneAsked;
+  private readonly timing: Timing;
+
+  constructor(asked: PhoneAsked) {
+    this.asked = asked;
+    this.timing = { ...TIMING, ...asked.timing };
+  }
+
+  // One tool call on the phone; `open` also starts the app over.
+  async call(
+    name: string,
+    args: Record<string, unknown>,
+    open = false,
+  ): Promise<CallToolResult> {
+    const by = Date.now() + this.timing.callMs;
+    this.asked_ = true;
+    this.rest();
+    try {
+      const notYet = await this.ready(open, by);
+      if (notYet) return notYet;
+      const slow = text(
+        "The phone is slow to answer. Look with `screen` before doing it again.",
+        true,
+      );
+      return await within(this.perform(name, args), by, slow);
+    } catch (error) {
+      const why = error instanceof Error ? error : new Error(String(error));
+      return failure(why);
+    } finally {
+      this.rest();
+    }
+  }
+
+  // Why the card was tried without it; none when it was seen, or never asked.
+  why(): BrowserOnly | null {
+    if (!this.asked_ || this.served) return null;
+    if (this.problem) return whyOf(this.problem);
+    return this.stage === "waiting" ? "busy" : "start";
+  }
+
+  async close(): Promise<void> {
+    this.over = true;
+    if (this.idle) clearTimeout(this.idle);
+    await this.job;
+    await this.control?.close().catch(() => {});
+    await this.session?.close();
+  }
+
+  // Null when the phone is there; else what to answer.
+  private async ready(
+    open: boolean,
+    by: number,
+  ): Promise<CallToolResult | null> {
+    if (!this.job) {
+      // A start that failed is said again until `open` asks for another try.
+      if (!this.on() && this.problem && !open) return failure(this.problem);
+      this.begin(open);
+    }
+    if (this.job) await this.wait(this.job, by);
+    if (this.job) {
+      this.told = true;
+      return text(WAITING[this.stage]);
+    }
+    this.told = false;
+    return this.outcome();
+  }
+
+  private on(): boolean {
+    return this.session?.alive() === true;
+  }
+
+  private begin(open: boolean): void {
+    if (!this.on()) this.start();
+    else if (open && !this.fresh) this.reopen();
+  }
+
+  private wait(job: Promise<void>, by: number): Promise<void> {
+    const hold = this.told ? this.timing.holdMs : this.timing.firstMs;
+    return within(job, Math.min(by, Date.now() + hold), undefined);
+  }
+
+  private outcome(): CallToolResult | null {
+    const { problem } = this;
+    if (problem) {
+      // With the phone on, it is said once; then it can be looked at.
+      if (this.on()) this.problem = null;
+      return failure(problem);
+    }
+    if (this.on()) return null;
+    return text("A person took the phone. Call again later.", true);
+  }
+
+  private async perform(
+    name: string,
+    args: Record<string, unknown>,
+  ): Promise<CallToolResult> {
+    this.control ??= await this.asked.control();
+    const device = this.session?.device.id ?? "";
+    const result = await this.control.call(name, { device, ...args });
+    this.fresh = false;
+    if (result.isError !== true) this.served = true;
+    return result;
+  }
+
+  private start(): void {
+    this.problem = null;
+    this.stage = "starting";
+    this.run(async () => {
+      this.session = await this.asked.phones.open({
+        platform: this.asked.platform,
+        app: this.asked.app,
+        person: false,
+        onWait: () => {
+          this.stage = "waiting";
+          this.asked.onActivity(
+            "Waiting for the phone simulator: it is in use on this computer",
+          );
+        },
+        onStart: () => {
+          this.stage = "starting";
+          this.asked.onActivity("Opening the app on the phone simulator");
+        },
+        cancelled: () => this.over,
+      });
+    });
+  }
+
+  private reopen(): void {
+    this.problem = null;
+    this.stage = "starting";
+    this.run(async () => {
+      await this.session?.device.open();
+    });
+  }
+
+  private run(work: () => Promise<void>): void {
+    this.job = work()
+      .then(
+        () => {
+          this.fresh = true;
+        },
+        (error: unknown) => {
+          this.problem =
+            error instanceof Error ? error : new Error(String(error));
+        },
+      )
+      .finally(() => {
+        this.job = null;
+      });
+  }
+
+  private rest(): void {
+    if (this.idle) clearTimeout(this.idle);
+    if (this.over) return;
+    this.idle = setTimeout(() => {
+      if (this.job) this.rest();
+      else void this.session?.close();
+    }, this.timing.idleMs);
+    this.idle.unref();
+  }
+}
+
+// What `work` gives, or `otherwise` once `by` has come.
+async function within<T>(
+  work: Promise<T>,
+  by: number,
+  otherwise: T,
+): Promise<T> {
+  const stop = new AbortController();
+  const late = pause(Math.max(0, by - Date.now()), stop.signal);
+  try {
+    return await Promise.race([work, late.then(() => otherwise)]);
+  } finally {
+    stop.abort();
+  }
+}
+
+export type { AgentPhone };
+export const agentPhone = (asked: PhoneAsked) => new AgentPhone(asked);

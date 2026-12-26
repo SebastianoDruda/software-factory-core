@@ -4,6 +4,11 @@
 
 **Type:** Reference · Answers: what did making "Try it" and "needs a live AI is no reason" teach about what the check is told, and about starting a copy for the owner?
 
+- **An Android app closed and opened at once is lost.** `am force-stop`
+  returns while Android still clears the old task away, and a start in that
+  moment goes with it: every second open left the phone on its home screen
+  (#1089). Wait until the app is gone from the activities, and after opening
+  look what is in front: a command that succeeded is not an app on screen.
 - **What the check is told is what it knows.** #671's check never heard "The
   real AI is there" for Kobble's server: only products with a page were listed
   as started, and the server has none (it comes up behind the page). The check

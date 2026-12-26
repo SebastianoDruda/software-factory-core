@@ -90,7 +90,8 @@ export async function turnPhone(asked: {
   return {
     mcp: tool.mcp,
     note: () => {
-      if (tool.failed()) mark("setup");
+      const why = tool.why();
+      if (why) mark(why);
     },
     close: tool.close,
   };

@@ -24,7 +24,10 @@
   "why": {
     "expo-go": "Expo Go is not on the phone.",
     "no-boot": "It is installed, but the phone did not finish starting.",
-    "other": "It is installed, but it did not work."
+    "other": "It is installed, but it did not work.",
+    "app-error": "The app didn't open: it crashed, and the phone showed Expo Go's error page.",
+    "app-home": "The app didn't open: the phone showed its home screen.",
+    "app-loading": "The app didn't open: the phone was still loading it."
   },
   "check": "Check again",
   "checking": "Starting the phone…",
@@ -38,7 +41,11 @@
   "only": {
     "setup": "Tried in the browser only, the simulator isn't set up.",
     "memory": "Tried in the browser only: there was not enough free memory for the simulator.",
-    "own-build": "Tried in the browser only: this app needs parts of its own, which the simulator cannot open yet."
+    "own-build": "Tried in the browser only: this app needs parts of its own, which the simulator cannot open yet.",
+    "busy": "Tried in the browser only: the simulator was busy with other work.",
+    "start": "Tried in the browser only: the phone did not start in time.",
+    "crashed": "Tried in the browser only: the app crashed when it opened on the phone.",
+    "app": "Tried in the browser only: the app did not open on the phone."
   },
   "how": "How to set it up"
 }
