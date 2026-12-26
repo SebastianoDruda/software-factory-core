@@ -10,6 +10,7 @@ import { guideFiles } from "../../../skill-folder.ts";
 import type { BoardCard } from "./decide.ts";
 import { reviewTimeline } from "./decide.ts";
 import { firstMessage, guideFolderOf } from "./first-message.ts";
+import { pagesFact } from "./pages-fact.ts";
 import { productsBuilt } from "./products-built.ts";
 import { cardText } from "./prompts.ts";
 import { readNote } from "./protocol.ts";
@@ -55,6 +56,7 @@ export function stepMessage({
       ...facts,
       step === "build" ? changeAsked(card) : "",
       bug,
+      pagesFact(copy, step),
     ],
     beside: built.beside,
     ...(task ? { task } : {}),

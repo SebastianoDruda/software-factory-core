@@ -4,7 +4,7 @@
 // taken for a folder.
 
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, dirname } from "node:path";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 import {
@@ -18,6 +18,7 @@ import {
   writeOverviews,
 } from "@software-factory/knowledge-base";
 
+import { pagesForChange } from "./pages-named.ts";
 import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
 import { KOBBLE_USAGE } from "./owner/command.ts";
@@ -96,10 +97,13 @@ const COMMANDS = new Map<string, Command>([
     "check-docs",
     {
       usage: `software-factory check-docs [--write]        the knowledge base's checks (docs/);
-                                             --write: the list of decisions written again first`,
-      options: { write: { type: "boolean" } },
+                                             --write: the list of decisions written again first
+software-factory check-docs --changed        the pages that name what your branch changed`,
+      options: { write: { type: "boolean" }, changed: { type: "boolean" } },
       answer: (from, _rest, out, values) =>
-        checkDocsHere(from, values.write === true, out),
+        values.changed === true
+          ? Promise.resolve(changedPagesHere(from, out))
+          : checkDocsHere(from, values.write === true, out),
     },
   ],
   [
@@ -277,6 +281,19 @@ function help(out: Out): number {
 
 function version(out: Out): number {
   out(CORE_VERSION);
+  return 0;
+}
+
+// The pages that name what the branch changed since main, to read again.
+function changedPagesHere(from: string, out: Out): number {
+  const factory = findFactory(from);
+  if (!factory) {
+    out("There is no factory here: run it in a project.");
+    return 1;
+  }
+  const pages = pagesForChange(dirname(factory));
+  if (pages.length === 0) out("No page names what changed.");
+  else for (const page of pages) out(page);
   return 0;
 }
 
