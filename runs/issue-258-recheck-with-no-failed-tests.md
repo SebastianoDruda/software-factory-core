@@ -71,5 +71,5 @@ this copy); the match is on the phrase the card quotes, "No tests found".
 
 ## Knowledge base
 
-Added a lesson to `docs/reference/lessons/working-on-the-core.md`. The
+Added a lesson to `docs/reference/lessons/working-on-kobble/working-on-the-core.md`. The
 feature page and the kit conventions were brought in line during the build.

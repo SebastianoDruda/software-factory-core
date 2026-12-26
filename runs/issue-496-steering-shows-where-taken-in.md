@@ -30,7 +30,7 @@ what it wrote after), for every chat kobold, in en, de and it.
   de, it); `sprocket-messages.tsx` (Sprocket's window and the setup/idea
   coach) and `talk-messages.tsx` (explorations) put the answer being written
   above the waiting words (`lib/waiting-words.ts`). Schemas carry `waiting`.
-- **Docs**: `docs/reference/features/steering.md` (new), linked from the index
+- **Docs**: `docs/reference/features/everywhere/steering.md` (new), linked from the index
   and the explorations page.
 
 ## Decisions
@@ -139,7 +139,7 @@ Nothing needed changing.
 
 ## Knowledge base
 
-Lessons written in `docs/reference/lessons/steering-a-kobold.md` (listed in the
+Lessons written in `docs/reference/lessons/everywhere/steering-a-kobold.md` (listed in the
 lessons index); the shell-limit lesson names `agents/claude-process.ts`, where
 `SHELL_LIMIT_MS` now lives. The feature page `steering.md` came with the build.
 Suggestion for the core: none, this is the core.

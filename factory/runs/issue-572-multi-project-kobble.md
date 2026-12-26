@@ -63,7 +63,7 @@ Checks, at the cheapest level:
   (`src/api/project.ts`), words in en/it/de, `project-address.test.ts`.
 - Demo Kobble (`scripts/kobble-demo-server.mjs`) has three projects in a home
   folder of its own.
-- Docs: `docs/reference/features/projects.md`, decision 0089, blueprints,
+- Docs: `docs/reference/features/everywhere/projects.md`, decision 0089, blueprints,
   README, factory-folder, settings pages.
 - Screenshots: `factory/runs/issue-572-*.png` (picker open, Portal, Add
   project folder and refused link, not running, started setup).
@@ -189,4 +189,4 @@ two builders running at once (covered by the hub tests, not clicked).
 - `~/.software-factory/general/settings/factory.env` exists on this computer
   from before my tests ran; I did not create it on purpose.
 
-Knowledge base: the traps of this card are in `docs/reference/lessons/several-projects.md`; the feature page `docs/reference/features/projects.md` and decision 0089 were written while building.
+Knowledge base: the traps of this card are in `docs/reference/lessons/everywhere/several-projects.md`; the feature page `docs/reference/features/everywhere/projects.md` and decision 0089 were written while building.

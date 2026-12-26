@@ -29,7 +29,7 @@ pins, which a merge never changes.)
 
 1. The [features index](../reference/features/index.md) says Shipping is
    brought by the Releases extension, at `/shipping`. Its
-   [page](../reference/features/releases.md) names the folders: the server's
+   [page](../reference/features/shipping/releases.md) names the folders: the server's
    `packages/server/src/extensions/releases/` and the page's
    `packages/dashboard/src/extensions/releases/`.
 2. The line under a page's title is a word on a screen, so it lives in the

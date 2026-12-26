@@ -80,4 +80,4 @@ replaced at the next upgrade, as their marker says, so they were not edited.
 
 ## Knowledge base
 
-New lessons page `docs/reference/lessons/the-skills-outside-the-line.md`, listed in the lessons index.
+New lessons page `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md`, listed in the lessons index.

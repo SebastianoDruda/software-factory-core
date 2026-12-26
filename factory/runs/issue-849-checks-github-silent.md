@@ -22,7 +22,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/849
    (main branch, claim, push) goes on; silent for good pauses and carries on
    after ten minutes.
 2. The calls in the checks step tried again, with no new time limit.
-3. `docs/reference/features/github-hiccups.md`.
+3. `docs/reference/features/factory/github-hiccups.md`.
 
 ## Notes
 

@@ -80,5 +80,5 @@ Kobble's own included. It is standard: no team has to ask for it.
   before a version is photographed.
 - Tinker's rules: `packages/skills/guides/prototype-start.md` and the
   explore skill's step 7.
-- Changes the rule in `docs/reference/features/prototypes.md` that a start
+- Changes the rule in `docs/reference/features/planning/prototypes/prototypes.md` that a start
   written by the team is never changed (`"by": "tinker"` marks Tinker's).

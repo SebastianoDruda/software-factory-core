@@ -122,7 +122,7 @@ No screen of the page is in reach (the diff holds no dashboard file), so there a
 
 ### Fixed while checking
 
-- `docs/reference/lessons/the-skills-outside-the-line.md` named `kobble` as an example skill: now `use-factory`.
+- `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md` named `kobble` as an example skill: now `use-factory`.
 
 ### Later
 
@@ -137,5 +137,5 @@ No screen of the page is in reach (the diff holds no dashboard file), so there a
 
 ## Knowledge base
 
-Added a lesson on renaming a skill to `docs/reference/lessons/the-skills-outside-the-line.md` (what the upgrade already does, the one list entry, refreshing the repository's own copies).
+Added a lesson on renaming a skill to `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md` (what the upgrade already does, the one list entry, refreshing the repository's own copies).
 `docs/reference/skills.md` and the other pages naming the skill were brought in line while building.

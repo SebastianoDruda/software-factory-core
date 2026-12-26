@@ -56,7 +56,7 @@ tests where the repository has them.
    of SKILL.md for the size limit).
 3. Check: `check-feature/drawings.md` (new), `proof.md` ("present but empty").
 4. Guides: `handoff-spec.md`, `card-update.md`.
-5. Docs: `docs/reference/features/agreed-reaches-builder.md`, `feature-check-proof.md`.
+5. Docs: `docs/reference/features/planning/agreed-reaches-builder.md`, `feature-check-proof.md`.
 
 ## Checked
 
@@ -241,7 +241,7 @@ Not proven: promise 5.
 
 ## Knowledge base (record learnings)
 
-- New lessons page `docs/reference/lessons/agreed-reaches-the-builder.md` (listed in the lessons index): the
+- New lessons page `docs/reference/lessons/planning/agreed-reaches-the-builder.md` (listed in the lessons index): the
   picture is made in the board's own document, check it side by side with the board, a short drawing's
   picture is tall, skill wording is proven only as far as it leads a reader, what the code host shows is not
   Kobble's, a general fallback names its case.

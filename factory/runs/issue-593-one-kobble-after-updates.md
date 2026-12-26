@@ -119,4 +119,4 @@ Nothing needed changing.
 - The Sprocket dock puts a button inside a button (`SprocketAsk` with the
   `Face` button), a React hydration warning on every page load.
 
-Knowledge base: lesson added (docs/reference/lessons/leaving-nothing-running.md).
+Knowledge base: lesson added (docs/reference/lessons/everywhere/leaving-nothing-running.md).

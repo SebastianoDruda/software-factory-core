@@ -75,5 +75,5 @@ Chosen: one Expert in the chat, for now.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md#the-expert),
+[Explorations](../reference/features/planning/doodle-and-expert.md#the-expert),
 [decision 0024](0024-reviewers-are-called-over.md).

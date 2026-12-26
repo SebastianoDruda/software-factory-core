@@ -44,5 +44,5 @@ run before the builder's pull request.
 
 ## More Information
 
-[The Marketplace and extensions](../reference/features/marketplace-and-extensions.md#a-teams-own-extensions);
+[The Marketplace and extensions](../reference/features/everywhere/marketplace-and-extensions.md#a-teams-own-extensions);
 the builder's guide is `packages/skills/skills/factory/extensions.md`.

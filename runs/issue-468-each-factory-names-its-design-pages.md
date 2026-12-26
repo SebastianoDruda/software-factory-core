@@ -86,7 +86,7 @@ drawing frame gets the product's design tokens; Kobble gets its entry.
 
 ## Docs
 
-`docs/reference/factory-folder.md` (the design pages), `docs/reference/features/drawings.md`
+`docs/reference/factory-folder.md` (the design pages), `docs/reference/features/planning/drawings.md`
 (Doodle is told them; the frame waits). The setup coach's guide is past its
 word limit and may not grow, so it says nothing: `configure`'s input and its
 answer tell the coach what to do.
@@ -163,5 +163,5 @@ check of the card.
   file from the branch's base, not from `main`; new code for a file that
   cannot grow goes in a file of its own.
 - The design pages are on `docs/reference/factory-folder.md` and
-  `docs/reference/features/drawings.md` (done in the build). The frame's use of
+  `docs/reference/features/planning/drawings.md` (done in the build). The frame's use of
   the tokens is for card #466 to record when it lands.

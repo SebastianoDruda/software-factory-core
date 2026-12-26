@@ -105,7 +105,7 @@ skills; skills and upgrade tests pass.
 
 ## Learnings
 
-Written in `docs/reference/lessons/the-skills-outside-the-line.md`: what a new
+Written in `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md`: what a new
 skill touches (two tests, the 300-character line limit, pages that may not
 grow), and that no migration or route is needed.
 

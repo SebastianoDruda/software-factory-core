@@ -7,7 +7,7 @@
 A team's own extension is a description in the company's factory folder,
 never code ([decision 0014](../decisions/0014-team-extensions-are-descriptions.md)).
 What it can bring and what it cannot:
-[the Marketplace and extensions](../reference/features/marketplace-and-extensions.md#a-teams-own-extensions).
+[the Marketplace and extensions](../reference/features/everywhere/marketplace-and-extensions.md#a-teams-own-extensions).
 
 ## How a team gets one
 

@@ -132,7 +132,7 @@ check holds the file to):
 ## Knowledge base
 
 Decision 0085 and `explorations.md` were written in the build; a lesson on
-the guide's word limits is in `docs/reference/lessons/size-limits.md`. For the
+the guide's word limits is in `docs/reference/lessons/working-on-kobble/size-limits.md`. For the
 factory core: nothing company-specific here to suggest. Not seen: Doodle's
 real behaviour (needs a live exploration with a Claude key), so the new rules
 are tested by their wording only (uncertain until seen).

@@ -49,6 +49,6 @@ Chosen: read it on the page, as the mockup of the chat parts shows.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md),
-[Voice](../reference/features/voice.md),
+[Explorations](../reference/features/planning/explorations.md),
+[Voice](../reference/features/everywhere/voice.md),
 [decision 0044](0044-one-set-of-chat-parts.md).

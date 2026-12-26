@@ -5,7 +5,7 @@
 **Type:** How-to · Answers: where does a fact go, and how is a page written?
 
 Kobble's knowledge base has the same shape as every factory's (see
-[the knowledge base](../reference/features/knowledge-base.md)). It follows
+[the knowledge base](../reference/features/everywhere/knowledge-base.md)). It follows
 [Diátaxis](https://diataxis.fr): every page is one of four kinds, and its
 folder says which. Decisions are
 [MADR](https://adr.github.io/madr/) records. A page says what is true **now**,
@@ -30,7 +30,7 @@ explain at length. Link to the other kind instead.
 
 | The fact is…                                                            | It goes in…                                        |
 | ----------------------------------------------------------------------- | -------------------------------------------------- |
-| What an area of Kobble does, its rules, where it lives, what is checked | `reference/features/<feature>.md`                  |
+| What an area of Kobble does, its rules, where it lives, what is checked | `reference/features/<area>/<feature>.md`           |
 | How Kobble is put together: plugs, slots, the extension module, kobolds | `reference/<topic>.md`                             |
 | How a part of Kobble is built, beyond its kit's rules                   | `reference/conventions/<part>.md`                  |
 | The steps for a task someone will repeat                                | `how-to/<task>.md`                                 |
@@ -43,6 +43,15 @@ explain at length. Link to the other kind instead.
 
 When a fact seems to belong in two places, put it in the more specific page
 and link to it from the other.
+
+### Which folder
+
+Features and lessons sit in a folder for each area of Kobble's sidebar:
+`signals/`, `planning/`, `factory/`, `testing/`, `shipping/` and `everywhere/`
+(what every page or area has). Lessons also have `working-on-kobble/`, for
+traps of changing Kobble itself. Inside an area, put a page with its
+neighbours: a folder such as `factory/checks/` or `planning/prototypes/`
+when one holds its topic.
 
 ## 3. Write the page
 
@@ -71,8 +80,11 @@ by hand.
 
 ## 4. Link it
 
-1. Add a one-line entry to the section's index page (the decisions' list is
-   written by the command above). Every page must be linked from somewhere; the
+1. Add a one-line entry to the section's index page. The decisions' list and
+   the features' and lessons' overviews are written by
+   `check-docs --write`: an index with the mark lists its folders, then its
+   pages, by their heading and `Answers:` line; only the order is yours, and a
+   new page goes last. Every page must be linked from somewhere; the
    check reports orphans.
 2. Remove or replace any older text that said the same thing, so the fact
    stays in one place.

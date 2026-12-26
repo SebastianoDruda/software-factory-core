@@ -27,7 +27,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/871
 1. `packages/server/test/disk-wait-checks.test.ts`: full before the checks,
    full during them, tidying frees room, before merging, main after merging.
 2. `main-fails.test.ts`: main is not run on a full disk, and nothing is kept.
-3. `docs/reference/features/disk-room.md`.
+3. `docs/reference/features/everywhere/disk-room.md`.
 
 ## Notes
 

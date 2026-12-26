@@ -142,7 +142,7 @@ The builder's doubts: the real disk and the clock: used a real short disk, and t
 
 ### Fixed while checking
 
-- `docs/reference/features/disk-room.md`: it said the Factory page shows "Paused until 17:45 …"; that line is the builder's health line (read by Sprocket), not a page. Now it says what each screen shows.
+- `docs/reference/features/everywhere/disk-room.md`: it said the Factory page shows "Paused until 17:45 …"; that line is the builder's health line (read by Sprocket), not a page. Now it says what each screen shows.
 
 ### Later
 

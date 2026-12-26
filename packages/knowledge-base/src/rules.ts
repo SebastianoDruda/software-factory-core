@@ -9,6 +9,7 @@
 // - every page is linked from another Markdown file (no orphans);
 // - no two decisions have the same number, and their list is the one written
 //   from the records (decisions.ts);
+// - an index with the mark lists what its pages say (overviews.ts);
 // - pages and blueprints say what is true now: no "run NNN" headings;
 // - the knowledge base keeps its shape: its index and every section's
 //   index (SKELETON), so each kind of page has its home.
@@ -22,6 +23,7 @@ import {
   sameNumbers,
   writtenLists,
 } from "./decisions.ts";
+import { isOverview, writtenOverview } from "./overviews.ts";
 import type { Problem } from "./problem.ts";
 
 const KINDS: Record<string, string> = {
@@ -222,10 +224,32 @@ function decisionsProblems(
   );
 }
 
-// A page of a knowledge base past a screen or two; the list of decisions
-// grows with each one, and nobody writes it by hand.
+// A page of a knowledge base past a screen or two; the list of decisions and
+// the overviews grow with each page, and nobody writes them by hand.
 function pageLength(file: string, inside: string, text: string): Problem[] {
-  return DECISION_LIST.test(inside) ? [] : lengthHint(file, text);
+  return DECISION_LIST.test(inside) || isOverview(text)
+    ? []
+    : lengthHint(file, text);
+}
+
+// The overviews that are not what their pages say.
+function overviewProblems(
+  pages: Map<string, string>,
+  whole: boolean,
+  bases: string[],
+): Problem[] {
+  return [...pages].flatMap(([file, text]) =>
+    posix.basename(file) === DECISION_INDEX &&
+    placeInContext(file, whole, bases) &&
+    writtenOverview(file, pages) !== text
+      ? [
+          {
+            file,
+            message: `The overview is not up to date: write it with \`${LIST_COMMAND}\``,
+          },
+        ]
+      : [],
+  );
 }
 
 // pages: every Markdown file under the root checked, with its text; whole:
@@ -236,7 +260,10 @@ export function checkRules(
   whole = false,
   bases: string[] = [],
 ): Problem[] {
-  const problems = decisionsProblems(pages, whole, bases);
+  const problems = [
+    ...decisionsProblems(pages, whole, bases),
+    ...overviewProblems(pages, whole, bases),
+  ];
   const linked = linkedFiles(pages);
   for (const [file, text] of pages) {
     const place = placeInContext(file, whole, bases);

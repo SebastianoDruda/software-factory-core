@@ -21,7 +21,7 @@ page's library list. Words in English, Italian and German.
    `app/app.tsx`; `hand-off-toast.tsx` tells the card; the dock closes on
    hand-off (button or Doodle) and the page does too; the Build page opens
    `/build?open=N` (`factory/linked-card.ts`).
-3. Docs: `docs/reference/features/quiet-hand-off.md`, the blueprint's row.
+3. Docs: `docs/reference/features/planning/quiet-hand-off.md`, the blueprint's row.
 
 Checks: type check, lint, the server tests near the change. The screens by
 eye are left to the feature check (a product cannot be started and looked at

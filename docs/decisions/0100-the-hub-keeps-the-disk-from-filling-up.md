@@ -59,7 +59,7 @@ Chosen: the third.
   card is taken, a prototype's copy is made or the upgrade's copy is made,
   with less than that free, the project's copies are tidied first.
 - **Still too little room: wait, in words.** A card waits as a pause with the
-  reason `disk-full` ([stuck and paused cards](../reference/features/stuck-and-paused-cards.md)):
+  reason `disk-full` ([stuck and paused cards](../reference/features/factory/cards/stuck-and-paused-cards.md)):
   in To do when it was not taken yet, not stuck, with how much is free on the
   card (once, not every ten minutes), and every card waits with it, until
   there is room. A prototype's copy that cannot be made says the same in its

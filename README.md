@@ -67,7 +67,7 @@ your code, finds your products and sets up the factory with you. Everything
 it keeps lives in your project, in `factory/`.
 
 One Kobble serves every project on this computer, with a picker
-([projects](docs/reference/features/projects.md)).
+([projects](docs/reference/features/everywhere/projects.md)).
 
 Your iPad or phone on the same network can open it too: **Open on your
 iPad** at the bottom of the sidebar shows a QR code . Open it there once and the device stays let in; devices

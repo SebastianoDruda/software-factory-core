@@ -44,7 +44,7 @@ code host.
    `packages/server/test/builder-github.test.ts` does for GitHub, and that
    nothing in the builder changes.
 7. **Docs:** add it to [plugs and slots](../reference/plugs-and-slots.md#slots)
-   and [the Marketplace and extensions](../reference/features/marketplace-and-extensions.md).
+   and [the Marketplace and extensions](../reference/features/everywhere/marketplace-and-extensions.md).
 
 ## What still names GitHub
 

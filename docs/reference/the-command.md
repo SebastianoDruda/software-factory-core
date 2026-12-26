@@ -12,7 +12,7 @@ list is the one in `packages/server/src/top-commands.ts`, where each
 command keeps its lines of help and the options it knows.
 
 Run in a project whose Kobble is already running, it says so and where, and
-ends with exit code 1 ([one session at a time](features/one-session.md)).
+ends with exit code 1 ([one session at a time](features/factory/one-session.md)).
 
 ## The commands
 

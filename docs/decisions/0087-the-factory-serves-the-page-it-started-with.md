@@ -55,4 +55,4 @@ Chosen: the factory serves the page it started with.
 
 ## More Information
 
-[After an update](../reference/features/after-an-update.md).
+[After an update](../reference/features/everywhere/after-an-update.md).

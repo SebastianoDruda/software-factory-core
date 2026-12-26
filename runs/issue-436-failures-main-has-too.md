@@ -81,7 +81,7 @@ this card adds the mechanism: the factory itself checks main once.
 
 ## Learnings
 
-- `docs/reference/lessons/working-on-the-core.md`: two lessons (compare by file
+- `docs/reference/lessons/working-on-kobble/working-on-the-core.md`: two lessons (compare by file
   names; the claim file and the test traps).
 - Suggestion for the factory core: none, this is the core.
 

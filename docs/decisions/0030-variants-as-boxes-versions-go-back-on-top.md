@@ -77,7 +77,7 @@ the board whose going back adds a version on top.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md). Separate board things
+[Prototypes](../reference/features/planning/prototypes/prototypes.md). Separate board things
 for variants were left out: two records of the same variants would drift
 apart, and the layout would have to keep them together anyway. Resetting
 the branch was left out: it rewrites what is pushed and loses the later

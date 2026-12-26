@@ -166,7 +166,7 @@ The copy's Kobble page was not opened: the card changes no screen.
 
 ## Learnings
 
-Lessons: `docs/reference/lessons/tests-side-by-side.md`. Decision:
+Lessons: `docs/reference/lessons/working-on-kobble/tests-side-by-side.md`. Decision:
 `docs/decisions/0112-test-files-run-side-by-side.md`. How tests run: the repository conventions.
 
 ## Later

@@ -8,7 +8,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/611
    ("Whisper is not fed its earlier text as a hint"); it failed before.
 2. `packages/skills/guides/read-interview.md`: replaced with the tested draft
    (the card gave it as bullets; written from them).
-3. `docs/reference/features/interviews.md` follows both.
+3. `docs/reference/features/signals/interviews.md` follows both.
 
 ## Reach
 
@@ -34,7 +34,7 @@ local on purpose (the two test different things). No change worth making.
 ## Result (feature check)
 
 What was built: whisper-cli runs with `-mc 0`; Sieve's `read-interview.md`
-guide is the tested draft; `docs/reference/features/interviews.md` follows both.
+guide is the tested draft; `docs/reference/features/signals/interviews.md` follows both.
 The diff against the card is exactly these (plus the unit test); nothing else
 on screen changed (Reach: no screen, no dashboard code touched, so no main
 comparison was needed).
@@ -85,4 +85,4 @@ Nothing.
 
 ## Knowledge base
 
-Added the lesson page `docs/reference/lessons/interviews-and-whisper.md` (Whisper's self-feeding repeats and `-mc 0`, the guide's wider reading, the tests never running the real model) and listed it in the lessons index.
+Added the lesson page `docs/reference/lessons/signals/interviews-and-whisper.md` (Whisper's self-feeding repeats and `-mc 0`, the guide's wider reading, the tests never running the real model) and listed it in the lessons index.

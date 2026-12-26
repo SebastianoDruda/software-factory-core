@@ -44,7 +44,7 @@ Reviewed the diff against its callers (hand-over, build line, board work, merge 
 
 ## Knowledge base
 
-The lesson `docs/reference/lessons/prove-every-promise.md` (with its two lessons from the check's round 1), the pages `feature-check.md`, `feature-check-proof.md`, `merging.md` and `limited-feature-check.md`, and the guide `check-feature/proof.md` say what was built. The design guide gets no rule: the chip uses the existing amber tint, and `design-system.md` is over its page limit already.
+The lesson `docs/reference/lessons/factory/prove-every-promise.md` (with its two lessons from the check's round 1), the pages `feature-check.md`, `feature-check-proof.md`, `merging.md` and `limited-feature-check.md`, and the guide `check-feature/proof.md` say what was built. The design guide gets no rule: the chip uses the existing amber tint, and `design-system.md` is over its page limit already.
 
 ## Handoff
 
