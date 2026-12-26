@@ -14,7 +14,7 @@
   ([decision 0990](../../decisions/0990-the-factory-guides-and-stuck-only-when-needed.md)).
 - **An agent told a folder by its short name may write in another one.** A
   project can hold both `factory/runs/` and `runs/`, and a complete run file
-  in the one not read looked missing. Keep: the builder and Try it
+  in the one not read looked missing. Keep: the builder and Mimic
   are told the run file's full path, and run files are looked for in both
   folders (`packages/server/src/extensions/factory/builder/run-folder.ts`,
   [run #756](../../../factory/runs/issue-756-run-folders.md)).

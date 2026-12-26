@@ -54,7 +54,8 @@ export const reportsNow = (): Reports => reports;
 export const panelNow = (): Panel => panel;
 
 export function useReports(): Reports {
-  return useSyncExternalStore(subscribe, reportsNow);
+  // The same in a render without a browser (the tests).
+  return useSyncExternalStore(subscribe, reportsNow, reportsNow);
 }
 
 export function openTeam(focus: KoboldId | null = null): void {

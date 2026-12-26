@@ -95,7 +95,7 @@ async function mayMerge(
       ? "is broken."
       : `needs you: ${reviewed.say ?? "a person has to look."}`;
   throw new Refused(
-    `Try it says #${String(number)} ${why} Look at it yourself, then merge it anyway.`,
+    `Mimic says #${String(number)} ${why} Look at it yourself, then merge it anyway.`,
   );
 }
 

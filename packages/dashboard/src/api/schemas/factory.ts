@@ -162,6 +162,7 @@ export const factoryViewSchema = z.object({
     cards: z.array(z.number()),
     now: z.record(z.number(), z.string()),
     trace: z.record(z.number(), z.array(z.string())),
+    trying: z.array(z.number()).optional(),
   }),
   hold: z
     .object({ waitsFor: z.array(z.number()), next: z.array(z.number()) })

@@ -28,6 +28,8 @@ import { useTranslation } from "react-i18next";
 import type { FlowIcon, FlowStep } from "@/api/schemas/flow";
 import { cn } from "@/lib/utils";
 
+import { MimicFace } from "./mimic";
+import { TRY_STEP } from "./step-names";
 import {
   asksOwner,
   DOT,
@@ -137,7 +139,13 @@ function Shape({ step }: Readonly<{ step: FlowStep | null }>) {
       className={cn("relative grid place-items-center border", shapeOf(step))}
     >
       {decision && <Diamond />}
-      <Icon aria-hidden className="relative size-5" strokeWidth={1.75} />
+      {step?.id === TRY_STEP ? (
+        <span aria-hidden className="relative rounded-full bg-card p-0.5">
+          <MimicFace size={DOT - 10} />
+        </span>
+      ) : (
+        <Icon aria-hidden className="relative size-5" strokeWidth={1.75} />
+      )}
       {step && asksOwner(step) && (
         <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-card text-warning shadow-card">
           <Hand aria-hidden className="size-3" />

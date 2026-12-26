@@ -44,13 +44,14 @@
     "idle": "Frei",
     "answering": "Beantwortet eine Frage",
     "buildingCard": "Baut #{{number}} {{title}}",
-    "working": "{{name}} arbeitet: {{now}}"
+    "working": "{{name}} arbeitet: {{now}}",
+    "tryingCard": "Probiert #{{number}} {{title}} aus"
   },
   "jobs": {
     "support": "Beantwortet deine Fragen, auf jeder Seite",
     "explorer": "Denkt Erkundungen durch und baut Prototypen",
     "builder": "Baut die vereinbarten Karten auf dem Board der Fabrik",
-    "tester": "Lebt ein paar Tage in der App als eine deiner Personas",
+    "tester": "Probiert aus, was Bolt gebaut hat, und lebt als eine deiner Personas ein paar Tage in der App",
     "releaser": "Hält die nächste Version bereit",
     "sorter": "Sortiert die eingehenden Signale"
   },

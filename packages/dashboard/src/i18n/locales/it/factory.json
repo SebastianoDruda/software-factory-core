@@ -96,7 +96,8 @@
     "changeType": "Cambia il tipo",
     "merge": "Unisci",
     "merging": "Unione in corso…",
-    "line": "Costruita sulla linea «{{line}}»"
+    "line": "Costruita sulla linea «{{line}}»",
+    "trying": "Mimic la sta provando"
   },
   "prStates": {
     "open": "Pronta per la tua revisione",
@@ -201,8 +202,8 @@
     "name": "Unisci da sé"
   },
   "proof": {
-    "askNeedsYou": "La prova dice che serve una persona. Unire comunque?",
-    "askBroken": "La prova dice che non funziona. Unire comunque?",
+    "askNeedsYou": "Mimic dice che serve una persona. Unire comunque?",
+    "askBroken": "Mimic dice che non funziona. Unire comunque?",
     "anyway": "Unisci comunque",
     "cancel": "Annulla"
   },
@@ -262,7 +263,7 @@
       "check-main": "Controlla se main lo risolve",
       "implement": "Costruisci",
       "refactor": "Riordina",
-      "check-feature": "Provala",
+      "check-feature": "Mimic la prova",
       "record-learnings": "Annota cosa si è imparato",
       "checks": "Tutti i test",
       "fix-checks": "Correggi i controlli",
@@ -277,12 +278,12 @@
       "check-main": "Guarda se una scheda unita a main da allora ha già risolto questa.",
       "implement": "Guarda se c’è ancora qualcosa da fare, poi costruisce tutta la scheda a modo suo.",
       "refactor": "Rivede quanto costruito e lo riordina, senza nuovo comportamento.",
-      "check-feature": "Chi non l’ha costruita la usa e guarda ciò che i test non mostrano.",
+      "check-feature": "Mimic, che non l’ha costruita, la usa e guarda ciò che i test non mostrano.",
       "record-learnings": "Scrive cosa ha insegnato questa scheda, per la prossima.",
       "checks": "Esegue tutti i test e i controlli su ciò che la scheda ha cambiato, mai due volte sullo stesso codice.",
       "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
       "pull-request": "Apre la pull request, con ciò che è ancora aperto.",
-      "proven": "Segue il verdetto della prova: una card che funziona viene unita, anche con righe ancora aperte.",
+      "proven": "Segue il verdetto di Mimic: una scheda che funziona viene unita, anche con righe ancora aperte.",
       "merge": "Unisce quando tutti i test sono passati su questo esatto codice con l'ultimo main, e la scheda è Fatta."
     }
   },
@@ -314,7 +315,7 @@
     "stop": "Ferma"
   },
   "review": {
-    "title": "Il verdetto della prova",
+    "title": "Il verdetto di Mimic",
     "works": "Funziona",
     "worksNotTried_one": "Funziona, {{count}} non provato",
     "worksNotTried_other": "Funziona, {{count}} non provati",
@@ -329,6 +330,7 @@
     "allTried_many": "Tutti e {{count}} provati",
     "yours": "Pronta: tocca a te",
     "openTitle": "Non provato",
-    "provenTitle": "Provato"
+    "provenTitle": "Provato",
+    "page": "La pagina di Mimic"
   }
 }

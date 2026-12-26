@@ -98,6 +98,8 @@ export type FactoryView = {
     cards: number[];
     now: Record<number, string>;
     trace: Record<number, string[]>;
+    // Of those, the ones Mimic is trying: Bolt does not build them now.
+    trying?: number[];
   };
   // While no new card starts because a new Kobble waits for the jobs under
   // way: the cards it waits for, and the ones that start after it. The
@@ -279,7 +281,9 @@ function cameFrom(from: {
 function builderOf(work: WorkView | null): FactoryView["builder"] {
   const builder = work?.builder;
   const cards = builder?.working ? [builder.working, ...builder.also] : [];
+  const trying = cards.filter((one) => one.trying).map((one) => one.number);
   return {
+    ...(trying.length > 0 ? { trying } : {}),
     on: builder?.on ?? false,
     cards: cards.map((one) => one.number),
     // What it did on each card so far, step by step: its trace.

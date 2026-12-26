@@ -15,8 +15,8 @@ which is the core's. Their names, hats and colours are in
 | Sprocket | the guide, at the bottom of every page                              | `support`  | the core     | blue floppy cap | `packages/skills/sprocket/`        | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                           |
 | Doodle   | the explorer, on an exploration's whiteboard, who also runs the app | `explorer` | Explorations | beret           | `packages/skills/doodle/`          | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`), `run_app` and a browser to try it  |
 | Expert   | asks before the drawing, speaks up when it matters                  | —          | Explorations | round glasses   | `packages/skills/guides/expert.md` | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`) |
-| Bolt     | the builder, who builds the cards in To do                          | `builder`  | Factory      | trucker cap     | the `build` and `try-it` pages     | the project's own, in a copy of its own                                                                              |
-| Mimic    | the tester, who lives a few days in the app as a persona            | `tester`   | Testing      | cap             | the `persona-test` skill           | a browser (Playwright's MCP server)                                                                                  |
+| Bolt     | the builder, who builds the cards in To do                          | `builder`  | Factory      | trucker cap     | the `build` pages                  | the project's own, in a copy of its own                                                                              |
+| Mimic    | the tester: tries what Bolt built, and lives days as a persona      | `tester`   | Testing      | cap             | `try-it`, `persona-test`           | a browser (Playwright's MCP server)                                                                                  |
 | Parcel   | packs releases                                                      | `releaser` | Releases     | courier cap     | `judge.ts`                         | none                                                                                                                 |
 | Sieve    | the sorter of what comes in                                         | `sorter`   | Signals      | headphones      | `packages/skills/sieve/`           | its own tickets tools (`packages/server/src/extensions/signals/sieve-mcp.ts`)                                        |
 
@@ -90,8 +90,9 @@ place in the sidebar: it lives only in the chat, its face drawn there
   card's branch, and pushes only work whose checks pass
   ([decision 0007](../decisions/0007-push-only-passing-work.md)). It never
   merges.
-- **Mimic** uses the app only through a browser, on this computer, never the
-  live app.
+- **Mimic** has two jobs: it tries what Bolt built
+  ([the step](features/feature-check.md)) and lives a persona's days in
+  Testing ([testing](features/testing.md)), on this computer only.
 - **Sieve** turns what waits into tickets when the team presses Go through
   them: groups, what each should make true and why, and how it leaves (hand
   off, yes do it, or explore), never how to build it; it takes each thing said

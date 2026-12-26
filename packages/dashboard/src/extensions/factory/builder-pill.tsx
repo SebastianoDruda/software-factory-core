@@ -111,7 +111,7 @@ function Pill({
           className={cn(
             "transition-opacity",
             !on && "opacity-50",
-            on && view.builder.working && "motion-safe:animate-bob",
+            on && built(view.builder) > 0 && "motion-safe:animate-bob",
           )}
         />
         {!on && (
@@ -144,12 +144,16 @@ function Pill({
   );
 }
 
+// The cards Bolt builds now: the ones Mimic tries are not its.
+function built({ working, cards, trying }: FactoryView["builder"]): number {
+  if (!working) return 0;
+  return Math.max(cards.length, 1) - (trying?.length ?? 0);
+}
+
 // Only how many cards are at work; which one and what it does is on the
 // cards and in their panels.
 function builderWords(builder: FactoryView["builder"], m: TFunction): string {
-  if (builder.working)
-    return m("factory.builder.building", {
-      count: Math.max(builder.cards.length, 1),
-    });
+  const count = built(builder);
+  if (count > 0) return m("factory.builder.building", { count });
   return m("factory.builder.on");
 }

@@ -18,9 +18,9 @@
 A product's blueprint, and the team's `docs/reference/conventions/`, win over
 its kit.
 
-## Bolt and Try it get the kit
+## Bolt and Mimic get the kit
 
-The first message of Build and Try it (`builder/products-built.ts`) holds, for
+The first message of Build and of Mimic's step (`builder/products-built.ts`) holds, for
 each product in the copy, its kit's `KIT.md` in full, once per kit, and where
 its blueprint's list is, or that there is none yet. The known traps
 (`lessons.md`) and the page every kit shares
@@ -36,7 +36,7 @@ the products using it rely on. Each has a test that fails when it breaks, and a
 browser test for one always runs in `verify`. Doodle suggests a journey when a
 plan adds something this important; Bolt adds it. A product without a list gets
 a draft from the first card Bolt builds in it, said on the card's page. A
-journey is changed or taken out only when a person agreed. Try it looks at the
+journey is changed or taken out only when a person agreed. Mimic looks at the
 journeys a card touches. No check reads the list; the `build` page asks for it.
 
 The starters' blueprints begin with their one journey, and the web app

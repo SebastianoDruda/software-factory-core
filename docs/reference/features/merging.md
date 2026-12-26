@@ -2,12 +2,12 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once Try it says it works, and what happens when it clashes?
+**Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once Mimic says it works, and what happens when it clashes?
 
 The build line ends with **Open the pull request**, **Can it be merged?** and
 **Merge** ([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)),
 and nothing runs after it. A card merges by itself only when **Auto-merge** is
-on, Try it said `works` and at least one line on the card's page is ticked
+on, Mimic said `works` and at least one line on the card's page is ticked
 (`builder/proven-step.ts`, [a card's page](card-page.md)). Open lines stop
 nothing ([decision 1041](../../decisions/1041-try-its-word-decides-a-merge.md)).
 Anything else waits in Review for **Merge**, and the card says why.
@@ -31,11 +31,11 @@ the merged code differs from what was checked, the builder makes a stuck card
 <number>`, or Sprocket's `merge_card`) counts as the yes: **Merge means
 merged** ([decision 0962](../../decisions/0962-merge-runs-on-the-spot.md)).
 A branch that holds the newest main, with all tests passed on its code, is
-merged at once. A card that merges by itself and that Try it changed goes to
+merged at once. A card that merges by itself and that Mimic changed goes to
 the line without tests of its own first. Otherwise a merge job starts (`builder/merge-run.ts`): bring
 main in, let the agent settle the files that clash, run all tests (the agent
 fixes red ones, one round), merge. Nothing else runs: no check of main, no
-Build, no Try it. The card stays in Review and says where it is ("Bringing in
+Build, no Mimic. The card stays in Review and says where it is ("Bringing in
 main", "Settling 2 files", "Running all tests", "Merging"), and what the agent
 changed is said in the note.
 
@@ -43,7 +43,7 @@ changed is said in the note.
   restart, and Kobble restarts only after it. It is kept on disk, so a restart
   carries it on; another computer leaves the card alone.
 - One job at a time (`builder/merge-queue.ts`); the next says "Merges after
-  #942". A card merging by itself whose main moved, or that Try it changed,
+  #942". A card merging by itself whose main moved, or that Mimic changed,
   joins the same line.
 - **Stop** works until the merge itself; what was committed is kept. A test
   run already going finishes first. A card merging by itself goes to Review,
@@ -87,7 +87,7 @@ under it (`conflict-box.tsx`).
 
 ## Before a person's Merge
 
-A card Try it says `works` merges on **Merge** with nothing asked, whatever is
+A card Mimic says `works` merges on **Merge** with nothing asked, whatever is
 open. When the word is `needs you` or `broken`, **Merge** asks first, saying
 what to look at or that it is broken, with the open lines ("Merge anyway" or
 Cancel). The server refuses such a merge without `anyway` and answers with the
@@ -95,5 +95,5 @@ same (`merge-routes.ts`), so the page's ask is not the only guard. Sprocket's
 `merge_card` and `card merge` get the refusal, tell the team, and press again
 with `anyway` (`--anyway`) only after their yes.
 
-A branch that changed after Try it looked (main brought in, a clash settled)
+A branch that changed after Mimic looked (main brought in, a clash settled)
 is looked at again, and after that only the word counts.

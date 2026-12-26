@@ -75,7 +75,7 @@ list and renames nothing
 ## Design rules that learn from the team
 
 A product's UI docs are its design pages (`design` in `factory.json`). Doodle,
-the builder and Try it work from the same pages.
+the builder and Mimic work from the same pages.
 
 1. **Doodle** notes a correction that would hold on other screens on the plan,
    as `Correction: …`. A one-off changes that screen only. Nothing is asked

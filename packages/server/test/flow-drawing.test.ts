@@ -168,14 +168,14 @@ function fixedByTry(
   };
 }
 
-test("Try it changes the product of a card that merges by itself: merged", async () => {
+test("Mimic changes the product of a card that merges by itself: merged", async () => {
   const { copy, folder, kept, claude } = await stage();
   const codeHost = merging(folder).codeHost;
   await walk(kept, fixedByTry(claude), copy, { ...on, codeHost });
   assert.equal(kept.get(2)?.stage, "done");
 });
 
-test("Try it changes the product of a card that waits in Review: back to the tests", async () => {
+test("Mimic changes the product of a card that waits in Review: back to the tests", async () => {
   const { copy, folder, kept, claude } = await stage();
   const codeHost = merging(folder).codeHost;
   await walk(kept, fixedByTry(claude), copy, { codeHost });
