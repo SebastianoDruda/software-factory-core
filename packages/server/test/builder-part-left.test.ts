@@ -20,36 +20,47 @@ import { isBuild, isTry } from "./step-prompts.ts";
 // A card with parts still to do stays open: its pull request is "Part of"
 // it, and once merged the card waits in the Backlog for the rest.
 
-test("a card with nine parts and one built stays open, and is closed by the pull request that builds the rest", async () => {
+// A card in To do whose first build leaves `left` still to do.
+async function building(number: number, title: string, left: string) {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
     [
-      2,
+      number,
       {
-        title: "Nine parts",
+        title,
         stage: "todo",
-        body: withPlan("Nine parts.", "Build parts 1 to 9."),
+        body: withPlan(title, "Build all of it."),
         comments: [],
       },
     ],
   ]);
-  let round = 0;
+  const rounds = { count: 0 };
   const { claude } = pretendClaude((options) => {
     if (isTry(options.prompt)) return "Tried.\nSTATUS: done";
     if (!isBuild(options.prompt)) return "Done.\nSTATUS: done";
-    round += 1;
-    writeFileSync(join(options.cwd, "app", `PART-${String(round)}.md`), "x");
-    return round === 1
-      ? `Built part 1.\n${STILL_TO_DO}parts 2 to 9\nSTATUS: done`
+    rounds.count += 1;
+    const file = `PART-${String(rounds.count)}.md`;
+    writeFileSync(join(options.cwd, "app", file), "x");
+    return rounds.count === 1
+      ? `Built a part.\n${STILL_TO_DO}${left}\nSTATUS: done`
       : "Built the rest.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, [true, true, true, true]);
   work.switch("build", true);
   await settled(work);
+  const card = kept.get(number);
+  assert.ok(card);
+  return { work, prs, card, rounds };
+}
 
-  const card = kept.get(2);
+test("a card with nine parts and one built stays open, and is closed by the pull request that builds the rest", async () => {
+  const { work, prs, card, rounds } = await building(
+    2,
+    "Nine parts",
+    "parts 2 to 9",
+  );
   const pr = prs.made[0];
-  assert.ok(card && pr);
+  assert.ok(pr);
   assert.match(pr.body, /Still to do: parts 2 to 9\n\nPart of #2\.$/);
   assert.doesNotMatch(pr.body, /Closes/);
   assert.equal(leftOf(card.comments), "parts 2 to 9");
@@ -70,7 +81,7 @@ test("a card with nine parts and one built stays open, and is closed by the pull
   card.stage = "todo";
   await work.refresh();
   await settled(work);
-  assert.equal(round, 2);
+  assert.equal(rounds.count, 2);
   assert.equal(leftOf(card.comments), "");
   assert.match(prs.made.at(-1)?.body ?? "", /Closes #2\.$/);
   const second = prs.made.at(-1);
@@ -82,33 +93,7 @@ test("a card with nine parts and one built stays open, and is closed by the pull
 });
 
 test("a change on an open pull request that finishes the card rewrites what it closes", async () => {
-  const { copy } = await project();
-  const kept = new Map<number, Kept>([
-    [
-      3,
-      {
-        title: "Two parts",
-        stage: "todo",
-        body: withPlan("Two parts.", "Build both."),
-        comments: [],
-      },
-    ],
-  ]);
-  let round = 0;
-  const { claude } = pretendClaude((options) => {
-    if (isTry(options.prompt)) return "Tried.\nSTATUS: done";
-    if (!isBuild(options.prompt)) return "Done.\nSTATUS: done";
-    round += 1;
-    writeFileSync(join(options.cwd, "app", `PART-${String(round)}.md`), "x");
-    return round === 1
-      ? `One.\n${STILL_TO_DO}the second\nSTATUS: done`
-      : "Both.\nSTATUS: done";
-  });
-  const { work, prs } = setUp(kept, claude, copy, [true, true, true, true]);
-  work.switch("build", true);
-  await settled(work);
-  const card = kept.get(3);
-  assert.ok(card);
+  const { work, prs, card } = await building(3, "Two parts", "the second");
   card.comments.push({
     author: "owner",
     body: "Do the second too",

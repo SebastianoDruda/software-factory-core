@@ -63,5 +63,7 @@ named in the text (`packages/kits/rules/`).
 
 `packages/knowledge-base/test/naming.test.ts`,
 `packages/server/test/pages-named.test.ts`, `made-up.test.ts`,
-`builder-part-left.test.ts`. Not tried: a real Build and Mimic against these
-mistakes.
+`builder-part-left.test.ts`. A real Bolt and Mimic on five tiny made-up
+projects, three runs each, caught every mistake with these words, and every
+comparable one without them too: projects that small show no difference. Not
+tried: large projects.

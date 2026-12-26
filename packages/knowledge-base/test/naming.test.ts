@@ -35,10 +35,11 @@ const FILES = {
 
 test("the pages that name a changed file, closest first; history, decisions, sources and top folders are left out", () => {
   const root = project(FILES);
-  assert.deepEqual(
-    pagesNaming(root, ["app/src/features/map/provider.ts"]),
-    ["docs/privacy.md", "factory/memory/maps.md", "app/BLUEPRINT.md"],
-  );
+  assert.deepEqual(pagesNaming(root, ["app/src/features/map/provider.ts"]), [
+    "docs/privacy.md",
+    "factory/memory/maps.md",
+    "app/BLUEPRINT.md",
+  ]);
 });
 
 test("a deleted or moved file still finds the pages that name it", () => {
