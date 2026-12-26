@@ -6,7 +6,7 @@
 import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-import { run } from "@software-factory/core";
+import { retryWhileLocked, run } from "@software-factory/core";
 
 import { type Card, isStuck } from "../../../cards/cards.ts";
 import { hasOrigin } from "../../../copy-changes.ts";
@@ -155,9 +155,11 @@ export const keepsFolder = (card: ListedCard) =>
 // reached, so nothing is taken as being there that may not be.
 export async function confirmed(path: string): Promise<void> {
   if (!(await hasOrigin(path))) return;
-  await run("git", ["-C", path, "fetch", "--quiet", "--prune", "origin"], {
-    env: { GIT_TERMINAL_PROMPT: "0" },
-  });
+  await retryWhileLocked(() =>
+    run("git", ["-C", path, "fetch", "--quiet", "--prune", "origin"], {
+      env: { GIT_TERMINAL_PROMPT: "0" },
+    }),
+  );
 }
 
 export async function isBusy(path: string): Promise<boolean> {
