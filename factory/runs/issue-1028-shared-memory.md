@@ -193,3 +193,38 @@ itself. German and 390 px wide: fine
 ([picture](issue-1028-kobble-says-german.png),
 [phone](issue-1028-kobble-says-phone.png)).
 
+
+## Third feature check (2026-12-26): holds, limited
+
+Demo project: X-7 and X-8 with the real Doodle and Expert, one Sieve run, one
+Mimic plan, a Markdown design page, a `Private: competitors` folder, a
+`words/` folder and `facts/night-shifts.md` added by hand, a fact naming a
+persona. Old private notes: `lookThroughNotes` with the real AI on a made-up
+project and made-up notes. The clash and carried-over lines were put into the
+demo's `memory.json` by hand.
+
+### Journeys
+
+1. **The four lines** show under Doodle's answer, stay after a reload and fit
+   390 px. ![lines](issue-1028-round3-lines.png)
+   ![reload](issue-1028-round3-reload.png) ![phone](issue-1028-round3-phone.png)
+2. **X-7:** wish into the design page and said; the name taken out; the folder
+   shared on the yes; the rule asked, kept on the yes; "take it out" removed
+   the line; the phone rule asked about. ![first](issue-1028-round3-first.png)
+3. **X-8:** first sketch with "this time" a border, the taste file unchanged;
+   "Add to trolley" from the hand-added folder; the Expert asked from the
+   facts about office orders. ![sketch](issue-1028-round3-sketch.png)
+   ![expert](issue-1028-round3-expert.png)
+4. **Panel** lists and opens the files. ![panel](issue-1028-round3-panel.png)
+5. **Sieve** added the group orders without names; **Mimic** planned a night
+   shopper. ![mimic](issue-1028-round3-mimic.png)
+6. Everything allowed reached `factory/memory`; main unchanged.
+
+The memory's tests and the talk steps: 49 of 49.
+
+### Fixed while checking
+
+- The look through private notes wrote a note into `rules/` with nobody's yes:
+  its guide now says never to (run again: it went into `facts/`).
+- Its line in the chat read "I carried over one thing: …" with file names: the
+  guide now asks for the thing itself (run again: a plain sentence).
