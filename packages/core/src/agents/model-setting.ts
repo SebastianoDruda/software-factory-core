@@ -18,7 +18,7 @@ export const AGENTS: { id: AgentId; name: string; role: string }[] = [
   { id: "support", name: "Sprocket", role: "Talking with you" },
   { id: "explorer", name: "Doodle", role: "Exploring and prototyping" },
   { id: "builder", name: "Bolt", role: "Building and fixing cards" },
-  { id: "tester", name: "Mimic", role: "Testing the product" },
+  { id: "tester", name: "Mimic", role: "Testing on the Testing page" },
   { id: "releaser", name: "Parcel", role: "Packing the next release" },
   { id: "sorter", name: "Sieve", role: "Sorting signals" },
 ];

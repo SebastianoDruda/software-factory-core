@@ -18,7 +18,8 @@ import {
   type StepMark,
 } from "./flow-layout";
 import { whenWords } from "./flow-words";
-import { stepAbout, stepName } from "./step-names";
+import { MimicFace, MIMIC_NAME } from "./mimic";
+import { stepAbout, stepName, TRY_STEP } from "./step-names";
 
 const CHIP =
   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] [&_svg]:size-3";
@@ -92,23 +93,35 @@ function useOutcomes(step: FlowStep, view: FlowView): string[] {
   ];
 }
 
-function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
+// Who does the step: Mimic on the one that tries the card, else an agent or
+// the runner.
+function Who({ step }: Readonly<{ step: FlowStep }>) {
   const t = useTranslation().t;
   const agent = step.who === "agent";
+  const mimic = step.id === TRY_STEP;
+  const Icon = agent ? Bot : Cog;
+  const role = t(agent ? "factory.flow.agent" : "factory.flow.runner");
+  return (
+    <span
+      className={cn(
+        CHIP,
+        "font-medium",
+        agent
+          ? "bg-wash text-wash-foreground"
+          : "bg-ground text-muted-foreground",
+      )}
+    >
+      {mimic ? <MimicFace size={14} /> : <Icon aria-hidden />}
+      {mimic ? MIMIC_NAME : role}
+    </span>
+  );
+}
+
+function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
+  const t = useTranslation().t;
   return (
     <div className="flex flex-wrap gap-1.5">
-      <span
-        className={cn(
-          CHIP,
-          "font-medium",
-          agent
-            ? "bg-wash text-wash-foreground"
-            : "bg-ground text-muted-foreground",
-        )}
-      >
-        {agent ? <Bot aria-hidden /> : <Cog aria-hidden />}
-        {t(agent ? "factory.flow.agent" : "factory.flow.runner")}
-      </span>
+      <Who step={step} />
       <span className={cn(CHIP, "bg-ground text-muted-foreground")}>
         <Puzzle aria-hidden />
         {step.replaces

@@ -93,7 +93,8 @@
     "changeType": "Typ ändern",
     "merge": "Zusammenführen",
     "merging": "Wird zusammengeführt…",
-    "line": "Gebaut auf der Linie „{{line}}“"
+    "line": "Gebaut auf der Linie „{{line}}“",
+    "trying": "Mimic probiert es gerade aus"
   },
   "prStates": {
     "open": "Bereit für deine Prüfung",
@@ -197,8 +198,8 @@
     "name": "Auto-Merge"
   },
   "proof": {
-    "askNeedsYou": "Beim Ausprobieren heißt es: Das braucht dich. Trotzdem zusammenführen?",
-    "askBroken": "Beim Ausprobieren heißt es: kaputt. Trotzdem zusammenführen?",
+    "askNeedsYou": "Mimic sagt: Das braucht dich. Trotzdem zusammenführen?",
+    "askBroken": "Mimic sagt: kaputt. Trotzdem zusammenführen?",
     "anyway": "Trotzdem zusammenführen",
     "cancel": "Abbrechen"
   },
@@ -258,7 +259,7 @@
       "check-main": "Prüfen, ob main es behebt",
       "implement": "Bauen",
       "refactor": "Überarbeiten",
-      "check-feature": "Ausprobieren",
+      "check-feature": "Mimic probiert es aus",
       "record-learnings": "Gelerntes festhalten",
       "checks": "Alle Tests",
       "fix-checks": "Prüfungen reparieren",
@@ -273,12 +274,12 @@
       "check-main": "Schaut, ob eine seitdem in main übernommene Karte diese schon behoben hat.",
       "implement": "Schaut, ob noch etwas zu tun ist, und baut dann die ganze Karte auf seine Art.",
       "refactor": "Sieht durch, was gebaut wurde, und räumt es auf, ohne neues Verhalten.",
-      "check-feature": "Jemand, der sie nicht gebaut hat, benutzt sie und schaut, was Tests nicht zeigen.",
+      "check-feature": "Mimic, der sie nicht gebaut hat, benutzt sie und schaut, was Tests nicht zeigen.",
       "record-learnings": "Schreibt auf, was diese Karte gelehrt hat, für die nächste.",
       "checks": "Lässt alle Tests und Prüfungen über alles laufen, was die Karte geändert hat, nie zweimal über denselben Code.",
       "fix-checks": "Behebt an der Ursache, was die Prüfungen rot gefunden haben.",
       "pull-request": "Öffnet den Pull Request, mit dem, was noch offen ist.",
-      "proven": "Richtet sich nach dem Urteil beim Ausprobieren: Eine Karte, die funktioniert, wird zusammengeführt, auch mit offenen Zeilen.",
+      "proven": "Richtet sich nach Mimics Urteil: Eine Karte, die funktioniert, wird zusammengeführt, auch mit offenen Zeilen.",
       "merge": "Führt zusammen, sobald alle Tests auf genau diesem Code mit dem neuesten main bestanden sind; die Karte ist erledigt."
     }
   },
@@ -309,7 +310,7 @@
     "stop": "Anhalten"
   },
   "review": {
-    "title": "Das Urteil beim Ausprobieren",
+    "title": "Mimics Urteil",
     "works": "Funktioniert",
     "worksNotTried_one": "Funktioniert, {{count}} nicht ausprobiert",
     "worksNotTried_other": "Funktioniert, {{count}} nicht ausprobiert",
@@ -321,6 +322,7 @@
     "allTried_other": "Alle {{count}} ausprobiert",
     "yours": "Bereit, schau es dir an",
     "openTitle": "Nicht ausprobiert",
-    "provenTitle": "Ausprobiert"
+    "provenTitle": "Ausprobiert",
+    "page": "Mimics Seite"
   }
 }

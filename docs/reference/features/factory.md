@@ -62,7 +62,7 @@ it ends, step by step, left to right in five phases (Prepare, Build, Verify,
 Test, Hand over). An agent step is a blue circle, a runner step (the factory's
 own code) a grey square. A fixer (Resolve conflicts, Fix the checks) sits
 under the step it fixes; red dashed arrows say what a failure does (the one
-back from Try it says broken), and a hand marks a step that can stop and ask.
+back from Mimic says broken), and a hand marks a step that can stop and ask.
 **Can it be merged?** is a diamond; Review and Done are both drawn as ends,
 and arrows go back from Open the pull request and Merge to All tests when the
 code (or main) changed after the tests passed. With Auto-merge off the map
@@ -95,7 +95,7 @@ It walks the card's build line (the default one, or the team's line its
 label chooses), the one "How it builds" shows, step by step
 (`builder/walk.ts`, what each step does in `builder/build-line.ts` and `builder/try-step.ts`). Every
 agent step is a turn of the same Claude Code conversation, told its short page
-and the card ([what Kobble reads](card-page.md)), except Try it, which keeps a
+and the card ([what Kobble reads](card-page.md)), except Mimic, which keeps a
 conversation of its own (`conversation: "own"` on the step). Each new
 conversation hears the go-ahead first (`goAhead` in `builder/prompts.ts`):
 the card is the owner's approved request, changes it asks for to tests,
@@ -104,7 +104,7 @@ session refuses an action the card needs, the builder stops and asks on the
 card instead of looking for a way around it.
 
 It takes the card and syncs it with main, then goes through four steps:
-**Build**, **All tests**, **Try it** and **Merge**. Each step, the team's own
+**Build**, **All tests**, **Mimic tries it** and **Merge**. Each step, the team's own
 lines and what is kept for a later job: [the build line](build-line.md).
 
 The line as drawn (**How it builds**) is all the builder does: a step ends a

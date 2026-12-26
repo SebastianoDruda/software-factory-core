@@ -36,6 +36,9 @@ export type FirstMessage = {
 const body = (text: string) =>
   text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim();
 
+// The one page a step is given whole: how a person uses an app.
+const READ_AT_ONCE = "docs/like-a-person.md";
+
 // The page itself, and where the pages it names are.
 function guideSection({
   step,
@@ -46,8 +49,16 @@ function guideSection({
   const folder = guideFolderOf(copy, step);
   writeGuide([...guide, ...beside], folder);
   const [skill, ...pages] = guide;
-  const where = pages.map((one) => `\`${join(folder, one.name)}\``).join(", ");
-  return [body(skill?.text ?? ""), where ? `The pages: ${where}.` : ""]
+  const read = pages.filter((one) => one.name === READ_AT_ONCE);
+  const where = pages
+    .filter((one) => !read.includes(one))
+    .map((one) => `\`${join(folder, one.name)}\``)
+    .join(", ");
+  return [
+    body(skill?.text ?? ""),
+    ...read.map((one) => body(one.text)),
+    where ? `The pages: ${where}.` : "",
+  ]
     .filter(Boolean)
     .join("\n\n");
 }

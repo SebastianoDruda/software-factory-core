@@ -6,7 +6,7 @@
 
 ## Four steps
 
-**Build → All tests → Try it → Merge**: what a machine can settle comes
+**Build → All tests → Mimic tries it → Merge**: what a machine can settle comes
 first, and the agent, then the owner, only see what is left
 ([decision 0115](../../decisions/0115-build-all-tests-try-it-merge.md)).
 
@@ -25,7 +25,7 @@ first, and the agent, then the owner, only see what is left
    instead of being built again. A card that is built
    already and only needs the newest main (since it was handed over the owner
    said only Resolve's or Merge's words) walks just the runner's steps, their
-   fixers and Try it (`catchUpFlow`, `onlyCatchesUp`,
+   fixers and Mimic (`catchUpFlow`, `onlyCatchesUp`,
    `builder/only-pull-request.ts`). The copy's packages follow
    main's lock file, cloned or installed
    ([the builder's working copies](build-copies.md)). An install that stops on
@@ -52,8 +52,8 @@ first, and the agent, then the owner, only see what is left
    rounds, then all tests again. Only work whose checks pass is pushed; there
    are no draft pull requests
    ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
-4. **Try it**: someone who did not build it, in their own conversation, tries
-   it and writes the card's page ([Try it, the step](feature-check.md)).
+4. **Mimic tries it**: someone who did not build it, in their own conversation, tries
+   it and writes the card's page ([Mimic tries it, the step](feature-check.md)).
    `broken` goes back to Build, twice at most.
 5. **Merge**: **Open the pull request**, **Can it be merged?**, **Merge**
    ([merging](merging.md)). A branch with no change from main has no pull
@@ -70,12 +70,12 @@ code, without the runs folder (`builder/kept.ts`): the run file, the page and
 pictures are not code. **Open the pull request** and **Merge** ask whether all tests
 passed on exactly this code (Merge also: with the newest main in it); if not,
 the card goes back to **All tests**, three times at most (a normal step of the
-run, not a failed one). A word Try it fixed in the product is tested again
+run, not a failed one). A word Mimic fixed in the product is tested again
 once: for a card that merges by itself in the merge line, for one that waits
 in Review before it is pushed ([merging](merging.md)). Its page and pictures
 are only pushed. A card says "every check passes" only when it was tested.
 
-**Try it** is not made again when the card only goes back for the tests,
+**Mimic tries it** is not made again when the card only goes back for the tests,
 unless the product was changed for the card since it was tried (Fix the
 checks, a clash with main): then it looks again at what that change touches
 (`builder/try-step.ts`). The owner's **Merge** and **Resolve** never try it
@@ -85,7 +85,7 @@ spot, outside this line ([merging](merging.md)).
 The run also keeps that Build finished, so it is not run again after the
 factory closed (`builder/only-pull-request.ts`).
 Cut off while changing the product, it is tried again; a card from before
-0.16.6 stopped at Try it is tested first.
+0.16.6 stopped at this step is tested first.
 
 ## The team's own lines
 
@@ -110,9 +110,9 @@ A card labelled `line: short` walks that line, every other card the default
 one. The runner's steps (take the card, sync, the checks,
 the pull request) are never left out, so every card is still checked and
 goes through a pull request; neither is a step another kept step goes back
-to (Try it goes back to Build), and a fixer goes with the step
+to (Mimic goes back to Build), and a fixer goes with the step
 it fixes. A line that breaks these is left out and said among the factory's
-problems. A line may leave out Try it, as the example does (nothing goes back
+problems. A line may leave out Mimic, as the example does (nothing goes back
 to it): its cards then reach Review without it. A line that still names
 Refactor, Record learnings or Check if main fixes it, steps no more, loads all
 the same.

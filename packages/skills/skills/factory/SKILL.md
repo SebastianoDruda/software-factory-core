@@ -17,7 +17,7 @@ The skills for the work:
 
 - **Plan it → [`plan`](../plan/SKILL.md).** It clarifies the request, scope, plan and checks with the person. It may return to the person for decisions or to clarify the request.
 - **Build → [`build`](../build/SKILL.md).** It builds the agreed scope with tests, and keeps what people look up about the product true.
-- **Try it with fresh eyes → [`try-it`](../try-it/SKILL.md).** Somebody who did not build it uses it like a person and writes the card's page.
+- **Mimic, with fresh eyes → [`try-it`](../try-it/SKILL.md).** Somebody who did not build it uses it like a person and writes the card's page.
 - **Once it is ready → [`demo`](../demo/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.
 
 When the person asks to remember something, or the work settled something the next one needs, write it into the knowledge base (`docs/`): a convention, a decision, a design rule ([how a rule is kept](../build/docs/screens.md)).
