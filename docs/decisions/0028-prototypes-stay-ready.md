@@ -66,6 +66,6 @@ Chosen: the open explorations' prototypes stay ready, a few at once.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md), `keeper.ts` and
+[When a prototype runs](../reference/features/prototype-running.md), `keeper.ts` and
 `running-settings.ts` in the explorations extension, `start-errors.ts` in
 `packages/server/src/prototypes/`.

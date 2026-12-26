@@ -4,7 +4,7 @@
 
 **Type:** Reference · Answers: what happens when a hand-off stopped part-way, and when its cards reach To do some other way?
 
-A hand-off ([explorations](explorations.md#the-hand-off)) that stops
+A hand-off ([explorations](hand-off.md#the-hand-off)) that stops
 part-way leaves its cards remembered on the exploration (`partCards`) and
 marked `factory: hand-off not finished`. The exploration's page says so,
 and its button reads **Hand off again**.

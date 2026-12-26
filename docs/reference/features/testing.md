@@ -65,7 +65,7 @@ the product does not start, no browser, Claude Code missing. Several people
 in one test each get a browser of their own.
 
 A prototype's **Test**, in Planning, starts a test of one day on the
-prototype's branch through Testing's plug: see [prototypes](prototypes.md).
+prototype's branch through Testing's plug: see [prototypes](prototype-running.md).
 Sprocket can start a test too (`start_test`).
 
 ## A bug's reproduction

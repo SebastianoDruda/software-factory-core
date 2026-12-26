@@ -4,10 +4,10 @@
 
 **Type:** Reference · Answers: what does the team see while a plan is handed off, and when it is done?
 
-A hand-off ([explorations](explorations.md#the-hand-off)) shows no progress
+A hand-off ([explorations](hand-off.md#the-hand-off)) shows no progress
 screen and no steps, from Sprocket's window and from the exploration page
 alike. (Before it goes, the Expert reads the plan once:
-[the hand-off](explorations.md#the-hand-off).)
+[the hand-off](hand-off.md#the-hand-off).)
 While it runs, only the Hand off button is busy (also when the page
 is opened again: `handingOff` in the exploration's view is a yes/no, kept by
 `HandOffs`, which also refuses a second hand-off of the same exploration).

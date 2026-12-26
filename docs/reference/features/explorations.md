@@ -91,73 +91,8 @@ to try it itself
 between turns and closed after 15 quiet minutes. It runs on made-up data
 ([made-up data](prototype-states.md)).
 
-## How they work, and changing it
-
-Doodle and the Expert are each a few readable files (`packages/skills/doodle/`,
-`packages/skills/expert/`): how it works (`SKILL.md`), its tools, its pages and
-example cards. A project's own in `factory/doodle/` or `factory/expert/` wins,
-file by file, and an upgrade never touches it. `docs/our-way.md` in each is
-where a team says how it wants things ("Start with what happens behind the
-scenes.", "No Expert before I ask."), or tells Doodle.
-
-Doodle's tools: `card`, `arrange` (arrows, put away, bring back),
-`look`, `ask`, `write_plan`, `run_app`, `call_expert`, `park` (another idea
-as a signal), `send` and `drop`. It reads the product, searches
-earlier explorations and, when a decision depends on a fact, the web, with
-general words that never name the product, a customer or its data.
-
-**Kobble holds only the promises**, in tools that refuse saying why: what a person wrote, drew or added is never changed or removed by
-an agent; no version is lost; a card cannot reach the page, the sign-in or the
-network; a running app is ready only when every address on its card opened and
-works; only a person sends or drops.
-
-## The Expert
-
-A member of the talk. Nothing in the code makes it look by itself: when it
-looks unasked is said in the description at the head of its `SKILL.md`
-(before the first sketch, after a way was picked, when the app runs), which
-Doodle reads with its `call_expert` tool; a team changes it there. The team
-asks it with "@Expert …". It posts **one point**, resting on an established
-principle it brings itself (its name, its words and a page to read it up), or
-nothing.
-The point shows what goes wrong, what it would change, and **Do it**,
-**Leave it**; Do it has the Expert change the board itself
-([the Expert does its point](expert-does.md)). Every Do it and Leave it is
-logged (`kobble/reviewers/decisions.json`) and may become a **house rule** the
-team confirms (Settings › AI models). Doodle takes no turn for a point; it
-hears of it with the team's next words.
-
-## The hand-off
-
-**Send it to be built**: the Expert reads the plan next to the talk once
-(`before-it-is-sent.md`) and looks for what the builder would have to guess
-that people would notice, and for what nobody ever said. Nothing found: it
-goes. Something found: one short message, with **Let's settle it** and **Let
-Bolt decide**. The second writes what is open into the plan as left to Bolt, never asked
-again, and sends. The same plan sent again means the same. When the Expert cannot run,
-the message says so and the plan can still be sent. `kobble hand-off` prints
-what it found; the same command again means Let Bolt decide.
-
-Once sent, the page keeps Plan, Doodle and Expert, and its board and plan are
-read only; a running app shows its last picture, as on the ticket. Then:
-
-1. The plan is the ticket: the one the exploration came from, moved to
-   **To do**, or a new one. The board on the ticket is read only.
-2. It reads the board again first and refuses when the agreement changed.
-3. **The estimate** is a range from the last 30 cards Bolt built
-   (`past-builds.ts`). Over the team's limit (Settings › AI models, Builder,
-   "Ask before long cards") the card is made **Planned**
-   ([planned cards](planned-cards.md)). Only when the team asks to split it,
-   two to five parts, each its own card and pull request (`split.ts`).
-4. The card carries the label `explored: <title>` and, until the hand-off is
-   done, `factory: hand-off not finished`
-   ([unfinished hand-off](unfinished-hand-off.md)). `handoff.md` keeps a copy.
-5. The exploration keeps the card's number and closes. The prototype's copy is
-   removed; its branch stays and the builder starts from it
-   ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
-
-See [quiet hand-off](quiet-hand-off.md) and
-[agreed reaches the builder](agreed-reaches-builder.md).
+Each on a page of its own: [Doodle and the Expert](doodle-and-expert.md) and
+[sending it to be built](hand-off.md).
 
 ## Rules that must hold
 

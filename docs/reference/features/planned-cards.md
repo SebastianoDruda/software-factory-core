@@ -12,4 +12,4 @@ skips a Planned card (`builder/decide.ts`, label `factory: planned`,
 `cards/cards.ts`); **Let in** (`POST /api/work/let-in`, `card-controls.ts`)
 takes the label off, and the card is built in its turn. A hand-off whose
 estimate is over the team's limit makes its card Planned
-([explorations](explorations.md#the-hand-off)); a person can also label a card by hand.
+([explorations](hand-off.md#the-hand-off)); a person can also label a card by hand.

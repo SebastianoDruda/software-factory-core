@@ -52,5 +52,5 @@ or starts again and main moved on since it was cut.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md); the builder's newest
+[A prototype's copy of the code](../reference/features/prototype-copies.md); the builder's newest
 main: `packages/server/src/extensions/factory/builder/newest-main.ts`.

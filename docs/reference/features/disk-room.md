@@ -19,7 +19,7 @@ checks, before the disk has room.
 at every project once an hour, every five minutes while a disk has less than
 10 GB free. For each project it does what the factory does:
 
-- the prototypes' upkeep ([prototypes](prototypes.md)): a finished
+- the prototypes' upkeep ([prototypes](prototype-copies.md)): a finished
   exploration's copies go, any other copy once it was unused for the days in
   Settings › Prototypes (14 unless set; 0 never), or after an hour unused
   while the disk is nearly full.

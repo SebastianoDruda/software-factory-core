@@ -7,7 +7,7 @@
 ## The problem it solves
 
 The prototype keeper starts the open explorations' prototypes again after the
-factory restarts ([prototypes](prototypes.md)); a prototype's server may also
+factory restarts ([prototypes](prototype-running.md)); a prototype's server may also
 stay up from before. Doodle's cut-off turn then starts the prototype again, and
 that start used to fail with "port already in use" while the server answered,
 leaving the run `running` with no address, so the page could not open it.

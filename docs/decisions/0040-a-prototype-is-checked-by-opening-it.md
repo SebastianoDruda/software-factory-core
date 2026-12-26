@@ -67,5 +67,5 @@ Tinker is given and does is cut to what the prototype needs.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md),
+[How Doodle builds a prototype](../reference/features/prototype-building.md),
 [Settings and updates](../reference/features/settings-and-updates.md).

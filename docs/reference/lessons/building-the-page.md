@@ -28,10 +28,6 @@
   complexity rule. Keep: compare the address's value with the last one seen
   and set the state in the render, in a hook of its own
   (`packages/dashboard/src/extensions/factory/linked-card.ts`).
-- **A page over its size limit takes a new section as a new page.** The
-  feature page for explorations could not take the quiet hand-off's
-  paragraph, so it has a page of its own and a link; see
-  [size limits](size-limits.md).
 - **A type check that hangs may be the machine, not the code.** With other
   copies busy (load average above 20) `tsc` ran past 8 minutes twice, then
   finished in 12 seconds alone. Run it by itself again before suspecting a
@@ -43,13 +39,6 @@
   (`block px-2`), as `Difference` in
   `packages/dashboard/src/extensions/explorations/board/choice-node.tsx` is
   ([run](../../../factory/runs/issue-566-choice-option-line.md)).
-- **A switch on the board's reading bounces back.** The Factory view
-  (`/api/kobble/factory?read=…`) changes only when the board is read again,
-  so a switch driven by its `builder.on` fell back to the old position after
-  a click. Keep: the builder pill takes the position from the live state
-  (`useFactoryState`), which changes at once, and holds the asked position
-  for 4 seconds (`held-switch.ts`)
-  ([run](../../../factory/runs/issue-581-factory-page-redesign.md)).
 - **The React lint rules shape a hook.** `react-hooks/purity` refuses
   `Date.now()` in a render and `react-hooks/set-state-in-effect` refuses a
   state set in an effect. Keep: let go of a hold by comparing in the render
@@ -60,50 +49,8 @@
   head, tabs and bodies, and the shared `Known` type moved to the child
   (`panel-tabs.tsx`). Keep: split by what changes together at the start, and
   run `npm run check:borders:dashboard` with lint.
-- **A mocked board read shows the hard states.** The demo board has no Hint
-  sent, Clash or Waiting card. Keep: in the browser, answer
-  `/api/kobble/factory?*` from a `page.route` that edits the real answer
-  (more cards, `builder.now`, `stuck`), and match requests with a regular
-  expression: the page adds `?project=acme`, so `**/api/builder` matched
-  nothing and the click reached the demo's real builder, which started a
-  made-up card. Mock the switch's post too, or turn it off again.
-- **The Board gallery (X-6) is the explorations board's cards**, not the
-  Factory board's. A change to the Factory's cards is looked at with a mocked
-  read, as above ([environment](../features/environment.md)).
-- **A new row can push a full index over its limit.** One row in
-  `features/index.md` took it from 1,186 to 1,205 words. Keep: link a new
-  page from its feature page and leave the index alone when it is near the
-  limit.
 - **`prettier --write` on a whole package changes files the card never
   touched.** Run it on the folders the card changes.
-- **The builder's shell can look at the page.** One command that starts the
-  demo server and Vite (`nohup`, the copy's own ports) and waits with `curl
---retry` leaves them up for the browser tools; see
-  [trying Kobble in a copy](trying-kobble-in-a-copy.md).
-- **A card the card's words call "an action" may already be an existing
-  tool.** Card 577 asked for a card when Sprocket "makes a signal"; Sprocket
-  has no such tool, its `add_exploration` parks an idea as a signal and says
-  its number. Keep: before adding a tool for a card's words, read the plugs'
-  hand-offs (`support.ts` of each extension) for the one that already does it.
-- **What Sprocket did is shown from what the tool did, not from what Sprocket
-  wrote.** The tool says it (`Done.shown`, `Button.shown`), the talk writes a
-  `did` block at the end of the answer, and the chat draws it
-  (`packages/dashboard/src/lib/persona-proposal.ts`). Keep: the block holds
-  data only (the words are the page's, in three languages); a block
-  is stripped in `spoken()`, or a voice call reads it aloud;
-  the chat must not import an address helper from an extension, so
-  `signalPath` and `cardPath` live in `lib/routes.ts`
-  ([run](../../../factory/runs/issue-577-sprocket-action-cards.md),
-  [action cards](../features/sprocket-cards.md)).
-- **`useFactoryState()` opens a stream of its own on every call**, and a
-  browser keeps only about six to one server. A part that only needs the state
-  uses `useStateRead` (`packages/dashboard/src/api/live.ts`); the page's own
-  stream keeps it up to date.
-- **The sign names a step by its name, not its id.** The page finds the step
-  on the line by that name and takes the id for the words in the language
-  shown (`step-names.ts`). A card that is not building has no step in its
-  sign: its last run's last step (`/api/kobble/factory/runs`) is where it
-  stopped, known only on the computer that built it.
 - **`Date.now()` in a component fails the lint (`react-hooks/purity`).** Give
   the function a default argument (`now = Date.now()`) and pass `undefined`
   ([run](../../../factory/runs/issue-638-building-card-shows-its-step.md)).
@@ -112,15 +59,11 @@
   `plugInto` became one object, `Talk.finish` a field instead of a
   constructor option, and a long list of buttons was split in two. Plan the
   shape for them instead of finding out at the commit.
-- **A read whose address changes keeps its answer only while it loads.**
-  TanStack's `keepPreviousData` fills the gap while the new address is
-  pending, not once it has failed, and shares structure only inside one
-  address. Keep: `useRead(path, schema, { keep: true })` also falls back to
-  the cache's newest answer at the same address without its query string and
-  shares the new answer with it (`packages/dashboard/src/api/query.ts`), so
-  a failed read keeps the board and unchanged cards keep their objects
-  ([run](../../../factory/runs/issue-643-factory-redraw-only-what-changed.md)).
 - **The page's tests have no DOM, and only `.ts` modules with `.ts` imports
   load.** A `memo` cannot be rendered twice in a test. Keep: put the logic
   in a `.ts` module and test the identity `memo` relies on; leave "does not
   draw again" to the browser check.
+
+More, each on a page of its own: [the page's data](page-data.md),
+[looking at the page](looking-at-the-page.md) and
+[a page at its limit](size-limits-docs.md).

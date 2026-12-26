@@ -62,5 +62,5 @@ Chosen: remove husky and carry the team's commands over.
 
 ## More Information
 
-[Setup: the project files the core owns](../reference/features/setup.md#the-project-files-the-core-owns),
+[Setup: the project files the core owns](../reference/features/project-files.md#the-project-files-the-core-owns),
 [decision 0015](0015-the-core-overwrites-what-it-owns.md).

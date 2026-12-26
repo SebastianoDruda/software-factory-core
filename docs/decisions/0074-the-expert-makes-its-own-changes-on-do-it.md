@@ -67,4 +67,4 @@ Doodle in the team's words, naming the fix while Tinker works, and Tidy up.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md).
+[Doodle and the Expert](../reference/features/doodle-and-expert.md).

@@ -65,4 +65,4 @@ Chosen: the phone follows the board.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md) · [Phone apps show on a phone's screen](0038-phone-apps-on-a-phone-screen.md).
+[The screen a prototype is seen on](../reference/features/prototype-screens.md) · [Phone apps show on a phone's screen](0038-phone-apps-on-a-phone-screen.md).

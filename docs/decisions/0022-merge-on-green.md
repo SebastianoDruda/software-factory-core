@@ -63,4 +63,4 @@ work; a signal says the same when Signals is installed.
 ## More Information
 
 `packages/server/src/extensions/factory/builder/merge-on-green.ts`;
-[the Factory](../reference/features/factory.md#the-builder).
+[The builder](../reference/features/builder.md#the-builder).
