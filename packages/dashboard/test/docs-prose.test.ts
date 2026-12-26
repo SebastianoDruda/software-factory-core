@@ -56,9 +56,12 @@ test("an example newer than this Kobble shows as its code", async () => {
     "/src/features/docs/docs-context.ts",
   );
   const { i18n } = await vite.ssrLoadModule("/src/i18n/messages.ts");
-  const card = createElement(ExampleCard as ComponentType<object>, {
-    example: { kind: "good", words: "New", code: "<NotYetThere />" },
-  });
+  const card = createElement(
+    ExampleCard as ComponentType<{ example: object }>,
+    {
+      example: { kind: "good", words: "New", code: "<NotYetThere />" },
+    },
+  );
   const docs = {
     pages: [],
     drawn: true,
