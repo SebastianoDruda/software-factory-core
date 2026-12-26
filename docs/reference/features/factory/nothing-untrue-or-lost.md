@@ -57,6 +57,10 @@ Build and Mimic make a card (`card new … --found-while N`) for a fault they
 notice and do not fix, after looking whether there is one: three at most on a
 card, never a wish or a matter of taste.
 
+A board kept on this computer is in the project's folder and left out of git,
+so a copy has none of it. A card command run in a copy uses the project's
+board (`packages/server/src/cards/project-board.ts`).
+
 ## Promises as tests
 
 The kits' rules ask a backend to try every route that gives out or changes
@@ -68,7 +72,7 @@ named in the text (`packages/kits/rules/`).
 
 `packages/knowledge-base/test/naming.test.ts`,
 `packages/server/test/pages-named.test.ts`, `made-up.test.ts`,
-`builder-part-left.test.ts`. A real Bolt and Mimic on five tiny made-up
+`builder-part-left.test.ts`, `card-in-copy.test.ts`. A real Bolt and Mimic on five tiny made-up
 projects, three runs each, caught every mistake with these words, and every
 comparable one without them too: projects that small show no difference. Not
 tried: large projects.

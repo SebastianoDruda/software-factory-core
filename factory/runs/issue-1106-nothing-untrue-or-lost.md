@@ -40,7 +40,6 @@ A page that names no file; a wish written as a fact long ago; two lists of langu
 
 ## Later
 
-- A card made with `card new` from a factory copy whose board is kept on this computer is written into the copy's records: it reaches the board only when the branch merges (seen in the code, not tried).
 - Suggestion for the core: the copy has no example settings file for `packages/server` and `packages/dashboard`.
 
 Knowledge base: decision 1106 and the page `docs/reference/features/factory/nothing-untrue-or-lost.md`.
@@ -66,3 +65,8 @@ Journeys, on the demo with a real Bolt and Mimic (card #921, two parts, one held
 ## Change list for Build
 
 1. "This computer" board: a noticed fault cannot become a card from a factory copy. In the copy, `card new … --found-while N` answers "Cards from local come later" (no `board.json` there); with `board.json` it answers "There is no card #N" (`factory/kobble/cards/` is git-ignored, so the copy has none), and without `--found-while` it would write into the copy and vanish with it. Make the `card` command in a factory copy use the project's own board, with a test from a real worktree. The "Later" line above about the merge is wrong: the file is ignored.
+
+### Change list, done
+
+1. `card` commands in a factory copy now use the project's board when it is kept on this computer (`cards/project-board.ts`, `cardsHere` in `cards/command.ts`). The test `card-in-copy.test.ts` failed with "Cards from local come later" first, and passes with the factory at the top and in a subfolder. Also run through the real command line on a scratch project: the card landed in the project's Backlog and nothing was written in the copy. The GitHub path is unchanged (its `board.json` comes with the copy) and was not tried against GitHub. A real Bolt making such a card was not run again.
+
