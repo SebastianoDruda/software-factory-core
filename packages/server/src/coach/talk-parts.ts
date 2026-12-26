@@ -2,6 +2,8 @@
 // what the coach's tools are called for the owner, why a turn failed, the
 // map after the owner's own change, and where messages go.
 
+import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
+
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
 import { Refused } from "../refused.ts";
 import { SHOWN, toolOf } from "./kept-steps.ts";
@@ -73,4 +75,17 @@ export function changedMap(map: Draft, change: ChangeDraft): Draft {
     icon: "person",
     confirmed: true,
   }).draft;
+}
+
+// A run that throws is a turn that failed: never one left working, which
+// nothing could stop.
+export async function ran(
+  claude: Claude,
+  options: RunOptions,
+): Promise<ClaudeResult> {
+  try {
+    return await claude.run(options);
+  } catch (error) {
+    return { ok: false, text: "", error: String(error) };
+  }
 }

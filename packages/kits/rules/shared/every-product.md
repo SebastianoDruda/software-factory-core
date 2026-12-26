@@ -32,8 +32,9 @@ A product's own `BLUEPRINT.md`, and the team's conventions in
 A working copy has none of the owner's keys or accounts, so what needs one has
 a made-up twin beside the real one (the same pretend answers the tests use):
 
-- One setting swaps it in, never by default. A prototype or trial copy always
-  gets the twin, the real product never. `product.json` declares it:
+- One setting swaps it in, never by default. A prototype or trial copy gets
+  the twin (a trial copy the real one only with a `setup` entry for trying set
+  up), the real product never. `product.json` declares it:
   `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
 - A feature behind sign-in needs a made-up login, `"signIn": { "user": "…",
 "password": "…" }` inside `standIns`; the product creates that user itself

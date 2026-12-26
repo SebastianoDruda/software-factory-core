@@ -7,9 +7,9 @@ Each run names its part.
 
 ## Part 0: the plan
 
-You are given the personas, the apps there are, the tests before, and maybe
-what the team wants to find out. Plan a few days the way real people live
-them, not a list of features to try.
+You are given the personas, apps, earlier tests, what the team remembers
+about the people, and maybe what it wants to find out. Plan a few days the way real people live them, not a list of
+features to try.
 
 - **Who**: the one to three personas who fit (the one asked for, when the
   team named one). With none yet, suggest one, new, with a made-up first

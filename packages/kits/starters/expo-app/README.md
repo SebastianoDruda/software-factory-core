@@ -73,7 +73,8 @@ When the app gets a new kind of record, read its table in `prototype/start.ts` a
 
 ## Checks
 
-- `npm run verify` runs every check and stops at the first failure: format, lint and import rules, types, unused code, copy-paste, Jest tests with coverage, a normal build without prototype code (`check:prototypes`), and Expo's dependency and configuration checks.
+- `npm run verify` runs every check and stops at the first failure: format, lint and import rules, types, unused code, copy-paste, Jest tests with coverage, a normal build without prototype code (`check:prototypes`), and Expo's dependency and configuration checks
+  (a newer Expo release: `npm run versions:fit`).
 - The Jest tests in `test/journeys/` open the real app against the pretend backend (MSW, `prototype/pretend-backend.ts`, shared with the prototype); `test/journeys/prototype.test.tsx` opens the app in every situation of the prototype and checks what the page tells the factory; `test/unit/` and `test/rules/` hold the rest. The tests never read `.env`.
 - A single test runs with `npx jest --runInBand test/journeys/<name>.test.tsx`.
 - `npm run export:android` and `npm run export:ios` check that the app bundles; they do not replace a device check.

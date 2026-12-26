@@ -29,13 +29,18 @@
   file whose tests together take longer than `--test-timeout` still passes.
   Keep: a slow file is not stopped as a whole; look at its single tests
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
-
 - **A whole check with its parts side by side leaves the tests less of the
   computer.** With three other parts beside them, and other cards' checks
   running, tests that wait for work to settle ran out of their ten seconds.
   Keep: Kobble's `verify:all` runs one part beside the tests, and the wait for
   work to settle is the tests' one long limit
   ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
+- **Shares of a computer-wide thing run out when several cards are built at
+  once.** Each test file holds a few copy places; there were only twelve
+  shares for the whole computer, and a full run failed in whole files with "No
+  free copy places". Keep: a share is as small as the tests need, so the runs
+  of several cards fit side by side (`scripts/test-ports.ts`)
+  ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's
   tests waited 400 × 25 ms for the work to settle, others 5 seconds: enough
   alone, but with other cards testing at once (load near 30 on 12 cores) many

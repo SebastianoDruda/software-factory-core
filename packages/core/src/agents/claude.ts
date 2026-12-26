@@ -1,6 +1,8 @@
 // How the factory runs Claude Code unattended in a working copy: the
 // settings of one run (one turn of a conversation) for any agent.
 
+import { extname, join } from "node:path";
+
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
 
@@ -22,6 +24,9 @@ const DISALLOWED = [
   "Bash(sleep *)",
   "PowerShell(sleep *)",
   "PowerShell(Start-Sleep *)",
+  // The test accounts' keys the owner set up for trying (the server's
+  // trial-values.ts): the products read them, no agent does.
+  "Read(~/.software-factory/trying/**)",
 ];
 const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 
@@ -101,6 +106,12 @@ export type RunOptions = {
   // With readOnly: the one folder, outside the working copy, where Edit and
   // Write are allowed (an agent that reads one copy and changes another).
   editFolder?: string;
+  // With readOnly: files and folders inside the working copy it may write
+  // all the same (the shared memory).
+  writable?: string[];
+  // With writable: what the agent is told right after it writes one of
+  // those places.
+  afterWrite?: string;
   // More tools it may not use, for example "Read(**/.env*)".
   deny?: string[];
   // More commands it may run without Claude Code's auto mode judging them,
@@ -137,6 +148,7 @@ export function claudeArgs(options: RunOptions, input = false): string[] {
   if (options.mcp)
     args.push(...mcpArgs([options.mcp, ...(options.alsoMcp ?? [])]));
   if (options.editFolder) args.push("--add-dir", options.editFolder);
+  if (guards(options)) args.push("--settings", guardSettings(options));
   args.push(...conversationArgs(options));
   // The prompt arrives on standard input, so the tool lists can come last.
   args.push("--allowedTools", ...allowedFor(options));
@@ -200,8 +212,44 @@ function mcpArgs(servers: Mcp[]) {
 function disallowedFor(options: RunOptions): string[] {
   const deny = [...DISALLOWED, ...(options.deny ?? [])];
   if (!options.readOnly) return deny;
+  if (guards(options)) return [...deny, "NotebookEdit"];
   if (!options.editFolder) return [...deny, ...READ_ONLY];
   return [...deny, "NotebookEdit", `Edit(/${options.cwd}/**)`];
+}
+
+// An agent that only reads, but writes some places in its copy.
+function guards(options: RunOptions): boolean {
+  return Boolean(options.readOnly && options.writable?.length);
+}
+
+// The hook that keeps its writing to those places (write-guard.ts; compiled
+// to .js in a release).
+const GUARD = join(
+  import.meta.dirname,
+  `write-guard${extname(import.meta.filename)}`,
+);
+
+function guardSettings(options: RunOptions): string {
+  const { writable = [], editFolder, afterWrite } = options;
+  const places = [...writable, ...(editFolder ? [editFolder] : [])];
+  return JSON.stringify({
+    hooks: {
+      PreToolUse: [guardHook(places)],
+      ...(afterWrite
+        ? { PostToolUse: [guardHook(["--after", afterWrite, ...writable])] }
+        : {}),
+    },
+  });
+}
+
+function guardHook(words: string[]) {
+  const command = [process.execPath, GUARD, ...words]
+    .map((word) => JSON.stringify(word))
+    .join(" ");
+  return {
+    matcher: "Edit|Write|MultiEdit|NotebookEdit",
+    hooks: [{ type: "command", command }],
+  };
 }
 
 // What an agent needs from Claude Code: one turn of a conversation (a real

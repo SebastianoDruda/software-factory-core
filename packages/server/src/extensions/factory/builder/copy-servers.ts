@@ -25,6 +25,7 @@ import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { closedParts } from "../../../outside/closed-copy.ts";
 import { placeOf } from "./copy-env.ts";
+import { withTrialValues } from "./copy-trying.ts";
 import { isScreen, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { didNotStart, stillRunning } from "./screens-failed.ts";
@@ -57,7 +58,11 @@ export function copyParts(
   const moved = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
   const parts = withCopyEnv(moved, loaded.products, copy);
   return options.standIns
-    ? closedParts(withStandIns(parts, loaded.products, copy), copy)
+    ? withTrialValues(
+        closedParts(withStandIns(parts, loaded.products, copy), copy),
+        loaded.products,
+        copy,
+      )
     : parts;
 }
 

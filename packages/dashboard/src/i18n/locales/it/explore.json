@@ -67,6 +67,19 @@
     "drawing": "Schizzo",
     "card": "Scheda"
   },
+  "memory": {
+    "title": "Memoria condivisa",
+    "clash": "Qualcun altro ha cambiato la stessa parte di {{path}} nello stesso momento. Restano le parole più recenti. Va bene così?",
+    "held": "Per ora la cartella “{{folder}}” resta su questo computer. Si può condividere con tutti? Rispondi qui.",
+    "screened": "{{path}} contiene {{what}}, quindi questa modifica resta su questo computer.",
+    "carried": "Riportato dalle note private dell’IA, ora visibile a tutti: {{words}}",
+    "holds": {
+      "key": "una chiave o una password",
+      "email": "un indirizzo email",
+      "address": "un indirizzo di casa",
+      "name": "il nome di una persona"
+    }
+  },
   "talk": {
     "role": "Ci ragiona con te e disegna sulla lavagna",
     "talk": "Parla con il kobold",

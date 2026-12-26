@@ -88,6 +88,7 @@ export function world(
       }));
     },
     change: (signal) => signal,
+    interviews: () => [],
   };
   const posted: { title: string; body: string }[] = [];
   let changes = 0;

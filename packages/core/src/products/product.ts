@@ -16,12 +16,13 @@ import { verifySchema } from "./verify-parts.ts";
 
 const command = z.string().min(1);
 
-// A key the product needs from outside that only its owner can get (the
-// keys of a sign-in with Google, a service's API key). The builder names it
-// here once the product needs it; the factory asks the owner for it and
-// keeps it in the product's own .env, which no agent ever reads
-// (the server's product-keys.ts).
-const setupNeedSchema = z.object({
+// Something the product needs from outside that only its owner can get (the
+// keys of a sign-in with Google, a service's API key, a test account). The
+// builder names it here once the product needs it; the factory asks the owner
+// for it. A key for the app is kept in the product's own .env, which no agent
+// ever reads; a value only for trying is kept outside the project and reaches
+// only a card's trial copy (the server's product-keys.ts, trial-values.ts).
+const setupNeedShape = z.object({
   // The setting the product reads ("GOOGLE_CLIENT_ID").
   key: z.string().regex(/^[A-Z][A-Z0-9_]*$/, "capitals, digits and _"),
   // What people call it ("Google sign-in: client ID").
@@ -34,7 +35,22 @@ const setupNeedSchema = z.object({
   link: z.url().optional(),
   // The card that needed it.
   card: z.number().int().positive().optional(),
+  // "trying": only to try the product, such as a test account.
+  for: z.enum(["app", "trying"]).default("app"),
+  // False for what is no secret, such as a project's name.
+  secret: z.boolean().default(true),
+  // How the service's test keys start ("sk_test_"): others are refused.
+  testKey: z.string().min(1).optional(),
+  // The hosts a trial copy may reach once it is set up ("api.stripe.com").
+  reaches: z
+    .array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, "a host's name"))
+    .default([]),
 });
+
+const setupNeedSchema = setupNeedShape.refine(
+  (need) => need.for === "trying" || need.reaches.length === 0,
+  { message: "only an entry for trying reaches a service", path: ["reaches"] },
+);
 
 export const productSchema = z.object({
   // Short and stable: used in branches, addresses and ids ("shop-app").
