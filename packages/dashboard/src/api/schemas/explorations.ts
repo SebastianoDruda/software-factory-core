@@ -10,6 +10,7 @@ import {
 } from "../../../../core/src/kobble/face.ts";
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
 import { askSchema } from "../../../../core/src/kobble/ask.ts";
+import { memoryNoteSchema } from "../../../../core/src/kobble/memory-note.ts";
 import {
   expertChangedSchema,
   expertPointSchema,
@@ -173,6 +174,7 @@ const saidSchema = z.object({
   changed: expertChangedSchema.optional(),
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),
+  memory: z.array(memoryNoteSchema).optional(),
   // The pictures the team put in a message of theirs (file names).
   pictures: z.array(z.string()).optional(),
 });

@@ -66,6 +66,19 @@
     "drawing": "Sketch",
     "card": "Card"
   },
+  "memory": {
+    "title": "Shared memory",
+    "clash": "Somebody else changed the same part of {{path}} at the same time. The newer words are kept. Is that right?",
+    "held": "The folder “{{folder}}” stays on this computer for now. May it be shared with everybody? Answer here.",
+    "screened": "{{path}} holds {{what}}, so this change stays on this computer.",
+    "carried": "Carried over from the AI’s private notes, for everybody to see: {{words}}",
+    "holds": {
+      "key": "a key or password",
+      "email": "an email address",
+      "address": "a street address",
+      "name": "a person’s name"
+    }
+  },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
     "talk": "Talk to the kobold",

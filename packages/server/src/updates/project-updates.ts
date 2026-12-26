@@ -17,7 +17,7 @@
 import { run } from "@software-factory/core";
 
 import { baseBranchFrom } from "../base-branch.ts";
-import { clearTheWay, coveredIgnores } from "./in-the-way.ts";
+import { clearTheWay, givenUp } from "./in-the-way.ts";
 
 export type UpdatesState = {
   // The owner's "Update by itself" switch, kept per computer.
@@ -285,7 +285,7 @@ export class ProjectUpdates {
   }
 
   private covered(changed: string[]): Promise<string[]> {
-    return coveredIgnores(this.git, changed, `origin/${this.branch}`);
+    return givenUp(this.git, changed, `origin/${this.branch}`);
   }
 
   // The lock files changed here that the new changes change too, put back

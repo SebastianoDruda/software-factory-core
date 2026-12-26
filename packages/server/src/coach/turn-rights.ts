@@ -14,6 +14,8 @@ export type TurnRights = Pick<
   | "instructions"
   | "alsoMcp"
   | "editFolder"
+  | "writable"
+  | "afterWrite"
   | "model"
   | "effort"
   | "timeLimitMs"

@@ -69,6 +69,6 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [Steering a kobold](steering.md)                                 | Words said while a kobold works                                                                        | the core     | every chat          |
 | [Voice](voice.md)                                                | Talking instead of typing, on this computer                                                            | the core     | setup, explorations |
 | [The theme](theme.md)                                            | The company's look, in `factory/theme.css`                                                             | the core     | every page          |
-| [The knowledge base](knowledge-base.md)                          | Its shape, kept in every factory                                                                       | the core     | `docs/`             |
+| [The knowledge base](knowledge-base.md)                          | Its shape, and [the shared memory](shared-memory.md)                                                   | the core     | `docs/`             |
 
 How these pieces fit together: [how Kobble is built](../../explanation/how-kobble-is-built.md).

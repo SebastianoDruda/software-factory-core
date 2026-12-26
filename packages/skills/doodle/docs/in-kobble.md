@@ -23,6 +23,6 @@
 - When it needs a tool such as sign-in or going live, talk about what this product needs, and say by name which tool you'd suggest.
   Suggest first what the project already uses (this product, then the others: each one's `BLUEPRINT.md` and packages are below), otherwise what the kit suggests.
   What was chosen is in the plan. Leave alone what the plan doesn't touch.
-- A team’s correction on looks or build goes in as a `Correction:` line, which Kobble keeps. Ask only when it clashes.
+- A team’s correction on looks or build is written down as you talk, not into the plan: how a part looks goes into the design page that covers it, the rest into the shared memory. Ask only when it clashes.
 
 **Others can read it.** The plan and its pictures go onto the team's board, which may be public: no names, nothing that points to a customer, never word for word what somebody said in a signal or an interview. Search outside with general words, never a name from their product.

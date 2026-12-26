@@ -11,7 +11,7 @@ import { OPENING } from "./opening.ts";
 import type { TalksOptions } from "./talks-options.ts";
 import { InWindow, WINDOW_START } from "./in-window.ts";
 import { ownPagesNow } from "./doodle-files.ts";
-import { doodleInstructions, rightsFor, turnPrompt } from "./turn-prompt.ts";
+import { doodleInstructions, doodleRights, turnPrompt } from "./turn-prompt.ts";
 import { boardToolsOf } from "./talk-tools-of.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -36,6 +36,8 @@ import { Asking } from "./asks.ts";
 import { boardActed } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
+import { keptFile } from "../../memory/agents.ts";
+import { memoryInTurn } from "./memory-lines.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers } from "./doodle-browser.ts";
@@ -279,6 +281,7 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
+    const memory = memoryInTurn(this.options.project, talk);
     const prompt = turnPrompt(
       store,
       id,
@@ -288,12 +291,12 @@ export class ExplorationTalks {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],
         situations: situationsNote(this.options.worlds.situationsOf(id)),
-        ourWay: ownPagesNow(this.options.root ?? ""),
+        ourWay: [...ownPagesNow(this.options.root ?? ""), ...memory.words],
         ...(spokenIn ? { spokenIn } : {}),
       },
     );
     const answered = await talk.answer(prompt, spokenIn, {
-      ...rightsFor({
+      ...doodleRights({
         root: this.options.root ?? "",
         project: this.options.project,
         exploration: id,
@@ -313,6 +316,7 @@ export class ExplorationTalks {
       { id, talk, answered },
     );
     if (answered) {
+      memory.say();
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
       this.news.giveBack(id, news);
@@ -351,7 +355,7 @@ export class ExplorationTalks {
       },
     });
     talk.serveToolsAt(`${this.toolsUrl}/${id}`);
-    talk.keepSteps();
+    talk.keepSteps(keptFile(this.options.project));
     this.talks.set(id, talk);
     return talk;
   }

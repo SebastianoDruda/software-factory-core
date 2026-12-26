@@ -52,6 +52,7 @@ const ICONS: Record<string, LucideIcon> = {
   dig_deeper: Hammer,
   prototype: Hammer,
   edit: Pencil,
+  memory: Pencil,
   run: SquareTerminal,
 };
 

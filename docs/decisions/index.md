@@ -87,6 +87,7 @@ one choice each, with the options considered and the reasons.
 - [1006: The usage log is on by default, while only test users use Kobble](1006-the-usage-log-is-on-by-default.md)
 - [1023: A line an agent reads stays only when it passes one test](1023-a-line-stays-only-when-it-passes-the-test.md)
 - [1025: Nothing leaves Signals without a person](1025-nothing-leaves-signals-without-a-person.md)
+- [1028: One shared memory, written while people talk](1028-one-shared-memory.md)
 - [1041: Try it's word decides whether a card merges](1041-try-its-word-decides-a-merge.md)
 - [1053: Merging does not hold up the factory: checks side by side, tested once, tested together](1053-merging-does-not-hold-up-the-factory.md)
 - [1054: What exists is real, what is new is mocked](1054-real-backend-only-the-new-is-mocked.md)

@@ -4,7 +4,8 @@
 // small line of its own, in the person's language, from its name; Markdown
 // shows nothing of it anywhere else. Reading and searching is one step,
 // "read"; changing a file is "edit" and a command "run" (Doodle building a
-// prototype); the same step twice in a row is kept once. A quick question
+// prototype), and writing the shared memory or a design page is "memory"; the
+// same step twice in a row is kept once. A quick question
 // that was shown is the last thing of a turn: the words written after it are
 // dropped, live and kept (the page shows no line for the step itself), while
 // the steps after it are still kept.
@@ -105,7 +106,17 @@ export class KeptSteps {
   private live = "";
   // Whether a quick question was shown in this turn: nothing is said after.
   private asked = false;
+  // Whether this turn was reminded to say what it kept.
+  private reminded = false;
+  // Which files are the shared memory's (its design pages too).
+  private isKept: (about: string) => boolean;
+
+  constructor(isKept: (about: string) => boolean = () => false) {
+    this.isKept = isKept;
+  }
+
   start(): void {
+    this.reminded = false;
     this.said = "";
     this.seen = "";
     this.live = "";
@@ -122,14 +133,32 @@ export class KeptSteps {
   // that was a step, null when it was not (or the same step again).
   took(line: string): string | null {
     if (line.startsWith(TOOL_FAILED)) return this.failed();
-    const step = stepOf(line, this.live);
-    if (!step) return null;
+    const found = stepOf(line, this.live);
+    if (!found) return null;
+    const step = this.named(found);
     const words = this.after();
     this.seen = this.live;
     if (!words && this.said.endsWith(mark(step))) return null;
     this.said = joined(this.said, words, mark(step));
     if (isAsk(step)) this.asked = true;
     return this.said;
+  }
+
+  private named(step: string): string {
+    const about = /^edit \| (.*)$/.exec(step)?.[1];
+    return about && this.isKept(about) ? `memory | ${about}` : step;
+  }
+
+  // Whether something was kept and no words came after it; true once a turn,
+  // so whoever asks for those words never holds the turn up twice.
+  keptUnsaid(): boolean {
+    if (this.reminded) return false;
+    const shown = joined(this.said, this.after());
+    const at = shown.lastIndexOf("<!-- step: memory ");
+    if (at < 0) return false;
+    const words = shown.slice(at).replace(new RegExp(STEP_MARK, "g"), "");
+    this.reminded = words.trim() === "";
+    return this.reminded;
   }
 
   // A tool answered with an error: when the step before was a drawing, it

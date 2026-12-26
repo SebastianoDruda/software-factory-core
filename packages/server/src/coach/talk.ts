@@ -26,6 +26,7 @@ import {
   placed,
   plain,
   problemOf,
+  ran,
   unmarked,
 } from "./talk-parts.ts";
 import type { TurnRights } from "./turn-rights.ts";
@@ -123,8 +124,13 @@ export class Talk {
   }
 
   // The coach's words keep the steps it takes between them.
-  keepSteps(): void {
-    this.kept = new KeptSteps();
+  keepSteps(isKept?: (about: string) => boolean): void {
+    this.kept = new KeptSteps(isKept);
+  }
+
+  // Whether it wrote the shared memory and has not said so (kept-steps.ts).
+  keptUnsaid(): boolean {
+    return this.kept?.keptUnsaid() ?? false;
   }
 
   // Where the server answers the coach's tools, once it listens.
@@ -235,7 +241,7 @@ export class Talk {
     this.kept?.start();
     this.last = { spokenIn, rights };
     this.changed();
-    const result = await this.claude.run(this.turn(text, spokenIn, rights));
+    const result = await ran(this.claude, this.turn(text, spokenIn, rights));
     this.ended(result);
     this.answerWaiting();
     return result.ok;

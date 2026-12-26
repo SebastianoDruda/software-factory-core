@@ -27,6 +27,7 @@ import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
 import { SentPictures } from "./chat-pictures";
+import { MemoryLines } from "./memory-lines";
 import { Said } from "./said";
 import { endsWithStep, piecesOf, withoutQuestion } from "./said-pieces";
 import { useDoing } from "./use-doing";
@@ -137,6 +138,7 @@ function Message({
           />
         )}
         {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
+        {message.memory && <MemoryLines notes={message.memory} />}
       </ChatTheirs>
     );
   return (

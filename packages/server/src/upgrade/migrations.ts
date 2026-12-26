@@ -45,6 +45,7 @@ import { productRulesMoved } from "./product-rules-moved.ts";
 import { prototypeBackendSaid } from "./prototype-backend.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
+import { sharedMemory } from "./shared-memory.ts";
 
 export type UpgradeContext = {
   // The project, and its factory folder in it.
@@ -279,6 +280,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A phone app's version checks fail on a newer small release of Expo only when the change touches its packages",
     run: expoVersionChecks,
+  },
+  {
+    version: "0.16.8",
+    about:
+      "The project's shared memory (factory/memory/), with what the Expert and Sieve had learned",
+    run: sharedMemory,
   },
 ];
 
