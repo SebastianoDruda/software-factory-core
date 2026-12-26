@@ -16,6 +16,8 @@ import { stopTree } from "@software-factory/launcher";
 
 import { qrOf } from "../qr.ts";
 import { runningFrom } from "./adopt.ts";
+import { changedRun } from "./mode-change.ts";
+import { prototypeSetup } from "./mode-setup.ts";
 import { OneAtATime } from "./one-at-a-time.ts";
 import { endStrays, keepStartLog } from "./strays.ts";
 import { tryStart } from "./mode-trial.ts";
@@ -35,7 +37,15 @@ import { knownIn, pickedSituation } from "./own-situations.ts";
 import { setVersionAddress } from "./set-address.ts";
 import { switchVersionTo } from "./switch-to.ts";
 import { startingNow, stoppedRun, type VersionRun } from "./version-run.ts";
-import { companyOf, phoneUrlIn, type PrototypeCopy, urlIn } from "./copies.ts";
+import {
+  backendIn,
+  companyOf,
+  phoneUrlIn,
+  type PrototypeCopy,
+  urlIn,
+} from "./copies.ts";
+import { Mocks } from "./mocks/host.ts";
+import { endedChange } from "./mode-ended.ts";
 import { versionWorkspace } from "./workspace.ts";
 
 export type { VersionRun } from "./version-run.ts";
@@ -55,6 +65,12 @@ export class PrototypeMode {
   private readonly listeners: ModeListener[] = [];
   // Starting, stopping and starting again, one at a time per version.
   private readonly lane = new OneAtATime();
+  // The mock server beside each prototype (mocks/).
+  private readonly mocks = new Mocks((key) => {
+    const [idea = "", version = ""] = key.split("/");
+    if (this.runOf(idea, version).state === "running")
+      this.set(idea, version, {});
+  });
 
   constructor(options: ModeOptions) {
     this.options = options;
@@ -92,14 +108,7 @@ export class PrototypeMode {
     // was last in.
     const folder = this.folderOf(idea, version);
     const seen = this.runs.has(key) ? now : rememberedRun(folder, now);
-    const run = { ...seen, ...change };
-    // A switch ends when the version runs (it shows the situation) or not.
-    if (change.state === "running" && run.switching !== undefined)
-      run.situation = run.switching;
-    if (change.state && change.state !== "starting") delete run.switching;
-    if (run.state !== "starting") run.start = null;
-    if (run.making && !now.making) run.since = new Date().toISOString();
-    if (run.state !== "failed") run.output = [];
+    const run = changedRun(now, seen, change, () => this.mocks.listed(key));
     this.runs.set(key, run);
     keepVersion(folder, seen, run);
     for (const listener of this.listeners) listener.changed?.(now, run);
@@ -119,7 +128,7 @@ export class PrototypeMode {
   // The start command the project names (written by the team, or worked
   // out by Doodle's build, kept as "tinker"), and who worked it out; none when there is none.
   startOf(): { command: string; by: "tinker" | null } | null {
-    const prototype = this.setupOf();
+    const prototype = prototypeSetup(this.options.root);
     return prototype
       ? { command: prototype.start, by: prototype.by ?? null }
       : null;
@@ -128,7 +137,7 @@ export class PrototypeMode {
   // Whether the project says how to start a prototype again from fresh
   // data (its reset command in factory.json).
   canStartOver(): boolean {
-    return this.setupOf()?.reset !== undefined;
+    return prototypeSetup(this.options.root)?.reset !== undefined;
   }
 
   // The situation a version runs in, or is being made for: the one last
@@ -146,17 +155,6 @@ export class PrototypeMode {
   // Switches a version to a situation (switch-to.ts).
   switchTo(idea: string, version: string, s: string): Promise<VersionRun> {
     return switchVersionTo(this, idea, version, s);
-  }
-
-  // The company file's prototype commands; none when it names none or
-  // cannot be read.
-  private setupOf() {
-    try {
-      return companyOf(this.options.root).prototype ?? null;
-    } catch (error) {
-      if (error instanceof Refused) return null;
-      throw error;
-    }
   }
 
   // Starts the version with the project's start command, in its copy (made
@@ -205,7 +203,7 @@ export class PrototypeMode {
   }
 
   private async againNow(idea: string, version: string): Promise<VersionRun> {
-    const reset = this.setupOf()?.reset;
+    const reset = prototypeSetup(this.options.root)?.reset;
     if (!reset)
       throw new Refused(
         "This prototype cannot start over: the project has no reset command (prototype.reset in factory.json).",
@@ -216,6 +214,7 @@ export class PrototypeMode {
       this.set(idea, version, { state: "failed", ...failedWith(lines) });
       return this.runOf(idea, version);
     }
+    this.mocks.forget(this.copyOf(idea, version).folder);
     return this.bringUp(idea, version, reset);
   }
 
@@ -249,10 +248,12 @@ export class PrototypeMode {
       return this.runOf(idea, version);
     }
     const running = adopt ? await runningFrom(copy.folder) : null;
+    await this.mocks.start(keyOf(idea, version), copy.folder, running !== null);
     // Closed while its copy was made: its command does not run.
-    if (closings !== this.closings)
+    if (closings !== this.closings) {
+      this.mocks.stop(keyOf(idea, version));
       this.set(idea, version, { state: "stopped", start: null });
-    else if (running)
+    } else if (running)
       this.set(idea, version, { state: "running", url: running });
     else {
       endStrays(copy.folder, this.children.get(keyOf(idea, version))?.pid);
@@ -287,6 +288,7 @@ export class PrototypeMode {
     const key = keyOf(idea, version);
     const copy = this.broughtUp.get(key) ?? this.copyOf(idea, version);
     this.end(key);
+    this.mocks.stop(key);
     const stop = companyOf(this.options.root).prototype?.stop;
     if (!stop || !existsSync(copy.folder)) return null;
     const { code, lines } = await finished(spawnIn(copy, stop));
@@ -319,6 +321,7 @@ export class PrototypeMode {
   close(): void {
     this.closings += 1;
     for (const key of [...this.children.keys()]) this.end(key);
+    this.mocks.close();
   }
 
   // The start command, running: its address once it says it, and why when
@@ -335,11 +338,12 @@ export class PrototypeMode {
     this.end(key);
     // Told the situation it starts in, when the project names situations.
     const situation = this.situationOf(idea, version);
-    const child = spawnIn(
-      copy,
-      command,
-      situation ? { FACTORY_SITUATION: situation } : {},
-    );
+    const mocks = this.mocks.url(key);
+    const child = spawnIn(copy, command, {
+      ...(situation ? { FACTORY_SITUATION: situation } : {}),
+      // The app's backend address points at it.
+      ...(mocks ? { FACTORY_MOCKS_URL: mocks } : {}),
+    });
     this.children.set(key, child);
     const since = this.runOf(idea, version).start?.since;
     const step = (line: string | null) => ({
@@ -350,6 +354,8 @@ export class PrototypeMode {
     this.set(idea, version, { start: step(null) });
     const heard = (line: string) => {
       keepStartLog(copy.folder, line);
+      const backend = backendIn(line);
+      if (backend) this.mocks.backend(key, backend);
       const url = urlIn(line);
       const phone = phoneUrlIn(line);
       if (url) this.set(idea, version, { state: "running", url });
@@ -361,29 +367,17 @@ export class PrototypeMode {
     void finished(child, heard).then(({ code, lines }) => {
       if (this.children.get(key) !== child) return;
       this.children.delete(key);
-      const { state, url } = this.runOf(idea, version);
       keepStartLog(copy.folder, `start command ended (code ${String(code)})`);
-      if (code !== 0 || state === "running") {
-        this.set(idea, version, {
-          state: "failed",
-          ...failedWith(lines),
-          ...(code === 0
-            ? { problem: "Its start command ended by itself." }
-            : {}),
-        });
-        // It had come up: it crashed (one that never came up did not).
-        if (state === "running")
-          for (const listener of this.listeners)
-            listener.crashed?.(idea, version);
-      } else if (state === "starting" || url === null) {
-        // Never left running with no address to open.
-        this.set(idea, version, {
-          state: "failed",
-          ...failedWith(lines),
-          problem:
-            "It started, but did not say where: the start command prints a line FACTORY_URL=<address>.",
-        });
+      const run = this.runOf(idea, version);
+      const { change, crashed } = endedChange(run, code, lines);
+      // Every change there is says it failed: its mock server ends with it.
+      if (change) {
+        this.mocks.stop(key);
+        this.set(idea, version, change);
       }
+      if (crashed)
+        for (const listener of this.listeners)
+          listener.crashed?.(idea, version);
     });
   }
 

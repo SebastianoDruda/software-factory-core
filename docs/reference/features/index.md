@@ -34,7 +34,7 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [Prototypes and made-up worlds](prototypes.md)                   | Doodle's build, variants, the made-up world and its states                                   | Explorations | `/planning/<id>`    |
 | [Closed copies](closed-copies.md)                                | Prototypes and trial copies reach only this computer; the AI made up; situations             | the core     | none                |
 | [Prototype versions](prototype-versions.md)                      | Every version kept, going back, what Doodle knows                                            | Explorations | `/planning/<id>`    |
-| [Bigger](prototype-bigger.md)                                    | A prototype over the board at a device's size                                                | Explorations | `/planning/<id>`    |
+| [Full screen](full-screen.md), [mocks](prototype-mocks.md)       | A running app, large, on real data                                                           | Explorations | `/planning/<id>`    |
 | [Its address](prototype-address.md)                              | An address kept across restarts                                                              | Explorations | `/planning/<id>`    |
 | [Start over](prototype-start-over.md)                            | Start a prototype from fresh demo data; the setup kept working                               | Explorations | `/planning/<id>`    |
 | [Joined from the start](prototype-based-on.md)                   | A prototype's arrows from the ideas it is built from                                         | Explorations | `/planning/<id>`    |
