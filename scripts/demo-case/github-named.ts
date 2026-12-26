@@ -1,8 +1,8 @@
 // The GitHub project `demo:case -- real-github` uses: Kobble's own entry for
 // trying (packages/server/product.json, KOBBLE_TRY_GITHUB), set up under
 // Needs setup as "owner/name:board". A name from the setting this replaces
-// (~/.software-factory/real-github.json) is carried over once, the first time
-// the case asks; the old file is the owner's and stays.
+// (~/.software-factory/real-github.json) is carried over once, when the demo
+// server starts or the case asks; the old file is the owner's and stays.
 
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
