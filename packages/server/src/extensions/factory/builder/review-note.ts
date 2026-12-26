@@ -12,7 +12,7 @@ import type {
   TryWord,
   Verdict,
 } from "../../../page-view.ts";
-import { VERDICTS } from "../../../page-view.ts";
+import { BROWSER_ONLY, VERDICTS } from "../../../page-view.ts";
 import { provenOf } from "./page.ts";
 import { readNote } from "./protocol.ts";
 
@@ -62,9 +62,7 @@ function lineOf(one: Record<string, unknown>): PageLine {
 }
 
 function browserOnlyOf(value: unknown): Pick<Page, "browserOnly"> {
-  const found = (["setup", "memory", "own-build"] as const).find(
-    (one) => one === value,
-  );
+  const found = BROWSER_ONLY.find((one) => one === value);
   return found ? { browserOnly: found } : {};
 }
 

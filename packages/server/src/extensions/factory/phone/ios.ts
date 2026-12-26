@@ -10,6 +10,7 @@ import {
   type Command,
   type Device,
   PhoneProblem,
+  Stopped,
 } from "./device.ts";
 
 const XCRUN = "/usr/bin/xcrun";
@@ -35,8 +36,9 @@ export function iphoneOf(json: string): Listed | null {
 export async function startIos(
   app: App,
   window: boolean,
-  run: Command = command,
+  using: { run?: Command; cancelled?: () => boolean } = {},
 ): Promise<Device> {
+  const { run = command, cancelled = () => false } = using;
   const simctl = (args: string[], limit?: number) =>
     run(XCRUN, ["simctl", ...args], limit);
   const listed = await simctl(["list", "devices", "available", "-j"]);
@@ -51,6 +53,10 @@ export async function startIos(
   if (!booted.ok) {
     await close();
     throw new PhoneProblem("no-boot", booted.output.trim().slice(-300));
+  }
+  if (cancelled()) {
+    await close();
+    throw new Stopped();
   }
   if (window)
     await run("/usr/bin/open", [

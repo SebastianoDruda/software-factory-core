@@ -6,7 +6,14 @@ import { z } from "zod";
 const platform = z.enum(["android", "ios"]);
 export type Platform = z.infer<typeof platform>;
 
-const why = z.enum(["expo-go", "no-boot", "other"]);
+const why = z.enum([
+  "expo-go",
+  "no-boot",
+  "other",
+  "app-error",
+  "app-home",
+  "app-loading",
+]);
 
 const platformState = z.object({
   platform,

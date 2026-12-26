@@ -24,7 +24,10 @@
   "why": {
     "expo-go": "Expo Go ist nicht auf dem Telefon.",
     "no-boot": "Er ist installiert, aber das Telefon ist nicht fertig gestartet.",
-    "other": "Er ist installiert, hat aber nicht funktioniert."
+    "other": "Er ist installiert, hat aber nicht funktioniert.",
+    "app-error": "Die App ging nicht auf: Sie ist abgestürzt, und das Telefon zeigte die Fehlerseite von Expo Go.",
+    "app-home": "Die App ging nicht auf: Das Telefon zeigte seinen Startbildschirm.",
+    "app-loading": "Die App ging nicht auf: Das Telefon hat sie noch geladen."
   },
   "check": "Erneut prüfen",
   "checking": "Das Telefon startet…",
@@ -38,7 +41,13 @@
   "only": {
     "setup": "Nur im Browser ausprobiert, der Simulator ist nicht eingerichtet.",
     "memory": "Nur im Browser ausprobiert: Für den Simulator war nicht genug Arbeitsspeicher frei.",
-    "own-build": "Nur im Browser ausprobiert: Diese App braucht eigene Teile, die der Simulator noch nicht öffnen kann."
+    "own-build": "Nur im Browser ausprobiert: Diese App braucht eigene Teile, die der Simulator noch nicht öffnen kann.",
+    "busy": "Nur im Browser ausprobiert: Der Simulator war mit anderer Arbeit belegt.",
+    "start": "Nur im Browser ausprobiert: Das Telefon ist nicht rechtzeitig gestartet.",
+    "crashed": "Nur im Browser ausprobiert: Die App ist beim Öffnen auf dem Telefon abgestürzt.",
+    "app": "Nur im Browser ausprobiert: Die App ging auf dem Telefon nicht auf.",
+    "read": "Nur im Browser ausprobiert: Der Bildschirm des Telefons konnte nicht gelesen werden.",
+    "late": "Nur im Browser ausprobiert: Das Telefon war erst bereit, als das Ausprobieren schon vorbei war."
   },
   "how": "So richtest du ihn ein"
 }

@@ -4,6 +4,12 @@
 
 **Type:** Reference · Answers: what did making "Try it" and "needs a live AI is no reason" teach about what the check is told, and about starting a copy for the owner?
 
+- **An Android app closed and opened at once is lost.** `am force-stop`
+  returns before the old task is cleared, and takes the new start with it
+  (#1089). Wait until it is gone, then look what is in front.
+- **A tool may leave a server that remembers.** `mobilecli` kept calling a
+  running phone "offline", as first seen (#1089): give each step its own
+  (`MOBILECLI_HOME`). A made-up control cannot show this.
 - **What the check is told is what it knows.** #671's check never heard "The
   real AI is there" for Kobble's server: only products with a page were listed
   as started, and the server has none (it comes up behind the page). The check

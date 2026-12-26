@@ -1,80 +1,102 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { request } from "node:http";
 import { test } from "node:test";
 
 import { freePort } from "../../../scripts/test-ports.ts";
 import { startAndroid } from "../src/extensions/factory/phone/android.ts";
-import type { Ran } from "../src/extensions/factory/phone/device.ts";
 import { openOutDoor } from "../src/extensions/factory/phone/door.ts";
 import { iphoneOf } from "../src/extensions/factory/phone/ios.ts";
 import { macAvailable } from "../src/extensions/factory/phone/memory.ts";
 import { computerWith } from "./phone-fixtures.ts";
+import { madeUpPhone, QUICK, type Shows } from "./phone-screen.ts";
 
 // The emulator: read-only, closed to the outside, shut after a failure (#996).
 
-const MENU = 'text="Continue" resource-id="" bounds="[0,10][100,30]"';
-
-// What adb and the emulator answer, by a word of what was asked.
-const answers = (expoGo: boolean): [string, string][] => [
-  ["start-server", "* daemon started successfully"],
-  ["-list-avds", "INFO | something\nPhone_1\n"],
-  ["getprop", "1\n"],
-  ["pm list", expoGo ? "package:host.exp.exponent" : ""],
-  ["cat /sdcard", MENU],
-];
-
-// adb and the emulator, made up: what was asked, and the answers.
-function madeUp(expoGo: boolean) {
-  const asked: string[] = [];
-  const spawned: string[][] = [];
-  const known = answers(expoGo);
-  const run = (_file: string, args: string[]): Promise<Ran> => {
-    const said = args.join(" ");
-    asked.push(said);
-    const output = known.find(([word]) => said.includes(word))?.[1] ?? "";
-    return Promise.resolve({ ok: true, output });
-  };
-  // A program that lives until it is killed, as the emulator does.
-  const emulator = ((_file: string, args: string[]) => {
-    spawned.push(args);
-    return spawn(process.execPath, ["-e", "setTimeout(() => {}, 300)"]);
-  }) as unknown as typeof spawn;
-  return { asked, spawned, using: { run, spawn: emulator, pollMs: 1 } };
+// adb and the emulator, made up, over a made-up screen.
+function madeUp(expoGo: boolean, shows?: Shows[]) {
+  const made = madeUpPhone(expoGo, shows);
+  return { ...made, using: { ...made.using, ...QUICK } };
 }
 
-test("opens the app at the copy's ports, read-only and closed outside", async () => {
-  const made = madeUp(true);
-  const device = await startAndroid(
+const start = (made: ReturnType<typeof madeUp>, path?: string) =>
+  startAndroid(
     computerWith("linux"),
-    { port: 4100, ports: [4100, 4101], path: "/notes" },
+    { port: 4100, ports: [4100, 4101], ...(path ? { path } : {}) },
     false,
     made.using,
   );
+
+test("opens the app at the copy's ports, read-only and closed outside", async () => {
+  const made = madeUp(true, ["menu", "tools", "app"]);
+  const device = await start(made, "/notes");
   const [args = []] = made.spawned;
   assert.ok(args.includes("-read-only") && args.includes("-no-window"));
   assert.match(args[args.indexOf("-http-proxy") + 1] ?? "", /^http:\/\/127/);
   const said = made.asked.join("\n");
   assert.match(said, /reverse tcp:4101 tcp:4101/);
   assert.match(said, /exp:\/\/127\.0\.0\.1:4100\/--\/notes/);
-  // Its developer menu is shut: Continue, then back.
+  // Its developer menu is shut: Continue, then back while it still shows.
   assert.match(said, /input tap 50 20[\s\S]*keyevent 4/);
+  assert.equal(
+    made.asked.filter((one) => one.endsWith("keyevent 4")).length,
+    1,
+  );
   assert.equal(device.id, "Phone_1");
   await device.close();
   assert.match(made.asked.join("\n"), /kill-server/);
 });
 
+test("waits until the old app is gone before it opens it", async () => {
+  const made = madeUp(true, ["app"]);
+  made.lingers(3);
+  const device = await start(made);
+  const said = made.asked;
+  const stop = said.findIndex((one) => one.includes("force-stop"));
+  const open = said.findIndex((one) => one.includes("am start"));
+  const looks = said.slice(stop, open).filter((one) => one.includes("dumpsys"));
+  assert.equal(looks.length, 4);
+  await device.close();
+});
+
+test("presses no back where there is no menu", async () => {
+  const made = madeUp(true, ["app"]);
+  const device = await start(made);
+  assert.ok(!made.asked.some((one) => one.includes("keyevent")));
+  await device.close();
+});
+
+test("tries once more when the home screen is in front", async () => {
+  const made = madeUp(true, ["home", "app"]);
+  const device = await start(made);
+  assert.equal(made.opens(), 2);
+  await device.close();
+});
+
+for (const [shows, why] of [
+  ["home", "app-home"],
+  ["error", "app-error"],
+  ["loading", "app-loading"],
+] as const)
+  test(`says ${why} when the app is not there twice, and shuts the phone`, async () => {
+    const made = madeUp(true, [shows]);
+    await assert.rejects(start(made), { why });
+    assert.equal(made.opens(), 2);
+    assert.ok(made.asked.filter((one) => one.endsWith("emu kill")).length > 1);
+  });
+
+test("a start given up leaves no phone on", async () => {
+  const made = madeUp(true, ["loading"]);
+  let looks = 0;
+  const using = { ...made.using, cancelled: () => ++looks > 4 };
+  await assert.rejects(start({ ...made, using }), {
+    message: "The start was given up.",
+  });
+  assert.ok(made.asked.filter((one) => one.endsWith("emu kill")).length > 1);
+});
+
 test("without Expo Go it says so and shuts the phone again", async () => {
   const made = madeUp(false);
-  await assert.rejects(
-    startAndroid(
-      computerWith("linux"),
-      { port: 4100, ports: [4100] },
-      false,
-      made.using,
-    ),
-    { why: "expo-go" },
-  );
+  await assert.rejects(start(made), { why: "expo-go" });
   assert.ok(made.asked.filter((one) => one.endsWith("emu kill")).length > 1);
 });
 

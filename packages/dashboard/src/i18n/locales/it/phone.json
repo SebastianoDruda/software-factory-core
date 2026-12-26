@@ -24,7 +24,10 @@
   "why": {
     "expo-go": "Expo Go non è sul telefono.",
     "no-boot": "È installato, ma il telefono non ha finito di avviarsi.",
-    "other": "È installato, ma non ha funzionato."
+    "other": "È installato, ma non ha funzionato.",
+    "app-error": "L'app non si è aperta: si è chiusa per un errore, e il telefono mostrava la pagina di errore di Expo Go.",
+    "app-home": "L'app non si è aperta: il telefono mostrava la schermata Home.",
+    "app-loading": "L'app non si è aperta: il telefono la stava ancora caricando."
   },
   "check": "Controlla di nuovo",
   "checking": "Il telefono si avvia…",
@@ -38,7 +41,13 @@
   "only": {
     "setup": "Provata solo nel browser: il simulatore non è configurato.",
     "memory": "Provata solo nel browser: non c'era abbastanza memoria libera per il simulatore.",
-    "own-build": "Provata solo nel browser: questa app richiede parti proprie, che il simulatore non sa ancora aprire."
+    "own-build": "Provata solo nel browser: questa app richiede parti proprie, che il simulatore non sa ancora aprire.",
+    "busy": "Provata solo nel browser: il simulatore era occupato con altro lavoro.",
+    "start": "Provata solo nel browser: il telefono non si è avviato in tempo.",
+    "crashed": "Provata solo nel browser: l'app si è chiusa per un errore all'apertura sul telefono.",
+    "app": "Provata solo nel browser: l'app non si è aperta sul telefono.",
+    "read": "Provata solo nel browser: non è stato possibile leggere lo schermo del telefono.",
+    "late": "Provata solo nel browser: il telefono è stato pronto solo quando la prova era già finita."
   },
   "how": "Come configurarlo"
 }
