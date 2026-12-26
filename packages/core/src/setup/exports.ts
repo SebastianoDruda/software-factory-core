@@ -3,6 +3,7 @@
 // (../index.ts) stays short.
 
 export * from "./design-pages.ts";
+export * from "./docs-parts.ts";
 export * from "./factory-ignored.ts";
 export * from "./memory.ts";
 export * from "../projects/index.ts";

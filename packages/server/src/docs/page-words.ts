@@ -1,0 +1,74 @@
+// What a page of a knowledge base says about itself, read from its Markdown:
+// its title, the question it answers, what it is for, its front matter, its
+// examples and the pages an index lists in order.
+
+export type PageWords = {
+  title: string;
+  about: string;
+  use: string | null;
+  // The first words in bold: what a lesson is about.
+  lead: string | null;
+  status: string | null;
+  date: string | null;
+  samples: string[];
+};
+
+const plain = (text: string) =>
+  text
+    .replaceAll(/\\(.)/g, "$1")
+    .replaceAll(/`|\*\*/g, "")
+    .replaceAll(/\s+/g, " ")
+    .trim();
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// The paragraph that follows the words, up to the next empty line.
+function after(text: string, words: string): string | null {
+  const at = text.indexOf(words);
+  if (at === -1) return null;
+  const rest = text.slice(at + words.length);
+  const end = rest.indexOf("\n\n");
+  return plain(end === -1 ? rest : rest.slice(0, end));
+}
+
+const front = (text: string, key: string) =>
+  new RegExp(`^---\\n(?:(?!---\\n).*\\n)*?${key}: (.*)\\n`).exec(text)?.[1] ??
+  null;
+
+export function pageWords(text: string, path: string): PageWords {
+  const body = text
+    .replace(/^---\n[\s\S]*?\n---\n/, "")
+    .replaceAll(/<!--[\s\S]*?-->/g, "");
+  const about = after(body, "Answers: ");
+  const lead = /\*\*(?!Type:|Use it for:|See:)([^*]{4,})\*\*/.exec(body)?.[1];
+  return {
+    title: plain(/^# (.*)$/m.exec(body)?.[1] ?? "") || path,
+    about: about ? capital(about) : "",
+    use: after(body, "**Use it for:**"),
+    lead: lead ? plain(lead) : null,
+    status: front(text, "status"),
+    date: front(text, "date"),
+    samples: [...body.matchAll(/^```tsx example\b.*\n([\s\S]*?)^```$/gm)].map(
+      (found) => (found[1] ?? "").trim(),
+    ),
+  };
+}
+
+// The pages an index lists (the link a list item or a table row starts
+// with), in order, each by its path in docs/ and the words of the link.
+export function listed(
+  text: string,
+  folder: string,
+): { path: string; name: string }[] {
+  const starts = /^[ \t]*(?:[-*]|\d+\.|\|)[ \t]*\[([^\]]+)\]\(([^)\s#]+)\.md/gm;
+  return [...text.matchAll(starts)].flatMap((found) => {
+    const parts = folder ? folder.split("/") : [];
+    for (const part of (found[2] ?? "").split("/")) {
+      if (part === "..") parts.pop();
+      else if (part !== ".") parts.push(part);
+    }
+    const path = parts.join("/");
+    const inside = !folder || path.startsWith(`${folder}/`);
+    return inside ? [{ path, name: plain(found[1] ?? "") }] : [];
+  });
+}

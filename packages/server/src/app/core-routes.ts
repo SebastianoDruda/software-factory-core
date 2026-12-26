@@ -11,6 +11,7 @@ import { FACTORY_FOLDER, readCompany } from "@software-factory/core";
 import { connectedCards, type TaskBoards } from "../cards/cards-for.ts";
 import { teamRoutes } from "../coach/setup-team.ts";
 import { putStartOnDesktop } from "../desktop-start.ts";
+import { docsRoutes } from "../docs/routes.ts";
 import { feedbackRoutes } from "../feedback/routes.ts";
 import type { CodeHosts } from "../code-host.ts";
 import type { Route } from "../http.ts";
@@ -63,6 +64,7 @@ export function coreOf(
       ...updates.routes,
       ...teamRoutes(project),
       ...languageRoutes(project),
+      ...docsRoutes(project),
       ...arrangedInFiles(session, changed, cards),
       ...feedback.routes,
       "POST /api/desktop-start": () => ({
