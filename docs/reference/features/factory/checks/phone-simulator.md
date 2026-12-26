@@ -27,7 +27,7 @@ the step ends (`phone/agent-phone.ts`).
   asked for.
 - The screen is read through mobile-mcp's `mobilecli`, with a server of its
   own for each step, stopped with it (`phone/control.ts`;
-  [why](../lessons/trying-a-card-for-real.md)).
+  [why](../../../lessons/factory/trying-a-card-for-real.md)).
 
 The agent decides whether the change can be seen there; what a
 simulator cannot show (camera, push messages, a real phone's sensors) stays
@@ -48,7 +48,7 @@ error page, the phone's home screen or a load that does not end do not count:
 Kobble opens the app once more, and then says what the phone shows. The
 developer menu is shut with "Continue" and "back", which is pressed only while
 the menu shows. Before it opens the app again, it waits until the closed one is
-gone ([why](../lessons/trying-a-card-for-real.md)). The iPhone simulator is not
+gone ([why](../../../lessons/factory/trying-a-card-for-real.md)). The iPhone simulator is not
 looked at.
 
 ## Open on the simulator
