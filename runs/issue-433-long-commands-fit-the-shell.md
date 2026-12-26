@@ -31,7 +31,7 @@ package build is no longer killed after two minutes (exit 143) and run again
   builds.
 - No migration: the limits are written by the factory at each session start;
   nothing in a company's files changes.
-- Docs: `docs/reference/lessons/kobolds.md` (the lesson). The Factory feature
+- Docs: `docs/reference/lessons/everywhere/kobolds.md` (the lesson). The Factory feature
   page is already over its size limit, so it got no new lines.
 
 ## Tests
@@ -97,7 +97,7 @@ running code rather than the page.
 ## Record learnings
 
 - The lesson "Long checks were killed after two minutes" is in
-  `docs/reference/lessons/kobolds.md`, now linking this run and saying the
+  `docs/reference/lessons/everywhere/kobolds.md`, now linking this run and saying the
   check is made on the first builder turn, not at server start.
 - Trap met: the size check (pre-commit) refuses growth of a file already over
   its limit (the Factory feature page, `builder.test.ts`,

@@ -104,14 +104,14 @@ right after the pull-request step; a test says so.
 
 **Later:**
 
-- `docs/reference/features/setup.md` has reworded paragraphs unrelated to
+- `docs/reference/features/everywhere/setup.md` has reworded paragraphs unrelated to
   this card (the setup page's look, the husky paragraph); only the pre-push
   bullet belongs to it. One sentence there lost its detail ("the step shown
   lit"). Worth a look in the pull request.
 
 ## Knowledge base
 
-- Lesson added to `docs/reference/lessons/working-on-the-core.md` (the push
+- Lesson added to `docs/reference/lessons/working-on-kobble/working-on-the-core.md` (the push
   ran the checks again; likely cause, not measured). Decision 0007 says the
   push of a just-checked commit goes without the hooks before the push.
 - Later (a suggestion for the core, already general): measure the gap by

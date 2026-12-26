@@ -140,7 +140,7 @@ Nothing.
 
 ## Learnings recorded
 
-- `docs/reference/lessons/prototype-states.md`: how to see the state row in the
+- `docs/reference/lessons/planning/prototype-states.md`: how to see the state row in the
   demo (one world fetch), and the switch-that-does-nothing lesson (earlier).
 - `docs/reference/lessons/checking-the-core.md`: `prettier --write` on a folder
   touches unrelated files.

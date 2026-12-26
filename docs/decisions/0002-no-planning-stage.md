@@ -41,5 +41,5 @@ do, In progress, Review and Done.
 
 ## More Information
 
-[The Factory](../reference/features/factory.md),
+[The Factory](../reference/features/factory/factory.md),
 [decision 0004](0004-hand-off-card-is-the-plan.md).

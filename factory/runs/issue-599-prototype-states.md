@@ -14,7 +14,7 @@ Guidance only, no runtime check, as the card says.
 2. The builder's guide: the prototype rules moved out of `factory/board.md`
    into `factory/from-a-prototype.md` (the size check lets no page grow), with
    the two new rules; `check-feature` checks every state the prototype lists.
-3. Docs: `docs/reference/features/prototype-states.md`.
+3. Docs: `docs/reference/features/planning/prototypes/states.md`.
 4. Test: `packages/server/test/exploration-guide.test.ts` (both guides name
    both rules).
 

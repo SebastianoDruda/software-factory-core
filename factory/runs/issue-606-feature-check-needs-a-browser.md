@@ -17,7 +17,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/606
    browser, told so (`noScreenshotsSection`).
 3. `check-feature` skill (source and the two copies): a failing browser tool
    is "Could not test": `STATUS: blocked`, never `done`.
-4. Docs: `docs/reference/features/feature-check.md`.
+4. Docs: `docs/reference/features/factory/checks/feature-check.md`.
 
 Tests: `browser-install.test.ts`, `copy-products.test.ts` (`browserMissing`).
 
@@ -95,6 +95,6 @@ this card; harmless, but they are a change nobody asked for.
 
 ## Learnings
 
-Written into `docs/reference/lessons/browser-tools-for-agents.md`. For the
+Written into `docs/reference/lessons/testing/browser-tools-for-agents.md`. For the
 core's maintainer: nothing company-specific; the lesson already holds for any
 company.

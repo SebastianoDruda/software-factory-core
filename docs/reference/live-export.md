@@ -1,6 +1,6 @@
 # The live export
 
-[Knowledge base](../index.md) · [Reference](index.md) · [Signals](features/signals.md)
+[Knowledge base](../index.md) · [Reference](index.md) · [Signals](features/signals/signals.md)
 
 **Type:** Reference · Answers: what does Kobble read from the live app, and how is it set up?
 

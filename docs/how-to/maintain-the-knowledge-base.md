@@ -5,7 +5,7 @@
 **Type:** How-to · Answers: where does a fact go, and how is a page written?
 
 Kobble's knowledge base has the same shape as every factory's (see
-[the knowledge base](../reference/features/knowledge-base.md)). It follows
+[the knowledge base](../reference/features/everywhere/knowledge-base.md)). It follows
 [Diátaxis](https://diataxis.fr): every page is one of four kinds, and its
 folder says which. Decisions are
 [MADR](https://adr.github.io/madr/) records. A page says what is true **now**,

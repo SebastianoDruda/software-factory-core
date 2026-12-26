@@ -33,7 +33,7 @@ applied to today's main), then changed where the card says otherwise.
   pressed. Reduced motion: `index.css` already turns all animation off.
 - **Docs**: `reference/design-system.md` (Motion: rows in and out, press
   feedback; quick actions and the ready check as rules) and
-  `reference/features/sieve.md`.
+  `reference/features/signals/sieve.md`.
 
 ## Decisions made on the way (cheap to change)
 

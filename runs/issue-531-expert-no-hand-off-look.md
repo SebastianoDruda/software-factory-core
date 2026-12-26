@@ -50,7 +50,7 @@ that arrives after the exploration left exploring is dropped` (all 10 in
 
 ### Fixed while checking
 
-- `docs/reference/features/explorations.md` still said the Expert jumps in
+- `docs/reference/features/planning/explorations.md` still said the Expert jumps in
   "when the team asks to hand off": changed, and the dropped-look rule added.
 
 ### Later / Noticed

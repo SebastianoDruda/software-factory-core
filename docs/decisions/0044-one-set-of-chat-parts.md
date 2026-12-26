@@ -57,5 +57,5 @@ what is kept changes, beyond an optional icon on an answer.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md). By voice:
+[Explorations](../reference/features/planning/explorations.md). By voice:
 [decision 0046](0046-quick-questions-by-voice.md).

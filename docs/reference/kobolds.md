@@ -91,8 +91,8 @@ place in the sidebar: it lives only in the chat, its face drawn there
   ([decision 0007](../decisions/0007-push-only-passing-work.md)). It never
   merges.
 - **Mimic** has two jobs: it tries what Bolt built
-  ([the step](features/feature-check.md)) and lives a persona's days in
-  Testing ([testing](features/testing.md)), on this computer only.
+  ([the step](features/factory/checks/feature-check.md)) and lives a persona's days in
+  Testing ([testing](features/testing/testing.md)), on this computer only.
 - **Sieve** turns what waits into tickets when the team presses Go through
   them: groups, what each should make true and why, and how it leaves (hand
   off, yes do it, or explore), never how to build it; it takes each thing said
@@ -100,7 +100,7 @@ place in the sidebar: it lives only in the chat, its face drawn there
   ([decision 0052](../decisions/0052-sieve-goes-through-them-when-asked.md)).
   It is shown at work only while it goes through them; otherwise its card
   says how many new signals wait for you. It also matches the feedback
-  board's posts to personas ([Sieve](features/sieve.md)).
+  board's posts to personas ([Sieve](features/signals/sieve.md)).
 
 ## Without a face
 

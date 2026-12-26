@@ -41,7 +41,7 @@ at in the browser.
 - `.sorting.json` is read by the Signals page, the Home block (counts), hand-off and
   exploration (`actions.ts` uses `group.why`) — `why` stays.
 - Words in en/it/de `signals.json`.
-- Docs: `docs/reference/features/sieve.md`, `sieve-rows.md`, the guides.
+- Docs: `docs/reference/features/signals/sieve.md`, `sieve-rows.md`, the guides.
 
 ## Decisions
 
@@ -123,8 +123,8 @@ Nothing.
 
 ## Knowledge base
 
-Written: `docs/reference/features/sieve.md` and `sieve-rows.md` (topics, signals, the
-type deciding Hand off, Hand off N bugs) and four lessons in `docs/reference/lessons/signals-rows.md`
+Written: `docs/reference/features/signals/sieve.md` and `sieve-rows.md` (topics, signals, the
+type deciding Hand off, Hand off N bugs) and four lessons in `docs/reference/lessons/signals/signals-rows.md`
 (Hand off counts what can go, a new field gets a default, Go through them in the demo is a
 real Claude run, the stand-in's answer order). Nothing for the core's design guide: the
 type icon reuses the page's existing type colours. No decision record: no choice here

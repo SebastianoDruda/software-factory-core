@@ -52,6 +52,6 @@ a core-owned file was edited by hand.
 
 ## More Information
 
-[Setup: the project files the core owns](../reference/features/project-files.md#the-project-files-the-core-owns);
+[Setup: the project files the core owns](../reference/features/everywhere/project-files.md#the-project-files-the-core-owns);
 the code is `packages/server/src/project-files.ts`, with its 0.14.1
 migration in `packages/server/src/upgrade/migrations.ts`.

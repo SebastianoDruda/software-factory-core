@@ -140,5 +140,5 @@ Nothing.
 
 ## Learnings
 
-Written in `docs/reference/lessons/the-open-page.md` (new, listed in the lessons
+Written in `docs/reference/lessons/everywhere/the-open-page.md` (new, listed in the lessons
 index). Suggestion for the factory core: none beyond it, it is already core.

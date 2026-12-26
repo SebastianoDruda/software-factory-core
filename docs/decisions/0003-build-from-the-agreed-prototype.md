@@ -43,5 +43,5 @@ asks when a card calls a named prototype "not the reference".
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md),
-[prototypes](../reference/features/prototypes.md).
+[Explorations](../reference/features/planning/explorations.md),
+[prototypes](../reference/features/planning/prototypes/prototypes.md).

@@ -72,4 +72,4 @@ Words in Italian ("Costruisci qui") and German ("Hier bauen") are in the catalog
 
 ## Knowledge base
 
-Two lessons in `docs/reference/lessons/reading-the-board.md` (which notes let go of a card; the page knows who holds a card only while the builder is on), and a clause on `docs/reference/features/stuck-and-paused-cards.md`. `factory.md` is over its page limit, so it got nothing (the existing size lesson already covers that). No decision record: the choice to add Build here beside the other controls is in this run's Decisions.
+Two lessons in `docs/reference/lessons/factory/reading-the-board.md` (which notes let go of a card; the page knows who holds a card only while the builder is on), and a clause on `docs/reference/features/factory/cards/stuck-and-paused-cards.md`. `factory.md` is over its page limit, so it got nothing (the existing size lesson already covers that). No decision record: the choice to add Build here beside the other controls is in this run's Decisions.

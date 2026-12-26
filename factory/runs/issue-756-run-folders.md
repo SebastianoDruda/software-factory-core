@@ -49,7 +49,7 @@ Reviewed the diff and the other readers of run files.
 
 ## Learned
 
-Added one lesson to `docs/reference/lessons/an-agents-answer.md` (run files in
+Added one lesson to `docs/reference/lessons/factory/an-agents-answer.md` (run files in
 two folders). `feature-check-proof.md` says where the factory looks. The docs
 check passes on the branch with the latest main.
 

@@ -48,7 +48,7 @@ hold for any company comes here, written in general terms.
   says what it did and what it leaves to the owner, who reviews and commits.
   Inside Kobble, Settings › Updates offers a newer release as a card for the
   builder. See [versions](../reference/versions.md) and
-  [Settings and updates](../reference/features/settings-and-updates.md).
+  [Settings and updates](../reference/features/everywhere/settings-and-updates.md).
 - **Extensions and kits** come with the core, at its version. Each company
   switches them on or off in the Marketplace. A kit's rules are read-only in
   the company; the company and each product add their own on top.

@@ -54,4 +54,4 @@ the feature check already tries every promise of the card.
 ## More Information
 
 `packages/server/src/extensions/factory/builder/sessions.ts`;
-[the Factory](../reference/features/factory.md#stuck-cards).
+[the Factory](../reference/features/factory/factory.md#stuck-cards).

@@ -85,4 +85,4 @@ would have to check everywhere. With plugs, the core is the only meeting
 place, and `null` is the one case to handle. Sprocket shows it best: it used
 to call the other kobolds' code itself; now each extension plugs its
 hand-offs into Sprocket, so Sprocket hears only what is installed (see
-[lessons from the kobolds](../reference/lessons/kobolds.md)).
+[lessons from the kobolds](../reference/lessons/everywhere/kobolds.md)).

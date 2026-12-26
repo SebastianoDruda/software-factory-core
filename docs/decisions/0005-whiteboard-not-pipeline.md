@@ -60,4 +60,4 @@ their arrows. Notes are small sticky notes
 ## More Information
 
 The guide is `packages/skills/guides/exploration-coach.md`;
-[Explorations](../reference/features/explorations.md).
+[Explorations](../reference/features/planning/explorations.md).

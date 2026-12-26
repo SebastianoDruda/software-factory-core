@@ -110,8 +110,8 @@ Later: both of those, each a small card of its own.
 
 ## Knowledge base
 
-The lesson `docs/reference/lessons/sketches-and-the-products-look.md` now says
+The lesson `docs/reference/lessons/planning/sketches-and-the-products-look.md` now says
 that every reader of a product's look, and `drawnLikeTheProduct` as the last
 gate, go through core's one rule, and that a test of one reader is not a test
 of the rule. Nothing else to add: why Doodle's draw tool could not be tried in
-a copy is already in `docs/reference/lessons/trying-kobble-in-a-copy.md`.
+a copy is already in `docs/reference/lessons/working-on-kobble/trying-kobble-in-a-copy.md`.

@@ -40,7 +40,7 @@ building a shared package, say), what it needs and, when its kit cannot tell, it
 backend, data or outside service; and, when its kit's does not fit, the
 screen its prototypes are seen on: `phone` or `desktop`) and `BLUEPRINT.md` (its structure, promises
 and checks). Its **real environment** is the prototype setup's demo
-(`prototype.demo` in `factory.json`; see [the real environment](features/environment.md)):
+(`prototype.demo` in `factory.json`; see [the real environment](features/factory/copies/environment.md)):
 the product made whole with realistic data, kept working, and the place the
 tests that cross parts run. A key the product needs from its owner (a sign-in's keys, a
 service's API key) is named under `setup` in `product.json` and kept in the
@@ -49,7 +49,7 @@ product's own `.env`, next to its code and ignored by git
 What Mimic cannot reach a product can stand in for (`standIns` in
 `product.json`, with a made-up login in `standIns.signIn`), or reach for real: `realAi` says its copy has the AI and how to
 bring it into a situation
-([what the check's copy has](features/feature-check-copy.md)).
+([what the check's copy has](features/factory/checks/feature-check-copy.md)).
 `factory.json` lists the products' folders from the project's
 root, so the project can move as a whole. The core never names a product; it
 reads `productSchema` (`packages/core/src/products/product.ts`) and
@@ -104,7 +104,7 @@ folder (`~/.software-factory/general/`), next to the list of projects
 (`projects.json`), the folders of the projects whose factory ran here
 (`factories.json`, which the hub reads to tidy their copies) and the
 repositories fetched from a link (`projects/`)
-([projects](features/projects.md)). Jira's API token is kept in `settings/` too; the board
+([projects](features/everywhere/projects.md)). Jira's API token is kept in `settings/` too; the board
 itself is in `board.json`. So is `app-token`, the token another program on
 this computer uses for [the app API](app-api.md), and `owner-token`, the
 one the owner's own assistant presses the page's buttons with
@@ -133,4 +133,4 @@ locked copy, and the builder's and the prototypes' own copies, are never
 swept, but a card's prototype (`<project>-prototypes/issue-<n>`), which
 goes once its card's pull request is merged. A card's folders go by what the
 card is, with everything beside them
-([working copies](features/build-copies.md)).
+([working copies](features/factory/copies/build-copies.md)).

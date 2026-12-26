@@ -18,7 +18,7 @@ Doodle on the demo.
 - `removeAll`: also the hand-off (and settling a hand-off made on the board).
 - Taking a prototype off the board (Doodle, the Expert, a person) now stops it.
 - The page closes when the status turns Dropped, by Doodle too (as before).
-- Step words in three languages, step icon, `docs/reference/features/dropping.md`.
+- Step words in three languages, step icon, `docs/reference/features/planning/dropping.md`.
 
 ## Built
 

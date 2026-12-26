@@ -131,9 +131,9 @@ owner (or the first real exploration) should watch for a refusal signal.
 
 ## Knowledge base
 
-Lessons: three new ones in `docs/reference/lessons/doodles-guide-and-tools.md`
+Lessons: three new ones in `docs/reference/lessons/planning/doodles-guide-and-tools.md`
 (a loose Bash refusal rule, refusals filed as signals, the guide tests pin
-phrases). `docs/reference/features/prototypes.md` and `kobolds.md` say what
+phrases). `docs/reference/features/planning/prototypes/prototypes.md` and `kobolds.md` say what
 Doodle may run. No decision record: the choice to file a refusal as a signal
 through Signals' plug follows the existing plug rules.
 

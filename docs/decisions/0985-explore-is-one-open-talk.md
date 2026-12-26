@@ -70,4 +70,4 @@ This replaces:
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md) says how it works.
+[Explorations](../reference/features/planning/explorations.md) says how it works.

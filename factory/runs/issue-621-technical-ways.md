@@ -159,7 +159,7 @@ Nothing to fix: no small thing found.
 
 ## Record learnings
 
-Knowledge base: one lesson added to `docs/reference/lessons/ways-on-the-board.md`
+Knowledge base: one lesson added to `docs/reference/lessons/planning/ways-on-the-board.md`
 (a pick removed every other way, so a second set of ways needs its own flag; the
 tries are a guide rule only). Decision 0094, `drawings.md` and `environment.md`
 were brought in line in the build step.

@@ -54,5 +54,5 @@ runs.
 
 ## More Information
 
-[Settings and updates](../reference/features/settings-and-updates.md#updates),
+[Settings and updates](../reference/features/everywhere/settings-and-updates.md#updates),
 [Versions](../reference/versions.md).

@@ -52,5 +52,5 @@ makes its module.
 
 ## Lessons
 
-[Lessons from the kobolds](../lessons/kobolds.md) and
-[from working on the core](../lessons/working-on-the-core.md).
+[Lessons from the kobolds](../lessons/everywhere/kobolds.md) and
+[from working on the core](../lessons/working-on-kobble/working-on-the-core.md).

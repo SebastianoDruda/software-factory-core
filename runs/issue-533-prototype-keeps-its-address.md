@@ -29,7 +29,7 @@ stayed `running` with no address, so the page could not open it.
   address is `failed`. `trial` moved to `mode-trial.ts` (the file limit).
 - Tool: `prototype` action `address` (`prototype-tool.ts`, `prototype-acts.ts`,
   `makers.ts`, `routes.ts`, `address.ts: addressSet`).
-- Docs: `docs/reference/features/prototypes.md`, `guides/exploration-prototype.md`.
+- Docs: `docs/reference/features/planning/prototypes/prototypes.md`, `guides/exploration-prototype.md`.
 
 ## Decisions
 
@@ -131,8 +131,8 @@ Nothing.
 
 ## Knowledge base
 
-- New lessons page `docs/reference/lessons/running-prototypes.md` (the trap, how
+- New lessons page `docs/reference/lessons/planning/running-prototypes.md` (the trap, how
   whose-program-is-on-a-port is asked, testing with a real server, two test and
   commit traps), listed in the lessons index; the feature page
-  `docs/reference/features/prototype-address.md` was written in the build.
+  `docs/reference/features/planning/prototypes/address.md` was written in the build.
 - For the factory core: this run is in the core itself, so nothing further.

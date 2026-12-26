@@ -22,7 +22,7 @@ check the factory starts reads through `board.md`. The installed copies in
 ## Plan and checks
 
 1. A test in `packages/skills/test/skills.test.ts` for the rule.
-2. The rule in `session.md`, and a line in `docs/reference/features/build-copies.md`.
+2. The rule in `session.md`, and a line in `docs/reference/features/factory/copies/build-copies.md`.
 
 ## Refactor review
 

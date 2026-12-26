@@ -60,7 +60,7 @@ starts each project's factory, the same one an embedding app starts
 request names its project and is passed on unchanged, so each factory reads
 and writes only its own folder. What is set once for the computer (the AI
 models, the language …) lives in Kobble's home folder, not in a project
-([projects](../reference/features/projects.md),
+([projects](../reference/features/everywhere/projects.md),
 [decision 0089](../decisions/0089-one-kobble-serves-several-projects.md)).
 
 ## What an extension can bring
@@ -100,4 +100,4 @@ the builder writes the extension as a description in the company's factory
 folder, and the team reviews it like any change. Because it is a description
 and never code, it cannot break the rules on this page
 ([decision 0014](../decisions/0014-team-extensions-are-descriptions.md)).
-See [the Marketplace and extensions](../reference/features/marketplace-and-extensions.md).
+See [the Marketplace and extensions](../reference/features/everywhere/marketplace-and-extensions.md).

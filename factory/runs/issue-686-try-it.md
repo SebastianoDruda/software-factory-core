@@ -23,7 +23,7 @@ Built, checked near the change and tried for real (below). Type check, lint, dea
    - The check's prompt names the products' `tryIt.about` (`tryItSection`); the skill has a `try-it.md` page, and `Should see:` joins `Look at:` and `Try it:` (read into `ProofPromise.see`, kept by `proofOfNote`).
 4. **Page** (`extensions/factory/try-it.tsx`, `use-try-it.ts`, `review-answer.tsx`, `app/trying-notice.tsx`): Try it is the main button of Try this first (quiet beside the other answers, the section's own button for a card with no answer); the tab is opened at the press and sent to the page when the copy answers; the step it is on, where it runs, Open again, Stop; why it could not start; steps with Works and Doesn't work; all Works posts "I tried it"; Doesn't work asks for words and Send back. The opened copy shows "Trying card #N · version …" at the top. Words in `locales/<language>/tryIt.json`, English, Italian and German.
 5. **Cleanup**: Stop, any deciding route, Kobble stopping, and an hour unused (`TryIts`, `unref`ed timer) stop the products and take the copy away.
-6. Docs: `docs/reference/features/try-it.md`, `review-answer.md`, `feature-check-copy.md`, the server's `BLUEPRINT.md`, a lesson (`trying-a-card-for-real.md`); the skills' installed copies refreshed.
+6. Docs: `docs/reference/features/factory/checks/try-it.md`, `review-answer.md`, `feature-check-copy.md`, the server's `BLUEPRINT.md`, a lesson (`trying-a-card-for-real.md`); the skills' installed copies refreshed.
 
 ![The page Try it opened, in the card's version](factory/runs/issue-686-try-opened-page.png)
 
@@ -214,6 +214,6 @@ It works as intended: all 16 promises proven.
 
 ## Record learnings
 
-Knowledge base: the lesson `docs/reference/lessons/trying-a-card-for-real.md` gains two lines (a check cannot prove its own fix; the checker must not edit under a running copy). The feature page, the other reference pages, the server's blueprint and the skills' guides were written with the build. `check-docs` passes.
+Knowledge base: the lesson `docs/reference/lessons/factory/trying-a-card-for-real.md` gains two lines (a check cannot prove its own fix; the checker must not edit under a running copy). The feature page, the other reference pages, the server's blueprint and the skills' guides were written with the build. `check-docs` passes.
 
 Later, a suggestion for the factory core (kept general): a check's fix waits until the check has looked at the running page, then the check starts again from fresh products.

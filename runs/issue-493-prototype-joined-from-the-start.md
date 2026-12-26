@@ -99,7 +99,7 @@ Nothing to fix.
 ## Knowledge base
 
 Already written in the build: the new page
-`docs/reference/features/prototype-based-on.md` (what `basedOn` does, what is
+`docs/reference/features/planning/prototypes/based-on.md` (what `basedOn` does, what is
 not drawn yet), linked from the features index and from `prototypes.md`; the
 guide Doodle reads says to name every `basedOn`. Nothing else to change,
 because no look or rule for the design guide came out of it and the core has

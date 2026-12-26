@@ -90,7 +90,7 @@ trims keep each rule, but the owner may want to look at them in the pull request
 
 ## Knowledge base
 
-- Lesson added to `docs/reference/lessons/doodles-guide-and-tools.md`: fixed
+- Lesson added to `docs/reference/lessons/planning/doodles-guide-and-tools.md`: fixed
   text for content the product makes, and the word counts that hold both
   guides.
 - Suggestion for the factory core: none, the card is the core's own.

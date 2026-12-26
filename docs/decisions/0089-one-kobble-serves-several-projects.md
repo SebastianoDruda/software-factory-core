@@ -75,4 +75,4 @@ Chosen: one Kobble serves all projects.
 
 ## More Information
 
-[Projects](../reference/features/projects.md).
+[Projects](../reference/features/everywhere/projects.md).

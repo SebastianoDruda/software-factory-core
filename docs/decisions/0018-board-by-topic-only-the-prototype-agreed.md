@@ -60,6 +60,6 @@ needs an option picked.
 ## More Information
 
 The guide is `packages/skills/guides/exploration-coach.md`;
-[Explorations](../reference/features/explorations.md). Fixed Product,
+[Explorations](../reference/features/planning/explorations.md). Fixed Product,
 UI/UX and Tech zones were left out: they would make the board a form
 again, and the plan card already shows the three parts.

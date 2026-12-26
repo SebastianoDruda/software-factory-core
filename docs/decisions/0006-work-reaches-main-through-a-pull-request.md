@@ -34,5 +34,5 @@ every card; people do the same for their own work.
 
 ## More Information
 
-[Releases](../reference/features/releases.md),
+[Releases](../reference/features/shipping/releases.md),
 [the repository's rules](../reference/conventions/repository.md).

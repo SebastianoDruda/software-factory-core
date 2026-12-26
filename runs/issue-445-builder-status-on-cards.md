@@ -32,7 +32,7 @@ quiet) and where it is built, the same on every computer on the board.
 - **Page**: `status-sign.tsx` and `sign-look.ts` (words in en/it/de under
   `factory.sign`); the sign replaces the "Building" badge and the built-by
   line on the card (built-by stays for a server that sends no sign).
-- **Docs**: new page `reference/features/building-status.md` (the Factory
+- **Docs**: new page `reference/features/factory/cards/building-status.md` (the Factory
   page is far over its size limit), decision 0076.
 
 ## Decisions made on the way (cheap to change)
@@ -152,7 +152,7 @@ What holds up:
 
 ## Knowledge base
 
-New lessons page `docs/reference/lessons/reading-the-board.md` (comments
+New lessons page `docs/reference/lessons/factory/reading-the-board.md` (comments
 that are not notes, the cache and edited comments, one status per builder),
 a lint-limits lesson in `working-on-the-core.md`; the feature page and
 decision 0076 came with the build.

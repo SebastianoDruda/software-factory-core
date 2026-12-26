@@ -59,7 +59,7 @@ is refused (409).
 A new card can carry `labels`: up to 20 texts of 1 to 50 characters, each
 kept once. The build line a card walks is one of them (`line: short`, the
 team's lines in `factory/lines.json`,
-[the Factory](features/factory.md)). A labelled card is made in Backlog,
+[the Factory](features/factory/factory.md)). A labelled card is made in Backlog,
 labelled, and only then moved to To do, so the builder never takes it up
 without them. GitHub makes a label it lacks (grey); a board that can't carry
 labels refuses the card (409) instead of dropping them. A card read back

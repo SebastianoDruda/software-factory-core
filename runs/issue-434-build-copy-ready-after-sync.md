@@ -22,7 +22,7 @@ old or missing; done once per sync, not again inside every check.
 - Tests: `shared-builds.test.ts` (prepare, stamp, fresh copy, nothing
   declared), `builder-prepare.test.ts` (runs after the sync, before the first
   turn).
-- Docs: `docs/reference/features/factory-checks.md`, `factory-folder.md`.
+- Docs: `docs/reference/features/factory/checks/factory-checks.md`, `factory-folder.md`.
 
 ## Decisions
 
@@ -80,5 +80,5 @@ full `verify`, which is the factory's.
 
 ## Knowledge base
 
-Lesson added to `docs/reference/lessons/working-on-the-core.md`; the feature
+Lesson added to `docs/reference/lessons/working-on-kobble/working-on-the-core.md`; the feature
 page (`factory-checks.md`) and `factory-folder.md` were updated with the build.
