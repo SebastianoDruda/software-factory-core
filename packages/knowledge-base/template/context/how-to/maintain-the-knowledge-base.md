@@ -98,7 +98,7 @@ A decision record has MADR front matter (`status`, `date`,
 `decision-makers`) and the sections Context and Problem Statement, Considered
 Options, Decision Outcome (with Consequences) and More Information.
 
-It takes its card's number: card 962 records `0962-title.md`. A second one,
+A decision takes its card's number: card 962 records `0962-title.md`. A second one,
 or one whose number an older decision has, is `0962b`, then `0962c`. Without a
 card, take the pull request's number, or make a card first. The list in
 `decisions/index.md` is written by `npx software-factory check-docs --write`,
