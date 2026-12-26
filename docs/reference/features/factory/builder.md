@@ -34,7 +34,7 @@ The line as drawn (**How it builds**) is all the builder does: a step ends a
 card only where an arrow goes, Review or Done, and a step that cannot go on
 stops it in Backlog.
 
-A step that asks, or rounds used up, stop the card ([below](factory.md#stuck-cards)). A step that
+A step that asks, or rounds used up, stop the card ([stuck cards](factory.md#stuck-cards)). A step that
 throws (the code host refuses, say) pauses it and is tried again
 ([something went wrong](cards/stuck-and-paused-cards.md#something-went-wrong)); only
 the third time does it wait in Backlog, stuck.

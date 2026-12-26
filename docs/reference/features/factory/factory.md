@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md)
 
-**Type:** Reference · Answers: how do the Factory board and its builder work, from a card in To do to a pull request, and what happens when the builder is stuck?
+**Type:** Reference · Answers: what does the Factory board show, and what happens when a card is stuck?
 
 ## What it does
 

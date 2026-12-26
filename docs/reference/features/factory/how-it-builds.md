@@ -24,7 +24,7 @@ tools it has, where it goes, its limit, what Kobble does itself and the code
 behind it. The steps are data the extensions declare (`flow` in their
 declaration, core `flow-step.ts`, ordered by `flow.ts`): Factory's own
 (`extensions/factory/flow-steps.ts`); Testing adds none, its personas are for
-feedback. It is the line the builder walks on every card ([below](builder.md)). **Failures,
+feedback. It is the line the builder walks on every card ([the builder](builder.md)). **Failures,
 last 10 runs** counts where the last runs failed or stopped, and a card's
 panel links to **Run of #N**: its last run on the line, each step passed,
 failed (with what it found) or on now. The builder keeps the runs step by step

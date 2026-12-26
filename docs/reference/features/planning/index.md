@@ -8,8 +8,8 @@
 
 - [Prototypes](prototypes/index.md): how does a change run in the real app
   before it is built?
-- [Explorations](explorations.md): how does the team think an idea through with
-  Doodle, and how is it sent to be built?
+- [Explorations](explorations.md): how does the team think an idea through on an
+  exploration?
 - [Doodle and the Expert](doodle-and-expert.md): how do Doodle and the Expert
   work, and how does a team change them?
 - [Sending an exploration to be built](hand-off.md): what happens when a plan is

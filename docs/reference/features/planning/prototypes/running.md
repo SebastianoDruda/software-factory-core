@@ -37,7 +37,7 @@ plugin …`, before the package manager's own lines) is its reason
 - Opening an exploration starts its prototype by itself (the agreed one,
   otherwise the newest) when none runs, only where the project names a
   prototype start command (`canRun` on the exploration's page); without one
-  nothing is started by itself, and **Start** works as usual (below).
+  nothing is started by itself, and **Start** works as usual ([the command that starts it](start-command.md)).
 - The branch is pushed to origin once committed, so a teammate's computer
   opens it too; when it cannot be, the board says it is only on this
   computer. **Open** runs it with the product's prototype command, beside

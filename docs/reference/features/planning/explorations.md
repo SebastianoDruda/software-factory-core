@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md)
 
-**Type:** Reference · Answers: how does the team think an idea through with Doodle, and how is it sent to be built?
+**Type:** Reference · Answers: how does the team think an idea through on an exploration?
 
 ## What it does
 

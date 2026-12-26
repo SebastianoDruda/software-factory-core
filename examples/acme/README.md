@@ -1,7 +1,7 @@
 # Acme, an example company
 
 A made-up company's project with its factory, as the core makes one, and
-Kobble's own **real environment** ([the feature](../../docs/reference/features/environment.md),
+Kobble's own **real environment** ([the feature](../../docs/reference/features/factory/copies/environment.md),
 [decision 0083](../../docs/decisions/0083-every-factory-tests-in-a-real-environment-it-keeps-working.md)):
 the demo of its prototype setup, which the tests that cross parts run in.
 

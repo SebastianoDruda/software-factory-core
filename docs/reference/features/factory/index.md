@@ -9,8 +9,8 @@
 - [Cards](cards/index.md): what does a card show, and what can be done with it?
 - [Checks](checks/index.md): how is a built card checked and tried?
 - [Copies](copies/index.md): which copies of the code does the factory work in?
-- [The Factory](factory.md): how do the Factory board and its builder work, from
-  a card in To do to a pull request, and what happens when the builder is stuck?
+- [The Factory](factory.md): what does the Factory board show, and what happens
+  when a card is stuck?
 - [How it builds: the build line's dialog](how-it-builds.md): what does How it
   builds show of the line a card walks, and of its last runs?
 - [The builder](builder.md): how does Bolt work the cards in To do, and how do

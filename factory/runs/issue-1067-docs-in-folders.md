@@ -41,3 +41,31 @@ Card: https://github.com/danielplan/software-factory-core/issues/1067
 
 Links and paths in docs, README, runs, factory/runs and two code comments.
 No screen changes.
+
+## Feature check
+
+Nothing on a screen changes, so no browser.
+
+### Journeys
+
+1. **Find a page.** Read the two root overviews and every folder's overview.
+2. **Nothing but places changed.** Each moved page compared with main: links
+   and paths only (knowledge-base.md also describes the overviews). The split
+   pages keep every line.
+3. **Links.** Every Markdown link and anchor in the repository, and every old
+   link into the five split pages.
+4. **Two branches add a page.** `mergeMain` on a scratch repo with these docs:
+   plain git clashes on two overviews, `mergeMain` leaves none. Not through a
+   card: pushing to the demo's origin was not allowed.
+
+### Fixed while checking
+
+- `examples/acme/README.md` linked the old environment page.
+- Three "below" references pointed at another page since the split.
+- The `Answers:` lines of factory.md and explorations.md still named what now
+  has its own page (the builder, the hand-off).
+
+### Later
+
+- The split pages' "Rules", "Where it lives" and "Checked" sections stay on the
+  first page of each topic (text is #1069).
