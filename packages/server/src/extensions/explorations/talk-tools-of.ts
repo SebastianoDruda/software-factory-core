@@ -11,6 +11,7 @@ import { renameExploration } from "./actions.ts";
 import { appKey, runAppTool } from "./run-app-acts.ts";
 import { parkIdea } from "./parking.ts";
 import type { Act } from "./board-acts.ts";
+import type { Seen } from "./board-look.ts";
 import type { BoardTools } from "./board-tools.ts";
 import type { Asking } from "./asks.ts";
 import { lookTokens } from "./design-words.ts";
@@ -42,6 +43,7 @@ export type ToolsOn = {
   // A change to the board by the kobold: what it did and the board now.
   act: (act: Act) => { said: string };
   look: () => string;
+  see: (card?: string) => Promise<Seen[]>;
   point: (thing: string) => void;
 };
 
@@ -65,6 +67,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       return on.act(drawnLikeTheProduct(act, look)).said;
     },
     look: on.look,
+    see: on.see,
     point: (thing) => {
       onTheBoard(options.store(), id, thing);
       on.point(thing);

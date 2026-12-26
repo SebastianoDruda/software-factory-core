@@ -2,6 +2,7 @@
 
 import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
 
+import type { LookAtBoard } from "./board-look.ts";
 import type { StartBrowser } from "./doodle-browser.ts";
 import type { CardSources } from "./talk-card.ts";
 import type { PageReading } from "./web-pages.ts";
@@ -17,6 +18,8 @@ export type TalksOptions = {
   worlds: ExplorationWorlds;
   // A browser for the kobold to try the prototypes in; none: it only reads.
   browser?: StartBrowser;
+  // How `look` pictures the board; none: in a browser (board-look.ts).
+  lookAtBoard?: LookAtBoard;
   // What Doodle's permissions refused in a turn of this exploration.
   refused?: (id: string, refused: Refusal[]) => void;
   onChange: () => void;

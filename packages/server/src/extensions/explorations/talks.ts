@@ -19,6 +19,7 @@ import { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { boardText } from "./board-things.ts";
+import { lookAtBoard, picturesOf } from "./board-look.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import {
@@ -221,6 +222,13 @@ export class ExplorationTalks {
         makers: () => this.makers(),
         act: (act) => this.act(id, act, "kobold"),
         look: () => this.look(id),
+        see: (card) =>
+          picturesOf(this.options.lookAtBoard ?? lookAtBoard, {
+            // Kobble's page answers where its tools do.
+            page: this.toolsUrl ? new URL(this.toolsUrl).origin : "",
+            exploration: id,
+            ...(card ? { thing: card } : {}),
+          }),
         point: (thing) => {
           this.point(id, thing);
         },

@@ -4,7 +4,7 @@
 | ------------------- | ------------------------------------------------------------------------------ |
 | **card**            | Makes or changes a card on the board                                           |
 | **arrange**         | Draws arrows, puts cards away and brings them back                             |
-| **look**            | Sees the board and the plan as they are now                                    |
+| **look**            | Sees the board and the plan as they are now, also as a picture: what they see  |
 | **ask**             | One question in the talk, with answers to tap                                  |
 | **write the plan**  | Changes a passage in the plan                                                  |
 | **run the app**     | Makes the change in a copy of the app and opens it on a card                   |

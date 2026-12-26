@@ -16,6 +16,7 @@ export {
   type CardVersion,
   newVersion,
   shownVersion,
+  stoppedShown,
   versionShown,
 } from "./board-card.ts";
 export { CARD_STYLES } from "./card-styles.ts";

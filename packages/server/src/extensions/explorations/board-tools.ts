@@ -7,9 +7,12 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
+
 import { COACH_HEADER } from "../../coach/setup-tools.ts";
 import { answerMcp, toolAnswer } from "../../mcp.ts";
 import type { Act } from "./board-acts.ts";
+import type { Seen } from "./board-look.ts";
 import { addPlanTool, type CardTools } from "./card-tools.ts";
 import { addDropTool, type Drop } from "./drop-tool.ts";
 import { addHandOffTool, type HandOff } from "./hand-off-tool.ts";
@@ -24,6 +27,8 @@ export type BoardTools = {
   token: string;
   act: (act: Act) => string | Promise<string>;
   look: () => string;
+  // The same as pictures: the board, and the card asked for.
+  see: (card?: string) => Promise<Seen[]>;
   point: (id: string) => string;
   // Keeps another idea as a signal in Signals.
   addIdea: (idea: { title: string; idea: string }) => string;
@@ -64,9 +69,20 @@ function serverFor(on: BoardTools): McpServer {
     "look",
     {
       description:
-        "The whole board: its things with their ids, and the arrows.",
+        "The whole board: its things with their ids, the arrows, and a picture of the board as the person sees it. Give a card's id for its own picture too.",
+      inputSchema: {
+        card: z
+          .string()
+          .optional()
+          .describe("A thing's id, to see it at its own size."),
+      },
     },
-    () => toolAnswer(() => on.look()),
+    async ({ card }) => ({
+      content: [
+        { type: "text" as const, text: on.look() },
+        ...(await on.see(card)),
+      ],
+    }),
   );
   addAskTool(server, on);
   addIdeaTool(server, on.addIdea);

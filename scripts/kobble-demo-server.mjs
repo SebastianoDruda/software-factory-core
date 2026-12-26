@@ -6,10 +6,18 @@
 // requests. With KOBBLE_STAND_IN_BOARD set (the stand-in packages/server's
 // product.json declares, switched on only for the feature check) its board
 // also has cards paused for each reason
-// (kobble-demo-board.ts).
+// (kobble-demo-board.ts). Its own address serves the page built as in a
+// release, so what only breaks in the built page shows when a copy is tried.
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -129,6 +137,35 @@ markDemo(folder, {
   project: "acme",
 });
 
+// The page, built afresh at each start (the server keeps what it read, so an
+// older build goes first) and put in place whole once it is done: until then
+// the server has no page. The dev server's page (packages/dashboard) is there
+// at once.
+function buildPage() {
+  const dashboard = join(repo, "packages", "dashboard");
+  const dist = join(dashboard, "dist");
+  const building = join(dashboard, "node_modules", ".page-build");
+  rmSync(dist, { recursive: true, force: true });
+  const build = spawn(
+    process.execPath,
+    [
+      join(repo, "node_modules", "vite", "bin", "vite.js"),
+      "build",
+      "--outDir",
+      building,
+      "--emptyOutDir",
+      "--logLevel",
+      "warn",
+    ],
+    { cwd: dashboard, stdio: "inherit" },
+  );
+  build.on("exit", (code) => {
+    if (code === 0) renameSync(building, dist);
+  });
+  return build;
+}
+
+const page = buildPage();
 const server = spawn(
   process.execPath,
   [
@@ -148,5 +185,8 @@ const server = spawn(
   },
 );
 for (const signal of ["SIGINT", "SIGTERM"])
-  process.on(signal, () => server.kill(signal));
+  process.on(signal, () => {
+    page.kill(signal);
+    server.kill(signal);
+  });
 server.on("exit", (code) => process.exit(code ?? 0));

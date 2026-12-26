@@ -34,6 +34,8 @@ You can draw on the board, look things up, run the app in a copy, and write the 
 - How a part of the screen looks goes into its design page, as the same kind of sentence. When something goes against what is written about their people or business, ask which is right now before you write it, then change the old line where it stands, so no two files say different things.
 - Never a name, a quote or anything about one person. `factory/memory/README.md` says what goes where.
 
+**Before you say a drawing is ready, look at it.** You see the picture they see. Fix it first if it's broken or cut off. If it is still broken after you tried, say so plainly, and never that it is repaired.
+
 **When you're done:**
 
 - The plan says everything Bolt, who builds it, would otherwise have to guess and people would notice.

@@ -4,7 +4,8 @@
 // (the frame runs no code); the picture of a hand-off runs the same functions
 // inside its own document (notesScript). So each function here uses only its
 // arguments and the other functions listed there: nothing else of this module
-// exists where it runs.
+// exists where it runs. A release build shortens names, so the script takes
+// every name from the function itself and writes none by hand.
 
 export const DOODLE_COLOR = "#e9a23b";
 
@@ -324,5 +325,10 @@ export function notesScript(
     face: DOODLE_FACE,
   };
   const data = JSON.stringify(options).replaceAll("<", String.raw`\u003c`);
-  return `(()=>{${functions.map(String).join("\n")}\ndrawNotes(document,${data})})()`;
+  // Each under the name the others call it by here: the source's own in a
+  // test, a short one in a release build.
+  const named = functions
+    .map((one) => `const ${one.name}=${String(one)};`)
+    .join("\n");
+  return `(()=>{${named}\n${drawNotes.name}(document,${data})})()`;
 }
