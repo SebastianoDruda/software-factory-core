@@ -4,7 +4,6 @@
 // brought up to date (Resolve), stopped by the owner, or one question.
 
 import type { MergePhase } from "../../../api-merging.ts";
-import { branchOf } from "../../../cards/cards.ts";
 import { cardCopyName } from "./card-folders.ts";
 import { BuildLine } from "./build-line.ts";
 import { BuildRun, readRuns, recordedOf } from "./build-runs.ts";
@@ -17,6 +16,7 @@ import type { LineTools } from "./line-tools.ts";
 import { mergeLine } from "./merge-line.ts";
 import { pushed, settling } from "./merge-settle.ts";
 import { mergeTools, short } from "./merge-tools.ts";
+import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
 import { type Owned, TakenOver } from "./owned.ts";
 import { markComment, type Note, readAsk } from "./protocol.ts";
@@ -164,7 +164,7 @@ async function walk(
   // Before a group is tested, only a clash with main is settled.
   const flow = job.settle ? settling(whole) : whole;
   try {
-    if (!(await stillOpen(parts, number))) {
+    if (!(await stillOpen(parts.options, card))) {
       await inReview(card, line, "the merge has nothing to merge");
       return false;
     }
@@ -216,23 +216,6 @@ function cardRun({ options, now }: MergeParts, number: number, worker: string) {
       : null,
     kept: { ...last?.kept, again: undefined },
   };
-}
-
-// Whether there is still something to merge: not merged already (before a
-// restart, say) nor closed meanwhile.
-async function stillOpen(parts: MergeParts, number: number): Promise<boolean> {
-  const { options } = parts;
-  const pr = await options.codeHost.find(branchOf(number));
-  if (pr?.state === "OPEN") return true;
-  if (pr?.state === "MERGED") await options.cards.move(number, "done");
-  else
-    await say(
-      parts,
-      number,
-      "Nothing was merged: the card has no open pull request.",
-      "failed",
-    );
-  return false;
 }
 
 // One step of the walk: stopped here when asked, kept in the card's run.

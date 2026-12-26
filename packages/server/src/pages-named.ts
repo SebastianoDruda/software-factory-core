@@ -3,7 +3,9 @@
 // new files. Never a stop: without git or a main, the list is empty.
 
 import { execFileSync } from "node:child_process";
+import { dirname } from "node:path";
 
+import { findFactory } from "@software-factory/core";
 import { GIT, pagesNaming } from "@software-factory/knowledge-base";
 
 const gitIn = (folder: string, args: string[]): string =>
@@ -52,4 +54,20 @@ export function changedSinceMain(folder: string): string[] {
 export function pagesForChange(folder: string): string[] {
   const changed = changedSinceMain(folder);
   return changed.length === 0 ? [] : pagesNaming(folder, changed);
+}
+
+// `check-docs --changed`: the same list, for work done outside the factory.
+export function changedPagesHere(
+  from: string,
+  out: (line: string) => void,
+): number {
+  const factory = findFactory(from);
+  if (!factory) {
+    out("There is no factory here: run it in a project.");
+    return 1;
+  }
+  const pages = pagesForChange(dirname(factory));
+  if (pages.length === 0) out("No page names what changed.");
+  else for (const page of pages) out(page);
+  return 0;
 }

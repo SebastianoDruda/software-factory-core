@@ -4,7 +4,7 @@
 // taken for a folder.
 
 import { existsSync, readFileSync } from "node:fs";
-import { join, resolve, dirname } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 import {
@@ -18,7 +18,7 @@ import {
   writeOverviews,
 } from "@software-factory/knowledge-base";
 
-import { pagesForChange } from "./pages-named.ts";
+import { changedPagesHere } from "./pages-named.ts";
 import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
 import { KOBBLE_USAGE } from "./owner/command.ts";
@@ -281,19 +281,6 @@ function help(out: Out): number {
 
 function version(out: Out): number {
   out(CORE_VERSION);
-  return 0;
-}
-
-// The pages that name what the branch changed since main, to read again.
-function changedPagesHere(from: string, out: Out): number {
-  const factory = findFactory(from);
-  if (!factory) {
-    out("There is no factory here: run it in a project.");
-    return 1;
-  }
-  const pages = pagesForChange(dirname(factory));
-  if (pages.length === 0) out("No page names what changed.");
-  else for (const page of pages) out(page);
   return 0;
 }
 

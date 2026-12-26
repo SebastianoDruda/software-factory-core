@@ -8,6 +8,7 @@ import type { PullRequests } from "../../../code-host.ts";
 import { changedFiles } from "./checks.ts";
 import { type CodeHostCall, directly } from "../../../code-host-calls.ts";
 import { branchOf, type Cards } from "../../../cards/cards.ts";
+import { leftOf } from "../../../cards/part-left.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Note } from "./protocol.ts";
 import { readNote } from "./protocol.ts";
@@ -53,6 +54,8 @@ async function finished(
   tools: Guarding,
   call: CodeHostCall,
 ): Promise<string | null> {
+  // Parts still to do: merged work is no sign the card is finished.
+  if (leftOf(tools.card.thread)) return null;
   const branch = branchOf(tools.card.number);
   const made = await call(() => tools.codeHost.find(branch));
   if (made?.state === "MERGED")

@@ -29,7 +29,7 @@ export type Word = (typeof WORDS)[StepKind][number];
 export type KobbleWords = { title: string; what: string; expected: string };
 
 export type Ended =
-  | { word: Word; sentence?: string }
+  | { word: Word; sentence?: string; left?: string }
   | { word: "ask"; ask: Ask; kobble?: KobbleWords };
 
 export type StepTools = {
@@ -180,12 +180,20 @@ function ending(
         ),
       }
     : {};
+  const rest: Record<string, ReturnType<typeof optional>> = step === "build"
+    ? {
+        still_to_do: optional(
+          "With `ready` while part of the card is not built: what, in a sentence. Give it every time it is so; the card then stays open.",
+        ),
+      }
+    : {};
   tools.registerTool(
     "done",
     {
       description: `Ends the step, as your last act, with one word: ${quoted(words)}.`,
       inputSchema: {
         word: z.enum<readonly Word[]>(words),
+        ...rest,
         ...person,
         ...situation,
       },
@@ -196,8 +204,10 @@ function ending(
         const tryWith = { open: said(args.open), setUp: said(args.set_up) };
         if (tryWith.open || tryWith.setUp) writeTryWith(copy, card, tryWith);
         const sentence = said(args.to_decide).replace(/\s+/g, " ").trim();
+        const left = said(args.still_to_do).replace(/\s+/g, " ").trim();
         return end({
           word: args.word as Word,
+          ...(left && args.word === "ready" ? { left } : {}),
           ...(sentence && args.word === "needs you" ? { sentence } : {}),
         });
       }),

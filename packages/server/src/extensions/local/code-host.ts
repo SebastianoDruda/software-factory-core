@@ -11,6 +11,7 @@ import {
 } from "@software-factory/core";
 
 import { branchOf } from "../../cards/cards.ts";
+import { leavesOpen } from "../../cards/part-left.ts";
 import type {
   CodeHost,
   CodeReleases,
@@ -142,8 +143,7 @@ function mergeAndRevert(
         `Merge #${String(number)}: ${request.title}`,
       );
       put({ ...request, state: "MERGED", draft: false, merge });
-      const card = cardOfBranch(request.branch);
-      if (card !== null) new LocalCards(store).close(card);
+      closeCardOf(store, request);
       return merge;
     },
     revert: async (number) => {
@@ -188,8 +188,7 @@ function mergedTogether(
       for (const one of requests) {
         const request = get(one.number);
         put({ ...request, state: "MERGED", draft: false, merge: one.commit });
-        const card = cardOfBranch(request.branch);
-        if (card !== null) new LocalCards(store).close(card);
+        closeCardOf(store, request);
       }
     },
   };
@@ -219,6 +218,14 @@ function localReleases(home: string): CodeReleases {
     mergedSince: () => Promise.resolve([]),
     create: () => Promise.reject(new Refused(NO_RELEASES)),
   };
+}
+
+// Merging closes the card the request was built for, unless it says only a
+// part of it is built.
+function closeCardOf(store: () => KobbleStore, request: LocalRequest): void {
+  const card = cardOfBranch(request.branch);
+  if (card !== null && !leavesOpen(request.body, card))
+    new LocalCards(store).close(card);
 }
 
 // The card a branch was built for (factory/issue-12), or null.

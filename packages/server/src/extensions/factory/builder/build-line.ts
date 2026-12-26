@@ -12,6 +12,7 @@ import type { PlacedStep } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
 import { branchOf } from "../../../cards/cards.ts";
+import { leftOf } from "../../../cards/part-left.ts";
 import { type CodeHostCall, codeHostCall } from "../../../code-host-calls.ts";
 import { ALREADY_DONE } from "./answer.ts";
 import { ChecksStep } from "./checks-step.ts";
@@ -46,7 +47,7 @@ const passed = (): Outcome => ({ kind: "pass" });
 type EndTools = LineTools &
   Pick<
     ProvenTools,
-    "tested" | "testedInLine" | "word" | "sentence" | "triedAgain"
+    "tested" | "testedInLine" | "word" | "sentence" | "triedAgain" | "left"
   >;
 type EndStep = (
   tools: EndTools,
@@ -93,6 +94,11 @@ export class BuildLine {
       word: () => this.keeping.kept.word,
       sentence: () => this.keeping.kept.sentence,
       triedAgain: () => this.keeping.kept.again,
+      // What this run built says it; else what the card says.
+      left: () =>
+        this.keeping.kept.built
+          ? (this.keeping.kept.left ?? "")
+          : leftOf(tools.card.thread),
     };
     this.tools.testedInLine = async () =>
       Boolean(tools.handOff && tools.codeHost.merge) &&
@@ -244,7 +250,7 @@ export class BuildLine {
           word: undefined,
           sentence: undefined,
         });
-      this.keeping.set({ built: true, since });
+      this.keeping.set({ built: true, since, left: answer.left });
     }
     return outcomeOf(answer);
   }

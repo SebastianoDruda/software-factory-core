@@ -44,7 +44,11 @@ export function answerOf(
     case "broken":
       return { status: "back", text: page(), word: ended.word };
     case "ready":
-      return { status: "done", text: page() };
+      return {
+        status: "done",
+        text: page(),
+        ...(ended.left ? { left: ended.left } : {}),
+      };
     default:
       return {
         status: "done",

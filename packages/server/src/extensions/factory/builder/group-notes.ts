@@ -1,6 +1,7 @@
 // What a card says once its group is through (merge-group.ts): merged, with
 // its own page and Mimic's word, or why nothing was merged.
 
+import { afterMerge, leftOf, stillOpen } from "../../../cards/part-left.ts";
 import { run } from "@software-factory/core";
 
 import { readRuns } from "./build-runs.ts";
@@ -48,13 +49,15 @@ export async function noteMerged(parts: MergeParts, done: Merged) {
     done.merged,
     url,
   );
-  await options.cards.move(card.number, "done");
+  const left = leftOf(card.thread);
+  await options.cards.move(card.number, afterMerge(left));
   await options.cards.comment(
     card.number,
     markComment(
       [
         `${says}. ${url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
         `Tested together with ${done.together}.`,
+        stillOpen(left),
         note,
         kept,
       ]

@@ -167,6 +167,7 @@
     "didItWork": "Asks if it worked",
     "byHand": "Worked on by hand",
     "nothingToChange": "Nothing to change: done already",
+    "part": "What is still to do",
     "other": "Update",
     "held": "Paused",
     "tried": "You tried it: it works"

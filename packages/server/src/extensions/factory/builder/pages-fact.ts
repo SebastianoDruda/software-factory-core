@@ -9,8 +9,9 @@ const CORRECT =
 
 export function pagesFact(copy: string, step: StepKind): string {
   const pages = pagesForChange(copy);
+  const list = pages.map((page) => "- `" + page + "`").join("\n");
   if (pages.length > 0)
-    return `## Pages that name what changed\n\nRead them and ${CORRECT}\n\n${pages.map((page) => `- \`${page}\``).join("\n")}`;
+    return `## Pages that name what changed\n\nRead them and ${CORRECT}\n\n${list}`;
   return step === "build"
     ? `## Pages your change may make untrue\n\nBefore \`ready\`, read what \`npx software-factory check-docs --changed\` lists and ${CORRECT}`
     : "";

@@ -21,6 +21,8 @@ export type Answer = {
   word?: Word;
   // With "needs you": what the person should decide or look at.
   sentence?: string;
+  // What of the card Build left unbuilt, when it did.
+  left?: string;
 };
 
 // One conversation for the whole job: the first turn starts it, every

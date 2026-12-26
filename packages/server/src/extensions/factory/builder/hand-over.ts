@@ -11,6 +11,7 @@ import { join, relative, resolve, sep } from "node:path";
 import type { Available } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
+import { afterMerge, leftMark, leftOf } from "../../../cards/part-left.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { headOf } from "../../../push.ts";
@@ -36,6 +37,8 @@ export type HandOverTools = {
   onActivity: (line: string) => void;
   // The code all tests passed on (kept.ts).
   tested: () => string | undefined;
+  // What of the card is still to do; "" when nothing is.
+  left: () => string;
   // Whether the card goes on to be merged by itself, in the merge line,
   // which tests it there (none: all tests run before it is handed over).
   testedInLine?: () => Promise<boolean>;
@@ -78,6 +81,19 @@ export async function linkedPage(
   });
 }
 
+// Writes on the card what is still to do, or that nothing is any more.
+async function sayLeft(
+  { card, say, left }: HandOverTools,
+  call: CodeHostCall,
+): Promise<void> {
+  const now = left();
+  if (now === leftOf(card.thread)) return;
+  const words = now
+    ? `Only part of this card is built, so it stays open. Still to do: ${now}`
+    : "The rest of this card is built.";
+  await call(() => say(`${words}\n\n${leftMark(now)}`, "part"));
+}
+
 export async function openPullRequest(
   tools: HandOverTools,
   { built }: Said,
@@ -99,7 +115,8 @@ export async function openPullRequest(
         "nothing-to-change",
       ),
     );
-    await call(() => cards.move(card.number, "done"));
+    await sayLeft(tools, call);
+    await call(() => cards.move(card.number, afterMerge(tools.left())));
     return { kind: "end", to: "done" };
   }
   // What was changed since the tests (a word Mimic fixed) is tested once:
@@ -119,8 +136,12 @@ export async function openPullRequest(
   const page = await linkedPage(copy, card.number, codeHost);
   // A card says "every check passes" only when checks ran.
   const none = uncheckedReason(copy, tools.available, changed);
+  const closing = { left: tools.left(), was: leftOf(card.thread) };
   await open(() =>
-    openOrUpdate(codeHost, card, { page, built }, none, !untested),
+    openOrUpdate(codeHost, card, { page, built, ...closing }, none, !untested),
   );
+  // Said once the request is open: a card must not count as finished by an
+  // earlier one that is merged.
+  await sayLeft(tools, call);
   return { kind: "pass" };
 }
