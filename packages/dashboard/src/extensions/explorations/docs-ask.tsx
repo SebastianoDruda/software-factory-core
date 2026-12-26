@@ -1,6 +1,6 @@
 // The field on the Docs page's design pages: what should look or work
 // differently. It starts an exploration with Doodle that knows which page it
-// came from, and opens it in Sprocket's window.
+// came from, and opens it.
 
 import { Send } from "lucide-react";
 import { type FormEvent, useState } from "react";

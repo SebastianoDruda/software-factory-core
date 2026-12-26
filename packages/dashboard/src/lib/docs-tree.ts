@@ -63,10 +63,15 @@ function place(root: DocFolder, page: DocRow): void {
   at.title = shortTitle({ name: null, title: page.title });
 }
 
+export const pagesIn = (at: DocFolder): number =>
+  at.files.length + at.folders.reduce((sum, inner) => sum + pagesIn(inner), 0);
+
 function sort(at: DocFolder, part: DocPart): void {
   at.folders.forEach((one) => {
     sort(one, part);
   });
+  // A folder with nothing but its index ("None yet.") has no pages.
+  at.folders = at.folders.filter((one) => pagesIn(one) > 0);
   // A folder without an index stands where its first page is listed.
   for (const one of at.folders.filter((one) => one.index === null))
     one.order = Math.min(
@@ -100,9 +105,6 @@ export function treeOf(part: DocPart, pages: readonly DocRow[]): DocFolder {
   }
   return root;
 }
-
-export const pagesIn = (at: DocFolder): number =>
-  at.files.length + at.folders.reduce((sum, inner) => sum + pagesIn(inner), 0);
 
 // The pages in the order they stand in the tree, a folder's overview first.
 export const ordered = (at: DocFolder): string[] => [

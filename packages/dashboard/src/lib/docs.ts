@@ -3,8 +3,16 @@
 
 import { type DocPart, type DocRow, PARTS } from "../api/schemas/docs.ts";
 
-export const partsWithPages = (pages: readonly DocRow[]): DocPart[] =>
-  PARTS.filter((part) => pages.some((page) => page.part === part));
+const OPENING = /(^|\/)(index|README)$/;
+
+// A part with nothing but an index ("None yet.") has no pages; docs that are
+// indexes only still show the parts they open.
+export function partsWithPages(pages: readonly DocRow[]): DocPart[] {
+  const having = (some: readonly DocRow[]) =>
+    PARTS.filter((part) => some.some((page) => page.part === part));
+  const written = having(pages.filter((page) => !OPENING.test(page.path)));
+  return written.length > 0 ? written : having(pages);
+}
 
 // The folder whose index is a part's overview; Design's is wherever the
 // design pages are.

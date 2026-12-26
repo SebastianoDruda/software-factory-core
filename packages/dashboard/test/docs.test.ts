@@ -52,6 +52,7 @@ const PAGES = [
     title: "Signals",
     order: 0,
   }),
+  row("reference/features/signals/sieve", "features"),
   row("decisions/index", "decisions"),
   row("decisions/0009-nine", "decisions", { title: "Nine" }),
   row("decisions/0010-ten", "decisions", { title: "Ten" }),
@@ -61,6 +62,23 @@ const PAGES = [
 test("only parts with pages are shown, in the sidebar's order", () => {
   assert.deepEqual(partsWithPages(PAGES), ["features", "built", "decisions"]);
   assert.deepEqual(partsWithPages([]), []);
+  const indexes = PAGES.filter((page) => page.path.endsWith("index"));
+  assert.ok(partsWithPages(indexes).length > 0);
+  const lone = indexes.filter((page) => page.part === "features");
+  const decisions = PAGES.filter((page) => page.part === "decisions");
+  assert.deepEqual(partsWithPages([...lone, ...decisions]), ["decisions"]);
+});
+
+test("a folder with nothing but its index is not in the tree", () => {
+  const lone = PAGES.filter(
+    (page) =>
+      !page.path.startsWith("reference/features/signals/") ||
+      page.path.endsWith("index"),
+  );
+  assert.deepEqual(
+    treeOf("features", lone).folders.map((folder) => folder.title),
+    ["Factory"],
+  );
 });
 
 test("a part's tree is its own folder, in the indexes' order", () => {
@@ -76,7 +94,7 @@ test("a part's tree is its own folder, in the indexes' order", () => {
     factory?.files.map((file) => file.title),
     ["Board", "Merging"],
   );
-  assert.equal(pagesIn(features), 2);
+  assert.equal(pagesIn(features), 3);
   assert.deepEqual(ordered(features).slice(0, 2), [
     "reference/features/index",
     "reference/features/signals/index",

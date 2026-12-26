@@ -36,6 +36,14 @@ Card: https://github.com/danielplan/software-factory-core/issues/1068 (the agree
 - `components/markdown-pictures.tsx` `diagramIn` is reused.
 - `component-words.ts`: what Doodle is told each turn.
 
+## Learnt
+
+- Imports made by a virtual module are invisible to knip: name those files as
+  entries (`knip.jsonc`).
+- `index.css` is over the size limit: a change there moves a part out first.
+- A part or folder with only its `index.md` ("None yet.") is hidden.
+
 ## Where it stands
 
-Next: step 1.
+Built and checked in the browser (Kobble's docs copied into the demo project
+for the drawn examples, then put back). Waiting for the factory's checks.

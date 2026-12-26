@@ -12,8 +12,7 @@ import { cn } from "@/lib/utils";
 const BOARD =
   "bg-[#f7f8fa] bg-[radial-gradient(#dde1ea_1px,transparent_1px)] bg-size-[10px_10px]";
 
-const wait = (ms: number) =>
-  new Promise<void>((done) => setTimeout(done, ms));
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
 // A button numbered where its parts are, what each part is, and what a press
 // does, step by step with the real button.
