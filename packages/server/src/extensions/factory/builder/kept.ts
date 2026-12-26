@@ -14,6 +14,8 @@ import { runsFolderOf } from "./run-folder.ts";
 export type Kept = {
   // Build is finished; what it wrote is on the card's page.
   built?: boolean;
+  // What of the card Build left unbuilt.
+  left?: string;
   // The commit this round's Build started from.
   since?: string;
   // The word Try it ended with.

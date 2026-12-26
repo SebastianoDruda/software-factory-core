@@ -22,6 +22,7 @@ import {
 } from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
+import { madeUpReport } from "./made-up.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
 import { runChecks } from "./run-checks.ts";
 import { realShell } from "./shell.ts";
@@ -147,6 +148,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     extensionsReport(copy, available, changed),
     await knowledgeReport(copy),
     mocksReport(copy),
+    madeUpReport(copy, available, changed),
   ].reduce(withReport, ran);
   if (options.card !== undefined)
     checked = withReport(

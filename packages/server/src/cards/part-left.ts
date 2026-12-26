@@ -1,0 +1,39 @@
+// A card with parts still to do stays open. What is left is kept on the card
+// itself, as a hidden mark on one of its comments, so every computer and
+// every step knows it; the latest mark counts, an empty one says nothing is
+// left. Its pull request says "Part of #7" instead of "Closes #7".
+
+const MARK = /<!-- software-factory:left (\S*) -->/;
+
+export const LEFT_MARKS = /<!-- software-factory:left \S* -->/g;
+
+export const leftMark = (left: string): string =>
+  `<!-- software-factory:left ${encodeURIComponent(left)} -->`;
+
+// What of the card is not built yet; "" when nothing is.
+export function leftOf(thread: readonly { body: string }[]): string {
+  const found = thread.findLast((one) => MARK.test(one.body));
+  const mark = found ? MARK.exec(found.body)?.[1] : "";
+  try {
+    return decodeURIComponent(mark ?? "");
+  } catch {
+    return "";
+  }
+}
+
+// The last lines of a card's pull request.
+export const closingLines = (card: number, left: string): string =>
+  left
+    ? `Still to do: ${left}\n\nPart of #${String(card)}.`
+    : `Closes #${String(card)}.`;
+
+// Whether merging a request with this text leaves its card open.
+export const leavesOpen = (body: string, card: number): boolean =>
+  body.trimEnd().endsWith(`Part of #${String(card)}.`);
+
+// Where a card goes once its pull request is merged.
+export const afterMerge = (left: string) => (left ? "backlog" : "done");
+
+// Said with a merge: why the card is not Done.
+export const stillOpen = (left: string): string =>
+  left ? "Part of it is still to do, so the card waits in **Backlog**." : "";

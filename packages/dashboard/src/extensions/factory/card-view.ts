@@ -91,6 +91,7 @@ type NoteKey =
   | "nothingToChange"
   | "tried"
   | "held"
+  | "part"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   question: "question",
@@ -113,6 +114,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   "nothing-to-change": "nothingToChange",
   tried: "tried",
   held: "held",
+  part: "part",
 };
 
 type StatusKey =

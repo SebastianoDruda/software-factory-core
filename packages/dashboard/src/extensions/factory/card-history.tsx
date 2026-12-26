@@ -62,6 +62,7 @@ const ICONS: Record<string, LucideIcon> = {
   "by-hand": UserRound,
   "nothing-to-change": CircleCheck,
   tried: CircleCheck,
+  part: CircleHelp,
 };
 
 // A heading with its small icon: one for each part of the panel.
@@ -161,9 +162,9 @@ function Dot({
 }
 
 // The notes whose text is read here too, not only their line: what stopped
-// the copy's products, with what they wrote. Any other note shows one line,
-// whatever text its comment holds.
-const IN_FULL = new Set(["not-started"]);
+// the copy's products, with what they wrote, and what of a card is still to
+// do. Any other note shows one line, whatever text its comment holds.
+const IN_FULL = new Set(["not-started", "part"]);
 
 // A builder step: an icon, one line, the time at the right. No name.
 function Step({ said, at }: Readonly<{ said: Said[]; at: number }>) {

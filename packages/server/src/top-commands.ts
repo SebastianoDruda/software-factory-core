@@ -18,6 +18,7 @@ import {
   writeOverviews,
 } from "@software-factory/knowledge-base";
 
+import { changedPagesHere } from "./pages-named.ts";
 import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
 import { KOBBLE_USAGE } from "./owner/command.ts";
@@ -96,10 +97,13 @@ const COMMANDS = new Map<string, Command>([
     "check-docs",
     {
       usage: `software-factory check-docs [--write]        the knowledge base's checks (docs/);
-                                             --write: the list of decisions written again first`,
-      options: { write: { type: "boolean" } },
+                                             --write: the list of decisions written again first
+software-factory check-docs --changed        the pages that name what your branch changed`,
+      options: { write: { type: "boolean" }, changed: { type: "boolean" } },
       answer: (from, _rest, out, values) =>
-        checkDocsHere(from, values.write === true, out),
+        values.changed === true
+          ? Promise.resolve(changedPagesHere(from, out))
+          : checkDocsHere(from, values.write === true, out),
     },
   ],
   [

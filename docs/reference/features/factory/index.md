@@ -38,3 +38,7 @@
   each card was built, and where do the problems it finds go?
 - [Kits, and what must always work](what-must-always-work.md): what is Bolt told
   about a product, and what keeps working?
+- [What a change makes untrue, and nothing left over is
+  lost](nothing-untrue-or-lost.md): which pages does a change concern, what
+  keeps made-up things out of the product, and what happens to what a card
+  leaves open?

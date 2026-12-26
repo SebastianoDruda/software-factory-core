@@ -3,6 +3,7 @@
 // the card's page; and what the owner asks when one clashes (Resolve).
 
 import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../../cards/cards.ts";
+import { closingLines } from "../../../cards/part-left.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { markComment, readNote } from "./protocol.ts";
@@ -42,8 +43,14 @@ export async function openOrUpdate(
   pullRequests: PullRequests,
   card: Pick<BoardCard, "number" | "title"> &
     Partial<Pick<BoardCard, "labels">>,
-  // The card's page, and whether this round built something.
-  { page, built }: { page: string; built: boolean },
+  // The card's page, whether this round built something, what of the card
+  // is still to do, and what was before.
+  {
+    page,
+    built,
+    left = "",
+    was = "",
+  }: { page: string; built: boolean; left?: string; was?: string },
   // Why no check ran on the card's code, when none did (no-checks.ts).
   none: string | null = null,
   // Whether the checks ran on this code already.
@@ -51,21 +58,22 @@ export async function openOrUpdate(
 ): Promise<string> {
   const branch = branchOf(card.number);
   const found = await pullRequests.find(branch);
+  const text =
+    page.trim() || `This builds card #${String(card.number)}, “${card.title}”.`;
+  const body = `${text}\n\n${closingLines(card.number, left)}`;
   // Built again: the description stays, and what this round made is said on
-  // the pull request.
+  // the pull request. It is written again only when what closes changed.
   if (found?.state === "OPEN") {
-    await pullRequests.update(found.number, null, false);
+    await pullRequests.update(found.number, left === was ? null : body, false);
     const comment = (built ? page.trim() : "") || caughtUp(none, tested);
     await pullRequests.comment(found.number, markComment(comment, "fixed"));
     return found.url;
   }
-  const body =
-    page.trim() || `This builds card #${String(card.number)}, “${card.title}”.`;
   const made = await pullRequests.open({
     branch,
     base: await pullRequests.baseBranch(),
     title: card.title,
-    body: `${body}\n\nCloses #${String(card.number)}.`,
+    body,
     draft: false,
     // Nobody pressed a button for it: said on the pull request too.
     labels: (card.labels ?? []).filter(

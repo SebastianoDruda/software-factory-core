@@ -26,7 +26,10 @@ The card moves to Building and gets its own [copy](copies/build-copies.md)
 and branch, `factory/issue-<number>`. The newest main is merged in before any
 work. A card someone works on by hand is left to them, and a card with
 [nothing left to build](one-session.md#when-a-card-has-nothing-left-to-build)
-goes to Done. The copy's packages follow main's lock file.
+goes to Done. A card with
+[parts still to do](nothing-untrue-or-lost.md#a-card-with-parts-still-to-do) is
+built, also when a pull request of it is merged already. The copy's packages
+follow main's lock file.
 
 Files that clash go to **Resolve conflicts**, where Bolt settles them, with one
 more go at what still clashes. What Bolt cannot settle, the card asks you. A
