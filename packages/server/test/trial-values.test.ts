@@ -68,9 +68,10 @@ function world() {
 
 test("an entry is for the app and a secret unless it says otherwise", () => {
   const [plain] = productIn("/x", [app]).setup;
-  assert.equal(plain?.for, "app");
-  assert.equal(plain?.secret, true);
-  assert.deepEqual(plain?.reaches, []);
+  assert.ok(plain);
+  assert.equal(plain.for, "app");
+  assert.equal(plain.secret, true);
+  assert.deepEqual(plain.reaches, []);
   assert.equal(
     productSchema.safeParse({
       id: "shop",

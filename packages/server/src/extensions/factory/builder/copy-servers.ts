@@ -23,9 +23,9 @@ import {
 } from "@software-factory/core";
 import { Launcher, type PartView } from "@software-factory/launcher";
 
-import { closedParts, TRIAL_KEYS } from "../../../outside/closed-copy.ts";
-import { trialSettings } from "../../../trial-values.ts";
+import { closedParts } from "../../../outside/closed-copy.ts";
 import { placeOf } from "./copy-env.ts";
+import { withTrialValues } from "./copy-trying.ts";
 import { isScreen, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { didNotStart, stillRunning } from "./screens-failed.ts";
@@ -129,32 +129,6 @@ export function tryItOf(
       ? [{ id: product.id, name: product.name, about: product.tryIt.about }]
       : [],
   );
-}
-
-// What the owner set up for trying, given to the products of a trial copy
-// that ask for it, with the way out to that service only (trial-values.ts).
-export function withTrialValues(
-  parts: Part[],
-  products: Pick<Product, "id" | "name" | "setup">[],
-  copy: string,
-  home?: string,
-): Part[] {
-  return parts.map((part) => {
-    const product = products.find((one) => one.id === part.id);
-    if (!product || !part.run) return part;
-    const { env, reach } = trialSettings(product, copy, home);
-    const names = Object.keys(env);
-    if (names.length === 0) return part;
-    return {
-      ...part,
-      env: {
-        ...part.env,
-        ...env,
-        FACTORY_REACH: reach.join(","),
-        [TRIAL_KEYS]: names.join(","),
-      },
-    };
-  });
 }
 
 // The products' stand-in settings added to their parts' own ("{copy}" is

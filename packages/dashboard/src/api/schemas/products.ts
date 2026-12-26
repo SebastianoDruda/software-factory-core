@@ -29,7 +29,7 @@ export const productViewSchema = z.object({
   port: z.number().nullable(),
   commands: z.record(z.string(), z.string()),
   users: z.array(z.object({ who: z.string(), does: z.string() })),
-  // The keys it needs from its owner: whether each is set, never its value.
+  // What it needs from its owner: whether each is set, never its value.
   setup: z.array(
     z.object({
       key: z.string(),
@@ -38,7 +38,12 @@ export const productViewSchema = z.object({
       steps: z.array(z.string()),
       link: z.string().optional(),
       card: z.number().optional(),
+      for: z.enum(["app", "trying"]),
+      secret: z.boolean(),
+      testKey: z.string().optional(),
+      reaches: z.array(z.string()),
       set: z.boolean(),
+      hidden: z.boolean(),
     }),
   ),
 }) satisfies z.ZodType<ServedProduct>;

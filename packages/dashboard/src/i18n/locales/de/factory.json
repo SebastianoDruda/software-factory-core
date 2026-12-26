@@ -179,8 +179,8 @@
   },
   "setup": {
     "title": "Einrichtung nötig",
-    "count_one": "{{count}} Schlüssel",
-    "count_other": "{{count}} Schlüssel",
+    "count_one": "{{count}} einzurichten",
+    "count_other": "{{count}} einzurichten",
     "forCard": "für #{{n}}",
     "start": "Einrichten",
     "openPage": "Seite öffnen",
@@ -191,7 +191,17 @@
     "change": "Ändern",
     "set": "Gesetzt",
     "notSet": "Noch nicht gesetzt",
-    "replaces": "Ein neuer Schlüssel ersetzt den gespeicherten, der nie angezeigt wird. Bleibt nur auf diesem Computer; die KI sieht ihn nie."
+    "replaces": "Ein neuer Schlüssel ersetzt den gespeicherten, der nie angezeigt wird. Bleibt nur auf diesem Computer; die KI sieht ihn nie.",
+    "forApp": "Für die App",
+    "forTrying": "Nur zum Ausprobieren",
+    "notNow": "Nicht jetzt",
+    "testOnly": "Nimm nur ein Testkonto, nie das echte.",
+    "tryOnly": "Nimm eines, das nur zum Ausprobieren angelegt ist, nie ein echtes.",
+    "testKey": "Ein Testschlüssel beginnt mit `{{start}}`: andere werden abgelehnt.",
+    "reaches": "Eine Testkopie erreicht dann {{hosts}} und sonst nichts draußen.",
+    "fill": "Eintragen ({{key}})",
+    "privateTrying": "Bleibt auf diesem Computer, außerhalb des Projekts. Nur die Testkopie einer Karte bekommt es, beim nächsten Start. Kein KI-Agent liest es, und Kobble zeigt es nicht wieder an.",
+    "replacesTrying": "Ein neuer Wert ersetzt den gespeicherten, der nie angezeigt wird. Nur die Testkopie einer Karte bekommt ihn, beim nächsten Start."
   },
   "autoMerge": {
     "name": "Auto-Merge"

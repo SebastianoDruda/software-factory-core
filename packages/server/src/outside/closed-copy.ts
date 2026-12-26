@@ -90,12 +90,14 @@ export function prototypeEnv(
   own: Record<string, string>,
 ): Record<string, string> {
   const ai = existsSync(realAiFile(copy));
-  const trying = new Set([TRIAL_KEYS, ...(computer[TRIAL_KEYS] ?? "").split(",")]);
+  const trying = new Set([
+    TRIAL_KEYS,
+    ...(computer[TRIAL_KEYS] ?? "").split(","),
+  ]);
   const needed = Object.entries(computer).flatMap(
     ([name, value]): [string, string][] => {
       const upper = name.toUpperCase();
-      const keep =
-        !trying.has(name) && (NEEDED.has(upper) || OWN.test(upper));
+      const keep = !trying.has(name) && (NEEDED.has(upper) || OWN.test(upper));
       return value !== undefined && (keep || (ai && AI.test(upper)))
         ? [[name, value]]
         : [];

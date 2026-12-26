@@ -83,9 +83,7 @@ const wantedOf = (product: Pick<Asking, "setup">, key: string) =>
   product.setup.find((need) => need.for === "trying" && need.key === key);
 
 // What the owner pasted, without the space around it; why it is not a value.
-export function pasted(
-  value: string,
-): { problem: string } | { said: string } {
+export function pasted(value: string): { problem: string } | { said: string } {
   const said = value.trim();
   if (said === "") return { problem: "Paste the key first." };
   if (/[\s"'#]/.test(said))
@@ -182,7 +180,9 @@ function worktreesOf(project: string): string[] {
   return readdirSync(listed).flatMap((name) => {
     const file = join(listed, name, "gitdir");
     if (!existsSync(file)) return [];
-    const folder = dirname(resolve(listed, name, readFileSync(file, "utf8").trim()));
+    const folder = dirname(
+      resolve(listed, name, readFileSync(file, "utf8").trim()),
+    );
     return existsSync(folder) ? [folder] : [];
   });
 }
@@ -195,9 +195,7 @@ export function addedByCopies(
 ): Need[] {
   const main = checkoutOf(project);
   const inProject = relative(main, realpathSync(product.home));
-  const have = new Set(
-    product.setup.map((need) => `${need.for}/${need.key}`),
-  );
+  const have = new Set(product.setup.map((need) => `${need.for}/${need.key}`));
   const added: Need[] = [];
   for (const copy of worktreesOf(main)) {
     const file = join(copy, inProject, "product.json");

@@ -182,9 +182,9 @@
   },
   "setup": {
     "title": "Da configurare",
-    "count_one": "{{count}} chiave",
-    "count_many": "{{count}} chiavi",
-    "count_other": "{{count}} chiavi",
+    "count_one": "{{count}} da configurare",
+    "count_many": "{{count}} da configurare",
+    "count_other": "{{count}} da configurare",
     "forCard": "per #{{n}}",
     "start": "Configura",
     "openPage": "Apri la pagina",
@@ -195,7 +195,17 @@
     "change": "Cambia",
     "set": "Impostata",
     "notSet": "Non ancora impostata",
-    "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
+    "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai.",
+    "forApp": "Per l'app",
+    "forTrying": "Solo per provare",
+    "notNow": "Non ora",
+    "testOnly": "Usa solo un account di prova, mai quello vero.",
+    "tryOnly": "Usane uno creato solo per provare, mai uno vero.",
+    "testKey": "Una chiave di prova inizia con `{{start}}`: le altre vengono rifiutate.",
+    "reaches": "Una copia di prova raggiunge allora {{hosts}} e nient'altro all'esterno.",
+    "fill": "Scrivilo qui ({{key}})",
+    "privateTrying": "Resta su questo computer, fuori dal progetto. Lo riceve solo la copia di prova di una scheda, al suo prossimo avvio. Nessun agente IA lo legge e Kobble non lo mostra più.",
+    "replacesTrying": "Un nuovo valore sostituisce quello salvato, che non viene mai mostrato. Lo riceve solo la copia di prova di una scheda, al suo prossimo avvio."
   },
   "autoMerge": {
     "name": "Unisci da sé"

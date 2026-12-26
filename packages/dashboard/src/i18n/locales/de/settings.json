@@ -60,8 +60,8 @@
     "replace": "{{help}} Gib einen neuen ein, um ihn zu ersetzen."
   },
   "productKeys": {
-    "about": "Die Schlüssel, die deine Produkte von außen brauchen, etwa für die Anmeldung mit Google oder einen Zahlungsdienst. Jeder bleibt nur auf diesem Computer, in den Einstellungen des Produkts, und keine KI sieht ihn je.",
-    "none": "Noch braucht kein Produkt einen Schlüssel. Fügt der Builder etwas hinzu, das einen braucht, erscheint er hier und über dem Board der Factory."
+    "about": "Was deine Produkte von außen brauchen: Schlüssel für die App, etwa für die Anmeldung mit Google, und was nur zum Ausprobieren nötig ist, etwa ein Testkonto. Alles bleibt nur auf diesem Computer, und keine KI sieht je einen Schlüssel.",
+    "none": "Noch braucht kein Produkt etwas. Fügt der Builder etwas hinzu, das etwas braucht, erscheint es hier und über dem Board der Factory."
   },
   "general": "Einmal für diesen Computer festgelegt: gilt für jedes Projekt.",
   "models": {
@@ -75,7 +75,10 @@
     "available": "Für dieses Konto verfügbar",
     "recommended": "Empfohlen",
     "noCodexModels": "Codex hat keine Modelle zurückgegeben. Melde dich bei Codex an und öffne die Einstellungen erneut.",
-    "providers": { "claude": "Claude Code", "codex": "Codex" },
+    "providers": {
+      "claude": "Claude Code",
+      "codex": "Codex"
+    },
     "agents": {
       "support": "Sprocket",
       "explorer": "Doodle",

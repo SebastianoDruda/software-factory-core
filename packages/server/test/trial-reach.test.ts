@@ -10,8 +10,12 @@ import { promisify } from "node:util";
 
 import { type Part, type Product, productSchema } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
+import { allKits } from "@software-factory/kits";
 
-import { withTrialValues } from "../src/extensions/factory/builder/copy-servers.ts";
+import {
+  trialSection,
+  withTrialValues,
+} from "../src/extensions/factory/builder/copy-trying.ts";
 import { closedParts } from "../src/outside/closed-copy.ts";
 import { keysOf } from "../src/product-keys.ts";
 import { saveTrialValue } from "../src/trial-values.ts";
@@ -59,8 +63,7 @@ async function tried(set: boolean): Promise<{ pay: string; other: string }> {
     folder: project,
     home: project,
   };
-  if (set)
-    saveTrialValue(shop, project, "PAYMENT_TEST_KEY", "sk_test_1", home);
+  if (set) saveTrialValue(shop, project, "PAYMENT_TEST_KEY", "sk_test_1", home);
   const service = createServer((request, response) => {
     response.end(`paid with ${String(request.headers.key)}`);
   });
@@ -129,4 +132,48 @@ test("an entry a card's copy adds for trying is listed before it is merged", () 
     keysOf(shop, project, home).map((need) => [need.key, need.card, need.set]),
     [["PAYMENT_TEST_KEY", 7, false]],
   );
+});
+
+test("the step is told what is set up, never its value, and may add one", () => {
+  const copy = mkdtempSync(join(tmpdir(), "reach-copy-"));
+  execFileSync(GIT, ["init", "-q", copy]);
+  const home = mkdtempSync(join(tmpdir(), "reach-home-"));
+  mkdirSync(join(copy, "factory"));
+  mkdirSync(join(copy, "shop"));
+  writeFileSync(
+    join(copy, "factory", "factory.json"),
+    JSON.stringify({ name: "Acme", products: ["shop"] }),
+  );
+  writeFileSync(
+    join(copy, "shop", "product.json"),
+    JSON.stringify({
+      id: "shop",
+      name: "Shop",
+      kind: "other-code",
+      setup: [entry],
+    }),
+  );
+  const started = [{ id: "shop", address: "http://localhost:1", screen: true }];
+  const told = () =>
+    trialSection(copy, { extensions: [], kits: allKits }, started, home);
+  assert.match(told(), /Not set up: the made-up twin stands in/);
+  assert.match(told(), /"for": "trying"/);
+  saveTrialValue(
+    {
+      id: "shop",
+      name: "Shop",
+      setup: productSchema.parse({
+        id: "shop",
+        name: "Shop",
+        kind: "other-code",
+        setup: [entry],
+      }).setup,
+    },
+    copy,
+    "PAYMENT_TEST_KEY",
+    "sk_test_secret",
+    home,
+  );
+  assert.match(told(), /Set up: the product has it/);
+  assert.doesNotMatch(told(), /sk_test_secret/);
 });

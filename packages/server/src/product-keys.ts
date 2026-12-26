@@ -96,7 +96,10 @@ export function productKeyRoutes(session: Session): Record<string, Route> {
       if ("problem" in saved) throw new Refused(saved.problem);
       session.options.onChange();
       const id = product.id;
-      if (!trying && state.parts.some((p) => p.id === id && p.light === "running"))
+      if (
+        !trying &&
+        state.parts.some((p) => p.id === id && p.light === "running")
+      )
         void session
           .launcherOrRefuse()
           .restart(id)
