@@ -297,3 +297,16 @@ X-7 to X-19 are the check's.
 - A line now and then still carries a word of the person's (“unreadable”,
   “grates”, the button name “Try it”).
 - Bolt's correction wording in Review was not tried.
+
+## Sixth feature check (2026-12-26): main merged in
+
+Since e1ec862d2 only main came in (#1042, test accounts for trying). It touches
+the memory in one place: Doodle's `docs/in-kobble.md`, where the clash was
+settled keeping the correction rule. Earlier verdicts stand.
+
+- Memory, upgrade and agent-rights tests 41 of 41; type check passed.
+- One talk with the real Doodle: the icons wish kept as a preference, the
+  outline wish added no second line, the list was drawn.
+  ![drawing](issue-1028-after-main.png)
+- Once, on the first message, Doodle said its connection to the board dropped
+  and nothing was drawn. The next messages drew fine; cause not looked into.
