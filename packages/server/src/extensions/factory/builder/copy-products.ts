@@ -15,6 +15,7 @@ import {
   standInsSection,
   tryItSection,
 } from "./copy-stand-ins.ts";
+import { trialSection } from "./copy-trying.ts";
 import { runsFolderOf } from "./run-folder.ts";
 import {
   addressOf,
@@ -60,7 +61,7 @@ export function productsSection(
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}${trying ? tryItSection(copy, available, started) : ""}${situationsLine(copy, available)}
+${standInsSection(copy, available, started)}${trialSection(copy, available, started)}${realAiSection(copy, available, started)}${trying ? tryItSection(copy, available, started) : ""}${situationsLine(copy, available)}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say on the page what you could not try and why.`;
 }
 

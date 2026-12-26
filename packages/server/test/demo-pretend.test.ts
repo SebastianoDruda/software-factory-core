@@ -168,12 +168,11 @@ function pretendGitHub({ isPrivate = true } = {}) {
   const cli = {
     run: (args: string[]) => Promise.resolve(run(args)),
   } as unknown as Cli;
-  const settings = join(code, "real-github.json");
-  writeFileSync(
-    settings,
-    JSON.stringify({ repository: "made/trial", board: 1 }),
-  );
-  const real: RealGitHub = { cli, settings, remote: () => code };
+  const real: RealGitHub = {
+    cli,
+    named: () => "made/trial:1",
+    remote: () => code,
+  };
   const heads = () =>
     git(code, "for-each-ref", "--format=%(refname)", "refs/heads");
   return { code, real, labels, issues, heads };
@@ -183,7 +182,7 @@ const tracker = () => readBoard(join(project, "factory"));
 
 test("real GitHub: refused without a named project, or any other one", async () => {
   const { real } = pretendGitHub();
-  const none = { ...real, settings: join(parent, "none.json") };
+  const none = { ...real, named: () => undefined };
   await assert.rejects(connectRealGitHub(project, none), /No GitHub project/);
   await assert.rejects(
     connectRealGitHub(project, real, "made/other"),

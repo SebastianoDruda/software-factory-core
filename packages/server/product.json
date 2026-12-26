@@ -26,6 +26,23 @@
     "about": "Where the check's copy runs a feature on an exploration (Doodle), write `set_up` as: an exploration with the idea \"<the idea, in quotes>\". The copy then makes that exploration in its demo project, ready for Doodle, and opens its page. Say nothing else in `set_up`: the copy makes nothing else.",
     "situation": "node ../../scripts/kobble-try-situation.mjs"
   },
+  "setup": [
+    {
+      "key": "KOBBLE_TRY_GITHUB",
+      "for": "trying",
+      "secret": false,
+      "name": "A GitHub project only for trying",
+      "why": "Tries what a made-up board can't show: cards, pull requests and merging on the real GitHub.",
+      "steps": [
+        "Make a new repository on GitHub: **private** and empty, used for nothing else.",
+        "Make a project board for it (the repository's **Projects** tab) and note the number at the end of its address.",
+        "Type both below as `owner/name:number`, such as `ada/kobble-trial:3`."
+      ],
+      "link": "https://github.com/new",
+      "card": 1042,
+      "reaches": ["api.github.com", "github.com"]
+    }
+  ],
   "commands": {
     "start": "node ../../scripts/kobble-demo-server.mjs",
     "verify": "npm --prefix ../.. run verify:all",

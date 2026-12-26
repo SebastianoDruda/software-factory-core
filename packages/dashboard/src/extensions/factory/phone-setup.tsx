@@ -23,6 +23,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { ForLabel } from "./setup-dialog";
+
 const PATH = "/api/kobble/factory/phone";
 // Asked again while a start is under way.
 const CHECKING_MS = 2000;
@@ -52,6 +54,7 @@ export function PhoneNeed({ phone }: Readonly<{ phone: PhoneView }>) {
   const broken = phone.platforms.find((one) => one.state === "broken");
   return (
     <article className="flex flex-col gap-1.5 rounded-lg border border-border bg-card px-3 py-2.5">
+      <ForLabel need={{ for: "trying" }} />
       <p className="text-[13px] leading-[1.35] font-medium">
         {t("phone.name")}
       </p>
