@@ -12,8 +12,7 @@ with a screen.
 flowchart TD
   A[A turn needs a browser] --> B{Starts, in two tries?}
   B -->|yes| C[The turn uses it]
-  B -->|no, Build| D[Goes on without screenshots]
-  B -->|no, Mimic| E[Not run, tried again]
+  B -->|no| D["Build goes on without<br>screenshots. Mimic is<br>tried again later"]
 ```
 
 ## When the computer has no Chrome

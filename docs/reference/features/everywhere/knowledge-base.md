@@ -30,7 +30,8 @@ line with what it built before each pull request.
   written in backticks, page types, decision records, no orphans, no
   run-diary headings, and the shape itself (`SKELETON` in
   `packages/knowledge-base/src/rules.ts`). A page past 1200 words gets a hint
-  to split it.
+  to split it, and a page with a paragraph over 70 words gets one to say it
+  shorter. A hint fails nothing.
 - **Page size:** a page that grows past 1200 words is refused at the commit
   (`software-factory check-size`). The builder runs that check
   on what it commits, and puts a lesson whose page is full

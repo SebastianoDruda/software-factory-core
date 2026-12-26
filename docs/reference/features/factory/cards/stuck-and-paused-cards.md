@@ -11,11 +11,8 @@ A card that needs you to decide or fix something is
 
 ```mermaid
 flowchart TD
-  A[Building] -->|Pause| B[Held]
-  A -->|A limit or a failure| C[Waiting]
-  B -->|Resume| A
-  B -->|Back to To do| D[To do]
-  C -->|Time passes, or Carry on now| A
+  A[Building] -->|Pause| B["Held, until you<br>press Resume or<br>Back to To do"]
+  A -->|A limit or a failure| C["Waiting, goes on<br>by itself"]
 ```
 
 ## When you press Pause

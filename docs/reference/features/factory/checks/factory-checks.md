@@ -13,7 +13,7 @@ flowchart TD
   A[All tests] -->|green| B[Commit and push]
   A -->|red| C[Fix the checks]
   C -->|run again| A
-  A -->|red after three fixes| D[Backlog, Stuck]
+  C -->|still red after three| D[Backlog, Stuck]
 ```
 
 Which products' checks run, and what a card says when none did:

@@ -11,10 +11,9 @@ finds out whether it does what the card asks. It ends with one word, **Works**,
 ```mermaid
 flowchart TD
   A[All tests pass] --> B[Mimic tries it]
-  B -->|works| C[Pull request, then merge or Review]
   B -->|broken| D[Back to Build]
-  B -->|needs you| E[Pull request, waits in Review]
   D --> A
+  B -->|works or needs you| C["Pull request, then<br>merge or Review"]
 ```
 
 ## While Mimic tries a card

@@ -56,11 +56,8 @@ With reduced motion, Bolt does not move.
 
 ```mermaid
 flowchart TD
-  N[Factory's notes on the card] --> S[Held, paused, asking, stuck]
-  J[This computer's own job] --> B[The step it builds]
-  C[Status comment from another computer] --> B
-  S --> Sign[The sign]
-  B --> Sign
+  N["Notes on the card:<br>held, paused,<br>asking, stuck"] --> S[The sign]
+  B["The step built,<br>here or on another<br>computer"] --> S
 ```
 
 - **The step on another computer** comes from one **status comment** on the card,
