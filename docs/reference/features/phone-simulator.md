@@ -25,6 +25,9 @@ the step ends (`phone/agent-phone.ts`).
   stops it and gives the turn back.
 - A phone no call asked for in 10 minutes is closed, and started again when
   asked for.
+- The screen is read through mobile-mcp's `mobilecli`, with a server of its
+  own for each step, stopped with it (`phone/control.ts`;
+  [why](../lessons/trying-a-card-for-real.md)).
 
 The agent decides whether the change can be seen there; what a
 simulator cannot show (camera, push messages, a real phone's sensors) stays
@@ -69,7 +72,8 @@ A card is never stuck for a simulator. With none set up, too little free memory
 holds the phone) or an app that needs a build of its own, the card is tried in
 the browser and its page says why. It also says why when the agent asked for
 the phone and never saw the app on it: the phone was busy, it did not start in
-time, or the app crashed or did not open.
+time, the app crashed or did not open, the phone's screen could not be read, or
+the phone was ready only after the trying had ended.
 
 ## Setting it up
 

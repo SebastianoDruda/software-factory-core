@@ -19,6 +19,8 @@ export const BROWSER_ONLY = [
   "start",
   "crashed",
   "app",
+  "read",
+  "late",
 ] as const;
 export type BrowserOnly = (typeof BROWSER_ONLY)[number];
 

@@ -207,6 +207,8 @@ export const cardPanelSchema = z.object({
           "start",
           "crashed",
           "app",
+          "read",
+          "late",
         ])
         .optional(),
     })

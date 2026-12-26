@@ -77,6 +77,8 @@ class AgentPhone {
   private control: Control | null = null;
   private job: Promise<void> | null = null;
   private stage: keyof typeof WAITING = "starting";
+  // What the last "not yet" said.
+  private said: keyof typeof WAITING = "starting";
   private problem: Error | null = null;
   // The app was opened and no call has seen it yet: `open` need not again.
   private fresh = false;
@@ -84,6 +86,9 @@ class AgentPhone {
   private told = false;
   private asked_ = false;
   private served = false;
+  // The phone has been on with the app; a read of it was tried.
+  private opened = false;
+  private read = false;
   private over = false;
   private idle: NodeJS.Timeout | null = null;
   private readonly asked: PhoneAsked;
@@ -122,8 +127,12 @@ class AgentPhone {
   // Why the card was tried without it; none when it was seen, or never asked.
   why(): BrowserOnly | null {
     if (!this.asked_ || this.served) return null;
-    if (this.problem) return whyOf(this.problem);
-    return this.stage === "waiting" ? "busy" : "start";
+    const failed = this.problem ? whyOf(this.problem) : null;
+    // A phone that has had the app on it did start.
+    if (failed) return failed === "start" && this.opened ? "app" : failed;
+    if (this.read) return "read";
+    if (this.said === "waiting") return "busy";
+    return this.opened ? "late" : "start";
   }
 
   async close(): Promise<void> {
@@ -147,6 +156,7 @@ class AgentPhone {
     if (this.job) await this.wait(this.job, by);
     if (this.job) {
       this.told = true;
+      this.said = this.stage;
       // Not what was asked for: nothing is done after it (a picture saved).
       return text(WAITING[this.stage], true);
     }
@@ -183,6 +193,7 @@ class AgentPhone {
     name: string,
     args: Record<string, unknown>,
   ): Promise<CallToolResult> {
+    this.read = true;
     this.control ??= await this.asked.control();
     const device = this.session?.device.id ?? "";
     const result = await this.control.call(name, { device, ...args });
@@ -195,6 +206,9 @@ class AgentPhone {
     this.problem = null;
     this.stage = "starting";
     this.run(async () => {
+      // A new phone is read anew.
+      await this.control?.close().catch(() => {});
+      this.control = null;
       this.session = await this.asked.phones.open({
         platform: this.asked.platform,
         app: this.asked.app,
@@ -227,6 +241,7 @@ class AgentPhone {
       .then(
         () => {
           this.fresh = true;
+          this.opened ||= this.on();
         },
         (error: unknown) => {
           this.problem =

@@ -72,3 +72,16 @@ a copy of the starter app, scripts in `factory/scratch/` (git ignores them).
 - The card then says "the phone did not start in time", though the app was open.
 
 Still to check next round: Try it's failure lines in Italian and German.
+
+## Fixes after round 1
+
+- "device is offline": `mobilecli` (mobile-mcp's) keeps a per-computer server
+  in `~/.mobilecli` that remembers a device as first seen. `control.ts` gives
+  each control its own `MOBILECLI_HOME` and stops that server at close (waiting
+  until it is gone: it recreates its folder as it ends). The control is made
+  anew for a new phone.
+- Why-lines: new `read` and `late`; a phone that had the app on never says
+  `start`; `busy` follows what the agent was last told.
+- Real emulator (port 5592) with the real control: elements and screenshot
+  read, again after the idle close, no server or phone left.
+- Still to check: Try it's failure lines in Italian and German.

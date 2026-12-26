@@ -45,7 +45,9 @@
     "busy": "Nur im Browser ausprobiert: Der Simulator war mit anderer Arbeit belegt.",
     "start": "Nur im Browser ausprobiert: Das Telefon ist nicht rechtzeitig gestartet.",
     "crashed": "Nur im Browser ausprobiert: Die App ist beim Öffnen auf dem Telefon abgestürzt.",
-    "app": "Nur im Browser ausprobiert: Die App ging auf dem Telefon nicht auf."
+    "app": "Nur im Browser ausprobiert: Die App ging auf dem Telefon nicht auf.",
+    "read": "Nur im Browser ausprobiert: Der Bildschirm des Telefons konnte nicht gelesen werden.",
+    "late": "Nur im Browser ausprobiert: Das Telefon war erst bereit, als das Ausprobieren schon vorbei war."
   },
   "how": "So richtest du ihn ein"
 }

@@ -45,7 +45,9 @@
     "busy": "Provata solo nel browser: il simulatore era occupato con altro lavoro.",
     "start": "Provata solo nel browser: il telefono non si è avviato in tempo.",
     "crashed": "Provata solo nel browser: l'app si è chiusa per un errore all'apertura sul telefono.",
-    "app": "Provata solo nel browser: l'app non si è aperta sul telefono."
+    "app": "Provata solo nel browser: l'app non si è aperta sul telefono.",
+    "read": "Provata solo nel browser: non è stato possibile leggere lo schermo del telefono.",
+    "late": "Provata solo nel browser: il telefono è stato pronto solo quando la prova era già finita."
   },
   "how": "Come configurarlo"
 }

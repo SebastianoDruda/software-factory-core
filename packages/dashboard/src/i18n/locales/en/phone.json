@@ -45,7 +45,9 @@
     "busy": "Tried in the browser only: the simulator was busy with other work.",
     "start": "Tried in the browser only: the phone did not start in time.",
     "crashed": "Tried in the browser only: the app crashed when it opened on the phone.",
-    "app": "Tried in the browser only: the app did not open on the phone."
+    "app": "Tried in the browser only: the app did not open on the phone.",
+    "read": "Tried in the browser only: the phone's screen could not be read.",
+    "late": "Tried in the browser only: the phone was ready only after the trying had ended."
   },
   "how": "How to set it up"
 }

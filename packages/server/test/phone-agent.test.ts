@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 import { agentPhone } from "../src/extensions/factory/phone/agent-phone.ts";
+import type { Control } from "../src/extensions/factory/phone/control.ts";
 import {
   type Device,
   PhoneProblem,
@@ -254,4 +255,65 @@ test("is given out while another holds it, though memory is short", async () => 
   const other = await takeTurn({ folder, person: false, pollMs: 2 });
   assert.deepEqual(phones.usable(), { platform: "android" });
   other?.release();
+});
+
+const failing = (phones: Phones, control: () => Promise<Control>) =>
+  agentPhone({
+    phones,
+    platform: "android",
+    app,
+    control,
+    onActivity: () => {},
+    timing: TIMING,
+  });
+
+for (const [how, control] of [
+  [
+    "answers with an error",
+    () =>
+      Promise.resolve({
+        call: () =>
+          Promise.resolve({
+            content: [{ type: "text" as const, text: "device is offline" }],
+            isError: true,
+          }),
+        close: () => Promise.resolve(),
+      }),
+  ],
+  ["does not start", () => Promise.reject(new Error("no control"))],
+] as const)
+  test(`a control that ${how} on every call: the screen could not be read`, async () => {
+    const made = slowStarts();
+    const phone = failing(phonesOf(made.start), control);
+    await phone.call("screen", {});
+    made.starts[0]?.done();
+    await later(10);
+    await phone.call("screen", {});
+    await phone.call("screen", {});
+    assert.equal(phone.why(), "read");
+    await phone.close();
+  });
+
+test("an app that opens after the last call was ready too late", async () => {
+  const made = slowStarts();
+  const phone = agentOn(phonesOf(made.start));
+  await phone.call("screen", {});
+  made.starts[0]?.done();
+  await later(10);
+  assert.equal(phone.why(), "late");
+  await phone.close();
+});
+
+test("a phone that was busy at the last call was busy, also when freed after", async () => {
+  const folder = folderOf();
+  const other = await takeTurn({ folder, person: false, pollMs: 2 });
+  const made = slowStarts();
+  const phone = agentOn(phonesOf(made.start, folder));
+  await phone.call("screen", {});
+  other?.release();
+  await soon(() => made.starts.length === 1);
+  made.starts[0]?.done();
+  await later(10);
+  assert.equal(phone.why(), "busy");
+  await phone.close();
 });

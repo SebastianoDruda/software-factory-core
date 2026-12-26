@@ -3,7 +3,9 @@
 // try-out found it as reliable as Maestro's server and twice as fast. It
 // reports nothing about its use.
 
-import { mkdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import {
@@ -14,6 +16,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { resolveCommand } from "@software-factory/launcher";
 
 import { NPX } from "../../../programs.ts";
+import { pause } from "./device.ts";
 
 export const MOBILE_MCP = "@mobilenext/mobile-mcp@1.0.24";
 const CALL_MS = 2 * 60_000;
@@ -26,22 +29,58 @@ export type Control = {
   close: () => Promise<void>;
 };
 
+// mobile-mcp reads the phone through `mobilecli`, which leaves a server
+// running that keeps each phone as it first saw it: one it once saw switched
+// off stays "offline" to it, also after it is on again. So each control has a
+// server of its own, in a folder of its own, gone with it. The folder is a
+// short one, because the server's socket path may not be long.
+function ownServer() {
+  const home = mkdtempSync(join(tmpdir(), "kobble-mc-"));
+  return {
+    env: { MOBILECLI_HOME: home },
+    stop: async () => {
+      await ended(join(home, "daemon.pid"));
+      rmSync(home, { recursive: true, force: true });
+    },
+  };
+}
+
+// Ends the server named in `file`, and waits until it is gone: as it ends it
+// writes in its folder once more.
+async function ended(file: string): Promise<void> {
+  try {
+    const { pid } = JSON.parse(readFileSync(file, "utf8")) as { pid?: number };
+    if (!pid) return;
+    process.kill(pid);
+    for (let i = 0; i < 100; i++) {
+      // Throws once it is gone.
+      process.kill(pid, 0);
+      await pause(50);
+    }
+  } catch {
+    // None was started, or it has ended.
+  }
+}
+
 // `folder` is where it may save pictures: it writes only under the folder it
 // is started in (and the computer's temporary one).
 export async function mobileControl(
   sdk: string,
   folder: string,
+  command: string[] = [NPX, "--yes", MOBILE_MCP],
 ): Promise<Control> {
   mkdirSync(folder, { recursive: true });
-  const { file, args } = resolveCommand([NPX, "--yes", MOBILE_MCP]);
+  const { file, args } = resolveCommand(command);
+  const server = ownServer();
   const client = new Client({ name: "kobble", version: "1.0.0" });
-  await client.connect(
+  const connected = client.connect(
     new StdioClientTransport({
       command: file,
       args,
       cwd: folder,
       env: {
         ...getDefaultEnvironment(),
+        ...server.env,
         ANDROID_HOME: sdk,
         MOBILEMCP_DISABLE_TELEMETRY: "1",
       },
@@ -49,11 +88,23 @@ export async function mobileControl(
     }),
     { timeout: CALL_MS },
   );
+  try {
+    await connected;
+  } catch (error) {
+    await server.stop();
+    throw error;
+  }
   return {
     call: async (name, args_) =>
       (await client.callTool({ name, arguments: args_ }, undefined, {
         timeout: CALL_MS,
       })) as CallToolResult,
-    close: () => client.close(),
+    close: async () => {
+      try {
+        await client.close();
+      } finally {
+        await server.stop();
+      }
+    },
   };
 }
