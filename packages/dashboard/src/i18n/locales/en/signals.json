@@ -39,8 +39,6 @@
     "afterLaunch": "After launch,",
     "connectApp": "connect {{app}}",
     "toHear": "to hear from customers.",
-    "noCustomers": "No customers yet. Send your personas to live a few days in the app, and what they find shows up here.",
-    "send": "Test a persona",
     "inTest": "In a test"
   },
   "sieve": {
@@ -223,5 +221,12 @@
     "transcribing": "Being transcribed on this computer…",
     "reading": "Sieve is reading it…",
     "failed": "It could not be read."
+  },
+  "empty": {
+    "title": "Hear what people need",
+    "text": "Everything people say about your app comes together here. Sieve makes tickets of it when you ask.",
+    "send": "Send Mimic in",
+    "connect": "Connect the live app",
+    "back": "Back"
   }
 }

@@ -12,6 +12,7 @@ import { Card } from "@/extensions/factory/board-card";
 import type { Chip, ChipKind } from "@/extensions/factory/card-chip";
 import type { Tint } from "@/extensions/factory/sign-look";
 import { StatusSign as RealStatusSign } from "@/extensions/factory/status-sign";
+import { HeardPicture } from "@/extensions/signals/heard-picture";
 import { TEAM } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,7 @@ export {
   X,
 } from "lucide-react";
 export { ChoiceCard } from "@/components/choice-card";
+export { EmptyPage } from "@/components/empty-page";
 export { Field } from "@/components/field";
 export { KoboldHead } from "@/components/kobold-face";
 export { PageHead } from "@/components/layout/page-head";
@@ -50,6 +52,19 @@ export { TypeIcon } from "@/extensions/signals/thing-type";
 export { ComingIn, HowAPressWorks, OpenDialog, ShowToast } from "./docs-live";
 
 export const Tabs = RadixTabs.Root;
+
+// The empty Signals page's picture, with made-up people.
+export function HeardExample() {
+  return (
+    <HeardPicture
+      faces={[
+        { hat: "cap", color: "blue" },
+        { hat: "toque", color: "amber" },
+        { hat: "beret", color: "teal" },
+      ]}
+    />
+  );
+}
 export const TabPanel = RadixTabs.Content;
 
 // A card of the Factory board with made-up content.

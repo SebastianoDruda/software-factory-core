@@ -16,7 +16,8 @@ import { LiveAppCard } from "./live-app-card";
 import { SignalsPage } from "./signals-page";
 
 function Page({ state, open }: PageProps) {
-  return <SignalsPage open={open} app={state.company.name} />;
+  const testing = state.addOns.some((one) => one.id === "testing" && one.on);
+  return <SignalsPage open={open} app={state.company.name} testing={testing} />;
 }
 
 // The new signals: something waiting for you, so a badge.

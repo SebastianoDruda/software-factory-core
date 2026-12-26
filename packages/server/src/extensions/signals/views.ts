@@ -19,6 +19,9 @@ export type SignalsView = {
   // The new signals, newest first.
   signals: SignalRow[];
   counts: { new: number };
+  // Whether anything ever came in, handled or not: the page that never had
+  // anything says what it is for.
+  heard: boolean;
   sync: SyncView;
   // The tests running or waiting.
   tests: TestNow[];
@@ -60,6 +63,7 @@ export function signalsView(
         row.already?.kind === "work" ? around.column(row.already.id) : null,
     })),
     counts: { new: fresh.length },
+    heard: all.length > 0 || around.interviews.length > 0,
     sync,
     tests: around.tests,
     interviews: around.interviews,

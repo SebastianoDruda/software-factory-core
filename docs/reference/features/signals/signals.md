@@ -52,8 +52,12 @@ Signals come from:
   keeps its title, and the card **Fix** makes of it is named after it, unless
   an agreed plan has a title of its own.
 
-Before launch, the empty Signals page sends the team to Personas, where the
-first signals come from.
+While nothing ever came in, Signals shows its
+[empty page](../../ui/patterns/empty.md): **Add** (audio, video, a document,
+text), and under it **Send Mimic in** (to Testing) and **Connect the live
+app**. Once everything is sorted it says only **All quiet**, with the signals
+already handled to read when the live app is connected. Personas in a test
+show in its place before launch.
 
 ## Sorting
 

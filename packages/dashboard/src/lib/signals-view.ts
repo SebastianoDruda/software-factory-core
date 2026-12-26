@@ -78,6 +78,20 @@ export function agoOf(at: string, now: Date, m: Words = W): string {
     : m("words.ago.days", { n: days });
 }
 
+// Why the Signals page has no signals to show, null when it has some:
+// "never" had anything (the empty page), personas are in a test before
+// launch ("testing"), or all of it is "sorted".
+export function emptyOf(data: {
+  signals: unknown[];
+  heard: boolean;
+  tests: unknown[];
+  sync: Pick<SyncView, "connected">;
+}): "never" | "testing" | "sorted" | null {
+  if (data.signals.length > 0) return null;
+  if (data.tests.length > 0 && !data.sync.connected) return "testing";
+  return data.heard ? "sorted" : "never";
+}
+
 // The line beside the page's title about the live app.
 export function syncLine(sync: SyncView, now: Date, m: Words = W): string {
   if (!sync.connected) return m("words.sync.notConnected");
