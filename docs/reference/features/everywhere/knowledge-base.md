@@ -35,6 +35,16 @@ line with what it built before each pull request.
   (`software-factory check-size`). The builder runs that check
   on what it commits, and puts a lesson whose page is full
   on a new topic page listed in the lessons index.
+- **Folders and overviews:** pages may sit in folders. An `index.md` with the
+  mark `<!-- Written from the pages … -->` is an overview: its list is written
+  from the folder by `check-docs --write` (the folders in it, then its pages,
+  each with its heading and `Answers:` line). The order in the list is kept,
+  a new page goes last, a removed one leaves. The check refuses an overview
+  that is not up to date, and bringing main into a card's branch writes it
+  again, so two cards that add a page never clash. An index without the mark
+  is left as it is, so a project with flat docs is unchanged
+  (`packages/knowledge-base/src/overviews.ts`,
+  [decision 1067](../../../decisions/1067-docs-in-folders.md)).
 - **In a company:** `npx software-factory check-docs` runs them on the
   project's `docs/`. The builder runs them before each pull request
   (`knowledgeReport`), so a branch never leaves the knowledge base broken or
@@ -103,6 +113,7 @@ Checked by tests: every rule above (`packages/knowledge-base/test/check-docs.tes
 the shape put back
 (`knowledge-shape.test.ts`); decision numbers and lists
 (`decisions.test.ts`, `main-merge.test.ts`,
+`overviews.test.ts`,
 `upgrade-decision-numbers.test.ts`). The checks cannot tell whether a statement is
 still true or said twice: reviewing that is part of every change.
 

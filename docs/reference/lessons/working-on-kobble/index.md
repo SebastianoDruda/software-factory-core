@@ -40,3 +40,5 @@
 - [Lessons from working on the core](working-on-the-core.md): which traps have
   we hit while changing Kobble's core, and what do we keep doing because of
   them?
+- [Lessons on checks a branch adds](checks-a-branch-adds.md): why can a check
+  that a branch adds to the core not run in the branch's own hooks?

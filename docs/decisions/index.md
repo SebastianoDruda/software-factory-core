@@ -91,3 +91,4 @@ one choice each, with the options considered and the reasons.
 - [1041: Try it's word decides whether a card merges](1041-try-its-word-decides-a-merge.md)
 - [1053: Merging does not hold up the factory: checks side by side, tested once, tested together](1053-merging-does-not-hold-up-the-factory.md)
 - [1054: What exists is real, what is new is mocked](1054-real-backend-only-the-new-is-mocked.md)
+- [1067: Docs in folders by area, with overviews written from the pages](1067-docs-in-folders.md)
