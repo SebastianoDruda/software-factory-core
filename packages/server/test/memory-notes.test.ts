@@ -18,7 +18,7 @@ import {
 
 import { withMemory } from "../src/memory/agents.ts";
 import { lookThroughNotes } from "../src/memory/private-notes.ts";
-import { takeNotes } from "../src/memory/state.ts";
+import { waitingNotes } from "../src/memory/state.ts";
 
 const temp = mkdtempSync(join(tmpdir(), "memory-notes-"));
 after(() => {
@@ -66,8 +66,10 @@ test("the private notes are looked through once, and only read", async () => {
     ["docs/reference/lessons", "factory/memory"],
   );
   assert.match(readFileSync(noteIn(slug, "days.md"), "utf8"), /Busy/);
-  assert.match(takeNotes(project).words.join("\n"), /Mondays are busy/);
-  assert.deepEqual(takeNotes(project).words, []);
+  const [carried, ...more] = waitingNotes(project).shown();
+  assert.match(JSON.stringify(carried), /"kind":"carried".*Mondays are busy/);
+  assert.deepEqual(more, []);
+  assert.deepEqual(waitingNotes(project).words, []);
 });
 
 test("an agent gets the rules in full and the other files by their first line", async () => {

@@ -12,6 +12,7 @@ import {
 
 import { Talk } from "../src/coach/talk.ts";
 import { keptFile } from "../src/memory/files.ts";
+import { note, saveState, stateOf } from "../src/memory/state.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What Doodle is told about the shared memory with every message: the guide
@@ -76,6 +77,54 @@ test("a question after something was kept waits until it is said", async () => {
     assert.doesNotMatch(factory.answers[0]?.[1] ?? "", /I'll remember that/);
     const last = factory.store.conversation("X-1").messages.at(-1);
     assert.match(last?.text ?? "", /step: ask -->\s+Which is right now/);
+  } finally {
+    await factory.close();
+  }
+});
+
+const HELD = { kind: "held", folder: "competitors" } as const;
+
+// A line the sharing left for the team, waiting for Doodle's next turn.
+function waiting(project: string): void {
+  const state = stateOf(project);
+  note(state, "held competitors", HELD);
+  saveState(project, state);
+}
+
+test("Kobble puts a waiting line under Doodle's answer itself, once", async () => {
+  const factory = await explorationsFactory([
+    { calls: [ASK], reply: "Two ways to go." },
+    { calls: [], reply: "Ok." },
+  ]);
+  try {
+    waiting(factory.project);
+    await factory.press("/say", { id: "X-1", text: "What next?" });
+    await factory.settled("X-1");
+    // Said by Kobble, whatever Doodle's words are, and Doodle is told so.
+    const last = factory.store.conversation("X-1").messages.at(-1);
+    assert.deepEqual(last?.memory, [HELD]);
+    assert.match(last.text, /Which is right now/);
+    assert.match(factory.seen[0]?.prompt ?? "", /May be shared: competitors/);
+    assert.match(factory.seen[0]?.prompt ?? "", /do not say or ask/);
+    await factory.press("/say", { id: "X-1", text: "The first." });
+    await factory.settled("X-1");
+    const after = factory.store.conversation("X-1").messages.at(-1);
+    assert.equal(after?.memory, undefined);
+    assert.doesNotMatch(factory.seen[1]?.prompt ?? "", /competitors/);
+  } finally {
+    await factory.close();
+  }
+});
+
+test("a line waits while the turn gets no answer", async () => {
+  const factory = await explorationsFactory();
+  try {
+    waiting(factory.project);
+    await factory.press("/say", { id: "X-1", text: "What next?" });
+    await factory.settled("X-1");
+    assert.deepEqual(stateOf(factory.project).notes, [HELD]);
+    const said = factory.store.conversation("X-1").messages;
+    assert.ok(said.every((one) => one.memory === undefined));
   } finally {
     await factory.close();
   }

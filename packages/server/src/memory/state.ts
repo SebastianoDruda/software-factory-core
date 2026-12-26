@@ -1,12 +1,18 @@
 // What the memory's sharing keeps on this computer between runs, in the
 // factory's settings folder (git ignores it): where it got to, and what
-// Doodle has to say about it once.
+// Kobble has to say about it once.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { FACTORY_FOLDER } from "@software-factory/core";
+import {
+  FACTORY_FOLDER,
+  type MemoryNote,
+  memoryNoteSchema,
+} from "@software-factory/core";
 import { z } from "zod";
+
+import { MEMORY_PATH } from "./files.ts";
 
 const stateSchema = z.object({
   // The checkout's commit, the shared branch's and main's, last looked at.
@@ -15,8 +21,8 @@ const stateSchema = z.object({
   main: z.string().nullable().default(null),
   // Lessons carried over from private notes, shared with the memory.
   lessons: z.array(z.string()).default([]),
-  // What Doodle says in the talk, once.
-  notes: z.array(z.string()).default([]),
+  // What Kobble says in the talk, once (core's memory-note.ts).
+  notes: z.array(memoryNoteSchema).default([]),
   // What was said already, so it is not said again.
   said: z.array(z.string()).default([]),
   // Claude Code's private notes were looked through.
@@ -40,34 +46,65 @@ export function saveState(project: string, state: MemoryState): void {
   writeFileSync(fileOf(project), `${JSON.stringify(state, null, 2)}\n`);
 }
 
-// A line for Doodle, once ever for the same `about`.
-export function note(state: MemoryState, about: string, line: string): void {
+// A line for the talk, once ever for the same `about`.
+export function note(
+  state: MemoryState,
+  about: string,
+  line: MemoryNote,
+): void {
   if (state.said.includes(about)) return;
   state.said.push(about);
   state.notes.push(line);
 }
 
-// The lines waiting, taken for Doodle's turn, and how to give them back
-// when the turn got no answer.
-export function takeNotes(project: string): {
+const HOLDS = {
+  key: "a key or password",
+  email: "an email address",
+  address: "a street address",
+  name: "a person's name",
+};
+
+// What Doodle is told of a line, to act on the team's answer to it.
+function forDoodle(line: MemoryNote): string {
+  switch (line.kind) {
+    case "clash":
+      return `Somebody else changed the same part of ${line.path} at the same time, and the newer words hold. Kobble asks whether that is right.`;
+    case "held":
+      return `The folder ${line.folder} of the memory stays on this computer. Kobble asks whether it may be shared; on a yes, add the line "May be shared: ${line.folder}" to ${MEMORY_PATH}/README.md.`;
+    case "screened":
+      return `${line.path} holds ${HOLDS[line.holds]}, so it stays on this computer. Take that out now: the memory names nobody.`;
+    case "carried":
+      return `Carried over from Claude Code's private notes: ${line.words}`;
+  }
+}
+
+// The lines waiting, what Doodle is told of them, and, once its turn is
+// answered, those to put into the chat, which then wait no longer. A turn
+// with no answer leaves them.
+export function waitingNotes(project: string): {
   words: string[];
-  giveBack: () => void;
+  shown: () => MemoryNote[];
 } {
-  const { notes, ...state } = stateOf(project);
-  if (notes.length > 0) saveState(project, { ...state, notes: [] });
-  const giveBack = () => {
-    if (notes.length === 0) return;
+  const { notes } = stateOf(project);
+  const told = new Set(notes.map((line) => JSON.stringify(line)));
+  const shown = () => {
     const now = stateOf(project);
-    saveState(project, { ...now, notes: [...notes, ...now.notes] });
+    const out = now.notes.filter((line) => told.has(JSON.stringify(line)));
+    if (out.length > 0)
+      saveState(project, {
+        ...now,
+        notes: now.notes.filter((line) => !out.includes(line)),
+      });
+    return out;
   };
   const words =
     notes.length === 0
       ? []
       : [
           "",
-          "(About the shared memory, say each of these once, briefly, in your own words:",
-          ...notes.map((note) => `- ${note}`),
+          "(About the shared memory. Kobble writes each of these into the chat itself, under your answer: do not say or ask them yourself. When the team answers one, act on it:",
+          ...notes.map((line) => `- ${forDoodle(line)}`),
           ")",
         ];
-  return { words, giveBack };
+  return { words, shown };
 }

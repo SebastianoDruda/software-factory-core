@@ -36,7 +36,8 @@ import { Asking } from "./asks.ts";
 import { boardActed } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
-import { keptFile, memoryTurn } from "../../memory/agents.ts";
+import { keptFile } from "../../memory/agents.ts";
+import { memoryInTurn } from "./memory-lines.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers } from "./doodle-browser.ts";
@@ -280,7 +281,7 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
-    const memory = memoryTurn(this.options.project);
+    const memory = memoryInTurn(this.options.project, talk);
     const prompt = turnPrompt(
       store,
       id,
@@ -315,9 +316,9 @@ export class ExplorationTalks {
       { id, talk, answered },
     );
     if (answered) {
+      memory.say();
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
-      memory.giveBack();
       this.news.giveBack(id, news);
       this.expert.news.giveBack(id, expert);
     }

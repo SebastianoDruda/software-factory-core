@@ -54,7 +54,7 @@ in the shared memory".
   pushed to the branch `factory/memory`, never to main, with `[skip ci]`.
 - Another computer's changes are folded in every two minutes. Changes in
   different places are both kept; in the same place the newer holds, and
-  Doodle says so. Without internet it is pushed later.
+  the chat says so. Without internet it is pushed later.
 - A person's change on main counts as the newest. A version the memory had
   before (a card bringing it along) changes nothing.
 - A card's branch takes the memory when main is brought in, so it stands in
@@ -71,7 +71,17 @@ in the shared memory".
   and `rules/`; and a folder the README marks `Private:`. A line
   `May be shared: facts/` in the README shares it (`sharing.ts`).
 
-Doodle says why in its next turn.
+The chat says why, with Doodle's next answer.
+
+## What Kobble says in the chat
+
+Two computers that changed the same place, a folder that stays here (asked
+whether it may be shared), a file with a name or a key, and what was carried
+over from private notes: Kobble puts each line into the chat itself, under
+Doodle's next answer, in the language of the page (`memory-lines.ts`,
+`memory-lines.tsx`). A line waits until such an answer is there. Doodle is told
+of it, to act on the reply, and not to say it. It is kept in
+`conversation.md` with that message.
 
 ## Private notes from before
 
@@ -79,7 +89,8 @@ Once on each computer an agent reads what Claude Code had noted for the
 project and its copies, leaves out notes about a person (`type: user`), what
 is out of date or written down already, and carries the rest into the memory
 or `docs/reference/lessons/` (`private-notes.ts`, `guides/private-notes.md`).
-The notes are not changed. Doodle says once what was carried over.
+The notes are not changed. The chat says once what was carried over, in one
+line the agent writes in the language Kobble shows.
 
 ## Where it shows
 

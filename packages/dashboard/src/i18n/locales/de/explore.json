@@ -66,6 +66,19 @@
     "drawing": "Skizze",
     "card": "Karte"
   },
+  "memory": {
+    "title": "Gemeinsames Gedächtnis",
+    "clash": "Jemand anderes hat gleichzeitig dieselbe Stelle in {{path}} geändert. Die neueren Worte bleiben. Stimmt das so?",
+    "held": "Der Ordner „{{folder}}“ bleibt vorerst auf diesem Computer. Darf er mit allen geteilt werden? Antworte hier.",
+    "screened": "{{path}} enthält {{what}}, darum bleibt diese Änderung auf diesem Computer.",
+    "carried": "Aus den privaten Notizen der KI übernommen, jetzt für alle sichtbar: {{words}}",
+    "holds": {
+      "key": "einen Schlüssel oder ein Passwort",
+      "email": "eine E-Mail-Adresse",
+      "address": "eine Straßenadresse",
+      "name": "den Namen einer Person"
+    }
+  },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
     "talk": "Mit dem Kobold sprechen",

@@ -8,6 +8,8 @@
 // as last looked at (so an update may safely take a file back), and
 // `shared`, what may leave this computer (a card's branch starts with it).
 
+import type { MemoryNote } from "@software-factory/core";
+
 import { baseBranchOf } from "../base-branch.ts";
 import {
   designPagesOf,
@@ -46,8 +48,8 @@ export type Sharing = {
 // What one look works with.
 type Look = {
   state: MemoryState;
-  // What Doodle is to say, by what it is about.
-  say: [about: string, line: string][];
+  // What Kobble is to say in the talk, by what it is about.
+  say: [about: string, line: MemoryNote][];
   scope: string[];
   origin: boolean;
   base: string;
@@ -201,7 +203,7 @@ export class MemorySync {
     for (const path of clashed)
       at.say.push([
         `clash ${path} ${local.get(path) ?? ""}`,
-        `Somebody else changed the same part of ${path} at the same time: the newer words hold. Say so, and ask if that is right.`,
+        { kind: "clash", path },
       ]);
   }
 
@@ -276,10 +278,7 @@ function keptBack(
 ): boolean {
   const folder = heldIn(path, local, isPublic);
   if (folder !== null) {
-    say.push([
-      `held ${folder}`,
-      `The folder ${folder} of the memory stays on this computer until somebody says it may be shared (the project is public, or the folder is marked private). Ask that now, in one line; on a yes, add the line "May be shared: ${folder}" to ${MEMORY_PATH}/README.md.`,
-    ]);
+    say.push([`held ${folder}`, { kind: "held", folder }]);
     return true;
   }
   const text = local.get(path) ?? "";
@@ -287,7 +286,7 @@ function keptBack(
   if (why !== null)
     say.push([
       `screened ${path} ${String(text.length)} ${why}`,
-      `${path} holds ${why}, so this change stays on this computer. Say so, and take it out: the memory names nobody.`,
+      { kind: "screened", path, holds: why },
     ]);
   return why !== null;
 }

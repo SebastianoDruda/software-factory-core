@@ -9,7 +9,7 @@ import type { Claude, RunOptions } from "@software-factory/core";
 
 import { memoryBlock } from "./block.ts";
 import { designPagesOf, hasMemory, MEMORY_PATH } from "./files.ts";
-import { takeNotes } from "./state.ts";
+import { waitingNotes } from "./state.ts";
 
 export { keptFile } from "./files.ts";
 
@@ -76,10 +76,9 @@ function memoryReminder(project: string): string[] {
   ];
 }
 
-// What Doodle's turn is told about the memory: what Kobble has to tell the
-// team about it (state.ts, given back when the turn fails), and the
-// reminder.
+// What Doodle's turn takes along: the lines waiting for the team (which
+// Kobble puts into the chat once the turn is answered) and the reminder.
 export function memoryTurn(project: string) {
-  const notes = takeNotes(project);
+  const notes = waitingNotes(project);
   return { ...notes, words: [...notes.words, ...memoryReminder(project)] };
 }

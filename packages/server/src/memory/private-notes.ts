@@ -11,6 +11,7 @@ import { join, relative, sep } from "node:path";
 import { type Claude, DOCS_FOLDER } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
+import { inLanguage } from "../language.ts";
 import { writingMemory } from "./agents.ts";
 import { hasMemory } from "./files.ts";
 import { note, saveState, stateOf } from "./state.ts";
@@ -108,9 +109,9 @@ export async function lookThroughNotes(
       agent: "sorter",
       cwd: project,
       prompt: promptOf(notes),
-      instructions: readFileSync(
-        join(guidesFolder, "private-notes.md"),
-        "utf8",
+      // Its last line is read in the chat.
+      instructions: inLanguage(
+        readFileSync(join(guidesFolder, "private-notes.md"), "utf8"),
       ),
       ...rights,
       deny: ["Read(**/.env*)"],
@@ -129,10 +130,6 @@ export async function lookThroughNotes(
   state.lookedThrough = true;
   state.lessons = [...new Set([...state.lessons, ...lessons])];
   if (said.toLowerCase().replaceAll(/[`.]/g, "") !== "nothing")
-    note(
-      state,
-      "private notes",
-      `Carried over from Claude Code's private notes: ${said}`,
-    );
+    note(state, "private notes", { kind: "carried", words: said });
   saveState(project, state);
 }

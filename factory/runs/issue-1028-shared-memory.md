@@ -176,3 +176,20 @@ Doodle's lines about a clash and about private notes were put into the demo's
 
 Nothing kept. Two wording tries for the lines (and one line a turn) did not
 make Doodle say them reliably and were taken out again.
+
+## Second send-back: the lines Doodle was to say (2026-12-26)
+
+The check found them mostly lost. Kobble now writes each into the chat itself
+(`core/src/kobble/memory-note.ts` as a `memory` field of Doodle's message,
+`explorations/memory-lines.ts`, `dashboard/.../memory-lines.tsx`, three
+languages), and keeps it until a turn of Doodle's is answered. Tests first.
+
+In the page (X-7, real Doodle): all four lines showed at once
+([picture](issue-1028-kobble-says.png)); clash and carried-over were written
+into `memory.json` by hand, the folder and the email were found by the sync.
+On "yes, competitors may be shared" Doodle wrote the `May be shared:` line
+([picture](issue-1028-kobble-says-yes.png)); it took the email address out by
+itself. German and 390 px wide: fine
+([picture](issue-1028-kobble-says-german.png),
+[phone](issue-1028-kobble-says-phone.png)).
+

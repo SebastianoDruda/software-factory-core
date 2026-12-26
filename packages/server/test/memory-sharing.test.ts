@@ -74,7 +74,9 @@ test("two computers keep each other's changes, in one file and in two; in the sa
   assert.match(second.read(TASTE) ?? "", /Dotted/);
   await team.look(first);
   assert.match(first.read(TASTE) ?? "", /Dotted/);
-  assert.match(stateOf(second.folder).notes.join(), /newer words hold/);
+  assert.deepEqual(stateOf(second.folder).notes, [
+    { kind: "clash", path: TASTE },
+  ]);
 });
 
 test("without internet the change waits and is pushed later", async (t) => {
@@ -105,7 +107,11 @@ test("a public project keeps facts/ and a folder somebody added here until it ma
   assert.match((await team.shared(PAGE)) ?? "", /Square/);
   assert.equal(await team.shared("factory/memory/facts/days.md"), null);
   assert.equal(await team.shared("factory/memory/competitors/one.md"), null);
-  assert.match(stateOf(first.folder).notes.join(), /facts.*May be shared/);
+  assert.ok(
+    stateOf(first.folder).notes.some(
+      (one) => one.kind === "held" && one.folder === "facts",
+    ),
+  );
 
   const readme = first.read("factory/memory/README.md") ?? "";
   first.write("factory/memory/README.md", `${readme}\nMay be shared: facts/\n`);
@@ -154,10 +160,14 @@ test("a name, an address and a key are never pushed", async (t) => {
   for (const path of Object.keys(secrets).slice(0, 4))
     assert.equal(await team.shared(path), null, path);
   assert.equal(await team.shared(TASTE), "# Borders\n");
-  const notes = stateOf(first.folder).notes.join("\n");
-  assert.match(notes, /name\.md holds a person's name/);
-  assert.match(notes, /key\.md holds a key/);
-  assert.doesNotMatch(notes, /abcdef/);
+  const notes = stateOf(first.folder).notes;
+  const held = (file: string) =>
+    notes.find(
+      (one) => one.kind === "screened" && one.path.endsWith(`/${file}`),
+    );
+  assert.match(JSON.stringify(held("name.md")), /"holds":"name"/);
+  assert.match(JSON.stringify(held("key.md")), /"holds":"key"/);
+  assert.doesNotMatch(JSON.stringify(notes), /abcdef/);
 });
 
 test("an empty, missing or odd file breaks nothing", async (t) => {

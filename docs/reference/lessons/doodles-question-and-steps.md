@@ -88,3 +88,10 @@
   ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).
 - **A run that throws left the turn "working" for good.** `ran` in
   `talk-parts.ts` turns it into a failed run, so Stop and the next message work.
+- **What the team must read is written by Kobble, not asked of the model.**
+  Lines Doodle was to "say once" (a clash, what was carried over) reached the
+  team in 1 of 4 turns, dropped, or reworded to an ordinary question, and were
+  gone for good; stronger wording did not help. Keep: put such a line into the
+  chat as data the page words (`memory-note.ts`), tell the model only what to
+  do with the answer, and keep it until it is in the chat
+  ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).

@@ -65,12 +65,15 @@ const named = (text: string, name: string): boolean =>
     "u",
   ).test(text);
 
-// Why this text stays on this computer, in words that do not repeat what was
-// found; null when it may be shared.
-export function privateIn(text: string, names: string[]): string | null {
-  if (holdsSecret(text)) return "a key or password";
-  if (holdsEmail(text)) return "an email address";
-  if (STREETS.some((street) => street.test(text))) return "a street address";
-  if (names.some((name) => named(text, name))) return "a person's name";
+// Why this text stays on this computer, by the kind of thing found, never
+// the words found; null when it may be shared.
+export function privateIn(
+  text: string,
+  names: string[],
+): "key" | "email" | "address" | "name" | null {
+  if (holdsSecret(text)) return "key";
+  if (holdsEmail(text)) return "email";
+  if (STREETS.some((street) => street.test(text))) return "address";
+  if (names.some((name) => named(text, name))) return "name";
   return null;
 }
