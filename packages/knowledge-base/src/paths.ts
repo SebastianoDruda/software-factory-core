@@ -92,6 +92,21 @@ function projectOf(page: string, projects: string[]): string | null {
   );
 }
 
+// Where a written path points next to the page, in the page's project and
+// from the root.
+export function nearPlaces(
+  written: string,
+  page: string,
+  index: FileIndex,
+): string[] {
+  const clean = written.replace(/\/$/, "");
+  const pageFolder = page.includes("/")
+    ? page.slice(0, page.lastIndexOf("/"))
+    : "";
+  const bases = [pageFolder, projectOf(page, index.projects) ?? "", ""];
+  return [...new Set(bases.map((base) => (base ? `${base}/` : "") + clean))];
+}
+
 // The places a path written on a page may point to, from the root. An empty
 // list means the path is not clear enough to check.
 export function candidatesFor(

@@ -27,6 +27,7 @@ export {
   writtenLists,
 } from "./decisions.ts";
 export { GIT } from "./git.ts";
+export { pagesNaming } from "./naming.ts";
 export {
   isOverview,
   listedPages,
