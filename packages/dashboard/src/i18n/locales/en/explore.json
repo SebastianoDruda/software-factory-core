@@ -356,5 +356,13 @@
     "wholeBackendAbout": "Everything the app reads and saves is made up here.",
     "remembered": "It is remembered here.",
     "madeUp": "The answer is made up here."
+  },
+  "docsAsk": {
+    "label": "What should look different",
+    "placeholder": "What should look or work differently?",
+    "about": "What should change about the {{name}}?",
+    "send": "Draw it",
+    "fromPage": "From the docs page {{path}} ({{title}}).",
+    "fromDesign": "From the design guide in Docs."
   }
 }

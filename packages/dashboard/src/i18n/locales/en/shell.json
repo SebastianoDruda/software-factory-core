@@ -14,7 +14,8 @@
     "releases": "Shipping",
     "extensions": "Marketplace",
     "settings": "Settings",
-    "team": "Your team"
+    "team": "Your team",
+    "docs": "Docs"
   },
   "groups": {
     "work": "Work",

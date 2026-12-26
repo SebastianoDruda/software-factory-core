@@ -6,11 +6,56 @@
 
 **Use it for:** Every word on a screen.
 
-| Good                                                    | Not                                                 |
-| ------------------------------------------------------- | --------------------------------------------------- |
-| Kobble reads what happens in your app every 30 minutes. | The export endpoint is polled at a 30 min interval. |
-| AI cost $2.10                                           | $2.10, with nothing that says of what               |
-| Backlog #12                                             | Backlog, a middle dot, #12                          |
+## Examples
+
+```tsx example: The sizes, from a page title to a small note
+<div className="grid w-full max-w-[260px] gap-2.5">
+  <Size px={22} className="font-semibold">
+    Page title
+  </Size>
+  <Size px={15} className="font-medium">
+    A thing's title
+  </Size>
+  <Size px={13}>Everything else</Size>
+  <Size px={12} className="text-muted-foreground">
+    Small notes
+  </Size>
+</div>
+```
+
+## Good and not
+
+```tsx good: Plain words
+<p className="text-[13px]">
+  Kobble reads what happens in your app every 30 minutes.
+</p>
+```
+
+```tsx not: Words of the machine
+<p className="text-[13px]">
+  The export endpoint is polled at a 30 min interval.
+</p>
+```
+
+```tsx good: A number says what it counts
+<p className="text-[13px]">AI cost $2.10</p>
+```
+
+```tsx not: Nothing says of what
+<p className="text-[13px]">$2.10</p>
+```
+
+```tsx good: A space and a lighter weight
+<p className="text-[13px]">
+  Backlog <span className="text-muted-foreground">#12</span>
+</p>
+```
+
+```tsx not: A middle dot between words
+<p className="text-[13px]">Backlog · #12</p>
+```
+
+## Rules
 
 - Plain words a person who is not a developer would use.
 - Say it once. Cut a line that repeats the title or what can be seen.

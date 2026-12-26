@@ -36,7 +36,13 @@
       "project": ["src/**/*.ts", "bin/**/*.ts", "test/**/*.ts"],
     },
     "packages/dashboard": {
-      "entry": ["test/**/*.ts"],
+      // The design guide's examples import these two through a module that
+      // is made at build time (docs-examples.ts).
+      "entry": [
+        "test/**/*.ts",
+        "src/app/docs-scope.tsx",
+        "src/app/docs-live.tsx",
+      ],
       "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
     },
   },

@@ -14,6 +14,7 @@ import { screenOf } from "./screens.ts";
 export const PAGES = [
   "home",
   "system",
+  "docs",
   "signals",
   "explore",
   "build",
@@ -122,6 +123,7 @@ export function testingPath(
 const CORE_PAGES = new Set<Place["page"]>([
   "home",
   "system",
+  "docs",
   "extensions",
   "settings",
   "connect",

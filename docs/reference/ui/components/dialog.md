@@ -6,9 +6,61 @@
 
 **Use it for:** One short thing, then back to the page. Or a yes before something hard to take back.
 
-| Good                                                       | Not                          |
-| ---------------------------------------------------------- | ---------------------------- |
-| Delete #12? Its branch goes too. **Cancel** **Delete #12** | Are you sure? **No** **Yes** |
+## Examples
+
+```tsx example: As big as what is in it
+<div className="grid w-full max-w-[290px] gap-3 rounded-lg border bg-background p-4 text-left shadow-lg">
+  <p className="text-[15px] leading-tight font-semibold">Delete #12?</p>
+  <p className="text-[13px] text-muted-foreground">Its branch goes too.</p>
+  <div className="flex justify-end gap-2">
+    <Button variant="ring" size="pill">
+      Cancel
+    </Button>
+    <Button size="pill">
+      <Trash2 />
+      Delete #12
+    </Button>
+  </div>
+</div>
+```
+
+```tsx live: Press to see the real one
+<OpenDialog title="Delete #12?" text="Its branch goes too." yes="Delete #12">
+  Open it
+</OpenDialog>
+```
+
+## Good and not
+
+```tsx good: Names the thing and what will be gone
+<div className="grid w-full max-w-[290px] gap-3 rounded-lg border bg-background p-4 text-left shadow-lg">
+  <p className="text-[15px] leading-tight font-semibold">Delete #12?</p>
+  <p className="text-[13px] text-muted-foreground">Its branch goes too.</p>
+  <div className="flex justify-end gap-2">
+    <Button variant="ring" size="pill">
+      Cancel
+    </Button>
+    <Button size="pill">
+      <Trash2 />
+      Delete #12
+    </Button>
+  </div>
+</div>
+```
+
+```tsx not: Are you sure?
+<div className="grid w-full max-w-[290px] gap-3 rounded-lg border bg-background p-4 text-left shadow-lg">
+  <p className="text-[15px] leading-tight font-semibold">Are you sure?</p>
+  <div className="flex justify-end gap-2">
+    <Button variant="ring" size="pill">
+      No
+    </Button>
+    <Button size="pill">Yes</Button>
+  </div>
+</div>
+```
+
+## Rules
 
 - As big as what is in it. No empty space.
 - Ask first only when it is hard to take back. Name the thing and what will be gone.

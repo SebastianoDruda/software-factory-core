@@ -138,6 +138,9 @@
       },
       "team": {
         "text": "Vuoi cambiare qualcosa in questa pagina? Dimmelo"
+      },
+      "docs": {
+        "text": "Qualcosa di poco chiaro o che manca nella documentazione? Dimmelo"
       }
     },
     "starts": {

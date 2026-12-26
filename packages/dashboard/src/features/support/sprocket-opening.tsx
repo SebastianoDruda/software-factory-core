@@ -29,6 +29,7 @@ import {
 const HERE: Record<Page, Kind | "ask"> = {
   home: "wish",
   system: "bug",
+  docs: "wish",
   signals: "wish",
   explore: "bug",
   build: "bug",

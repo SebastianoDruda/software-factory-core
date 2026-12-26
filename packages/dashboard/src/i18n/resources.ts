@@ -6,6 +6,7 @@
 import builderEn from "./locales/en/builder.json" with { type: "json" };
 import chatEn from "./locales/en/chat.json" with { type: "json" };
 import connectEn from "./locales/en/connect.json" with { type: "json" };
+import docsEn from "./locales/en/docs.json" with { type: "json" };
 import exploreEn from "./locales/en/explore.json" with { type: "json" };
 import expertEn from "./locales/en/expert.json" with { type: "json" };
 import factoryEn from "./locales/en/factory.json" with { type: "json" };
@@ -39,6 +40,7 @@ import wordsEn from "./locales/en/words.json" with { type: "json" };
 import builderIt from "./locales/it/builder.json" with { type: "json" };
 import chatIt from "./locales/it/chat.json" with { type: "json" };
 import connectIt from "./locales/it/connect.json" with { type: "json" };
+import docsIt from "./locales/it/docs.json" with { type: "json" };
 import exploreIt from "./locales/it/explore.json" with { type: "json" };
 import expertIt from "./locales/it/expert.json" with { type: "json" };
 import factoryIt from "./locales/it/factory.json" with { type: "json" };
@@ -72,6 +74,7 @@ import wordsIt from "./locales/it/words.json" with { type: "json" };
 import builderDe from "./locales/de/builder.json" with { type: "json" };
 import chatDe from "./locales/de/chat.json" with { type: "json" };
 import connectDe from "./locales/de/connect.json" with { type: "json" };
+import docsDe from "./locales/de/docs.json" with { type: "json" };
 import exploreDe from "./locales/de/explore.json" with { type: "json" };
 import expertDe from "./locales/de/expert.json" with { type: "json" };
 import factoryDe from "./locales/de/factory.json" with { type: "json" };
@@ -107,6 +110,7 @@ const en = {
   builder: builderEn,
   chat: chatEn,
   connect: connectEn,
+  docs: docsEn,
   explore: exploreEn,
   expert: expertEn,
   factory: {
@@ -144,6 +148,7 @@ const it = {
   builder: builderIt,
   chat: chatIt,
   connect: connectIt,
+  docs: docsIt,
   explore: exploreIt,
   expert: expertIt,
   factory: {
@@ -181,6 +186,7 @@ const de = {
   builder: builderDe,
   chat: chatDe,
   connect: connectDe,
+  docs: docsDe,
   explore: exploreDe,
   expert: expertDe,
   factory: {

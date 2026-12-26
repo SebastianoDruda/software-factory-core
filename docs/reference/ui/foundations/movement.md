@@ -6,9 +6,32 @@
 
 **Use it for:** Something changed, or a kobold is working.
 
-| Good                                            | Not           |
-| ----------------------------------------------- | ------------- |
-| the stack on Signals moves while Sieve reads it | a pulsing dot |
+## Examples
+
+```tsx example: A spinner while the product works
+<LoaderCircle className="size-5 animate-spin text-muted-foreground" />
+```
+
+```tsx live: Rows come in one after another, 40 ms apart
+<ComingIn
+  rows={["A row comes in", "The next one follows", "Then it stands still"]}
+  again="Play it again"
+/>
+```
+
+## Good and not
+
+```tsx good: The stack moves while Sieve reads it
+<div className="animate-pulse rounded-xl bg-card px-6 py-4 text-[13px] shadow-[4px_4px_0_var(--line-soft),8px_8px_0_var(--line-soft)]">
+  Sieve is reading
+</div>
+```
+
+```tsx not: A pulsing dot
+<span className="size-2.5 animate-ping rounded-full bg-success" />
+```
+
+## Rules
 
 - 150 to 250 ms, easing out. It never makes anyone wait. Nothing bounces or loops without a reason.
 - What a kobold works on moves while it works.

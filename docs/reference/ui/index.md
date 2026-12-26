@@ -33,6 +33,12 @@ what you are making.
 Each page is one thing: when to use it, good beside not, the rules, a real
 file to copy. Open the ones for what you are making.
 
+### Everywhere
+
+- [Colours](foundations/colours.md): always: colour carries meaning and is otherwise absent.
+- [Movement](foundations/movement.md): something changed, or a kobold is working.
+- [Words](foundations/words.md): every word on a screen.
+
 ### Components
 
 - [Button](components/button.md): any press that does something.
@@ -57,12 +63,6 @@ file to copy. Open the ones for what you are making.
 - [Empty](patterns/empty.md): a page or list has nothing in it.
 - [Stuck, paused, failed](patterns/stuck.md): work that doesn't go on by itself.
 - [Chat window](patterns/chat-window.md): talking to Sprocket or another kobold over the page.
-
-### Everywhere
-
-- [Colours](foundations/colours.md): always: colour carries meaning and is otherwise absent.
-- [Movement](foundations/movement.md): something changed, or a kobold is working.
-- [Words](foundations/words.md): every word on a screen.
 
 ### Nothing fits
 

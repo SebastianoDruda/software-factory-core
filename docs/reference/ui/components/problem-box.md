@@ -6,9 +6,37 @@
 
 **Use it for:** An action failed, or something can't be read.
 
-| Good                                                                                                     | Not                                      |
-| -------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| 1.4.2 was not taken back. GitHub did not answer, so it is still released. Wait a moment, then try again. | That did not work. Something went wrong. |
+## Examples
+
+```tsx example: A problem
+<ProblemBox
+  title="1.4.2 was not taken back"
+  text="GitHub did not answer, so it is still released. Wait a moment, then try again."
+/>
+```
+
+```tsx example: A warning: it works, but perhaps not as meant
+<ProblemBox
+  warning
+  title="A setting Kobble does not know"
+  text="`colour` in factory.json is left alone."
+/>
+```
+
+## Good and not
+
+```tsx good: What happened, why, how things stand, what to do
+<ProblemBox
+  title="1.4.2 was not taken back"
+  text="GitHub did not answer, so it is still released. Wait a moment, then try again."
+/>
+```
+
+```tsx not: That did not work
+<ProblemBox title="That did not work" text="Something went wrong." />
+```
+
+## Rules
 
 - What happened, the real reason, how things stand now, what to do next.
 - On the thing itself, not at the top of the page.

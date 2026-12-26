@@ -1,14 +1,21 @@
 // The product's real parts, told to Doodle each turn: its components (the
 // files in its components folders, each with what it says it is for) and the
-// gallery it keeps to see a part on its own, so a screen way is drawn from
+// gallery it keeps to see a part on its own (stories, a gallery page, or
+// design pages that hold examples of the parts), so a screen way is drawn from
 // parts that exist, in their real markup and styles, and none is invented.
 // A product with no gallery is told to copy a part's markup and styles from
 // its code.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { findProducts } from "@software-factory/core";
+import {
+  COMPANY_FILE,
+  designOf,
+  designRoots,
+  findProducts,
+  readCompany,
+} from "@software-factory/core";
 
 import { CODE, filesIn, firstComment, TESTS } from "./code-files.ts";
 import { elementRuleLines } from "./element-rules.ts";
@@ -17,6 +24,9 @@ import { classStrings } from "./part-classes.ts";
 const MOST_PARTS = 40;
 const MOST_GALLERY = 10;
 const MOST_WORDS = 8;
+const MOST_EXAMPLE_PAGES = 30;
+// A design page that shows its parts as code, as Kobble's Docs page draws it.
+const EXAMPLE = /^```tsx (example|good|not|live)\b/m;
 
 // The product's words: the json files of its locales, messages or i18n folder.
 const WORDS = /(^|\/)(locales?|i18n|lang|messages)\/.*\.json$/i;
@@ -44,6 +54,7 @@ export function componentWords(root: string, project: string): string {
     );
   const paths = files.map((file) => relative(project, file));
   const gallery = paths.filter((path) => GALLERY.test(path));
+  const examples = examplePages(root, project);
   const parts = paths.filter(
     (path) =>
       CODE.test(path) &&
@@ -86,15 +97,46 @@ export function componentWords(root: string, project: string): string {
           ...words.map((path) => `- ${path}`),
         ]
       : []),
+    ...exampleLines(examples),
     ...(gallery.length > 0
       ? [
           "Its gallery (each part rendered on its own; take the markup and styles from what it shows):",
           ...gallery.slice(0, MOST_GALLERY).map((path) => `- ${path}`),
         ]
-      : [
-          "It keeps no gallery: copy the real markup and styles of each part you use from its code into the drawing, with the rules of its real class names.",
-        ]),
+      : noGallery(examples.length > 0)),
   ].join("\n");
+}
+
+function exampleLines(pages: string[]): string[] {
+  if (pages.length === 0) return [];
+  return [
+    "Its design guide is its gallery too: each page shows a part with its good and bad uses as ```tsx blocks; copy the good ones, never the ones marked not:",
+    ...pages.slice(0, MOST_EXAMPLE_PAGES).map((path) => `- ${path}`),
+  ];
+}
+
+function noGallery(hasExamples: boolean): string[] {
+  return hasExamples
+    ? []
+    : [
+        "It keeps no gallery: copy the real markup and styles of each part you use from its code into the drawing, with the rules of its real class names.",
+      ];
+}
+
+// The design pages that hold examples, as paths from the project's root.
+function examplePages(root: string, project: string): string[] {
+  const read = readCompany(join(root, COMPANY_FILE));
+  const settings = "company" in read ? read.company : {};
+  return designRoots(designOf(project, settings).pages).flatMap((folder) => {
+    const full = join(project, "docs", folder);
+    if (!existsSync(full) || !statSync(full).isDirectory()) return [];
+    return filesIn(full)
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => join(full, file))
+      .filter((file) => EXAMPLE.test(readFileSync(file, "utf8")))
+      .map((file) => relative(project, file))
+      .sort((a, b) => a.localeCompare(b));
+  });
 }
 
 // The files that hold the product's words, one language: the English ones

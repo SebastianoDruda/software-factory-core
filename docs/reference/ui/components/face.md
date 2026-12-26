@@ -6,10 +6,32 @@
 
 **Use it for:** A kobold speaks or works, or a persona is meant.
 
-| Good                                    | Not                                                    |
-| --------------------------------------- | ------------------------------------------------------ |
-| Bolt's face beside Building 2 cards     | a robot icon                                           |
-| Sieve's face on the stack it is reading | Sieve is currently analysing your signals, please wait |
+## Examples
+
+```tsx example: Each kobold wears the hat of its job
+<Team />
+```
+
+```tsx example: Asleep when resting
+<KoboldHead size={40} hat="beret" color="#e9a23b" asleep />
+```
+
+## Good and not
+
+```tsx good: Bolt's face beside Building 2 cards
+<span className="flex items-center gap-2 text-[13px]">
+  <KoboldHead size={34} hat="trucker" color="#1f9a6e" />
+  Building 2 cards
+</span>
+```
+
+```tsx not: A robot icon, or a whole sentence
+<span className="text-[13px]">
+  Sieve is currently analysing your signals, please wait
+</span>
+```
+
+## Rules
 
 - An agent at work is shown, not described: its face, what it is on, very little text.
 - In lists and cards, draw only the face, never a body. No border or ring.

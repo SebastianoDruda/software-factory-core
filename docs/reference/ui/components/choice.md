@@ -6,10 +6,82 @@
 
 **Use it for:** One of a few options, or an answer to a question.
 
-| Good                                      | Not                                                  |
-| ----------------------------------------- | ---------------------------------------------------- |
-| the picked answer spins, the others dim   | the answer lands in the reply box and waits for Send |
-| Suggested, beside the one the AI proposes | all alike, though the AI picked one                  |
+## Examples
+
+```tsx example: A name, and one line where the name is not enough
+<div
+  className="grid w-full max-w-[270px] gap-2.5"
+  role="radiogroup"
+  aria-label="Where it runs"
+>
+  <ChoiceCard
+    chosen={true}
+    icon={<Laptop />}
+    title="This computer"
+    text="Suggested"
+    onChoose={() => undefined}
+  />
+  <ChoiceCard
+    chosen={false}
+    icon={<Globe />}
+    title="A server"
+    text="Runs day and night"
+    onChoose={() => undefined}
+  />
+</div>
+```
+
+## Good and not
+
+```tsx good: Suggested, beside the one the AI proposes
+<div className="grid w-full max-w-[270px] gap-2.5">
+  <ChoiceCard
+    chosen={false}
+    icon={<Laptop />}
+    title="This computer"
+    text="Recommended"
+    onChoose={() => undefined}
+  />
+  <ChoiceCard
+    chosen={false}
+    icon={<Globe />}
+    title="A server"
+    text="Runs day and night"
+    onChoose={() => undefined}
+  />
+</div>
+```
+
+```tsx not: All alike, though the AI picked one
+<div className="grid w-full max-w-[270px] gap-2.5">
+  <ChoiceCard
+    chosen={false}
+    icon={<Laptop />}
+    title="This computer"
+    text="On this machine"
+    onChoose={() => undefined}
+  />
+  <ChoiceCard
+    chosen={false}
+    icon={<Globe />}
+    title="A server"
+    text="Runs day and night"
+    onChoose={() => undefined}
+  />
+</div>
+```
+
+```tsx good: The picked answer spins, the others dim
+<Button variant="ring" busy>This computer</Button>
+<Button variant="ring" disabled>A server</Button>
+```
+
+```tsx not: The answer lands in the reply box and waits for Send
+<Input defaultValue="This computer" aria-label="Reply" className="max-w-[180px]" />
+<Button><Send />Send</Button>
+```
+
+## Rules
 
 - A name, and one line where the name alone doesn't say it.
 - A picked answer is sent at once.
