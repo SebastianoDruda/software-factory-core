@@ -31,6 +31,7 @@
   "shortcut": "Ctrl K",
   "results": "Pagine trovate",
   "found_one": "{{count}} pagina",
+  "found_many": "{{count}} pagine",
   "found_other": "{{count}} pagine",
   "nothing": "Niente con queste parole.",
   "files": "File",
@@ -55,8 +56,10 @@
   "replaced": "Sostituita",
   "showAll": "Mostra tutte le {{count}}",
   "more_one": "Ancora {{count}}",
+  "more_many": "Altre {{count}}",
   "more_other": "Altre {{count}}",
   "usedIn_one": "Usato in {{count}} punto",
+  "usedIn_many": "Usato in {{count}} punti",
   "usedIn_other": "Usato in {{count}} punti",
   "cannotRead": "Non è stato possibile leggere la documentazione",
   "gone": {
