@@ -70,3 +70,34 @@ with `orders/BLUEPRINT.md` naming Clerk: X-7 (prices page) and X-8 (mark as
 shipped) both planned sign-in with Clerk; with that section removed, X-9
 planned Better Auth. (X-8 noted the section vanishing: it was removed while
 X-8 still ran.) Picture: `issue-1036-doodle-uses-clerk.png`.
+
+## Try it, second round (checker): passed
+
+Demo project, real AI. Doodle now names Clerk when it shows only in
+`orders/package.json` (X-10) and only in `orders/BLUEPRINT.md` (X-12), Better
+Auth when the project uses nothing (X-7), and Auth0 when asked for. Both
+payment talks (X-8, X-11) suggested a journey once the plan was finished; a
+changed word brought neither (X-9). Bolt built #916 with both kits in Build's
+and Try it's first messages and drafted the shop's list. New web and backend
+products carry their list and pass `verify` (the web one once
+`scripts/live-prototype.ts` is formatted, as on main); a broken list failed its
+browser test. The upgrade took only unchanged lines from a throwaway factory.
+Expo, SvelteKit and TypeScript package pages: one real AI helper each built a
+small feature from the page alone.
+
+### Journeys
+
+- Explore a change needing sign-in, payment or only new words; read the plan.
+- Give a card to Bolt; read its page and the product's blueprint.
+
+### Fixed while checking
+
+- SvelteKit kit's table names `cn`: today's shadcn-svelte imports it, and the
+  package check would have refused it.
+
+### Later
+
+- The Expo starter's `verify` fails at `expo install --check` before any change:
+  its pinned versions have drifted.
+- The SvelteKit page does not show how translations per area are set up, and
+  SvelteKit 3 deprecates `use:enhance`.
