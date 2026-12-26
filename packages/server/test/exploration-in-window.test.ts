@@ -47,6 +47,8 @@ test("opened on its canvas, Doodle hears the canvas again", async () => {
   const env = await inEnvironment(pretend.claude);
   try {
     await env.press("/api/kobble/explorations/in-window", { id: "X-3" });
+    // Said while the first look still runs, the words would join that turn.
+    await idle(env.read, "X-3");
     await env.press("/api/kobble/explorations/on-canvas", { id: "X-3" });
     await env.press("/api/kobble/explorations/say", {
       id: "X-3",

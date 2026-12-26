@@ -28,6 +28,7 @@ export async function settled(work: BoardWork) {
   };
   await until(async () => {
     if (!idle()) return false;
+    // Reading the board may wake a merge that waited, so it is asked again.
     await work.refresh();
     return idle();
   }, "The work did not settle.");
