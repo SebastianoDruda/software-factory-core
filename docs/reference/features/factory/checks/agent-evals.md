@@ -10,7 +10,8 @@ normal checks and from a card's own **Mimic tries it**.
 
 ## How to run it
 
-For example, compare a page that lacks what was promised with one that has it:
+For example, compare an empty section of a screen with a filled one, under the
+same promise:
 
 ```sh
 npm run --silent eval:agents -- --provider codex --case checker-empty --case checker-content --trials 2

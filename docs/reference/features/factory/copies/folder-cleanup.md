@@ -9,15 +9,16 @@ lost. The factory looks after each reading of the board.
 
 ## What goes when
 
-| The card                               | What goes                                                                     |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| Building, paused or stuck              | Nothing, but see "After a day unused"                                         |
-| Back in To do or Backlog, or in Review | The folder and what is beside it, once its work is saved; `card-7-data` stays |
-| Taken over by another computer         | The same                                                                      |
-| Merged or closed                       | Everything named `card-7` (never `card-70`) and its prototype's folder        |
+| The card                                           | What goes                                                                     |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Building, paused or stuck                          | Nothing, but see "After a day unused"                                         |
+| Back in To do or Backlog (not stuck), or in Review | The folder and what is beside it, once its work is saved; `card-7-data` stays |
+| Taken over by another computer                     | The same, but a folder holding work the code host lacks stays                 |
+| Merged or closed                                   | Everything named `card-7` (never `card-70`) and its prototype's folder        |
 
 "Beside it" is what starts with `card-7-` or `card-7.`, such as data, ports and
-demo projects, and the copy made to check main.
+demo projects. The copy made to check main, in the computer's temporary folder,
+goes too.
 
 ## Before anything goes
 
@@ -49,6 +50,8 @@ before its products start, for Sieve's try-out and **Try it** too.
   and looks again every ten minutes.
 - **A deleted copy** is made again when next needed. A copy that lost its link
   to git is set aside, never deleted.
+- **A deleted folder** of the factory's that was on a card's branch is
+  forgotten by git, so the card's own folder can take the branch.
 
 ## For agents
 

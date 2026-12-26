@@ -79,7 +79,7 @@ When devices are let in, the backend listens on the network, so the phone reache
 it: the trial backend, with made-up data, is then visible there.
 
 Not covered: an address written in the code or in the app's own configuration, a
-host name without `http://` or `ws://` in front, and a service reached by a key
+host name without `http(s)://` or `ws(s)://` in front, and a service reached by a key
 alone. A backend that only listens on this computer cannot be reached by the
 phone.
 

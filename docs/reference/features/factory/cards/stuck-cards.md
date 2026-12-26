@@ -35,12 +35,12 @@ did so far is saved ([working copies](../copies/build-copies.md)).
 The bar is there only while a card waits. It says how many wait for you, with
 one tile each: its kind, how long it has waited and its title.
 
-| Kind                    | When                                        |
-| ----------------------- | ------------------------------------------- |
-| Your decision (blue)    | there is something for you to decide        |
-| Needs something (amber) | a key, a login, an access, or a held branch |
-| Could not finish (red)  | Bolt cannot do it                           |
-| Out of sessions (grey)  | Bolt used its five sessions                 |
+| Kind                    | When                                         |
+| ----------------------- | -------------------------------------------- |
+| Your decision (blue)    | there is something for you to decide         |
+| Needs something (amber) | a key, a login, an access, or a held branch  |
+| Could not finish (red)  | it cannot be done, or failed again and again |
+| Out of sessions (grey)  | Bolt used its five sessions                  |
 
 A stuck card still in Building or Review is listed too, when Bolt's last word
 on it is a stop. The bar fills only while Bolt (or Sprocket on the cards) is
@@ -51,7 +51,7 @@ switched on.
 A small popup shows the question, why in a sentence or two, and the rest behind
 **Read more**. Then:
 
-- **A ready answer:** a tap sends it. The one Bolt would pick is first, marked
+- **A ready answer:** a tap sends it. The pick of whoever asked is first, marked
   **Suggested**.
 - **Your own words:** write them and press **Send answer**.
 - **Let it try again:** for a card out of sessions, or one that could not
@@ -90,8 +90,8 @@ step](card-page.md#the-tools-of-a-step). In a question:
 - The rest is behind **Read more**.
 - A numbered list, if any, is the ready answers, each with one short line.
 
-A problem of the project's or this computer's (a missing program, a failed
-install) is also reported in the project's Signals.
+A problem of the project's or this computer's (a failed install, a program that
+did not start) is also reported in the project's Signals.
 
 A problem with Kobble itself goes to Kobble's public
 [feedback board](../../everywhere/feedback-board.md) instead, only while sending

@@ -36,7 +36,7 @@ Two things are not hiccups:
 A call is made up to four times, waiting 5, 15 and 45 seconds in between. The
 card's activity says "GitHub did not answer, trying again". This covers:
 
-- taking a card: moving it, saying it started, looking for its pull request;
+- taking a card: looking for its pull request, moving it and saying it started;
 - handing it over: the pull request, **Can it be merged?** and **Merge**;
 - **All tests**: what it needs from GitHub, and the push;
 - the push of Kobble's own upgrade.

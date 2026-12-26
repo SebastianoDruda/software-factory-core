@@ -22,15 +22,15 @@ is left.
 
 ## Take the card and sync with main
 
-The card moves to In progress and gets its own [copy](copies/build-copies.md)
+The card moves to Building and gets its own [copy](copies/build-copies.md)
 and branch, `factory/issue-<number>`. The newest main is merged in before any
 work. A card someone works on by hand is left to them, and a card with
 [nothing left to build](one-session.md#when-a-card-has-nothing-left-to-build)
-goes to Done.
+goes to Done. The copy's packages follow main's lock file.
 
-Files that clash go to **Resolve conflicts**, where Bolt settles them. Bolt gets
-a second round if something still clashes, for example because main moved again.
-After that the card asks you.
+Files that clash go to **Resolve conflicts**, where Bolt settles them, with one
+more go at what still clashes. What Bolt cannot settle, the card asks you. A
+second clash, because main moved meanwhile, gets a second round.
 
 Kobble settles some clashes itself: lessons pages keep both sides, and the
 [list of decisions](../everywhere/knowledge-base.md#decisions) and overview
@@ -50,9 +50,11 @@ way, with [each product's kit and journeys](what-must-always-work.md).
 ## All tests
 
 Every card runs them. Kobble merges main again if it moved, runs the
-[checks](checks/factory-checks.md) on what the card changed, and pushes through
-the repository's git hooks. Red goes to **Fix the checks**, up to three rounds.
-There are no draft pull requests.
+[checks](checks/factory-checks.md) on what the card changed, with
+[the factory's own](checks/checks-that-ran.md#the-factorys-own-checks), and
+pushes through the repository's git hooks. Red goes to **Fix the checks**, up
+to three rounds. Only work that passes is pushed, and there are no draft pull
+requests.
 
 ## Mimic tries it
 
@@ -66,11 +68,14 @@ Build, twice at most, then the card asks you.
 ([merging](merging.md)). A branch with no change from main has no pull request:
 the card goes to Done.
 
+Bolt only commits, and never pushes. Kobble pushes the card's branch, and the
+work reaches main only when the card is merged.
+
 ## When a step cannot go on
 
 A step that fails because something went wrong is
 [tried again](cards/stuck-and-paused-cards.md#something-went-wrong) before you
-are asked. A card that stops waits in Backlog, stuck, with why.
+are asked. A card that stops short of Review waits in Backlog, stuck, with why.
 
 ## The same code is never tested twice
 

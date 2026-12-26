@@ -81,25 +81,8 @@ While a card is being merged, **Ask for a change** and delete are refused.
 
 ## Cards tested together
 
-When more than one card waits to be merged, they go as one group: the newest
-main, then each card in the line's order, then all tests once. Each says
-"Running all tests, together with #12 and #14".
-
-| What happens                               | What follows                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| All tests pass                             | Main moves straight to the tested state, never only part of a group. Every card is Done.         |
-| Tests are red                              | The group is dissolved. Each card says "Red together with #12 and #14, now tested alone".        |
-| A card clashes with main                   | It is settled on its own branch first.                                                           |
-| A card clashes with an earlier one of them | It goes in a later round.                                                                        |
-| You press **Stop** on one                  | It is taken out, and the others start again without it.                                          |
-| Main moves during the tests                | They are put together again from the newest main, three times at most, then they wait in Review. |
-
-No agent fixes a group. A card that joins the line meanwhile waits for the next
-one, and a **Resolve** never joins. A restart goes on with the same cards, and
-each card keeps a run of its own in the history.
-
-GitHub does this only where merge commits are allowed. With only squash or
-rebase, or a code host that cannot merge a group, cards merge one by one.
+When more than one card waits, they are tested and merged as one group:
+[cards tested together](merging-together.md).
 
 ## Resolve
 
@@ -134,12 +117,14 @@ Backlog, to run the checks on main.
 | The **Merge** step of a build          | `builder/merge-step.ts`                           |
 | One merge job and its steps            | `builder/merge-run.ts`, `builder/merge-line.ts`   |
 | The line, kept in a file               | `builder/merge-queue.ts`                          |
-| A group                                | `builder/merge-group.ts`, `builder/group-copy.ts` |
 | Sprocket's `merge_card` and the others | `support-board-buttons.ts`                        |
 
 - The server refuses a **Needs you** or **Broken** card without `anyway`, so
   the page's question is not the only guard.
 - A branch that is behind main only in the shared memory counts as holding it.
+- In a job that builds nothing (an older Kobble's ask, or a card only handed
+  over), Mimic tries a changed product again. An earlier **Merge** then counts
+  only while the word is still **Works**.
 - A card an older Kobble sent back to To do with a merge or resolve ask walks
   only the runner's steps ([decision 0058](../../../decisions/0058-resolve-only-brings-main-in.md)).
 
@@ -148,5 +133,4 @@ Tests: `merge-*.test.ts`, `card-merge-command.test.ts` and
 
 **Why:** [the drawn line is the whole logic](../../../decisions/0113-the-drawn-line-is-the-whole-logic.md),
 [Mimic's word decides a merge](../../../decisions/1041-try-its-word-decides-a-merge.md),
-[Merge runs on the spot](../../../decisions/0962-merge-runs-on-the-spot.md),
-[merging does not hold up the factory](../../../decisions/1053-merging-does-not-hold-up-the-factory.md).
+[Merge runs on the spot](../../../decisions/0962-merge-runs-on-the-spot.md).

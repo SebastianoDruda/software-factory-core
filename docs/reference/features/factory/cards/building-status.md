@@ -23,7 +23,8 @@ Hover the sign for the whole sentence:
 
 - where the card is built: this computer, or the other computer's name and account;
 - since when, or until when a pause lasts;
-- the last sign of life, for a card built elsewhere.
+- the last sign of life, for a card built elsewhere that builds, asks or is
+  silent.
 
 A paused card also says why under its title
 ([the reasons](stuck-and-paused-cards.md#when-a-card-waits-by-itself)).
@@ -95,8 +96,9 @@ flowchart TD
 - A card taken by an older factory, which writes no status, counts its start as
   the last sign.
 - `startedOn` comes from the last start in the card's thread and that builder's
-  status comment. With the builder off To do is not read, so a card keeps what
-  was last seen, and after a restart it has no line until the builder is on.
+  status comment. With the builder, and Sprocket on the cards, both off, To
+  do is not read: a card keeps what was last seen, and after a restart it has no
+  line until one is on.
 
 Checked by tests:
 

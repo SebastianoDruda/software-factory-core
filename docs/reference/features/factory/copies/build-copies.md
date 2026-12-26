@@ -90,6 +90,8 @@ directly.
   put back or wrote last in `refs/worktree/kobble/saved`.
 - **Gortex** is required when `FACTORY_GORTEX=1` is set as Kobble starts. Bolt
   gets the copy's repository name and a path-scoped query.
+  Where Gortex is used, a copy that cannot be registered or does not answer
+  stops the step.
 - **Packages:** the lock file's hash is kept in
   `node_modules/.factory-installed`. A clone is made in a passing
   `.kobble-cloning/node_modules` and moved when whole. `.factory-prepared` is
@@ -97,6 +99,8 @@ directly.
   card. A check that finds a command missing installs with `npm ci`, never a
   clone. Workspaces work too: a folder's packages are those of the nearest lock
   file above it.
+- **Packages and git:** commits and saved work leave `node_modules` out, also
+  where a project's git tracks a link by that name.
 
 Checked by tests: `saved-work.test.ts`, `one-card-one-owner.test.ts`,
 `builder.test.ts`, `install-clone.test.ts`, `copy-changes.test.ts` and

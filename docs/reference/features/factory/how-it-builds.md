@@ -30,7 +30,8 @@ choose which to see: **Every card** or one of them.
 ## When you tap a step
 
 - what it does, who does it and which extension added it;
-- the skill it follows, with every page as shipped, and its tools;
+- the skill it follows, every page as shipped with the one to read marked, and
+  its tools;
 - where it goes, its limit, what Kobble does itself and the code behind it;
 - on **Can it be merged?**, the **Auto-merge** switch.
 
@@ -40,7 +41,7 @@ choose which to see: **Every card** or one of them.
 | -------------------------- | --------------------------------------------------------------- |
 | **The line**               | The drawing alone.                                              |
 | **Run of #N**              | A card's last run: each step passed, failed, stopped or on now. |
-| **Failures, last 10 runs** | How often each step failed or stopped.                          |
+| **Failures, last 10 runs** | In how many of those runs each step failed or stopped.          |
 | **History**                | Runs you can filter ([factory history](factory-history.md)).    |
 
 **Run of #N** is there when you come from a card, by **See where it is on the
@@ -58,7 +59,7 @@ line**.
 
 - Extensions declare steps as `flow`. Today only the Factory declares any.
 - The runs are kept in `build-runs.json` next to the working copies, on this
-  computer, and read from `GET /api/kobble/factory/runs`.
+  computer for 30 days, and read from `GET /api/kobble/factory/runs`.
 
 Tests: `flow-drawing.test.ts` and `flow-view.test.ts` in
 `packages/server/test/`, `flow-layout.test.ts` in `packages/dashboard/test/`.

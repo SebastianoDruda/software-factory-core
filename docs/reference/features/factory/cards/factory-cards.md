@@ -28,9 +28,9 @@ stage, so a plain card says nothing else.
 | You answered its question           | "Your answer is with Bolt: …" (not in Review)                                                   |
 | In To do, waiting for other cards   | "Waits for #883"                                                                                |
 
-A card without a status sign can carry one of these: **Clash**, **Hint sent**,
-**Waiting** (for the new Kobble) or **Not finished** (its hand-off stopped
-halfway). Small marks beside the number say **auto-fix** or **recurring**.
+When there is no sign of a build, the same corner can say **Clash**, **Hint
+sent**, **Waiting** (for the new Kobble) or **Not finished** (its hand-off
+stopped halfway). Small marks beside the number say **auto-fix** or **recurring**.
 
 The pull request is linked in the panel only. Animations run only when motion is
 allowed.
@@ -57,7 +57,7 @@ The **More** menu has:
 
 - **Build next**, for a card in To do ([order](to-do-order.md)).
 - **Delete card**, then **Delete** to confirm: the card is closed as not planned.
-  It is greyed out while the builder is on the card.
+  It is greyed out while the card is in Building.
 
 ### Live
 
@@ -88,11 +88,13 @@ From top to bottom, each only when there is something to say:
 
 1. The stage line, when no agent works here.
 2. One status line, such as "Building, session 2 of 5" or "Waiting for your
-   answer", with **Pause** or **Resume** and **Back to To do**
-   ([pausing](stuck-and-paused-cards.md)).
+   answer". On a building card, also **Pause**, **Resume** and **Back to To do**,
+   or **Carry on now** ([pausing](stuck-and-paused-cards.md)), and **Build
+   here** ([taking over](taking-over-a-card.md)).
 3. **Needs you**: the question, with suggested answers, a box for your own,
    **Send answer** and **Talk it through**.
-4. In Review, the box with **Merge**, **Try it** and **Ask for a change**.
+4. In Review, the box with **Merge**, **Try it** and **Ask for a change**. While
+   the card is being merged, where the merge is, instead.
 5. [The card's page](card-page.md).
 6. **What it asks for**, with **The agreed plan** folded away.
 7. The exploration it came from, its line and whose factory builds it.

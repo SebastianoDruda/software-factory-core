@@ -34,7 +34,8 @@ a database.
 ## Trying a case in the demo
 
 `npm run demo:case -- <name>` sets up a case while the demo runs. With no name
-it lists them.
+it lists them. It works only in a project made as a demo, with its code host
+inside it.
 
 | Case                                                      | What you get                                   |
 | --------------------------------------------------------- | ---------------------------------------------- |
@@ -44,6 +45,8 @@ it lists them.
 | `real-github`                                             | The demo connected to a real GitHub project    |
 | `end`                                                     | Ends the failures and the GitHub run           |
 
+- `end` also takes away the cut-off cards of `interrupted`.
+- A case that fails to set up takes back what it made.
 - A card waiting for the full disk carries on at the time it names.
 - `real-github` works with one private project, set up under **Needs setup** as
   [a key for trying](../factory-keys.md). Every other one is refused, and `end`

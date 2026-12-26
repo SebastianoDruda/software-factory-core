@@ -59,8 +59,8 @@ indented below a line. It is saved on the card's branch.
 - The page becomes the pull request's description. A card built again gets the
   new page as a comment there.
 - A card that merged by itself keeps its page, so Done shows it too.
-- A page without ticks proves nothing: such a card never merges by itself. You
-  can still merge it.
+- A page with nothing ticked proves nothing: such a card does not merge by
+  itself. You can still merge it.
 - If Mimic did not write the page, it is asked once. Then the card goes on with
   an empty page.
 
@@ -68,13 +68,13 @@ indented below a line. It is saved on the card's branch.
 
 On the board, a card shows one sign:
 
-| Sign                             | When                                                          |
-| -------------------------------- | ------------------------------------------------------------- |
-| **Works** (green)                | Mimic says it works                                           |
-| **Works, 2 not tried**           | the same, with lines open; amber if nothing at all was ticked |
-| **Needs you** (amber)            | with a sentence saying what to decide or look at              |
-| **Broken** (red)                 | Mimic says it is broken                                       |
-| **All 3 tried**, **2 not tried** | no word from Mimic, only ticks                                |
+| Sign                             | When                                                         |
+| -------------------------------- | ------------------------------------------------------------ |
+| **Works** (green)                | Mimic says it works; amber if nothing on the page was ticked |
+| **Works, 2 not tried**           | the same, with lines open                                    |
+| **Needs you** (amber)            | with a sentence saying what to decide or look at             |
+| **Broken** (red)                 | Mimic says it is broken                                      |
+| **All 3 tried**, **2 not tried** | no word from Mimic, only ticks                               |
 
 Below it are the open lines by name and, where Kobble merges here and the card
 has no clash, a small **Merge**. In Done, a card with lines open says how many.
@@ -120,4 +120,5 @@ Checked by tests: `card-page.test.ts`, `step-tools.test.ts` and
 `merge-button.test.ts` in `packages/server/test/`, and `verdict-sign.test.ts` in
 the dashboard.
 
-The team's own way of working is `our-way.md`.
+The team's own way of working is `docs/our-way.md` in `factory/build/` or
+`factory/try-it/`.

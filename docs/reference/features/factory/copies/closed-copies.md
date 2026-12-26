@@ -17,6 +17,7 @@ Build, for Mimic tries it, for Sieve's try-out and for your **Try it**.
 | ----------------------------------------------------- | -------------------------- |
 | This computer                                         | Yes                        |
 | The service of a [key for trying](../factory-keys.md) | Yes, in a trial copy       |
+| The AI's services, with the real AI switched on       | Yes                        |
 | Package managers and install scripts                  | Yes, so a copy can install |
 | Anything else from a Node program                     | No                         |
 
@@ -49,7 +50,8 @@ on:
 | Your **Try it** | When the card's situation asks for "real AI"        |
 | Doodle          | When it runs a prototype with the real AI asked for |
 
-The product starts again after the switch.
+A program reads the switch as it starts, so a running product has to start
+again after it.
 
 ## Situations
 

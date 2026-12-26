@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: how often is the board read, and what does that cost of GitHub's limits?
+**Type:** Reference · Answers: how often is the board read, and what does a reading ask of GitHub?
 
 The factory reads the board every five minutes, or at once when something
 happens. A reading asks GitHub for as little as it can, because all factories

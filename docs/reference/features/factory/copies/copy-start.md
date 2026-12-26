@@ -30,10 +30,10 @@ second time. Then:
 | ----------------- | ---------------------------------------------------------------------------- |
 | Bolt              | Is told why, goes on building, and leaves open what only a running app shows |
 | Mimic             | Is told why and still looks; when a person has to look, it ends `needs you`  |
-| **Try it**, Sieve | Say in plain words that the product did not start, and why                   |
+| **Try it**, Sieve | Say that the product did not start, and why                                  |
 
-- The reason is what went wrong for each product, with up to 15 lines it wrote.
-  A start that took too long also says whether its port ever opened.
+- The reason is what went wrong for each product, with up to 15 lines it wrote
+  (Sieve leaves the lines out). A start that took too long also says whether its port ever opened.
 - A port held by another program is named, with that program's folder when it is
   another one. The factory never stops a program in another folder.
 

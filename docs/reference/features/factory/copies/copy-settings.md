@@ -10,18 +10,16 @@ scripts reach the copy's own database and never yours.
 
 ## Where a settings file comes from
 
-A copy makes `.env` from `.env.example`, `.env.sample` or `.env.template`, when
-it has none yet. Others work the same way, such as `.env.test` from
-`.env.test.example`.
+A copy makes `.env` from `.env.example`, `.env.sample` or `.env.template`.
+Others work the same way, such as `.env.test` from `.env.test.example`. Each
+time the copy is made ready for its card, these files are made afresh.
 
 ## What the session gets
 
-Each value below wins over those above it when a name is in both:
-
-1. each product's copy settings, such as its database name and data folder, and
-   its [own ports](copy-start.md);
-2. the test settings;
-3. the copy's place: its folder and its ports.
+- **Each product's copy settings,** such as its database name and data folder,
+  and its [own ports](copy-start.md).
+- **The copy's place,** its folder and its ports, **and the test settings.**
+  These win when a name is in both.
 
 ## When a product has no example
 

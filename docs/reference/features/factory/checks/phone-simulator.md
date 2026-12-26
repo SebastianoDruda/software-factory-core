@@ -63,7 +63,8 @@ A card is never stuck for a simulator. It is tried in the browser, and its page
 says why:
 
 - None is set up, or the app needs parts of its own.
-- Too little free memory (about 5.5 GB for Android, 4 GB for an iPhone).
+- Too little free memory (about 5.5 GB for Android, 4 GB for an iPhone; not
+  counted while another card holds the phone).
 - The phone was busy or did not start in time, or was ready only after the trying
   had ended.
 - The app crashed or did not open, or the screen could not be read.

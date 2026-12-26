@@ -41,7 +41,7 @@ checked.
   yourself. The plan is not checked again.
 
 `card agree` says so in its answer. Doodle says which card waits and why; the
-other parts of a split go to To do as usual.
+other parts of a split go to To do as usual, each waiting for the one before.
 
 ## When the check cannot answer
 

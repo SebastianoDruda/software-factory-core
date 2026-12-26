@@ -118,7 +118,7 @@ The owner's own checkout gets none of these settings.
 
 Before each round of checks, the factory also stops programs still running in
 that copy or its demo folders, never another copy's or the owner's. It does
-this after each of Bolt's build turns too. On Windows it cannot.
+this after each agent's turn in the copy too. On Windows it cannot.
 
 ## For agents
 

@@ -58,8 +58,8 @@ It prints JSON, for your assistant.
 
 - **The route** is `GET /api/kobble/factory/history`, per project, with
   `card`, `step`, `reason`, `since`, `until` (exclusive), `limit` (50, at most 100) and `offset`. It answers the factory's page or the local owner token.
-- **A retry** keeps what let it go on as `proceededBy`, and the earlier reason
-  as `waitedFor`.
+- **A retry** in the answer says what let it go on (`proceededBy`) and why the
+  earlier run waited or stopped (`waitedFor`).
 - **Several builders** may write the run file at once: each change takes a lock
   folder next to it.
 

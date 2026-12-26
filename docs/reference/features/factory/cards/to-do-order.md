@@ -13,6 +13,7 @@ by asking an agent. There are no priority levels.
 - A card that waits for another. It says "Waits for #883".
 - A **Planned** card, until you press **Let in** ([planned cards](planned-cards.md)).
 - A card whose hand-off is not finished.
+- A card that waits for a [pause](stuck-and-paused-cards.md) to end.
 
 A card you answered keeps its place in the order, and says **Hint sent** until
 Bolt takes it.

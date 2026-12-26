@@ -14,8 +14,9 @@ A product declares stand-ins for what its copy cannot reach, such as the code
 host: what they stand in for and the settings that switch them on. The factory
 adds those settings when it starts a product in a copy: for
 [Build](step-products.md), Mimic, [Try it](try-it.md) and
-[Sieve's try-out](../../signals/sieve-try-out.md). Your own app and a command an
-agent runs itself never get them. Mimic is told which stand-ins run, and says on
+[Sieve's try-out](../../signals/sieve-try-out.md).
+
+Your own app and a command an agent runs itself never get them. Mimic is told which stand-ins run, and says on
 the card's page that they stood in.
 
 What you set up [only for trying](../factory-keys.md), such as a test account,
