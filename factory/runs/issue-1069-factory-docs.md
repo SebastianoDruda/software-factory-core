@@ -44,3 +44,23 @@ apart from faults there (`packages/server/src/knowledge-check.ts`).
 
 - `npm run check:docs` at the root runs the installed release, so it shows no
   paragraph hints until the next release; the source command shows them.
+
+### Journeys
+
+1. **A person reads the Factory pages on a phone.** The rewritten folder was put
+   into the copy's demo project (removed afterwards) and all 45 pages opened on
+   the Docs page at 390 px. Every diagram drew, nothing was wider than the
+   screen, no console errors.
+   ![the merging page at phone width](factory/runs/issue-1069-check-merging.png)
+   ![the Factory page at phone width](factory/runs/issue-1069-check-factory.png)
+2. **The words on the Factory board match the pages:** To do, Building, Review,
+   Done, Needs setup, How it builds, Auto-merge.
+   ![board](factory/runs/issue-1069-check-board.png)
+3. **Are the pages true?** Three readers compared old pages, new pages and code;
+   what they found is corrected above. The 102 test files the pages name pass
+   (four failed only with this copy's `FACTORY_*` settings set, and pass without).
+4. **Do agents find what they need?** Twelve new questions, one Sonnet reader per
+   version: old 6 full, 5 partial or wrong, 1 missing; new 11 full, 1 partial
+   (the AI-keys half of question 10, which closed-copies.md does say).
+
+Not compared on a real phone.
