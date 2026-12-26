@@ -62,12 +62,10 @@ names.
 
 `npm run demo:case -- real-github` connects the demo to a real GitHub project,
 for what a made-up board can't show. It works with one project only, private
-and kept for this, which the computer names in
-`~/.software-factory/real-github.json`:
-`{"repository": "owner/name", "board": 3}`. Every other one is refused, and
+and kept for this, set up under **Needs setup** as
+[a value only for trying](factory-keys.md). Every other one is refused, and
 `end` takes away only what that run made (`scripts/demo-case/real-github.ts`).
-Without that file the case says so. Everything else in the demo never reaches
-GitHub.
+Without it the case says so. Everything else in the demo never reaches GitHub.
 
 ## How it is made and checked
 

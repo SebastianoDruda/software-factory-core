@@ -24,6 +24,9 @@ const DISALLOWED = [
   "Bash(sleep *)",
   "PowerShell(sleep *)",
   "PowerShell(Start-Sleep *)",
+  // The test accounts' keys the owner set up for trying (the server's
+  // trial-values.ts): the products read them, no agent does.
+  "Read(~/.software-factory/trying/**)",
 ];
 const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 

@@ -15,6 +15,10 @@ const GUARD = new URL(
 
 type Env = Record<string, string | undefined>;
 
+// Names the settings a trial copy was given only for trying, which no
+// prototype it starts gets (trial-values.ts).
+export const TRIAL_KEYS = "FACTORY_TRIAL_KEYS";
+
 // The settings that close a copy, over what it was given.
 export function closedEnv(copy: string, env: Env): Record<string, string> {
   const given = env.NODE_OPTIONS ?? "";
@@ -22,6 +26,9 @@ export function closedEnv(copy: string, env: Env): Record<string, string> {
   return {
     FACTORY_COPY: copy,
     FACTORY_OUTSIDE: "made-up",
+    // The hosts it may reach besides this computer: none, unless a trial copy
+    // is given an entry for trying afterwards (guard.ts).
+    FACTORY_REACH: "",
     NODE_OPTIONS: given.includes(load) ? given : `${given} ${load}`.trim(),
     // Expo asks its own servers while it starts.
     EXPO_OFFLINE: "1",
@@ -83,10 +90,14 @@ export function prototypeEnv(
   own: Record<string, string>,
 ): Record<string, string> {
   const ai = existsSync(realAiFile(copy));
+  const trying = new Set([
+    TRIAL_KEYS,
+    ...(computer[TRIAL_KEYS] ?? "").split(","),
+  ]);
   const needed = Object.entries(computer).flatMap(
     ([name, value]): [string, string][] => {
       const upper = name.toUpperCase();
-      const keep = NEEDED.has(upper) || OWN.test(upper);
+      const keep = !trying.has(name) && (NEEDED.has(upper) || OWN.test(upper));
       return value !== undefined && (keep || (ai && AI.test(upper)))
         ? [[name, value]]
         : [];

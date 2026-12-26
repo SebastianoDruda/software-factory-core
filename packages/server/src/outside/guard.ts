@@ -1,6 +1,6 @@
 // Loaded into every Node program of a prototype or a trial copy, before its
-// own code (NODE_OPTIONS `--import`, closed-copy.ts): only this computer can
-// be reached from it, whatever the program or one of its libraries calls.
+// own code (NODE_OPTIONS `--import`, closed-copy.ts): only this computer (and,
+// in a trial copy, a service set up for trying) can be reached from it, whatever the program or one of its libraries calls.
 // Node's permission model refuses all of the network or none of it, so this
 // refuses at the one place every TCP and TLS connection goes through
 // (net.Socket's connect: http, fetch, SMTP and database clients alike).
@@ -32,6 +32,8 @@ const AI_HOSTS = [
   "generativelanguage.googleapis.com",
 ];
 const AI_ADDRESSES = ["ANTHROPIC_BASE_URL", "OPENAI_BASE_URL"];
+// The services a trial copy was given an entry for (FACTORY_REACH).
+const reach = new Set((env.FACTORY_REACH ?? "").split(",").filter(Boolean));
 // Nothing listens there: an AI program that is not Node (the signed-in
 // `claude`) fails too.
 const NOWHERE = "http://127.0.0.1:9";
@@ -158,8 +160,12 @@ function guard() {
     ...args: unknown[]
   ) {
     const to = target(args);
-    if (!to || isLocal(to.host) || (realAi && isAi(to.host)))
-      return connect.apply(this, args);
+    const open =
+      !to ||
+      isLocal(to.host) ||
+      reach.has(names.get(to.host) ?? to.host) ||
+      (realAi && isAi(to.host));
+    if (open) return connect.apply(this, args);
     const message = sentence(to);
     if (!said.has(to.host)) process.stderr.write(`${message}\n`);
     said.add(to.host);

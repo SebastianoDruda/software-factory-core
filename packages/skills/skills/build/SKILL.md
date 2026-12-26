@@ -36,7 +36,7 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 
 Kobble runs all tests next. After that, somebody who didn't build it tries it.
 
-A key from outside that the product needs: `docs/keys.md`.
+A key or test account from outside: `docs/keys.md`.
 
 What you learn about the project that everybody should know (lessons about building it aside) goes into its shared memory, `factory/memory/` (listed in your prompt): add it to the file that fits or a new one.
 
