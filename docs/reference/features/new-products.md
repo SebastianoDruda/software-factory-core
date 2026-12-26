@@ -35,9 +35,11 @@ make the folder, and the starter would never be copied.
 
 A phone app's `deps:check` and the version part of `doctor` ask Expo online
 which versions fit today (`scripts/check-versions.cjs` in the app). A newer
-small release is only said. It fails when the change touches `package.json`
-or its lock file, compared with the main branch, uncommitted work included;
-without git nothing counts as touched.
+small release is only said. It fails when the change touches the packages,
+compared with the main branch, uncommitted work included: the packages
+`package.json` names (its dependencies of every kind, `overrides` and
+`expo.install.exclude`) or the lock file. A change to the scripts alone, as
+the upgrade makes, does not count; without git nothing counts either.
 
 A package from another Expo version always fails: another major number than
 expected, or before 1.0 another minor one.

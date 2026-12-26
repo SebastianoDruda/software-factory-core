@@ -59,9 +59,9 @@ in progress survives navigation.
 ## Package versions
 
 - `deps:check` and `doctor` go through `scripts/check-versions.cjs`. A newer
-  small release of Expo is only said, and fails a change that touches
-  `package.json` or its lock file; a package from another Expo version always
-  fails.
+  small release of Expo is only said, and fails a change that adds or changes
+  a package (what `package.json` names, or the lock file; a changed script
+  does not count); a package from another Expo version always fails.
 - `npm run versions:fit` brings the packages to what Expo expects today. Use
   it rather than `expo install --fix`, which stops half way at a config plugin
   it cannot write into `app.config.ts`.

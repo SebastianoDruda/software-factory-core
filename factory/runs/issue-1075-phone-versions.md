@@ -49,3 +49,12 @@ Card: https://github.com/danielplan/software-factory-core/issues/1075
    only said on a screen card (its duplicate copy still fails `doctor`).
 3. **Upgrade an app made from main's starter** (eight behind): scripts changed,
    a later screen card passes `verify`; the upgrade's own branch fails it.
+
+## Round 2: the upgrade's own change
+
+- Fixed: "touches the packages" now means what `package.json` names (all
+  dependency kinds, `overrides`, `expo.install.exclude`) or the lock file,
+  not any change to `package.json`. So the upgrade's script change passes.
+- Checked with real Expo: main's starter app, upgraded from 0.16.7, committed
+  on a branch: `software-factory verify --pushed` passes (the earlier script
+  fails on the same commit); a changed package still fails both checks.

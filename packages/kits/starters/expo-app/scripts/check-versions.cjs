@@ -1,8 +1,8 @@
 // npm run deps:check, doctor and versions:fit: the package versions against
 // the Expo version the app is on. Expo says online which versions fit today,
 // so each of its small releases would turn an untouched app red. A newer small
-// release is therefore only said, and fails when this change touches
-// package.json or its lock file. A package from another Expo version (another
+// release is therefore only said, and fails when this change touches the
+// packages: those package.json names, or the lock file. A package from another Expo version (another
 // major, or minor before 1.0, than expected) always fails.
 //
 //   node scripts/check-versions.cjs          the versions (deps:check)
@@ -13,7 +13,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const PACKAGE_FILES = ['package.json', 'package-lock.json'];
+const LOCK = 'package-lock.json';
+const PACKAGE_FILES = ['package.json', LOCK];
 const GIT = process.platform === 'win32' ? 'git.exe' : 'git';
 
 // A package's program, from where its package.json is found. Each is named in
@@ -47,9 +48,28 @@ function git(...args) {
   return done.status === 0 ? done.stdout.trim() : '';
 }
 
-// Whether this change touches the packages: what is not committed yet, and
-// what the branch changed since it left the main one. False when git cannot
-// tell (no repository, no main branch).
+// What in a package.json names packages; a change elsewhere (a script) adds
+// or changes none. The same whatever order it is written in.
+function packagesNamed(text) {
+  const data = JSON.parse(text || '{}');
+  const named = [
+    data.dependencies,
+    data.devDependencies,
+    data.peerDependencies,
+    data.optionalDependencies,
+    data.overrides,
+    data.expo?.install?.exclude,
+  ];
+  return JSON.stringify(named, (key, value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort())
+      : value,
+  );
+}
+
+// Whether this change touches the packages, comparing the files as they are
+// with where the branch left the main one. False when git cannot tell (no
+// repository, no main branch).
 function touchesPackages() {
   const mains = [
     'origin/HEAD',
@@ -61,9 +81,14 @@ function touchesPackages() {
   let left = '';
   for (const main of mains) left ||= git('merge-base', 'HEAD', main);
   if (!left) return false;
-  return Boolean(
-    git('status', '--porcelain', '--', ...PACKAGE_FILES) ||
-    git('diff', '--name-only', left, 'HEAD', '--', ...PACKAGE_FILES),
+  const before = git('show', `${left}:./package.json`);
+  const now = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
+  return (
+    packagesNamed(before) !== packagesNamed(now) ||
+    Boolean(
+      git('status', '--porcelain', '--', LOCK) ||
+      git('diff', '--name-only', left, 'HEAD', '--', LOCK),
+    )
   );
 }
 

@@ -123,9 +123,23 @@ function changeScreen(folder: string): void {
   commit(folder);
 }
 
-function changePackages(folder: string): void {
+function editPackageFile(
+  folder: string,
+  edit: (data: Record<string, unknown>) => void,
+): void {
   const file = join(folder, "package.json");
-  writeFileSync(file, `${readFileSync(file, "utf8")}\n`);
+  const data = JSON.parse(readFileSync(file, "utf8")) as Record<
+    string,
+    unknown
+  >;
+  edit(data);
+  writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+}
+
+function changePackages(folder: string): void {
+  editPackageFile(folder, (data) => {
+    data.devDependencies = { "acme-lib": "1.0.0" };
+  });
 }
 
 test("a card that changes only a screen passes, and the newer releases are said", () => {
@@ -140,13 +154,44 @@ test("a card that changes only a screen passes, and the newer releases are said"
   assert.match(doctor.output, /version check skipped/);
 });
 
-test("a card that changes package.json is checked in full, committed or not", () => {
+test("a card that changes a package is checked in full, committed or not", () => {
   const folder = app(SMALL);
   changePackages(folder);
   assert.equal(run(folder).status, 1);
   assert.match(run(folder, "doctor").output, /version check run/);
   commit(folder);
   assert.equal(run(folder).status, 1);
+});
+
+test("whatever names packages in package.json counts", () => {
+  for (const [key, value] of [
+    ["dependencies", {}],
+    ["peerDependencies", { "acme-lib": "1" }],
+    ["optionalDependencies", { "acme-lib": "1" }],
+    ["overrides", { "acme-lib": "1" }],
+    ["expo", { install: { exclude: ["acme-lib"] } }],
+  ] as const) {
+    const folder = app(SMALL);
+    editPackageFile(folder, (data) => {
+      data[key] = value;
+    });
+    commit(folder);
+    assert.equal(run(folder).status, 1, key);
+  }
+});
+
+// What the upgrade does to an existing app: package.json differs, no package.
+test("a change to the scripts alone touches no package", () => {
+  const folder = app(SMALL);
+  editPackageFile(folder, (data) => {
+    data.scripts = { "deps:check": "node scripts/check-versions.cjs" };
+  });
+  for (const committed of [false, true]) {
+    if (committed) commit(folder);
+    const versions = run(folder);
+    assert.equal(versions.status, 0, versions.output);
+    assert.match(run(folder, "doctor").output, /version check skipped/);
+  }
 });
 
 test("a change to the lock file counts like one to package.json", () => {
