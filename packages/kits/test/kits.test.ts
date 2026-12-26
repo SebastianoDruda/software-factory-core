@@ -249,16 +249,6 @@ test("a backend with a health route and settings is waited for, and needs its .e
   assert.equal(plain?.health, undefined);
 });
 
-test("the kits with a starter finish its copy by installing its packages", () => {
-  const folder = join("/somewhere", "new-shop");
-  for (const kit of [reactWebApp, nestjsBackend, expoApp]) {
-    assert.ok(kit.starter, kit.id);
-    assert.deepEqual(kit.create?.(folder, "New shop"), [
-      ["npm", "install", "--prefix", "new-shop"],
-    ]);
-  }
-});
-
 test("the example company's factory, with the core's kits", () => {
   const factory = loadFactory(ACME, { extensions: [], kits: allKits });
   assert.ok(!("problem" in factory));

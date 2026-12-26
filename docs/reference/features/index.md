@@ -28,7 +28,7 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board and their label                                           | Explorations | `/planning/<id>`    |
 | [The Expert asks before the drawing](expert-asks.md)             | One question about the team's business before Doodle draws; Why? explains                              | Explorations | `/planning/<id>`    |
 | [What was agreed reaches the builder](agreed-reaches-builder.md) | Drawings as pictures; the builder asks on a gap                                                        | Explorations | hand-off            |
-| [Drawings](drawings.md)                                          | the drawings on boards made before cards                                                               | Explorations | `/planning/<id>`    |
+| [Drawings](drawings.md)                                          | drawings from before cards                                                                             | Explorations | `/planning/<id>`    |
 | [Sketch notes](sketch-notes.md)                                  | new, open                                                                                              |              |                     |
 | [The real environment](environment.md)                           | every factory's real, running copy of its product that cross-part tests use (Kobble's: Acme)           | Factory      | `npm run acme`      |
 | [Prototypes and made-up worlds](prototypes.md)                   | Doodle's build, variants, the made-up world and its states                                             | Explorations | `/planning/<id>`    |
@@ -65,7 +65,7 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [Settings and updates](settings-and-updates.md)                  | Settings, updates, the usage log                                                                       | the core     | `/settings`         |
 | [The usage log](usage-log.md)                                    | What is recorded of an exploration, for a study                                                        | the core     | `/settings`         |
 | [Kobble's upgrades](kobble-upgrades.md)                          | Its pull request                                                                                       | the core     | `/settings`         |
-| [Setup](setup.md)                                                | Setting up with the coach                                                                              | the core     | before a factory    |
+| [Setup](setup.md)                                                | Setup coach, [new products](new-products.md)                                                           | the core     | before a factory    |
 | [Steering a kobold](steering.md)                                 | Words said while a kobold works                                                                        | the core     | every chat          |
 | [Voice](voice.md)                                                | Talking instead of typing, on this computer                                                            | the core     | setup, explorations |
 | [The theme](theme.md)                                            | The company's look, in `factory/theme.css`                                                             | the core     | every page          |
