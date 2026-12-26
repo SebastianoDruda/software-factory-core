@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { type AddressInfo, connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
+import { text } from "node:stream/consumers";
 
 import { listMocks } from "../src/prototypes/mocks/files.ts";
 import { mockServer } from "../src/prototypes/mocks/serve.ts";
@@ -51,6 +52,13 @@ async function setup(t: TestContext) {
     calls.push(`${request.method ?? ""} ${request.url ?? ""}`);
     response.setHeader("content-type", "application/json");
     response.end(JSON.stringify([{ id: "1", name: "Lea" }]));
+  });
+  // Live updates: takes the websocket up and says hello.
+  backend.on("upgrade", (request, socket) => {
+    calls.push(`upgrade ${request.url ?? ""}`);
+    socket.end(
+      "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\nhello",
+    );
   });
   const real = await listening(backend);
   let at: string | null = real;
@@ -129,6 +137,18 @@ test("a backend that is not running says so and is never quietly mocked", async 
     ((await orders.json()) as { error: string }).error,
     "backend_not_running",
   );
+});
+
+test("a websocket passes on to the real backend", async (t) => {
+  const { url, calls } = await setup(t);
+  const socket = connect(Number(new URL(url).port), "127.0.0.1");
+  socket.write(
+    "GET /api/live HTTP/1.1\r\nHost: app\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n",
+  );
+  const said = await text(socket);
+  assert.match(said, /^HTTP\/1\.1 101 /);
+  assert.match(said, /hello$/);
+  assert.deepEqual(calls, ["upgrade /api/live"]);
 });
 
 test("a mock that fails says which one", async (t) => {

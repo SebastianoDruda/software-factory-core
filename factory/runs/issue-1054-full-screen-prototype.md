@@ -39,3 +39,33 @@ Built and committed, checked, real-AI try-out done; finished.
 - The backend doesn't reload by itself, so Doodle's backend change showed only after Start over.
   The start guide now asks for watch mode.
 - Version step back brought version 2's three mocks back.
+
+## Feature check
+
+Made in the demo project: a small backend (`shop-backend.mjs`, started by `prototype-start.mjs`),
+exploration X-7 "Notes on tools" (three wishes and one question to Doodle), card #916 handed off
+and built part of the way by Bolt (switched off again).
+
+### Journeys
+
+1. **Ask for a note on each tool, open Full screen while Doodle works.** Real backend data, Doodle's
+   line on the bar, then "2 mocked". Saved a note, reloaded: still there.
+2. **Use the bar.** List, what is shown, all five sizes, Start over (note gone), new tab, Hide and
+   Show talk, Escape, a waiting question. Italian, German, 390 wide, eight long-named addresses (X-6,
+   in reach). Cards that are no running app keep Bigger.
+3. **A price that counts, then sold out with the old count.** Price built in the backend with a
+   test, no new mock; sold out mocked, the count at the top follows.
+4. **Versions, restart, no backend.** One step back and forward (mocks follow the version), a mark
+   kept after a Kobble restart, "The backend isn't running.", "The whole backend".
+5. **Hand off #916 to Bolt.** The card lists both mocks; Bolt merged the prototype's branch, built
+   the requests in `backend.mjs` and deleted both files. Stopped before its own checks.
+
+Console: only refused requests while a prototype was restarting.
+
+### Fixed while checking
+
+Nothing in the product. Added a test that a websocket passes through the mock server.
+
+### Later
+
+- After one step back and forward again, the next change is numbered 5, not 3.
