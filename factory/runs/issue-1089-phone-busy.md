@@ -22,7 +22,8 @@ All of the plan is built. On the real emulator with the shipped code: "Open on
 the simulator" 10/10 (5 with 20 busy loops); two agents' phones at once both
 served one after the other, no call over 30.0 s, nothing left on; a dead
 address says `app-error`; a step closed during a start ends in 0.6 s with no
-phone left.
+phone left. Repeated on the final code: seven opens and reopens, two cards,
+dead address, nothing left on.
 
 Decisions: a first "not ready" answer comes after 2 s, later calls wait 30 s
 (so coming back is not spinning); a phone no call asked for in 10 minutes is
