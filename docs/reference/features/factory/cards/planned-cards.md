@@ -2,10 +2,10 @@
 
 [Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md)
 
-**Type:** Reference · Answers: what is a Planned card, who makes one, and how does the builder come to build it?
+**Type:** Reference · Answers: what is a Planned card, who makes one, and how does Bolt come to build it?
 
 A **Planned** card is agreed work too big to build right now. It waits at the top
-of To do, and the builder leaves it alone until you press **Let in**.
+of To do, and Bolt leaves it alone until you press **Let in**.
 
 ```mermaid
 flowchart TD
@@ -31,12 +31,12 @@ Planned is a label, not a column
 
 ## For agents
 
-| What               | Where                                                                |
-| ------------------ | -------------------------------------------------------------------- |
-| The label          | `packages/server/src/cards/cards.ts` (`PLANNED_LABEL`, `estimateOf`) |
-| The builder's skip | `packages/server/src/extensions/factory/builder/decide.ts`           |
-| Let in             | `builder/card-controls.ts`, `POST /api/work/let-in`                  |
-| The page           | `packages/dashboard/src/extensions/factory/planned-cards.tsx`        |
+| What        | Where                                                                |
+| ----------- | -------------------------------------------------------------------- |
+| The label   | `packages/server/src/cards/cards.ts` (`PLANNED_LABEL`, `estimateOf`) |
+| Bolt's skip | `packages/server/src/extensions/factory/builder/decide.ts`           |
+| Let in      | `builder/card-controls.ts`, `POST /api/work/let-in`                  |
+| The page    | `packages/dashboard/src/extensions/factory/planned-cards.tsx`        |
 
 The estimate is read from the card's "Estimate" line. A tracker that cannot take
 labels off refuses **Let in**.

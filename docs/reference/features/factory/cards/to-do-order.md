@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md)
 
-**Type:** Reference · Answers: which card does the builder take next, and how is that changed?
+**Type:** Reference · Answers: which card does Bolt take next, and how is that changed?
 
 Bolt takes the card at the top of **To do**, after builds that were
 interrupted. You change the order by dragging a card, with **Build next**, or

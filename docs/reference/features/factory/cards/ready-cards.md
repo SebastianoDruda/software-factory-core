@@ -60,10 +60,10 @@ then the second guard and asks when only you can decide.
 
 - The check is Claude Code with no tools. It reads meaning, not words, and only
   its last line counts: `READY` or `OWNER: <question>`.
-- The hand-off leaves a card the builder already took where it is.
+- The hand-off leaves a card Bolt already took where it is.
 - The question is a factory note of kind `question` with the hidden ask block,
   and the card gets the `factory: stuck` label.
-- The builder's own stop is words in its guide (the `build` page), not code.
+- Bolt's own stop is words in its guide (the `build` page), not code.
 - **Tested** (`readiness.test.ts`): `card agree` with and without a decision,
   an unreadable answer, the last line only, a hand-off, a card already taken.
 - **Not tested:** the real Claude Code's judgement of real plans.

@@ -1,8 +1,8 @@
-# The builder's working copies: one per card
+# Bolt's working copies: one per card
 
 [Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [The Factory](../factory.md)
 
-**Type:** Reference · Answers: where does the builder work on a card, what happens to the work when it stops, and how does a copy get its installed packages without filling the disk?
+**Type:** Reference · Answers: where does Bolt work on a card, what happens to the work when it stops, and how does a copy get its installed packages without filling the disk?
 
 Each card is built in a folder of its own,
 `<project>-factory-copies/card-7` for card 7. When work on it stops, what is not
@@ -53,6 +53,8 @@ change.
 When the folder goes is on [when a copy's folder goes](folder-cleanup.md).
 
 ## Installed packages
+
+The factory never clears the npm, uv or Docker caches.
 
 A copy first takes its packages from the project's own folder, as a
 copy-on-write clone that takes little disk. That needs all of these:

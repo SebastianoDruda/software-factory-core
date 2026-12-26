@@ -21,6 +21,8 @@ flowchart TD
 - Only a person can do something: a key, a login, an access.
 - The [same thing failed three times](stuck-and-paused-cards.md#something-went-wrong).
 - The checks stayed red after their rounds of fixing.
+- Mimic still finds it broken after sending it back twice.
+- A clash with main could not be settled.
 - Bolt used all five sessions, or two in a row added nothing.
 - The card's branch is open by hand in a folder that is not the factory's, also
   when it was opened after Bolt took the card.
@@ -57,6 +59,7 @@ A small popup shows the question, why in a sentence or two, and the rest behind
 - **Let it try again:** for a card out of sessions, or one that could not
   finish and offers no answer.
 - **Ask Sprocket:** opens a conversation with Sprocket about the card.
+  Once you agree on the words, Sprocket sends your answer.
 - **Close card:** choose **Already done** or **Not needed**. The card is closed
   where it is tracked, says which, and moves to Done.
 - **Take it back:** for a branch open by hand, only while that folder has

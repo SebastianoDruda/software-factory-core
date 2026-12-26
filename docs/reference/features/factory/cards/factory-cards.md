@@ -6,7 +6,7 @@
 
 A card on the board shows its number, type and title, plus a little more when
 something special is going on. A click opens its side panel, with the tabs
-**Live**, **Card** and **Activity**. The builder's settings on the board sit at
+**Live**, **Card** and **Activity**. Bolt's settings on the board sit at
 the column heads.
 
 ## On the board
@@ -45,7 +45,7 @@ Each column head has an icon, a name and a count.
   [Planned cards](planned-cards.md) above its own.
 - Done shows its six newest cards, and **Show all** for the rest.
 
-The builder's own switch is at the top of [the page](../factory.md).
+Bolt's own switch is at the top of [the page](../factory.md).
 
 ## The panel
 
@@ -109,7 +109,7 @@ The question also waits in an amber box above the columns, answered the same way
 The card's history, day by day. A note from the factory is one short line with an
 icon; a person's words are a bubble with their name. **See what it's doing**
 opens the agent's steps. In Review with an open pull request, **Ask for a change**
-stays at the foot.
+stays at the foot. Only a copy that did not start shows the whole note.
 
 ## For agents
 
@@ -135,7 +135,7 @@ Checked by tests:
   fixer and a stopped card (`stage-line.test.ts`);
 - the steps' words in every language (`step-names.test.ts`, `i18n.test.ts`);
 - which tab opens (`panel-tab.test.ts`), the status and note lines
-  (`card-view.test.ts`) and the builder switch's held position
+  (`card-view.test.ts`) and the held position of Bolt's switch
   (`held-switch.test.ts`).
 
 Looked at by eye in a browser: the board's hard cases, the panel's tabs and a

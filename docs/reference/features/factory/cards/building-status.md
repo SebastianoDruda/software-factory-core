@@ -65,7 +65,7 @@ flowchart TD
   in place, when the step changes and every 10 minutes.
 - **The computer's name** is its own, unless you give another in Settings, under
   **This computer**. It is never shared with the team's settings.
-- **With the builder switched off**, a computer still reads the cards in Building.
+- **With Bolt switched off**, a computer still reads the cards in Building.
 - A factory that does not get a card writes nothing on it
   ([taking over a card](taking-over-a-card.md)).
 
@@ -93,7 +93,7 @@ flowchart TD
 - A card taken by an older factory, which writes no status, counts its start as
   the last sign.
 - `startedOn` comes from the last start in the card's thread and that builder's
-  status comment. With the builder, and Sprocket on the cards, both off, To
+  status comment. With Bolt, and Sprocket on the cards, both off, To
   do is not read: a card keeps what was last seen, and after a restart it has no
   line until one is on.
 

@@ -1,4 +1,4 @@
-# The builder
+# Bolt, the builder
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md) · [The Factory](factory.md)
 
@@ -97,7 +97,7 @@ For example the team's computer and yours:
   also carries the factory's name
   (`<!-- software-factory:builder <id> -->`, kept in `builder-id` beside the
   working copies), so no other factory resumes the card.
-- A card in Building is the builder's own only when its start is the factory's
+- A card in Building is Bolt's own only when its start is the factory's
   last word on it.
 - The usage limit's pause holds from the moment the job stops, before its note
   is written.

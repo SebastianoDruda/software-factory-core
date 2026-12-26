@@ -24,8 +24,8 @@ own. It lets go when the card leaves building.
 ## When you press Build here
 
 Use it when the other computer cannot work: its usage limit is reached, or it
-is off. The button is only on a card in Building that another factory holds,
-and only while Bolt is switched on here.
+is off. The button is only on a card in Building that the board shows another
+factory holds.
 
 1. This factory takes the card over.
 2. The card says "Taken over by …'s factory, from …'s", and whether its branch
@@ -65,7 +65,7 @@ written. A card this factory holds, or nobody holds, refuses Build here.
   the page (the button only on such a card).
 - **Seen by eye** in the demo's stand-in board, with a made-up reading
   ([the run](../../../../../factory/runs/issue-447-build-here.md)).
-- **Not tested:** a real build of a pushed branch, and the builder starting the
+- **Not tested:** a real build of a pushed branch, and Bolt starting the
   taken-over card.
 - **Not built:** taking over all paused cards at once.
 

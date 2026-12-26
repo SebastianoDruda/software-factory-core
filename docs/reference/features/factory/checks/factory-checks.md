@@ -58,8 +58,8 @@ Only what needs it runs again:
 - A check that failed runs its `recheck` command, such as
   only the failed tests. Without one, it runs its full command.
 - A recheck that says "No tests found" runs the full command at once.
-- A check that passed runs again only if its product changed since, by the fix
-  or by a newer main.
+- A check that passed runs again only if its product, or a folder it also
+  checks, changed since, by the fix or by a newer main.
 - With [parts](checks-that-ran.md#a-check-of-parts), a part runs again together
   with the part it comes after.
 - The factory's [own checks](checks-that-ran.md#the-factorys-own-checks) run
@@ -94,6 +94,9 @@ they refuse is a red check like any other. A refused push says who refused it:
 A push that fails for any reason but the hooks is tried once more.
 
 ## Several cards at once
+
+An agent's session ends with its answer, with everything it started, so nothing
+keeps working in the copy while the checks run.
 
 Checks of different cards run side by side
 ([decision 0113](../../../../decisions/0113-the-drawn-line-is-the-whole-logic.md)).

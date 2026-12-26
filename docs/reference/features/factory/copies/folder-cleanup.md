@@ -1,6 +1,6 @@
 # When a copy's folder goes
 
-[Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [The builder's working copies](build-copies.md)
+[Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [Bolt's working copies](build-copies.md)
 
 **Type:** Reference · Answers: when does a card's folder go, what goes with it, and what is kept?
 

@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: what does the builder do when GitHub answers late, with an error page, or not at all, and what does a card that pauses on it keep?
+**Type:** Reference · Answers: what does Bolt do when GitHub answers late, with an error page, or not at all, and what does a card that pauses on it keep?
 
 A hiccup at GitHub does not fail a card. The factory asks again, then pauses it
 for ten minutes and carries on by itself, keeping what was built.
@@ -37,7 +37,8 @@ A call is made up to four times, waiting 5, 15 and 45 seconds in between. The
 card's activity says "GitHub did not answer, trying again". This covers:
 
 - taking a card: looking for its pull request, moving it and saying it started;
-- handing it over: the pull request, **Can it be merged?** and **Merge**;
+- handing it over: the pull request and **Can it be merged?**. The merge itself
+  is asked only once: if it fails, the card waits in Review;
 - **All tests**: what it needs from GitHub, and the push;
 - the push of Kobble's own upgrade.
 

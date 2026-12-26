@@ -72,9 +72,9 @@ Without a board the page says "No board is connected yet." and offers
 
 ## Where to go next
 
-- [The builder](builder.md): how Bolt works the cards.
+- [Bolt, the builder](builder.md): how Bolt works the cards.
 - [How it builds](how-it-builds.md): the steps a card walks.
-- [The builder's checks](checks/factory-checks.md): how tests run, and what a
+- [Bolt's checks](checks/factory-checks.md): how tests run, and what a
   refused push says.
 - [Merging](merging.md): by **Merge**, or by itself when **Auto-merge** is on
   and Mimic says it works.
@@ -85,12 +85,12 @@ Without a board the page says "No board is connected yet." and offers
 | What              | Where                                                                                                                                                      |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The extension     | `packages/server/src/extensions/factory/` (`index.ts`, `factory-view.ts`, `card-look.ts`)                                                                  |
-| The builder       | `packages/server/src/extensions/factory/builder/`: `decide.ts` (the rules), `sessions.ts`, `checks.ts`, `branches.ts` (`publishBranch`), `step-tools.ts`   |
+| Bolt              | `packages/server/src/extensions/factory/builder/`: `decide.ts` (the rules), `sessions.ts`, `checks.ts`, `branches.ts` (`publishBranch`), `step-tools.ts`   |
 | The page          | `packages/dashboard/src/extensions/factory/` (`factory-page.tsx`, `stuck-bar.tsx`, `setup-keys.tsx`, `card-panel.tsx`, `card-history.tsx`, `card-view.ts`) |
 | The agents' pages | `packages/skills/skills/build/`, `packages/skills/skills/try-it/`                                                                                          |
 | The piece of work | `packages/core/src/work/work.ts`: a card's stage, checks and history                                                                                       |
 
-- The builder moves a card in no column to Backlog only once two reads in a row
+- Bolt moves a card in no column to Backlog only once two reads in a row
   find it there: a card just made gets its column a moment later
   (`builder/unplaced.ts`).
 - The board connects once `board.json` and the company file both name it
@@ -100,7 +100,7 @@ Without a board the page says "No board is connected yet." and offers
 
 **Checked by tests:**
 
-- the builder's rules (`builder.test.ts`, `board-rules.test.ts`);
+- Bolt's rules (`builder.test.ts`, `board-rules.test.ts`);
 - branches and pushes through the hooks (`branches.test.ts`);
 - sessions and the usage limit, stuck cards and answers, the card look;
 - the panel's status and note lines (`card-view.test.ts`), the kobolds' calm

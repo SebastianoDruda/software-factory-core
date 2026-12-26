@@ -1,8 +1,8 @@
 # A copy's own settings
 
-[Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [The builder's checks](../checks/factory-checks.md)
+[Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [Bolt's checks](../checks/factory-checks.md)
 
-**Type:** Reference · Answers: which settings does the builder's session in a working copy have, where does a copy's settings file come from, and what is the builder told when a product has none?
+**Type:** Reference · Answers: which settings does Bolt's session in a working copy have, where does a copy's settings file come from, and what is Bolt told when a product has none?
 
 A working copy never gets your settings files. It makes its own from the
 examples the project keeps, and Bolt's session gets the copy's settings, so its

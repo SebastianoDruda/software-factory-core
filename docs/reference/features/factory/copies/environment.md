@@ -27,7 +27,7 @@ as a long trade-off table, a sketch with open spots and a long plan. A change to
 board cards is checked on it, on main and in the copy. A new kind of card or a
 new limit adds its hard case.
 
-`npm run acme` starts Kobble on the demo. The builder is off, so nothing builds
+`npm run acme` starts Kobble on the demo. Bolt is off, so nothing builds
 its made-up cards unless you switch it on. Orders starts there without Docker or
 a database.
 

@@ -29,3 +29,18 @@ Card: https://github.com/danielplan/software-factory-core/issues/1069 (the agree
 
 `check-docs` output is read by every factory's knowledge check: hints are kept
 apart from faults there (`packages/server/src/knowledge-check.ts`).
+
+## Fixed while checking
+
+- Eight statements corrected against the code: the merge is asked once (no
+  retry); what a key for trying opens; what a pull request comment does; two
+  more ways a card gets stuck; when a passed check runs again; what Mimic's copy
+  does not get; when Build here shows; the whole note of a copy that did not start.
+- Three statements of the old pages put back: Sprocket sends the agreed answer,
+  a session ends with everything it started, the caches are never cleared.
+- "the builder" in prose is now "Bolt".
+
+## Later
+
+- `npm run check:docs` at the root runs the installed release, so it shows no
+  paragraph hints until the next release; the source command shows them.

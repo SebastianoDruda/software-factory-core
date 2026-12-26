@@ -4,7 +4,8 @@
 
 **Type:** Reference · Answers: what does Mimic's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the real AI), and when is the AI real?
 
-Mimic's copy does not get the owner's keys. What needs a key or an outside
+Mimic's copy does not get your settings files, and reaches no outside service
+with your keys. What needs a key or an outside
 account is made up (a stand-in), unless you set up an entry only for trying. The
 AI is made up too, until how it behaves is what is tried.
 

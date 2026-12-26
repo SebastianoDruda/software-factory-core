@@ -88,7 +88,8 @@ look**):
 - **Ask for a change** opens a field. **Send it back** puts the card in To do
   with your words, and it is built again on the same branch and pull request.
 
-Comments written on the pull request change nothing. While a card is being
+A comment on the pull request does not send the card back; Bolt reads it when
+it next works on the card. While a card is being
 merged, a change is refused: press **Stop** first.
 
 Below the box is the page as written, then **Not tried** and **Tried**; a line

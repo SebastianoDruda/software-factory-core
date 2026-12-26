@@ -13,8 +13,8 @@
   when a card is stuck?
 - [How it builds: the build line's dialog](how-it-builds.md): what does How it
   builds show of the line a card walks, and of its last runs?
-- [The builder](builder.md): how does Bolt work the cards in To do, and how do
-  two factories share a board?
+- [Bolt, the builder](builder.md): how does Bolt work the cards in To do, and
+  how do two factories share a board?
 - [Reading the board](board-reading.md): how often is the board read, and what
   does a reading ask of GitHub?
 - [The build line](build-line.md): which steps does a card go through from To do
@@ -26,7 +26,7 @@
   by itself once Mimic says it works, and what happens when it clashes?
 - [Cards tested together](merging-together.md): what happens when several cards
   wait to be merged at once?
-- [When GitHub hiccups](github-hiccups.md): what does the builder do when GitHub
+- [When GitHub hiccups](github-hiccups.md): what does Bolt do when GitHub
   answers late, with an error page, or not at all, and what does a card that
   pauses on it keep?
 - [Stuck cards and run history](factory-history.md): how can I see why a card

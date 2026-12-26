@@ -24,8 +24,8 @@ flowchart TD
 | **For the app**     | the product's own settings file, never in git | your app            | that feature doesn't work for real people                 |
 | **Only for trying** | Kobble's home folder, outside the project     | a card's trial copy | the made-up twin stands in; what it can't show stays open |
 
-A trial copy with a key for trying can reach that entry's service and nothing
-else outside ([closed copies](copies/closed-copies.md)). A prototype never gets
+A key for trying opens its entry's service to a trial copy. Everything else
+stays [as closed as before](copies/closed-copies.md). A prototype never gets
 it.
 
 ## When you set it up
