@@ -85,3 +85,31 @@ Still to check next round: Try it's failure lines in Italian and German.
 - Real emulator (port 5592) with the real control: elements and screenshot
   read, again after the idle close, no server or phone left.
 - Still to check: Try it's failure lines in Italian and German.
+
+## Feature check, round 2 (26 December): holds, two things not seen
+
+Both changes asked for in round 1 are in. Real emulator (port 5592, own turn
+folder), the product's own screen reader, a copy of the starter app.
+
+### Journeys
+
+1. **Two builder steps' phones at once** (`turnPhone`; one scripted, one real
+   `claude`), 16 busy loops: both read the screen and took a picture, one after
+   the other, no call over 30.1 s, no page got a browser-only line, no phone or
+   screen-reader folder left.
+2. **Ten openings through Try it's `OnSimulator`** (window off, called from a
+   script), four with 20 busy loops: the app each time.
+   ![ten opens](issue-1089-check2-ten-opens.png)
+3. **Interruptions and faults:** step ends during a start (0.6 s, no phone);
+   person during an agent's start (open after 36 s); idle close (set to 20 s)
+   and a new start that reads again; Home pressed once while opening (opened at
+   the second try), twice ("The phone shows its home screen"); app ready after
+   the last call (`late`); made-up broken reader (`read`); dead address
+   (`crashed`). No console problem looked into: the screens were fed by hand.
+4. **Card and Try it lines** in en, it, de (server's answer made up): shown.
+   ![try de](issue-1089-check2-try-de.png) ![read it](issue-1089-check2-card-read-it.png)
+
+### Not seen
+
+The **Open on the simulator** button pressed with a window; the iPhone
+simulator (no Mac); the `EventEmitter` crash (did not show, cause unknown).
