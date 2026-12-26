@@ -1,5 +1,6 @@
 // The factory as the page shows it: its products, kits and add-ons.
 
+import { dirname } from "node:path";
 import {
   commandWords,
   courseOf,
@@ -42,7 +43,9 @@ export function factoryView(
   return {
     root,
     company: factory.company,
-    products: factory.products.map(productView),
+    products: factory.products.map((product) =>
+      productView(product, dirname(root)),
+    ),
     settings: factory.settings.map((group) => groupView(group, root)),
     problems: [...factory.problems, ...lines.problems],
     unknownSettings: factory.unknownSettings,
@@ -102,7 +105,10 @@ export function kitViews(kits: Kit[]): KitView[] {
   }));
 }
 
-function productView(product: Factory["products"][number]): ProductView {
+function productView(
+  product: Factory["products"][number],
+  project: string,
+): ProductView {
   return {
     id: product.id,
     name: product.name,
@@ -119,6 +125,6 @@ function productView(product: Factory["products"][number]): ProductView {
       ]),
     ),
     users: product.users,
-    setup: keysOf(product),
+    setup: keysOf(product, project),
   };
 }

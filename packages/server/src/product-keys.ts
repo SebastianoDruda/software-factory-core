@@ -1,17 +1,19 @@
-// The keys a product needs from its owner (product.json's "setup"): which
-// are set, and saving one. A key is kept in the product's own .env, next to
-// its code, where the product reads it. That file stays on this computer
-// (the folder's .gitignore names it) and never reaches an agent: a working
-// copy gets its settings from the examples, never the owner's
-// (the core's copies/settings-files.ts). The page only learns whether a key is set,
-// never its value.
+// What a product needs from its owner (product.json's "setup"): which are
+// set, and saving one. A key for the app is kept in the product's own .env,
+// next to its code, where the product reads it. That file stays on this
+// computer (the folder's .gitignore names it) and never reaches an agent: a
+// working copy gets its settings from the examples, never the owner's
+// (the core's copies/settings-files.ts). A value only for trying is kept
+// outside the project (trial-values.ts). The page only learns whether one is
+// set, never its value.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import {
   changeEnvText,
+  kobbleHome,
   type Product,
   readSettings,
 } from "@software-factory/core";
@@ -21,47 +23,89 @@ import { text } from "./asked.ts";
 import type { Route } from "./http.ts";
 import { Refused } from "./refused.ts";
 import type { Session } from "./session.ts";
+import {
+  addedByCopies,
+  checkoutOf,
+  hideTrialNeed,
+  pasted,
+  saveTrialValue,
+  trialState,
+} from "./trial-values.ts";
 
 const PRODUCT_ENV = ".env";
 
-export type SetupNeedView = Product["setup"][number] & { set: boolean };
+export type SetupNeedView = Product["setup"][number] & {
+  set: boolean;
+  // "Not now": for trying only, so it leaves Needs setup.
+  hidden: boolean;
+};
 
-// The product's keys, each with whether its .env sets it.
-export function keysOf(product: Product): SetupNeedView[] {
-  if (product.setup.length === 0) return [];
+// What the product needs, each with whether it is set: a key for the app by
+// the product's .env, a value for trying by Kobble's home. With `project`,
+// also what a card's copy adds for trying, before it is merged.
+export function keysOf(
+  product: Product,
+  project?: string,
+  home: string = kobbleHome(),
+): SetupNeedView[] {
+  const needs = [
+    ...product.setup,
+    ...(project ? addedByCopies(product, project) : []),
+  ];
+  if (needs.length === 0) return [];
   const values = readSettings(product.folder, PRODUCT_ENV);
-  return product.setup.map((need) => ({
+  return needs.map((need) => ({
     ...need,
-    set: (values[need.key] ?? "").trim() !== "",
+    ...(need.for === "trying"
+      ? trialState(product.id, project ?? product.folder, need.key, home)
+      : { set: (values[need.key] ?? "").trim() !== "", hidden: false }),
   }));
 }
 
 // What saving needs of a product: its name, its folder and the keys it asks
 // for.
-type Keyed = Pick<Product, "name" | "folder"> & { setup: { key: string }[] };
+type Keyed = Pick<Product, "name" | "folder"> & {
+  setup: { key: string; for?: "app" | "trying" }[];
+};
 
-// The page's button: a key saved into its product's .env. Nothing is sent
-// back, and a running product starts again with it (not waited for: its
-// light says how that goes).
+// The page's buttons. "Set it up": a key for the app saved into its
+// product's .env (a running product starts again with it, not waited for: its
+// light says how that goes), a value for trying kept outside the project for
+// the next trial copy. "Not now": hides one for trying. Nothing is sent back.
 export function productKeyRoutes(session: Session): Record<string, Route> {
+  const asked = (body: unknown) => {
+    const id = text(body, "product");
+    const state = session.state();
+    const product =
+      state.mode === "factory"
+        ? state.products.find((one) => one.id === id)
+        : undefined;
+    if (state.mode !== "factory" || !product)
+      throw new Refused("There is no such product.");
+    return { state, product, project: dirname(state.root) };
+  };
   return {
     "POST /api/product-keys": (body) => {
-      const id = text(body, "product");
-      const state = session.state();
-      const product =
-        state.mode === "factory"
-          ? state.products.find((one) => one.id === id)
-          : undefined;
-      if (state.mode !== "factory" || !product)
-        throw new Refused("There is no such product.");
-      const saved = saveKey(product, text(body, "key"), text(body, "value"));
+      const { state, product, project } = asked(body);
+      const key = text(body, "key");
+      const value = text(body, "value");
+      const trying = text(body, "for") === "trying";
+      const saved = trying
+        ? saveTrialValue(product, project, key, value)
+        : saveKey(product, key, value);
       if ("problem" in saved) throw new Refused(saved.problem);
       session.options.onChange();
-      if (state.parts.some((p) => p.id === id && p.light === "running"))
+      const id = product.id;
+      if (!trying && state.parts.some((p) => p.id === id && p.light === "running"))
         void session
           .launcherOrRefuse()
           .restart(id)
           .catch(() => undefined);
+    },
+    "POST /api/product-keys/not-now": (body) => {
+      const { product, project } = asked(body);
+      hideTrialNeed(product, checkoutOf(project), text(body, "key"));
+      session.options.onChange();
     },
   };
 }
@@ -73,14 +117,11 @@ export function saveKey(
   key: string,
   value: string,
 ): { problem: string } | { saved: true } {
-  if (!product.setup.some((need) => need.key === key))
+  if (!product.setup.some((need) => need.key === key && need.for !== "trying"))
     return { problem: `${product.name} does not ask for ${key}.` };
-  const said = value.trim();
-  if (said === "") return { problem: "Paste the key first." };
-  if (/[\s"'#]/.test(said))
-    return {
-      problem: "This has spaces, quotes or # in it: copy only the key itself.",
-    };
+  const checked = pasted(value);
+  if ("problem" in checked) return checked;
+  const { said } = checked;
   keepEnvOutOfGit(product.folder);
   const file = join(product.folder, PRODUCT_ENV);
   const before = existsSync(file) ? readFileSync(file, "utf8") : "";
