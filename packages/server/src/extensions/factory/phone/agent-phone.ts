@@ -147,7 +147,8 @@ class AgentPhone {
     if (this.job) await this.wait(this.job, by);
     if (this.job) {
       this.told = true;
-      return text(WAITING[this.stage]);
+      // Not what was asked for: nothing is done after it (a picture saved).
+      return text(WAITING[this.stage], true);
     }
     this.told = false;
     return this.outcome();

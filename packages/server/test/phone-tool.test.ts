@@ -134,3 +134,36 @@ test("the review note keeps the word about the simulator", () => {
   const note = pageMark({ page, word: "needs you" });
   assert.equal(reviewedOf(note)?.page.browserOnly, "memory");
 });
+
+test("a picture asked of a phone that is not ready is not called saved", async () => {
+  let start = () => {};
+  const phone = await turnPhone({
+    phones: new Phones({
+      folder: folderOf(),
+      computer: computerWith("linux"),
+      memory: () => 64 * 1024 ** 3,
+      start: () =>
+        new Promise((done) => {
+          start = () => {
+            done(deviceOf([]));
+          };
+        }),
+    }),
+    need: { port: 4100, ports: [4100] },
+    copy: folderOf(),
+    card: 7,
+    onActivity: () => {},
+    control: () => Promise.reject(new Error("not asked for")),
+  });
+  assert.ok(phone.mcp);
+  const client = await callOf(phone.mcp.url, phone.mcp.headers);
+  const answer = await client.callTool({
+    name: "screenshot",
+    arguments: { name: "list" },
+  });
+  assert.equal(answer.isError, true);
+  assert.doesNotMatch(JSON.stringify(answer.content), /Saved/);
+  await client.close();
+  start();
+  await phone.close();
+});
