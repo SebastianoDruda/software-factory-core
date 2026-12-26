@@ -62,7 +62,7 @@ describe("using an app like a person", () => {
       of: 1,
       persona: { id: "nina", name: "Nina", place: "Bolzano", about: "" },
       app: "http://127.0.0.1:1/",
-      shots: "/tmp/shots",
+      shots: "shots",
       number: 1,
       person: 0,
       day: { title: "Tue", situations: ["12:40 Orders soil"] },

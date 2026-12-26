@@ -17,7 +17,8 @@ removes the skills these replaced, names them anew in `AGENTS.md` and says
 which of a project's own guides are read no longer
 (`upgrade/renamed-skills.ts`). A project's unchanged copy of a page that is gone
 is removed too; a changed one is kept and named (`upgrade/pages-gone.ts`).
-Mimic follows `persona-test`, Doodle follows `explore` and the team's signals follow `understand`.
+Mimic follows `try-it` on a card and `persona-test` in Testing (both read
+`try-it/docs/like-a-person.md`, about using an app like a person), Doodle follows `explore` and the team's signals follow `understand`.
 
 Three are for a person's own coding agent (Claude Code, Codex) in a chat:
 

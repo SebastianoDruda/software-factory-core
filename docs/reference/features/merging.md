@@ -2,12 +2,12 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once Try it says it works, and what happens when it clashes?
+**Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once Mimic says it works, and what happens when it clashes?
 
 The build line ends with **Open the pull request**, **Can it be merged?** and
 **Merge** ([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)),
 and nothing runs after it. A card merges by itself only when **Auto-merge** is
-on, Try it said `works` and at least one line on the card's page is ticked
+on, Mimic said `works` and at least one line on the card's page is ticked
 (`builder/proven-step.ts`, [a card's page](card-page.md)). Open lines stop
 nothing ([decision 1041](../../decisions/1041-try-its-word-decides-a-merge.md)).
 Anything else waits in Review for **Merge**, and the card says why.
@@ -34,7 +34,7 @@ A branch that holds the newest main, with all tests passed on its code, is
 merged at once. Otherwise a merge job starts (`builder/merge-run.ts`): bring
 main in, let the agent settle the files that clash, run all tests (the agent
 fixes red ones, one round), merge. Nothing else runs: no check of main, no
-Build, no Try it. The card stays in Review and says where it is ("Bringing in
+Build, no Mimic. The card stays in Review and says where it is ("Bringing in
 main", "Settling 2 files", "Running all tests", "Merging"), and what the agent
 changed is said in the note.
 
@@ -61,7 +61,7 @@ under it (`conflict-box.tsx`).
 
 ## Before a person's Merge
 
-A card Try it says `works` merges on **Merge** with nothing asked, whatever is
+A card Mimic says `works` merges on **Merge** with nothing asked, whatever is
 open. When the word is `needs you` or `broken`, **Merge** asks first, saying
 what to look at or that it is broken, with the open lines ("Merge anyway" or
 Cancel). The server refuses such a merge without `anyway` and answers with the
@@ -69,5 +69,5 @@ same (`merge-routes.ts`), so the page's ask is not the only guard. Sprocket's
 `merge_card` and `card merge` get the refusal, tell the team, and press again
 with `anyway` (`--anyway`) only after their yes.
 
-A branch that changed after Try it looked (main brought in, a clash settled)
+A branch that changed after Mimic looked (main brought in, a clash settled)
 is looked at again, and after that only the word counts.

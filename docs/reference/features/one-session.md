@@ -23,7 +23,7 @@ own ([taking over a card](taking-over-a-card.md)). Two Kobbles on one computer
 share that claim, for example while an old one is closing. So a job also
 claims its card here (`builder/job-claims.ts`: a file each in `claims/`, in
 the copies' folder), and holds it for the whole job: every agent session (the
-Try it too), the checks and saving the work. While it is held, no other
+Mimic too), the checks and saving the work. While it is held, no other
 Kobble here takes the card's folder away. Trying a bug out claims its copy the
 same way.
 

@@ -10,7 +10,7 @@ Three things, and nothing else
 ([decision 0990](../../decisions/0990-the-factory-guides-and-stuck-only-when-needed.md)):
 
 - **The word a step ends with**, given with `done`: Build says `ready` or
-  `nothing to do`, Try it says `works`, `broken` or `needs you`.
+  `nothing to do`, Mimic says `works`, `broken` or `needs you`.
 - **The ticks** on the card's page: `- [x]` was tried, `- [ ]` was not.
 - **A question** asked with `ask` ([stuck cards](stuck-cards.md)).
 
@@ -48,12 +48,12 @@ a comment there. A card that merged by itself keeps its page on the note that
 says it merged, so Done shows it too.
 
 A page with no ticks says nothing about what was tried: the card waits in
-Review and can be merged. A page Try it did not write is asked
+Review and can be merged. A page Mimic did not write is asked
 for once; then the card goes on without it.
 
 ## In Review
 
-On the board a card shows Try it's word: "Works" (green, or "Works, 2 not
+On the board a card shows Mimic's word: "Works" (green, or "Works, 2 not
 tried"), "Needs you" (amber) with the sentence saying what to decide or look at,
 or "Broken" (red), with the open lines by name and a small **Merge**. A card in
 Done that merged with lines open says "Works, 2 not tried"; a click opens them

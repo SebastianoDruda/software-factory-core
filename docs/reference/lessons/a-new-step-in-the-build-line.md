@@ -49,7 +49,7 @@
   ([card 940](../../../factory/runs/issue-940-four-steps.md)).
 - **A job may walk only part of the line.** A Resolve or the owner's Merge
   walks `mergeLine` (`catchUpFlow` without the card's hand-over,
-  `builder/merge-line.ts`; no Try it), an older Kobble's ask `catchUpFlow`, and a job that only hands over walks `openingOnly`. A
+  `builder/merge-line.ts`; no Mimic), an older Kobble's ask `catchUpFlow`, and a job that only hands over walks `openingOnly`. A
   rule about a step ("tried again when the product changed") that was built
   and tested on the whole line held on neither, and the card merged untried.
   Keep: for a new step or rule, say what each of the three walks does, and

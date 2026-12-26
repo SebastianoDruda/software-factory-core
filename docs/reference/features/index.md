@@ -20,7 +20,7 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [Merging](merging.md)                                            | Merge, Auto-merge, a clash settled by the builder                                            | Factory      | `/factory`          |
 | [A card's page, and Review](card-page.md)                        | The page, its ticks, Review                                                                  | Factory      | `/factory`          |
 | [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), [unreliable tests](unreliable-test.md), refused pushes      | Factory      | `/factory`          |
-| [Try it, the step](feature-check.md)                             | Somebody else tries a built card: how it ends                                                | Factory      | `/factory`          |
+| [Mimic tries it, the step](feature-check.md)                     | Mimic tries a built card: how it ends                                                        | Factory      | `/factory`          |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory      | `/factory`          |
 | [Planning (explorations)](explorations.md)                       | Doodle, the board, the plan, hand-off                                                        | Explorations | `/planning`         |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations | `/planning/<id>`    |

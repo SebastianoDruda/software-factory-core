@@ -38,7 +38,7 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
 - [The page under a project's own look](the-page-and-a-projects-look.md): the
   open menu page's icon takes the text colour (in every menu, not one), one-line
   Markdown needs a rule for each block, a component is checked by bundling it.
-- [What Try it cannot try](what-the-check-cannot-try.md): try before saying
+- [What Mimic cannot try](what-the-check-cannot-try.md): try before saying
   it cannot be reached, never make an account, never stop for it.
 - [Proving what a card promises](prove-every-promise.md): a reload or an API
   answer is not proof; open lines reach the one who merges.
