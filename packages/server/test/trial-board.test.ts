@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
+  existsSync,
   copyFileSync,
   mkdirSync,
   mkdtempSync,
@@ -215,6 +216,14 @@ writeFileSync(process.argv[2] + "/told", process.env.KOBBLE_TRIAL ?? "");
     "export function markDemo() {}\n",
   );
   file(
+    join(copy, "scripts", "demo-case", "github-named.ts"),
+    `import { writeFileSync } from "node:fs";
+export function carryOver(repo) {
+  writeFileSync(repo + "-carried", "");
+}
+`,
+  );
+  file(
     join(copy, "scripts", "demo-case", "pretend.ts"),
     "export function pretendEnv() {\n  return {};\n}\n",
   );
@@ -239,6 +248,23 @@ test("the demo server tells its Kobble it is only a trial", () => {
   );
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(readFileSync(join(`${copy}-demo-server`, "told"), "utf8"), "1");
+});
+
+test("a start carries the old GitHub name over, except a factory's own check", () => {
+  for (const check of [false, true]) {
+    const copy = coreCopy();
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    env.SOFTWARE_FACTORY_HOME = `${copy}-home`;
+    delete env.FACTORY_CHECK_FIXTURE;
+    if (check) Object.assign(env, { FACTORY_CHECK_FIXTURE: "one" });
+    const ran = spawnSync(
+      process.execPath,
+      [join(copy, "scripts", "kobble-demo-server.mjs")],
+      { env, encoding: "utf8" },
+    );
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.equal(existsSync(`${copy}-carried`), !check);
+  }
 });
 
 // The prototype's start command with a copy whose server only writes down the

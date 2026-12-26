@@ -9,5 +9,32 @@
       "does": "browse the catalogue, order and follow their orders"
     }
   ],
-  "dependsOn": ["orders"]
+  "dependsOn": ["orders"],
+  "setup": [
+    {
+      "key": "GOOGLE_CLIENT_ID",
+      "name": "Google sign-in: client ID",
+      "why": "Lets customers sign in with their Google account.",
+      "steps": [
+        "Open Google Cloud's Credentials page.",
+        "Create an OAuth client ID for a web application.",
+        "Copy the client ID."
+      ],
+      "link": "https://console.cloud.google.com/apis/credentials"
+    },
+    {
+      "key": "PAYMENT_TEST_KEY",
+      "for": "trying",
+      "name": "A test account at the payment service",
+      "why": "Tries paying by card for real, with no money.",
+      "steps": [
+        "Make a free account at the payment service.",
+        "Switch it to **test mode**.",
+        "Copy the test secret key."
+      ],
+      "link": "https://dashboard.stripe.com/test/apikeys",
+      "testKey": "sk_test_",
+      "reaches": ["api.stripe.com"]
+    }
+  ]
 }

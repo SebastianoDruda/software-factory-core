@@ -74,6 +74,15 @@ test("an agent never pushes with the folder named first either", () => {
   assert.ok(disallowed.includes("Bash(git -C * push *)"));
 });
 
+test("no agent reads what the owner set up for trying", () => {
+  for (const readOnly of [true, false])
+    assert.ok(
+      valuesOf(claudeArgs({ ...base, readOnly }), "--disallowedTools").includes(
+        "Read(~/.software-factory/trying/**)",
+      ),
+    );
+});
+
 test("no agent waits with sleep, whether it writes or only reads", () => {
   for (const readOnly of [true, false]) {
     const disallowed = valuesOf(

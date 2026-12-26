@@ -180,8 +180,8 @@
   },
   "setup": {
     "title": "Needs setup",
-    "count_one": "{{count}} key",
-    "count_other": "{{count}} keys",
+    "count_one": "{{count}} to set up",
+    "count_other": "{{count}} to set up",
     "forCard": "for #{{n}}",
     "start": "Set it up",
     "openPage": "Open the page",
@@ -192,7 +192,17 @@
     "change": "Change",
     "set": "Set",
     "notSet": "Not set yet",
-    "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it."
+    "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it.",
+    "forApp": "For the app",
+    "forTrying": "Only for trying",
+    "notNow": "Not now",
+    "testOnly": "Use a test account only, never the real one.",
+    "tryOnly": "Use one made only for trying, never a real one.",
+    "testKey": "A test key starts with `{{start}}`: any other is refused.",
+    "reaches": "A trial copy then reaches {{hosts}} and nothing else outside.",
+    "fill": "Type it in ({{key}})",
+    "privateTrying": "Kept on this computer, outside the project. Only a card's trial copy gets it, at its next start. No AI agent reads it, and Kobble never shows it again.",
+    "replacesTrying": "A new value replaces the one saved, which is never shown. Only a card's trial copy gets it, at its next start."
   },
   "autoMerge": {
     "name": "Auto-merge"

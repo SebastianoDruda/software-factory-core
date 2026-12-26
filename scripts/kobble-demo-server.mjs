@@ -14,10 +14,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { markDemo } from "./demo-case/demo.ts";
+import { carryOver } from "./demo-case/github-named.ts";
 import { pretendEnv } from "./demo-case/pretend.ts";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${repo}-demo-server`;
+
+// A GitHub project named the old way moves to Needs setup. Not for the
+// factory's own check of a card, which never reads the owner's settings.
+if (!process.env.FACTORY_CHECK_FIXTURE) carryOver(repo);
 
 const home = process.env.SOFTWARE_FACTORY_HOME ?? `${repo}-demo-home`;
 process.env.SOFTWARE_FACTORY_HOME = home;
