@@ -232,3 +232,28 @@ The memory's tests and the talk steps: 49 of 49.
 ## Fourth feature check (2026-12-26): main merged in
 
 Since 60cd669a0 only main was merged in (#996, phone apps on a simulator); the one clash was a comment in `scripts/test-ports.ts`. It touches the builder turn around sessions, not the memory. 54 memory, talk and phone-tool tests and the type check passed; the page opens. Earlier verdicts stand.
+
+## The owner's change (2026-12-26): the preference, not the words
+
+Built: the rule in the memory's README (`core/src/setup/memory.ts`), Doodle's
+and Sieve's pages and `guides/private-notes.md`. The upgrade copies Sieve's
+lines word for word (it is code), so the one-time look through private notes
+now also rewrites `taste/signals.md`, and runs when there are carried lines and
+no note. Doodle's reminder says to read the memory with its reading tools: a
+shell command naming the project is refused, and one run then gave up.
+
+Real AI, three runs each (`factory/scratch/memory-runs/run.ts`, not committed;
+its talk answers what Doodle asks):
+
+- "everything looks the same": kept as a preference, none of the phrases, 3 of 3.
+- "i dont like try it": 3 of 3 kept as "a button says what happens". With a
+  small preview in the made-up page Doodle read "full screen" as the preview's
+  size; with a button that already opens full screen it read the name.
+- The similar wish made no second line, 3 of 3. "cut it" not kept, 3 of 3 (first
+  wording: kept as a standing preference, 3 of 3). The rule after the yes, 3 of 3.
+- Sieve: one fact in general words with how it is known, 3 of 3.
+- Carried lines and notes: preferences, 3 of 3; runs with the first wording once
+  wrote the past change itself.
+
+Trap: auto mode refuses reading Claude Code's own session transcripts; record a
+run's steps from the script instead.

@@ -24,6 +24,8 @@ import {
 
 export const MEMORY_PATH = `${FACTORY_FOLDER}/${MEMORY}`;
 export const README_PATH = `${MEMORY_PATH}/README.md`;
+// In the memory: where an upgrade carries what Sieve had added to its page.
+export const CARRIED = "taste/signals.md";
 
 export type Files = Map<string, string>;
 

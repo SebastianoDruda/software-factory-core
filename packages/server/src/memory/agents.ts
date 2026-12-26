@@ -69,7 +69,7 @@ function memoryReminder(project: string): string[] {
   return [
     "",
     "(The shared memory, at every message:",
-    "- Before you write there or in a design page, open the files that could already say something about it.",
+    "- Before you write there or in a design page, open the files that could already say something about it, with your reading tools, never a command.",
     "- When their words go against a line about their people or business, ask which is right now in the question box, and leave that line until they answer. Then change it where it stands, the file's first line too.",
     "- When something said is worth keeping, write it first and on its own, before any other tool that changes something, and say so at once, before you ask anything: “I'll remember that: …”. Words after a question box are not shown.",
     "- To take a whole file out, write it empty: it is then removed.)",

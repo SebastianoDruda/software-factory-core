@@ -15,6 +15,18 @@ pages. Then, for what is **still true and about the project**:
 - A lesson about building the project (a trap and how to avoid it) goes into
   `docs/reference/lessons/`, into the page that fits or a new one.
 
+Write the preference, not the words of the note: one neutral sentence with
+why, that also helps with the next decision, never somebody's wording, mood or
+the situation it was said in, and no wider than the note says. When a line
+says something similar, make it better instead of adding a second one.
+A note about one screen or word is written as what it shows about how people
+like things, never as the change that was wanted then; when it shows nothing
+beyond that change, leave it out.
+
+When your prompt also holds lines carried over, write each of them this way
+too, in the file they are in. A line that says what must always hold stays as
+it is. That alone is not something to report.
+
 Leave out what is out of date, what is already written down (in the memory,
 in `docs/`, in the rules for agents), and anything about a person. No names,
 addresses or keys. When you are not sure it is true, leave it out. Change

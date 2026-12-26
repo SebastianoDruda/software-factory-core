@@ -13,7 +13,7 @@ import { guidesFolder } from "@software-factory/skills";
 
 import { inLanguage } from "../language.ts";
 import { writingMemory } from "./agents.ts";
-import { hasMemory } from "./files.ts";
+import { CARRIED, hasMemory, MEMORY_PATH, textOf } from "./files.ts";
 import { note, saveState, stateOf } from "./state.ts";
 
 const LESSONS = `${DOCS_FOLDER}/reference/lessons`;
@@ -78,14 +78,21 @@ function pagesIn(project: string): Map<string, string> {
   );
 }
 
-function promptOf(notes: PrivateNote[]): string {
+// The notes, and the lines an upgrade carried over word for word; "" when
+// there is neither.
+function promptOf(project: string, notes: PrivateNote[]): string {
   let text = "";
   for (const one of notes) {
     const next = `\n\n### ${one.from}\n\n${one.text.trim()}`;
     if (text.length + next.length > MOST_CHARS) break;
     text += next;
   }
-  return `The private notes:${text}`;
+  const path = `${MEMORY_PATH}/${CARRIED}`;
+  const carried = textOf(project, path)?.trim();
+  return [
+    ...(text ? [`The private notes:${text}`] : []),
+    ...(carried ? [`Lines carried over, in ${path}:\n\n${carried}`] : []),
+  ].join("\n\n");
 }
 
 // Once per computer; an agent that fails is asked again next time.
@@ -95,10 +102,10 @@ export async function lookThroughNotes(
   home?: string,
 ): Promise<void> {
   if (!hasMemory(project) || stateOf(project).lookedThrough) return;
-  const notes = privateNotes(project, home);
+  const prompt = promptOf(project, privateNotes(project, home));
   let said = "nothing";
   let lessons: string[] = [];
-  if (notes.length > 0) {
+  if (prompt) {
     const before = pagesIn(project);
     const rights = writingMemory(project, {
       readOnly: true,
@@ -108,7 +115,7 @@ export async function lookThroughNotes(
     const result = await claude.run({
       agent: "sorter",
       cwd: project,
-      prompt: promptOf(notes),
+      prompt,
       // Its last line is read in the chat.
       instructions: inLanguage(
         readFileSync(join(guidesFolder, "private-notes.md"), "utf8"),

@@ -192,3 +192,9 @@ test("what was kept counts as said once words came after it", () => {
   nothing.report("Editing shop/src/app.ts");
   assert.equal(nothing.talk.keptUnsaid(), false);
 });
+
+// A command that names the project is refused while Doodle works (its
+// rights), and after one it gave up on the memory.
+test("Doodle is told to open the memory with its reading tools, not a command", async () => {
+  assert.match(await toldDoodle(true), /reading tools, never a command/);
+});

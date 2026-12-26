@@ -113,3 +113,19 @@ test("a conversation gets the memory again only once it changed", async () => {
   write(join(project, "factory/memory/rules/new.md"), "# New\n");
   assert.match(await turn(true), /# New/);
 });
+
+test("lines carried over from Sieve's page are looked through too, without any private note", async () => {
+  const carried = join(temp, "carried");
+  startMemory(join(carried, "factory"));
+  write(
+    join(carried, "factory/memory/taste/signals.md"),
+    "# Tickets\n\n- ugh, shorter please.\n",
+  );
+  asked.length = 0;
+  await lookThroughNotes(withMemory(claude), carried, join(temp, "none"));
+  assert.equal(asked.length, 1);
+  assert.match(
+    asked[0]?.prompt ?? "",
+    /carried over[^\n]*factory\/memory\/taste\/signals\.md[\s\S]*- ugh, shorter please\./,
+  );
+});

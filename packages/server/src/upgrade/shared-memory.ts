@@ -8,6 +8,7 @@ import { join } from "node:path";
 
 import { MEMORY, startMemory } from "@software-factory/core";
 
+import { CARRIED } from "../memory/files.ts";
 import { rulesWritten, writeRules } from "../memory/house-rules-file.ts";
 import type { Migrated } from "./migrations.ts";
 
@@ -47,7 +48,7 @@ function sievesLines(page: string): string[] {
 
 function sieveLines(root: string): string[] {
   const page = join(root, "sieve", "docs", "our-way.md");
-  const file = join(root, MEMORY, "taste", "signals.md");
+  const file = join(root, MEMORY, CARRIED);
   if (!existsSync(page) || existsSync(file)) return [];
   const before = readFileSync(page, "utf8");
   const lines = sievesLines(before);
@@ -64,7 +65,7 @@ function sieveLines(root: string): string[] {
     .trimEnd();
   writeFileSync(page, `${rest}\n`);
   return [
-    `Carried what Sieve had added to sieve/docs/our-way.md into ${MEMORY}/taste/signals.md.`,
+    `Carried what Sieve had added to sieve/docs/our-way.md into ${MEMORY}/${CARRIED}.`,
   ];
 }
 

@@ -12,6 +12,15 @@ subject is a new file or folder; Kobble needs no change to find it. The
 product's design pages (`design` in `factory.json`) are part of it and stay
 where they are.
 
+## How a line is written
+
+What people like is written as the preference behind their words, never the
+words themselves: one neutral sentence with why, no wider than what was said,
+and a line that says something similar is made better instead of getting a
+second one. A rule stays exactly as somebody said yes to it. The memory's
+`README.md`, the pages of Doodle and Sieve and the private notes' guide say so;
+no tool or check holds it.
+
 ## Every agent reads it
 
 Every turn of every Claude Code or Codex session in a folder with a memory
@@ -89,6 +98,8 @@ Once on each computer an agent reads what Claude Code had noted for the
 project and its copies, leaves out notes about a person (`type: user`), what
 is out of date or written down already, and carries the rest into the memory
 or `docs/reference/lessons/` (`private-notes.ts`, `guides/private-notes.md`).
+The same agent rewrites the lines the upgrade carried over from Sieve's page
+into `taste/signals.md`, also when there is no private note.
 The notes are not changed. The chat says once what was carried over, in one
 line the agent writes in the language Kobble shows.
 
