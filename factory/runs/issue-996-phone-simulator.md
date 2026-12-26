@@ -99,3 +99,11 @@ Not compared with main: all of it is new on these screens.
 - A computer that works shows the warning for the minute its first start takes.
 - Expo Go's round "Tools" button lies over the app in phone pictures
   (`__expo_disable_fab=1`, as `expo start` passes, may hide it).
+
+### Second look, after main was merged in
+
+The merge had no conflicts; the phone code is as checked. Type check and the five phone test files
+pass. On the merged code the Factory page's warning, the card's browser-only line and its popup
+showed as before. Every other promise keeps its earlier verdict.
+![warning](factory/runs/issue-996-check2-warning.png)
+![card](factory/runs/issue-996-check2-card.png)
