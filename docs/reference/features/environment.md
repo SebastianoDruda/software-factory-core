@@ -33,7 +33,7 @@ open spots and tappable answers, stacked ways (product and technical), a prototy
 diagram, and a long plan. A change to board cards or to what they may hold is
 checked on it, on main and in the copy, and a new kind of card or a new limit
 adds its hard case to it (`packages/server/test/demo-board-gallery.test.ts`
-keeps it whole). A card's Try it does this through "What else it
+keeps it whole). A card's Mimic step does this through "What else it
 reaches" ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
 
 `npm run acme` starts Kobble on it (a fresh project made from it, next to the

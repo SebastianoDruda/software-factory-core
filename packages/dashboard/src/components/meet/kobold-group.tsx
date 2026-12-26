@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
 import { WorkDot } from "@/components/work-dot";
-import { openTeam } from "@/lib/meet";
+import { openTeam, useReports } from "@/lib/meet";
 import { atWorkLine, calmJobs, faceSays, type Now } from "@/lib/meet-view";
 import { TEAM } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
@@ -29,16 +29,20 @@ function Fading({ text }: Readonly<{ text: string }>) {
 export function KoboldGroup({
   now,
   building,
+  trying = null,
   onGo,
 }: Readonly<{
   // What each kobold does now (a kobold with a line works).
   now: Now;
   // The card Bolt builds, when it builds one.
   building: number | null;
+  // The card Mimic tries, when it tries one.
+  trying?: number | null;
   onGo?: () => void;
 }>) {
   const t = useTranslation().t;
-  const jobs = calmJobs(now, building, t);
+  const testing = Boolean(useReports().tester?.now);
+  const jobs = calmJobs(now, building, t, { card: trying, testing });
   return (
     <nav
       aria-label={t("meet.title")}
@@ -76,7 +80,7 @@ export function KoboldGroup({
               <span
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute bottom-full z-50 mb-1.5 rounded-md bg-foreground px-2 py-1 text-[11px] whitespace-nowrap text-card opacity-0 shadow-card motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-visible:opacity-100",
+                  "pointer-events-none absolute bottom-full z-50 mb-1.5 w-max max-w-31 rounded-md bg-foreground px-2 py-1 text-left text-[11px] text-card opacity-0 shadow-card motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-visible:opacity-100",
                   at >= 3 ? "right-0" : "left-0",
                 )}
               >

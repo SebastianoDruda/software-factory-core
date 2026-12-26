@@ -106,7 +106,7 @@ export function browserMissing(
   if (turn.browser || !needed) return null;
   return {
     status: "setup",
-    text: `Try it could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was tried on screen.`,
+    text: `Mimic could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was tried on screen.`,
   };
 }
 

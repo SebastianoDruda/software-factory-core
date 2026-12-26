@@ -1,4 +1,4 @@
-// The build line's "Can it be merged?" step: Try it's word decides. The card
+// The build line's "Can it be merged?" step: Mimic's word decides. The card
 // goes on to Merge when it says it works (also with lines still open) and the
 // team chose Auto-merge; the owner's own Merge counts as that yes, but never
 // for a broken card. A page with nothing ticked is not merged by itself. Else
@@ -32,9 +32,9 @@ export type ProvenTools = HandOverTools & {
 };
 
 const LOOKED_AGAIN_CHANGES =
-  "Try it looked again after the product changed and says it is broken";
+  "Mimic looked again after the product changed and says it is broken";
 const LOOKED_AGAIN_ASKS =
-  "Try it looked again after the product changed and no longer says it works";
+  "Mimic looked again after the product changed and no longer says it works";
 
 export async function askIfProven(
   tools: ProvenTools,
@@ -55,7 +55,7 @@ export async function whyNotMerged(tools: ProvenTools): Promise<string | null> {
 }
 
 // Why the card waits in Review ("" when nothing more needs saying); null: it
-// is merged. `again`: Try it looked again after the owner's last word, so
+// is merged. `again`: Mimic looked again after the owner's last word, so
 // their Merge covers it only while the word is still "works".
 async function whyOpen(
   tools: ProvenTools,
@@ -134,6 +134,6 @@ function waits(
   if (why) return ` ${why}, so it waits for you.`;
   if (word === "needs you")
     return ` ${sentence || "A person has to look before it is merged."}`;
-  if (word === "broken") return " Try it says it is broken.";
+  if (word === "broken") return " Mimic says it is broken.";
   return auto ? "" : " Auto-merge is off, so it waits for you.";
 }

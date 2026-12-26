@@ -19,6 +19,7 @@ import type { Board } from "./connect/board-file.ts";
 import type { SetupNeedView } from "./product-keys.ts";
 import type { IconName } from "./icons.ts";
 import type { ServedPart } from "./served-parts.ts";
+import type { BuilderView } from "./api-builder.ts";
 
 export type KitView = {
   id: string;
@@ -117,41 +118,7 @@ export type CardView = {
   reverted?: boolean;
 };
 
-// What the builder is doing: on or off, the card it works on, its last
-// step, and what went wrong last.
-// A card the builder is on: what kind of work, and its latest step.
-type Working = {
-  number: number;
-  title: string;
-  what: string;
-  activity: string | null;
-  // Everything it did on the card so far (its last steps), oldest first.
-  steps: string[];
-};
-
-// A card's latest step and its last steps, sent on their own while a job
-// runs (the stream's `activity` event), so the page need not read the whole
-// state again for each line.
-export type ActivityView = {
-  number: number;
-  activity: string | null;
-  steps: string[];
-};
-
-export type BuilderView = {
-  on: boolean;
-  working: Working | null;
-  // The other cards it works on at the same time (cards at once).
-  also: Working[];
-  activity: string | null;
-  // Its last steps on that card, oldest first.
-  steps: string[];
-  problem: string | null;
-  // While a new Kobble waits for the jobs under way and no new card starts:
-  // the cards it waits for (the jobs under way) and the ones that start
-  // after it, in order. None when jobs start as usual.
-  hold?: { waitsFor: number[]; next: number[] } | null;
-};
+export type { ActivityView, BuilderView } from "./api-builder.ts";
 
 // The coach answering in the cards: on or off, and the card it answers.
 export type CoachInCardsView = {

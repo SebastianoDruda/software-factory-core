@@ -16,8 +16,8 @@ Its `steps` lead to the service's test side. Give it a setting of its own, never
 Never declare an entry nothing reads, and never ask the owner to paste the value anywhere: the popup keeps it.
 What a trial makes at the service, it clears away afterwards, and only that.
 
-## A stand-in sign-in for Try it
+## A stand-in sign-in for Mimic
 
-Try it runs in a copy with no account, and the agent may not make one.
+Mimic tries a card in a copy with no account, and the agent may not make one.
 When the card's feature sits behind sign-in and the product has no made-up sign-in, add one in this same card (never a card of its own), as the kit's shared page says under Stand-ins: a made-up login only, never a real account or a real secret.
 When it cannot be made, say so on the card's page: the line then stays open and the owner looks by hand.

@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: what can a prototype or a trial copy reach, which settings does it get, when is the AI real, and how is a made-up situation loaded?
 
 A **closed copy** is a prototype's copy, or a copy whose products the factory
-starts to try them: for Build, the Try it step and the owner's **Try it**
+starts to try them: for Build, the step Mimic tries it and the owner's **Try it**
 ([decision 0993](../../decisions/0993-kobble-closes-the-copies-it-starts.md)).
 
 ## What is refused
@@ -40,8 +40,8 @@ copy's settings files are never the owner's ([copy settings](copy-settings.md)).
 ## The AI
 
 Made up, unless how it behaves is what is tried. The switch is the file
-`factory/scratch/real-ai` in the copy, read when a program starts: the Try it
-step makes it and restarts the product, the owner's Try it makes it when the
+`factory/scratch/real-ai` in the copy, read when a program starts: the step
+Mimic tries it makes it and restarts the product, the owner's Try it makes it when the
 step's `set_up` says "real AI", and Doodle asks `run_app` for `realAi`.
 Switched off, `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL` point nowhere, which
 also stops an AI program that is not Node. Removing the copy removes the switch.
@@ -51,7 +51,7 @@ also stops an AI program that is not Node. Removing the copy removes the switch.
 `prototype-world/<key>.json`. A backend from the starter loads one into its
 running copy with `npm run situation -- <key>` (an unknown name lists them),
 which is also its `tryIt` command. The real product refuses. What would have
-been sent is on `/api/outside`. The first message of Build and Try it says
+been sent is on `/api/outside`. The first message to Build and to Mimic says
 "You can start with: …" when a product has situations.
 
 ## Checked

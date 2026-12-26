@@ -1,8 +1,8 @@
-# Try it's browser
+# Mimic's browser
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Mimic tries it, the step](feature-check.md)
 
-**Type:** Reference · Answers: where does a turn's browser come from, and what happens to Try it when there is none?
+**Type:** Reference · Answers: where does a turn's browser come from, and what happens to Mimic when there is none?
 
 Each turn gets a browser of its own (Playwright's MCP server, headless). It listens on
 `127.0.0.1`, like the factory's servers, so it never takes the port number of one
@@ -45,7 +45,7 @@ and answers for it at `localhost`.
 - **A turn that does not look at a page** (Implement) goes on. Its prompt says
   no screenshots this turn: describe what you saw in words, build no
   screenshot tool, and say in the Result that screenshots are missing.
-- **Try it does not.** When the copy has a product with a screen and there is
+- **Mimic does not.** When the copy has a product with a screen and there is
   no browser, the step is **not run** (`browserMissing`): it is
   [tried again](stuck-and-paused-cards.md#something-went-wrong), and the third
   time the card asks a person, with the reason. It used to fall back to the

@@ -1,4 +1,4 @@
-# Lessons on what Try it cannot try
+# Lessons on what Mimic cannot try
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
 
@@ -24,4 +24,4 @@
   to check after a whole build
   ([card 526](../../../factory/runs/issue-526-feature-check-limited.md)). Keep:
   open lines, and `needs you` when a mistake would do harm
-  ([Try it, the step](../features/feature-check.md#when-it-cannot-look)).
+  ([Mimic tries it, the step](../features/feature-check.md#when-it-cannot-look)).

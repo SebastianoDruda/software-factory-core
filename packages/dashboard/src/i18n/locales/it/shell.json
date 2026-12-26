@@ -44,13 +44,14 @@
     "idle": "Libero",
     "answering": "Risponde a una domanda",
     "buildingCard": "Costruisce #{{number}} {{title}}",
-    "working": "{{name}} sta lavorando: {{now}}"
+    "working": "{{name}} sta lavorando: {{now}}",
+    "tryingCard": "Prova la #{{number}} {{title}}"
   },
   "jobs": {
     "support": "Risponde alle tue domande, su ogni pagina",
     "explorer": "Ragiona sulle esplorazioni e crea prototipi",
     "builder": "Costruisce le schede concordate sulla bacheca della Fabbrica",
-    "tester": "Vive qualche giorno nell'app come una delle tue personas",
+    "tester": "Prova ciò che Bolt ha costruito e vive qualche giorno nell’app come una delle tue personas",
     "releaser": "Tiene pronta la prossima versione",
     "sorter": "Smista i segnali in arrivo"
   },

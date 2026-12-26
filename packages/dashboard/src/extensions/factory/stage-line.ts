@@ -15,7 +15,7 @@ import type {
   TeamLineView,
 } from "../../api/schemas/flow.ts";
 import { narrowed } from "./flow-layout.ts";
-import { stepDoes } from "./step-names.ts";
+import { stepDoes, stepOf } from "./step-names.ts";
 
 export type Mark = "done" | "current" | "next";
 
@@ -46,15 +46,16 @@ export function lineOf(
 // The step the card is on: its sign's while it builds (the sign names the
 // step), otherwise where its last run stopped (the step's id).
 function wanted(
-  all: FlowStep[],
+  view: FlowView,
   sign: BuildSign,
   run: StepRun[],
 ): { found: FlowStep | null; name: string | null } {
   if (sign.state === "building")
     return {
-      found: all.find((one) => one.name === sign.step) ?? null,
+      found: sign.step ? (stepOf(view, sign.step) ?? null) : null,
       name: sign.step,
     };
+  const all = [...view.line, ...view.fixers];
   const id = run.at(-1)?.step;
   const found = all.find((one) => one.id === id) ?? null;
   return { found, name: found?.name ?? null };
@@ -79,7 +80,7 @@ export function stageOf(
   run: StepRun[],
 ): Stage {
   const view = narrowed(flow, line);
-  const { found, name } = wanted([...view.line, ...view.fixers], sign, run);
+  const { found, name } = wanted(view, sign, run);
   // A fixer stands beside the step it fixes: that one is lit.
   const lit = found?.fixes ? found.fixes.step : found?.id;
   const at = view.line.findIndex((one) => one.id === lit);

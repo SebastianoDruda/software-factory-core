@@ -44,6 +44,7 @@ import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
 import {
   addStep,
+  startJob,
   hasPlace,
   coachViewOf,
   type Running,
@@ -354,8 +355,7 @@ export class BoardWork {
   }
 
   private begin(job: Job, card: BoardCard): void {
-    const running: Running = { job, title: card.title, steps: [] };
-    this.running.set(job.number, running);
+    const { running, stepped } = startJob(this.running, job, card.title);
     this.options.onChange();
     const again = () => void this.refresh();
     void this.options.jobs
@@ -374,7 +374,7 @@ export class BoardWork {
           },
           // The card may have moved (taking it) and no event of a board on
           // this computer says so: it is read again at each step.
-          onStep: again,
+          onStep: stepped(again),
         },
       )
       .catch((error: unknown) => {

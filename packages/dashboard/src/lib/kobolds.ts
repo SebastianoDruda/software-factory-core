@@ -1,7 +1,7 @@
 // The kobolds, one for each kind of work Kobble does, each with the hat of
 // its job: the support kobold always at the bottom of the page, the
 // explorer on an exploration's canvas, the builder on the Factory board,
-// the tester who plays a persona, the releaser who packs the next release,
+// the tester who tries what was built and plays a persona, the releaser who packs the next release,
 // and the sorter of what comes in. The support kobold carries the factory's
 // kobold name (lib/brand.ts).
 

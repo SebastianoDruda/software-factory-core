@@ -91,7 +91,7 @@
       "support": "Talks with you and helps set up the factory.",
       "explorer": "Explores ideas and makes prototypes.",
       "builder": "Builds and fixes cards on the board.",
-      "tester": "Tests the product.",
+      "tester": "Lives a few days in the product on the Testing page. Trying a card uses Bolt’s model.",
       "releaser": "Keeps the next release ready.",
       "sorter": "Sorts signals and feedback."
     }

@@ -1,11 +1,11 @@
 # Starting a copy's products
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Mimic tries it, the step](feature-check.md)
 
 **Type:** Reference · Answers: on which ports do a copy's products run, and what does the card say when they do not start?
 
-The factory starts the copy's products with a screen for Implement, the
-step Try it, Build, a try-out and a card's Try it button, and stops them afterwards
+The factory starts the copy's products with a screen for Implement, Build,
+the step Mimic tries it, a try-out and a card's **Try it** button, and stops them afterwards
 (`builder/copy-servers.ts`).
 
 ## Ports of each copy's own
@@ -39,7 +39,7 @@ step Try it, Build, a try-out and a card's Try it button, and stops them afterwa
   whether its port ever opened (`launcher/src/start-part.ts`).
 - **A held port is named,** an extra one too: the port and, when the program on
   it runs in another folder, that folder. The factory never stops it.
-- **Try it still runs**, told why, and leaves open what only a running app can
+- **Mimic still runs**, told why, and leaves open what only a running app can
   show; when a person has to look, it ends `needs you`
   (`builder/try-turn.ts`). Build goes on the same way.
 - A product that makes its own folder inside a copy's `{data}` starts because

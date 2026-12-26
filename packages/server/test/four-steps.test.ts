@@ -255,7 +255,7 @@ test("red tests after Try it: it looks again at what the fix touches", async () 
   assert.match(prompts.at(-1) ?? "", /The card's page holds this now/);
 });
 
-test("red in the merge line after Try it: fixed once and merged, not tried again", async () => {
+test("red in the merge line after Mimic: fixed once and merged, not tried again", async () => {
   const { card, order } = await walk({
     writes: ["app/WORD.md"],
     red: (run) => run === 2,

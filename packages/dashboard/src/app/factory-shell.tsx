@@ -12,6 +12,7 @@ import { useExplorations } from "@/api/use-explorations";
 import type { Page } from "@/lib/routes";
 import type { ExtensionPage } from "@/lib/page-module";
 import {
+  jobsOf,
   koboldsDoing,
   koboldsLast,
   koboldStatus,
@@ -73,7 +74,8 @@ export function FactoryShell({
                 onGo={onGo}
                 {...rows}
                 doing={team.now}
-                building={state.work?.builder.working?.number ?? null}
+                building={jobsOf(state.work).built?.number ?? null}
+                trying={jobsOf(state.work).tried?.number ?? null}
                 rows={
                   <>
                     <UpdateRow />

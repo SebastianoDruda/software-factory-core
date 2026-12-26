@@ -29,10 +29,12 @@ import { ConflictBox, ResolvingLine } from "./conflict-box";
 import { ReviewOnCard } from "./card-review";
 import { FixMarks } from "./fix-marks";
 import { MergingLine } from "./merging-line";
+import { MimicTrying } from "./mimic";
 import { ProvenSign } from "./proven-sign";
 import { pauseLine } from "./sign-look";
 import { StatusSign } from "./status-sign";
-import { useStepNamer } from "./use-flow";
+import { mimicTries } from "./trying";
+import { useFlow, useStepNamer } from "./use-flow";
 
 // A card on the board: it rises in after the ones above it, lifts a little
 // under the pointer and presses down on a click (with motion allowed); a
@@ -56,6 +58,7 @@ export const Card = memo(function Card({
   const open = use(OpenCard);
   const building = now !== null;
   const chip = chipOf(card, building, t, undefined, useStepNamer());
+  const trying = mimicTries(card.sign, useFlow());
   const here = buildsHere(card, now);
   const where = whereLine(card, here, t);
   return (
@@ -97,12 +100,23 @@ export const Card = memo(function Card({
       {column !== "review" && card.answered && (
         <Answered answer={card.answered} />
       )}
-      {here && <BoltSays step={now ?? ""} />}
+      <AtWork trying={trying} here={here} now={now} />
       {where && <WhereLine where={where} />}
       <Clashing card={card} building={building} />
     </div>
   );
 });
+
+// Who works on the card now: Mimic while it tries it, wherever that is,
+// else Bolt on the card built here.
+function AtWork({
+  trying,
+  here,
+  now,
+}: Readonly<{ trying: boolean; here: boolean; now: string | null }>) {
+  if (trying) return <MimicTrying />;
+  return here ? <BoltSays step={now ?? ""} /> : null;
+}
 
 // The owner's answer to the card's question, on its way with the builder.
 function Answered({ answer }: Readonly<{ answer: string }>) {
