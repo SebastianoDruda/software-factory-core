@@ -42,3 +42,13 @@
   did not settle", and the flow drawing's last test with them, as their arrows
   were never walked. Keep: wait with `until` (`builder-waits.ts`), whose limit
   is a generous time under the test's own.
+- **Words said while a kobold still answers join that turn**, with that turn's
+  instructions. A test that started a turn and at once pressed on failed only on
+  a busy computer. Keep: wait for the turn to end before the next press
+  ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
+- **A test file that fails with no failed test may be Node aborting.** The run
+  says `test failed` at `1:1`; `coredumpctl list` showed `node` stopped by
+  SIGABRT in `uv__epoll_ctl_flush`, in two different files on one day (Node
+  24.24.0). The file passed when run again. Keep: look at the core dumps before
+  looking for a bug in the test
+  ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
