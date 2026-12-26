@@ -6,8 +6,8 @@
 
 <!-- Written from the pages by `npx software-factory check-docs --write`: the order is kept, a new page goes last. -->
 
-- [The builder's checks](factory-checks.md): how does the builder run a card's
-  checks, and what does it say when the work is not pushed?
+- [All tests: how a card's checks run](factory-checks.md): how does the factory
+  run a card's checks, and what does it say when the work is not pushed?
 - [Which checks run for a change, and what a card says when none
   did](checks-that-ran.md): which products' checks does a change run, how do
   shared folders count, and what does a card say when no check ran?

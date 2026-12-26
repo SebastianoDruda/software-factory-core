@@ -1,44 +1,66 @@
-# Factory readiness and run history
+# Stuck cards and run history
 
 [Knowledge base](../../../index.md) · [Features](../index.md)
 
-**Type:** Reference · Answers: what does the Factory prepare, and how can I see why it stopped?
+**Type:** Reference · Answers: how can I see why a card stopped, and what the runs before did?
 
-## Tools and operational issues
+A card that stopped and needs you shows under **Stuck**. **History**, under
+**How it builds**, lists what ran on this computer in the last 30 days, step by
+step.
 
-The Factory prepares the build copy before it starts a builder or checker
-turn. When the main project is registered with Gortex, the Factory registers
-and verifies the exact worktree it assigns. A host that requires Gortex can
-also set `FACTORY_GORTEX=1` when it starts Kobble. The builder receives the
-worktree's repository identifier and a path-scoped query it can use to recover
-from a scoping mistake.
+## What Stuck says
 
-**Stuck** shows questions whose answers change the agreed outcome or require
-authority only the owner can provide. **Factory issues** shows setup and
-verification problems and interrupted implementation attempts. The card
-keeps its work and incomplete checks.
+| The card says        | It means                                              |
+| -------------------- | ----------------------------------------------------- |
+| **Your decision**    | A question only you can decide                        |
+| **Needs something**  | Something only you can give, such as a key or a login |
+| **Could not finish** | The same thing could not be done, or setup failed     |
+| **Out of sessions**  | It used its sessions and is not finished              |
 
-In **How it builds → History**, filter up to 30 days of local runs by card,
-step, date, and failure reason. The summary counts both attempts and distinct
-cards. A retry links to the previous attempt and shows which steps recovered.
-With the local owner token, the same records are available through the project-scoped
-`GET /api/kobble/factory/history` endpoint with `card`, `step`, `reason`,
-`since`, `until` (exclusive), `limit`, and `offset` query parameters.
+The card keeps its work.
 
-Each run shows its attempt number. A retry says why the attempt before it
-waited or stopped (`waitedFor`) and what let it go on (`proceededBy`: the owner's
-answer, a requested retry, a pause that ended, a tool that works again, or an
-automatic retry). Only the reason `owner-decision` is labelled **Waiting for
-you**. A reason in the summary opens the matching runs. The answer's text is
-never kept in the history.
+## Looking through History
 
-The same history, as JSON with the same filters, is
-`npx software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>]`,
-for the owner's assistant.
+Filter by **Card**, **Step**, **From**, **Before** and **Reason**, then press
+**Apply**. The summary counts, for each reason, the runs and the cards. Press a
+reason to see its runs.
 
-Several builders can write the run file at once: each change takes a lock
-folder next to it, so no record is lost.
+Each run shows:
 
-A product using the Other code kit can declare a local HTTP readiness path
-in `product.json` as `health`. The launcher waits for that path to answer
-before a check continues, including after a scoped restart.
+- its attempt number, and a link to the earlier attempt;
+- why the earlier attempt waited or stopped, and what let this one go on (your
+  answer, a requested retry, a pause that ended, a tool that works again, or an
+  automatic retry);
+- which steps recovered;
+- how each step ended, with its reason.
+
+Only a run that waited for your decision is labelled **Waiting for you**. The
+text of your answer is never kept.
+
+## The same from a terminal
+
+```
+npx software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>] [--limit <n>] [--offset <n>]
+```
+
+It prints JSON, for your assistant.
+
+## For agents
+
+| What                 | Where                                                           |
+| -------------------- | --------------------------------------------------------------- |
+| Run records, reasons | `packages/server/src/extensions/factory/builder/build-runs.ts`  |
+| Filters and attempts | `packages/server/src/extensions/factory/builder/run-history.ts` |
+| The lock             | `packages/server/src/extensions/factory/builder/run-lock.ts`    |
+| Page                 | `packages/dashboard/src/extensions/factory/run-history.tsx`     |
+| Why a card is stuck  | `packages/dashboard/src/lib/stuck-view.ts`                      |
+| The command          | `packages/server/src/owner/command.ts`                          |
+
+- **The route** is `GET /api/kobble/factory/history`, per project, with
+  `card`, `step`, `reason`, `since`, `until` (exclusive), `limit` (50, at most 100) and `offset`. It answers the factory's page or the local owner token.
+- **A retry** in the answer says what let it go on (`proceededBy`) and why the
+  earlier run waited or stopped (`waitedFor`).
+- **Several builders** may write the run file at once: each change takes a lock
+  folder next to it.
+
+Checked by tests: `factory-run-history.test.ts`.

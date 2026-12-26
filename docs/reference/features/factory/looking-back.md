@@ -4,93 +4,111 @@
 
 **Type:** Reference · Answers: how does Kobble look back at how each card was built, and where do the problems it finds go?
 
-## What it does
+After the factory's work on a card ends, Sieve looks back at what the agents
+did and names what went oddly. Each finding becomes a signal, or a post on
+Kobble's public feedback board when it is Kobble's own and you switched that
+on. It is part of the factory in every project.
 
-Looking back is part of the factory, in every project. After the builder
-finishes a card, a kobold looks back at what its agents did and names what
-went oddly: a command or test that hung or took far too long, an agent waiting
-or trying the same thing again and again, a guide or skill it looked for that
-was not there, work done twice. Each finding says where it belongs, and goes
-there by itself:
+```mermaid
+flowchart TD
+  run["Work on a card ends"] --> look["Sieve reads what happened"]
+  look --> found["Finding"]
+  found -- "Kobble's, switch on" --> board["Kobble's feedback board"]
+  found -- "everything else" --> signal["Signal"]
+```
 
-- **The app** (the product's own tests, start, build, packages), and what is
-  unsure: a signal (source `errors`, type `bug`) through Signals' plug, so
-  Sieve sorts it. Without Signals it waits.
-- **The factory** (Kobble itself): [the feedback board](../everywhere/feedback-board.md), as
-  a bug, with the person's own GitHub sign-in, only while **Send what is wrong
-  in Kobble to its makers** is on; otherwise a signal too. The board is
-  public, so what goes there is only what went wrong in Kobble, in general
-  words; a finding that names something of the team's is never sent by itself
-  and becomes a signal.
+## What it names
 
-The switch is in Settings, Advanced, Looking back. A computer that chose keeps
-its choice; otherwise the team's (`factory/looking-back.json`, which the
-upgrade writes for a team that had the Retrospectives extension), else off.
-An opened card shows what was found while it was built, with a link to the
-signal or the post. Findings left waiting on the former Retrospectives page
-become signals once; dismissed ones stay dismissed.
+- A command or test that hung or took far too long.
+- An agent waiting, or trying the same thing again and again.
+- A guide, skill or file an agent looked for that was not there, or a tool
+  that was refused.
+- Work done twice, or a check that failed and then passed with nothing changed.
 
-## What it reads
+On an opened card, **Looking back** lists what was found while it was built,
+each with a link to the signal or the post.
 
-All of it is on this computer, where the builder works
-([decision 0023](../../../decisions/0023-a-factory-on-this-computer-only.md)):
+## Where a finding goes
 
-- **The runs:** `build-runs.json` in the builder's copies
-  (`<project>-factory-copies/`), the steps of each card's run.
-- **The sessions:** Claude Code keeps each session it ran in a copy as a
-  JSONL file under `~/.claude/projects/` (or `$CLAUDE_CONFIG_DIR`), in a
-  folder named after the copy's path with every sign other than a letter or
-  digit turned into a dash. A run's sessions are those that began while it
-  lasted (the first line's time) and on its card's branch
-  (`factory/issue-<n>`, the first line that names a branch counts). A session
-  that names no branch goes by the time it began alone.
-- **Sleep:** on a Mac, when the computer slept (`pmset -g log`), so a wait
-  that only lines up with the lid being closed is not blamed on the app.
+| The finding                                         | Goes to                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| About your product, or unclear                      | A signal (a bug), which Sieve sorts                                  |
+| Kobble's own, switch on                             | [Kobble's feedback board](../everywhere/feedback-board.md), as a bug |
+| Kobble's own, switch off                            | A signal                                                             |
+| Kobble's own, but it names something of your team's | A signal; it is never posted by itself                               |
 
-Each run becomes a short digest (`traces.ts`): its steps, then per session the
-calls that took two minutes or more, calls never answered, errors, what was
-done three times or more, and its last words. The kobold reads only the
-digests, with no tools (`look-back.ts`).
+A finding waits when its way is closed (the board does not answer, or Signals
+is not installed) and goes on at a later look.
+
+## The switch
+
+It is **Send Kobble’s own problems to its makers**, in Settings, **Advanced**,
+under **Looking back**. What you chose on this computer counts. Without a
+choice, the team's counts, else it is off.
+
+The same switch decides whether [Sprocket](../everywhere/sprocket.md) and the
+agents on a card send what they find wrong with Kobble by themselves.
 
 ## What goes on the public board
 
-A post says the finding's title, what happened, why it is Kobble's, and the
-version; never the lines from the trace, which stay on this computer. Before
-sending, `public-text.ts` checks the words with the board's own check
-(`feedback/team-words.ts`, shared with what Sprocket sends) against the
-team's own, read from its factory, and against any email, web address, path,
-key or password, or quoted code. The same switch tells
-[Sprocket](../everywhere/sprocket.md) and the builder whether they may send what they find
-wrong with Kobble on their own.
+A post says the title, what happened, why it is Kobble's, how often it was
+seen and the Kobble version. It is sent with your own GitHub sign-in. The lines
+copied from the run never leave this computer.
 
-## Rules that must hold
+A finding is not posted when it holds any of these:
 
-- It looks every ten minutes for runs the builder finished; one look at a
-  time, at most the three newest runs waiting. Older ones are passed over.
-- The same problem has the same key every time. Seen again, it is counted on
-  its finding and shows on both cards, never sent twice.
-- A look the kobold could not answer is tried again next time.
-- What it found is kept in `factory/settings/retrospectives.json`, the
-  personal settings folder (never in git).
+- a name of the company or its products;
+- an email, a web address or a path;
+- a key or password, or quoted code.
 
-## Where it lives
+## What it reads
+
+Everything it reads is on this computer:
+
+- the steps of each card's run;
+- the Claude Code sessions of that run;
+- on a Mac, when the computer slept, so a wait with the lid closed is not
+  blamed on your product.
+
+Sieve reads only a short summary of each run, and has no tools.
+
+## Rules that hold
+
+- It looks every ten minutes, one look at a time.
+- A look covers at most the three newest runs waiting. Older ones are passed
+  over.
+- The same problem seen again is counted on its finding and shows on both
+  cards. It is never sent twice.
+- A look that got no answer is tried again the next time.
+
+## For agents
 
 | Part           | Where                                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Server         | `packages/server/src/extensions/factory/looking-back/`: `traces.ts`, `look-back.ts`, `public-text.ts`, `looking-back.ts` |
+| Team's words   | `packages/server/src/feedback/team-words.ts`, shared with what Sprocket sends                                            |
 | Kobble's board | `FeedbackBoard` in `packages/server/src/feedback/board.ts`                                                               |
 | Page           | `packages/dashboard/src/extensions/factory/`: `looking-back-found.tsx` (on the card), `looking-back-setting.tsx`         |
+| Upgrade        | `packages/server/src/upgrade/looking-back-built-in.ts`                                                                   |
 
-The routes: `GET /api/kobble/looking-back?card=<n>` and
-`POST /api/kobble/looking-back/send-to-kobble` (`on`).
+- **Routes:** `GET /api/kobble/looking-back?card=<n>` and
+  `POST /api/kobble/looking-back/send-to-kobble` (`on`).
+- **What is kept:** `factory/settings/retrospectives.json`, never in git. The
+  team's choice is `factory/looking-back.json`, which the upgrade writes for a
+  team that had the former Retrospectives extension. Findings still waiting from
+  it are sent on like any other; dismissed ones stay dismissed.
+- **The runs:** `build-runs.json` in `<project>-factory-copies/`.
+- **The sessions:** JSONL files under `~/.claude/projects/` (or
+  `$CLAUDE_CONFIG_DIR`), in a folder named after the copy's path, every sign
+  other than a letter or digit turned into a dash. A run's sessions are those
+  that began while it lasted and on its card's branch; one that names no branch
+  goes by time alone.
+- **The summary:** the run's steps, then per session the calls of two minutes
+  or more, calls never answered, errors, what was done three times or more, and
+  its last words.
+- **A signal's source** is `errors`.
 
-## Checked and not checked
+Checked by tests: `looking-back.test.ts`, `looking-back-reading.test.ts` and
+`upgrade-looking-back.test.ts`. Not checked: Sieve's judgement on real runs.
 
-Checked by tests: the digest of a session, the sleep read from the power log,
-which sessions belong to a run, reading the kobold's answer, signals and the
-board with the switch on and off, the team's choice and a computer's own,
-findings left waiting, the team's words kept off the public board, counting a
-problem seen again, a failed look, and running without Signals
-(`looking-back.test.ts`, `looking-back-reading.test.ts`), and the upgrade
-(`upgrade-looking-back.test.ts`). Not checked: the kobold's judgement on real
-runs, and the sleep log on a computer that is not a Mac.
+**Why:** [a factory on this computer only](../../../decisions/0023-a-factory-on-this-computer-only.md).

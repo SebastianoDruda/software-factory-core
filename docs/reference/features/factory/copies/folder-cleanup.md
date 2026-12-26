@@ -1,44 +1,73 @@
 # When a copy's folder goes
 
-[Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [The builder's working copies](build-copies.md)
+[Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [Bolt's working copies](build-copies.md)
 
 **Type:** Reference · Answers: when does a card's folder go, what goes with it, and what is kept?
 
-After each reading of the board
-([decision 0114](../../../../decisions/0114-folders-go-when-their-card-is-done.md)):
+A card's folder goes once its card leaves building and nothing in it can be
+lost. The factory looks after each reading of the board.
 
-| Card                         | What goes                                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| In progress, paused or stuck | Nothing, but after a day unused its installed packages and build folders, where git ignores them, never while a program runs in it or beside it |
-| Back in To do, or in Review  | The folder and what is beside it, once everything is on the code host; `card-7-data` stays                                                      |
-| Merged or closed             | Everything named `card-7` (never `card-70`), and its prototype's folder, after saving what is not on the code host                              |
+## What goes when
 
-"Beside it" is what starts with `card-7-` or `card-7.` (demo factories, data,
-ports), and the check of main in the computer's temporary folder
-(`builder/card-folders.ts`, `builder/finished-cards.ts`). Programs running
-there are stopped first. The code host is fetched again before anything goes;
-when it cannot be reached or saving fails, the folder stays and the server's
-log says why, once. What git ignores (a local database, a build) goes with the
-folder. A card the board no longer lists counts as closed only when the
-tracker says so. The hub does the merged and closed cards, and the emptying,
-for a closed project.
+| The card                                           | What goes                                                                     |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Building, paused or stuck                          | Nothing, but see "After a day unused"                                         |
+| Back in To do or Backlog (not stuck), or in Review | The folder and what is beside it, once its work is saved; `card-7-data` stays |
+| Taken over by another computer                     | The same, but a folder holding work the code host lacks stays                 |
+| Merged or closed                                   | Everything named `card-7` (never `card-70`) and its prototype's folder        |
 
-Programs left in a copy or its demos are also stopped after each turn and
-before the checks (`builder/leftovers.ts`; a start of the copy's products,
-Sieve's `tryout` and a card's Try it do the same first).
+"Beside it" is what starts with `card-7-` or `card-7.`, such as data, ports and
+demo projects. The copy made to check main, in the computer's temporary folder,
+goes too.
 
-An older Kobble's folders (`build`, `build-2` …) go the same way, their card's
-work saved first; one in which a program runs, or with work on no card's
-branch, stays for a person to look at. A card whose work is in a folder where a
-program runs waits, alone, and looks again every ten minutes
-(`builder/folder-busy.ts`).
+## Before anything goes
 
-A copy whose folder was deleted is made again when it is next needed. When
-another of the factory's folders was deleted while on a card's branch (an
-older Kobble's `build`, say), git forgets it, so the card's own folder can
-take the branch.
+- The code host is fetched again, and what it does not have is saved there.
+- Programs running in the folder are stopped.
+- When the host cannot be reached or saving fails, the folder stays, and the log
+  says why once.
+- A prototype's folder stays while a program runs in it.
+- What git ignores, such as a local database or a build, goes with the folder.
+- A card the board no longer lists counts as closed only when the tracker says
+  so.
 
-## What was checked
+## After a day unused
 
-`card-folders.test.ts` (what goes with a card, what stays) and
-`tidy-projects.test.ts` in `packages/server/test`, with real git.
+A folder nobody used for a day gives back its installed packages and build
+folders, where git ignores them. Never while a program runs in it or beside it.
+
+## Programs left running
+
+Programs left in a copy are stopped after each turn, before the checks, and
+before its products start, for Sieve's try-out and **Try it** too.
+
+## Older folders and lost folders
+
+- **An older Kobble's folders** (`build`, `build-2`) go the same way, their
+  card's work saved first. One with a program running, or with work on no card's
+  branch, stays for you.
+- **A card whose work is in such a folder** where a program runs waits, alone,
+  and looks again every ten minutes.
+- **A deleted copy** is made again when next needed. A copy that lost its link
+  to git is set aside, never deleted.
+- **A deleted folder** of the factory's that was on a card's branch is
+  forgotten by git, so the card's own folder can take the branch.
+
+## For agents
+
+| What                            | Where (in `packages/server/src/extensions/factory/builder/`) |
+| ------------------------------- | ------------------------------------------------------------ |
+| When a folder goes              | `card-copies.ts`                                             |
+| What goes with it, the emptying | `card-folders.ts`                                            |
+| Merged and closed cards         | `finished-cards.ts`                                          |
+| A closed project (the hub)      | `closed-project.ts`                                          |
+| Programs left running           | `leftovers.ts`                                               |
+| Waiting for a busy folder       | `folder-busy.ts`                                             |
+
+The hub does the merged and closed cards, and the emptying, for a project whose
+factory is closed.
+
+Checked by tests: `card-folders.test.ts` and `tidy-projects.test.ts` in
+`packages/server/test`, with real git.
+
+**Why:** [folders go when their card is done](../../../../decisions/0114-folders-go-when-their-card-is-done.md).

@@ -4,50 +4,71 @@
 
 **Type:** Reference · Answers: where does a turn's browser come from, and what happens to Mimic when there is none?
 
-Each turn gets a browser of its own (Playwright's MCP server, headless). It listens on
-`127.0.0.1`, like the factory's servers, so it never takes the port number of one
-and answers for it at `localhost`.
+Every turn that looks at an app gets a headless browser of its own. When none
+starts, Build goes on without screenshots, but Mimic is not run for a product
+with a screen.
 
-- **Local pages open.** The builder's and the check's browser is started
-  with `--allow-unrestricted-file-access`, so a page made on disk opens by its
-  `file://` address. Their agent reads files anyway. The switch also lifts the
-  rule that a screenshot stays inside the copy. Doodle's, the personas' and
-  signal try-outs' browsers do not get it.
-- **A call that is not answered ends after 2 minutes** (card #842). This is
-  true for every kobold's browser, not only the check's. Each one is reached
-  through the factory (`kobble/browser-limit.ts`): past the limit the call ends
-  saying the browser stopped answering, and the browser's server is killed with
-  everything it started and started again. The kobold carries on in the same
-  conversation and opens the page again; what was on it is lost. Calls that
-  answer in time pass through unchanged. Why a browser stops answering is not
-  known.
-- **A screenshot is where the agent looks** (card #812). Playwright saves a
-  short name (`list.png`) in the copy's top folder and an unnamed picture in
-  `factory/scratch/browser/`, naming both from there; agents looked in the
-  run's folder and found nothing. The builder's and the check's browser has its
-  screenshots named by the factory (`kobble/shot-names.ts`): a short name goes
-  to the run's folder, and every screenshot's answer says its full path.
-- **A screenshot that saved no picture says so** (card #852). When the call
-  fails or is stopped at the time limit, its answer is an error that starts "No
-  picture was saved at …", so the agent does not try to open it. When a picture
-  from an earlier call is at that path, it says no new picture was saved. Why
-  some screenshots asked for by full path were missing is not known.
-- **Made sure of first.** Before the server starts, `usableBrowser`
-  (`kobble/browser.ts`) looks for Google Chrome: when the computer has it,
-  nothing changes. Otherwise it installs Playwright's Chromium once
-  (`npx @playwright/mcp install-browser chromium`, a plain download, no
-  administrator rights) and starts the server with `--browser chromium`. When
-  the install fails, the reason says so in plain words, with the command to
-  run by hand.
-- **One more try.** A browser that does not start is tried once more
-  (`turnBrowser` in `builder/copy-products.ts`); when it still does not, the
-  card's activity says why.
-- **A turn that does not look at a page** (Implement) goes on. Its prompt says
-  no screenshots this turn: describe what you saw in words, build no
-  screenshot tool, and say in the Result that screenshots are missing.
-- **Mimic does not.** When the copy has a product with a screen and there is
-  no browser, the step is **not run** (`browserMissing`): it is
-  [tried again](../cards/stuck-and-paused-cards.md#something-went-wrong), and the third
-  time the card asks a person, with the reason. It used to fall back to the
-  shell, take no screenshots and still say it was done
-  ([card 606](../../../../../factory/runs/issue-606-feature-check-needs-a-browser.md)).
+```mermaid
+flowchart TD
+  A[A turn needs a browser] --> B{Starts, in two tries?}
+  B -->|yes| C[The turn uses it]
+  B -->|no| D["Build goes on without<br>screenshots. Mimic is<br>tried again later"]
+```
+
+## When the computer has no Chrome
+
+Google Chrome is used when the computer has it. Otherwise Kobble installs
+Playwright's Chromium, a plain download that needs no administrator rights. When
+that fails, the reason says so in plain words, with the command to run by hand.
+
+## When no browser starts
+
+The card's activity says why.
+
+- **Build** goes on. It is told to describe what it saw in words, to build no
+  screenshot tool of its own, and to say on the card's page that screenshots are
+  missing.
+- **Mimic** is not run when the copy has a product with a screen. It is
+  [tried again](../cards/stuck-and-paused-cards.md#something-went-wrong), and the
+  third time the card asks a person, with the reason.
+
+## When the browser stops answering
+
+A call that is not answered ends after 2 minutes, for every kobold's browser.
+The browser is restarted. The kobold keeps its conversation and opens the page
+again; what was on it is lost.
+
+## Screenshots and local pages
+
+These hold for Bolt and Mimic only:
+
+- A page made on disk opens by its `file://` address, and a screenshot may be
+  saved outside the copy. Doodle's browser, the personas' and Sieve's try-outs'
+  do not get this.
+- A picture given only a short name goes to the run's folder, and every
+  screenshot's answer says its full path.
+- A screenshot that saved no new picture answers with an error that says so, so
+  the agent does not open a missing or old one.
+
+## For agents
+
+| What                                | Where                                                     |
+| ----------------------------------- | --------------------------------------------------------- |
+| Starting it, Chrome or Chromium     | `packages/server/src/kobble/browser.ts` (`usableBrowser`) |
+| The limit on a call                 | `kobble/browser-limit.ts`                                 |
+| Screenshot names and checks         | `kobble/shot-names.ts`                                    |
+| The second try, what a turn is told | `extensions/factory/builder/copy-products.ts`             |
+
+- The browser is Playwright's MCP server. It listens on `127.0.0.1`, like the
+  factory's servers, so it never takes a server's port number and answers for it
+  at `localhost`.
+- Bolt's and Mimic's is started with `--allow-unrestricted-file-access`; their
+  agents read files anyway.
+- The install command is
+  `npx @playwright/mcp install-browser chromium`, and the server then starts
+  with `--browser chromium`.
+- Unnamed pictures go to `factory/scratch/browser/` in the copy.
+- Why a browser stops answering is not known, nor why some screenshots asked for
+  by full path went missing.
+- History: [card 606](../../../../../factory/runs/issue-606-feature-check-needs-a-browser.md)
+  (Mimic used to fall back to the shell and still say it was done).

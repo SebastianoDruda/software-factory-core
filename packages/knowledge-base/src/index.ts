@@ -36,6 +36,7 @@ export {
   writeOverviews,
   writtenOverview,
 } from "./overviews.ts";
+export { LONG_PARAGRAPH_WORDS } from "./paragraphs.ts";
 export type { Problem } from "./problem.ts";
 export { LONG_PAGE_WORDS, SKELETON } from "./rules.ts";
 

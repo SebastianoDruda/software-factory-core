@@ -4,43 +4,61 @@
 
 **Type:** Reference · Answers: what keeps two sessions from working on the same card and its folder, and when does a card end without one?
 
-## A second Kobble on a project
+A project has one Kobble, and on one computer one job at a time works on a
+card. A card whose work is already on main goes to Done without a session.
 
-A project has one Kobble. A second one does not start on it and says
-**“Kobble is already running on this project, at …”** with the address to
-open: in the terminal when `software-factory` is run in the project, and on
-the project's entry when a Kobble that serves several projects meets one
-that another serves.
+## When you start a second Kobble
 
-The running Kobble notes itself in `factory/settings/running.json`
-(`packages/server/src/owner/running.ts`). It counts only while its process is
-there and its port answers, so what a crash left behind holds nobody back.
+It does not start on the project. It says **"Kobble is already running on this
+project, at …"**, with the address to open. You see it in the terminal when you
+run `software-factory` in the project, or on the project's entry in a Kobble
+that serves several projects.
 
-## One job per card on a computer
+## When two jobs want one card
 
-A card has one factory, by its claim where the code lives, and a folder of its
-own ([taking over a card](cards/taking-over-a-card.md)). Two Kobbles on one computer
-share that claim, for example while an old one is closing. So a job also
-claims its card here (`builder/job-claims.ts`: a file each in `claims/`, in
-the copies' folder), and holds it for the whole job: every agent session (the
-Mimic too), the checks and saving the work. While it is held, no other
-Kobble here takes the card's folder away. Trying a bug out claims its copy the
-same way.
+A job claims its card for as long as it works: every agent session, the tests
+and saving the work. Meanwhile no other Kobble on this computer takes the
+card's folder away. Trying a bug out claims its own copy the same way.
 
-- The next job **waits**, and its activity line says what for. Once it has
-  the claim, it gives it back and the board is read again, so it starts from
-  what the card says then.
-- A claim whose process is gone, or that was not touched for ten minutes, is
-  taken over. Programs still running in the card's folder are stopped first.
+The next job waits, and its activity line says so. A waiting build then starts
+nothing: the board is read again, and it starts from what the card says then. A
+waiting merge goes on once it has the claim.
+
+A claim left behind is taken over when its process is gone, or after ten
+minutes without a sign. Before a build goes on, programs still running in the
+card's folder are stopped.
+
+Between computers, a card belongs to one factory
+([taking over a card](cards/taking-over-a-card.md)).
+
+## When a card has nothing left to build
+
+A card in To do goes straight to Done, with no new word from you, when:
+
+- its pull request is merged; or
+- it was built before, and all the work on its branch is on main, through
+  another branch, a squash or a picked commit.
+
+Work that was reverted does not count, nor does a branch that never had work of
+its own. To have something still built, say what in a comment and move the card
+to To do.
+
+A card whose problem a later change may have fixed is looked at by Bolt first.
+When there is nothing to do, it goes to Done.
+
+## For agents
+
+| What                      | Where                                                           |
+| ------------------------- | --------------------------------------------------------------- |
+| The running Kobble's note | `packages/server/src/owner/running.ts`                          |
+| Claims on this computer   | `packages/server/src/extensions/factory/builder/job-claims.ts`  |
+| Before a card is taken    | `packages/server/src/extensions/factory/builder/take-guards.ts` |
+| "Is its work on main?"    | `packages/core/src/copies/on-main.ts`                           |
+
+- The note is `factory/settings/running.json`. It counts only while its process
+  is there and its port answers, so a crash holds nobody back.
+- A claim is a file in `claims/` in the copies' folder.
 - A Kobble older than these claims does not see them.
 
-## A card with nothing left to build
-
-Before a card is taken from To do with no new word from the owner, it goes to
-**Done** without a session when its pull request is merged, or when it was
-built before and all the work on its branch is on main: merged through
-another branch, squashed or picked (`core/src/copies/on-main.ts`). Work that
-was reverted does not count, nor does a branch that never had work of its own.
-
-A card taken again, whose problem a later change may have fixed, is looked at
-by Build first: it says `nothing to do` and the card goes to Done.
+Tests: `one-session.test.ts`, `running-kobble.test.ts`, `keep-running.test.ts` and
+`take-step.test.ts` in `packages/server/test/`.

@@ -2,9 +2,7 @@
   "name": "Kobble",
   "about": "Kobble, the software factory: a page on the team's own computer where signals come in, explorations are thought through with the kobold and prototyped, and the factory builds the agreed cards. Built in this repository (the factory core).",
   "tracker": "github",
-  "extensions": [
-    "retrospectives"
-  ],
+  "extensions": [],
   "without": [
     "jira"
   ],
@@ -12,7 +10,7 @@
     "react-web-app",
     "other-code"
   ],
-  "core": "0.16.7",
+  "core": "0.16.8",
   "products": [
     "packages/dashboard",
     "packages/server"
