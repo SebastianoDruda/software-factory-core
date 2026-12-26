@@ -99,3 +99,11 @@ in their scratch copies; those copies are deleted.
 - How it builds shows Kobble's own page even where the project has its own.
 - #962's merge faults, and one more seen once: two cards merged at nearly the
   same moment may skip the tests.
+
+### After the owner's answer (2026-12-26)
+
+The owner chose to measure more: **six more runs each**, old and new
+instructions on the same code; the bar is unchanged and all the numbers go on
+the card. **Not done yet.** The step that followed only settled the merge of
+main (#996, #1036): the docs index, and Mimic's name in main's new pages.
+Main added a line about what must always work to `try-it/SKILL.md`.
