@@ -8,7 +8,7 @@
 import { CORE_VERSION, defineExtension } from "@software-factory/core";
 
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 
 import { on, text } from "../../asked.ts";
 import type { WorkView } from "../../api.ts";
@@ -23,8 +23,6 @@ import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { orderCard } from "../../cards/order.ts";
 import { Refused } from "../../refused.ts";
-import { buildHistory } from "./builder/run-history.ts";
-import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
 import { ConnectedWork } from "./builder/connect-work.ts";
 import { copiesFolder, copyMaker } from "./builder/work-for.ts";
 import { claimAll, claimsIn } from "./builder/job-claims.ts";
@@ -40,6 +38,8 @@ import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
 import { lookingBackOf } from "./looking-back/index.ts";
 import { factoryPlug } from "./support.ts";
+import { historyRoutes } from "./history-routes.ts";
+import { thisComputersPhones } from "./phone/phones.ts";
 import { TryIts } from "./try-it/run.ts";
 import { tryingIn } from "./try-it/trying.ts";
 
@@ -95,16 +95,8 @@ function workOf(host: Host, sends: () => boolean): ConnectedWork {
     ideas: () => host.plug("ideas"),
     toKobble: toKobbleOf(host, sends),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
+    phones: thisComputersPhones(),
   });
-}
-
-function historyRoutes(project: string): Record<string, Route> {
-  const runs = () => readRuns(runsFileIn(copiesFolder(project)));
-  return {
-    "GET /api/kobble/factory/runs": () => runsView(runs()),
-    "GET /api/kobble/factory/history": (_body, url) =>
-      buildHistory(runs(), url.searchParams, new Date(), basename(project)),
-  };
 }
 
 export function serve(host: Host): Served {
@@ -118,7 +110,7 @@ export function serve(host: Host): Served {
       ...boardRoute(host, work),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
       "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),
-      ...historyRoutes(host.project),
+      ...historyRoutes(host),
       ...lookingBack.routes,
       "GET /api/kobble/factory/skill": (_body, url) =>
         skillText(url.searchParams.get("name") ?? ""),
@@ -164,7 +156,7 @@ export function serve(host: Host): Served {
     stop: () => {
       lookingBack.stop();
       following.stop();
-      void tries.stopAll();
+      void tries.stopAll().then(() => thisComputersPhones().closeAll());
     },
   };
 }
@@ -189,6 +181,7 @@ const triesOf = (host: Host) =>
     project: host.project,
     factory: host.factory,
     available: host.available,
+    phones: thisComputersPhones(),
     // The tab "Try it" opens starts the copy itself: the card follows.
     onChange: () => {
       host.changed("try-it");

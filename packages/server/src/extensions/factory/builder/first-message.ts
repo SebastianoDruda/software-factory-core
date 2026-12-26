@@ -20,6 +20,8 @@ export type FirstMessage = {
   copy: string;
   // The step's files (skill-folder.ts).
   guide: GuideFile[];
+  // Pages written beside them that a fact names (products-built.ts).
+  beside?: GuideFile[];
   // What this step is for, when it is not the whole card: a clash, red
   // tests.
   task?: { says: string };
@@ -38,9 +40,14 @@ const body = (text: string) =>
 const READ_AT_ONCE = "docs/like-a-person.md";
 
 // The page itself, and where the pages it names are.
-function guideSection({ step, copy, guide }: FirstMessage): string {
+function guideSection({
+  step,
+  copy,
+  guide,
+  beside = [],
+}: FirstMessage): string {
   const folder = guideFolderOf(copy, step);
-  writeGuide(guide, folder);
+  writeGuide([...guide, ...beside], folder);
   const [skill, ...pages] = guide;
   const read = pages.filter((one) => one.name === READ_AT_ONCE);
   const where = pages
