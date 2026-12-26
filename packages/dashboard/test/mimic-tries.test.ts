@@ -6,6 +6,7 @@ import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 import { stepName, stepNamer } from "../src/extensions/factory/step-names.ts";
 import { mimicTries } from "../src/extensions/factory/trying.ts";
+import { stageOf } from "../src/extensions/factory/stage-line.ts";
 import type { BuildSign } from "../src/api/schemas/build-sign.ts";
 import type { FlowView } from "../src/api/schemas/flow.ts";
 import { calmJobs } from "../src/lib/meet-view.ts";
@@ -31,6 +32,16 @@ test("the step is a short sentence with Mimic in every language", () => {
     );
     assert.match(name, /^Mimic /, locale);
   }
+});
+
+test("an older Kobble's card still shows where it is on the line", () => {
+  const view = { ...flow, lines: [] };
+  const stage = stageOf(view, null, sign("Try it"), []);
+  assert.equal(stage.now?.id, "check-feature");
+  assert.equal(
+    stage.steps.find((one) => one.mark === "current")?.id,
+    "check-feature",
+  );
 });
 
 test("a card is Mimic's while it is on the step that tries it", () => {

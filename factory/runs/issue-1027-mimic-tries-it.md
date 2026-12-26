@@ -104,6 +104,27 @@ in their scratch copies; those copies are deleted.
 
 The owner chose to measure more: **six more runs each**, old and new
 instructions on the same code; the bar is unchanged and all the numbers go on
-the card. **Not done yet.** The step that followed only settled the merge of
-main (#996, #1036): the docs index, and Mimic's name in main's new pages.
-Main added a line about what must always work to `try-it/SKILL.md`.
+the card. **Done.** Old is main's `try-it` page, new is this branch's, both on
+#962's code (`34c87cb0`), sonnet, read-only, outside the copy, three pairs at a
+time (`factory/scratch/compare.mjs`, rebuilt: the first script was gone).
+
+| Finding on #962 (runs that found it) | Before | First wording | Final A | Final B | Old, 6 more | New, 6 more |
+| ------------------------------------ | ------ | ------------- | ------- | ------- | ----------- | ----------- |
+| Merge skips "merge anyway"           | 2 of 3 | 3 of 3        | 2 of 3  | 2 of 3  | 6 of 6      | 6 of 6      |
+| Merge during a Resolve is lost       | 2 of 3 | 2 of 3        | 3 of 3  | 2 of 3  | 6 of 6      | 6 of 6      |
+| Stop on a waiting merge doesn't hold | 2 of 3 | 3 of 3        | 0 of 3  | 2 of 3  | 6 of 6      | 6 of 6      |
+
+Double order on the persona's day: 3 of 3 before, 3 of 3 after, also with the
+final wording; not run again. The bar is met. Both sides of the new round found
+more than the earlier rounds did, so compare old with new within a round.
+
+### Fixed while checking, second round
+
+- German at phone width: the longer step name pushed Close off an opened card
+  (`card-panel.tsx`).
+- A card from an older Kobble ("Try it") showed every step as still to come
+  (`stage-line.ts`, with a test).
+
+Screens again in en, it, de at 1440 and 390; a card and a persona at once
+(#923); Testing removed (#924 still tried) and installed again; Bolt off.
+Noticed: "Twice back to Build" on How it builds is English in every language.
