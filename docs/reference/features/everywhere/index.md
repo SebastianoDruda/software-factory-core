@@ -12,6 +12,8 @@
   parts started and stopped?
 - [The sidebar](sidebar.md): what is in the sidebar, and how does a working
   kobold show there?
+- [The Docs page](docs.md): what does the Docs page show, how is a project's
+  docs sorted, and how are design examples drawn?
 - [Sprocket](sprocket.md): what does Sprocket, the guide at the bottom of every
   page, do and not do, and how do extensions plug into it?
 - [Sprocket's window](sprocket-window.md): how does the window of Sprocket, the

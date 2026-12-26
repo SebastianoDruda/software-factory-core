@@ -45,6 +45,9 @@ product's.
   `styleguide` or `showcase` page) is named when the product keeps one, as
   the way to see a part rendered on its own: the markup and styles come from
   what it shows.
+- **A design guide with examples**: design pages that show a part with good
+  and bad ` ```tsx ` blocks (Kobble's own, drawn on its Docs page) are
+  named too, as the gallery; Doodle copies the good ones.
 - **No gallery**: Doodle copies the real markup of each part, and the rules of
   its real class names, from the code into the drawing.
 - Where a part does not exist yet, Doodle draws only that piece, in the
@@ -87,7 +90,7 @@ guide says for a missing part, in the product's tokens.
 
 `component-words.test.ts`: the list, its comments and class values, the words files, the
 instruction to read every time, no tests, stories,
-screens or installed packages, the gallery named or the copy rule told, nothing
+screens or installed packages, the gallery (design pages with examples too) named or the copy rule told, nothing
 for a product with no components, and the list in Doodle's turn.
 `exploration-guide.test.ts` and `exploration-guide-parts.test.ts`: the guide's
 wording and the draw tool's, the collage, the one mark, the prototype still

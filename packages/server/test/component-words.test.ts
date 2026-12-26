@@ -169,3 +169,22 @@ test("Doodle is told the sketch is a collage, and a new piece fits the real ones
   assert.match(words, /Mark only that piece data-new="…"/);
   assert.match(words, /"A new kind of part", never a name of its own/);
 });
+
+test("design pages that hold examples are named as the gallery", () => {
+  const { project, root } = shop({ gallery: false });
+  const pages = {
+    "docs/reference/ui/components/button.md":
+      "# Button\n\n```tsx good: One main button\n<Button />\n```\n",
+    "docs/reference/ui/components/words.md": "# Words\n\nPlain.\n",
+  };
+  for (const [path, text] of Object.entries(pages)) {
+    mkdirSync(dirname(join(project, path)), { recursive: true });
+    writeFileSync(join(project, path), text);
+  }
+  const words = componentWords(root, project);
+  assert.match(
+    words,
+    /design guide is its gallery[^\n]*\n- docs\/reference\/ui\/components\/button\.md/,
+  );
+  assert.doesNotMatch(words, /words\.md|copy the real markup/);
+});

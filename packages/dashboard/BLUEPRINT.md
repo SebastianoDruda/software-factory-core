@@ -31,7 +31,10 @@ src/app/                the app, the factory's frame around its pages
                         (router.tsx, React Router on the address after
                         the #), the installed extensions' modules
                         (extensions.ts), and Settings put together
-                        (settings-page.tsx)
+                        (settings-page.tsx), and what the Docs page's
+                        design examples are built from (docs-scope.tsx,
+                        docs-live.tsx; docs-examples.ts beside src/ makes
+                        them at build time)
 src/api/                talking to the server: the requests (client.ts),
                         reading through TanStack Query (query.ts; which
                         reads a labelled event names: read-labels.ts), the
@@ -60,7 +63,7 @@ src/lib/                general logic without screens (the voice's calls,
                         extension brings to the page (page-module.ts)
 src/i18n/               the words, in three languages, through i18next
                         (locales/<language>/<area>.json)
-src/features/<area>/    one per core area: home, system, settings,
+src/features/<area>/    one per core area: home, system, docs, settings,
                         marketplace, setup, support (Sprocket and the
                         feedback it takes), updates, connect (where work
                         is tracked, with the GitHub and Jira steps)
@@ -111,4 +114,5 @@ the kit's library, one card at a time; nothing new is added to it.
 - **One component per file:** some files still hold several small ones
   (`components/page-bits.tsx`, `components/settings-card.tsx`, the
   features' block and card files).
-- **The theme file** is `src/index.css`, not `src/theme.css`.
+- **The theme file** is `src/index.css`, not `src/theme.css`; the kobolds'
+  workshop motion is in `src/meet.css`.

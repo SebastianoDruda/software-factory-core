@@ -4,6 +4,9 @@
 
 **Type:** Index · Answers: why are things the way they are?
 
+**The core**: Home, System, Sprocket, projects. Extensions meet only here,
+never each other.
+
 Read these in order the first time.
 
 - [What Kobble is, and how work flows](what-kobble-is.md): signals,
