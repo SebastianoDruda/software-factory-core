@@ -4,96 +4,149 @@
 
 **Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once Mimic says it works, and what happens when it clashes?
 
-The build line ends with **Open the pull request**, **Can it be merged?** and
-**Merge** ([decision 0113](../../../decisions/0113-the-drawn-line-is-the-whole-logic.md)),
-and nothing runs after it. A card merges by itself only when **Auto-merge** is
-on, Mimic said `works` and at least one line on the card's page is ticked
-(`builder/proven-step.ts`, [a card's page](cards/card-page.md)). Open lines stop
-nothing ([decision 1041](../../../decisions/1041-try-its-word-decides-a-merge.md)).
-Anything else waits in Review for **Merge**, and the card says why.
+A card goes into main when you press **Merge**, or by itself when
+**Auto-merge** is on and Mimic says it works. Either way, only code that
+passed all tests with the newest main in it is merged.
 
-The switch stands at the head of Review beside the column's name, a label
-"Auto-merge" and a small switch (`auto-merge.tsx`, also on the decision step of
-**How it builds**). It is the builder's setting "When a card passes its checks"
-in Settings, so each place changes the others. When saving fails, the switch
-stays as it was and the problem is said under it. Switching it on leaves the
-cards already in Review waiting for **Merge**.
+```mermaid
+flowchart TD
+  start["Merge, or Auto-merge"] --> ready{"Ready to merge now?"}
+  ready -- yes --> done["Merged: the card is Done"]
+  ready -- no --> line["Merge line: bring in main, run all tests"]
+  line --> done
+  line -- "cannot get through" --> review["Waits in Review and says why"]
+```
 
-A card is merged only when all tests passed on exactly its code, with the
-newest main in it (`builder/merge-step.ts`,
-[the build line](build-line.md#the-same-code-is-never-tested-twice)).
-Otherwise it goes back to **All tests**; after three times it waits in Review. A code host that cannot merge, or
-refuses, leaves it in Review too. When another computer merged in between and
-the merged code differs from what was checked, the builder makes a stuck card
-"Check main: …". One factory runs one merge job at a time.
+## By itself
 
-**Merge** (on a card in Review, in its panel, on a clashing card, `software-factory card merge
-<number>`, or Sprocket's `merge_card`) counts as the yes: **Merge means
-merged** ([decision 0962](../../../decisions/0962-merge-runs-on-the-spot.md)).
-A branch that holds the newest main, with all tests passed on its code, is
-merged at once. A card that merges by itself and that Mimic changed goes to
-the line without tests of its own first. Otherwise a merge job starts (`builder/merge-run.ts`): bring
-main in, let the agent settle the files that clash, run all tests (the agent
-fixes red ones, one round), merge. Nothing else runs: no check of main, no
-Build, no Mimic. The card stays in Review and says where it is ("Bringing in
-main", "Settling 2 files", "Running all tests", "Merging"), and what the agent
-changed is said in the note.
+A card merges by itself when all three are true:
 
-- It needs no place of "Cards at once", runs while Bolt is off or waits to
-  restart, and Kobble restarts only after it. It is kept on disk, so a restart
-  carries it on; another computer leaves the card alone.
-- One job at a time (`builder/merge-queue.ts`); the next says "Merges after
-  #942". A card merging by itself whose main moved, or that Mimic changed,
-  joins the same line.
-- **Stop** works until the merge itself; what was committed is kept. A test
-  run already going finishes first. A card merging by itself goes to Review,
-  as it does when its merge fails, so the builder never takes it up again.
-- It stops only with one question on the card in Review: a clash it cannot
-  settle, or tests still red. Main moving on starts it again, three times.
+- **Auto-merge** is on. It is off until you switch it on.
+- Mimic said **Works**.
+- At least one line on [the card's page](cards/card-page.md) is ticked.
+
+Lines left open stop nothing. Any other card waits in Review for **Merge**,
+and says why.
+
+The **Auto-merge** switch is at the head of Review, and on the **Can it be
+merged?** step of [How it builds](how-it-builds.md). It is the same setting as
+**When a card passes its checks** in Settings. Cards already in Review still
+wait for **Merge**. If saving the switch fails, it stays as it was and the
+problem shows under it.
+
+## When you press Merge
+
+**Merge means merged.** You find it on a card in Review, on the opened card and
+in a clashing card's box. `software-factory card merge <number>` and Sprocket
+press the same one. An agent merges only on your word.
+
+If the card's branch already holds the newest main, all tests passed on it and
+no other merge is waiting, it is merged at once. Otherwise it goes to the merge
+line. It stays in Review and says where it is:
+
+1. "Bringing in main".
+2. "Settling 2 files", when they clash: Bolt settles them.
+3. "Running all tests", and "Fixing the tests" for one round when they are red.
+4. "Merging". The card is Done, and its note says what Bolt changed.
+
+Nothing is built again and Mimic does not try the card again.
+
+### When Mimic did not say Works
+
+| Mimic's word | What **Merge** does                                                               |
+| ------------ | --------------------------------------------------------------------------------- |
+| Works        | Merges, whatever lines are open.                                                  |
+| Needs you    | Asks first, saying what to look at: **Merge anyway** or **Cancel**.               |
+| Broken       | Asks first, saying it is broken, with the open lines: **Merge anyway** or Cancel. |
+
+Sprocket and `card merge` are refused with the reason. Sprocket tells the team
+and presses again only after their yes; on the command line it is `--anyway`.
+
+## The merge line
+
+One merge job runs at a time. The next card says "Merges after #942".
+
+A card joins the line on its own when it merges by itself and:
+
+- main moved while it was built, so it does not go back to **All tests** first;
+- Mimic changed its code, so the line runs the tests;
+- another merge is already waiting.
+
+A merge needs no place in **Cards at once**, and runs while Bolt is switched
+off or waiting to restart. Kobble restarts only after it. A restart carries the
+line on, and another computer leaves the card alone. If Claude's usage limit is
+reached, the job waits and carries on by itself.
+
+While a card is being merged, **Ask for a change** and delete are refused.
 
 ## Cards tested together
 
-When the line is free and more than one card waits to be merged, they go as a
-group (`builder/merge-group.ts`, [decision 1053](../../../decisions/1053-merging-does-not-hold-up-the-factory.md)):
-the newest main, then each card in the line's order, then all tests once. Each
-says "Running all tests, together with #12 and #14". Green, main goes straight
-to the tested commit (`CodeHost.together`) and every card is Done with its own
-note; main never holds only a part of a group.
+When more than one card waits to be merged, they go as one group: the newest
+main, then each card in the line's order, then all tests once. Each says
+"Running all tests, together with #12 and #14".
 
-- A card that clashes with main is settled on its own branch first; one that
-  clashes with an earlier card of the group goes in a later round.
-- Red, the group is dissolved: each card says "Red together with #12 and #14,
-  now tested alone" and goes on its own. No agent fixes a group.
-- **Stop** on one card takes it out, and the others start again without it. A
-  card joining the line meanwhile waits for the next group. A Resolve never
-  joins one.
-- Main moving while they are tested (another computer) puts them together again
-  from the newest main, three times at most.
-- The group is kept with the line, so a restart goes on with the same cards.
-  Each card keeps a run of its own in the history.
-- On GitHub the last card's pull request is merged with a merge commit, which
-  marks the others as merged too; where only squash or rebase are allowed, or a
-  code host offers no `together`, cards merge one by one.
+| What happens                               | What follows                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| All tests pass                             | Main moves straight to the tested state, never only part of a group. Every card is Done.         |
+| Tests are red                              | The group is dissolved. Each card says "Red together with #12 and #14, now tested alone".        |
+| A card clashes with main                   | It is settled on its own branch first.                                                           |
+| A card clashes with an earlier one of them | It goes in a later round.                                                                        |
+| You press **Stop** on one                  | It is taken out, and the others start again without it.                                          |
+| Main moves during the tests                | They are put together again from the newest main, three times at most, then they wait in Review. |
 
-**Resolve** is the same job without the merge. An agent merges only on the
-owner's word. A card an older Kobble sent back to To do with a merge or
-resolve ask still walks the runner's steps
-([decision 0058](../../../decisions/0058-resolve-only-brings-main-in.md)).
+No agent fixes a group. A card that joins the line meanwhile waits for the next
+one, and a **Resolve** never joins. A restart goes on with the same cards, and
+each card keeps a run of its own in the history.
 
-A card's pull request button has the colour of its state: green when it is
-ready for review, grey as a draft or closed (closed is struck through), purple
-once merged, red when it clashes with main, with **Resolve** and **Merge**
-under it (`conflict-box.tsx`).
+GitHub does this only where merge commits are allowed. With only squash or
+rebase, or a code host that cannot merge a group, cards merge one by one.
 
-## Before a person's Merge
+## Resolve
 
-A card Mimic says `works` merges on **Merge** with nothing asked, whatever is
-open. When the word is `needs you` or `broken`, **Merge** asks first, saying
-what to look at or that it is broken, with the open lines ("Merge anyway" or
-Cancel). The server refuses such a merge without `anyway` and answers with the
-same (`merge-routes.ts`), so the page's ask is not the only guard. Sprocket's
-`merge_card` and `card merge` get the refusal, tell the team, and press again
-with `anyway` (`--anyway`) only after their yes.
+**Resolve**, on a clashing card, is the same job without the merge: it brings
+main in, settles the clash and runs all tests. Pressing **Merge** while it runs
+merges afterwards.
 
-A branch that changed after Mimic looked (main brought in, a clash settled)
-is looked at again, and after that only the word counts.
+## When it stops
+
+- **It has a question:** a clash Bolt cannot settle, or tests still red. The
+  card waits in Review. Answer there, then press **Merge** again.
+- **You press Stop:** it works until the merge itself. What was settled is
+  kept, and a test run already going finishes first.
+- **Main moves every time:** the card goes back to the tests three times, then
+  waits in Review.
+- **The code host cannot merge, or refuses:** the card waits in Review.
+- **Something else breaks:** nothing is merged, and the card says the error.
+
+A card that was merging by itself and stops goes to Review, so Bolt does not
+take it up again.
+
+When another computer merged in between and main now differs from what was
+tested, the card stays merged. A stuck card "Check main: …" appears in
+Backlog, to run the checks on main.
+
+## For agents
+
+| What                                   | Where (`packages/server/src/extensions/factory/`) |
+| -------------------------------------- | ------------------------------------------------- |
+| **Merge**, **Resolve**, **Stop**       | `merge-routes.ts`                                 |
+| "Can it be merged?"                    | `builder/proven-step.ts`                          |
+| The **Merge** step of a build          | `builder/merge-step.ts`                           |
+| One merge job and its steps            | `builder/merge-run.ts`, `builder/merge-line.ts`   |
+| The line, kept in a file               | `builder/merge-queue.ts`                          |
+| A group                                | `builder/merge-group.ts`, `builder/group-copy.ts` |
+| Sprocket's `merge_card` and the others | `support-board-buttons.ts`                        |
+
+- The server refuses a **Needs you** or **Broken** card without `anyway`, so
+  the page's question is not the only guard.
+- A branch that is behind main only in the shared memory counts as holding it.
+- A card an older Kobble sent back to To do with a merge or resolve ask walks
+  only the runner's steps ([decision 0058](../../../decisions/0058-resolve-only-brings-main-in.md)).
+
+Tests: `merge-*.test.ts`, `card-merge-command.test.ts` and
+`local-card-merge.test.ts` in `packages/server/test/`.
+
+**Why:** [the drawn line is the whole logic](../../../decisions/0113-the-drawn-line-is-the-whole-logic.md),
+[Mimic's word decides a merge](../../../decisions/1041-try-its-word-decides-a-merge.md),
+[Merge runs on the spot](../../../decisions/0962-merge-runs-on-the-spot.md),
+[merging does not hold up the factory](../../../decisions/1053-merging-does-not-hold-up-the-factory.md).

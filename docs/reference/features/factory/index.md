@@ -27,8 +27,8 @@
 - [When GitHub hiccups](github-hiccups.md): what does the builder do when GitHub
   answers late, with an error page, or not at all, and what does a card that
   pauses on it keep?
-- [Factory readiness and run history](factory-history.md): what does the Factory
-  prepare, and how can I see why it stopped?
+- [Stuck cards and run history](factory-history.md): how can I see why a card
+  stopped, and what the runs before did?
 - [Keys a product needs](factory-keys.md): what happens when a product needs a
   key or a test account only its owner can get, where the owner sets it, and who
   gets it?

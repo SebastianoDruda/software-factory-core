@@ -4,62 +4,68 @@
 
 **Type:** Reference · Answers: when does a card go to Ready, and what happens to a plan that still leaves a decision to the owner?
 
-A card is Ready only when no owner decision is left. Builder time is not spent
-on a card that cannot be finished: a card whose first step was the owner's call
-used to be taken, built for a while, and stopped.
+A card goes to **To do** (the command line calls it ready) only when its plan
+leaves no decision to the owner. With one left, the card waits in Backlog,
+stuck, with the question on it.
 
-## The readiness check
+```mermaid
+flowchart TD
+  A[Plan agreed] --> B{Decision left to the owner?}
+  B -->|No| C[To do]
+  B -->|Yes| D[Backlog, stuck, with the question]
+  D -->|You answer| C
+```
 
-When a plan is agreed, a small judgement reads it before the card moves to
-Ready (`packages/server/src/cards/readiness.ts`, `ownerCheck`). It looks for
-what is still the owner's to decide: a step that says the owner decides, open
-points that block the build, a question put to the owner, a choice the plan
-leaves between options. It reads what the plan means, never words, and ends
-its answer with `READY` or `OWNER: <question>`; only that last line counts.
-It runs in Claude Code with no tools, once per plan.
+## When the plan is checked
 
-It runs where a plan is agreed:
+The check runs once for each card, where a plan is agreed:
 
-- **`software-factory card agree`**, in a terminal, with the computer's
-  Claude Code.
-- **The hand-off** of an exploration (the Hand off button and Doodle's
-  hand-off), for the one card or for each part of a split.
+- **`software-factory card agree`**, in a terminal.
+- **Sending an exploration to be built**, with its button or by Doodle, for the
+  card or for each part of a split.
 
-A detail the builder can decide itself and change cheaply later is not an
-owner decision, and a choice the plan already made is not one either.
+It looks for what is still yours to decide: a step where the owner chooses, an
+open point that blocks the build, a question to you, a choice the plan leaves
+open. A detail Bolt can decide and cheaply change later is not one, nor is a
+choice the plan already made.
 
-## A plan with an owner decision
+A plan in which you pressed **Let Bolt decide** on the Expert's points is not
+checked.
 
-The card does not go to Ready. The plan is written into it as usual, the
-question goes on it as a factory note of the kind `question` (with the hidden
-ask block, so the Factory page shows it like any other question), the card
-gets the `factory: stuck` label and waits in Backlog. The Factory page shows
-it under **Stuck** with "Waiting for your answer" and the question. Sending
-an answer there posts it and moves the card to To do, where the builder takes
-it; moving the card to To do after a comment on GitHub does the same. The
-check does not run again on the answer.
+## When a decision is left
 
-`card agree` says so in its answer; Doodle tells the team the card waits in
-the backlog with the question, and which one (a split's other parts go to To
-do as usual, each waiting for the one before).
+- The plan is written into the card as usual.
+- The question goes on the card, and it shows in the **Stuck** bar as
+  **Your decision** ([stuck cards](stuck-cards.md)).
+- Sending an answer there moves the card to To do. So does moving it there
+  yourself. The plan is not checked again.
+
+`card agree` says so in its answer. Doodle says which card waits and why; the
+other parts of a split go to To do as usual.
 
 ## When the check cannot answer
 
-A check that cannot answer (no Claude Code, a failed run, a last line that is
-neither `READY` nor `OWNER:`) lets the card through: planning never stops
-because of it. The builder is the second guard: it asks only when the answer
-changes what people get or only a person can allow it (the `build` page), and
-an `ask` puts the card in Backlog, stuck.
+The card goes to To do: planning never stops because of the check. This happens
+without Claude Code, when the run fails, or when the answer is unclear. Bolt is
+then the second guard and asks when only you can decide.
 
-## Where it lives and what was checked
+## For agents
 
-| Part                      | Where                                                                                                                               |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| The check and the holding | `packages/server/src/cards/readiness.ts`                                                                                            |
-| `card agree`              | `packages/server/src/cards/verbs.ts`; the Claude Code is given in `packages/server/bin/command.ts`                                  |
-| The hand-off              | `extensions/explorations/hand-off-cards.ts` (`finishedCards`, `handedOffCard`), `split.ts`, `hand-off-result.ts` (what Doodle says) |
-| Checked                   | `readiness.test.ts`: agree with and without an owner decision, an unreadable answer, the last line only, a hand-off of one card     |
+| What                  | Where                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| The check and holding | `packages/server/src/cards/readiness.ts` (`ownerCheck`, `holdForOwner`)                                            |
+| `card agree`          | `packages/server/src/cards/verbs.ts`; Claude Code is passed in by `packages/server/bin/command.ts`                 |
+| The hand-off          | `extensions/explorations/hand-off-cards.ts` (`finishedCards`), `split.ts`, `hand-off-result.ts` (what Doodle says) |
+| Let Bolt decide       | `extensions/explorations/last-read.ts` writes the words (`LEFT_TO_BOLT`) that skip the check                       |
 
-Not checked: the real Claude Code's judgement of real plans (the tests use a
-pretend one), and the builder's own stop at the start, which is the guide's
-words to the agent.
+- The check is Claude Code with no tools. It reads meaning, not words, and only
+  its last line counts: `READY` or `OWNER: <question>`.
+- The hand-off leaves a card the builder already took where it is.
+- The question is a factory note of kind `question` with the hidden ask block,
+  and the card gets the `factory: stuck` label.
+- The builder's own stop is words in its guide (the `build` page), not code.
+- **Tested** (`readiness.test.ts`): `card agree` with and without a decision,
+  an unreadable answer, the last line only, a hand-off, a card already taken.
+- **Not tested:** the real Claude Code's judgement of real plans.
+
+**Why:** [the lesson on the check](../../../lessons/factory/ready-cards.md)

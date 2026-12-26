@@ -4,29 +4,61 @@
 
 **Type:** Reference · Answers: what does How it builds show of the line a card walks, and of its last runs?
 
-## How it builds
+**How it builds**, at the head of Building, draws [the build line](build-line.md):
+each step, who does it and where it goes. It also shows how past runs went.
 
-**How it builds**, at the head of Building, opens the build line in a large
-dialog (`/factory/flow`): what the builder does to a card from To do to where
-it ends, step by step, left to right in five phases (Prepare, Build, Verify,
-Test, Hand over). An agent step is a blue circle, a runner step (the factory's
-own code) a grey square. A fixer (Resolve conflicts, Fix the checks) sits
-under the step it fixes; red dashed arrows say what a failure does (the one
-back from Mimic says broken), and a hand marks a step that can stop and ask.
-**Can it be merged?** is a diamond; Review and Done are both drawn as ends,
-and arrows go back from Open the pull request and Merge to All tests when the
-code (or main) changed after the tests passed. With Auto-merge off the map
-shows that every card goes to Review; the switch is on the decision step.
+## The drawing
 
-Tapping a step shows how it is made: what it does, the skill it follows with
-each of its pages to read (the real files), the page it is pointed to, the
-tools it has, where it goes, its limit, what Kobble does itself and the code
-behind it. The steps are data the extensions declare (`flow` in their
-declaration, core `flow-step.ts`, ordered by `flow.ts`): Factory's own
-(`extensions/factory/flow-steps.ts`); Testing adds none, its personas are for
-feedback. It is the line the builder walks on every card ([the builder](builder.md)). **Failures,
-last 10 runs** counts where the last runs failed or stopped, and a card's
-panel links to **Run of #N**: its last run on the line, each step passed,
-failed (with what it found) or on now. The builder keeps the runs step by step
-next to its working copies (`build-runs.json`, the newest 30,
-`builder/build-runs.ts`; `GET /api/kobble/factory/runs`).
+It reads left to right in five phases: Prepare, Build, Verify, Test and Hand
+over.
+
+| You see              | It means                                           |
+| -------------------- | -------------------------------------------------- |
+| A round step         | An agent: Claude Code following a skill            |
+| A square step        | The runner: Kobble's own code                      |
+| A diamond            | A decision: **Can it be merged?**                  |
+| A step under another | A fixer: **Resolve conflicts**, **Fix the checks** |
+| A red dashed arrow   | What a failure does                                |
+| A hand               | The step can stop and ask you                      |
+
+A card ends in Review or Done. With **Auto-merge** off, the drawing shows that
+only your **Merge** takes a card to Done.
+
+When the team has [lines of its own](build-line.md#the-teams-own-lines), you
+choose which to see: **Every card** or one of them.
+
+## When you tap a step
+
+- what it does, who does it and which extension added it;
+- the skill it follows, with every page as shipped, and its tools;
+- where it goes, its limit, what Kobble does itself and the code behind it;
+- on **Can it be merged?**, the **Auto-merge** switch.
+
+## Past runs
+
+| Choose                     | You see                                                         |
+| -------------------------- | --------------------------------------------------------------- |
+| **The line**               | The drawing alone.                                              |
+| **Run of #N**              | A card's last run: each step passed, failed, stopped or on now. |
+| **Failures, last 10 runs** | How often each step failed or stopped.                          |
+| **History**                | Runs you can filter ([factory history](factory-history.md)).    |
+
+**Run of #N** is there when you come from a card, by **See where it is on the
+line**.
+
+## For agents
+
+| What                         | Where                                                               |
+| ---------------------------- | ------------------------------------------------------------------- |
+| The dialog (`/factory/flow`) | `packages/dashboard/src/extensions/factory/flow-dialog.tsx`         |
+| Where steps and arrows go    | `packages/dashboard/src/extensions/factory/flow-layout.ts`          |
+| The steps, as data           | `packages/server/src/extensions/factory/flow-steps.ts`              |
+| Their shape and order        | `packages/core/src/extensions/flow-step.ts` and `flow.ts` beside it |
+| The runs                     | `packages/server/src/extensions/factory/builder/build-runs.ts`      |
+
+- Extensions declare steps as `flow`. Today only the Factory declares any.
+- The runs are kept in `build-runs.json` next to the working copies, on this
+  computer, and read from `GET /api/kobble/factory/runs`.
+
+Tests: `flow-drawing.test.ts` and `flow-view.test.ts` in
+`packages/server/test/`, `flow-layout.test.ts` in `packages/dashboard/test/`.

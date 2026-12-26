@@ -16,7 +16,7 @@
   session in a working copy have, where does a copy's settings file come from,
   and what is the builder told when a product has none?
 - [Starting a copy's products](copy-start.md): on which ports do a copy's
-  products run, and what does the card say when they do not start?
+  products run, and what happens when they do not start?
 - [The real environment](environment.md): what is a factory's real environment,
   how is it kept working, and how does a test use it?
 - [When a copy's folder goes](folder-cleanup.md): when does a card's folder go,

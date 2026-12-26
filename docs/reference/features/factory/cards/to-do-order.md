@@ -4,37 +4,54 @@
 
 **Type:** Reference · Answers: which card does the builder take next, and how is that changed?
 
-**To do has one order, and it is the one the builder builds in.** There are no
-priority levels beside it. It is the board's own order (on GitHub the
-project's item order; on This computer the card's `order`, a new card last),
-so Kobble, GitHub and every computer show the same.
+Bolt takes the card at the top of **To do**, after builds that were
+interrupted. You change the order by dragging a card, with **Build next**, or
+by asking an agent. There are no priority levels.
 
-## The rules
+## Which cards Bolt passes over
 
-- The builder takes cards from the top, after builds that were interrupted
-  (`builder/decide.ts`). It passes a card that waits for another; that card
-  says "Waits for #883". A new order never stops a card being built.
-- A card handed back with a hint keeps its mark and its place.
-- The column says that the builder starts at the top.
-- **Drag** a card up or down within To do (the browser's own drag and drop).
-  It moves at once; when saving fails it goes back and the column says why,
-  also for a card the builder took meanwhile (`todo-order.ts`).
-- **Build next**, in the opened card's menu, puts a card of To do on top. It
-  is greyed out on the top card, and the way to reorder on a phone or with
-  the keyboard. For a waiting card it says "Goes first once #883 is done."
-- An agent changes the order when the owner asks:
-  `software-factory card order <number> --first` or `--after <number>`.
-  `card list ready` prints the order.
-- Both go through one optional call of a tracker's cards, `place` (the card
-  right after another, or on top; `cards/cards.ts`, `cards/order.ts`). A
-  tracker without it has no dragging and no Build next, and the command says
-  so.
-- An order changed outside Kobble (the command, GitHub) shows with the next
-  reading of the board, or **Read it again**.
+- A card that waits for another. It says "Waits for #883".
+- A **Planned** card, until you press **Let in** ([planned cards](planned-cards.md)).
+- A card whose hand-off is not finished.
 
-## What was checked
+A card you answered keeps its place in the order, and says **Hint sent** until
+Bolt takes it.
 
-On the board kept on this computer: dragging to the top, middle and end,
-Build next, both commands, a reload, a save that fails, a card taken while it
-was dragged, computer and phone width, English, Italian and German. GitHub's
-call is tested against a stand-in only.
+## How you change the order
+
+- **Drag** a card up or down within To do. It moves at once. When saving fails,
+  it goes back and the column says why, also if Bolt took the card meanwhile.
+- **Build next**, in the opened card's menu, puts it on top. It is greyed out
+  on the top card. Use it on a phone or with the keyboard.
+- For a card that waits, Build next says "Goes first once #883 is done."
+- **Ask an agent.** It uses these commands:
+
+| Command                                            | What it does             |
+| -------------------------------------------------- | ------------------------ |
+| `software-factory card order <number> --first`     | Puts the card on top     |
+| `software-factory card order <number> --after <n>` | Puts it below card `<n>` |
+| `software-factory card list ready`                 | Prints the order         |
+
+A new order never stops a card being built.
+
+## Where the order is kept
+
+The order is the board's own, so Kobble, GitHub and every computer show the
+same. On GitHub it is the project's item order; on This computer a new card
+goes last.
+
+An order changed by a command or on GitHub shows with the next reading of the
+board, or at once with **Read it again**.
+
+## For agents
+
+| What               | Where                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Which card is next | `packages/server/src/extensions/factory/builder/decide.ts`                                        |
+| Ordering           | `packages/server/src/cards/order.ts`; `place` in `cards/cards.ts`                                 |
+| The page           | `packages/dashboard/src/extensions/factory/` (`todo-order.ts`, `todo-cards.tsx`, `card-menu.tsx`) |
+
+- `place` is optional for a tracker: without it there is no dragging and no
+  Build next, and the command says so.
+- **Tested** (`card-order.test.ts`, on the server and in the page): the moves
+  and the command. GitHub is tested against a stand-in only.

@@ -4,55 +4,51 @@
 
 **Type:** Reference · Answers: how does a running card's line reach the page, and why does nothing else on the page draw again?
 
-While a card builds, its builder writes a line every few seconds. The page
-shows them in the card's panel (History, "See what it's doing"). Sending the
-whole factory state, about 100 KB, for each line made every component that
-reads the state draw again, the whole board included. Now a line goes alone.
+While an agent works on a card, its panel shows each step as it happens, on the
+**Live** tab and under **See what it's doing**. Each new line is sent on its own,
+so the rest of the page does not draw again.
 
-## What happens
+```mermaid
+flowchart TD
+  A[Agent writes a line] --> E[Small event for that card]
+  E --> P[The card's panel shows it]
+```
 
-- **The server.** A line the builder writes is an `activity` event on the
-  page's stream (`/api/events`) with the card's number, its latest step and its
-  last steps (`ActivityView`, `packages/server/src/api.ts`). It is written to
-  the page's watchers only (`packages/server/src/app/activity.ts`).
-- **The state.** The whole state is sent when something other than a job's
-  line changed. `whenStateChanges` compares the state's text, with the jobs'
-  lines left out, to the last one sent; the same sends nothing. `/api/state`
-  still carries the lines, so a fresh read or a reconnect shows them.
-- **The page.** `src/api/activity.ts` keeps each card's line under its own
-  query, `["activity", number]`. Only what shows the steps reads it
-  (`useActivity`, the card panel's History); the board, Settings and the other
-  pages read the state's query and are not told. Every state (from the stream
-  or a read) also sets the lines, so a line is never older than the state.
-- **The list.** A new step rises in at the end of the steps (`AgentTrace`,
-  `src/lib/trace-rows.ts` gives each row a key of its own); once the window of
-  the last 40 steps is full, the oldest fades out. No row moves up.
+## What you see
 
-## The board follows the steps
+- A new step appears at the end of the list.
+- The list holds the last 40 steps. Once full, the oldest fades out.
+- When the card goes on to the next step of the line (taking it is the first),
+  the board is read again. The card's column, sign and stage line then follow by
+  themselves, without **Read it again**.
 
-A line is not a step. When the build line goes on to its next step (taking
-the card is the first), the board is read again at once, for every kind of
-board (`onStep` of `Jobs.run`, `board-work.ts`), so the card's column, the step
-in its chip and the stage line follow the builder with no press of "Read it
-again". A board on this computer sends no events of its own, and a code host's
-live events only repeat the reading (`builder-board-follows.test.ts`).
+## For agents
 
-## What it leaves
+| What                        | Where                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| Sending a line or the state | `packages/server/src/app/activity.ts`; `ActivityView` in `packages/server/src/api-builder.ts` |
+| The last 40 steps           | `packages/server/src/extensions/factory/builder/running.ts`                                   |
+| Reading the board on a step | `packages/server/src/extensions/factory/builder/board-work.ts` (`onStep`)                     |
+| The page's cache            | `packages/dashboard/src/api/activity.ts` (`useActivity`)                                      |
+| The list                    | `packages/dashboard/src/components/agent-trace.tsx`, `src/lib/trace-rows.ts`                  |
 
-The app API's stream (`GET events`, [app API](../../../app-api.md)) does not carry
-lines. The page still reads again on a reconnect, and reloads when a new build
-of the page is served ([after an update](../../everywhere/after-an-update.md)).
+- A line is an `activity` event on the page's stream (`/api/events`) with the
+  card's number, latest step and last steps.
+- The whole state is sent only when something other than a job's line changed.
+  `/api/state` still carries the lines, so a fresh read or reconnect shows them.
+- The page keeps each card's line under its own query, `["activity", number]`.
+  Every state also sets the lines, so a line is never older than the state.
+- The [app API](../../../app-api.md)'s stream does not carry lines.
+- A board on this computer sends no events of its own, hence the read at each
+  step.
 
-## Checked and not checked
+Checked by tests:
 
-Checked: a build's lines cause no change of the whole state and are an
-activity of their card (`builder-activity.test.ts`); an `activity` event and
-an unchanged state sent once, over a real stream, and states that differ only
-in the lines read the same (`activity-stream.test.ts`); the page's cache: an
-activity event reaches the card's line and tells no reader of the state
-(`activity.test.ts`); the rows keeping their keys (`trace-rows.test.ts`).
+- a build's lines are an activity of their card, not a change of the state
+  (`builder-activity.test.ts`, `activity-stream.test.ts`);
+- an activity event tells no reader of the state (`activity.test.ts`);
+- rows keep their keys (`trace-rows.test.ts`);
+- the board follows the steps (`builder-board-follows.test.ts`).
 
-Not checked: how the page draws. It has no test that renders components (no
-render count); the cache test above shows the readers of the state are not
-told, which is what makes a component draw. The fade and the rise are looked
-at in a browser, not tested.
+Not tested: how the page draws (no test renders components). The fade and the
+rise are checked by eye.

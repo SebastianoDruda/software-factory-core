@@ -4,80 +4,120 @@
 
 **Type:** Reference · Answers: what does Kobble read from an agent, what is on a card's page, and what does a card in Review show and offer?
 
+Each card has one page, where Mimic writes what it tried. In Review the card
+shows Mimic's word and that page, and offers **Merge**, **Try it** and **Ask for
+a change**.
+
+```mermaid
+flowchart TD
+  B[Bolt builds] --> M[Mimic tries it and writes the page]
+  M --> Q{Can it be merged?}
+  Q -->|yes| D[Done]
+  Q -->|no| R[Review: you decide]
+```
+
+When a card merges by itself is on [merging](../merging.md).
+
 ## What Kobble reads
 
-Three things, and nothing else
+Kobble acts on three things from an agent, and does not judge the rest
 ([decision 0990](../../../../decisions/0990-the-factory-guides-and-stuck-only-when-needed.md)):
 
-- **The word a step ends with**, given with `done`: Build says `ready` or
-  `nothing to do`, Mimic says `works`, `broken` or `needs you`.
-- **The ticks** on the card's page: `- [x]` was tried, `- [ ]` was not.
-- **A question** asked with `ask` ([stuck cards](stuck-cards.md)).
+- **The word a step ends with.** Bolt says `ready` or `nothing to do`. Mimic
+  says `works`, `broken` or `needs you`.
+- **The ticks** on the page: `- [x]` was tried, `- [ ]` was not.
+- **A question** ([stuck cards](stuck-cards.md)).
 
 ## The tools of a step
 
-An agent step has its files, commands and the running app, and four tools of
-Kobble's, served on this computer for that session only
-(`builder/step-tools.ts`):
+Besides its files, commands and the running app, an agent has four tools from
+Kobble. They are served on this computer, for that session only.
 
-| Tool       | What it does                                                                          |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `note`     | Writes the card's one page, replacing what it held                                    |
-| `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)        |
-| `done`     | Ends the step with one word; with `needs you`, also what to decide (`to_decide`)      |
-| `wait_for` | Comes back when words show on the page, a card reaches a column or an address answers |
+| Tool       | What it does                                                                        |
+| ---------- | ----------------------------------------------------------------------------------- |
+| `note`     | Writes the card's page, replacing what it held                                      |
+| `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)      |
+| `done`     | Ends the step with one word; with `needs you`, also what to decide                  |
+| `wait_for` | Comes back when words show on a page, a card reaches a column or an address answers |
 
-`done` is never refused over a text. A session that ends without `done` or
-`ask` goes on in the same conversation, twice at most.
-
-The first message of a step is its short page (`build` or `try-it`,
-[the skills](../../../skills.md)), the card with its conversation, and only the facts
-that apply (`builder/first-message.ts`). A project's `factory/build/` and
-`factory/try-it/` files replace Kobble's of the same name and add to them
-(`skill-folder.ts`); `docs/our-way.md` there always wins.
+- `done` is never refused over a text.
+- A session that ends without `done` or `ask` is asked again in the same
+  conversation, twice at most.
+- A step starts with its short guide, the card with its conversation, and only
+  the facts that apply.
+- A project's own build and try-it files replace Kobble's of the same name, or
+  add to them ([the skills](../../../skills.md)). The team's own way of working always
+  wins.
 
 ## The page
 
-One page per card, kept with the card's run files on its branch. Whoever tries
-it writes it, in their own words: a heading, what is different, pictures
-(`![what it shows](../../issue-7-name.png)`), and lines to tick, with what is under a
-line indented below it. Pictures are linked in the pushed commit, so they open
-where the code lives, also with a board kept on this computer; a tap shows one
-large. The page opens the pull request; a card built again gets the new page as
-a comment there. A card that merged by itself keeps its page on the note that
-says it merged, so Done shows it too.
+It has a heading, what is different, pictures, and lines to tick, with details
+indented below a line. It is saved on the card's branch.
 
-A page with no ticks says nothing about what was tried: the card waits in
-Review and can be merged. A page Mimic did not write is asked
-for once; then the card goes on without it.
+- Pictures are linked in the pushed commit, so they open where the code lives,
+  also with a board kept on this computer. A tap shows one large.
+- The page becomes the pull request's description. A card built again gets the
+  new page as a comment there.
+- A card that merged by itself keeps its page, so Done shows it too.
+- A page without ticks proves nothing: such a card never merges by itself. You
+  can still merge it.
+- If Mimic did not write the page, it is asked once. Then the card goes on with
+  an empty page.
 
 ## In Review
 
-On the board a card shows Mimic's word: "Works" (green, or "Works, 2 not
-tried"), "Needs you" (amber) with the sentence saying what to decide or look at,
-or "Broken" (red), with the open lines by name and a small **Merge**. A card in
-Done that merged with lines open says "Works, 2 not tried"; a click opens them
-with why. The pull request link is on the opened card only.
+On the board, a card shows one sign:
 
-The opened card's **Card** tab starts with a box with that heading and three
-buttons (`review-box.tsx`):
+| Sign                             | When                                                          |
+| -------------------------------- | ------------------------------------------------------------- |
+| **Works** (green)                | Mimic says it works                                           |
+| **Works, 2 not tried**           | the same, with lines open; amber if nothing at all was ticked |
+| **Needs you** (amber)            | with a sentence saying what to decide or look at              |
+| **Broken** (red)                 | Mimic says it is broken                                       |
+| **All 3 tried**, **2 not tried** | no word from Mimic, only ticks                                |
 
-- **Merge** merges the pull request ([merging](../merging.md)). When the word is
-  `needs you` or `broken` it asks first; the server refuses such a merge without
-  `anyway`.
+Below it are the open lines by name and, where Kobble merges here and the card
+has no clash, a small **Merge**. In Done, a card with lines open says how many.
+
+The panel's **Card** tab has a box headed by the word (or **Ready for you to
+look**):
+
+- **Merge** merges the pull request. For **Needs you** and **Broken** it asks
+  first, and you choose **Merge anyway**.
 - **Try it** runs the card's version in a copy ([Try it](../checks/try-it.md)).
-- **Ask for a change** opens a field. The card goes back to To do with the
-  words, and the builder changes it on the same branch and pull request.
+- **Ask for a change** opens a field. **Send it back** puts the card in To do
+  with your words, and it is built again on the same branch and pull request.
 
-Below the box is the page as written, pictures opening large on a tap, then
-**Not tried** and **Tried**, each line opening what is under it
-(`page-view.tsx`). The pull request is the last row.
+Comments written on the pull request change nothing. While a card is being
+merged, a change is refused: press **Stop** first.
 
-The page and the word ride on the card's review-ready note as a hidden mark, so
-every computer shows them (`builder/review-note.ts`). A card from before pages
-shows its old proof list, or its lines not proven, as lines with ticks.
+Below the box is the page as written, then **Not tried** and **Tried**; a line
+opens what is under it. If a phone app was tried without a
+[simulator](../checks/phone-simulator.md), the page says so.
 
-## Checked
+## For agents
 
-`packages/server/test/card-page.test.ts`, `step-tools.test.ts`,
-`merge-button.test.ts`.
+| What                        | Where (`packages/server/src/extensions/factory/`)                                                  |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| Reading and saving the page | `builder/page.ts`, `builder/page-file.ts`                                                          |
+| The tools of a step         | `builder/step-tools.ts`                                                                            |
+| The first message           | `builder/first-message.ts`, `builder/step-message.ts`                                              |
+| Mimic's turn                | `builder/try-step.ts`                                                                              |
+| The word on the card's note | `builder/review-note.ts`                                                                           |
+| Opening the pull request    | `builder/hand-over.ts`, `builder/pull-requests.ts`                                                 |
+| Merge and Ask for a change  | `merge-routes.ts`, `factory-card.ts`                                                               |
+| The page in the app         | `packages/dashboard/src/extensions/factory/`: `review-box.tsx`, `page-view.tsx`, `verdict-sign.ts` |
+
+- The page is `factory/runs/issue-N.md`; its pictures lie beside it, named
+  `issue-N-<what>.png`.
+- The page and the word ride on the card's review-ready or merged note as a
+  hidden mark, so every computer shows them. A card from before pages shows its
+  old proof list, or its lines not proven, as lines with ticks.
+- The server refuses a merge of a `needs you` or `broken` card without
+  `anyway`.
+
+Checked by tests: `card-page.test.ts`, `step-tools.test.ts` and
+`merge-button.test.ts` in `packages/server/test/`, and `verdict-sign.test.ts` in
+the dashboard.
+
+The team's own way of working is `our-way.md`.
