@@ -9,6 +9,9 @@ import type { Claude, RunOptions } from "@software-factory/core";
 
 import { memoryBlock } from "./block.ts";
 import { designPagesOf, hasMemory, MEMORY_PATH } from "./files.ts";
+import { takeNotes } from "./state.ts";
+
+export { keptFile } from "./files.ts";
 
 function told(sent: Map<string, string>, options: RunOptions): RunOptions {
   const inFull = options.tools !== undefined && !options.tools.includes("Read");
@@ -35,10 +38,15 @@ export function withMemory<T extends Claude>(claude: T): T {
   });
 }
 
+// Said the moment it writes: told only at the start of a turn, Doodle mostly
+// kept it to itself.
+const AFTER_WRITE =
+  "You just wrote in the shared memory or a design page. If somebody is talking with you, tell them now, before your next tool, in one short sentence in their language: “I'll remember that: …”. Not again if you just did.";
+
 // An agent's rights with the memory and the design pages to write, for one
 // that only reads; as they were where there is no memory.
 export function writingMemory<
-  T extends { tools?: string[]; writable?: string[] },
+  T extends { tools?: string[]; writable?: string[]; afterWrite?: string },
 >(project: string, rights: T): T {
   if (!hasMemory(project)) return rights;
   const places = [MEMORY_PATH, ...designPagesOf(project)].map((path) =>
@@ -48,5 +56,30 @@ export function writingMemory<
     ...rights,
     tools: [...new Set([...(rights.tools ?? []), "Edit", "Write"])],
     writable: [...(rights.writable ?? []), ...places],
+    afterWrite: AFTER_WRITE,
   };
+}
+
+// Said with every message to an agent that keeps the memory as it talks: a
+// guide read at the start of a talk was not enough by itself. Words after a
+// quick question are not shown (coach/kept-steps.ts), so what was kept is
+// said first.
+function memoryReminder(project: string): string[] {
+  if (!hasMemory(project)) return [];
+  return [
+    "",
+    "(The shared memory, at every message:",
+    "- Before you write there or in a design page, open the files that could already say something about it.",
+    "- When their words go against a line about their people or business, ask which is right now in the question box, and leave that line until they answer. Then change it where it stands, the file's first line too.",
+    "- When something said is worth keeping, write it first and on its own, before any other tool that changes something, and say so at once, before you ask anything: “I'll remember that: …”. Words after a question box are not shown.",
+    "- To take a whole file out, write it empty: it is then removed.)",
+  ];
+}
+
+// What Doodle's turn is told about the memory: what Kobble has to tell the
+// team about it (state.ts, given back when the turn fails), and the
+// reminder.
+export function memoryTurn(project: string) {
+  const notes = takeNotes(project);
+  return { ...notes, words: [...notes.words, ...memoryReminder(project)] };
 }

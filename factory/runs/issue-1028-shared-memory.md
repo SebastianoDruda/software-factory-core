@@ -113,3 +113,30 @@ The memory's tests: 26 of 26.
 - Doodle's guide: says to say what it remembered in its reply, and to ask
   before writing against what is written and then change the old line. The
   one run after the edit (X-8) still did not say it: not proven to help.
+
+## Fixed after the check (2026-12-26)
+
+1. **Saying what it keeps.** The cause: Doodle wrote and asked in one go, and
+   words after a quick question are dropped. Now a hook asks for the words right
+   after the write, the turn's prompt reminds, and `ask` is refused once while
+   something kept is unsaid. Real AI: before, 1 of 6 messages said it; after,
+   6 of 6 first messages and 5 of 6 second ones (the sixth only asked and wrote
+   nothing).
+2. **Contradictions.** With the reminder it asked which is right in 6 of 6, the
+   old line stayed until the answer, then changed where it stands (3 of 3). A
+   "no" removed the line (3 of 3); a file left empty is now deleted.
+3. **The hang.** Not reproduced in about 20 turns, and its cause is **not
+   found**. Claude's transcript of X-9 ends 17 seconds in, with an `ask` call.
+   A run that throws now ends the turn, which could not before (test).
+4. **Design page step.** A write to a design page reads "Wrote in the shared
+   memory".
+
+In the page (X-7, real Doodle): it said what it kept and asked about the phone
+line ([picture](issue-1028-doodle-remembers.png)), took a line back on "no"
+([picture](issue-1028-doodle-takes-back.png)) and asked about a `Private:`
+folder ([picture](issue-1028-doodle-private-folder.png)). No turn hung.
+
+Not tried: Mimic reading the memory, a public project's yes, two computers
+clashing, Doodle saying a carried-over line, Codex, GitHub with a protected
+main.
+

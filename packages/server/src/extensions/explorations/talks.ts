@@ -36,7 +36,7 @@ import { Asking } from "./asks.ts";
 import { boardActed } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
-import { takeNotes } from "../../memory/state.ts";
+import { keptFile, memoryTurn } from "../../memory/agents.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers } from "./doodle-browser.ts";
@@ -280,7 +280,7 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
-    const memory = takeNotes(this.options.project);
+    const memory = memoryTurn(this.options.project);
     const prompt = turnPrompt(
       store,
       id,
@@ -354,7 +354,7 @@ export class ExplorationTalks {
       },
     });
     talk.serveToolsAt(`${this.toolsUrl}/${id}`);
-    talk.keepSteps();
+    talk.keepSteps(keptFile(this.options.project));
     this.talks.set(id, talk);
     return talk;
   }

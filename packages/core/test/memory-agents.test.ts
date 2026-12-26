@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -18,9 +25,8 @@ test("every agent Kobble starts has no private memory of Claude Code's", () => {
   assert.equal(env.CLAUDE_CODE_DISABLE_AUTO_MEMORY, "1");
 });
 
-type Hooked = {
-  hooks: { PreToolUse: [{ matcher: string; hooks: [{ command: string }] }] };
-};
+type Hook = { matcher: string; hooks: [{ command: string }] };
+type Hooked = { hooks: { PreToolUse: [Hook]; PostToolUse: [Hook] } };
 
 const settingsOf = (args: string[]): Hooked =>
   JSON.parse(args[args.indexOf("--settings") + 1] ?? "") as Hooked;
@@ -73,4 +79,45 @@ test("an agent given nothing to write is shut out of the files as before", () =>
   });
   assert.ok(args.includes("Write"));
   assert.ok(!args.includes("--settings"));
+});
+
+test("right after writing one of those places, the agent is told what to do then", () => {
+  const project = join(temp, "told");
+  const memory = join(project, "factory", "memory");
+  mkdirSync(join(memory, "taste"), { recursive: true });
+  const args = claudeArgs({
+    cwd: project,
+    prompt: "",
+    readOnly: true,
+    writable: [memory],
+    editFolder: join(temp, "copies"),
+    afterWrite: "Say it now: “I'll remember that: …”, 100% of it.",
+    onActivity: () => {},
+  });
+  const [hook] = settingsOf(args).hooks.PostToolUse;
+  assert.equal(hook.matcher, "Edit|Write|MultiEdit|NotebookEdit");
+  const asked = (path: string) =>
+    spawnSync(hook.hooks[0].command, {
+      shell: true,
+      input: JSON.stringify({ cwd: project, tool_input: { file_path: path } }),
+      encoding: "utf8",
+    });
+  const told = asked(join(memory, "taste", "borders.md"));
+  assert.equal(told.status, 0);
+  assert.deepEqual(JSON.parse(told.stdout), {
+    hookSpecificOutput: {
+      hookEventName: "PostToolUse",
+      additionalContext: "Say it now: “I'll remember that: …”, 100% of it.",
+    },
+  });
+  // A file emptied to take it out is taken away.
+  const emptied = join(memory, "taste", "gone.md");
+  writeFileSync(emptied, "\n");
+  asked(emptied);
+  assert.equal(existsSync(emptied), false);
+  writeFileSync(emptied, "# Kept\n");
+  asked(emptied);
+  assert.equal(existsSync(emptied), true);
+  // A prototype's copy is not the memory.
+  assert.equal(asked(join(temp, "copies", "app.ts")).stdout, "");
 });

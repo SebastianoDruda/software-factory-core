@@ -36,7 +36,15 @@ Claude Code's own private memory is off for every session Kobble starts
 
 The guides say this in a line or a short list. An agent that only reads is
 allowed to write `factory/memory/` and the design pages, and nothing else in
-the project (`writable` in `claude.ts`, held by `write-guard.ts`).
+the project (`writable` in `claude.ts`, held by `write-guard.ts`). A file
+such a session writes empty is removed.
+
+Right after a write the same hook tells the agent to say it (Claude Code only).
+Doodle also gets a short reminder with every message: ask when something goes
+against a line about people or the business, and say what it keeps before any
+question, since words after a quick question are not shown. `ask` is refused
+once while something kept has not been said. In the chat a write reads "Wrote
+in the shared memory".
 
 ## How it is shared
 
@@ -80,7 +88,7 @@ The files stand beside Doodle's own in Doodle's panel.
 ## Checked and not checked
 
 Checked by tests: `memory-sharing.test.ts`, `memory-cards.test.ts`,
-`memory-house-rules.test.ts`, `memory-notes.test.ts`,
+`memory-house-rules.test.ts`, `memory-notes.test.ts`, `memory-doodle.test.ts`,
 `upgrade-shared-memory.test.ts`, and in the core `memory-agents.test.ts`,
 `memory-start.test.ts`. Not checked: a repository on GitHub with a protected
 main; a Codex session writing the memory.

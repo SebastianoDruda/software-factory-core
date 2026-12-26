@@ -106,6 +106,9 @@ export type RunOptions = {
   // With readOnly: files and folders inside the working copy it may write
   // all the same (the shared memory).
   writable?: string[];
+  // With writable: what the agent is told right after it writes one of
+  // those places.
+  afterWrite?: string;
   // More tools it may not use, for example "Read(**/.env*)".
   deny?: string[];
   // More commands it may run without Claude Code's auto mode judging them,
@@ -223,16 +226,27 @@ const GUARD = join(
   `write-guard${extname(import.meta.filename)}`,
 );
 
-function guardSettings({ writable = [], editFolder }: RunOptions): string {
+function guardSettings(options: RunOptions): string {
+  const { writable = [], editFolder, afterWrite } = options;
   const places = [...writable, ...(editFolder ? [editFolder] : [])];
-  const command = [process.execPath, GUARD, ...places]
+  return JSON.stringify({
+    hooks: {
+      PreToolUse: [guardHook(places)],
+      ...(afterWrite
+        ? { PostToolUse: [guardHook(["--after", afterWrite, ...writable])] }
+        : {}),
+    },
+  });
+}
+
+function guardHook(words: string[]) {
+  const command = [process.execPath, GUARD, ...words]
     .map((word) => JSON.stringify(word))
     .join(" ");
-  const hook = {
+  return {
     matcher: "Edit|Write|MultiEdit|NotebookEdit",
     hooks: [{ type: "command", command }],
   };
-  return JSON.stringify({ hooks: { PreToolUse: [hook] } });
 }
 
 // What an agent needs from Claude Code: one turn of a conversation (a real

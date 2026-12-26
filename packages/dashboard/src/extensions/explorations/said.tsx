@@ -40,10 +40,6 @@ export function Said({
   );
 }
 
-// A file of the shared memory is not the prototype's code.
-const kindOf = ({ name, about }: Step): string =>
-  name === "edit" && about.startsWith("memory/") ? "memory" : name;
-
 function Steps({ steps, live }: Readonly<{ steps: Step[]; live: boolean }>) {
   const { t } = useTranslation();
   const words: Record<string, string> = t("steps", {
@@ -63,7 +59,7 @@ function Steps({ steps, live }: Readonly<{ steps: Step[]; live: boolean }>) {
             about={step.about}
             running={live && at === steps.length - 1}
           >
-            {words[kindOf(step)] ?? words["other"]}
+            {words[step.name] ?? words["other"]}
           </TaskItem>
         );
       })}

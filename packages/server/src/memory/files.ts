@@ -45,6 +45,16 @@ export function designPagesOf(project: string): string[] {
   }
 }
 
+// Whether a step's file (its last two folders and name, kept-steps.ts) is
+// the memory's or a design page.
+export function keptFile(project: string): (about: string) => boolean {
+  return (about) =>
+    /(^|\/)memory\//.test(about) ||
+    designPagesOf(project).some(
+      (page) => page.split("/").slice(-3).join("/") === about,
+    );
+}
+
 // One file's text; null when it is not there or is not a text file.
 export function textOf(project: string, path: string): string | null {
   try {

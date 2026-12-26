@@ -13,7 +13,12 @@ type Call = [string, Record<string, unknown>];
 // "<name>" in an argument is the path set in `paths` by then. Calls given
 // as a function are made when the turn comes (for what is known only then).
 export function pretendClaude(
-  turns: { calls: Call[] | (() => Call[]); reply: string }[],
+  turns: {
+    calls: Call[] | (() => Call[]);
+    reply: string;
+    // What Claude Code reports doing before the calls ("Writing a.md").
+    did?: string[];
+  }[],
 ) {
   const paths: Record<string, string> = {};
   const filled = (args: Record<string, unknown>) =>
@@ -46,6 +51,7 @@ export function pretendClaude(
           requestInit: { headers: mcp.headers },
         }),
       );
+      for (const line of turn.did ?? []) options.onActivity(line);
       const said: string[] = [];
       for (const [name, args] of calls) {
         options.onActivity(`Using mcp__${mcp.name}__${name}`);

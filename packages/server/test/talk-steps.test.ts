@@ -365,3 +365,15 @@ test("what the explorer does is sorted into a kind, drawing included, and never 
   await turn;
   assert.equal(viewOf(talk, [], null).doing, null);
 });
+
+test("a run that throws ends the turn: it never stays working", async () => {
+  const claude: Claude = {
+    run: () => {
+      throw new Error("The memory could not be read.");
+    },
+  };
+  const talk = new Talk({ claude, cwd: "/p", onChange: () => {} });
+  assert.equal(await talk.answer("Hello", undefined, RIGHTS), false);
+  assert.equal(talk.working, false);
+  assert.match(talk.problem ?? "", /The memory could not be read/);
+});

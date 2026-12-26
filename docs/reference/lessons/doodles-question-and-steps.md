@@ -77,3 +77,14 @@
   may ask Doodle for gets a tool running the same function, and the tool's
   answer is what Doodle says
   ([card 878](../../../factory/runs/issue-890-first-build-under-878.md)).
+- **Something Doodle must say in passing is asked for at the moment it happens,
+  and it cannot come after a question.** Guide lines alone had Doodle say what
+  it had kept in 1 of 6 messages: it wrote and asked in one go, and words after
+  the box are dropped. Keep: a `PostToolUse` hook speaks right after the write
+  (`write-guard.ts --after`), `ask` is refused once while the last memory step
+  has no words after it (`keptUnsaid`), and the reminder is in the turn's
+  prompt (`memory/agents.ts`). Then 6 of 6 said it in a first message and 5 of
+  6 in a second (the sixth wrote nothing)
+  ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).
+- **A run that throws left the turn "working" for good.** `ran` in
+  `talk-parts.ts` turns it into a failed run, so Stop and the next message work.
