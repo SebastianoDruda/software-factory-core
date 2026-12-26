@@ -58,3 +58,18 @@ Card: https://github.com/danielplan/software-factory-core/issues/1075
 - Checked with real Expo: main's starter app, upgraded from 0.16.7, committed
   on a branch: `software-factory verify --pushed` passes (the earlier script
   fails on the same commit); a changed package still fails both checks.
+
+## Feature check, round 2: holds up (Windows not tried)
+
+Journeys, with real Expo and npm; nothing on screen changes, so no browser.
+
+1. New app (`addProducts`, the real kit): made and fitted, `npm run verify`
+   passes (41 tests, doctor 19/19). Without network: made all the same.
+2. App from main's starter, upgraded from 0.16.7: `verify --pushed` on the
+   upgrade passes; a later screen card passes `verify`; adding a package fails.
+3. One release behind: screen card passes with the hint, adding a package
+   fails. Another major fails both. Old react-native-screens 4.23: said only
+   on a screen card (`doctor` still fails there on the duplicate copy).
+
+Later: a phone app at the repository root has its packages changed by every
+Kobble upgrade (the core's pin), so it is checked in full then.
