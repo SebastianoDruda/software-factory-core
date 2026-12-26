@@ -35,8 +35,12 @@ async function building(number: number, title: string, left: string) {
     ],
   ]);
   const rounds = { count: 0 };
+  const tried: string[] = [];
   const { claude } = pretendClaude((options) => {
-    if (isTry(options.prompt)) return "Tried.\nSTATUS: done";
+    if (isTry(options.prompt)) {
+      tried.push(options.prompt);
+      return "Tried.\nSTATUS: done";
+    }
     if (!isBuild(options.prompt)) return "Done.\nSTATUS: done";
     rounds.count += 1;
     const file = `PART-${String(rounds.count)}.md`;
@@ -50,11 +54,11 @@ async function building(number: number, title: string, left: string) {
   await settled(work);
   const card = kept.get(number);
   assert.ok(card);
-  return { work, prs, card, rounds };
+  return { work, prs, card, rounds, tried };
 }
 
 test("a card with nine parts and one built stays open, and is closed by the pull request that builds the rest", async () => {
-  const { work, prs, card, rounds } = await building(
+  const { work, prs, card, rounds, tried } = await building(
     2,
     "Nine parts",
     "parts 2 to 9",
@@ -70,6 +74,8 @@ test("a card with nine parts and one built stays open, and is closed by the pull
     "Only part of this card is built, so it stays open. Still to do: parts 2 to 9",
   );
   assert.equal(card.stage, "review");
+  // Try it knows, so its page asks for no new card for the rest.
+  assert.match(tried[0] ?? "", /## Left for later[\s\S]*parts 2 to 9/);
 
   // Merged: the card is not Done, it waits in the Backlog.
   pr.state = "MERGED";

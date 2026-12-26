@@ -100,17 +100,26 @@ export class OwnSteps {
     const page = () => withoutTryMark(pageText(copy, number));
     const before = page();
     const written = writtenAt(pageFileOf(copy, number));
+    const { left } = this.keeping.kept;
+    const stays = left
+      ? [
+          `## Left for later\n\nBuild left part of the card unbuilt: ${left}\n\nThe card stays open after the merge: never ask for a new card for that part.`,
+        ]
+      : [];
     const turn = (report: string | null, from: Conversation) =>
       ownTurn(
         this.tools,
         {
           step: "try",
           report,
-          facts: before
-            ? [
-                `The card's page holds this now; replace it with your own:\n\n${before}`,
-              ]
-            : [],
+          facts: [
+            ...stays,
+            ...(before
+              ? [
+                  `The card's page holds this now; replace it with your own:\n\n${before}`,
+                ]
+              : []),
+          ],
         },
         from,
       );

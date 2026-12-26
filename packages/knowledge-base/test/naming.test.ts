@@ -53,6 +53,17 @@ test("a deleted or moved file still finds the pages that name it", () => {
   ]);
 });
 
+test("a page names a file beside it or at the root without a folder", () => {
+  const root = project({
+    "start.mjs": "",
+    "app/package.json": "{}",
+    "app/start.mjs": "",
+    "README.md": "`start.mjs` starts it.\n",
+    "app/BLUEPRINT.md": "`start.mjs` starts the app.\n",
+  });
+  assert.deepEqual(pagesNaming(root, ["start.mjs"]), ["README.md"]);
+});
+
 test("changed pages, runs and lock files name nothing; at most the limit", () => {
   const root = project(FILES);
   assert.deepEqual(

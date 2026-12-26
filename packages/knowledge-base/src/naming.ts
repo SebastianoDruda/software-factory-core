@@ -97,7 +97,7 @@ function closeness(
   const paths = new Set<string>();
   let folder = 0;
   for (const code of codesOf(text)) {
-    const written = pathIn(code);
+    const written = pathIn(code) ?? changedFile(code, page, changed, index);
     if (!written) continue;
     paths.add(written);
     for (const place of placesOf(written, page, index)) {
@@ -138,6 +138,24 @@ function placesOf(written: string, page: string, index: FileIndex): string[] {
     index.known.has(place),
   );
   return near.length > 0 ? near : places;
+}
+
+// Every project has one, so a page saying its name means none of them.
+const EVERYWHERE = new Set(["package.json", "tsconfig.json"]);
+
+// A file written without a folder (`start.mjs`): only when the nearest one of
+// that name (next to the page, in its project, at the root) changed.
+function changedFile(
+  code: string,
+  page: string,
+  changed: string[],
+  index: FileIndex,
+): string | null {
+  if (!/^[\w.-]+\.[A-Za-z]\w*$/.test(code) || EVERYWHERE.has(code)) return null;
+  const nearest = nearPlaces(code, page, index).find((place) =>
+    index.known.has(place),
+  );
+  return nearest && changed.includes(nearest) ? code : null;
 }
 
 // A folder's depth inside the project that holds it.

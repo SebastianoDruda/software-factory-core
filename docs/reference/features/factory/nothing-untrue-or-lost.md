@@ -24,6 +24,10 @@ it (`packages/knowledge-base/src/naming.ts`):
 - Changed pages, run files and lock files are not looked up.
 - A moved or deleted file is looked up by its old name too.
 
+A file written without a folder (`start.mjs`) counts when the nearest one of
+that name (beside the page, in its project, at the root) changed; not
+`package.json` or `tsconfig.json`, which every project has.
+
 A page that names no file is not found.
 
 ## Nothing made up ships as real
@@ -45,6 +49,7 @@ The card then stays open (`packages/server/src/cards/part-left.ts`):
 - Once merged, the card waits in **Backlog**, not Done. Moved to **To do**, it
   is built again on its branch, with a new pull request.
 - A later round that builds the rest writes the closing line again.
+- Mimic is told what is left, so its page asks for no new card for it.
 
 ## What is noticed beside a card
 
