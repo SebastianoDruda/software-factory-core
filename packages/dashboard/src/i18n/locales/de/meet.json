@@ -25,7 +25,7 @@
     "support": "Jede Seite, in der Leiste unten",
     "explorer": "Planung, auf dem Board und im Gespräch daneben",
     "builder": "Factory, auf der Karte, an der er arbeitet",
-    "tester": "Factory, auf der Karte, die es ausprobiert; Testing, auf jedem Test",
+    "tester": "Factory, auf der Karte, die er ausprobiert; Testing, auf jedem Test",
     "releaser": "Auslieferung, im Kasten oben",
     "sorter": "Signale, sobald sie hereinkommen"
   },

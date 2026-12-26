@@ -29,7 +29,9 @@ import { Heading, ICON, STEP } from "./card-history";
 import { MergingLine } from "./merging-line";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { LookingBackFound } from "./looking-back-found";
-import { MimicsPage } from "./mimic";
+import { MimicsPage, MimicTrying } from "./mimic";
+import { mimicTries } from "./trying";
+import { useFlow } from "./use-flow";
 import { PageView } from "./page-view";
 import { ProvenSign } from "./proven-sign";
 import { ReviewBox } from "./review-box";
@@ -141,6 +143,7 @@ function Where({
   onSent: () => unknown;
 }>) {
   const Here = WHERE[status.where];
+  const trying = mimicTries(card?.sign, useFlow());
   return (
     <>
       {!working && card?.sign && (
@@ -153,8 +156,14 @@ function Where({
             "flex items-center gap-2 rounded-xl bg-ground px-3 py-2",
           )}
         >
-          <Here aria-hidden className={ICON} />
-          {status.words}
+          {trying ? (
+            <MimicTrying size={26} />
+          ) : (
+            <>
+              <Here aria-hidden className={ICON} />
+              {status.words}
+            </>
+          )}
         </p>
         {!working && (
           <CardControls

@@ -283,7 +283,7 @@
       "checks": "Esegue tutti i test e i controlli su ciò che la scheda ha cambiato, mai due volte sullo stesso codice.",
       "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
       "pull-request": "Apre la pull request, con ciò che è ancora aperto.",
-      "proven": "Segue il verdetto di Mimic: una card che funziona viene unita, anche con righe ancora aperte.",
+      "proven": "Segue il verdetto di Mimic: una scheda che funziona viene unita, anche con righe ancora aperte.",
       "merge": "Unisce quando tutti i test sono passati su questo esatto codice con l'ultimo main, e la scheda è Fatta."
     }
   },

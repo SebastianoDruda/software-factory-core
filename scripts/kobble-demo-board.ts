@@ -23,6 +23,7 @@ import {
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
+import { statusComment } from "../packages/server/src/extensions/factory/builder/build-status.ts";
 import { pageMark } from "../packages/server/src/extensions/factory/builder/review-note.ts";
 import type { PageLine, Verdict } from "../packages/server/src/page-view.ts";
 import { seedStuck } from "./kobble-demo-stuck.ts";
@@ -110,6 +111,43 @@ cards.forEach((card, index) => {
     ],
     at: ago(6),
   });
+});
+
+// One more that Mimic tries on that computer right now: its builder's status
+// says so. After half an hour without another sign it shows "No sign".
+store.put("cards", {
+  id: "920",
+  number: 920,
+  title: "Show which sizes are sold out",
+  body: "A made-up card that Mimic is trying.",
+  stage: "doing",
+  labels: ["type: feature"],
+  closed: false,
+  onBoard: true,
+  waitsFor: [],
+  comments: [
+    {
+      author: "acme-owner",
+      body: markComment(
+        withBuilder("The builder started on this card.", OTHER_COMPUTER),
+        "started",
+      ),
+      at: ago(1),
+    },
+    {
+      author: "acme-owner",
+      body: statusComment({
+        builder: OTHER_COMPUTER,
+        computer: "Michele’s computer",
+        step: "Mimic tries it",
+        session: null,
+        since: ago(0.1),
+        last: ago(0),
+      }),
+      at: ago(0),
+    },
+  ],
+  at: ago(2),
 });
 
 // Cards in Review, each with the page whoever tried it wrote: one with a

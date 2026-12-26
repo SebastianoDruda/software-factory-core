@@ -274,7 +274,7 @@
       "check-main": "Schaut, ob eine seitdem in main übernommene Karte diese schon behoben hat.",
       "implement": "Schaut, ob noch etwas zu tun ist, und baut dann die ganze Karte auf seine Art.",
       "refactor": "Sieht durch, was gebaut wurde, und räumt es auf, ohne neues Verhalten.",
-      "check-feature": "Mimic, das sie nicht gebaut hat, benutzt sie und schaut, was Tests nicht zeigen.",
+      "check-feature": "Mimic, der sie nicht gebaut hat, benutzt sie und schaut, was Tests nicht zeigen.",
       "record-learnings": "Schreibt auf, was diese Karte gelehrt hat, für die nächste.",
       "checks": "Lässt alle Tests und Prüfungen über alles laufen, was die Karte geändert hat, nie zweimal über denselben Code.",
       "fix-checks": "Behebt an der Ursache, was die Prüfungen rot gefunden haben.",
