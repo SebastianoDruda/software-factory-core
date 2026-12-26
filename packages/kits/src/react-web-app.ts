@@ -92,6 +92,7 @@ export const reactWebApp = defineKit({
         command: "npm run check:prototypes",
         after: "build",
       },
+      { name: "journeys", command: "npm run test:journeys", after: "build" },
     ],
   },
   starter: starterFolder("react-web-app"),

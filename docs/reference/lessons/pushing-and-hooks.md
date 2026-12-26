@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
 
-**Type:** Reference · Answers: what have we learnt about pushing through a repository's git hooks?
+**Type:** Reference · Answers: what have we learnt about pushing through a repository's git hooks, and about git in the cards' copies?
 
 - **`git push` connects before it runs the hook before a push.** A hook that
   runs the full checks leaves the connection silent for minutes, and GitHub
@@ -28,3 +28,9 @@
   change pass the released check too, and try the branch's command with
   `node packages/server/bin/software-factory.ts`
   ([card 992](../../../factory/runs/issue-992-decision-numbers.md)).
+- **Two copies that fetch at once can fail.** The cards' copies share one git
+  store, and a `git fetch` in one may hold a ref's lock while another's fetch
+  writes it: `cannot lock ref`, and the card paused to try again. It showed as a
+  card left in In progress in a test with two cards, only under load. Keep: a
+  fetch in a copy runs through `retryWhileLocked`
+  ([card 1036](../../../factory/runs/issue-1036-kit-and-journeys.md)).
