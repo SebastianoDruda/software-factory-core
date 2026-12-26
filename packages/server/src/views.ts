@@ -15,6 +15,8 @@ import {
 
 import type { KitView, ProductView, State } from "./api.ts";
 import { keysOf } from "./product-keys.ts";
+import type { PluggedIn } from "./plugged-in.ts";
+import { openCards, type OpenCards } from "./trial-added.ts";
 import { readBoard } from "./connect/board-file.ts";
 import { flowView } from "./flow-view.ts";
 import { teamLines } from "./lines.ts";
@@ -24,7 +26,8 @@ import { chosenStages, stagesView } from "./stages.ts";
 export function factoryView(
   factory: Factory,
   root: string,
-  extensions: Extension[],
+  { extensions }: { extensions: Extension[] },
+  plugged: Pick<PluggedIn, "plug">,
 ): Pick<
   Extract<State, { mode: "factory" }>,
   | "root"
@@ -38,13 +41,17 @@ export function factoryView(
   | "stages"
   | "flow"
   | "slots"
+  | "work"
 > {
+  const work = plugged.plug("work")?.view() ?? null;
+  const open = openCards(work);
   const lines = teamLines(root, orderFlow(factory.extensions));
   return {
+    work,
     root,
     company: factory.company,
     products: factory.products.map((product) =>
-      productView(product, dirname(root)),
+      productView(product, dirname(root), open),
     ),
     settings: factory.settings.map((group) => groupView(group, root)),
     problems: [...factory.problems, ...lines.problems],
@@ -108,6 +115,7 @@ export function kitViews(kits: Kit[]): KitView[] {
 function productView(
   product: Factory["products"][number],
   project: string,
+  open: OpenCards,
 ): ProductView {
   return {
     id: product.id,
@@ -125,6 +133,6 @@ function productView(
       ]),
     ),
     users: product.users,
-    setup: keysOf(product, project),
+    setup: keysOf(product, project, undefined, open),
   };
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -176,4 +176,52 @@ test("the step is told what is set up, never its value, and may add one", () => 
   );
   assert.match(told(), /Set up: the product has it/);
   assert.doesNotMatch(told(), /sk_test_secret/);
+});
+
+test("an entry on a card's branch stays listed without its copy, until merged or closed", () => {
+  const project = mkdtempSync(join(tmpdir(), "reach-project-"));
+  const git = (folder: string, ...args: string[]) =>
+    execFileSync(GIT, [
+      "-C",
+      folder,
+      ...["-c", "user.name=a", "-c", "user.email=a@b", ...args],
+    ]);
+  git(project, "init", "-q");
+  mkdirSync(join(project, "shop"));
+  const described = (setup: object[]) =>
+    JSON.stringify({ id: "shop", name: "Shop", kind: "other-code", setup });
+  const file = join(project, "shop", "product.json");
+  const gone = { ...entry, key: "GONE_KEY" };
+  writeFileSync(file, described([gone]));
+  git(project, "add", ".");
+  git(project, "commit", "-qm", "one");
+  const copy = join(mkdtempSync(join(tmpdir(), "reach-copies-")), "card-7");
+  git(project, "worktree", "add", "-q", "-b", "factory/issue-7", copy);
+  writeFileSync(
+    join(copy, "shop", "product.json"),
+    described([gone, { ...entry, card: 7 }]),
+  );
+  git(copy, "commit", "-qam", "card 7");
+  git(project, "worktree", "remove", "--force", copy);
+  // Main dropped an entry since: the old branch does not bring it back.
+  writeFileSync(file, described([]));
+  git(project, "commit", "-qam", "two");
+  const shop = (): Product => ({
+    ...productSchema.parse(JSON.parse(readFileSync(file, "utf8"))),
+    folder: join(project, "shop"),
+    home: join(project, "shop"),
+  });
+  const home = mkdtempSync(join(tmpdir(), "reach-home-"));
+  const listed = (open: Set<number> | null) =>
+    keysOf(shop(), project, home, open).map((need) => [need.key, need.card]);
+
+  assert.deepEqual(listed(new Set([7])), [["PAYMENT_TEST_KEY", 7]]);
+  assert.deepEqual(listed(null), [["PAYMENT_TEST_KEY", 7]], "board not read");
+  assert.deepEqual(listed(new Set()), [], "its card is closed");
+  git(project, "merge", "-q", "--no-edit", "-X", "theirs", "factory/issue-7");
+  assert.equal(
+    listed(new Set([7])).filter(([key]) => key === "PAYMENT_TEST_KEY").length,
+    1,
+    "merged: listed once, from main",
+  );
 });

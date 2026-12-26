@@ -21,7 +21,8 @@ hosts, the only ones a trial copy with it can reach, see
 [closed copies](closed-copies.md); only those the owner saw when saving).
 
 What is not set shows above the columns under **Needs setup**, and, for
-trying, already from a card's copy before it is merged. **Set it up** opens a
+trying, already from a card's copy or branch, until the card is merged or
+closed. **Set it up** opens a
 popup from the factory itself, with no agent: what it is for, the steps, the
 page and a field. A running app starts again with a new key; a trial copy gets
 its value at its next start. **Not now** hides an entry for trying; nothing

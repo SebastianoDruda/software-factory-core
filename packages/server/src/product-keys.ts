@@ -23,8 +23,8 @@ import { text } from "./asked.ts";
 import type { Route } from "./http.ts";
 import { Refused } from "./refused.ts";
 import type { Session } from "./session.ts";
+import { addedByCards, type OpenCards } from "./trial-added.ts";
 import {
-  addedByCopies,
   checkoutOf,
   hideTrialNeed,
   pasted,
@@ -42,15 +42,16 @@ export type SetupNeedView = Product["setup"][number] & {
 
 // What the product needs, each with whether it is set: a key for the app by
 // the product's .env, a value for trying by Kobble's home. With `project`,
-// also what a card's copy adds for trying, before it is merged.
+// also what an open card adds for trying, before it is merged.
 export function keysOf(
   product: Product,
   project?: string,
   home: string = kobbleHome(),
+  open: OpenCards = null,
 ): SetupNeedView[] {
   const needs = [
     ...product.setup,
-    ...(project ? addedByCopies(product, project) : []),
+    ...(project ? addedByCards(product, project, open) : []),
   ];
   if (needs.length === 0) return [];
   const values = readSettings(product.folder, PRODUCT_ENV);

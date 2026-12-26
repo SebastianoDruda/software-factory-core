@@ -12,7 +12,8 @@ Never read, ask for or write down the real value, and never make an account.
 **Only for trying** (a test account at a service your change talks to) adds `"for": "trying"`, and as they apply:
 `"secret": false` (no secret, such as a project's name), `"testKey"` (how the service's test keys start, such as `sk_test_`), `"reaches"` (the service's hosts, such as `["api.stripe.com"]`).
 Its `steps` lead to the service's test side. Give it a setting of its own, never the app key's, and no stand-in in `.env.example`.
-Only a card's trial copy gets it: there the product uses the real service when the setting is there, and the twin otherwise, as tests and prototypes always do.
+**The product's code reads that setting itself:** when it is there, it is used against the real service, in place of the app's key or the twin; otherwise the twin, as tests and prototypes always do. Only a card's trial copy ever has it.
+Never declare an entry nothing reads, and never ask the owner to paste the value anywhere: the popup keeps it.
 What a trial makes at the service, it clears away afterwards, and only that.
 
 ## A stand-in sign-in for Try it

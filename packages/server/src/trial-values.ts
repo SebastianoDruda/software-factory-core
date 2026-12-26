@@ -10,15 +10,14 @@ import {
   chmodSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
-import { kobbleHome, type Product, readProduct } from "@software-factory/core";
+import { kobbleHome, type Product } from "@software-factory/core";
 
 type Need = Product["setup"][number];
 
@@ -171,43 +170,4 @@ export function trialSettings(
       ),
     ],
   };
-}
-
-// The folders of the repository's other worktrees (the cards' copies).
-function worktreesOf(project: string): string[] {
-  const listed = join(checkoutOf(project), ".git", "worktrees");
-  if (!existsSync(listed)) return [];
-  return readdirSync(listed).flatMap((name) => {
-    const file = join(listed, name, "gitdir");
-    if (!existsSync(file)) return [];
-    const folder = dirname(
-      resolve(listed, name, readFileSync(file, "utf8").trim()),
-    );
-    return existsSync(folder) ? [folder] : [];
-  });
-}
-
-// The entries for trying that a card's copy adds to the product and its main
-// does not have yet, so the owner hears of them before the card is merged.
-export function addedByCopies(
-  product: Pick<Product, "home" | "setup">,
-  project: string,
-): Need[] {
-  const main = checkoutOf(project);
-  const inProject = relative(main, realpathSync(product.home));
-  const have = new Set(product.setup.map((need) => `${need.for}/${need.key}`));
-  const added: Need[] = [];
-  for (const copy of worktreesOf(main)) {
-    const file = join(copy, inProject, "product.json");
-    if (!existsSync(file)) continue;
-    const read = readProduct(file);
-    if (!("product" in read)) continue;
-    for (const need of read.product.setup) {
-      const id = `${need.for}/${need.key}`;
-      if (need.for !== "trying" || have.has(id)) continue;
-      have.add(id);
-      added.push(need);
-    }
-  }
-  return added;
 }
