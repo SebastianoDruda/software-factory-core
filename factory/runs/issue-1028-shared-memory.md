@@ -228,3 +228,7 @@ The memory's tests and the talk steps: 49 of 49.
   its guide now says never to (run again: it went into `facts/`).
 - Its line in the chat read "I carried over one thing: …" with file names: the
   guide now asks for the thing itself (run again: a plain sentence).
+
+## Fourth feature check (2026-12-26): main merged in
+
+Since 60cd669a0 only main was merged in (#996, phone apps on a simulator); the one clash was a comment in `scripts/test-ports.ts`. It touches the builder turn around sessions, not the memory. 54 memory, talk and phone-tool tests and the type check passed; the page opens. Earlier verdicts stand.
