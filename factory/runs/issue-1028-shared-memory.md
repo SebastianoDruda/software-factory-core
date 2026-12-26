@@ -145,3 +145,34 @@ main.
 
 - Main was brought in twice more; `upgrade/migrations.ts` is a list every card
   with a migration adds to, so it clashes: a candidate to split.
+
+## Second feature check (2026-12-26): sent back
+
+Demo project: one exploration with the real Doodle (X-7), a design page
+`docs/ui/buttons.md`, a `Private: competitors` folder, `facts/night-shifts.md`
+added by hand, three made-up signals, one Sieve run and two Mimic plans.
+Doodle's lines about a clash and about private notes were put into the demo's
+`factory/settings/memory.json` by hand, in the code's own words.
+
+### Journeys
+
+1. **Wishes and a fact.** "I'll remember that: …" said for each; the button
+   wish went into the design page; no name in any file.
+   ![first](issue-1028-round2-first.png)
+2. **Stop** ended a running turn. ![stopped](issue-1028-round2-stopped.png)
+3. **Against what is written.** Asked about the phone rule and about Monday
+   mornings, changed the old lines only after the answer. Asked about the
+   private folder; on the yes it wrote "May be shared:" and the folder was
+   pushed to `factory/memory`, main unchanged.
+   ![asks](issue-1028-round2-asks.png)
+4. **"No, take it out."** The line went. ![no](issue-1028-round2-no.png)
+5. **Sieve** added the group orders ("heard in three notes"), no names.
+6. **Mimic** planned night-shift days from the fact added by hand.
+   ![plan](issue-1028-round2-mimic.png)
+7. **Lines for Doodle** (clash, private notes): mostly lost or said without
+   the clash. ![lost](issue-1028-round2-line-two.png)
+
+### Fixed while checking
+
+Nothing kept. Two wording tries for the lines (and one line a turn) did not
+make Doodle say them reliably and were taken out again.
