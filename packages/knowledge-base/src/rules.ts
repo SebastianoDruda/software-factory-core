@@ -228,9 +228,12 @@ function decisionsProblems(
 // A page of a knowledge base past a screen or two; the list of decisions and
 // the overviews grow with each page, and nobody writes them by hand.
 function pageLength(file: string, inside: string, text: string): Problem[] {
-  return DECISION_LIST.test(inside) || isOverview(text)
+  if (DECISION_LIST.test(inside) || isOverview(text)) return [];
+  // A decision is a record, written once: nobody goes back to shorten it.
+  const paragraphs = inside.startsWith("decisions/")
     ? []
-    : lengthHint(file, text);
+    : paragraphHint(file, text);
+  return [...lengthHint(file, text), ...paragraphs];
 }
 
 // The overviews that are not what their pages say.
@@ -276,9 +279,6 @@ export function checkRules(
     if (place.inside.startsWith("sources/")) continue;
     problems.push(...runHeadings(file, text));
     problems.push(...pageLength(file, place.inside, text));
-    // A decision is a record, written once: nobody goes back to split it.
-    if (!place.inside.startsWith("decisions/"))
-      problems.push(...paragraphHint(file, text));
     if (place.inside !== "index.md" && !linked.has(file))
       problems.push({
         file,
