@@ -24,6 +24,7 @@ import {
   writtenLists,
 } from "./decisions.ts";
 import { isOverview, writtenOverview } from "./overviews.ts";
+import { paragraphHint } from "./paragraphs.ts";
 import type { Problem } from "./problem.ts";
 
 const KINDS: Record<string, string> = {
@@ -275,6 +276,9 @@ export function checkRules(
     if (place.inside.startsWith("sources/")) continue;
     problems.push(...runHeadings(file, text));
     problems.push(...pageLength(file, place.inside, text));
+    // A decision is a record, written once: nobody goes back to split it.
+    if (!place.inside.startsWith("decisions/"))
+      problems.push(...paragraphHint(file, text));
     if (place.inside !== "index.md" && !linked.has(file))
       problems.push({
         file,
