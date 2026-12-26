@@ -4,77 +4,101 @@
 
 **Type:** Reference · Answers: when is a card stuck, what does the board show, and how does the owner answer?
 
-A card is stuck only when a person is needed: there is something to decide,
-something only a person can do (a key, a login), the same thing went wrong
-three times, or the builder used its sessions up. The builder says why on the
-card, labels it `factory: stuck` and moves it to Backlog. Something that only
-waits (a full disk, no internet, the AI's limit, a failed try) is a
-[pause](stuck-and-paused-cards.md), and the card stays in Building.
+A card is stuck only when a person is needed. It moves to Backlog with the
+reason on it and shows in the **Stuck** bar above the board, where you answer
+it or close it.
 
-## The bar
+```mermaid
+flowchart TD
+  A[Bolt cannot go on] --> B[Backlog, in the Stuck bar]
+  B -->|You answer| C[To do]
+  B -->|Close card| D[Done]
+```
 
-The board judges its cards only while Bolt (or Sprocket on the cards) is
-switched on, so the bar fills only then.
+## When a card gets stuck
 
-While a card waits, an amber **Stuck** bar is above the board with how many
-wait for you, one tile each: its kind, how long it has waited and its title
-(`stuck-bar.tsx`). Wide screens put the tiles side by side, a phone stacks
-them. A stuck card the board still keeps in Building or Review is listed too,
-when the builder's last word on it is a stop.
+- There is something for you to decide.
+- Only a person can do something: a key, a login, an access.
+- The [same thing failed three times](stuck-and-paused-cards.md#something-went-wrong).
+- The checks stayed red after their rounds of fixing.
+- Mimic still finds it broken after sending it back twice.
+- A clash with main could not be settled.
+- Bolt used all five sessions, or two in a row added nothing.
+- The card's branch is open by hand in a folder that is not the factory's, also
+  when it was opened after Bolt took the card.
+- Its [plan still leaves a decision to you](ready-cards.md).
 
-| Kind                    | When                                                  |
-| ----------------------- | ----------------------------------------------------- |
-| Your decision (blue)    | the agent asked `decide`, or an older question        |
-| Needs something (amber) | the agent asked `need`: a key, a login, an access     |
-| Could not finish (red)  | it asked `cant`, or the same thing failed three times |
-| Out of sessions (grey)  | it used its five sessions                             |
+Something that only waits (a full disk, no internet, the AI's limit) is a
+[pause](stuck-and-paused-cards.md), and the card stays in Building. What Bolt
+did so far is saved ([working copies](../copies/build-copies.md)).
 
-## The popup
+## What the Stuck bar shows
 
-Tapping a tile opens a small popup (`stuck-popup.tsx`): the kind and number,
-the question, why in a sentence or two, the rest behind **Read more**, the
-ready answers (the asker's pick first, marked **Suggested**; a tap sends it),
-a field for your own words with **Send answer**, **Ask Sprocket** and **Close
-card**. A card out of sessions, or one that could not finish and offers no
-answer, has **Let it try again**.
+The bar is there only while a card waits. It says how many wait for you, with
+one tile each: its kind, how long it has waited and its title.
 
-An answered card leaves the bar at once and says "Your answer is with Bolt: …"
-on the board while the builder has it. Moving the card to To do on the board
-hands it back the same way.
+| Kind                    | When                                         |
+| ----------------------- | -------------------------------------------- |
+| Your decision (blue)    | there is something for you to decide         |
+| Needs something (amber) | a key, a login, an access, or a held branch  |
+| Could not finish (red)  | it cannot be done, or failed again and again |
+| Out of sessions (grey)  | Bolt used its five sessions                  |
 
-- **Ask Sprocket** opens Sprocket's conversation about the card: Sprocket
-  looks at the card and its branch, and sends the agreed answer on.
-- **Close card** closes it where it is tracked, as **Already done** or **Not
-  needed**, with a line on the card saying which, and moves it to Done.
-- A card whose branch is open by hand in a copy outside the factory's says
-  where. **Take it back**, shown only while that copy has nothing uncommitted,
-  detaches that copy at its commit and moves the card to To do
-  ([decision 0071](../../../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).
+A stuck card still in Building or Review is listed too, when Bolt's last word
+on it is a stop. The bar fills only while Bolt (or Sprocket on the cards) is
+switched on.
 
-Unfinished work is saved ([the builder's working copies](../copies/build-copies.md)). A
-plan that still leaves a decision to the owner puts its card here before the
-builder takes it: [ready cards](ready-cards.md).
+## When you open a tile
 
-## How a step ends
+A small popup shows the question, why in a sentence or two, and the rest behind
+**Read more**. Then:
 
-With one word (`done`) or a question (`ask`): [the tools of a
-step](card-page.md#the-tools-of-a-step). A question's first paragraph is the
-question, the second says why, the rest is behind Read more, and a numbered
-list, if there is one, is the ready answers, each with one short line.
+- **A ready answer:** a tap sends it. The pick of whoever asked is first, marked
+  **Suggested**.
+- **Your own words:** write them and press **Send answer**.
+- **Let it try again:** for a card out of sessions, or one that could not
+  finish and offers no answer.
+- **Ask Sprocket:** opens a conversation with Sprocket about the card.
+  Once you agree on the words, Sprocket sends your answer.
+- **Close card:** choose **Already done** or **Not needed**. The card is closed
+  where it is tracked, says which, and moves to Done.
+- **Take it back:** for a branch open by hand, only while that folder has
+  nothing uncommitted. The folder lets go of the branch and the card moves to
+  To do.
 
-A factory problem of the project's or this computer's (a missing program, a
-failed install) is also reported in the project's Signals. One with Kobble
-itself (the agent then gives `kobble_title`, `kobble_what` and
-`kobble_expected`, in general words) goes to Kobble's public
-[feedback board](../../everywhere/feedback-board.md) instead, only while sending Kobble's
-problems is switched on
-([decision 0092](../../../../decisions/0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md)).
+An answered card leaves the bar at once. The board shows "Your answer is with
+Bolt: …" while Bolt has it. Moving a stuck card to To do yourself also hands it
+back.
 
-## Where it lives
+## For agents
 
-`packages/server/src/extensions/factory/builder/` (`ask.ts`, `answer.ts`,
-`stopping.ts`, `problem-signal.ts`); the page:
-`packages/dashboard/src/extensions/factory/` (`stuck-bar.tsx`,
-`stuck-popup.tsx`, `stuck-kind.tsx`, `stuck-close-card.tsx`) and
-`lib/stuck-view.ts`. How it looks: [stuck, paused,
-failed](../../../ui/patterns/stuck.md).
+| What      | Where                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| The rules | `packages/server/src/extensions/factory/builder/`: `stopping.ts`, `decide.ts` (`stuckOf`), `ask.ts`, `answer.ts`, `by-hand.ts` |
+| Controls  | `builder/card-controls.ts` (Take it back, Close card), `board-work.ts` (`answer`)                                              |
+| The page  | `packages/dashboard/src/extensions/factory/` (`stuck-bar.tsx`, `stuck-popup.tsx`, `stuck-kind.tsx`, `stuck-close-card.tsx`)    |
+| Words     | `packages/dashboard/src/lib/stuck-view.ts` (kind, reason, time)                                                                |
+
+- The card gets the `factory: stuck` label.
+- How it looks: [stuck, paused, failed](../../../ui/patterns/stuck.md).
+- **Tested:** `card-controls.test.ts` (Take it back, Close card),
+  `stuck-view.test.ts` and `card-view.test.ts` in the page.
+
+### How a step ends
+
+A step ends with one word (`done`) or a question (`ask`): see [the tools of a
+step](card-page.md#the-tools-of-a-step). In a question:
+
+- The first paragraph is the question, the second says why.
+- The rest is behind **Read more**.
+- A numbered list, if any, is the ready answers, each with one short line.
+
+A problem of the project's or this computer's (a failed install, a program that
+did not start) is also reported in the project's Signals.
+
+A problem with Kobble itself goes to Kobble's public
+[feedback board](../../everywhere/feedback-board.md) instead, only while sending
+Kobble's problems is on. The agent then gives `kobble_title`, `kobble_what` and
+`kobble_expected`, in general words. The code is in `builder/problem-signal.ts`.
+
+**Why:** [take back a stuck card](../../../../decisions/0071-the-owner-pauses-and-takes-back-cards.md), [Kobble's own problems](../../../../decisions/0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md)

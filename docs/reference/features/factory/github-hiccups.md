@@ -2,70 +2,89 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: what does the builder do when GitHub answers late, with an error page, or not at all, and what does a card that pauses on it keep?
+**Type:** Reference · Answers: what does Bolt do when GitHub answers late, with an error page, or not at all, and what does a card that pauses on it keep?
 
-## What counts
+A hiccup at GitHub does not fail a card. The factory asks again, then pauses it
+for ten minutes and carries on by itself, keeping what was built.
 
-GitHub answering late, with an error page (500, 502, 503, 504, an unfinished
-query), to its CLI or to git, or the connection dropping, is a hiccup, not a
-failure of the card (`hiccup`, `gitHiccup` in `packages/server/src/refused.ts`).
-A TLS handshake that timed out, a lookup that failed, a context that ran out
-of time and GitHub's own "Internal Server Error" count too. GitHub's hourly
-limit is a pause of its own (every card waits), and a refusal (a missing
-right, "no commits") is neither: it stays what it is.
+```mermaid
+flowchart TD
+  A[GitHub does not answer] --> B[Ask again]
+  B --> C{Answered?}
+  C -->|yes| D[Card goes on]
+  C -->|no| E[Pause 10 minutes]
+  E --> D
+```
 
-## Trying again, then pausing
+## What counts as a hiccup
 
-Each call the take step makes (reading the card, moving it, saying it
-started, looking for its pull request) and each call that opens the pull
-request is asked up to four times, waiting 5, 15 and 45 seconds in between;
-the card's activity says "GitHub did not answer, trying again"
-(`codeHostCall` in `packages/server/src/code-host-calls.ts`). Still failing, the card
-pauses ten minutes, never stuck, and the factory carries on with it by
-itself, like after Claude's usage limit; a comment on the card makes it try
-sooner. Its run is closed at once, with the step that failed `stopped`.
+- A late answer, or a dropped connection, to GitHub's command line or to git.
+- An error page (500, 502, 503, 504), "Internal Server Error", or a query
+  GitHub could not finish.
+- A connection that could not be set up: a timed-out handshake, a failed lookup
+  or a request that ran out of time.
+- GitHub closing the connection ("closed by remote host"), unless git also says
+  it failed to push some refs. Then a git hook only printed those words.
 
-The All tests step asks the same way for what it needs from GitHub: the
-repository's main branch, whether this factory still has the card, and the
-push of the checked work. Only the call that got no answer is made again: the
-checks run once, and the card's work is committed once. The push of Kobble's
-own upgrade is tried again the same way, and goes through the same code as a
-card's (`packages/server/src/push.ts`). GitHub hanging up on the connection
-("closed by remote host") counts as a hiccup, unless git also says it failed
-to push some refs: then a hook only printed those words.
+Two things are not hiccups:
 
-## The time limit
+- **The hourly limit** is a pause of its own: every card waits.
+- **A refusal**, such as a missing right or "no commits", stays a refusal.
 
-Each try has 60 seconds (four minutes for opening the pull request as a
-whole), counted from the call itself, not from an earlier moment: a timer set
-before a long stop or a sleep rings early, reads the clock, finds the call
-younger than its limit and is set again for the rest (`stopAfter` in
-`packages/server/src/time-limit.ts`). `realCli`, which runs `gh`, counts the
-same way. In the checks step these tries add no limit of their own: a push
-runs the repository's git hooks, which may take long, and `gh` has its limit
-already. Three runs once stopped milliseconds after they started, with the
-timeout message, because the limit was counted from an earlier moment.
+## When it asks again
 
-## Keeping what was built
+A call is made up to four times, waiting 5, 15 and 45 seconds in between. The
+card's activity says "GitHub did not answer, trying again". This covers:
 
-A card that pauses while its pull request is opened keeps what it built: its
-run records the commit the checks passed on and the description
-(`pullRequestLeft` in `builder/build-runs.ts`). When the pause ends, the next
-job takes the card and only opens the pull request: no turn of the builder,
-no browser test, no check again (`builder/only-pull-request.ts`). It does
-that only while the owner wrote nothing on the card since the factory's last
-note and the branch is still the commit the checks passed on; otherwise the
-whole line walks, as for any card. A pause is only the factory's: the owner's
-Pause stays open for Resume (`builder/holds.ts`).
+- taking a card: looking for its pull request, moving it and saying it started;
+- handing it over: the pull request and **Can it be merged?**. The merge itself
+  is asked only once: if it fails, the card waits in Review;
+- **All tests**: what it needs from GitHub, and the push;
+- the push of Kobble's own upgrade.
 
-## Checked
+Only the call that got no answer is made again. The checks run once, and the
+work is committed once. A hiccup anywhere else pauses the card straight away.
 
-`passing-github-errors.test.ts`: a call tried again with a growing wait and
-ending as Slow; the limit counted from the call under a jumping clock; a take
-that fails once and is built; a take that keeps failing, paused with its run
-closed; a pull request that gets a 502 once and opens without the checks
-running again; one still failing, paused, then only opened.
-`checks-github-silent.test.ts`: one answer or one push missed during the
-checks, and the card goes on; a push that never gets through, paused, carried
-on by itself after ten minutes. `slow-github.test.ts`: the words that make a
-hiccup.
+Each try has 60 seconds, and opening the pull request as a whole has four
+minutes. The tries during **All tests** have no limit of their own, because a
+push runs the repository's git hooks, which may take long.
+
+## When the card pauses
+
+The card pauses for ten minutes, never stuck, and the factory carries on with
+it by itself. A comment on the card ends the pause sooner.
+
+A card that pauses while it is handed over keeps what it built. When the pause
+ends, the factory only hands it over: no new build. Tests run again only when the code
+has to change, for example because main moved.
+
+That holds only while you wrote nothing on the card since the factory's last
+note, and the branch is still where the checks passed. Otherwise the card walks
+the whole line.
+
+Your own **Pause** is different: the card waits for **Resume**.
+
+## For agents
+
+| What                   | Where                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| What counts            | `hiccup`, `gitHiccup` in `packages/server/src/refused.ts`                        |
+| Trying again           | `codeHostCall` in `packages/server/src/code-host-calls.ts`                       |
+| Time limits            | `stopAfter` in `packages/server/src/time-limit.ts`; `realCli` in `github-cli.ts` |
+| The push               | `packages/server/src/push.ts`, used by cards and Kobble's upgrade                |
+| The pause              | `packages/server/src/extensions/factory/builder/usage-limit.ts` (`slowPause`)    |
+| Keeping what was built | `builder/build-runs.ts` (`pullRequestLeft`), `builder/only-pull-request.ts`      |
+
+- A time limit counts from the call itself. A timer that rings early, after a
+  long stop or sleep, is set again for the rest.
+- The paused card's run is closed at once, its step marked `stopped`. The
+  owner's **Pause** keeps the run open (`builder/holds.ts`).
+
+**Checked by tests:**
+
+- `passing-github-errors.test.ts`: the growing waits ending as `Slow`, the limit
+  under a jumping clock, a take that fails once or keeps failing, and a pull
+  request that fails once or keeps failing.
+- `checks-github-silent.test.ts`: an answer or a push missed during the checks,
+  and a push that never gets through.
+- `slow-github.test.ts`: the words that make a hiccup.

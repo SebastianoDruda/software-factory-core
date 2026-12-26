@@ -4,50 +4,69 @@
 
 **Type:** Reference · Answers: how does the owner move a card that another computer's factory holds to this computer's factory, and what does it check?
 
-Several factories may build from one board, and each card has one owner: the
-factory named by `refs/kobble/claims/issue-<n>` on origin
-([decision 0108](../../../../decisions/0108-one-card-one-owner-one-folder.md)). A
-factory takes a card by making that ref, which git allows only while it is not
-there, before it writes or copies anything; a card paused there stays its own.
-The ref goes when the card leaves building; on a card in To do that is this
-factory's (Build here) it stays until the card is built.
+Press **Build here** in the card's panel. The card moves to To do, and this
+computer's factory builds it, carrying on from what the other one pushed or
+saved.
 
-When that computer cannot work (its usage limit is reached, it is switched
-off), **Build here** in the card's panel, shown only on a card in Building the
-board says another factory holds (known to the page only while this factory's
-builder is on), beside the card's other controls, takes it over: the claim
-moves to this factory, a note marked `moved-back` says "Taken over by
-\<account\>'s factory, from \<account\>'s", and the card goes to To do, where
-this factory builds it next. When the card changes hands at that very moment,
-the button says so and nothing is written. The other factory leaves the card:
-it saves nothing over it and stops before it would push the branch. A session
-running there goes on until then.
+```mermaid
+flowchart TD
+  A[Card built on another computer] -->|Build here| B[This factory owns it]
+  B --> C[To do]
+  C --> D[Built here, from the saved work]
+```
 
-The build carries on from what the other factory pushed, or saved when its
-build stopped ([the builder's working copies](../copies/build-copies.md)); the note says
-when there is some. Work it did since its last stop stays in its own folder.
-**Back to To do** on a card the owner paused writes the same mark, and the
-factory lets go of the card with its next reading of the board, once its work
-is saved (`letGo` in `card-copies.ts`). A claim older
-than ten minutes on a card in To do was left behind: the next factory takes
-it. A card this factory holds, or one nobody holds, refuses Build here
-(`builder/card-controls.ts`, `POST /api/work/build-here`).
+## One card, one owner
 
-## Where it lives
+Several factories may build from one board. A factory takes a card before it
+writes or copies anything, and only one of them can. A card it paused stays its
+own. It lets go when the card leaves building.
 
-| Part      | Where                                                                                                                                                                  |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The rules | `packages/server/src/extensions/factory/builder/`: `card-controls.ts` (`buildHere`), `claims.ts`, `card-refs.ts`, `owned.ts`; the comment: `claim.ts`, `who-builds.ts` |
-| The route | `packages/server/src/extensions/factory/card-control-routes.ts` (`POST /api/work/build-here`)                                                                          |
-| The page  | `packages/dashboard/src/extensions/factory/` (`card-controls.tsx`, `card-view.ts`: `canBuildHere`)                                                                     |
+## When you press Build here
 
-## Checked and not checked
+Use it when the other computer cannot work: its usage limit is reached, or it
+is off. The button is only on a card in Building that the board shows another
+factory holds.
 
-Checked by tests: Build here on a card another factory holds, refused on one
-this factory holds or nobody does, the branch said when it has work, and the
-claim gone after a take-over or Back to To do (`build-here.test.ts`,
-`claim.test.ts`); Build here shown only on such a card (`card-view.test.ts`).
-Checked by eye in the demo's stand-in board, with the builder's reading made up
-([the run](../../../../../factory/runs/issue-447-build-here.md)). Not checked: a card
-whose branch was pushed, in a real build; the builder starting the taken-over
-card. The "take over all paused cards" button is not built.
+1. This factory takes the card over.
+2. The card says "Taken over by …'s factory, from …'s", and whether its branch
+   already has work.
+3. The card goes to To do and is built when its turn comes
+   ([the order of To do](to-do-order.md)).
+
+If the card changed hands at that very moment, the button says so and nothing is
+written. A card this factory holds, or nobody holds, refuses Build here.
+
+## What the other computer does
+
+- It saves nothing over the card and stops before it would push the branch.
+- A session running there goes on until then.
+- Work it did since its last stop stays in its own folder.
+
+## When a card is let go without Build here
+
+- **Back to To do** on a card you paused: the factory lets go with its next
+  reading of the board, once the work is saved.
+- A card in To do still claimed after ten minutes counts as left behind, and the
+  next factory takes it.
+
+## For agents
+
+| What      | Where                                                                                                                                                    |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The rules | `packages/server/src/extensions/factory/builder/`: `card-controls.ts` (`buildHere`), `claims.ts`, `card-refs.ts`, `owned.ts`, `card-copies.ts` (`letGo`) |
+| Who shows | `builder/claim.ts`, `who-builds.ts`                                                                                                                      |
+| The route | `packages/server/src/extensions/factory/card-control-routes.ts` (`POST /api/work/build-here`)                                                            |
+| The page  | `packages/dashboard/src/extensions/factory/` (`card-controls.tsx`, `card-view.ts`: `canBuildHere`)                                                       |
+
+- The claim is the git ref `refs/kobble/claims/issue-<n>` on origin, made only
+  while it is not there. Build here moves it from the value it had.
+- Build here and Back to To do mark their note `moved-back`.
+- **Tested:** `build-here.test.ts`, `claim.test.ts`, and `card-view.test.ts` in
+  the page (the button only on such a card).
+- **Seen by eye** in the demo's stand-in board, with a made-up reading
+  ([the run](../../../../../factory/runs/issue-447-build-here.md)).
+- **Not tested:** a real build of a pushed branch, and Bolt starting the
+  taken-over card.
+- **Not built:** taking over all paused cards at once.
+
+**Why:** [one card, one owner, one folder](../../../../decisions/0108-one-card-one-owner-one-folder.md)

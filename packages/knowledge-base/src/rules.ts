@@ -24,6 +24,7 @@ import {
   writtenLists,
 } from "./decisions.ts";
 import { isOverview, writtenOverview } from "./overviews.ts";
+import { paragraphHint } from "./paragraphs.ts";
 import type { Problem } from "./problem.ts";
 
 const KINDS: Record<string, string> = {
@@ -227,9 +228,12 @@ function decisionsProblems(
 // A page of a knowledge base past a screen or two; the list of decisions and
 // the overviews grow with each page, and nobody writes them by hand.
 function pageLength(file: string, inside: string, text: string): Problem[] {
-  return DECISION_LIST.test(inside) || isOverview(text)
+  if (DECISION_LIST.test(inside) || isOverview(text)) return [];
+  // A decision is a record, written once: nobody goes back to shorten it.
+  const paragraphs = inside.startsWith("decisions/")
     ? []
-    : lengthHint(file, text);
+    : paragraphHint(file, text);
+  return [...lengthHint(file, text), ...paragraphs];
 }
 
 // The overviews that are not what their pages say.

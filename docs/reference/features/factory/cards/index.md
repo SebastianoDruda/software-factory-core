@@ -20,12 +20,11 @@
 - [Ready cards](ready-cards.md): when does a card go to Ready, and what happens
   to a plan that still leaves a decision to the owner?
 - [Planned cards](planned-cards.md): what is a Planned card, who makes one, and
-  how does the builder come to build it?
-- [The order of To do](to-do-order.md): which card does the builder take next,
-  and how is that changed?
-- [Stuck and paused cards](stuck-and-paused-cards.md): what happens to a card
-  the builder got stuck on, and how does the owner pause a building card, take a
-  card back or close it from the board?
+  how does Bolt come to build it?
+- [The order of To do](to-do-order.md): which card does Bolt take next, and how
+  is that changed?
+- [Paused cards](stuck-and-paused-cards.md): when does a card pause, how does
+  the owner pause one or carry it on, and when does it carry on by itself?
 - [Stuck cards](stuck-cards.md): when is a card stuck, what does the board show,
   and how does the owner answer?
 - [Taking over a card](taking-over-a-card.md): how does the owner move a card

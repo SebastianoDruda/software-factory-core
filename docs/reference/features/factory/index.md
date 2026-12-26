@@ -13,10 +13,10 @@
   when a card is stuck?
 - [How it builds: the build line's dialog](how-it-builds.md): what does How it
   builds show of the line a card walks, and of its last runs?
-- [The builder](builder.md): how does Bolt work the cards in To do, and how do
-  two factories share a board?
+- [Bolt, the builder](builder.md): how does Bolt work the cards in To do, and
+  how do two factories share a board?
 - [Reading the board](board-reading.md): how often is the board read, and what
-  does that cost of GitHub's limits?
+  does a reading ask of GitHub?
 - [The build line](build-line.md): which steps does a card go through from To do
   to Review or Done, when are the tests run and the feature tried, and what can
   a team change?
@@ -24,11 +24,13 @@
   on the same card and its folder, and when does a card end without one?
 - [Merging](merging.md): when does a card's work go into main: on **Merge**, or
   by itself once Mimic says it works, and what happens when it clashes?
-- [When GitHub hiccups](github-hiccups.md): what does the builder do when GitHub
+- [Cards tested together](merging-together.md): what happens when several cards
+  wait to be merged at once?
+- [When GitHub hiccups](github-hiccups.md): what does Bolt do when GitHub
   answers late, with an error page, or not at all, and what does a card that
   pauses on it keep?
-- [Factory readiness and run history](factory-history.md): what does the Factory
-  prepare, and how can I see why it stopped?
+- [Stuck cards and run history](factory-history.md): how can I see why a card
+  stopped, and what the runs before did?
 - [Keys a product needs](factory-keys.md): what happens when a product needs a
   key or a test account only its owner can get, where the owner sets it, and who
   gets it?
