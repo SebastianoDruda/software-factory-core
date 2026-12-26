@@ -93,3 +93,4 @@ one choice each, with the options considered and the reasons.
 - [1054: What exists is real, what is new is mocked](1054-real-backend-only-the-new-is-mocked.md)
 - [1067: Docs in folders by area, with overviews written from the pages](1067-docs-in-folders.md)
 - [1068: The design guide's examples are Markdown, built into Kobble](1068-docs-page-examples.md)
+- [1106: The pages a change concerns are those that name its files](1106-pages-that-name-what-changed.md)

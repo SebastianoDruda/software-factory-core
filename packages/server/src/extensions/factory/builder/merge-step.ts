@@ -10,6 +10,7 @@
 import { retryWhileLocked, run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
+import { afterMerge, stillOpen } from "../../../cards/part-left.ts";
 import { MEMORY_PATH } from "../../../memory/files.ts";
 import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
@@ -75,12 +76,14 @@ export async function mergeCard(
     }
     const note = await comparedWithChecked(tools, copy, commit, pr.url);
     const kept = await keptPage(tools, copy);
-    await calls.call(() => tools.cards.move(card.number, "done"));
+    const left = tools.left();
+    await calls.call(() => tools.cards.move(card.number, afterMerge(left)));
     await calls.call(() =>
       tools.say(
         [
           `${says}. ${pr.url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
           tools.changed?.() ?? "",
+          stillOpen(left),
           note,
           kept,
         ]

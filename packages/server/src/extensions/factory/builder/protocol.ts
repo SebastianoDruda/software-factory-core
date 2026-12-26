@@ -53,6 +53,8 @@ export const NOTES = [
   "tried",
   // Resolve brought the newest main in and all tests pass (merge-run.ts).
   "caught-up",
+  // Whether parts of the card are still to do (cards/part-left.ts).
+  "part",
 ] as const;
 export type Note = (typeof NOTES)[number];
 
@@ -63,6 +65,7 @@ export const REPORTS: readonly Note[] = [
   "paused",
   "held",
   "replied",
+  "part",
 ];
 export const OWNING_NOTES: readonly Note[] = NOTES.filter(
   (note) => !REPORTS.includes(note),

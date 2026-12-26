@@ -70,7 +70,8 @@ function cantKnow({ card, copy }: FirstMessage): string {
 - Your copy is \`${copy}\`, on branch \`${branchOf(card.number)}\`. Other cards are built at the same time in other copies: never touch theirs, and never stop a program you didn't start.
 - The card's page is \`${page}\`; \`note\` writes it. Its pictures go beside it, named \`issue-${String(card.number)}-<what>.png\`.
 - The factory does every push and everything on GitHub: commit, never \`git push\` or \`gh\`. Never begin a command with \`cd\`.
-- Try things in \`${join(copy, FACTORY_FOLDER, "scratch")}\`, which git ignores; a folder outside your copy is refused.`;
+- Try things in \`${join(copy, FACTORY_FOLDER, "scratch")}\`, which git ignores; a folder outside your copy is refused.
+- A fault you notice beside this card and leave gets its own card, unless \`npx software-factory card list\` has it: \`card new <title> --body-file <file> --found-while ${String(card.number)}\`. Three at most; no wishes or taste.`;
 }
 
 function endSection({ step }: FirstMessage): string {

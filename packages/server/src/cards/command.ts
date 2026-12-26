@@ -16,6 +16,7 @@ import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
 import { Refused } from "../refused.ts";
 import type { Cards } from "./cards.ts";
 import { cardsFor } from "./cards-for.ts";
+import { boardFolderOf } from "./project-board.ts";
 import {
   CARD_NUMBERS,
   CARD_USAGE,
@@ -140,7 +141,7 @@ function cardsHere(
   if (!root)
     throw new Refused("There is no factory here: run it in a project.");
   const slots = slotFillers(modules);
-  const found = cardsFor(root, slots.tasks);
+  const found = cardsFor(boardFolderOf(root), slots.tasks);
   if ("problem" in found) throw new Refused(found.problem);
   const host = codeHostFor(
     root,

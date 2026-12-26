@@ -2,6 +2,7 @@
 // open pull request, each one that clashes with main settled first.
 
 import { branchOf } from "../../../cards/cards.ts";
+import { afterMerge, leftOf } from "../../../cards/part-left.ts";
 import type { BoardCard } from "./decide.ts";
 import { clashesWithMain, fetch } from "./group-copy.ts";
 import { Held } from "./holds.ts";
@@ -20,7 +21,8 @@ export async function openOnly(
       open.push(card);
       continue;
     }
-    if (pr?.state === "MERGED") await options.cards.move(card.number, "done");
+    if (pr?.state === "MERGED")
+      await options.cards.move(card.number, afterMerge(leftOf(card.thread)));
     done.push(card.number);
   }
   return open;

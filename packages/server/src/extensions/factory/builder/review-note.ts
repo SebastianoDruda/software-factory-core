@@ -13,6 +13,7 @@ import type {
   Verdict,
 } from "../../../page-view.ts";
 import { BROWSER_ONLY, VERDICTS } from "../../../page-view.ts";
+import { LEFT_MARKS } from "../../../cards/part-left.ts";
 import { provenOf } from "./page.ts";
 import { readNote } from "./protocol.ts";
 
@@ -32,7 +33,8 @@ const NOT_PROVEN = /<!-- software-factory:not-proven (\S+) -->/;
 const MARKS =
   /<!-- software-factory:(?:page|proof|not-proven|not-checked|learned|answer) \S+ -->/g;
 
-export const withoutReviewMarks = (text: string) => text.replace(MARKS, "");
+export const withoutReviewMarks = (text: string) =>
+  text.replace(MARKS, "").replace(LEFT_MARKS, "");
 
 export function pageMark(reviewed: Reviewed): string {
   return `<!-- software-factory:page ${encodeURIComponent(JSON.stringify(reviewed))} -->`;

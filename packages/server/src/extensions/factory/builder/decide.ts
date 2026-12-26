@@ -18,6 +18,7 @@ import { takenByAnother } from "./claim.ts";
 import { heldNow } from "./holds.ts";
 import type { Message } from "../../../code-host.ts";
 import { readFinish } from "./finish-mark.ts";
+import { leftOf } from "../../../cards/part-left.ts";
 import {
   AGREEMENT_NOTES,
   type Ask,
@@ -114,15 +115,34 @@ export function decide(
   };
 }
 
-// Closed where it is tracked, or its pull request merged.
-function isFinished(card: Pick<BoardCard, "closed" | "pullRequest">): boolean {
-  return card.closed || card.pullRequest?.state === "MERGED";
+// Closed where it is tracked, or its pull request merged with nothing of
+// the card left to do.
+function isFinished(
+  card: Pick<BoardCard, "closed" | "pullRequest"> &
+    Partial<Pick<BoardCard, "thread">>,
+): boolean {
+  return (
+    card.closed ||
+    (card.pullRequest?.state === "MERGED" && !leftOf(card.thread ?? []))
+  );
+}
+
+// Merged with parts still to do, and still where it waited for the merge: it
+// goes to the Backlog, for the owner to say when the rest is built.
+function mergedInPart(card: BoardCard): boolean {
+  if (card.pullRequest?.state !== "MERGED" || !leftOf(card.thread))
+    return false;
+  if (card.stage === "review") return true;
+  return (
+    card.stage === "doing" && lastNote(card.thread, OWNING_NOTES) === "merged"
+  );
 }
 
 // A card Kobble waits for an answer about, once it is finished or in Done:
 // it stays in Done with "did it work?" until a person answers.
 export function asksIfItWorked(
-  card: Pick<BoardCard, "closed" | "pullRequest" | "stage" | "awaitsAnswer">,
+  card: Pick<BoardCard, "closed" | "pullRequest" | "stage" | "awaitsAnswer"> &
+    Partial<Pick<BoardCard, "thread">>,
 ): boolean {
   return card.awaitsAnswer && (isFinished(card) || card.stage === "done");
 }
@@ -140,7 +160,7 @@ function look(
       found.moves.push({ number: card.number, stage: "done" });
     return;
   }
-  if (card.stage === null) {
+  if (card.stage === null || mergedInPart(card)) {
     found.moves.push({ number: card.number, stage: "backlog" });
     return;
   }
@@ -287,9 +307,11 @@ const HANDED_OVER: readonly Note[] = ["review-ready", "merge-again"];
 // all, when an earlier release sent it back). Any other word is a change, built
 // on the whole line. (Resolve is only offered on an open pull request.)
 export function onlyCatchesUp(
-  card: Pick<BoardCard, "thread">,
+  card: Pick<BoardCard, "thread"> & Partial<Pick<BoardCard, "pullRequest">>,
   asks: readonly string[],
 ): boolean {
+  // Its request merged with parts left: what comes now is building.
+  if (card.pullRequest?.state === "MERGED" && leftOf(card.thread)) return false;
   const at = card.thread.findLastIndex((m) => {
     const note = readNote(m.body);
     return note !== null && HANDED_OVER.includes(note);

@@ -14,6 +14,8 @@ import {
 import { type Found, linesOf, proven } from "./check-stage.ts";
 
 const FOUND = "FOUND: ";
+// What of the card a pretend Build leaves unbuilt.
+export const STILL_TO_DO = "STILL TO DO: ";
 // With "needs you": the sentence for the person.
 export const DECIDE = "DECIDE: ";
 
@@ -28,12 +30,14 @@ function read(said: string) {
   const status = /^STATUS: ([a-z-]+)$/.exec(lines.at(-1) ?? "")?.[1];
   const result = lines.find((line) => line.startsWith(FOUND));
   const decide = lines.find((line) => line.startsWith(DECIDE));
+  const left = lines.find((line) => line.startsWith(STILL_TO_DO));
   return {
     status: status ?? null,
+    left: left ? { still_to_do: left.slice(STILL_TO_DO.length) } : {},
     decide: decide ? { to_decide: decide.slice(DECIDE.length) } : {},
     text: lines
       .slice(0, -1)
-      .filter((line) => line !== result && line !== decide)
+      .filter((line) => ![result, decide, left].includes(line))
       .join("\n")
       .trim(),
     found: result ? (JSON.parse(result.slice(FOUND.length)) as Found) : null,
@@ -93,7 +97,7 @@ export async function finishLike(
   options: RunOptions,
   said: string,
 ): Promise<void> {
-  const { text, status, found: seen, decide } = read(said);
+  const { text, status, found: seen, decide, left } = read(said);
   if (!status || status === "continue") return;
   if (!["done", "back", "needs-you", "already-done"].includes(status)) {
     await callTool(options, "ask", asked(text));
@@ -110,7 +114,7 @@ export async function finishLike(
   if (status.startsWith("already"))
     await callTool(options, "done", { word: "nothing to do" });
   else if (!trying && status === "done")
-    await callTool(options, "done", { word: "ready" });
+    await callTool(options, "done", { word: "ready", ...left });
 }
 
 // A Claude whose every turn calls the tools its words amount to.
