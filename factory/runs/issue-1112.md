@@ -50,3 +50,5 @@ I tried it on the demo project with its signals taken away. A made-up AI stood i
   - One project's factory never touches another's records.
 - The team could add an example settings file for `packages/dashboard` and `packages/server`; this copy had none.
 - Nothing for a company to do beyond restarting the factory after the update.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
