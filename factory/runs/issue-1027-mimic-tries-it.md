@@ -49,3 +49,53 @@ card runs used the first wording of the shared page; no app ran there.
 ## Later
 
 - The three #962 findings above look real on main: worth a card.
+
+## Feature check
+
+### Journeys
+
+In the copy's demo, with the real AI. Made there: cards #921 to #924 (two
+README lines, two lines on the shop's first page), three persona runs. The
+builder is off again and Testing is installed again.
+
+1. **A card while Mimic tries it** (#920 elsewhere; #922 to #924 here): board,
+   opened card, Live tab, sidebar faces. All say Mimic; Bolt rests.
+   ![live](issue-1027-check-922-panel.png)
+2. **A card and a persona run at once**: the face says "Trying #923 and testing
+   with a persona". ![both](issue-1027-check-both.png)
+3. **Review and Done**: "Mimic's page", "Try it" is only the button, in en, de,
+   it at 1440 and 390; nothing wider than the screen, no console errors.
+4. **How it builds, the kobolds panel, Settings, Sprocket** (both jobs).
+5. **Testing removed**: #924 was still tried by Mimic.
+   ![without Testing](issue-1027-check-no-testing-live.png)
+6. **A sign with the older name** "Try it" on #920 shows as "Mimic tries it".
+
+### The comparison again, with the final wording
+
+Run with `factory/scratch/compare.mjs check` (#962's code, read-only, sonnet).
+
+| Finding (of 3 runs)           | Before | Set A | Set B |
+| ----------------------------- | ------ | ----- | ----- |
+| Merge skips "merge anyway"    | 2      | 2     | 2     |
+| Merge during a Resolve lost   | 2      | 3     | 2     |
+| Stop on a waiting merge       | 2      | 0     | 2     |
+| Double order, persona's day   | 3      | 3     |       |
+
+Set A misses the plan's bar for one finding, set B meets it. The owner is
+asked. The demo's Shop has nothing to press twice, so the persona side stays
+on the made-up shop. Some of these read-only runs tried to write probe tests
+in their scratch copies; those copies are deleted.
+
+### Fixed while checking
+
+- Italian: Mimic's job sentence had the wrong plural; the two-jobs tooltip read
+  as "tries the card and with a person".
+- Two docs sentences broken by the rename (copy start, closed copies).
+
+### Later
+
+- While Mimic tries a card on another computer, the line under the stages still
+  says "Building on …'s computer".
+- How it builds shows Kobble's own page even where the project has its own.
+- #962's merge faults, and one more seen once: two cards merged at nearly the
+  same moment may skip the tests.

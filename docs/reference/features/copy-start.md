@@ -4,8 +4,8 @@
 
 **Type:** Reference · Answers: on which ports do a copy's products run, and what does the card say when they do not start?
 
-The factory starts the copy's products with a screen for Implement, the
-step Mimic, Build, a try-out and a card's **Try it** button, and stops them afterwards
+The factory starts the copy's products with a screen for Implement, Build,
+the step Mimic tries it, a try-out and a card's **Try it** button, and stops them afterwards
 (`builder/copy-servers.ts`).
 
 ## Ports of each copy's own

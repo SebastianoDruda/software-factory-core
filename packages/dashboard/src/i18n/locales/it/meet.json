@@ -17,7 +17,7 @@
     "support": "Risponde alle tue domande e raccoglie i tuoi commenti",
     "explorer": "Approfondisce le tue idee e racconta la storia dietro ognuna",
     "builder": "Costruisce le schede che hai approvato, una per una",
-    "tester": "Prova ciò che Bolt ha costruito prima che venga unito, e vive qualche giorno nella tua app come una delle tue personas per raccontare cosa hanno incontrato",
+    "tester": "Prova ciò che Bolt ha costruito prima che venga unito, e vive qualche giorno nella tua app come una delle tue personas per raccontare cosa ha incontrato",
     "releaser": "Impacchetta ciò che è stato unito nella prossima versione, con numero e note; decidi tu quando esce",
     "sorter": "Smista ciò che arriva: errori, richieste e commenti"
   },
@@ -75,6 +75,6 @@
     "atWork_other": "{{count}} al lavoro",
     "allResting": "Tutti a riposo",
     "testerCard": "Prova la #{{number}}",
-    "testerBoth": "Prova la #{{number}} e con una persona"
+    "testerBoth": "Prova la #{{number}} e testa con una persona"
   }
 }
