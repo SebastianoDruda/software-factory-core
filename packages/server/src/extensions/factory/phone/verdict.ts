@@ -7,8 +7,10 @@ import { join } from "node:path";
 
 import type { Platform } from "./computer.ts";
 
-// Why a start failed, as the page words it, with what the tool said.
-export type Why = "expo-go" | "no-boot" | "other";
+// Why a start failed, as the page words it, with what the tool said. The
+// "app-" ones are the app's: the phone itself started.
+export type Why =
+  "expo-go" | "no-boot" | "other" | "app-error" | "app-home" | "app-loading";
 
 export type Verdict = { ok: true } | { ok: false; why: Why; detail: string };
 

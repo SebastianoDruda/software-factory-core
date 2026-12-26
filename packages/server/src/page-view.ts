@@ -11,7 +11,18 @@ export type PageLine = {
 };
 
 // Why a phone app was tried in the browser only.
-export type BrowserOnly = "setup" | "memory" | "own-build";
+export const BROWSER_ONLY = [
+  "setup",
+  "memory",
+  "own-build",
+  "busy",
+  "start",
+  "crashed",
+  "app",
+  "read",
+  "late",
+] as const;
+export type BrowserOnly = (typeof BROWSER_ONLY)[number];
 
 export type Page = {
   // The first heading, without its mark; none when it has none.

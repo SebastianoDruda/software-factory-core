@@ -34,6 +34,13 @@ export class PhoneProblem extends Error {
   }
 }
 
+// The start was given up: the step ended, or a person wants the phone.
+export class Stopped extends Error {
+  constructor() {
+    super("The start was given up.");
+  }
+}
+
 export type Ran = { ok: boolean; output: string };
 
 // Every command with a time limit: adb's background service can get stuck.
@@ -61,5 +68,12 @@ export function appAddress({ port, path }: App): string {
   return `exp://127.0.0.1:${String(port)}${page}`;
 }
 
-export const pause = (ms: number) =>
-  new Promise<void>((done) => setTimeout(done, ms));
+// `stop` ends the wait early, and leaves no timer behind.
+export const pause = (ms: number, stop?: AbortSignal) =>
+  new Promise<void>((done) => {
+    const timer = setTimeout(done, ms);
+    stop?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      done();
+    });
+  });

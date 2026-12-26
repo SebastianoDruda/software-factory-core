@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 import { kobbleHome } from "@software-factory/core";
 
+import { claimed } from "../builder/job-claims.ts";
 import { startAndroid } from "./android.ts";
 import {
   type Computer,
@@ -56,7 +57,12 @@ export type PhonesOptions = {
   folder?: string;
   computer?: Computer;
   memory?: () => number;
-  start?: (platform: Platform, app: App, window: boolean) => Promise<Device>;
+  start?: (
+    platform: Platform,
+    app: App,
+    window: boolean,
+    cancelled: () => boolean,
+  ) => Promise<Device>;
   pollMs?: number;
 };
 
@@ -66,6 +72,8 @@ export class Phones {
   private readonly options: PhonesOptions;
   private readonly open_ = new Set<Session>();
   private readonly checking = new Set<Platform>();
+  private readonly starts = new Set<Promise<unknown>>();
+  private stopping = false;
 
   constructor(options: PhonesOptions = {}) {
     this.options = options;
@@ -91,13 +99,15 @@ export class Phones {
     return { platforms, dismissed: kept.dismissed === true };
   }
 
-  // The simulator an agent may be given now; why none, when none may.
+  // The simulator an agent may be given; why none, when none may. While one
+  // is on, what it takes is what the next one gets.
   usable(): { platform: Platform } | { why: "setup" | "memory" } {
     const found = this.status().platforms.find(
       (one) => one.missing.length === 0 && one.state !== "broken",
     );
     if (!found) return { why: "setup" };
-    return this.hasRoom(found.platform)
+    const on = claimed(join(this.folder, "turn"));
+    return on || this.hasRoom(found.platform)
       ? { platform: found.platform }
       : { why: "memory" };
   }
@@ -111,32 +121,58 @@ export class Phones {
     keep(this.folder, { dismissed: true });
   }
 
-  // The app on a simulator, once its turn comes; null when given up.
-  async open(asked: OpenAsked): Promise<Session | null> {
+  // The app on a simulator, once its turn comes; null when given up, also
+  // while it starts. An agent's start gives way to a person, and waits again.
+  open(asked: OpenAsked): Promise<Session | null> {
+    const opening = this.inTurn(asked);
+    this.starts.add(opening);
+    const done = () => this.starts.delete(opening);
+    void opening.then(done, done);
+    return opening;
+  }
+
+  private async inTurn(asked: OpenAsked): Promise<Session | null> {
     const { platform, app, person, window = false } = asked;
-    const turn = await takeTurn({
-      folder: this.folder,
-      person,
-      ...(asked.onWait ? { onWait: asked.onWait } : {}),
-      ...(asked.cancelled ? { cancelled: asked.cancelled } : {}),
-      ...(this.options.pollMs ? { pollMs: this.options.pollMs } : {}),
-    });
-    if (!turn) return null;
-    asked.onStart?.();
-    let device: Device;
-    try {
-      device = await this.start(platform, app, window);
-    } catch (error) {
-      turn.release();
-      keepVerdict(this.folder, platform, {
-        ok: false,
-        why: error instanceof PhoneProblem ? error.why : "other",
-        detail: error instanceof Error ? error.message : String(error),
+    const over = () => this.stopping || asked.cancelled?.() === true;
+    while (!over()) {
+      const turn = await takeTurn({
+        folder: this.folder,
+        person,
+        ...(asked.onWait ? { onWait: asked.onWait } : {}),
+        cancelled: over,
+        ...(this.options.pollMs ? { pollMs: this.options.pollMs } : {}),
       });
-      throw error;
+      if (!turn) return null;
+      asked.onStart?.();
+      const unwanted = () => over() || turn.wanted();
+      let device: Device;
+      try {
+        device = await this.start(platform, app, window, unwanted);
+      } catch (error) {
+        turn.release();
+        if (unwanted()) continue;
+        this.keepWhat(platform, error);
+        throw error;
+      }
+      if (unwanted()) {
+        await device.close().finally(turn.release);
+        continue;
+      }
+      keepVerdict(this.folder, platform, { ok: true });
+      return this.session(device, turn);
     }
-    keepVerdict(this.folder, platform, { ok: true });
-    return this.session(device, turn);
+    return null;
+  }
+
+  // An app that does not open says nothing against the phone.
+  private keepWhat(platform: Platform, error: unknown): void {
+    const why = error instanceof PhoneProblem ? error.why : "other";
+    const detail = error instanceof Error ? error.message : String(error);
+    keepVerdict(
+      this.folder,
+      platform,
+      why.startsWith("app-") ? { ok: true } : { ok: false, why, detail },
+    );
   }
 
   // A real start, then closed again: does it work? A person asked, so it
@@ -146,6 +182,7 @@ export class Phones {
     if (missingFor(platform, this.computer).length > 0) return;
     this.checking.add(platform);
     try {
+      // No ports: only the phone is started, with no app to wait for.
       const app = { port: 9, ports: [] };
       const session = await this.open({ platform, app, person });
       await session?.close();
@@ -156,19 +193,25 @@ export class Phones {
     }
   }
 
+  // Kobble stops: what starts is given up, what is on is closed.
   async closeAll(): Promise<void> {
+    this.stopping = true;
+    await Promise.allSettled([...this.starts]);
     await Promise.all([...this.open_].map((one) => one.close()));
+    this.stopping = false;
   }
 
   private async start(
     platform: Platform,
     app: App,
     window: boolean,
+    cancelled: () => boolean,
   ): Promise<Device> {
-    if (this.options.start) return this.options.start(platform, app, window);
+    if (this.options.start)
+      return this.options.start(platform, app, window, cancelled);
     return platform === "ios"
-      ? startIos(app, window)
-      : startAndroid(this.computer, app, window);
+      ? startIos(app, window, { cancelled })
+      : startAndroid(this.computer, app, window, { cancelled });
   }
 
   private session(device: Device, turn: Turn): Session {

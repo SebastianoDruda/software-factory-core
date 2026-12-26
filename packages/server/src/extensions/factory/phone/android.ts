@@ -8,29 +8,29 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { stopTree } from "@software-factory/launcher";
 
 import { androidPrograms, type Computer } from "./computer.ts";
+import { EXPO_GO, type Looking, openApp, type Phone } from "./android-app.ts";
 import {
   type App,
-  appAddress,
   command,
   type Command,
   type Device,
   pause,
   PhoneProblem,
+  Stopped,
 } from "./device.ts";
 import { openOutDoor } from "./door.ts";
 
 const CONSOLE_PORT = 5580;
-const SERIAL = `emulator-${String(CONSOLE_PORT)}`;
 const BOOT_MS = 4 * 60_000;
-const MENU_MS = 45_000;
-const EXPO_GO = "host.exp.exponent";
 
-export type Android = {
+export type Android = Looking & {
   computer: Computer;
   run: Command;
   spawn: typeof spawn;
-  pollMs: number;
-  menuMs: number;
+  // The emulator's own port on this computer.
+  consolePort: number;
+  // The start is no longer wanted: nothing of it stays on.
+  cancelled: () => boolean;
 };
 
 const real = (computer: Computer): Android => ({
@@ -38,7 +38,12 @@ const real = (computer: Computer): Android => ({
   run: command,
   spawn,
   pollMs: 1_000,
-  menuMs: MENU_MS,
+  appMs: 90_000,
+  awayMs: 10_000,
+  quietMs: 45_000,
+  menuMs: 8_000,
+  consolePort: CONSOLE_PORT,
+  cancelled: () => false,
 });
 
 export async function startAndroid(
@@ -50,7 +55,7 @@ export async function startAndroid(
   const on = { ...real(computer), ...using };
   const { adb, emulator } = androidPrograms(on.computer);
   const phone = (args: string[], limit?: number) =>
-    on.run(adb, ["-s", SERIAL, ...args], limit);
+    on.run(adb, ["-s", `emulator-${String(on.consolePort)}`, ...args], limit);
   // Only the daemon this start woke is put to sleep again.
   const woke = (await on.run(adb, ["start-server"])).output.includes(
     "daemon started",
@@ -63,6 +68,10 @@ export async function startAndroid(
     .find((line) => /^[\w.-]+$/.test(line));
   if (!avd) throw new PhoneProblem("other", "There is no virtual phone.");
   const door = await openOutDoor(new Set(app.ports));
+  if (on.cancelled()) {
+    door.close();
+    throw new Stopped();
+  }
   const running = emulatorOf(on, emulator, avd, door.port, window);
   let over = false;
   const close = async () => {
@@ -73,29 +82,32 @@ export async function startAndroid(
     door.close();
     if (woke) await on.run(adb, ["kill-server"], 15_000);
   };
+  const menu = { shut: false };
+  // While it starts, also a start no longer wanted stops it.
+  let starting = true;
+  const stopped = () => over || (starting && on.cancelled());
   const device: Device = {
     platform: "android",
     id: avd,
-    open: () => openApp(on, phone, app),
+    open: () => openApp({ phone, app, looking: on, stopped, menu }),
     onClosed: (then) => {
       void running.closed.then(then);
     },
     close,
   };
   try {
-    await booted(on, phone, running);
+    await booted(on, phone, running, stopped);
     const go = await phone(["shell", "pm", "list", "packages", EXPO_GO]);
     if (!go.output.includes(`package:${EXPO_GO}`))
       throw new PhoneProblem("expo-go", "Expo Go is not installed on it.");
     await device.open();
+    starting = false;
     return device;
   } catch (error) {
     await close();
     throw error;
   }
 }
-
-type Phone = (args: string[], limit?: number) => ReturnType<Command>;
 
 type Running = {
   closed: Promise<void>;
@@ -116,7 +128,7 @@ function emulatorOf(
   const child = on.spawn(
     emulator,
     [
-      ...["-avd", avd, "-read-only", "-port", String(CONSOLE_PORT)],
+      ...["-avd", avd, "-read-only", "-port", String(on.consolePort)],
       ...["-no-snapshot-save", "-no-boot-anim", "-no-audio"],
       ...["-http-proxy", `http://127.0.0.1:${String(door)}`],
       ...(window ? [] : ["-no-window"]),
@@ -164,9 +176,11 @@ async function booted(
   on: Android,
   phone: Phone,
   running: Running,
+  stopped: () => boolean,
 ): Promise<void> {
   const until = Date.now() + BOOT_MS;
   while (Date.now() < until && !running.ended()) {
+    if (stopped()) throw new Stopped();
     const ready = await phone(
       ["shell", "getprop", "sys.boot_completed"],
       30_000,
@@ -178,45 +192,4 @@ async function booted(
     "no-boot",
     running.said() || "It did not finish starting.",
   );
-}
-
-// Expo Go, closed and opened on the app, over the ports of the copy; its
-// developer menu, which a fresh phone shows, is shut.
-async function openApp(on: Android, phone: Phone, app: App): Promise<void> {
-  for (const port of app.ports) {
-    const both = `tcp:${String(port)}`;
-    await phone(["reverse", both, both]);
-  }
-  await phone(["shell", "am", "force-stop", EXPO_GO]);
-  const opened = await phone([
-    ...["shell", "am", "start", "-a", "android.intent.action.VIEW"],
-    ...["-d", appAddress(app), EXPO_GO],
-  ]);
-  if (!opened.ok || opened.output.includes("Error:"))
-    throw new PhoneProblem("other", opened.output.trim().slice(-300));
-  await shutMenu(on, phone);
-}
-
-const CONTINUE = /text="Continue"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/;
-
-async function shutMenu(on: Android, phone: Phone): Promise<void> {
-  const until = Date.now() + on.menuMs;
-  while (Date.now() < until) {
-    await phone(["shell", "uiautomator", "dump", "/sdcard/ui.xml"]);
-    const screen = await phone(["shell", "cat", "/sdcard/ui.xml"]);
-    const found = CONTINUE.exec(screen.output);
-    if (found) {
-      const [left = 0, top = 0, right = 0, bottom = 0] = found
-        .slice(1)
-        .map(Number);
-      const at = [(left + right) / 2, (top + bottom) / 2].map((n) =>
-        String(Math.round(n)),
-      );
-      await phone(["shell", "input", "tap", ...at]);
-      await pause(on.pollMs);
-      await phone(["shell", "input", "keyevent", "4"]);
-      return;
-    }
-    await pause(on.pollMs);
-  }
 }

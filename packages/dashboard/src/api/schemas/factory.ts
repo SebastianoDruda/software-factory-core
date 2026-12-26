@@ -198,7 +198,19 @@ export const cardPanelSchema = z.object({
       ),
       after: z.string(),
       // A phone app tried without a simulator, and why.
-      browserOnly: z.enum(["setup", "memory", "own-build"]).optional(),
+      browserOnly: z
+        .enum([
+          "setup",
+          "memory",
+          "own-build",
+          "busy",
+          "start",
+          "crashed",
+          "app",
+          "read",
+          "late",
+        ])
+        .optional(),
     })
     .nullable(),
   proven: provenSchema.nullable(),
