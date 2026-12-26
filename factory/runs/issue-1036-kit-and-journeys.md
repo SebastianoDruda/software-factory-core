@@ -101,3 +101,11 @@ small feature from the page alone.
   its pinned versions have drifted.
 - The SvelteKit page does not show how translations per area are set up, and
   SvelteKit 3 deprecates `use:enhance`.
+
+## Try it, after the merge with main (#1053, #1054): still passes
+
+The web starter's `verify` now ends in `test:journeys`. A new web app made
+from it passed (43 tests, 6 browser tests) once `scripts/live-prototype.ts` was
+formatted (still fails unformatted, as on main), and a broken list failed its
+browser test. The type check and the card's tests pass with main's second
+upgrade step for 0.16.8. The kits' pages and the first message are unchanged.
