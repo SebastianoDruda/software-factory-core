@@ -31,7 +31,7 @@ export function SearchButton({ className }: Readonly<{ className?: string }>) {
       {t("docs.search")}
       <kbd
         aria-hidden
-        className="ml-auto rounded border border-border bg-surface-2 px-1.5 font-sans text-[11px] max-lg:hidden"
+        className="ml-auto flex-none rounded border border-border bg-surface-2 px-1.5 font-sans text-[11px] whitespace-nowrap max-lg:hidden"
       >
         {t("docs.shortcut")}
       </kbd>

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
+import { pageWords } from "../src/docs/page-words.ts";
 import { docsRoutes } from "../src/docs/routes.ts";
 import type { DocsList } from "../src/docs/read.ts";
 import { NotFound } from "../src/refused.ts";
@@ -98,4 +99,19 @@ test("a link out of docs/ is neither listed nor read", () => {
   assert.ok(!paths.some((path) => /notes/.test(path)));
   assert.throws(() => page(root, "linked/notes"), NotFound);
   assert.throws(() => page(root, "how-to/notes"), NotFound);
+});
+
+test("a lesson's card says its first bold words, not the page's head", () => {
+  const words = pageWords(
+    [
+      "# Lessons on rows",
+      "",
+      "**Type:** Reference · Answers: what of [its page](a.md)?",
+      "",
+      "- **A row moves.** Keep it.",
+    ].join("\n"),
+    "reference/lessons/rows",
+  );
+  assert.equal(words.lead, "A row moves.");
+  assert.equal(words.about, "What of its page?");
 });

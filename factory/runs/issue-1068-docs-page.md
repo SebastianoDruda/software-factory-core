@@ -43,6 +43,45 @@ Card: https://github.com/danielplan/software-factory-core/issues/1068 (the agree
 - `index.css` is over the size limit: a change there moves a part out first.
 - A part or folder with only its `index.md` ("None yet.") is hidden.
 
+## Fixed while checking
+
+- The colour swatches did not line up (`app/docs-scope.tsx`).
+- Lessons cards showed the page's own "Reference · Answers: …" line and raw
+  Markdown links as their words (`server/src/docs/page-words.ts`, test added).
+- How it's built listed the knowledge base's first page as "Index"; it shows
+  its title (`lib/docs-tree.ts`).
+- The Italian "Search docs" wrapped onto two lines.
+
+## Journeys
+
+Kobble's docs were copied into the demo project (with its package name) for
+the drawn design guide, and the demo's own docs put back afterwards.
+
+1. **Demo's own docs.** Only Guides and Decisions show; with `docs/` moved
+   away the page says the docs are empty. `issue-1068-check-demo.png`,
+   `-empty.png`.
+2. **Read the design guide.** Design overview, Button: examples, Code, copy
+   example and page, View Markdown, How it works pressed.
+   `-check-design.png`, `-button.png`, `-press-done.png`.
+3. **Every page** (366) at 1440 and 390 wide: none missing, broken or
+   scrolling sideways; no link without a page; no page error.
+4. **Find Merging** from the sidebar, by Ctrl K and Meta+K, by the path.
+   `-merging.png`, `-search.png`, `-gone.png`.
+5. **Phone.** Files, search, sidebar menu, a wide table. `-phone-*.png`.
+6. **Ask Doodle from Button** (real AI, exploration X-7 in the demo): asked
+   which page, Doodle answered `docs/reference/ui/components/button.md`.
+   `-ask.png`, `-doodle.png`.
+7. **Another project** (other package name): examples show as code; a script
+   added to a page did not run. `-other-project.png`.
+8. **German and Italian** (the language answer changed in the browser).
+
+No console errors seen.
+
+## Later
+
+- The "From the docs page …" line is in the exploration's idea only until
+  Doodle renames the idea; after that only Doodle's conversation knows the page.
+
 ## Where it stands
 
 Built and checked in the browser (Kobble's docs copied into the demo project

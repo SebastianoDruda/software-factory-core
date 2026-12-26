@@ -141,7 +141,7 @@ export function Swatch({
   means,
 }: Readonly<{ colour: string; name: string; means: string }>) {
   return (
-    <span className="grid w-[120px] content-start gap-1">
+    <span className="grid w-[120px] content-start gap-1 self-start">
       <span
         className="h-11 rounded-lg"
         style={{ background: `var(${colour})` }}

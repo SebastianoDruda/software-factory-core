@@ -100,7 +100,9 @@ export function treeOf(part: DocPart, pages: readonly DocRow[]): DocFolder {
   sort(root, part);
   // The knowledge base's own first page is a page like any other.
   if (!root.path && root.index) {
-    root.files.unshift({ path: root.index, title: "Index", order: 0 });
+    const home = pages.find((one) => one.path === root.index);
+    if (home)
+      root.files.unshift({ path: home.path, title: home.title, order: 0 });
     root.index = null;
   }
   return root;

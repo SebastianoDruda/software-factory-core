@@ -15,6 +15,7 @@ export type PageWords = {
 
 const plain = (text: string) =>
   text
+    .replaceAll(/\[([^[\]]*)\]\([^()]*\)/g, "$1")
     .replaceAll(/\\(.)/g, "$1")
     .replaceAll(/`|\*\*/g, "")
     .replaceAll(/\s+/g, " ")
@@ -40,7 +41,10 @@ export function pageWords(text: string, path: string): PageWords {
     .replace(/^---\n[\s\S]*?\n---\n/, "")
     .replaceAll(/<!--[\s\S]*?-->/g, "");
   const about = after(body, "Answers: ");
-  const lead = /\*\*(?!Type:|Use it for:|See:)([^*]{4,})\*\*/.exec(body)?.[1];
+  // The head's own bold labels go first, so the words between two of them are
+  // never taken for bold ones.
+  const unlabelled = body.replaceAll(/\*\*(Type|Use it for|See):\*\*/g, "");
+  const lead = /\*\*([^*]{4,})\*\*/.exec(unlabelled)?.[1];
   return {
     title: plain(/^# (.*)$/m.exec(body)?.[1] ?? "") || path,
     about: about ? capital(about) : "",
