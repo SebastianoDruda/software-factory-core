@@ -253,7 +253,8 @@ test("the demo server tells its Kobble it is only a trial", () => {
 test("a start carries the old GitHub name over, except a factory's own check", () => {
   for (const check of [false, true]) {
     const copy = coreCopy();
-    const env = { ...process.env, SOFTWARE_FACTORY_HOME: `${copy}-home` };
+    const env: NodeJS.ProcessEnv = { ...process.env };
+    env.SOFTWARE_FACTORY_HOME = `${copy}-home`;
     delete env.FACTORY_CHECK_FIXTURE;
     if (check) Object.assign(env, { FACTORY_CHECK_FIXTURE: "one" });
     const ran = spawnSync(

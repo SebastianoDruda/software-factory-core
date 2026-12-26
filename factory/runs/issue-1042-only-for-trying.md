@@ -81,6 +81,26 @@ feature check, Doodle's in-kobble.md, build/docs/keys.md, examples/acme.
    #917 (heading) added no entry, #918 (Twilio) see the change list.
 6. `claude -p` with the deny rule was refused Read on the trying folder.
 
+## Build, after the feature check (26 Dec)
+
+1. An entry a card adds is now read from its copy and from its unmerged
+   `factory/issue-N` branch, until the card is merged or closed
+   (`trial-added.ts`; test with no worktree in `trial-reach.test.ts`). On
+   screen: #901 in Review, no copy, the entry only on its branch, listed
+   (`issue-1042-entry-without-copy.png`).
+2. `build/docs/keys.md` says the product's code reads the trying setting
+   itself, and an entry nothing reads is never declared. Real Bolt, demo
+   #916 (card payment through Mollie): added `MOLLIE_TEST_KEY` with steps,
+   link and `reaches`, and `orders/src/outside/payments-choice.ts` reads it.
+   That demo project still had the guide without the new sentence.
+3. `scripts/kobble-demo-server.mjs` carries #1041's name over at its start
+   (not in a factory's own check, which never reads the owner's settings).
+
+![Listed without its copy](issue-1042-entry-without-copy.png)
+
 ### Later
+
+- The example shop's `PAYMENT_TEST_KEY` is read by no code; Bolt's #916
+  replaced it with its own entry. It is there so the demo shows the label.
 
 - The deny rule names `~/.software-factory` only, not a `SOFTWARE_FACTORY_HOME`.
