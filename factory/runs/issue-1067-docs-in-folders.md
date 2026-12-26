@@ -4,33 +4,40 @@ Card: https://github.com/danielplan/software-factory-core/issues/1067
 
 ## Where it stands
 
-**Done and committed:** overviews in
-`packages/knowledge-base/src/overviews.ts` (the check, `--write`, bringing main
-in, the size check), lessons in folders below `lessons/` keep both sides of a
-clash, the private-notes guide. Tests: `overviews.test.ts`,
-`main-merge.test.ts`.
+**Built and committed, all of it.**
 
-**Not committed:** the move of the pages. It was made and passed `check-docs`,
-but the commit hook refused it: the pinned release's `check-size` judges a moved
-page as a new one, so five pages that were already over 1,200 words are refused
-(setup, factory, explorations, prototypes, and the lesson building-the-page).
-Waiting for the owner's answer on the card.
+- Overviews: `packages/knowledge-base/src/overviews.ts` (check, `--write`,
+  bringing main in). Tests: `overviews.test.ts`, `main-merge.test.ts`.
+- The owner answered A: split the five long pages by subject while moving.
+  Commit "Split the five long docs pages by subject" (text word for word),
+  then the move in the next commit, so `git log --follow` keeps history.
+- 139 pages moved; compared with their old versions, only links and paths
+  differ (the two root overviews excepted).
+- `scripts/verify-all.mjs` runs this repository's own `check-docs`: the pinned
+  release knows no overviews.
 
-**Next:** after the answer, make the move again with the script kept in this
-copy's scratch folder (`move.py`, then `writeOverviews("docs")`). On another
-computer, write it again from the card's list and the decisions below.
+## Old page to new pages
 
-## Decisions for the move
+- features/prototypes.md: planning/prototypes/ prototypes, building, running,
+  copies, start-command, screens
+- features/explorations.md: planning/ explorations, doodle-and-expert, hand-off
+- features/factory.md: factory/ factory, how-it-builds, builder, board-reading
+- features/setup.md: everywhere/ setup, project-files
+- lessons/building-the-page.md: working-on-kobble/ building-the-page,
+  page-data, looking-at-the-page, size-limits-docs
+
+## Decisions
 
 - New since the plan's list: what-must-always-work to factory/, phone-simulator
   to factory/checks/, new-products and shared-memory to everywhere/.
-- No `Answers:` line is changed: today's short lines in the features list are
-  fragments, not questions, and the card says the text stays.
-- `scripts/verify-all.mjs` checks docs with
-  `node packages/server/bin/software-factory.ts check-docs`: the pinned release
-  does not know overviews, nor does its `--write`.
-- Also: how-to/maintain-the-knowledge-base (which folder), the knowledge base's
-  feature page, decision 1067, a lesson on the repository's own command (drafts
-  in the scratch folder).
-- `factory/kobble/` (Kobble's own records) is not rewritten.
-- Compared after the move: 140 pages moved, only links and paths differed.
+- No `Answers:` line of an old page is changed: the short lines of the old
+  features table are fragments, not questions.
+- size-limits.md is at its limit, so the two lessons on docs limits have their
+  own page.
+- `factory/kobble/` (Kobble's own records) is not rewritten. Bare names such
+  as `features/factory.md` in old runs' prose are history and stay.
+
+## Reach
+
+Links and paths in docs, README, runs, factory/runs and two code comments.
+No screen changes.
