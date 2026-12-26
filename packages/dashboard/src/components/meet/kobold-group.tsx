@@ -80,7 +80,7 @@ export function KoboldGroup({
               <span
                 aria-hidden
                 className={cn(
-                  "pointer-events-none absolute bottom-full z-50 mb-1.5 rounded-md bg-foreground px-2 py-1 text-[11px] whitespace-nowrap text-card opacity-0 shadow-card motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-visible:opacity-100",
+                  "pointer-events-none absolute bottom-full z-50 mb-1.5 w-max max-w-31 rounded-md bg-foreground px-2 py-1 text-left text-[11px] text-card opacity-0 shadow-card motion-safe:transition-opacity motion-safe:duration-150 group-hover:opacity-100 group-focus-visible:opacity-100",
                   at >= 3 ? "right-0" : "left-0",
                 )}
               >
