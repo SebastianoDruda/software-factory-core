@@ -140,3 +140,8 @@ Not tried: Mimic reading the memory, a public project's yes, two computers
 clashing, Doodle saying a carried-over line, Codex, GitHub with a protected
 main.
 
+
+## Later
+
+- Main was brought in twice more; `upgrade/migrations.ts` is a list every card
+  with a migration adds to, so it clashes: a candidate to split.

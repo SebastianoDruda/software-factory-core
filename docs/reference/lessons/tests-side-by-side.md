@@ -29,6 +29,12 @@
   file whose tests together take longer than `--test-timeout` still passes.
   Keep: a slow file is not stopped as a whole; look at its single tests
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
+- **A whole check with its parts side by side leaves the tests less of the
+  computer.** With three other parts beside them, and other cards' checks
+  running, tests that wait for work to settle ran out of their ten seconds.
+  Keep: Kobble's `verify:all` runs one part beside the tests, and the wait for
+  work to settle is a minute
+  ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
 - **Shares of a computer-wide thing run out when several cards are built at
   once.** Each test file holds a few copy places; there were only twelve
   shares for the whole computer, and a full run failed in whole files with "No
@@ -41,3 +47,13 @@
   did not settle", and the flow drawing's last test with them, as their arrows
   were never walked. Keep: wait with `until` (`builder-waits.ts`), whose limit
   is a generous time under the test's own.
+- **Words said while a kobold still answers join that turn**, with that turn's
+  instructions. A test that started a turn and at once pressed on failed only on
+  a busy computer. Keep: wait for the turn to end before the next press
+  ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
+- **A test file that fails with no failed test may be Node aborting.** The run
+  says `test failed` at `1:1`; `coredumpctl list` showed `node` stopped by
+  SIGABRT in `uv__epoll_ctl_flush`, in two different files on one day (Node
+  24.24.0). The file passed when run again. Keep: look at the core dumps before
+  looking for a bug in the test
+  ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
