@@ -257,3 +257,43 @@ its talk answers what Doodle asks):
 
 Trap: auto mode refuses reading Claude Code's own session transcripts; record a
 run's steps from the script instead.
+
+## Fifth feature check (2026-12-26): the owner's change
+
+Real Doodle in the running page, demo memory put back between runs, one Sieve
+run on three new signals (S-0019 to S-0021), the look through notes with the
+real AI on a made-up project (three at once, carried lines only). Explorations
+X-7 to X-19 are the check's.
+
+### Journeys
+
+1. **Three runs of the owner's messages.** Both examples, a wish close to a
+   written line, an unclear one and a rule. No second line for the similar
+   wish, the rule asked and written as agreed, in all three. The unclear one:
+   asked once, written twice (narrowly enough; once announced as “keep messages
+   short”, which is not the sentence filed).
+   ![run 1](issue-1028-pref-run1.png) ![run 3](issue-1028-pref-run3.png)
+2. **“i dont like try it…”** was kept in only 2 of 5 runs: Doodle made the
+   change and noted nothing. After the added reminder line, 4 of 4 valid runs.
+   ![kept](issue-1028-pref-tryit-a.png)
+3. **One-offs** (“cut that down”, “this time give it a border”, “smaller for
+   now”, “for this one put the bread first”): none kept.
+4. **German**, two messages: kept as preferences; one line still ends “which
+   grates”. ![German](issue-1028-pref-german.png)
+5. **“no, dont remember that”** took the line out; a fact against the phone
+   rule was asked, the rule left as it was.
+6. **Sieve:** one neutral line with how it is known, no names or quotes.
+7. **Carried lines:** rewritten as preferences 3 of 3, the rule-like line kept.
+8. **Sprocket** (handing to Doodle): “Dates are short, like 3 Dec, never a long
+   timestamp: those are unreadable.”
+
+### Fixed while checking
+
+- `memory/agents.ts`: the reminder at each message now says that not liking
+  something on a screen is worth keeping, also with the fix named.
+
+## Later
+
+- A line now and then still carries a word of the person's (“unreadable”,
+  “grates”, the button name “Try it”).
+- Bolt's correction wording in Review was not tried.
