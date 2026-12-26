@@ -127,9 +127,9 @@ export const FACTORY_FLOW: FlowStepFile[] = [
   },
   {
     id: "check-feature",
-    name: "Try it",
+    name: "Mimic tries it",
     about:
-      "Someone who didn’t build it uses it, in a conversation of its own, and looks at what tests can’t show.",
+      "Mimic, who didn’t build it, uses it like a person would, in a conversation of its own, and finds out whether each point of the plan is true.",
     code: [
       "packages/server/src/extensions/factory/builder/try-step.ts",
       "packages/server/src/extensions/factory/builder/try-turn.ts",
@@ -174,7 +174,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "proven",
     name: "Can it be merged?",
     about:
-      "Goes by the word Try it ended with and the ticks on its page. It never reads or corrects what the agent wrote.",
+      "Goes by the word Mimic ended with and the ticks on its page. It never reads or corrects what the agent wrote.",
     code: [
       "packages/server/src/extensions/factory/builder/proven-step.ts",
       "packages/server/src/extensions/factory/builder/page.ts",
@@ -183,7 +183,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     who: "runner",
     icon: "decision",
     does: [
-      "Reads the word Try it ended with and the ticks on the card's page",
+      "Reads the word Mimic ended with and the ticks on the card's page",
       "Moves every other card to Review, where a person merges it",
     ],
     ends: [{ when: "no", to: "review" }],

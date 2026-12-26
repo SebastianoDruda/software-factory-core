@@ -90,7 +90,7 @@ export class Jobs {
       onPause?: (pause: Pause) => void;
       // The job goes on to its next step: the card may have moved, and
       // its step is another.
-      onStep?: () => void;
+      onStep?: (step: string) => void;
     } = {},
   ): Promise<{ pause: Pause | null }> {
     // Looked at before the card's copy is made: that needs git too.
@@ -120,7 +120,7 @@ export class Jobs {
     card: BoardCard,
     at: Place,
     onActivity: (line: string) => void,
-    on: { onPause?: (pause: Pause) => void; onStep?: () => void },
+    on: { onPause?: (pause: Pause) => void; onStep?: (step: string) => void },
   ): Promise<{ pause: Pause | null }> {
     const { onPause = () => undefined, onStep = () => undefined } = on;
     this.holds.begin(card.number);
@@ -210,7 +210,7 @@ export class Jobs {
     card: BoardCard,
     at: Place,
     onActivity: (line: string) => void,
-    onStep: () => void,
+    onStep: (step: string) => void,
   ): Promise<void> {
     if (!(await this.taken(card))) return;
     // The run before stopped only at handing the card over, because GitHub
@@ -302,7 +302,11 @@ export class Jobs {
       flow,
       resumeAt,
       onStep,
-    }: { flow: FlowLine; resumeAt: string | null; onStep: () => void },
+    }: {
+      flow: FlowLine;
+      resumeAt: string | null;
+      onStep: (step: string) => void;
+    },
   ): Promise<Walked | null> {
     try {
       return await walkLine(
@@ -311,7 +315,7 @@ export class Jobs {
           // Paused: before the next step, so no step is cut short.
           this.holds.step(card.number, step.name);
           this.status.step(card.number, step.name);
-          onStep();
+          onStep(step.id);
           record?.begin(step.id);
           const run = withTools(
             lookingAt(this.options, card, () => this.now()),

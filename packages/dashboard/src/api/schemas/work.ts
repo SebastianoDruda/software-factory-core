@@ -75,6 +75,7 @@ const workingSchema = z.object({
   what: z.string(),
   activity: z.string().nullable(),
   steps: z.array(z.string()),
+  trying: z.boolean().optional(),
 });
 
 export const builderViewSchema = z.object({

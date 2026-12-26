@@ -75,7 +75,7 @@ export async function mergeCard(
     await calls.call(() =>
       tools.say(
         [
-          `${says}. ${pr.url} is merged: Try it says it works, or you pressed Merge.${advice}`,
+          `${says}. ${pr.url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
           tools.changed?.() ?? "",
           note,
           kept,

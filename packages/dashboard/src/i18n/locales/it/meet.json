@@ -9,7 +9,7 @@
     "support": "il tuo kobold di supporto",
     "explorer": "il tuo esploratore",
     "builder": "il costruttore",
-    "tester": "vive come i tuoi personaggi",
+    "tester": "il tuo tester",
     "releaser": "tiene pronta la prossima versione",
     "sorter": "smista ciò che arriva"
   },
@@ -17,7 +17,7 @@
     "support": "Risponde alle tue domande e raccoglie i tuoi commenti",
     "explorer": "Approfondisce le tue idee e racconta la storia dietro ognuna",
     "builder": "Costruisce le schede che hai approvato, una per una",
-    "tester": "Vive qualche giorno nella tua app come uno dei tuoi personaggi e racconta cosa ha incontrato",
+    "tester": "Prova ciò che Bolt ha costruito prima che venga unito, e vive qualche giorno nella tua app come una delle tue personas per raccontare cosa hanno incontrato",
     "releaser": "Impacchetta ciò che è stato unito nella prossima versione, con numero e note; decidi tu quando esce",
     "sorter": "Smista ciò che arriva: errori, richieste e commenti"
   },
@@ -25,7 +25,7 @@
     "support": "Ogni pagina, nella barra in basso",
     "explorer": "Pianificazione, sulla lavagna e nella chat accanto",
     "builder": "Factory, sulla scheda su cui lavora",
-    "tester": "Test, su ogni test",
+    "tester": "Factory, sulla scheda che prova; Testing, su ogni prova",
     "releaser": "Rilascio, nel riquadro in alto",
     "sorter": "Segnali, man mano che arrivano"
   },
@@ -73,6 +73,8 @@
     "atWork_one": "{{count}} al lavoro",
     "atWork_many": "{{count}} al lavoro",
     "atWork_other": "{{count}} al lavoro",
-    "allResting": "Tutti a riposo"
+    "allResting": "Tutti a riposo",
+    "testerCard": "Prova la #{{number}}",
+    "testerBoth": "Prova la #{{number}} e con una persona"
   }
 }

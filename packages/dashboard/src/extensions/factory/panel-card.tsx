@@ -29,6 +29,7 @@ import { Heading, ICON, STEP } from "./card-history";
 import { MergingLine } from "./merging-line";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { LookingBackFound } from "./looking-back-found";
+import { MimicsPage } from "./mimic";
 import { PageView } from "./page-view";
 import { ProvenSign } from "./proven-sign";
 import { ReviewBox } from "./review-box";
@@ -107,7 +108,7 @@ export function CardTab({
       {place === "done" && (
         <ProvenSign proven={panel.proven} verdict={panel.verdict} done />
       )}
-      {panel.page && <PageView page={panel.page} />}
+      <Written panel={panel} />
       {panel.about && (
         <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
@@ -208,5 +209,16 @@ function Plan({ text }: Readonly<{ text: string }>) {
         <Markdown text={text} pictures />
       </div>
     </details>
+  );
+}
+
+// The card's page, under Mimic's name once it gave its word.
+function Written({ panel }: Readonly<{ panel: CardPanel }>) {
+  if (!panel.page) return null;
+  return (
+    <>
+      {panel.verdict && <MimicsPage />}
+      <PageView page={panel.page} />
+    </>
   );
 }
