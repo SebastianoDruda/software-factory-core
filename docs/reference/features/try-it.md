@@ -7,7 +7,7 @@
 A card in Review has **Try it**, for what only the owner can see: their taste,
 their phone, their account. One press, and the card's own version is open in a
 new tab at the right place. (The build line's step of the same name is
-[Try it, the step](feature-check.md).)
+[Mimic tries it, the step](feature-check.md).)
 
 ## What one press does
 
@@ -21,7 +21,7 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    folder and never on a branch a builder's copy holds. The project's installed
    packages are cloned into it and made ready as for any copy. The commit that
    runs is checked against the branch's.
-2. **Its products, started the way the Try it step starts them** (`openScreens`
+2. **Its products, started the way Mimic's step starts them** (`openScreens`
    in `builder/copy-servers.ts`, the one start; there is no second way): on the
    copy's own ports, with the demo data, the stand-ins on, [closed](closed-copies.md) to the outside; the AI is real when the step's `set_up` says so.
    Every product is told whose version runs (`FACTORY_TRY_CARD`,
@@ -29,11 +29,11 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    (`SOFTWARE_FACTORY_HOME=<copy>-home`), so the owner's list of projects, app
    and data are never read or written. The copy's settings files (`.env` …) are made from
    the project's examples, never the owner's (`settingsFromExamples`).
-3. **The situation Try it describes**: when a product declares `tryIt`, the
+3. **The situation Mimic describes**: when a product declares `tryIt`, the
    step's `done` may also give `open` (a page's path) and `set_up` (what to
    make there), kept hidden in the card's page.
    A product says how it makes it as `tryIt` in its `product.json`: `about` (the
-   words `set_up` may use, given to the Try it step) and `situation` (a command, run in
+   words `set_up` may use, given to Mimic) and `situation` (a command, run in
    the product's folder in the copy, told that text in `FACTORY_TRY_SETUP`, the
    card in `FACTORY_TRY_CARD` and each running product's address in
    `FACTORY_URL_<ID>`; it may print `FACTORY_OPEN=<path>`, the page to open).
@@ -67,7 +67,7 @@ on a phone or tablet, a button that opens Expo Go, and **Open in the browser**
 for the web version, one link named after each product when there are several,
 the app's first (`phone-try.tsx`). The address is the copy's own
 (`exp://<this computer's network address>:<the copy's port>`, `try-it/phone.ts`,
-as the System tab's "On your phone" gives it), with the page Try it names after
+as the System tab's "On your phone" gives it), with the page Mimic names after
 `/--`. In place of the code it says why there is none:
 
 - Kobble was started with `--local`, or the computer is on no network.

@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: what can a prototype or a trial copy reach, which settings does it get, when is the AI real, and how is a made-up situation loaded?
 
 A **closed copy** is a prototype's copy, or a copy whose products the factory
-starts to try them: for Build, the Try it step and the owner's **Try it**
+starts to try them: for Build, the step Mimic tries it and the owner's **Try it**
 ([decision 0993](../../decisions/0993-kobble-closes-the-copies-it-starts.md)).
 
 ## What is refused
