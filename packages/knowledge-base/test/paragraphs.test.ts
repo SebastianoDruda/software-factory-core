@@ -42,7 +42,7 @@ test("several long paragraphs make one hint, at the first of them", async () => 
   const found = await hints(`Short.\n\n${words(80)}\n\n- ${words(90)}`);
   assert.equal(found.length, 1);
   assert.equal(found[0]?.line, 7);
-  assert.match(String(found[0]?.message), /^2 paragraphs .*longest has 90\)/);
+  assert.match(found[0].message, /^2 paragraphs .*longest has 90\)/);
 });
 
 test("each list item counts on its own; tables, code and headings are not paragraphs", async () => {
