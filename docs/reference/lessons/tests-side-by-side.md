@@ -36,3 +36,9 @@
   Keep: Kobble's `verify:all` runs one part beside the tests, and the wait for
   work to settle is a minute
   ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
+- **A wait counted in rounds is a time limit, and a short one.** The builder's
+  tests waited 400 × 25 ms for the work to settle: enough alone, but with other
+  cards testing at once (load near 30 on 12 cores) many failed with "The work
+  did not settle", and the flow drawing's last test with them, as their arrows
+  were never walked. Keep: wait with `until` (`builder-waits.ts`), whose limit
+  is a generous time under the test's own.

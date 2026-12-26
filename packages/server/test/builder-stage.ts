@@ -34,8 +34,6 @@ import {
   withPlan,
 } from "../src/cards/cards.ts";
 
-export { settled } from "./settled.ts";
-
 // The builder and the coach working a board: GitHub's board and pull
 // requests are stand-ins that remember what they were told, Claude Code is
 // a pretend one, the checks a pretend shell; the git copies are real.
@@ -299,6 +297,8 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
   };
   return { claude, prompts };
 }
+
+export { settled } from "./builder-waits.ts";
 
 export function setUp(
   kept: Map<number, Kept>,
