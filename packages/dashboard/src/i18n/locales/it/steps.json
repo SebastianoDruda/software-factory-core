@@ -48,6 +48,7 @@
   "world": "Ha guardato i dati inventati",
   "call_expert": "Ha chiesto all'Expert",
   "prototype": "Ha costruito il prototipo",
+  "memory": "Ha scritto nella memoria condivisa",
   "edit": "Ha cambiato il codice del prototipo",
   "run": "Ha eseguito un comando"
 }

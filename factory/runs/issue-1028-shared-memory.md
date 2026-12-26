@@ -71,3 +71,45 @@ to the made-up project's remote (README, rules, taste).
 ## Next
 
 Nothing left to build.
+
+## Feature check (2026-12-26): sent back
+
+Demo project: explorations X-7, X-8, X-9 with the real Doodle, one Sieve run
+on three made-up signals (S-0012 to S-0014), a design page
+`docs/ui/buttons.md`, a `Private: competitors` folder and `facts/words.md`
+added by hand. Old private notes: tried with the real AI through
+`lookThroughNotes` on a made-up project and made-up notes.
+
+### Journeys
+
+1. **Wishes, facts, a rule and one-offs (X-7).** Kept in `taste/` and `facts/`;
+   the rule only after "Yes, keep it"; one-offs and the customer's name in no
+   file. Doodle never said what it remembered. A fact against the written one
+   went into a new file and left `facts/customers.md` contradicting it.
+   ![first answer](issue-1028-doodle-first.png)
+2. **First sketch of a new exploration (X-8).** "This time" coloured border
+   drawn, `taste/screens.md` unchanged. A buttons wish went into `taste/`
+   (the demo had no Markdown design page then).
+   ![second](issue-1028-doodle-second.png)
+3. **With a design page (X-9).** The buttons wish went into the design page;
+   "a computer at a desk" was flagged against the phone rule on the board and
+   not written. The turn then hung on "Looking around the product" for more
+   than 7 minutes; Stop did not end it, and a message sent meanwhile waited.
+   ![hung](issue-1028-doodle-third.png)
+4. **Sieve.** Added the group orders to `facts/customers.md` ("heard in three
+   notes"), no names. ![signals](issue-1028-signals.png)
+5. **Sharing.** `factory/memory` pushed to the demo's remote; the private
+   folder was not on it, and its question waits for Doodle's next turn.
+6. **Old private notes.** The true one carried over; the out-of-date one, the
+   known one and both about a person left out; old files unchanged.
+
+The memory's tests: 26 of 26.
+
+### Fixed while checking
+
+- A memory file written in the chat said "Changed the prototype's code": it
+  now says "Wrote in the shared memory" (`said.tsx`, three locales).
+  ![step](issue-1028-memory-step.png)
+- Doodle's guide: says to say what it remembered in its reply, and to ask
+  before writing against what is written and then change the old line. The
+  one run after the edit (X-8) still did not say it: not proven to help.
