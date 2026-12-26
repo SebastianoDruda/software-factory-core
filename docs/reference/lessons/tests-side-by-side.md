@@ -33,7 +33,7 @@
   computer.** With three other parts beside them, and other cards' checks
   running, tests that wait for work to settle ran out of their ten seconds.
   Keep: Kobble's `verify:all` runs one part beside the tests, and the wait for
-  work to settle is a minute
+  work to settle is the tests' one long limit
   ([card 1053](../../../factory/runs/issue-1053-faster-merging.md)).
 - **Shares of a computer-wide thing run out when several cards are built at
   once.** Each test file holds a few copy places; there were only twelve
@@ -42,11 +42,13 @@
   of several cards fit side by side (`scripts/test-ports.ts`)
   ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's
-  tests waited 400 × 25 ms for the work to settle: enough alone, but with other
-  cards testing at once (load near 30 on 12 cores) many failed with "The work
-  did not settle", and the flow drawing's last test with them, as their arrows
-  were never walked. Keep: wait with `until` (`builder-waits.ts`), whose limit
-  is a generous time under the test's own.
+  tests waited 400 × 25 ms for the work to settle, others 5 seconds: enough
+  alone, but with other cards testing at once (load near 30 on 12 cores) many
+  failed with "The work did not settle", and the flow drawing's last test with
+  them, as their arrows were never walked. Keep: a test that waits for something
+  that will happen uses `until` (`builder-waits.ts` for the builder,
+  `waiting.ts` otherwise), with one limit, generous and under the test's own
+  ([card 1036](../../../factory/runs/issue-1036-kit-and-journeys.md)).
 - **Words said while a kobold still answers join that turn**, with that turn's
   instructions. A test that started a turn and at once pressed on failed only on
   a busy computer. Keep: wait for the turn to end before the next press

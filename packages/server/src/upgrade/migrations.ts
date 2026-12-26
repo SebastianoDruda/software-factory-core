@@ -40,6 +40,7 @@ import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
 import { pagesGone } from "./pages-gone.ts";
+import { productRulesMoved } from "./product-rules-moved.ts";
 import { prototypeBackendSaid } from "./prototype-backend.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
@@ -266,6 +267,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A prototype runs on the real backend with only what is new mocked: your start command says where it is",
     run: prototypeBackendSaid,
+  },
+  {
+    version: "0.16.8",
+    about:
+      "How every product is built stands with the kits: the template's unchanged lines leave your ground rules",
+    run: ({ root }) => productRulesMoved(root),
   },
   {
     version: "0.16.8",

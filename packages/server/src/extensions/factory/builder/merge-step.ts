@@ -7,7 +7,7 @@
 // nothing is run again. A code host that cannot merge leaves the card in
 // Review.
 
-import { run } from "@software-factory/core";
+import { retryWhileLocked, run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
 import { MEMORY_PATH } from "../../../memory/files.ts";
@@ -106,13 +106,20 @@ export async function keptPage(
   return pageMark({ page: readPage(page), word: said });
 }
 
+// Downloads from origin. The cards' copies share one git store, so another
+// card's download may hold git's lock just then: it is waited for.
+const downloaded = (copy: string) =>
+  retryWhileLocked(() =>
+    run("git", ["-C", copy, "fetch", "--quiet", "origin"]),
+  );
+
 // Whether main has no commit the checked branch (`ref`) lacks.
 export async function holdsNewestMain(
   copy: string,
   base: string,
   ref = "HEAD",
 ): Promise<boolean> {
-  await run("git", ["-C", copy, "fetch", "--quiet", "origin"]);
+  await downloaded(copy);
   try {
     await run("git", [
       "-C",
@@ -165,7 +172,7 @@ export async function comparedWithChecked(
   const git = (...args: string[]) => run("git", ["-C", copy, ...args]);
   const checked = await headOf(copy);
   try {
-    await git("fetch", "--quiet", "origin");
+    await downloaded(copy);
     const [merged, proven] = await Promise.all(
       [commit, checked].map((one) => codeOf(copy, one)),
     );
