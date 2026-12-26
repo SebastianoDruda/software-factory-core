@@ -16,4 +16,7 @@ Open the closest one first and name what stays the same. Only the rest is new.
 | settings                            | `packages/dashboard/src/features/settings/language-card.tsx`     | [switch](components/switch.md), [choice](components/choice.md), [field](components/field.md)                 |
 | one item in full                    | `packages/dashboard/src/extensions/factory/card-panel.tsx`       | [side panel](components/side-panel.md), [tabs](components/tabs.md)                                           |
 | putting something in                | `packages/dashboard/src/extensions/signals/add-interview.tsx`    | [dialog](components/dialog.md), [field](components/field.md)                                                 |
-| the first visit                     | `packages/dashboard/src/extensions/signals/before-launch.tsx`    | [empty](patterns/empty.md)                                                                                   |
+| the first visit: the empty page     | `packages/dashboard/src/extensions/signals/nothing-yet.tsx`      | [empty](patterns/empty.md)                                                                                   |
+
+The empty page is what Signals, Testing and Shipping show before anything was
+there: [empty](patterns/empty.md).

@@ -8,6 +8,7 @@ import {
   alreadyLine,
   countWords,
   doneWords,
+  emptyOf,
   exploreWords,
   issueWords,
   nextAfter,
@@ -222,4 +223,21 @@ test("an issue from the Backlog says its title, then its text under it", () => {
     text: "",
   });
   assert.equal(issueWords(row()), null);
+});
+
+test("no signals is new, waiting for a test, or all sorted", () => {
+  const none = {
+    signals: [],
+    heard: false,
+    tests: [],
+    sync: { connected: false },
+  };
+  assert.equal(emptyOf(none), "never");
+  assert.equal(emptyOf({ ...none, heard: true }), "sorted");
+  assert.equal(emptyOf({ ...none, tests: [{}] }), "testing");
+  assert.equal(
+    emptyOf({ ...none, tests: [{}], sync: { connected: true } }),
+    "never",
+  );
+  assert.equal(emptyOf({ ...none, signals: [{}] }), null);
 });

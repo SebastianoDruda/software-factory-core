@@ -6,10 +6,12 @@
 // list; it stays on its persona and, once explored, on its exploration. The
 // header says when the live app was last read, with Sync now. On a phone the
 // list and the picked signal are two screens, with a link back to the list.
+// With none: what the page is for while nothing ever came in (nothing-yet.tsx),
+// one quiet line once everything is sorted.
 
 import { Link, useNavigate } from "react-router";
 import { ChevronLeft } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow, SignalsView } from "@/api/client";
@@ -17,8 +19,8 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { cn } from "@/lib/utils";
 
 import { SignalList } from "./signal-list";
-import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
+import { Connecting, NoSignals } from "./no-signals";
 import { CARD, Head, Toast } from "@/components/page-bits";
 import { SieveView } from "./sieve-view";
 import { AddButton } from "./add-button";
@@ -28,12 +30,13 @@ import { SyncNow } from "./sync-now";
 import { say, useSaid } from "./said";
 import { useSignals } from "@/api/use-signals";
 import { signalPath } from "@/lib/routes";
-import { nextAfter, shownOf, syncLine } from "@/lib/signals-view";
+import { emptyOf, nextAfter, shownOf, syncLine } from "@/lib/signals-view";
 
 export function SignalsPage({
   open,
   app,
-}: Readonly<{ open: string | null; app: string }>) {
+  testing,
+}: Readonly<{ open: string | null; app: string; testing: boolean }>) {
   const { data, problem } = useSignals();
   const said = useSaid();
   const t = useTranslation().t;
@@ -43,7 +46,15 @@ export function SignalsPage({
       {data?.sync.problem && (
         <ProblemBox title={t("signals.syncFailed")} text={data.sync.problem} />
       )}
-      {data && <Body data={data} app={app} open={open} onSaid={say} />}
+      {data && (
+        <Body
+          data={data}
+          app={app}
+          testing={testing}
+          open={open}
+          onSaid={say}
+        />
+      )}
       {said && (
         <Toast
           text={said}
@@ -61,16 +72,21 @@ export function SignalsPage({
 function Body({
   data,
   app,
+  testing,
   open,
   onSaid,
 }: Readonly<{
   data: SignalsView;
   app: string;
+  testing: boolean;
   open: string | null;
   onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
   const now = new Date();
+  const [asked, setAsked] = useState(false);
+  // Gone once the live app is connected.
+  const connecting = asked && !data.sync.connected;
   const [adding, setAdding] = useState(false);
   const synced = data.sync.connected && (
     <Synced sync={data.sync} now={now} onSaid={onSaid} />
@@ -83,17 +99,10 @@ function Body({
     return (
       <>
         {add}
-        <SieveView
+        <Sorting
           data={data}
+          app={app}
           right={synced}
-          below={
-            !data.sync.connected &&
-            data.tests.length > 0 && (
-              <div className="mt-4">
-                <BeforeLaunch app={app} tests={data.tests} empty={false} />
-              </div>
-            )
-          }
           onAdd={() => {
             setAdding(true);
           }}
@@ -101,6 +110,18 @@ function Body({
         />
       </>
     );
+  if (connecting)
+    return (
+      <Connecting
+        app={app}
+        onBack={() => {
+          setAsked(false);
+        }}
+      />
+    );
+  const addNow = () => {
+    setAdding(true);
+  };
   return (
     <>
       {add}
@@ -109,16 +130,56 @@ function Body({
         right={
           <>
             {synced}
-            <AddButton
-              onClick={() => {
-                setAdding(true);
-              }}
-            />
+            {/* On the empty page, its own Add is the one button. */}
+            {emptyOf(data) !== "never" && <AddButton onClick={addNow} />}
           </>
         }
       />
-      <Shown data={data} app={app} open={open} now={now} onSaid={onSaid} />
+      <Shown
+        data={data}
+        app={app}
+        testing={testing}
+        open={open}
+        now={now}
+        onAdd={addNow}
+        onConnect={() => {
+          setAsked(true);
+        }}
+        onSaid={onSaid}
+      />
     </>
+  );
+}
+
+// The new signals with Sieve, and under them the personas in a test.
+function Sorting({
+  data,
+  app,
+  right,
+  onAdd,
+  onSaid,
+}: Readonly<{
+  data: SignalsView;
+  app: string;
+  right: ReactNode;
+  onAdd: () => void;
+  onSaid: (said: string) => void;
+}>) {
+  return (
+    <SieveView
+      data={data}
+      right={right}
+      below={
+        !data.sync.connected &&
+        data.tests.length > 0 && (
+          <div className="mt-4">
+            <BeforeLaunch app={app} tests={data.tests} />
+          </div>
+        )
+      }
+      onAdd={onAdd}
+      onSaid={onSaid}
+    />
   );
 }
 
@@ -143,37 +204,46 @@ function Synced({
   );
 }
 
-// A signal picked: the list with the one picked beside it; before launch,
-// the personas in a test and, with no signal yet, where the first come from;
-// after it, with none, that all is quiet.
+// A signal picked: the list with the one picked beside it, and before launch
+// the personas in a test. With none: what the page is for while nothing ever
+// came in, the personas in a test before launch, or that all is quiet.
 function Shown({
   data,
   app,
+  testing,
   open,
   now,
+  onAdd,
+  onConnect,
   onSaid,
 }: Readonly<{
   data: SignalsView;
   app: string;
+  testing: boolean;
   open: string | null;
   now: Date;
+  onAdd: () => void;
+  onConnect: () => void;
   onSaid: (said: string) => void;
 }>) {
-  const before = !data.sync.connected && (
-    <BeforeLaunch
-      app={app}
-      tests={data.tests}
-      empty={data.signals.length === 0}
-    />
-  );
-  if (data.signals.length > 0)
+  const empty = emptyOf(data);
+  if (empty !== null)
     return (
-      <div className="grid gap-4">
-        <Board signals={data.signals} open={open} now={now} onSaid={onSaid} />
-        {before}
-      </div>
+      <NoSignals
+        empty={empty}
+        data={data}
+        app={app}
+        testing={testing}
+        onAdd={onAdd}
+        onConnect={onConnect}
+      />
     );
-  return before || <AllQuiet app={app} sync={data.sync} now={now} />;
+  return (
+    <div className="grid gap-4">
+      <Board signals={data.signals} open={open} now={now} onSaid={onSaid} />
+      {!data.sync.connected && <BeforeLaunch app={app} tests={data.tests} />}
+    </div>
+  );
 }
 
 // The new signals, and the one picked beside them (on a phone, instead of

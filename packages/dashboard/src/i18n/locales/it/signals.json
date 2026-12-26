@@ -39,8 +39,6 @@
     "afterLaunch": "Dopo il lancio,",
     "connectApp": "collega {{app}}",
     "toHear": "per sentire i clienti.",
-    "noCustomers": "Ancora nessun cliente. Manda le tue personas a vivere qualche giorno nell'app: quello che trovano compare qui.",
-    "send": "Metti alla prova una persona",
     "inTest": "In test"
   },
   "sieve": {
@@ -235,5 +233,12 @@
     "transcribing": "Si trascrive su questo computer…",
     "reading": "Sieve la sta leggendo…",
     "failed": "Non si è riusciti a leggerla."
+  },
+  "empty": {
+    "title": "Ascolta cosa serve alle persone",
+    "text": "Qui si raccoglie tutto quello che le persone dicono della tua app. Sieve ne fa dei ticket quando glielo chiedi.",
+    "send": "Manda Mimic a provarla",
+    "connect": "Collega l'app online",
+    "back": "Indietro"
   }
 }

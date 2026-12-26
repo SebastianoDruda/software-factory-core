@@ -9,6 +9,15 @@
 - **Checks:** the core's `npm run verify` at the top of the repository;
   the import rules below with it (`npm run check:borders:dashboard`).
 
+## What must always work
+
+- A person sees on Home what waits for them and opens it.
+- The team sorts what came into Signals and hands a ticket off to the Factory.
+- The owner sends a card to be built and reviews what came of it.
+- A new project gets through setup to its first page.
+- A new project's empty Signals page says what it is for, and its one button
+  adds the first thing.
+
 ## Structure
 
 The kit's folders, after Bulletproof React: shared folders, one folder per
@@ -82,13 +91,14 @@ What Kobble's page needs beyond its kit's libraries. A row here is for a
 job only Kobble has; a job other products would have too goes into the
 kit's table instead.
 
-| Job                       | Library                                                                                   | Why                                                |
-| ------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Speaking aloud            | **Piper**, in the browser (`@mintplex-labs/piper-tts-web`, `@diffusionstudio/piper-wasm`) | natural voices without sending words to a server   |
-| Hearing speech            | **Whisper** through **Transformers.js** (`@huggingface/transformers`)                     | speech to text on the team's own computer          |
-| Running the voice models  | **ONNX Runtime Web** (`onnxruntime-web`)                                                  | the engine both voice libraries run on             |
-| Reordering by dragging    | the browser's **HTML drag and drop**                                                      | the platform has it; a button does it on a phone   |
-| Telling what a button did | **Sonner** (`sonner`), shadcn's toast                                                     | one toast at the app root outlives a closed window |
+| Job                       | Library                                                                                   | Why                                                 |
+| ------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Speaking aloud            | **Piper**, in the browser (`@mintplex-labs/piper-tts-web`, `@diffusionstudio/piper-wasm`) | natural voices without sending words to a server    |
+| Hearing speech            | **Whisper** through **Transformers.js** (`@huggingface/transformers`)                     | speech to text on the team's own computer           |
+| Running the voice models  | **ONNX Runtime Web** (`onnxruntime-web`)                                                  | the engine both voice libraries run on              |
+| Reordering by dragging    | the browser's **HTML drag and drop**                                                      | the platform has it; a button does it on a phone    |
+| A page in node's tests    | **jsdom** (`jsdom`), with Testing Library                                                 | the tests here run on node's test runner, no Vitest |
+| Telling what a button did | **Sonner** (`sonner`), shadcn's toast                                                     | one toast at the app root outlives a closed window  |
 
 ## Where it still differs from its kit
 
@@ -103,11 +113,12 @@ the kit's library, one card at a time; nothing new is added to it.
   coach's answer box, Sprocket's box, an answer on a stuck card) still keep
   their text in component state, as voice, attachments and quick picks
   write into it too.
-- **Tests:** the logic is tested with node's test runner (`test/`); there
-  are no component tests with Testing Library and MSW, no click-throughs
-  with Playwright, and no prototype mode. One test renders components to
-  markup through Vite (`test/work-dot.test.ts`), to move to Testing Library
-  with the first component tests.
+- **Tests:** the logic is tested with node's test runner (`test/`). The
+  first component tests use Testing Library on jsdom
+  (`test/signals-empty.test.ts`, with a stand-in `fetch` rather than MSW);
+  there are no click-throughs with Playwright, and no prototype mode. One
+  test still renders components to markup through Vite
+  (`test/work-dot.test.ts`).
 - **Shared pieces with their own actions:** a few pieces in
   `src/components/` save what they show (a settings group's card,
   `settings-card.tsx`), where the kit keeps actions in the features.

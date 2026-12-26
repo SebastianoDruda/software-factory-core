@@ -39,8 +39,6 @@
     "afterLaunch": "Nach dem Start:",
     "connectApp": "verbinde {{app}},",
     "toHear": "um von Kunden zu hören.",
-    "noCustomers": "Noch keine Kunden. Schick deine Personas ein paar Tage in die App: Was sie finden, erscheint hier.",
-    "send": "Eine Persona testen",
     "inTest": "Im Test"
   },
   "sieve": {
@@ -223,5 +221,12 @@
     "transcribing": "Wird auf diesem Computer abgeschrieben…",
     "reading": "Sieve liest es…",
     "failed": "Es konnte nicht gelesen werden."
+  },
+  "empty": {
+    "title": "Hör, was die Leute brauchen",
+    "text": "Alles, was Leute über deine App sagen, kommt hier zusammen. Sieve macht daraus Tickets, wenn du es willst.",
+    "send": "Mimic losschicken",
+    "connect": "Live-App verbinden",
+    "back": "Zurück"
   }
 }
