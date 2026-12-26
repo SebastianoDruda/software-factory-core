@@ -17,7 +17,8 @@
   exploration's folders go once it is done, and work that is not on the code
   host is never deleted; a Kobble that runs only to be tried sends its
   feedback to a made-up board on this computer, never to the real one; a
-  prototype and a trial copy it starts reach only this computer, and a
+  prototype and a trial copy it starts reach only this computer (a trial copy
+  also a service the owner set up a test account for), and a
   prototype gets none of the owner's keys.
 - **Checks:** the core's `npm run verify` at the top of the repository,
   with `npm run check:borders:server` (dependency-cruiser, its rules in

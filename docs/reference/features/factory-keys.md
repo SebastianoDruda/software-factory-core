@@ -2,23 +2,33 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: what happens when a product needs a key only its owner can get, and where the owner sets it?
+**Type:** Reference · Answers: what happens when a product needs a key or a test account only its owner can get, where the owner sets it, and who gets it?
 
-A product may need a key that only its owner can get (the keys of a sign-in
-with Google, a service's API key). The builder does not stop for it: it
-names the key in the product's `product.json` under `setup` (the setting, a
-name, why, the owner's steps, the page where it is made, the card), builds
-with a stand-in from `.env.example`, and carries on
+The builder does not stop for it: it names it in the product's `product.json`
+under `setup` (the setting, a name, why, the owner's steps, the page where it
+is made, the card), builds with a stand-in or a made-up twin, and carries on
 ([decision 0047](../../decisions/0047-the-factory-asks-for-a-products-keys.md)).
+Each entry says what it is for:
 
-Each key not set yet shows above the columns under **Needs setup**, with its
-product, its card, its name and why. **Set it up** opens a popup from the
-factory itself, with no agent: the steps, a link to the page, and a field
-for the key. **Save** keeps it in the product's own `.env` (git is made to
-ignore it when it did not), and a running product starts again with it. The
-page never gets the value back: a key that is set leaves the list.
-**Settings › Connections › Product keys** lists every key, set or not;
-**Change** opens the same popup, and a new key replaces the one saved.
+| For (`for`)                | Kept in                                   | Given to            | Without it                                    |
+| -------------------------- | ----------------------------------------- | ------------------- | --------------------------------------------- |
+| The app (`app`, default)   | the product's own `.env`, ignored by git  | the owner's app     | that feature doesn't work for real people     |
+| Only for trying (`trying`) | Kobble's home folder, outside the project | a card's trial copy | the made-up twin; the rest stays an open line |
+
+An entry for trying may also say `secret: false` (a project's name), `testKey`
+(how a test key starts: any other is refused) and `reaches` (the service's
+hosts, the only ones a trial copy with it can reach, see
+[closed copies](closed-copies.md); only those the owner saw when saving).
+
+What is not set shows above the columns under **Needs setup**, and, for
+trying, already from a card's copy before it is merged. **Set it up** opens a
+popup from the factory itself, with no agent: what it is for, the steps, the
+page and a field. A running app starts again with a new key; a trial copy gets
+its value at its next start. **Not now** hides an entry for trying; nothing
+waits for it. **Settings › Connections › Product keys** lists every entry and
+**Change** replaces a value. The page never gets one back. No agent reads a
+key: copies get no `.env` of the owner's, and Claude sessions may not read the
+folder for trying.
 
 **Needs setup** also holds a missing [phone simulator](phone-simulator.md).
 

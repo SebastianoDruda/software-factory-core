@@ -29,10 +29,17 @@ feature check, Doodle's in-kobble.md, build/docs/keys.md, examples/acme.
 
 ## Progress
 
-- [ ] core schema
-- [ ] store, routes, view
-- [ ] copies, guard, prompts
-- [ ] page (en/it/de)
-- [ ] real GitHub entry
-- [ ] guides, docs, example
-- [ ] on screen, real AI
+- [x] core schema, store, routes, view
+- [x] copies, guard, prompts
+- [x] page (en/it/de), screenshots (computer, phone)
+- [x] real GitHub entry (`scripts/demo-case/github-named.ts`)
+- [x] guides, docs, acme example
+- [ ] real AI: Doodle 3+3, one Bolt card
+
+## Decisions and traps
+
+- The old `~/.software-factory/real-github.json` is copied into the entry when
+  `demo:case -- real-github` first asks, and left in place: auto mode refused a
+  test that would have deleted the owner's file, so nothing deletes it.
+- Until then Needs setup shows Kobble's GitHub entry as not set.
+- A test of `demoCase` code must pass its own `before` and `home`.

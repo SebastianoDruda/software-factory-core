@@ -27,6 +27,6 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 
 Kobble runs all tests next. After that, somebody who didn't build it tries it.
 
-A key from outside that the product needs: `docs/keys.md`.
+A key or test account from outside: `docs/keys.md`.
 
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.

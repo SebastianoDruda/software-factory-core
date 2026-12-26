@@ -89,7 +89,8 @@ export function productKeyRoutes(session: Session): Record<string, Route> {
       const { state, product, project } = asked(body);
       const key = text(body, "key");
       const value = text(body, "value");
-      const trying = text(body, "for") === "trying";
+      // Left out, it is for the app.
+      const trying = (body as { for?: unknown }).for === "trying";
       const saved = trying
         ? saveTrialValue(product, project, key, value)
         : saveKey(product, key, value);

@@ -10,7 +10,8 @@ starts to try them: for Build, the Try it step and the owner's **Try it**
 
 ## What is refused
 
-Only this computer can be reached. Kobble gives every process it starts there
+Only this computer can be reached (and, from a trial copy, the service of an
+[entry set up for trying](factory-keys.md), `FACTORY_REACH`). Kobble gives every process it starts there
 `NODE_OPTIONS=--import=…/guard.js` (`packages/server/src/outside/`,
 `closedEnv`), so each Node program and its libraries are refused at the one
 place a TCP or TLS connection starts. The refusal is one sentence: which
@@ -18,9 +19,8 @@ service, that it needs a made-up twin, and the example to copy
 (`src/outside/email.ts` of the NestJS starter). Package managers and install
 scripts are let through, so a copy can install.
 
-Not covered: programs that are not Node (curl, a Python script, the `claude`
-program itself), UDP, and what a page loads by itself in the browser (a map, a
-font): the frame a prototype is shown in cannot refuse that simply.
+Not covered: programs that are not Node (curl, `claude`), UDP, and what a
+page loads by itself in the browser (a map, a font).
 
 A [phone simulator](phone-simulator.md) is closed off by a proxy instead.
 

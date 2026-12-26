@@ -77,10 +77,9 @@ test("an agent never pushes with the folder named first either", () => {
 test("no agent reads what the owner set up for trying", () => {
   for (const readOnly of [true, false])
     assert.ok(
-      valuesOf(
-        claudeArgs({ ...base, readOnly }),
-        "--disallowedTools",
-      ).includes("Read(~/.software-factory/trying/**)"),
+      valuesOf(claudeArgs({ ...base, readOnly }), "--disallowedTools").includes(
+        "Read(~/.software-factory/trying/**)",
+      ),
     );
 });
 
