@@ -4,7 +4,7 @@
 // extension that is removed, shows the no-page screen; an old address with a
 // # is not forwarded and opens Home.
 
-import type { ReactNode } from "react";
+import { lazy, type ReactNode, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Navigate,
@@ -41,6 +41,9 @@ import { SettingsPage } from "./settings-page";
 import { UsageNotice } from "./usage-notice";
 import { FactoryShell } from "./factory-shell";
 
+// The docs are big (every component drawn): loaded when they are opened.
+const DocsRoute = lazy(() => import("./docs-route"));
+
 // The dashboard: before there is a company, only the setup page; once there
 // is a factory, its pages.
 export function Dashboard({ state }: Readonly<{ state: State }>) {
@@ -67,6 +70,18 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
         <Route index element={home} />
         <Route path="home" element={home} />
         <Route path="system" element={<SystemPage state={state} />} />
+        <Route
+          path="docs/*"
+          element={
+            <WithOpen
+              show={(open) => (
+                <Suspense fallback={null}>
+                  <DocsRoute state={state} open={open} />
+                </Suspense>
+              )}
+            />
+          }
+        />
         <Route
           path="marketplace/*"
           element={

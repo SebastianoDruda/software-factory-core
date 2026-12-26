@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Light, ShownView } from "@/api/client";
+import { DocsMenu } from "@/components/layout/docs-menu";
 import { type Doing, PageKobold } from "@/components/layout/page-kobold";
 import type { Page } from "@/lib/routes";
 
@@ -14,8 +15,8 @@ import { KoboldGroup } from "@/components/meet/kobold-group";
 import { type Item, PageLink, ProductState } from "./sidebar-links";
 import { GroupLabel, TeamPages } from "./team-pages";
 
-// Home and System at the top (System with the product's light, or Open when
-// it runs), then the installed extensions' pages under Work: the five stages,
+// Home, System and Docs at the top (System with the product's light, or Open
+// when it runs; Docs opening into its parts), then the installed extensions' pages under Work: the five stages,
 // from what came in to what ships (Signals, Planning, Factory, Testing,
 // Shipping). Planning is still the page "explore", the Factory board "build"
 // and Shipping "releases". At the bottom, updates when they need the owner and Send feedback (the rows
@@ -80,6 +81,7 @@ export function FactoryNav(props: FactoryNavProps) {
             {item.page === "system" && <ProductState product={product} />}
           </PageLink>
         ))}
+        <DocsMenu current={current === "docs"} onGo={onGo} />
       </nav>
       <Pages current={current} pages={pages} doing={doing} onGo={onGo} />
       <TeamPages

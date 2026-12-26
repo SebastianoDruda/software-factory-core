@@ -4,12 +4,14 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+import { docsExamples } from "./docs-examples.ts";
+
 // The factory's server (packages/server) serves the build on
 // http://localhost:4300. `npm run dev` serves the sources on 4301 and sends
 // the data requests to a running server: on 4300, or on KOBBLE_API_PORT
 // (a working copy's own server, packages/dashboard/product.json).
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), docsExamples()],
   // The voice's workers (speech model, Piper) load their parts as modules.
   worker: { format: "es" },
   // Served from this computer, so bigger files are fine.

@@ -14,7 +14,8 @@
     "releases": "Rilascio",
     "extensions": "Marketplace",
     "settings": "Impostazioni",
-    "team": "Il tuo team"
+    "team": "Il tuo team",
+    "docs": "Documentazione"
   },
   "groups": {
     "work": "Lavoro",

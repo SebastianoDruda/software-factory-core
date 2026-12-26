@@ -6,13 +6,74 @@
 
 **Use it for:** Actions that repeat on every row or card of a list.
 
-| Good                                                       | Not                             |
-| ---------------------------------------------------------- | ------------------------------- |
-| a white **Update** on each row, one **Update all 3** above | a dark **Update** on every row  |
-| **Hand off 3 bugs**, once, at the top                      | **Hand off all** in every group |
+## Examples
+
+```tsx example: The first action grey, the others outlined, a round X
+<PillButton tone="grey" onClick={() => undefined}><ArrowRight className="size-3.5" />Hand off</PillButton>
+<PillButton tone="outline" onClick={() => undefined}><FlaskConical className="size-3.5" />Explore</PillButton>
+<Button variant="ghost" size="icon-sm" aria-label="Dismiss"><X /></Button>
+```
+
+## Good and not
+
+```tsx good: A white Update on each row, one Update all 3 above
+<div className="grid gap-2">
+  <Button>
+    <Download />
+    Update all 3
+  </Button>
+  <Button variant="ring">
+    <Download />
+    Update
+  </Button>
+  <Button variant="ring">
+    <Download />
+    Update
+  </Button>
+</div>
+```
+
+```tsx not: A dark Update on every row
+<div className="grid gap-2">
+  <Button>
+    <Download />
+    Update
+  </Button>
+  <Button>
+    <Download />
+    Update
+  </Button>
+  <Button>
+    <Download />
+    Update
+  </Button>
+</div>
+```
+
+```tsx good: Hand off 3 bugs, once, at the top
+<PillButton tone="grey" onClick={() => undefined}>
+  <ArrowRight className="size-3.5" />
+  Hand off 3 bugs
+</PillButton>
+```
+
+```tsx not: Hand off all in every group
+<div className="grid gap-2">
+  <PillButton tone="grey" onClick={() => undefined}>
+    <ArrowRight className="size-3.5" />
+    Hand off all
+  </PillButton>
+  <PillButton tone="grey" onClick={() => undefined}>
+    <ArrowRight className="size-3.5" />
+    Hand off all
+  </PillButton>
+</div>
+```
+
+## Rules
 
 - Light: the first action a small grey pill, the others outlined, a round X to throw away. Also when only one row has one.
 - Always visible, never only on hover. On a phone they shrink to their icons.
 - An action for all items is offered once for the whole page, and says how many.
 
-**See:** `packages/dashboard/src/extensions/signals/thing-quick.tsx`, `packages/dashboard/src/extensions/signals/sieve-bits.tsx`
+**See:** `packages/dashboard/src/extensions/signals/ready-row.tsx`, `packages/dashboard/src/extensions/signals/sieve-bits.tsx`

@@ -362,5 +362,13 @@
     "wholeBackendAbout": "Tutto ciò che l'app legge e salva qui è inventato.",
     "remembered": "Qui viene ricordato.",
     "madeUp": "Qui la risposta è inventata."
+  },
+  "docsAsk": {
+    "label": "Cosa deve cambiare nell'aspetto",
+    "placeholder": "Cosa deve apparire o funzionare in modo diverso?",
+    "about": "Cosa deve cambiare in {{name}}?",
+    "send": "Disegnalo",
+    "fromPage": "Dalla pagina della documentazione {{path}} ({{title}}).",
+    "fromDesign": "Dalla guida di design nella documentazione."
   }
 }

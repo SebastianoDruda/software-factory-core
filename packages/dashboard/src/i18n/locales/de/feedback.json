@@ -138,6 +138,9 @@
       },
       "team": {
         "text": "Möchtest du auf dieser Seite etwas ändern? Sag es mir"
+      },
+      "docs": {
+        "text": "Etwas unklar oder fehlt in der Doku? Sag es mir"
       }
     },
     "starts": {

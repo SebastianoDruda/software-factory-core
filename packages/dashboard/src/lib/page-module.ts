@@ -107,7 +107,15 @@ export type PageModule = {
   sections?: Partial<Record<Page, ComponentType<SectionProps>>>;
   blocks?: HomeBlocks;
   settings?: (words: TFunction) => SettingsSection[];
+  // The field on the Docs page's design pages that starts a change to the
+  // look or behaviour shown there.
+  docsAsk?: ComponentType<DocsAskProps>;
 };
+
+// The design page the change is asked on; none on the overview.
+export type DocsAskProps = Readonly<{
+  page: { path: string; title: string } | null;
+}>;
 
 // The modules of the installed extensions, in the order given.
 export function installedModules(

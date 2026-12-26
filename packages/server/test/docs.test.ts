@@ -41,19 +41,23 @@ const FACTORY = {
 test("the list says each page's title, answer, part and place in its folder", () => {
   const { pages, drawn } = list(project(FACTORY));
   assert.equal(drawn, false);
-  const of = (path: string) => pages.find((one) => one.path === path);
+  const of = (path: string) => {
+    const found = pages.find((one) => one.path === path);
+    assert.ok(found, path);
+    return found;
+  };
   const release = of("how-to/release");
-  assert.equal(release?.title, "Make a release");
-  assert.equal(release?.name, "Release it");
-  assert.equal(release?.about, "How does a release go out?");
-  assert.equal(release?.part, "guides");
-  assert.ok((release?.order ?? 9) < (of("how-to/add-a-kit")?.order ?? 0));
-  assert.equal(of("decisions/0001-one")?.status, "superseded by 0002");
-  assert.equal(of("decisions/0001-one")?.date, "2026-01-02");
+  assert.equal(release.title, "Make a release");
+  assert.equal(release.name, "Release it");
+  assert.equal(release.about, "How does a release go out?");
+  assert.equal(release.part, "guides");
+  assert.ok(release.order < of("how-to/add-a-kit").order);
+  assert.equal(of("decisions/0001-one").status, "superseded by 0002");
+  assert.equal(of("decisions/0001-one").date, "2026-01-02");
   const button = of("reference/ui/components/button");
-  assert.equal(button?.part, "design");
-  assert.equal(button?.use, "Any press that does something.");
-  assert.deepEqual(button?.samples, ["<Button>Go</Button>"]);
+  assert.equal(button.part, "design");
+  assert.equal(button.use, "Any press that does something.");
+  assert.deepEqual(button.samples, ["<Button>Go</Button>"]);
 });
 
 test("Kobble's own docs say they can be drawn", () => {

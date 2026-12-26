@@ -6,11 +6,28 @@
 
 **Use it for:** Anything that takes longer than a moment.
 
-| Good                                       | Not                              |
-| ------------------------------------------ | -------------------------------- |
-| **Update** spins and takes no second press | nothing changes until it is done |
-| only the changed card is redrawn           | the whole board blinks           |
-| **Handing off…**, then the row slides away | the row leaves, a gap waits      |
+## Examples
+
+```tsx example: The pressed thing shows a spinner
+<Button busy>Sending</Button>
+```
+
+## Good and not
+
+```tsx good: Update spins and takes no second press
+<Button variant="ring" busy>
+  Update
+</Button>
+```
+
+```tsx not: Nothing changes until it is done
+<Button variant="ring">
+  <Download />
+  Update
+</Button>
+```
+
+## Rules
 
 - At once: the pressed thing shows a spinner beside its icon. Others that would clash dim and lock.
 - Done, and it shows here: the page changes, nothing else. Done elsewhere: a [toast](../components/toast.md).

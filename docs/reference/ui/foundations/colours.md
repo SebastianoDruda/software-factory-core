@@ -6,9 +6,38 @@
 
 **Use it for:** Always: colour carries meaning and is otherwise absent.
 
-| Good                  | Not                  |
-| --------------------- | -------------------- |
-| a paused card in grey | a paused card in red |
+## Examples
+
+```tsx example: What each colour means
+<Swatch colour="--primary" name="Dark" means="The main action" />
+<Swatch colour="--blue" name="Blue" means="Adds or starts; the builder at work" />
+<Swatch colour="--type-bug" name="Red" means="A bug, or something failed" />
+<Swatch colour="--warning" name="Amber" means="Waits for a person" />
+<Swatch colour="--success" name="Green" means="It worked, or is ready" />
+<Swatch colour="--merged" name="Purple" means="Merged" />
+```
+
+```tsx example: Text, from the strongest
+<div className="grid w-full max-w-[260px] gap-2">
+  <Strength colour="--foreground">Strongest</Strength>
+  <Strength colour="--foreground-2">Strong</Strength>
+  <Strength colour="--muted-foreground">Quiet</Strength>
+  <Strength colour="--label">Label</Strength>
+  <Strength colour="--faint">Faintest</Strength>
+</div>
+```
+
+## Good and not
+
+```tsx good: A paused card in grey
+<StatusSign kind="paused" tint="grey" words="Paused" />
+```
+
+```tsx not: A paused card in red
+<StatusSign kind="paused" tint="red" words="Paused" />
+```
+
+## Rules
 
 - **Dark** (`--primary`): the main action.
 - **Blue** (`--blue`): the one button that adds or starts something on a page of lists; the builder at work.

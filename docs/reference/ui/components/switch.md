@@ -6,10 +6,54 @@
 
 **Use it for:** A setting that is on or off.
 
-| Good                                               | Not                                                        |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| A card is ready, with a switch                     | A card is ready, and under it: It is ready for your review |
-| Slack: Not connected, with **Connect** right there | a grey switch and no word why                              |
+## Examples
+
+```tsx example: Works at once, with no Save
+<label className="flex w-full max-w-[260px] items-center justify-between gap-4 text-left text-[13px]">
+  <span>A card is ready</span>
+  <Switch defaultChecked />
+</label>
+```
+
+## Good and not
+
+```tsx good: A name, and a switch
+<label className="flex w-full max-w-[260px] items-center justify-between gap-4 text-left text-[13px]">
+  <span>A card is ready</span>
+  <Switch defaultChecked />
+</label>
+```
+
+```tsx not: A second line that only repeats the name
+<label className="flex w-full max-w-[260px] items-center justify-between gap-4 text-left text-[13px]">
+  <span>
+    A card is ready
+    <span className="block text-xs text-muted-foreground">
+      It is ready for your review
+    </span>
+  </span>
+  <Switch defaultChecked />
+</label>
+```
+
+```tsx good: Says why, with the way out right there
+<div className="flex items-center gap-3 text-[13px]">
+  <span>Slack: Not connected</span>
+  <Button variant="ring">
+    <Plug />
+    Connect
+  </Button>
+</div>
+```
+
+```tsx not: A grey switch and no word why
+<label className="flex w-full max-w-[260px] items-center justify-between gap-4 text-left text-[13px]">
+  <span>Slack</span>
+  <Switch disabled />
+</label>
+```
+
+## Rules
 
 - Works at once, with no Save.
 - A second line only when the name isn't enough.

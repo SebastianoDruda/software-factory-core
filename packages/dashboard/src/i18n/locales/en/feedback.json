@@ -138,6 +138,9 @@
       },
       "team": {
         "text": "Something on this page you would change? Tell me"
+      },
+      "docs": {
+        "text": "Something unclear or missing in the docs? Tell me"
       }
     },
     "starts": {

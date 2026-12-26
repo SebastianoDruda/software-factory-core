@@ -14,6 +14,7 @@ import { ExplorationPage } from "./exploration-page";
 import { ExplorationsPage } from "./explorations-page";
 import { HouseRulesCard } from "./expert/house-rules-card";
 import { ExploringBlock } from "./home-block";
+import { DocsAsk } from "./docs-ask";
 
 function Page({ open }: PageProps) {
   // Keyed by the exploration: going from one to another starts the page
@@ -46,6 +47,7 @@ export const explorations: PageModule = {
       Dock: ExplorationDock,
     },
   ],
+  docsAsk: DocsAsk,
   blocks: ({ state, input }) => ({
     exploring: <ExploringBlock input={input} addOns={state.addOns} />,
   }),

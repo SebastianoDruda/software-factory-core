@@ -142,12 +142,15 @@ export function readFrom<T>(
 export function useRead<T>(
   path: string | null,
   schema: z.ZodType<T>,
-  options: { keep?: boolean } = {},
+  // `onFocus`: asked again when the window comes back, for what changes
+  // without Kobble saying so (the project's docs).
+  options: { keep?: boolean; onFocus?: boolean } = {},
 ): Read<T> {
   const keep = options.keep === true;
   const query = useQuery({
     ...(keep ? keptReadOf(path ?? "", schema) : readOf(path ?? "", schema)),
     enabled: path !== null,
+    refetchOnWindowFocus: options.onFocus === true,
   });
   return readFrom(query, path ?? "", keep);
 }

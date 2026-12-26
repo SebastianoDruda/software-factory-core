@@ -46,6 +46,10 @@ export const sectionsOf = (
 ): ComponentType<SectionProps>[] =>
   installedOf(state).flatMap((module) => module.sections?.[page] ?? []);
 
+// The field an installed extension puts on the design pages.
+export const docsAskOf = (state: FactoryState) =>
+  installedOf(state).find((module) => module.docsAsk)?.docsAsk;
+
 // The blocks the installed extensions bring to Home, by id.
 export const blocksOf =
   (state: FactoryState): HomeBlocks =>

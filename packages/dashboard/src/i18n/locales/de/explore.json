@@ -356,5 +356,13 @@
     "wholeBackendAbout": "Alles, was die App liest und speichert, ist hier erfunden.",
     "remembered": "Hier wird es behalten.",
     "madeUp": "Die Antwort ist hier erfunden."
+  },
+  "docsAsk": {
+    "label": "Was anders aussehen soll",
+    "placeholder": "Was soll anders aussehen oder funktionieren?",
+    "about": "Was soll sich an {{name}} ändern?",
+    "send": "Zeichnen",
+    "fromPage": "Von der Doku-Seite {{path}} ({{title}}).",
+    "fromDesign": "Aus dem Design-Leitfaden in der Doku."
   }
 }

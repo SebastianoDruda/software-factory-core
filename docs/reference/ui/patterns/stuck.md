@@ -6,12 +6,46 @@
 
 **Use it for:** Work that doesn't go on by itself.
 
-| Good                                                         | Not                               |
-| ------------------------------------------------------------ | --------------------------------- |
-| grey, Paused: the disk is full. Carries on by itself         | red, Could not finish             |
-| Which address should the mail come from? with answers to tap | Needs attention                   |
-| a bar above the board: 4 cards wait for you, a tile each     | a list of long boxes              |
-| Something went wrong: Kobble tries again at about 14:05      | a card stuck after one failed try |
+## Examples
+
+```tsx example: Stuck: a question, answered where it shows
+<div className="grid w-full max-w-[300px] gap-2 text-left">
+  <ProblemBox
+    warning
+    title="Bolt has a question about #12"
+    text="Should the filter stay after signing out?"
+  />
+  <Button size="pill-sm" variant="ring" className="justify-self-end">
+    <MessageCircle />
+    Answer
+  </Button>
+</div>
+```
+
+## Good and not
+
+```tsx good: Grey: Paused, and what it waits for
+<div className="grid justify-items-center gap-1.5 text-[13px]">
+  <StatusSign kind="paused" tint="grey" words="Paused" />
+  The disk is full. Carries on by itself.
+</div>
+```
+
+```tsx not: Red, Could not finish, for a pause
+<StatusSign kind="stuck" tint="red" words="Could not finish" />
+```
+
+```tsx good: The question, with answers to tap
+<div className="grid w-full max-w-[280px] gap-2 text-left text-[13px]">
+  Which address should the mail come from?
+  <Button variant="ring">hello@company.com</Button>
+  <Button variant="ring">orders@company.com</Button>
+</div>
+```
+
+```tsx not: Needs attention
+<p className="text-[13px] font-medium">Needs attention</p>
+```
 
 ## Stuck: a person is needed
 
@@ -19,13 +53,6 @@
   many wait for you. Tiles side by side on a wide screen, stacked on a phone.
 - A tile says its kind, how long it has waited and the title. Nothing else.
 - Four kinds, each an icon and a colour:
-
-| Kind             | Icon           | Colour |
-| ---------------- | -------------- | ------ |
-| Your decision    | message circle | blue   |
-| Needs something  | key            | amber  |
-| Could not finish | circle with x  | red    |
-| Out of sessions  | hourglass      | grey   |
 
 - A tap opens a small popup: kind and number, the question, why in a sentence
   or two, the rest behind **Read more**, the ready answers (the suggested one

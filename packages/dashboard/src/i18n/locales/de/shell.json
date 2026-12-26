@@ -14,7 +14,8 @@
     "releases": "Auslieferung",
     "extensions": "Marktplatz",
     "settings": "Einstellungen",
-    "team": "Dein Team"
+    "team": "Dein Team",
+    "docs": "Doku"
   },
   "groups": {
     "work": "Arbeit",
