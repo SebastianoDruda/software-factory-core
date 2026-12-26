@@ -65,6 +65,7 @@ const taker =
       step: own.step,
       card: tools.card,
       copy,
+      available: tools.available,
       report: own.report,
       facts: [...own.facts],
       ...(own.task ? { task: own.task } : {}),

@@ -4,7 +4,7 @@
 // from the tested state straight to that commit, so it never holds only a part
 // of a group.
 
-import { run } from "@software-factory/core";
+import { retryWhileLocked, run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
 import { headOf } from "../../../push.ts";
@@ -31,7 +31,8 @@ export async function shaOf(copy: string, ref: string): Promise<string> {
 }
 
 export async function fetch(copy: string): Promise<void> {
-  await gitIn(copy)("fetch", "--quiet", "origin");
+  // The copies share one git store: another card's download is waited for.
+  await retryWhileLocked(() => gitIn(copy)("fetch", "--quiet", "origin"));
 }
 
 // Whether the card's pushed branch clashes with the newest main.
