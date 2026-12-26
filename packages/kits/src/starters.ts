@@ -13,3 +13,13 @@ export function starterFolder(kit: string): string {
 export function installIn(folder: string): string[][] {
   return [["npm", "install", "--prefix", basename(folder)]];
 }
+
+// The same for a phone app, whose packages are then fitted to what Expo
+// expects today (its starter's `versions:fit`, which never fails): the
+// starter's versions fit the day they were written.
+export function installAndFitIn(folder: string): string[][] {
+  return [
+    ...installIn(folder),
+    ["npm", "run", "--prefix", basename(folder), "versions:fit"],
+  ];
+}

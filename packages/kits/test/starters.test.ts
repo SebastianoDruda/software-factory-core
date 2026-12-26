@@ -150,6 +150,21 @@ test("a copied starter is the product, under the product's name", () => {
   }
 });
 
+test("the kits with a starter finish its copy by installing its packages", () => {
+  const folder = join("/somewhere", "new-shop");
+  const install = ["npm", "install", "--prefix", "new-shop"];
+  for (const kit of [reactWebApp, nestjsBackend]) {
+    assert.ok(kit.starter, kit.id);
+    assert.deepEqual(kit.create?.(folder, "New shop"), [install]);
+  }
+  // A phone app's packages are then fitted to what Expo expects today.
+  assert.ok(expoApp.starter);
+  assert.deepEqual(expoApp.create?.(folder, "New shop"), [
+    install,
+    ["npm", "run", "--prefix", "new-shop", "versions:fit"],
+  ]);
+});
+
 // A starter of one's own: its name in text files, a picture, and what an
 // earlier try left behind.
 function madeUpStarter(): string {

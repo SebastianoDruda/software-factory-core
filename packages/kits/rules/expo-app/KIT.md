@@ -56,6 +56,16 @@ in progress survives navigation.
 - Maestro flows on a simulator find elements by test id or label, never by
   position. One device, and one browser (Chromium) for the web.
 
+## Package versions
+
+- `deps:check` and `doctor` go through `scripts/check-versions.cjs`. A newer
+  small release of Expo is only said, and fails a change that touches
+  `package.json` or its lock file; a package from another Expo version always
+  fails.
+- `npm run versions:fit` brings the packages to what Expo expects today. Use
+  it rather than `expo install --fix`, which stops half way at a config plugin
+  it cannot write into `app.config.ts`.
+
 ## What Kobble needs
 
 - `product.json` names the commands: `start`, `verify` (every check, with

@@ -14,7 +14,7 @@ import {
   verifyCommand,
 } from "./package-json.ts";
 import { rulesOf } from "./libraries.ts";
-import { installIn, starterFolder } from "./starters.ts";
+import { installAndFitIn, starterFolder } from "./starters.ts";
 
 const PORT = 8081;
 
@@ -79,5 +79,5 @@ export const expoApp = defineKit({
     ],
   },
   starter: starterFolder("expo-app"),
-  create: installIn,
+  create: installAndFitIn,
 });

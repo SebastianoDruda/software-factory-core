@@ -34,6 +34,7 @@ Laid out by area:
 ## Commands and checks
 
 - `npm run verify` — format, ESLint + import rules, types, knip, jscpd, Jest with coverage floor, a normal build without prototype code (`check:prototypes`), `expo install --check`, expo-doctor. `npm start` (Expo).
+- The last two go through `scripts/check-versions.cjs`: a newer small release of Expo fails only a change that touches the packages. `npm run versions:fit` takes such releases.
 - `npm run prototype -- --base <url path> --out <folder>` — the prototype for the browser; `npm run prototype:live -- --port <port>` — it running live; `npm run prototype:phone` — the prototype in Expo Go.
 
 ## Open
