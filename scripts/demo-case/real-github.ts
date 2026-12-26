@@ -1,17 +1,12 @@
 // `npm run demo:case -- real-github`: the demo tries things in a real GitHub
-// project that is private and kept only for this, the one this computer's
-// settings name (~/.software-factory/real-github.json):
-//
-//   { "repository": "owner/name", "board": 3 }
-//
-// Every other is refused. `demo:case -- end` clears away only what the run
+// project that is private and kept only for this, the one set up for trying
+// under Needs setup (github-named.ts). Every other is refused. `demo:case -- end` clears away only what the run
 // made (its cards carry a label of its own) and puts the demo back on this
 // computer. What a run changed is kept beside the demo's folder, so it can be
 // cleared also after the demo was made anew.
 
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { readCompany, run, saveCompany } from "@software-factory/core";
@@ -26,16 +21,14 @@ import { answer, type Cli } from "../../packages/server/src/github-cli.ts";
 import { Refused } from "../../packages/server/src/refused.ts";
 import { demoAt } from "./demo.ts";
 
-export const NAMED = join(homedir(), ".software-factory", "real-github.json");
-
 const RUN_LABEL = "kobble-run-";
 // Marks the commits a run puts on the project's main.
 const COMMIT = "Kobble demo run";
 
 export type RealGitHub = {
   cli: Cli;
-  // This computer's settings file.
-  settings: string;
+  // The project set up for trying, "owner/name:board"; none when not set up.
+  named: () => string | undefined;
   // Where git reaches a repository (tests: a folder).
   remote: (repository: string) => string;
 };
@@ -68,21 +61,12 @@ const git = (folder: string, ...args: string[]) =>
 
 const recordOf = (project: string) => `${project}-real-github.json`;
 
-function named(settings: string): Named {
-  const refuse = () =>
-    new Refused(
-      `No GitHub project is named for this on this computer, so nothing was connected and this stays not tried. Make a private, empty repository with a board, only for this, then write ${settings}: {"repository": "owner/name", "board": 3}`,
-    );
-  if (!existsSync(settings)) throw refuse();
-  try {
-    const read = JSON.parse(readFileSync(settings, "utf8")) as Partial<Named>;
-    const { repository, board } = read;
-    if (/^[\w.-]+\/[\w.-]+$/.test(repository ?? "") && Number.isInteger(board))
-      return { repository: repository as string, board: board as number };
-  } catch {
-    // Said below.
-  }
-  throw refuse();
+function readNamed(said: string | undefined): Named {
+  const found = /^([\w.-]+\/[\w.-]+):(\d+)$/.exec(said ?? "");
+  if (found) return { repository: found[1] as string, board: Number(found[2]) };
+  throw new Refused(
+    "No GitHub project is set up for this on this computer, so nothing was connected and this stays not tried. Set up “A GitHub project only for trying” under Needs setup, or in Settings, Connections.",
+  );
 }
 
 const gh = async (cli: Cli, ...args: string[]) => answer(await cli.run(args));
@@ -154,7 +138,7 @@ export async function connectRealGitHub(
   real: RealGitHub,
   asked?: string,
 ): Promise<string> {
-  const { repository, board } = named(real.settings);
+  const { repository, board } = readNamed(real.named());
   if (asked && asked.toLowerCase() !== repository.toLowerCase())
     throw new Refused(
       `${asked} is not the project named on this computer (${repository}): nothing was connected.`,
@@ -275,7 +259,7 @@ export async function clearRealGitHub(
   if (!existsSync(recordOf(project))) return null;
   const made = JSON.parse(readFileSync(recordOf(project), "utf8")) as Run;
   const { repository, label, before } = made;
-  if (named(real.settings).repository !== repository)
+  if (readNamed(real.named()).repository !== repository)
     throw new Refused(
       `The run is on ${repository}, which this computer no longer names: nothing was cleared.`,
     );

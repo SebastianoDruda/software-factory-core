@@ -142,7 +142,7 @@ test("the step is told what is set up, never its value, and may add one", () => 
   mkdirSync(join(copy, "shop"));
   writeFileSync(
     join(copy, "factory", "factory.json"),
-    JSON.stringify({ name: "Acme", products: ["shop"] }),
+    JSON.stringify({ name: "Acme", products: ["shop"], kits: ["other-code"] }),
   );
   writeFileSync(
     join(copy, "shop", "product.json"),

@@ -11,12 +11,12 @@ import { realCli } from "../packages/server/src/github-cli.ts";
 import { Refused } from "../packages/server/src/refused.ts";
 import { CASES } from "./demo-case/cases.ts";
 import { type Mark, readMark } from "./demo-case/demo.ts";
+import { githubNamed } from "./demo-case/github-named.ts";
 import { endInterrupted, makeCase } from "./demo-case/make.ts";
 import { endPretending, FAILURES, pretend } from "./demo-case/pretend.ts";
 import {
   clearRealGitHub,
   connectRealGitHub,
-  NAMED,
   type RealGitHub,
 } from "./demo-case/real-github.ts";
 
@@ -34,15 +34,14 @@ function list(): void {
 const MORE = [
   {
     name: "real-github",
-    about:
-      "the demo connected to the real GitHub project this computer's settings name",
+    about: "the demo connected to the real GitHub project set up for trying",
   },
   { name: "end", about: "ends the failures and the GitHub run" },
 ];
 
 const real: RealGitHub = {
   cli: realCli(),
-  settings: NAMED,
+  named: () => githubNamed(repo),
   remote: (repository) => `https://github.com/${repository}.git`,
 };
 
