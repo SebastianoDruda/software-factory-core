@@ -2,7 +2,7 @@
 
 What the product needs from outside (the keys of a sign-in with Google, a service's API key, a test account, an empty project) is not a reason to stop, and never something to ask for in a comment.
 Name it in the product's `product.json` under `setup` with these fields:
-`key` (the setting the product reads, in capitals: `GOOGLE_CLIENT_ID`), `name`, `why`, `steps` (the owner's steps to get it, one plain step each), `link` (the page where it is made) and `card` (the card's number).
+`key` (the setting the product reads, in capitals: `GOOGLE_CLIENT_ID`), `name`, `why`, `steps` (the owner's steps to get it, one plain step each, ending at copying it: the popup has the field), `link` (the page where it is made) and `card` (the card's number).
 Build so the product works without it, with a stand-in or a made-up twin, or says plainly that it is not set up, and carry on.
 The factory shows it to the owner under Needs setup.
 Never read, ask for or write down the real value, and never make an account.

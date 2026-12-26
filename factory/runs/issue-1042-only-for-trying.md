@@ -34,7 +34,11 @@ feature check, Doodle's in-kobble.md, build/docs/keys.md, examples/acme.
 - [x] page (en/it/de), screenshots (computer, phone)
 - [x] real GitHub entry (`scripts/demo-case/github-named.ts`)
 - [x] guides, docs, acme example
-- [ ] real AI: Doodle 3+3, one Bolt card
+- [x] real AI: Doodle 3+3 (all three card-payment plans said "a Stripe account; a free test
+      account will do for now", no heading run named an account); one Bolt card
+      (#916 in the demo): added STRIPE_TRY_KEY with testKey, reaches, steps, link
+      and built on with a twin, listed under Needs setup before merge.
+- Not run: Bolt twice more on card payment, and on "make the heading larger".
 
 ## Decisions and traps
 
