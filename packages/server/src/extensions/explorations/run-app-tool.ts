@@ -5,7 +5,7 @@
 // When Doodle is done, the factory commits and checks what was built.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { worldChangeSchema } from "@software-factory/core";
+import { ADDRESS_ICONS, worldChangeSchema } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
@@ -76,6 +76,20 @@ const input = {
       "start, again: what the team asked, in their words (kept with the versions). Call it before every change you build.",
     ),
   opens: page.optional(),
+  doing: z
+    .string()
+    .max(80)
+    .optional()
+    .describe(
+      "start: one short line in the team's language on what you are changing now, as they would say it: Putting the late orders first.",
+    ),
+  done: z
+    .string()
+    .max(80)
+    .optional()
+    .describe(
+      "start: one short line on how it is once you are done, shown when you are: Late orders are first now.",
+    ),
   realAi: z
     .boolean()
     .optional()
@@ -91,6 +105,17 @@ const input = {
           .max(40)
           .describe("A plain name, in the team's words: Sold out."),
         opens: page,
+        icon: z
+          .enum(ADDRESS_ICONS)
+          .optional()
+          .describe(
+            "A picture for it: day (ordinary), first (first visit), busy, empty, problem (something went wrong), late, person, many (lots of it).",
+          ),
+        about: z
+          .string()
+          .max(80)
+          .optional()
+          .describe("One line on what is in it: 9 orders at once."),
       }),
     )
     .max(8)
@@ -124,6 +149,8 @@ export function startOf(args: Args): StartAsked {
     ...(args.basedOn ? { basedOn: args.basedOn } : {}),
     ...(args.opens ? { opens: args.opens } : {}),
     ...(args.change ? { change: args.change } : {}),
+    ...(args.doing ? { doing: args.doing } : {}),
+    ...(args.done ? { done: args.done } : {}),
     ...(args.realAi === undefined ? {} : { realAi: args.realAi }),
   };
 }
