@@ -104,3 +104,33 @@ feature check, Doodle's in-kobble.md, build/docs/keys.md, examples/acme.
   replaced it with its own entry. It is there so the demo shows the label.
 
 - The deny rule names `~/.software-factory` only, not a `SOFTWARE_FACTORY_HOME`.
+
+## Feature check, round 2 (26 Dec): holds up, with real accounts untried
+
+All three changes are in. Made in the demo project: cards #916 (Mollie), #918
+(Adyen), #919 (PayPal), #917 (larger heading) and two explorations.
+
+### Journeys
+
+1. Bolt, three card payments: each added a trying entry with steps and link,
+   and its code reads it. Entries stay listed in Review; #916 moved to Done:
+   its entry left. #917 added none. Bolt switched off again.
+   ![five entries](issue-1042-r2-three-runs.png)
+   ![in Review, copy gone](issue-1042-r2-review-entry.png)
+2. Set up in Settings, a live key refused, Kobble's own GitHub entry (added to
+   a demo worktree): popup, Not now, set up.
+   ![both kinds](issue-1042-r2-both-kinds.png)
+   ![refused](issue-1042-r2-refused.png)
+   ![GitHub popup](issue-1042-r2-github-popup.png)
+3. German, Italian, English at 390px: popup, board, Settings, no sideways scroll.
+   ![German popup](issue-1042-r2-de-phone-popup.png)
+   ![Italian Settings](issue-1042-r2-it-phone-settings.png)
+   ![English board](issue-1042-r2-en-phone.png)
+4. Trial copy started by `withCopyProducts`: without the entry, api.stripe.com
+   and example.com refused; with it, Stripe answered 401, example.com refused.
+5. Doodle: the card-payment plan named a Stripe account and the free test
+   account; the heading plan named none.
+   ![plan](issue-1042-r2-doodle-card.png)
+6. Name carry-over run with a made-up home folder; old file stays.
+
+Console: only the expected refusals and 404s for guessed exploration addresses.
