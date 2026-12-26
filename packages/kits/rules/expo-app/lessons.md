@@ -46,6 +46,18 @@ Traps met in Expo and React Native apps, and what to do about them.
   a browser does not know: put plain `Pressable` areas over the chart instead.
 - Restarting an Android emulator clears `adb reverse`: set it again, and
   check the bundle's address, not only that the server answers.
+- Some embedded browsers (inside desktop apps) block service workers, so the
+  web prototype's pretend backend (MSW) cannot start there: open it in a full
+  browser.
+- In Node 24, `localhost` may resolve to the IPv6 address first, which
+  Android's host bridge cannot reach: start Node with
+  `--dns-result-order=ipv4first`, or write `127.0.0.1`.
+- Expo Go shows its developer menu over an app it opens for the first time:
+  press Continue, then Back, before looking at the screen.
+- adb's background service can get stuck: commands hang or fail at once with
+  "cannot connect to daemon", and `adb kill-server` cannot reach it. Stopping
+  every adb process does; the next command starts a fresh one. Give each adb
+  command a time limit.
 - On Windows, Node starts `npm` only through a shell or as `npm.cmd` (a plain
   `spawn("npm")` fails with ENOENT), and PowerShell's script policy may block
   `npm.ps1`: use `npm.cmd` there.
