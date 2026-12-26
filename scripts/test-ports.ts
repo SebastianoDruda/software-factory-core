@@ -85,8 +85,10 @@ export async function freePort(): Promise<number> {
 // port 20000, each place has a hundred. The tests take theirs from place 25
 // up, since a factory on this computer gives its copies the lowest ones.
 const FIRST_PLACE = 25;
-// Every test file running holds one share of them, four at once per run: the
-// shares are small, so the runs of several cards fit side by side.
+// Every test file running holds one share of them, four at once per run. The
+// shares are small, so that many test processes find places: this leaves 24
+// sets, for several cards' full runs side by side (with 8 each, 12 sets ran
+// out).
 const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
