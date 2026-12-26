@@ -11,8 +11,8 @@ Card: https://github.com/danielplan/software-factory-core/issues/1067
 - The owner answered A: split the five long pages by subject while moving.
   Commit "Split the five long docs pages by subject" (text word for word),
   then the move in the next commit, so `git log --follow` keeps history.
-- 139 pages moved; compared with their old versions, only links and paths
-  differ (the two root overviews excepted).
+- All 140 old pages moved, with 14 new ones from the split; in the move, only links and paths
+  changed (the two root overviews excepted).
 - `scripts/verify-all.mjs` runs this repository's own `check-docs`: the pinned
   release knows no overviews.
 
