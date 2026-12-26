@@ -4,7 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { writeDecisionList } from "@software-factory/knowledge-base";
+import {
+  writeDecisionList,
+  writeOverviews,
+} from "@software-factory/knowledge-base";
 
 import { mergeMain } from "../src/copies/main-merge.ts";
 import { run } from "../src/processes.ts";
@@ -132,6 +135,14 @@ const record = (title: string, status = "accepted") =>
 
 const INDEX = "# Decisions\n\n**Type:** Index · Answers: which?\n";
 
+async function repository() {
+  const root = mkdtempSync(join(tmpdir(), "overview-"));
+  await git(root, "init", "-q", "-b", "main");
+  await git(root, "config", "user.email", "test@example.com");
+  await git(root, "config", "user.name", "Test");
+  return root;
+}
+
 // A knowledge base with one decision, and a branch for a card.
 async function cardWithDecisions() {
   const root = mkdtempSync(join(tmpdir(), "decisions-"));
@@ -229,4 +240,64 @@ test("a list split off below the folder that clashes is written again too", asyn
   assert.deepEqual(await mergeMain(root, "main", "main"), []);
   const merged = readFileSync(join(root, sub), "utf8");
   assert.match(merged, /superseded by 0009\)\n- [^\n]*superseded by 0008\)/);
+});
+
+const about = (title: string) =>
+  `# ${title}\n\n**Type:** Reference · Answers: what is ${title}?\n`;
+
+test("two cards' pages meet on an overview only: it is written again, no clash", async () => {
+  const root = await repository();
+  const lessons = "docs/reference/lessons";
+  const overview = `${lessons}/factory/index.md`;
+  write(
+    root,
+    overview,
+    "# Factory\n\n**Type:** Index · Answers: which?\n\n<!-- Written from the pages -->\n",
+  );
+  write(root, `${lessons}/factory/one.md`, about("One"));
+  write(
+    root,
+    `${lessons}/index.md`,
+    "# Lessons\n\n<!-- Written from the pages -->\n",
+  );
+  const adds = async (name: string) => {
+    write(root, `${lessons}/factory/${name}.md`, about(name));
+    writeOverviews(join(root, "docs"));
+    await git(root, "add", ".");
+    await git(root, "commit", "-qm", name);
+  };
+  await adds("Two");
+  await git(root, "checkout", "-qb", "card");
+  await adds("Card");
+  await git(root, "checkout", "-q", "main");
+  await adds("Main");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), []);
+  const written = readFileSync(join(root, overview), "utf8");
+  assert.match(written, /\[One\][\s\S]*\[Two\][\s\S]*\[Main\][\s\S]*\[Card\]/);
+  assert.doesNotMatch(written, /<<<<<<<|>>>>>>>/);
+  assert.equal(writeOverviews(join(root, "docs")), false);
+  assert.equal((await git(root, "status", "--porcelain")).trim(), "");
+});
+
+test("a lesson in an area's folder that clashes keeps both lessons", async () => {
+  const root = await repository();
+  const page = "docs/reference/lessons/factory/web.md";
+  const adds = async (lines: string) => {
+    write(root, page, `# Lessons\n\n- First.\n${lines}`);
+    await git(root, "add", ".");
+    await git(root, "commit", "-qm", "lesson");
+  };
+  await adds("");
+  await git(root, "checkout", "-qb", "card");
+  await adds("- From the card.\n");
+  await git(root, "checkout", "-q", "main");
+  await adds("- From main.\n");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), []);
+  const merged = readFileSync(join(root, page), "utf8");
+  assert.match(merged, /- From the card\.\n/);
+  assert.match(merged, /- From main\.\n/);
 });

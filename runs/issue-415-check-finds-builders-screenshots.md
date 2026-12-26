@@ -14,7 +14,7 @@ left. Nothing else about the check changes.
 - `builderScreenshots`, `screenshotsActivity` and a new "The builder's
   screenshots" section in `copy-products.ts`; `ownStepPrompt` adds the
   section, `ownStepTurn` reports the count in the card's activity.
-- Docs: `docs/reference/features/feature-check.md`.
+- Docs: `docs/reference/features/factory/checks/feature-check.md`.
 
 ## Refactor review
 
@@ -93,6 +93,6 @@ A live check run on a real card (the demo server does not run one).
 
 ## Knowledge base
 
-Lesson added to `docs/reference/lessons/trying-kobble-in-a-copy.md`: run
+Lesson added to `docs/reference/lessons/working-on-kobble/trying-kobble-in-a-copy.md`: run
 files and pictures can be in different folders. Nothing for the core's
 other kits: the lesson is already general.

@@ -84,4 +84,4 @@ Elements.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md#quick-questions-in-the-chat).
+[Explorations](../reference/features/planning/explorations.md#quick-questions-in-the-chat).

@@ -42,7 +42,7 @@ fetch) exports a function that makes the module, such as `githubAddOn(cli)`.
 
 A team's own extension has the same declaration with `pages` and `blocks`
 described as views, and fewer rights: see
-[the Marketplace and extensions](features/marketplace-and-extensions.md).
+[the Marketplace and extensions](features/everywhere/marketplace-and-extensions.md).
 
 ## What `serve(host)` returns
 
@@ -59,7 +59,7 @@ Beside `serve`, an add-on that fills a slot gives `codeHost` (for `code`)
 or `tasks` (for `tasks`). A tracker add-on may also give `setup` (the
 setup plug): what the setup coach hears about its boards before it plans,
 and connecting the board the owner agreed to while it builds
-([setup](features/setup.md),
+([setup](features/everywhere/setup.md),
 [decision 0032](../decisions/0032-setup-plug-and-code-host-only.md)).
 
 The host an extension is served with gives no host's own tool (no GitHub

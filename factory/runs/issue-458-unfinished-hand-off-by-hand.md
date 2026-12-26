@@ -24,7 +24,7 @@ never rewrites or closes a card In progress, in Review or Done; it names it.
   hand-off marks is still taken as "replaced halfway", not as built.
 - `HandedOff.leftAlone` / `already`, worded for Doodle in `hand-off-result.ts`.
 - Routes: `GET /api/kobble/exploration(s)` look at the board first (async).
-- Docs: `docs/reference/features/explorations.md`.
+- Docs: `docs/reference/features/planning/explorations.md`.
 - Test: `packages/server/test/hand-off-on-board.test.ts`.
 
 ## Decisions
@@ -112,7 +112,7 @@ by test; Doodle's wording of `leftAlone` (Doodle's chat needs the AI service).
    so say "Card #N is already being built; it was left as it is" when the
    answer's first card is in it; for the page-seen path (no answer) use words
    that do not name a stage ("Handed off as card #N"), or give the toast the
-   stage. Three languages, and `docs/reference/features/quiet-hand-off.md`
+   stage. Three languages, and `docs/reference/features/planning/quiet-hand-off.md`
    (it says the toast reads "Card #N is in To do").
 
 ## Change list, round 1 made
@@ -123,7 +123,7 @@ by test; Doodle's wording of `leftAlone` (Doodle's chat needs the AI service).
    do; **Handed off as card #N** when the page only saw the exploration closed
    (the card may have moved on). `hand-off-toast.tsx` (`toastHandedOff(number,
 t, where)`), `handedToastBuilding` and `handedToastSeen` in the three
-   `explore.json`, `docs/reference/features/quiet-hand-off.md`. Checked: tsc,
+   `explore.json`, `docs/reference/features/planning/quiet-hand-off.md`. Checked: tsc,
    eslint, `i18n.test.ts`, knip, docs check. Not looked at in the browser again
    (a words change on a toast; the earlier journeys 3 and 4 show its places).
 
@@ -192,9 +192,9 @@ this card.
 
 ## Knowledge base (record-learnings)
 
-`docs/reference/features/unfinished-hand-off.md` (new, in the features index)
+`docs/reference/features/planning/unfinished-hand-off.md` (new, in the features index)
 and `quiet-hand-off.md` follow the code. Two lessons added to
-`docs/reference/lessons/reading-the-board.md`: a record kept only by its own
+`docs/reference/lessons/factory/reading-the-board.md`: a record kept only by its own
 run drifts from the board; words naming a card's stage go stale. Both hold
 for any company: suggested for the core's rules as written (no company's
 names in them).

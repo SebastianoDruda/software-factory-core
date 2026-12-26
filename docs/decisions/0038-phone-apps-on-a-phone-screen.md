@@ -57,4 +57,4 @@ Chosen: the screen of the product the version changes.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md) · [The factory folder](../reference/factory-folder.md).
+[The screen a prototype is seen on](../reference/features/planning/prototypes/screens.md) · [The factory folder](../reference/factory-folder.md).

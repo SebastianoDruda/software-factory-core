@@ -20,7 +20,7 @@ patches. The version is `CORE_VERSION` in `packages/core/src/version.ts`.
 
 A batch of features is not a reason for a minor. The products a factory
 builds follow the same rule, with the first number too: see
-[Releases](features/releases.md).
+[Releases](features/shipping/releases.md).
 
 What each version brought is in the commits between its `v<version>` tag
 and the one before, and, for the team, in the notes of its GitHub release
@@ -43,7 +43,7 @@ to a newer release: change the tag, `npm install`, then
 `npx software-factory upgrade` (the `upgrade-factory` skill does all of it).
 A running factory does it by itself and opens it as a pull request from
 `kobble/upgrade-<version>`
-([settings and updates](features/settings-and-updates.md#updates)).
+([settings and updates](features/everywhere/settings-and-updates.md#updates)).
 A project without a `package.json` installs the same release globally:
 `npm install -g github:danielplan/software-factory-core#release-0.14.0`.
 
@@ -51,7 +51,7 @@ Working on the core itself, `npm link` in `packages/server` puts this
 working copy's `software-factory-source` on the computer (the command that
 runs the source; `software-factory` is only ever a release, also in this
 repository, where Kobble's own factory runs the release it pins:
-[after an update](features/after-an-update.md#kobbles-own-factory)). To try a
+[after an update](features/everywhere/after-an-update.md#kobbles-own-factory)). To try a
 working copy in another project, run
 `node <this folder>/packages/server/bin/software-factory.ts` there.
 

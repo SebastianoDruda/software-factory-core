@@ -86,7 +86,7 @@ promises, folders, extra libraries and what still differs from the kit.
 When a question takes an answer in the chat composer, keep the reply
 instruction on the open message. Hide it once answered and keep the question
 and answer readable after reopening. The
-[Expert question](../features/expert-asks.md#the-journey) is the example to
+[Expert question](../features/planning/expert-asks.md#the-journey) is the example to
 copy.
 
 ## Tests
@@ -99,4 +99,4 @@ yet; the blueprint lists it.
 
 The React web app kit's lessons (`packages/kits/rules/react-web-app/lessons.md`),
 what every product shares (`packages/kits/rules/shared/every-product.md`)
-and [lessons from working on the core](../lessons/working-on-the-core.md).
+and [lessons from working on the core](../lessons/working-on-kobble/working-on-the-core.md).

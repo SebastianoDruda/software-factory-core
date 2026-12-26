@@ -219,7 +219,7 @@ git and Claude Code on the running server cannot be broken or hidden.
 
 ## Learnings
 
-Knowledge base: the lessons page `docs/reference/lessons/waits-that-repeat.md`,
+Knowledge base: the lessons page `docs/reference/lessons/factory/waits-that-repeat.md`,
 listed in the lessons index. The behaviour is on the feature page
 `stuck-and-paused-cards.md`; the design rule it follows (the real reason and
 what to do next) was there already.

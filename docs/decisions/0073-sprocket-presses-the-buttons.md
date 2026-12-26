@@ -66,5 +66,5 @@ set a card right where it is tracked (move, stuck mark, comment).
 
 ## More Information
 
-[Sprocket](../reference/features/sprocket.md); the guide is
+[Sprocket](../reference/features/everywhere/sprocket.md); the guide is
 `packages/skills/guides/support-kobold.md`.

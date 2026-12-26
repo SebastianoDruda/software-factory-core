@@ -104,7 +104,7 @@ gezeichnet" (German).
 
 ## Knowledge base
 
-Lesson `docs/reference/lessons/sketches-and-the-products-look.md` (new, in the
-lessons index); the feature page `docs/reference/features/explorations.md`
+Lesson `docs/reference/lessons/planning/sketches-and-the-products-look.md` (new, in the
+lessons index); the feature page `docs/reference/features/planning/explorations.md`
 names the `draw_failed` step. Suggestion for the factory core: none, this is
 the core's own code.

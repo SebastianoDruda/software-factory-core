@@ -20,7 +20,7 @@ no code, no data.
 
 - `packages/skills/skills/factory/building-screens.md`: new section "A page of your own".
 - `packages/skills/skills/check-feature/journeys.md`: points the check to it.
-- `docs/reference/features/feature-check-browser.md`: says what the guides now tell.
+- `docs/reference/features/factory/checks/feature-check-browser.md`: says what the guides now tell.
 - No migration: the core rewrites its skills on upgrade, so a company does nothing by hand.
 
 ## Checked
@@ -37,7 +37,7 @@ No change made.
 
 ## Knowledge base
 
-Nothing more to change: `docs/reference/features/feature-check-browser.md` already says what the guides
+Nothing more to change: `docs/reference/features/factory/checks/feature-check-browser.md` already says what the guides
 now tell, and the run met no new trap or convention.
 
 ## Result

@@ -37,4 +37,4 @@ Rules still come only from what the team said or picked.
 
 ## More Information
 
-[The shared memory](../reference/features/shared-memory.md).
+[The shared memory](../reference/features/everywhere/shared-memory.md).

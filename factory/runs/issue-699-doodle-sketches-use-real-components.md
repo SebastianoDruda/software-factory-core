@@ -311,4 +311,4 @@ No console errors on the dashboard; the real shop's two console errors are its o
 
 ## Learnings
 
-Written in `docs/reference/lessons/sketches-and-the-products-look.md`: the turn must hold the data Doodle would copy (class strings, element rules, words), not only a guide line; and the filters a prompt-building reader of a product's code needs (gallery names, imports, single names, lint's regex rules). Size: a guide may not grow past its last commit, and a test file over 400 lines gets new assertions in a file of its own (already in `size-limits.md`).
+Written in `docs/reference/lessons/planning/sketches-and-the-products-look.md`: the turn must hold the data Doodle would copy (class strings, element rules, words), not only a guide line; and the filters a prompt-building reader of a product's code needs (gallery names, imports, single names, lint's regex rules). Size: a guide may not grow past its last commit, and a test file over 400 lines gets new assertions in a file of its own (already in `size-limits.md`).

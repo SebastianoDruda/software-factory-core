@@ -39,7 +39,7 @@ reads it there.
 ## More Information
 
 `publishBranch` in `packages/server/src/extensions/factory/builder/branches.ts`;
-[the Factory](../reference/features/factory.md). Prototype versions still
+[the Factory](../reference/features/factory/factory.md). Prototype versions still
 save without hooks: they are not work for the main branch. The push of the
 commit the checks have just passed also goes without the hooks before the
 push, which would only run the checks again; a commit made after them is

@@ -8,7 +8,7 @@ Card: <https://github.com/danielplan/software-factory-core/issues/940>. The agre
 - What is kept with a card's run: `builder/kept.ts` (tested code, what Build said, where Try it looked).
 - Unreliable tests: `builder/unreliable.ts`, `commands.testFile`.
 - Team lines: retired names load and are taken out by the 0.16.6 upgrade.
-- Decision 0115; the build line's page is `docs/reference/features/build-line.md`.
+- Decision 0115; the build line's page is `docs/reference/features/factory/build-line.md`.
 
 Choices made while building:
 
@@ -60,7 +60,7 @@ Those jobs walked only the runner's steps. Now their line has Try it after All t
 - A clash found just before All tests hands the fixer a prompt with no open merge and no file names (`newest-main.ts` with `build-agent.ts`'s `prepared: true`); main does the same.
 - A card tried on another computer keeps no record of it here, so a Merge or Resolve pressed here does not try it again after a clash.
 - The full map is wider than the dialog at 1700 px: Merge and Done need a drag.
-- Bringing main in: `docs/decisions/index.md` clashed (every card adds to it; this card's decision is now 0115), and `docs/reference/features/factory.md`, a page already over the long-page hint, is a candidate to split.
+- Bringing main in: `docs/decisions/index.md` clashed (every card adds to it; this card's decision is now 0115), and `docs/reference/features/factory/factory.md`, a page already over the long-page hint, is a candidate to split.
 
 ## After bringing main in
 

@@ -81,7 +81,7 @@ Checked by a checker that did not build it, in the running product.
 - Trap: Kobble's prototype server runs on a copy of `examples/acme`, which
   has no board and no prototype setup, so everything it does at start that
   needs a board (the upkeep card) must fail quietly. Written in
-  `docs/reference/features/prototypes.md`.
+  `docs/reference/features/planning/prototypes/prototypes.md`.
 - To see a start problem, run `scripts/kobble-prototype.mjs` with
   `FACTORY_PROJECT` and `FACTORY_COPY` set to the copy and read its output:
   the server's crash is printed there, while the script only says the page

@@ -36,7 +36,7 @@ is untouched; nothing duplicated. No change needed.
 ## Later
 
 `KeeperTools.onProblem` is never wired in `jobs.ts`, so failed status writes
-are silent. `docs/reference/features/factory.md` is over the size limit.
+are silent. `docs/reference/features/factory/factory.md` is over the size limit.
 
 ## Result (feature check)
 
@@ -96,8 +96,8 @@ Also run: claim, keep-comment and status tests (10 pass), `tsc --noEmit`
 
 ## Knowledge base
 
-The feature page (`docs/reference/features/building-status.md`) was updated
-in the build. Added a lesson to `docs/reference/lessons/reading-the-board.md`:
+The feature page (`docs/reference/features/factory/cards/building-status.md`) was updated
+in the build. Added a lesson to `docs/reference/lessons/factory/reading-the-board.md`:
 a factory writes to the card before it knows it won, so the loser deletes its
 own two comments, once only. Suggestion for the factory core: none (this is
 the core's own builder).

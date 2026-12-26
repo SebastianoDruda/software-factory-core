@@ -19,7 +19,11 @@ const PARTS = [
   { name: "server borders", command: "npm run check:borders:server" },
   { name: "dashboard borders", command: "npm run check:borders:dashboard" },
   { name: "records", command: "npm run check:records" },
-  { name: "docs", command: "npm run check:docs" },
+  // This repository's own command: the release it pins does not check overviews.
+  {
+    name: "docs",
+    command: "node packages/server/bin/software-factory.ts check-docs",
+  },
   { name: "docs follow", command: "npm run check:docs-follow" },
 ];
 

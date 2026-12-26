@@ -31,7 +31,7 @@ builder.
 5. The kits act on the flags: the web app and phone app starters' pretend
    backends answer 503 or late; the web starter also resets the screens when
    the state changes. Tests: starters' `world.test.ts`, `prototype.test.ts`.
-6. Docs and guide: `docs/reference/features/prototype-states.md` (new),
+6. Docs and guide: `docs/reference/features/planning/prototypes/states.md` (new),
    `prototypes.md`, `prototype-start-over.md`, the kits' READMEs, Doodle's
    guide (`exploration-world.md`), the explore skill (and its installed copies).
 

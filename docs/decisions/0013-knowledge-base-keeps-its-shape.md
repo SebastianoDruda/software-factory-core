@@ -42,5 +42,5 @@ none need to change.
 
 ## More Information
 
-[The knowledge base](../reference/features/knowledge-base.md),
+[The knowledge base](../reference/features/everywhere/knowledge-base.md),
 [maintaining the knowledge base](../how-to/maintain-the-knowledge-base.md).

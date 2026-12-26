@@ -57,5 +57,5 @@ new source, `backlog`, once, kept in step with the board.
 
 ## More Information
 
-[Signals](../reference/features/signals.md),
-[Sieve](../reference/features/sieve.md).
+[Signals](../reference/features/signals/signals.md),
+[Sieve](../reference/features/signals/sieve.md).

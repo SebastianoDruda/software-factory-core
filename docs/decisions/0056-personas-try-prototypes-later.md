@@ -41,5 +41,5 @@ Chosen: take the button off the board, keep the path.
 
 ## More Information
 
-[Explorations](../reference/features/explorations.md),
-[Testing](../reference/features/testing.md).
+[Explorations](../reference/features/planning/explorations.md),
+[Testing](../reference/features/testing/testing.md).

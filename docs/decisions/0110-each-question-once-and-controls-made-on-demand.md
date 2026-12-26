@@ -65,6 +65,6 @@ The frame is the boundary:
 
 ## More Information
 
-[Interactive sketches](../reference/features/interactive-sketches.md),
-[quick questions](../reference/features/exploration-questions.md), card
+[Interactive sketches](../reference/features/planning/interactive-sketches.md),
+[quick questions](../reference/features/planning/exploration-questions.md), card
 [877](../../factory/runs/issue-877-ask-each-question-once.md).

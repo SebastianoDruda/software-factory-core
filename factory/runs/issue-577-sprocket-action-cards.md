@@ -47,7 +47,7 @@ classes and replaces the made-up data.
   (`kind`, `id` or `number`, `detail`).
 - `boardButtons(board)` replaces `BOARD_BUTTONS`: the pause card names the
   card, which needs the board.
-- Docs: `docs/reference/features/sprocket-cards.md` (new page: `sprocket.md`
+- Docs: `docs/reference/features/everywhere/sprocket-cards.md` (new page: `sprocket.md`
   is at its word limit), linked from `sprocket.md` and the features index.
   The Sprocket guide says the cards come on their own.
 - No migration: nothing a company writes changes.

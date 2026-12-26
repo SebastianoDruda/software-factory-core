@@ -87,4 +87,4 @@ Explore from here) holds.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md).
+[Prototypes](../reference/features/planning/prototypes/prototypes.md).

@@ -23,7 +23,7 @@ stop the build.
   fail). Used by every run of `builderTurn` (nudges and clash go included).
 - Reason `claude-unreachable` in `PAUSE_REASONS`, the sign's types, the
   dashboard schema, and words in en/it/de (`factory.pause.reason`).
-- Docs: `docs/reference/features/stuck-and-paused-cards.md`.
+- Docs: `docs/reference/features/factory/cards/stuck-and-paused-cards.md`.
 - Test: `packages/server/test/claude-unreachable.test.ts`.
 
 ## Decisions
@@ -107,4 +107,4 @@ stand-in board has one now: "Send a mail when an order ships").
 
 ## Knowledge base
 
-- Lesson added to `docs/reference/lessons/resuming-a-stuck-card.md` (Claude out of reach: when a retry can resume, a pause never marks a conversation resumable, where a new pause reason goes). The feature page was updated in the build.
+- Lesson added to `docs/reference/lessons/factory/resuming-a-stuck-card.md` (Claude out of reach: when a retry can resume, a pause never marks a conversation resumable, where a new pause reason goes). The feature page was updated in the build.

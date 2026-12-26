@@ -129,7 +129,7 @@ declares `standIns` for Kobble's server.
 
 ## Record learnings
 
-Written in `docs/reference/features/feature-check.md` ("When no screen can be
+Written in `docs/reference/features/factory/checks/feature-check.md` ("When no screen can be
 reached"): a check with no address says "couldn't test"; why it happened here
 (port held by another folder's program, no server address in the prompt). The
 feature page, `factory.md`, `factory-folder.md` and the kits' lessons were

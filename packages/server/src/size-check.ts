@@ -19,7 +19,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, extname, relative, resolve } from "node:path";
 
 import { findFactory } from "@software-factory/core";
-import { GIT, LONG_PAGE_WORDS } from "@software-factory/knowledge-base";
+import {
+  GIT,
+  isOverview,
+  LONG_PAGE_WORDS,
+} from "@software-factory/knowledge-base";
 
 type Out = (line: string) => void;
 
@@ -168,6 +172,8 @@ export function sizeProblems(
 ): string[] {
   const kind = kindOf(file);
   if (!kind) return [];
+  // An overview is written from its pages, so it grows by itself.
+  if (kind === "page" && isOverview(now)) return [];
   const size =
     kind === "code"
       ? codeProblem(file, now, before)

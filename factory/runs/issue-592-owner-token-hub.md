@@ -11,7 +11,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/592
    releases.
 2. Check: `hub.test.ts`, "the owner's assistant presses the hub's buttons":
    no header or token 403, wrong token 403, the app token 403, the owner token 200.
-3. Docs: one line in `docs/reference/features/projects.md` (the hub).
+3. Docs: one line in `docs/reference/features/everywhere/projects.md` (the hub).
 
 No new words, no migration (nothing a company must change by hand).
 

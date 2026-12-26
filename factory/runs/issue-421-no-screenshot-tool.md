@@ -17,7 +17,7 @@ section before the answer: the screenshots section with a browser, a "No
 screenshots this turn" section without one (also for a factory with no browser
 at all). The activity line reads "No browser this turn, after a second try: …".
 The check-feature guide (`journeys.md`, in the skills package and both agent
-copies) and `docs/reference/features/feature-check.md` say what to do without a
+copies) and `docs/reference/features/factory/checks/feature-check.md` say what to do without a
 browser.
 
 **How to try it:** make the factory's browser fail to start (for example an
@@ -62,8 +62,8 @@ Nothing.
 
 ## Record learnings
 
-Knowledge base: the feature page (`docs/reference/features/feature-check.md`)
+Knowledge base: the feature page (`docs/reference/features/factory/checks/feature-check.md`)
 already says what a turn without a browser is told; the lesson went to
-`docs/reference/lessons/browser-tools-for-agents.md` (a turn without its
+`docs/reference/lessons/testing/browser-tools-for-agents.md` (a turn without its
 browser improvised a screenshot tool). Not seen live with a real agent.
 Suggestion for the factory core: none, this is the core's own lesson.

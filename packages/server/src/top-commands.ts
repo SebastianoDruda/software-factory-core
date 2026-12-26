@@ -13,7 +13,10 @@ import {
   knowledgeBaseOf,
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
-import { writeDecisionList } from "@software-factory/knowledge-base";
+import {
+  writeDecisionList,
+  writeOverviews,
+} from "@software-factory/knowledge-base";
 
 import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
@@ -290,6 +293,8 @@ async function checkDocsHere(
   }
   if (write && writeDecisions(factory))
     out("Wrote the list of decisions: docs/decisions/index.md.");
+  if (write && writeOverviews(knowledgeBaseOf(factory)))
+    out("Wrote the overviews: the lists written from the pages.");
   const { faults, hints } = await checkKnowledge(factory);
   for (const fault of faults) out(fault);
   for (const hint of hints) out(`Hint: ${hint}`);

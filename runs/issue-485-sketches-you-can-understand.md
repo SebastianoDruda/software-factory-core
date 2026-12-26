@@ -200,4 +200,4 @@ varies from run to run; I saw four runs, all within the caption limits.
 
 ## Record learnings
 
-Two lessons added: the tool keeps the caption limit and Doodle once drew one timeline for three ways (`docs/reference/lessons/doodles-guide-and-tools.md`); trying a copy without a Claude key by seeding a demo board (`docs/reference/lessons/trying-kobble-in-a-copy.md`). Decision 0081, decision 0068 and `docs/reference/features/drawings.md` were updated by the build.
+Two lessons added: the tool keeps the caption limit and Doodle once drew one timeline for three ways (`docs/reference/lessons/planning/doodles-guide-and-tools.md`); trying a copy without a Claude key by seeding a demo board (`docs/reference/lessons/working-on-kobble/trying-kobble-in-a-copy.md`). Decision 0081, decision 0068 and `docs/reference/features/planning/drawings.md` were updated by the build.

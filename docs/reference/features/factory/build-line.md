@@ -1,0 +1,125 @@
+# The build line
+
+[Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md) · [The Factory](factory.md)
+
+**Type:** Reference · Answers: which steps does a card go through from To do to Review or Done, when are the tests run and the feature tried, and what can a team change?
+
+## Four steps
+
+**Build → All tests → Mimic tries it → Merge**: what a machine can settle comes
+first, and the agent, then the owner, only see what is left
+([decision 0115](../../../decisions/0115-build-all-tests-try-it-merge.md)).
+
+1. **Take the card** (In progress, "started") and **sync with main**: the
+   latest main is merged into its branch, `factory/issue-<number>`, before
+   any work; a clash goes to **Resolve conflicts** (a Build turn), which gets one more go at what still clashes, and what it cannot settle
+   goes back to the team. Main may move again while a clash is settled: a second
+   clash gets a second round before the card stops. A lessons page that
+   clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
+   sides, and a clashing [list of decisions](../everywhere/knowledge-base.md#decisions) is
+   written again: only the other files go to Resolve conflicts
+   (`packages/core/src/copies/main-merge.ts`). A merge left open, or
+   conflict markers the branch committed, clash too. Before taking a card from
+   To do (`builder/take-guards.ts`): one whose pull request is merged
+   already, with nothing asked since, goes to Done ("nothing-to-change")
+   instead of being built again. A card that is built
+   already and only needs the newest main (since it was handed over the owner
+   said only Resolve's or Merge's words) walks just the runner's steps, their
+   fixers and Mimic (`catchUpFlow`, `onlyCatchesUp`,
+   `builder/only-pull-request.ts`). The copy's packages follow
+   main's lock file, cloned or installed
+   ([the builder's working copies](copies/build-copies.md)). An install that stops on
+   links leading round in a circle (`ELOOP`) removes the copy's
+   `node_modules` folders and installs once. An upgrade card from an
+   earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
+   pins, or a newer one, is said done ("nothing-to-change") and goes to Done
+   without a conversation (`builder/upgrade-card.ts`).
+2. **Build**. It first looks whether there is still something to do; when
+   not, it says so (`nothing to do`) and the card goes to Done with what it
+   saw. Then it builds the whole card its own way, following the short
+   `build` page ([what Kobble reads](cards/card-page.md)), with
+   [each product's kit and journeys](what-must-always-work.md). The card's text is the
+   plan ([decision 0004](../../../decisions/0004-hand-off-card-is-the-plan.md));
+   a card with a prototype starts from the prototype's code and look
+   ([decision 0003](../../../decisions/0003-build-from-the-agreed-prototype.md)).
+   A session that ends unfinished with nothing wrong is followed by the next;
+   up to five in a row, and two in a row that add no commit end it.
+3. **All tests**, always: main again if it moved (`builder/newest-main.ts`),
+   each changed product's checks, the knowledge base's and a team
+   extension's checks, then a commit and push through the repository's own
+   git hooks ([the builder's checks](checks/factory-checks.md)). Red goes to **Fix
+   the checks** (a Build turn), up to three
+   rounds, then all tests again. Only work whose checks pass is pushed; there
+   are no draft pull requests
+   ([decision 0007](../../../decisions/0007-push-only-passing-work.md)).
+4. **Mimic tries it**: someone who did not build it, in their own conversation, tries
+   it and writes the card's page ([Mimic tries it, the step](checks/feature-check.md)).
+   `broken` goes back to Build, twice at most.
+5. **Merge**: **Open the pull request**, **Can it be merged?**, **Merge**
+   ([merging](merging.md)). A branch with no change from main has no pull
+   request: the card goes to Done.
+
+A step that fails because something went wrong (not a question) is
+[tried again](cards/stuck-and-paused-cards.md#something-went-wrong) before a person
+is asked.
+
+## The same code is never tested twice
+
+What passed the tests is kept with the card's run as a fingerprint of the
+code, without the runs folder (`builder/kept.ts`): the run file, the page and
+pictures are not code. **Open the pull request** and **Merge** ask whether all tests
+passed on exactly this code (Merge also: with the newest main in it); if not,
+the card goes back to **All tests**, three times at most (a normal step of the
+run, not a failed one). A word Mimic fixed in the product is tested again
+once: for a card that merges by itself in the merge line, for one that waits
+in Review before it is pushed ([merging](merging.md)). Its page and pictures
+are only pushed. A card says "every check passes" only when it was tested.
+
+**Mimic tries it** is not made again when the card only goes back for the tests,
+unless the product was changed for the card since it was tried (Fix the
+checks, a clash with main): then it looks again at what that change touches
+(`builder/try-step.ts`). The owner's **Merge** and **Resolve** never try it
+again, nor does a card merging by itself whose main moved: they run on the
+spot, outside this line ([merging](merging.md)).
+
+The run also keeps that Build finished, so it is not run again after the
+factory closed (`builder/only-pull-request.ts`).
+Cut off while changing the product, it is tried again; a card from before
+0.16.6 stopped at this step is tested first.
+
+## The team's own lines
+
+A team can keep other lines beside it, in `factory/lines.json` (core
+`lines.ts`, read by the server's `lines.ts`): each has an id, a name, a line
+saying what it is for, and the agent steps of the default line it leaves out.
+
+```json
+{
+  "lines": [
+    {
+      "id": "short",
+      "name": "Short line",
+      "about": "Small changes, built and merged quickly.",
+      "leaveOut": ["check-feature"]
+    }
+  ]
+}
+```
+
+A card labelled `line: short` walks that line, every other card the default
+one. The runner's steps (take the card, sync, the checks,
+the pull request) are never left out, so every card is still checked and
+goes through a pull request; neither is a step another kept step goes back
+to (Mimic goes back to Build), and a fixer goes with the step
+it fixes. A line that breaks these is left out and said among the factory's
+problems. A line may leave out Mimic, as the example does (nothing goes back
+to it): its cards then reach Review without it. A line that still names
+Refactor, Record learnings or Check if main fixes it, steps no more, loads all
+the same.
+"How it builds" offers **Every card** and each line, and an opened card names
+its own.
+
+## Checked
+
+`packages/server/test/four-steps.test.ts`, `unreliable.test.ts`,
+`flow-drawing.test.ts`, `builder-lines.test.ts`.

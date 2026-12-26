@@ -194,7 +194,7 @@ the owner tries each by hand:
 
 ## Learnings
 
-`docs/reference/lessons/doodles-question-and-steps.md` (new, in the lessons
+`docs/reference/lessons/planning/doodles-question-and-steps.md` (new, in the lessons
 index): the words after a question are dropped where they are kept, a step is
 matched by its name (the real line carries the question), a step the page does
 not draw stays in the words, the cut lives in a `.ts` file, a guide at its limit

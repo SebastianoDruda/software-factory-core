@@ -50,7 +50,7 @@ so it fits unless variants are listed too).
 
 ## Knowledge base
 
-A lesson in `docs/reference/lessons/working-on-the-core.md`: a card can name a gate
+A lesson in `docs/reference/lessons/working-on-kobble/working-on-the-core.md`: a card can name a gate
 the core does not have, and Doodle's words (guide, refusal, tool description)
 must agree.
 

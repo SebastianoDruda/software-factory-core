@@ -71,4 +71,4 @@ compared, the choice's arrow at the fork, folding) holds.
 
 ## More Information
 
-[Prototypes](../reference/features/prototypes.md).
+[Prototypes](../reference/features/planning/prototypes/prototypes.md).

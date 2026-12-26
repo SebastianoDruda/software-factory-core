@@ -92,7 +92,7 @@ terminal shows.
 
 ### Fixed while checking
 
-- `docs/reference/lessons/several-projects.md` still said a failed hub test hangs the run and to put
+- `docs/reference/lessons/everywhere/several-projects.md` still said a failed hub test hangs the run and to put
   `timeout 240` in front. It now names `npm run test:file`.
 
 ### Next step

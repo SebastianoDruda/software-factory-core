@@ -26,29 +26,29 @@ flowchart LR
 
 1. **Signals.** What the live app reports, what people post on the feedback
    board, and what personas find while living a few days in the app. Each signal is
-   a bug, an idea or a question. See [Signals](../reference/features/signals.md).
+   a bug, an idea or a question. See [Signals](../reference/features/signals/signals.md).
 2. **Planning.** The team thinks an idea through with **Doodle**, the
    explorer, on a whiteboard. Doodle builds it too, in the same chat, as a
    prototype in the real app, with variants to click through. When the team
    agrees on one, Doodle hands it off. See
-   [Planning](../reference/features/explorations.md).
+   [Planning](../reference/features/planning/explorations.md).
 3. **The Factory board.** The hand-off is a short card in **To do** on the
    team's board: that is the go-ahead. There is no planning stage
    ([decision 0002](../decisions/0002-no-planning-stage.md)). **Bolt**, the
    builder, builds the card test-first in a copy of its own, runs the checks
-   and opens a pull request. See [the Factory](../reference/features/factory.md).
+   and opens a pull request. See [the Factory](../reference/features/factory/factory.md).
 4. **Review.** The team reviews the pull request and merges it. The builder
    answers comments on the same branch; it never merges, unless the team
    chose Auto-merge and everything on the card is proven.
 5. **Shipping.** Parcel turns what was merged into a numbered
    release, with notes written from the pull requests. See
-   [Releases](../reference/features/releases.md).
+   [Releases](../reference/features/shipping/releases.md).
 
 **Testing** feeds the loop before there are real customers: **Mimic**, the
 tester, lives a few days in the app as one of the personas, following a
 story with their own material, and reports what it finds as signals. See
-[Testing](../reference/features/testing.md) and
-[Personas](../reference/features/personas.md).
+[Testing](../reference/features/testing/testing.md) and
+[Personas](../reference/features/testing/personas.md).
 
 ## Sprocket, the guide
 
@@ -58,7 +58,7 @@ the right page, and hands the work on to the kobold whose job it is: an idea
 to Doodle, a test to Mimic, an answer on a stuck card to Bolt. When
 something is stuck it finds out why, and presses the page's buttons for the
 team once they agree ([decision 0073](../decisions/0073-sprocket-presses-the-buttons.md)).
-See [Sprocket](../reference/features/sprocket.md).
+See [Sprocket](../reference/features/everywhere/sprocket.md).
 
 ## What people decide
 
