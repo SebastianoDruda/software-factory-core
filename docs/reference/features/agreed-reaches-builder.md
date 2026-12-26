@@ -81,7 +81,7 @@ Drawings made before cards go on the card as before:
   not explain, or a drawing and the text differ, the builder reads the
   exploration first, and asks with `ask` when the answer changes what people
   get.
-- **Try it compares with the drawings too**, like the prototype: a part that is
+- **Mimic compares with the drawings too**, like the prototype: a part that is
   there but empty was not seen, and its line stays open
   ([a card's page](card-page.md)).
 

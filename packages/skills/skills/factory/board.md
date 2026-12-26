@@ -10,7 +10,7 @@ factory only through the board: a card's comments and, in Review, the card.
    first looks whether there is still something to do.
 2. **All tests**: the factory runs them itself, with the newest main merged in.
    What is red goes back to Build.
-3. **Try it** ([try-it](../try-it/SKILL.md)): somebody who didn't build it uses
+3. **Mimic tries it** ([try-it](../try-it/SKILL.md)): somebody who didn't build it uses
    it, and writes the card's page, ticking what they saw.
 4. **Merge**: a card that works, with something ticked, merges by itself when
    Auto-merge is on, also with lines still open. Every other card waits in

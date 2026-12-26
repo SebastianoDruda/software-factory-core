@@ -93,15 +93,32 @@ export function calmJobs(
   now: Now,
   building: number | null,
   m: Words = ENGLISH,
+  // What Mimic is at: the card it tries, and whether a test runs too.
+  mimic: Mimic = { card: null, testing: true },
 ): Now {
   const jobs: Now = {};
   for (const member of TEAM)
     if (now[member.id] !== undefined)
-      jobs[member.id] = jobOf(member.id, building, m);
+      jobs[member.id] = jobOf(member.id, building, mimic, m);
   return jobs;
 }
 
-function jobOf(id: KoboldId, building: number | null, m: Words): string {
+export type Mimic = { card: number | null; testing: boolean };
+
+function mimicJob({ card, testing }: Mimic, m: Words): string {
+  if (card === null) return m("meet.calm.tester");
+  return testing
+    ? m("meet.calm.testerBoth", { number: card })
+    : m("meet.calm.testerCard", { number: card });
+}
+
+function jobOf(
+  id: KoboldId,
+  building: number | null,
+  mimic: Mimic,
+  m: Words,
+): string {
+  if (id === "tester") return mimicJob(mimic, m);
   if (id !== "builder") return m(`meet.calm.${id}`);
   return building === null
     ? m("meet.calm.builderCard")

@@ -184,9 +184,17 @@ export function findingsOf(
   return { signals, answer: of.test.question ? read.answer || null : null };
 }
 
-// The persona-test skill, as the agents read it.
+// The persona-test skill, as the agents read it, with the page about using
+// an app like a person in its place among the rules of a day: Mimic reads
+// that page for a card too.
 export function personaTestSkill(): string {
-  return readFileSync(join(skillsFolder, "persona-test", "SKILL.md"), "utf8");
+  const read = (...file: string[]) =>
+    readFileSync(join(skillsFolder, ...file), "utf8");
+  const page = read("try-it", "docs", "like-a-person.md").trim();
+  return read("persona-test", "SKILL.md").replace(
+    "<!-- like-a-person -->",
+    () => page.replace(/^/gm, "  "),
+  );
 }
 
 // The number of the last "Step N: …" line written so far, or null.

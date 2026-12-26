@@ -99,6 +99,16 @@ export function koboldLine(kobold: KoboldStatus, m: Words = ENGLISH): string {
 
 // What each kobold (lib/kobolds.ts) is doing now, in a few words; the idle
 // ones are left out.
+// The card Bolt builds now, and the one Mimic tries.
+export function jobsOf(work: WorkView | null) {
+  const builder = work?.builder;
+  const all = builder?.working ? [builder.working, ...builder.also] : [];
+  return {
+    built: all.find((one) => !one.trying),
+    tried: all.find((one) => one.trying),
+  };
+}
+
 export function koboldsDoing(
   work: WorkView | null,
   explorations: { title: string; busy: string | null }[],
@@ -109,11 +119,16 @@ export function koboldsDoing(
   if (answering) doing.support = m("shell.kobold.answering");
   const exploring = explorations.find((one) => one.busy);
   if (exploring?.busy) doing.explorer = `${exploring.busy}: ${exploring.title}`;
-  const building = work?.builder.working;
-  if (building)
+  const { built, tried } = jobsOf(work);
+  if (tried)
+    doing.tester = m("shell.kobold.tryingCard", {
+      number: tried.number,
+      title: tried.title,
+    });
+  if (built)
     doing.builder = m("shell.kobold.buildingCard", {
-      number: building.number,
-      title: building.title,
+      number: built.number,
+      title: built.title,
     });
   return doing;
 }

@@ -75,7 +75,7 @@ list and renames nothing
 ## Design rules that learn from the team
 
 A product's UI docs are its design pages (`design` in `factory.json`). Doodle,
-the builder and Try it work from the same pages.
+the builder and Mimic work from the same pages.
 
 1. **Doodle** writes a correction that would hold on other screens into the
    page that covers it, while you talk (its edits there go out with

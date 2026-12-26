@@ -1,5 +1,5 @@
 // What a card says once its group is through (merge-group.ts): merged, with
-// its own page and Try it's word, or why nothing was merged.
+// its own page and Mimic's word, or why nothing was merged.
 
 import { run } from "@software-factory/core";
 
@@ -53,7 +53,7 @@ export async function noteMerged(parts: MergeParts, done: Merged) {
     card.number,
     markComment(
       [
-        `${says}. ${url} is merged: Try it says it works, or you pressed Merge.${advice}`,
+        `${says}. ${url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
         `Tested together with ${done.together}.`,
         note,
         kept,

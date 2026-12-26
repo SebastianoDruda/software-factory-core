@@ -206,8 +206,9 @@ function PanelHead({
     <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3">
       <span className="text-[13px] text-muted-foreground">#{number}</span>
       {chip}
-      {/* The sign's words are never cut short: the type menu gives way. */}
-      <span className="flex flex-none">{sign}</span>
+      {/* The sign's words are cut short only on a phone, where a long step
+          name would push Close off the screen. */}
+      <span className="flex min-w-0 sm:flex-none">{sign}</span>
       <span className="flex-1" />
       {away && (
         <a
@@ -225,7 +226,7 @@ function PanelHead({
       <button
         type="button"
         aria-label={t("factory.panel.close")}
-        className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-ground"
+        className="grid size-8 flex-none place-items-center rounded-lg text-muted-foreground hover:bg-ground"
         onClick={onClose}
       >
         <X className="size-4" aria-hidden />

@@ -102,7 +102,7 @@ export async function openPullRequest(
     await call(() => cards.move(card.number, "done"));
     return { kind: "end", to: "done" };
   }
-  // What was changed since the tests (a word Try it fixed) is tested once:
+  // What was changed since the tests (a word Mimic fixed) is tested once:
   // in the merge line when the card merges by itself, else here before it
   // is pushed, so a card in Review is always a tested one. The page and
   // pictures are pushed as they are.

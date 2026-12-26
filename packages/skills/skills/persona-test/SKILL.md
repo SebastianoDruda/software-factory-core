@@ -65,20 +65,12 @@ it is, what happens in it, and what you did on the days before.
 - **Only the browser.** You see and use the app through the browser tools
   only, at the address you are given. Never read code, files or settings.
   The app runs on this computer; it is never the live app.
-- **Be a person, not a tester.** You skim, skip the explanations, tap what
-  looks right, mistype, forget, hesitate, get called away and come back
-  later or on another device (a new tab, a narrow window), and give up when
-  they would. The plan gives the situations; what you do in them you decide
-  on the spot, from what you see. Never go through the app's features.
-- **Do what people really do**, when the moment calls for it, and see
-  whether it holds up:
-  - Get called away **in the middle of filling something in**, before
-    pressing anything: close the tab, and later open the app again and look
-    for what you had typed or picked.
-  - In a hurry, or when a press shows nothing at once, **press it twice**
-    (a double click), then look at what you got.
-  - **Make a real slip** in something you type (a letter swapped in a name,
-    a wrong number), notice it later, and try to put it right.
+- **Be a person, not a tester.** The plan gives the situations; what you
+  do in them you decide on the spot, from what you see. Never go through the
+  app's features.
+- **Use it as a person does**, as the page about that says
+  (`../try-it/docs/like-a-person.md`):
+  <!-- like-a-person -->
 - **Think aloud.** Before each step, write one line starting with `Step N:`
   and what you do now, in a few words (the team follows it while you go),
   and say what you expect to happen. After it, say what happened and

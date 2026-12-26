@@ -1,10 +1,10 @@
-# What Try it's copy has instead of keys
+# What Mimic's copy has instead of keys
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Mimic tries it, the step](feature-check.md)
 
-**Type:** Reference · Answers: what does Try it's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the real AI), and when is the AI real?
+**Type:** Reference · Answers: what does Mimic's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the real AI), and when is the AI real?
 
-Try it's copy has none of the owner's keys and reaches only this computer
+Mimic's copy has none of the owner's keys and reaches only this computer
 ([closed copies](closed-copies.md)). What a product cannot reach there is made
 up (a stand-in); the AI too, unless it is what is tried.
 
@@ -14,14 +14,14 @@ A product declares stand-ins for what it cannot reach (the code host, a made-up
 board) as `standIns` in its `product.json`: `about` says what they stand in for
 and how they answer, `env` holds the settings that switch them on (`{copy}` is
 filled in). The factory adds those settings only when it starts the product for
-[Build](step-products.md) or Try it (`copyParts(…, { standIns: true })`
+[Build](step-products.md) or Mimic (`copyParts(…, { standIns: true })`
 in `builder/copy-servers.ts`); the owner's app and a command an agent runs
 itself never get them. The step's prompt lists the stand-ins that run. The
 backend starter shows how a product makes one (`src/outside/`).
 
 ### A stand-in sign-in
 
-The copy has no account, and Try it never makes one. A product with a feature
+The copy has no account, and Mimic never makes one. A product with a feature
 behind sign-in declares a made-up login instead: `standIns.signIn` (`user` and
 `password`, both made up, never a real account). The product creates that user
 itself when its stand-in setting is on (like `PRETEND_AI`), never by default.

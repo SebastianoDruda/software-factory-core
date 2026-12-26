@@ -1,6 +1,6 @@
 # Repeatable agent evals
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Mimic tries it, the step](feature-check.md)
 
 **Type:** Reference · Answers: how are saved cases of the agents' behavior run, which cases fit which change, and what does a report say?
 
@@ -29,7 +29,7 @@ Select cases for the part of the factory you changed:
 | Builder's first look and questions       | `builder-unresolved`                                         |
 | Exploration conversation or plan tool    | `exploration-correction`                                     |
 | Sieve's try-out                          | `try-out-reproduce-reset`                                    |
-| Try it's page or its three words         | `word-deletes-data`, `word-cannot-try`, `word-planted-fault` |
+| Mimic's page or its three words          | `word-deletes-data`, `word-cannot-try`, `word-planted-fault` |
 | Owner's coding assistant and exploration | `use-factory-open-decision`                                  |
 
 Use `--case all` for all saved cases and `--trials 2` or `--trials 3` to see
@@ -39,4 +39,4 @@ stderr. Each row says what was expected, what the harness observed, and
 whether the trial passed, failed or was unavailable. The report uses
 `provider default` when no model was selected. An unavailable trial leaves
 the behavior unverified. These evals run separately from offline checks and
-a card's own Try it.
+a card's own Mimic step.

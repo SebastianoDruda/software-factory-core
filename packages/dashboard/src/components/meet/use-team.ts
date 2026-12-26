@@ -13,7 +13,9 @@ export function useTeam(known: Team): Team {
   const last: Now = { ...known.last };
   for (const member of TEAM) {
     const said = reports[member.id];
-    if (said?.now) now[member.id] = said.now;
+    // Mimic may try a card and live a persona's days at once: both are said.
+    if (said?.now)
+      now[member.id] = [now[member.id], said.now].filter(Boolean).join(" · ");
     if (said?.last) last[member.id] = said.last;
   }
   return { now, last };

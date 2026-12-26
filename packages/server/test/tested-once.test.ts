@@ -9,7 +9,7 @@ import { lastOf } from "./merge-job-stage.ts";
 import { aCard, merging, onMain } from "./merge-stage.ts";
 import { isBuild, isTry } from "./step-prompts.ts";
 
-// What Try it fixed is tested once: in the merge line for a card that merges
+// What Mimic fixed is tested once: in the merge line for a card that merges
 // by itself, before Review for one that waits there.
 
 async function built({ fixes = true, auto = true } = {}) {
@@ -41,10 +41,10 @@ async function built({ fixes = true, auto = true } = {}) {
 const failedSteps = (steps: { step: string; outcome: string }[]) =>
   steps.filter((one) => one.outcome === "failed").map((one) => one.step);
 
-test("a fix by Try it on a card that merges by itself is tested once, in the merge line", async () => {
+test("a fix by Mimic on a card that merges by itself is tested once, in the merge line", async () => {
   const { card, folder, tested, steps } = await built();
   assert.equal(card?.stage, "done", lastOf(card));
-  // Before Try it, then once on the code that was merged.
+  // Before Mimic, then once on the code that was merged.
   assert.deepEqual(tested, [false, true]);
   assert.ok(await onMain(folder, "app/FIX.md"));
   assert.deepEqual(failedSteps(steps), []);
@@ -54,7 +54,7 @@ test("a fix by Try it on a card that merges by itself is tested once, in the mer
   );
 });
 
-test("a fix by Try it on a card that waits in Review is tested before it", async () => {
+test("a fix by Mimic on a card that waits in Review is tested before it", async () => {
   const { card, tested, steps } = await built({ auto: false });
   assert.equal(card?.stage, "review", lastOf(card));
   assert.deepEqual(tested, [false, true]);
@@ -62,7 +62,7 @@ test("a fix by Try it on a card that waits in Review is tested before it", async
   assert.deepEqual(failedSteps(steps), []);
 });
 
-test("Try it changing nothing runs no further tests", async () => {
+test("Mimic changing nothing runs no further tests", async () => {
   const { card, tested } = await built({ fixes: false });
   assert.equal(card?.stage, "done", lastOf(card));
   assert.deepEqual(tested, [false]);

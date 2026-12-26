@@ -106,3 +106,7 @@
   `wait` that returns at once, or it really waits a minute; and a clock that
   stands still gives two runs of a card the same start, so the second
   replaces the first in `build-runs.json` (a run is kept by card and start).
+- **A shorter line lost a trigger.** "In a hurry, or when a press shows
+  nothing at once" became "when a press shows nothing at once", and Mimic
+  found a double order on no day of three, not three of three. Keep:
+  compare real runs when changing `try-it/docs/like-a-person.md`.

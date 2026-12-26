@@ -12,6 +12,8 @@ export type Running = {
   job: Job;
   title: string;
   steps: string[];
+  // The step it is on is the one that tries the card (Mimic).
+  trying?: boolean;
 };
 
 const WHAT: Record<Job["kind"], string> = {
@@ -20,6 +22,22 @@ const WHAT: Record<Job["kind"], string> = {
 
 // How many of a job's last steps are kept.
 const STEPS = 40;
+
+// A job starts on a card. `stepped` is told each step it goes on to: whether
+// it is the one that tries the card, then `then` reads the board again.
+export function startJob(
+  running: Map<number, Running>,
+  job: Job,
+  title: string,
+) {
+  const one: Running = { job, title, steps: [] };
+  running.set(job.number, one);
+  const stepped = (then: () => void) => (step: string) => {
+    one.trying = step === "check-feature";
+    then();
+  };
+  return { running: one, stepped };
+}
 
 // A job wrote a line: it joins its steps, and its card's line is as now.
 export function addStep(one: Running, line: string): ActivityView {
@@ -42,6 +60,7 @@ export function workingOf(one: Running) {
     ...activityOf(one),
     title: one.title,
     what: WHAT[one.job.kind],
+    ...(one.trying ? { trying: true } : {}),
   };
 }
 

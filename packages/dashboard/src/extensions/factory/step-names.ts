@@ -68,15 +68,31 @@ export function stepAbout(
   return isCore(step.id) ? stepDoes(step, t) : step.about;
 }
 
+// The line's step that tries a card: Mimic's.
+export const TRY_STEP = "check-feature";
+
+// What an older Kobble, on another computer, calls that step in its sign.
+const TRY_STEP_BEFORE = "Try it";
+
+// The step on the line a sign names (the server's name).
+export function stepOf(flow: FlowView | null | undefined, name: string) {
+  const all = flow ? [...flow.line, ...flow.fixers] : [];
+  return (
+    all.find((one) => one.name === name) ??
+    (name === TRY_STEP_BEFORE
+      ? all.find((one) => one.id === TRY_STEP)
+      : undefined)
+  );
+}
+
 // A step's name as the sign says it (the server's name), in the language
 // shown: found on the line by that name.
 export function stepNamer(
   flow: FlowView | null | undefined,
   t: TFunction,
 ): (name: string) => string {
-  const all = flow ? [...flow.line, ...flow.fixers] : [];
   return (name) => {
-    const found = all.find((one) => one.name === name);
+    const found = stepOf(flow, name);
     return found ? stepName(found, t) : name;
   };
 }
