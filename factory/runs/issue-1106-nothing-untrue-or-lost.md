@@ -44,3 +44,25 @@ A page that names no file; a wish written as a fact long ago; two lists of langu
 - Suggestion for the core: the copy has no example settings file for `packages/server` and `packages/dashboard`.
 
 Knowledge base: decision 1106 and the page `docs/reference/features/factory/nothing-untrue-or-lost.md`.
+
+## Try it, first round (sent back)
+
+Journeys, on the demo with a real Bolt and Mimic (card #921, two parts, one held back):
+
+- First round: card in Review with "Only part of this card is built"; Merge left it in **Backlog**; history "What is still to do" (`issue-1106-check-history-en.png`).
+- Owner's comment with the rest, back to To do: built, the mark cleared, Review again.
+- Noticed fault: **no card was made**, see the change list.
+
+### Fixed while checking
+
+- A page naming a file without a folder (`prototype-start.mjs` in the README) was not listed (`naming.ts`; not `package.json`, `tsconfig.json`). Live, Mimic then got `README.md`.
+- Mimic's page told the owner to send a new card for the part left, though the card stays open: Try it is now told what is left (`try-step.ts`).
+
+### Seen, not changed
+
+- The second Build did not run `check-docs --changed`, though told to before `ready`.
+- The words Bolt reads grew by about 120, not 100 (run file's own figures: 95 + 25).
+
+## Change list for Build
+
+1. "This computer" board: a noticed fault cannot become a card from a factory copy. In the copy, `card new … --found-while N` answers "Cards from local come later" (no `board.json` there); with `board.json` it answers "There is no card #N" (`factory/kobble/cards/` is git-ignored, so the copy has none), and without `--found-while` it would write into the copy and vanish with it. Make the `card` command in a factory copy use the project's own board, with a test from a real worktree. The "Later" line above about the merge is wrong: the file is ignored.
