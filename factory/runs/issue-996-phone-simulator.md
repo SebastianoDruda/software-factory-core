@@ -61,3 +61,41 @@ German and Italian screens; the iPhone memory figure and the popup's sizes are e
 - `packages/dashboard/.env` and `packages/server/.env` have no example file a copy could use.
 - On an Android 17 emulator, Expo Go's own `fetch` to `10.0.2.2` behind the proxy never
   answered (cause unknown); the copy's settings use `localhost`, which works.
+
+## Feature check
+
+### Journeys
+
+1. **A phone app and no working simulator.** Added the Expo starter as a product of the demo
+   project. The Factory page started the emulator by itself, found no Expo Go and showed the
+   warning; popup, German, Italian, 375 px, Not on this computer (gone after a reload).
+   ![the warning](factory/runs/issue-996-check-warning.png)
+2. **The warning goes.** A copy of the virtual phone with Expo Go, started by the card's own
+   `Phones.check`, writing where the running server reads: the warning was gone in the page.
+   ![gone](factory/runs/issue-996-check-warning-gone.png)
+3. **The agent's tool.** Real emulator (the copy), Expo Go, mobile-mcp, `claude` with only the
+   phone tool, on the try-out app: found the list, the colour and the keyboard fault (84 s).
+   Named pictures failed, fixed and seen saved.
+   ![from the phone](factory/runs/issue-996-phone-start.png)
+4. **Try it** on #900 with the phone app on a local branch: the button, the progress, the failure
+   in words; `OnSimulator` on the same copy opened the same screen as the browser (no window).
+   ![on the phone](factory/runs/issue-996-check-try-it-phone.png)
+5. **The card's page** (#900): the browser-only line, its popup, a phone picture in a phone's
+   shape (the card's text and the picture's file answered in the browser).
+   ![picture](factory/runs/issue-996-check-card-picture.png)
+
+Not compared with main: all of it is new on these screens.
+
+## Fixed while checking
+
+- `screenshot` with a name never saved in a real run: mobile-mcp writes only under the folder it
+  is started in. It is now started in the card's run folder (`phone/control.ts`, `step.ts`).
+- The Factory page's own first start now waits for enough free memory (`phone/routes.ts`).
+- "Expo Go is not on the phone" is no longer followed by the same in English (popup, Try it).
+- The feature page said Build gets the phone tool too; only Try it does.
+
+## Later
+
+- A computer that works shows the warning for the minute its first start takes.
+- Expo Go's round "Tools" button lies over the app in phone pictures
+  (`__expo_disable_fab=1`, as `expo start` passes, may hide it).

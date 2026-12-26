@@ -12,7 +12,7 @@ one, an iPhone simulator on a Mac. The code is
 
 ## The agent's tool
 
-The builder's Build and Try it steps get a `phone` tool when the card's copy
+The builder's Try it step gets a `phone` tool when the card's copy
 runs a phone app and a simulator works: `open`, `screen`, `screenshot`, `tap`,
 `type`, `swipe`, `back`. The simulator starts at the first call and closes when
 the step ends. The agent decides whether the change can be seen there; what a

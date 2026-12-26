@@ -3,6 +3,8 @@
 // try-out found it as reliable as Maestro's server and twice as fast. It
 // reports nothing about its use.
 
+import { mkdirSync } from "node:fs";
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import {
   getDefaultEnvironment,
@@ -24,13 +26,20 @@ export type Control = {
   close: () => Promise<void>;
 };
 
-export async function mobileControl(sdk: string): Promise<Control> {
+// `folder` is where it may save pictures: it writes only under the folder it
+// is started in (and the computer's temporary one).
+export async function mobileControl(
+  sdk: string,
+  folder: string,
+): Promise<Control> {
+  mkdirSync(folder, { recursive: true });
   const { file, args } = resolveCommand([NPX, "--yes", MOBILE_MCP]);
   const client = new Client({ name: "kobble", version: "1.0.0" });
   await client.connect(
     new StdioClientTransport({
       command: file,
       args,
+      cwd: folder,
       env: {
         ...getDefaultEnvironment(),
         ANDROID_HOME: sdk,

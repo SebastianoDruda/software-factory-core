@@ -94,7 +94,9 @@ function Progress({ simulator }: Readonly<{ simulator: SimulatorView }>) {
             ? t("phone.memory")
             : t(`phone.why.${why ?? "other"}`)}
         </p>
-        {detail && <p className="font-mono text-xs break-all">{detail}</p>}
+        {detail && why !== "expo-go" && (
+          <p className="font-mono text-xs break-all">{detail}</p>
+        )}
       </div>
     );
   return (

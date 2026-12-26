@@ -170,7 +170,9 @@ function OneKind({
       {state === "broken" && (
         <div role="alert" className="grid gap-1 text-xs text-destructive">
           <p>{t(`phone.why.${kind.why ?? "other"}`)}</p>
-          <p className="font-mono break-all">{kind.detail}</p>
+          {kind.why !== "expo-go" && (
+            <p className="font-mono break-all">{kind.detail}</p>
+          )}
         </div>
       )}
       <Button

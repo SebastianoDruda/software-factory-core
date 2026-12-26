@@ -28,7 +28,9 @@ export function phoneRoutes(
       // computer that works is warned about.
       const untried = now.platforms.find((one) => one.state === "unchecked");
       const none = now.platforms.every((one) => one.state !== "ready");
-      if (now.phoneApp && !now.dismissed && none && untried) {
+      const wanted = now.phoneApp && !now.dismissed && none;
+      // Without room for it now, it is tried another time.
+      if (wanted && untried && phones.hasRoom(untried.platform)) {
         void phones.check(untried.platform, false);
         return view();
       }
