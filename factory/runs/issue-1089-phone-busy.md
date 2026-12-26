@@ -43,3 +43,32 @@ closed; an app that does not open closes the phone and `open` tries again.
 - The `EventEmitter` crash did not reproduce (about 25 opens, 4 fresh boots, load).
 - The developer menu stays open after "Continue"; it needs one "back".
 - The AVD here has no Expo Go; my scripts installed it into the read-only instance.
+
+## Feature check, round 1 (26 December): back to Build
+
+Real emulator (Pixel_10a, read-only, Expo Go 58.0.7, port 5592, own turn folder),
+a copy of the starter app, scripts in `factory/scratch/` (git ignores them).
+
+### Journeys
+
+1. **Ten-times opening, Try it's `OnSimulator`** (window off, button not pressed).
+   Nine opens, four with 20 busy loops: app in front each time, one start each.
+   ![busy opens](issue-1089-check-busy-opens.png)
+   The first five show the starter app's own "Loading…" (it has no backend).
+   ![first five](issue-1089-check-five-opens.png)
+2. **Two agents at once** (one scripted, one real `claude`), screen reader replaced
+   by an adb stand-in: both saw the app, one after the other, no call over 30 s,
+   claude called `screen` again by itself.
+3. **Interruptions:** step ends during a start: closed in 0.5 s, no emulator.
+   Person during an agent's start: open after 34 s, agent told "in use", why
+   "busy". Dead address: "Something went wrong", also at the second try.
+4. **Card lines in Italian and German** (state put into the server's answer): shown.
+   ![de](issue-1089-check-card-crashed-de.png) ![it](issue-1089-check-card-start-it.png)
+
+### Sent back
+
+- With the product's real screen reader every `screen` fails (`mobilecli 1.0.29
+  dump ui`: "device is offline"), on ports 5592 and 5580.
+- The card then says "the phone did not start in time", though the app was open.
+
+Still to check next round: Try it's failure lines in Italian and German.
