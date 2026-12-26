@@ -22,7 +22,8 @@ first, and the agent, then the owner, only see what is left
    conflict markers the branch committed, clash too. Before taking a card from
    To do (`builder/take-guards.ts`): one whose pull request is merged
    already, with nothing asked since, goes to Done ("nothing-to-change")
-   instead of being built again. A card that is built
+   instead of being built again; one with
+   [parts still to do](nothing-untrue-or-lost.md#a-card-with-parts-still-to-do) is built. A card that is built
    already and only needs the newest main (since it was handed over the owner
    said only Resolve's or Merge's words) walks just the runner's steps, their
    fixers and Mimic (`catchUpFlow`, `onlyCatchesUp`,
