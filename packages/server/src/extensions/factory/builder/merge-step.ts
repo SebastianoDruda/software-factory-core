@@ -169,7 +169,6 @@ export async function comparedWithChecked(
   commit: string,
   url: string,
 ): Promise<string> {
-  const git = (...args: string[]) => run("git", ["-C", copy, ...args]);
   const checked = await headOf(copy);
   try {
     await downloaded(copy);
