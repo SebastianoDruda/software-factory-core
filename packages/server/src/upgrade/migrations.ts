@@ -40,6 +40,7 @@ import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
 import { pagesGone } from "./pages-gone.ts";
+import { prototypeBackendSaid } from "./prototype-backend.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 
@@ -258,6 +259,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "Looking back at how a card was built is part of the factory: Retrospectives is gone as an extension",
     run: ({ root }) => lookingBackBuiltIn(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "A prototype runs on the real backend with only what is new mocked: your start command says where it is",
+    run: prototypeBackendSaid,
   },
 ];
 

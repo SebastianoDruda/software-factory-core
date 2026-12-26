@@ -21,10 +21,15 @@ export async function until(
 export async function settled(work: BoardWork) {
   const idle = () => {
     const view = work.view();
-    return !view.builder.working && view.coach.working === null;
+    return (
+      !view.builder.working &&
+      view.coach.working === null &&
+      !work.merges.working()
+    );
   };
   await until(async () => {
-    if (!idle() || work.merges.working()) return false;
+    if (!idle()) return false;
+    // Reading the board may wake a merge that waited, so it is asked again.
     await work.refresh();
     return idle();
   }, "The work did not settle.");
