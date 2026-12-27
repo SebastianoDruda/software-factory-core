@@ -96,7 +96,7 @@ lines.on("line", (line) => {
   const args = JSON.parse(readFileSync(argsFile, "utf8")) as string[];
   assert.equal(
     args.at(-1),
-    'mcp_servers.finish = { url = "http://127.0.0.1:1/mcp", http_headers = { "Authorization" = "Bearer one" }, enabled = true, default_tools_approval_mode = "approve" }',
+    'mcp_servers.finish = { url = "http://127.0.0.1:1/mcp", http_headers = { "Authorization" = "Bearer one" }, enabled = true, tool_timeout_sec = 660, default_tools_approval_mode = "approve" }',
   );
   const messages = readFileSync(requests, "utf8")
     .trim()

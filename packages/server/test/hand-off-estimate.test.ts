@@ -8,7 +8,7 @@ import {
   type CardDetail,
   PLANNED_LABEL,
 } from "../src/cards/cards.ts";
-import { handOffAnswer } from "../src/extensions/explorations/hand-off-result.ts";
+import { outcomeOf } from "../src/extensions/explorations/hand-off-result.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import {
   estimateLine,
@@ -226,13 +226,10 @@ test("over the limit the card is made as usual, marked Planned", async () => {
       factory.store.get("explorations", "X-1")?.status,
       "handed-off",
     );
-    assert.match(handOffAnswer(handed, 60), /Planned/);
+    assert.deepEqual(outcomeOf(handed), { state: "planned", card: 52 });
 
     // Within the limit it is not Planned.
-    assert.equal(
-      handOffAnswer({ ...handed, planned: false }, 60).includes("Planned"),
-      false,
-    );
+    assert.equal(outcomeOf({ ...handed, planned: false }).state, "done");
   } finally {
     await factory.close();
   }

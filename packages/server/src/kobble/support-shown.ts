@@ -1,5 +1,6 @@
-// What Sprocket did that is worth a card under its answer: a signal made and
-// a card paused. The extension whose tool did it says so (a hand-off's or a
+// What Sprocket did that is worth a card under its answer: a signal made, a
+// card paused, and work handed to Bolt (support-hand-offs.ts, whose card
+// changes as it goes). The extension whose tool did it says so (a hand-off's or a
 // button's `shown`); Sprocket's talk keeps what was shown during a turn and
 // writes each as a block at the end of its answer, which the chat draws as
 // a card (dashboard: lib/persona-proposal.ts, components/layout/action-card.tsx):
@@ -15,7 +16,8 @@
 
 export type Shown =
   | { kind: "signal"; id: string; detail: string }
-  | { kind: "paused"; number: number; detail: string };
+  | { kind: "paused"; number: number; detail: string }
+  | { kind: "handoff"; id: string; detail: string };
 
 // The second line of a card is a few words, on one line.
 const MOST = 60;
@@ -27,7 +29,7 @@ export function detailOf(words: string): string {
 
 function blockOf(shown: Shown): string {
   const which =
-    shown.kind === "signal" ? `id: ${shown.id}` : `number: ${shown.number}`;
+    shown.kind === "paused" ? `number: ${shown.number}` : `id: ${shown.id}`;
   return `\`\`\`did\nkind: ${shown.kind}\n${which}\ndetail: ${detailOf(shown.detail)}\n\`\`\``;
 }
 

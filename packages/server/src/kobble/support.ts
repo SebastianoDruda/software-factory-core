@@ -10,7 +10,7 @@
 // The conversation lives while the factory runs; New conversation starts
 // again.
 
-import type { Claude } from "@software-factory/core";
+import type { Claude, HandOffState } from "@software-factory/core";
 
 import { extname } from "node:path";
 
@@ -19,6 +19,7 @@ import { asked, optionalText, text } from "../asked.ts";
 import { PICTURE_TYPES } from "../coach/pictures.ts";
 import { writingMemory } from "../memory/agents.ts";
 import { Refused } from "../refused.ts";
+import { SupportHandOffs } from "./support-hand-offs.ts";
 import { SupportPictures } from "./support-pictures.ts";
 import { Talk } from "../coach/talk.ts";
 import { plugsGuide, type SupportPlug } from "./support-plug.ts";
@@ -85,6 +86,8 @@ export type SupportView = {
   // The exploration Sprocket brought into its window, where the person
   // plans it with Doodle (counted, so the window opens on it once).
   joined: { exploration: string; n: number } | null;
+  // What it handed to Bolt, by the id its card carries, as it goes.
+  handOffs: Record<string, HandOffState>;
 };
 
 type SupportOptions = {
@@ -110,12 +113,14 @@ export class SupportTalk {
   private joined: SupportView["joined"] = null;
   // What it did this turn that gets a card under its answer.
   private shown: Shown[] = [];
+  readonly handOffs: SupportHandOffs;
   private readonly options: SupportOptions;
   readonly pictures: SupportPictures;
 
   constructor(options: SupportOptions) {
     this.options = options;
     this.pictures = new SupportPictures(options.factory);
+    this.handOffs = new SupportHandOffs(options.onChange);
     this.talk = this.fresh();
   }
 
@@ -136,6 +141,7 @@ export class SupportTalk {
       problem: this.talk.problem,
       went: this.went,
       joined: this.joined,
+      handOffs: this.handOffs.view(),
     };
   }
 
@@ -202,6 +208,7 @@ export class SupportTalk {
       shown: (shown) => {
         this.shown.push(shown);
       },
+      hand: (run) => this.handOffs.start(run),
     };
   }
 
@@ -211,6 +218,7 @@ export class SupportTalk {
     this.talk = this.fresh();
     this.joined = null;
     this.shown = [];
+    this.handOffs.clear();
     this.options.onChange();
   }
 
@@ -249,6 +257,10 @@ export function supportRoutes(support: SupportTalk): Record<string, Route> {
     },
     "POST /api/kobble/support/stop": () => {
       support.stop();
+      return support.view();
+    },
+    "POST /api/kobble/support/hand-off-again": (body) => {
+      support.handOffs.again(text(body, "id"));
       return support.view();
     },
     "POST /api/kobble/support/new": () => {

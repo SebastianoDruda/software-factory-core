@@ -27,8 +27,10 @@ export function ideasOffer(on: {
   prototype: (id: string, key: string, persona: string) => Promise<string>;
   // A persona's test of a prototype, done: its findings, back on it.
   tested: IdeasPlug["tested"];
+  busy: IdeasPlug["busy"];
 }): IdeasPlug {
   return {
+    busy: on.busy,
     all: () => on.store().all("explorations"),
     take: (idea) => newExploration(on.store(), idea, on.personas()),
     hear: (signal) => hearSignal(on.store(), signal),

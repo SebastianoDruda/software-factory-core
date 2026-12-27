@@ -369,5 +369,7 @@
     "send": "Disegnalo",
     "fromPage": "Dalla pagina della documentazione {{path}} ({{title}}).",
     "fromDesign": "Dalla guida di design nella documentazione."
-  }
+  },
+  "onItsWay": "In viaggio verso Bolt",
+  "handOffInterrupted": "Kobble è stato riavviato prima di finire."
 }

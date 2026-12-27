@@ -10,14 +10,8 @@
 // Done, until a person answers. The cards the builder got stuck on are shown
 // apart (Stuck); the owner's hint on one hands it back to the builder (To do).
 
-import type {
-  ActivityView,
-  Asking,
-  CardView,
-  StuckView,
-  WorkView,
-} from "../../../api.ts";
-import { type Card, type Cards } from "../../../cards/cards.ts";
+import type { Asking, CardView, StuckView, WorkView } from "../../../api.ts";
+import type { Card } from "../../../cards/cards.ts";
 import {
   type BoardCard,
   decide,
@@ -27,8 +21,8 @@ import {
   askingOf,
 } from "./decide.ts";
 import { ownerWords } from "./answered.ts";
+import { type BoardWorkOptions, EVERY_MS } from "./board-work-options.ts";
 import { Hold } from "./hold.ts";
-import type { Jobs } from "./jobs.ts";
 import { mergeQueueFor } from "./merge-wiring.ts";
 import type { MergeQueue } from "./merge-queue.ts";
 import {
@@ -39,7 +33,7 @@ import {
 } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
 import { applyDecision } from "./apply-decision.ts";
-import type { PullRequests } from "../../../code-host.ts";
+import { JustPlaced } from "./just-placed.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
 import {
@@ -55,39 +49,9 @@ import { ReviewWords, tellIfNew } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
-import { BuildSigns, type LocalStep } from "./build-sign.ts";
+import { BuildSigns } from "./build-sign.ts";
 
-// A card written straight into a board's store shows only at the next reading:
-// ask for one (POST /api/work/refresh, as `npm run demo:case` does).
-export const EVERY_MS = 5 * 60_000;
-
-export type BoardWorkOptions = {
-  cards: Cards;
-  pullRequests: PullRequests;
-  jobs: Jobs;
-  onChange: () => void;
-  // A job's line changed: its card's latest step and last steps. Not an
-  // onChange, which says the whole state did.
-  onActivity?: (activity: ActivityView) => void;
-  everyMs?: number;
-  now?: () => Date;
-  // The issues Kobble waits for "did it work?" about; none without records.
-  waiting?: () => ReadonlySet<number>;
-  // Cards each lane works on at once (the Builder setting); 1 when not given.
-  places?: () => number;
-  // The builder on from the start (off when not given); told each switch.
-  building?: boolean;
-  rememberBuilder?: (on: boolean) => void;
-  // This factory's name (claim.ts): cards another factory started are left
-  // to it.
-  builder?: string;
-  // What this factory's own job on a card is doing now (the card's status
-  // sign when it is built here); none: it shows no step.
-  local?: (number: number) => LocalStep | null;
-  // Lets go of the cards that left building here (card-copies.ts), before
-  // any new job starts.
-  settle?: (cards: Card[], taken: ReadonlySet<number>) => Promise<void>;
-};
+export { type BoardWorkOptions, EVERY_MS } from "./board-work-options.ts";
 
 export class BoardWork {
   private readonly options: BoardWorkOptions;
@@ -116,6 +80,7 @@ export class BoardWork {
   private readonly kept = new KeptDetails();
   private timer: NodeJS.Timeout | null = null;
   private reading: Promise<void> | null = null;
+  private readonly justPlaced = new JustPlaced();
   private next: Promise<void> | null = null;
   private readonly on: Record<Lane, boolean>;
   // The jobs under way, by card.
@@ -221,6 +186,18 @@ export class BoardWork {
     return this.running.size > 0 || this.merges.working();
   }
 
+  // Cards just put on the board show at once; the board is read again.
+  placed(cards: Card[]): void {
+    this.justPlaced.add(cards);
+    const known = new Set(cards.map((card) => card.number));
+    this.cards = [
+      ...this.cards.filter((one) => !known.has(one.number)),
+      ...cardViewsOf(cards, this.seen, this.estimates),
+    ];
+    this.options.onChange();
+    void this.refresh();
+  }
+
   // Reads the board now, then every few minutes (or as often as asked).
   start(): void {
     this.stop();
@@ -274,6 +251,7 @@ export class BoardWork {
 
   private async readAndWork(): Promise<void> {
     this.endedWhileReading.clear();
+    const reading = this.justPlaced.begin();
     try {
       const listed = await this.options.cards.list();
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
@@ -286,7 +264,7 @@ export class BoardWork {
           this.asking,
         );
       await this.says.readDone(listed, this.kept, this.options);
-      this.show(listed);
+      this.show(this.justPlaced.with(listed, reading));
       // Out of reach now, it is tried again with the next reading.
       await this.options.settle?.(listed, this.taken()).catch(() => undefined);
       if (worked) await this.work(listed);

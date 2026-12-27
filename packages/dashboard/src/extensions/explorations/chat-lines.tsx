@@ -1,15 +1,15 @@
-// Two lines under the talk: on a phone, "Show me" goes to the card Doodle
-// points at; once it is sent, a line says so and links the card.
+// Under the talk: on a phone, "Show me" goes to the card Doodle points at;
+// once the plan is sent, its hand-off card (hand-off-card.tsx).
 
-import { Eye, Send } from "lucide-react";
+import { Eye } from "lucide-react";
 import { use } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
-import type { ExplorationPage } from "@/api/client";
+import { type ExplorationPage, post } from "@/api/client";
+import { ChatTurn } from "@/components/ai-elements/chat";
+import { HandOffCard } from "@/components/layout/hand-off-card";
 import { Button } from "@/components/ui/button";
 
-import { cardAddress } from "./hand-off-toast";
 import { useShowOnBoard } from "./show-on-board";
 import { PlanShown } from "./show-plan";
 
@@ -35,20 +35,23 @@ export function ShowMe({ page }: Readonly<{ page: ExplorationPage }>) {
   );
 }
 
-export function SentLine({ page }: Readonly<{ page: ExplorationPage }>) {
-  const t = useTranslation().t;
-  const { status, work } = page.exploration;
-  if (status !== "handed-off" || !work) return null;
+// The plan's hand-off, as one card that changes in place; Try again asks for
+// the same once more.
+export function Sent({ page }: Readonly<{ page: ExplorationPage }>) {
+  const { handOff, id } = page.exploration;
+  if (!handOff) return null;
   return (
-    <p className="flex flex-wrap items-center gap-1.5 text-[13px] text-foreground-2">
-      <Send aria-hidden className="size-3.5" />
-      {t("explore.handedOffAs", { number: work })}
-      <Link
-        to={cardAddress(work)}
-        className="font-semibold text-blue hover:underline"
-      >
-        {t("explore.handedToastLink")}
-      </Link>
-    </p>
+    <ChatTurn id="hand-off">
+      <HandOffCard
+        handOff={handOff}
+        onTryAgain={async () => {
+          // What goes wrong is said by the card itself.
+          await post("/api/kobble/explorations/hand-off", {
+            id,
+            ...(handOff.split ? { split: true } : {}),
+          }).catch(() => undefined);
+        }}
+      />
+    </ChatTurn>
   );
 }

@@ -25,9 +25,14 @@ export function useHandOffWords(
 
 export function UnfinishedHandOff({
   exploration,
-}: Readonly<{ exploration: ExplorationPage["exploration"] }>) {
+  handingOff,
+}: Readonly<{
+  exploration: ExplorationPage["exploration"];
+  // While one runs, its cards are not done yet, which is no fault.
+  handingOff: boolean;
+}>) {
   const t = useTranslation().t;
-  if (!unfinishedHandOff(exploration)) return null;
+  if (handingOff || !unfinishedHandOff(exploration)) return null;
   return (
     <span className="max-w-[340px] text-xs leading-snug text-muted-foreground">
       {t("explore.handOffUnfinished")}

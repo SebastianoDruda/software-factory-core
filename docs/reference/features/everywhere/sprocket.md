@@ -23,8 +23,11 @@ coach does, and opened it holds that conversation ([setup](setup.md)).
 - **Handing work on** always does: Sprocket says back in a line what it will
   hand to whom, and hands it on once they agree, only once.
 - **Finding out** needs no yes: `factory_health` (the Kobble it runs
-  against the one installed, the parts, the board, the builder, stuck
-  cards, questions, updates) and `look_at_card`.
+  against the one installed, the parts, the board, each card in To do and
+  Building with what it does or waits for, paused ones too, how many are
+  built at once, the builder, stuck cards, questions, updates) and
+  `look_at_card`. The tools that only read say so (MCP's `readOnlyHint`), so
+  calls sent together run together.
 - **Pressing a button for them**: the same route the page's button calls,
   with its checks (`kobble/support-buttons.ts`). One easy to undo (pause,
   resume, read the board again, start a part, look for updates) is pressed

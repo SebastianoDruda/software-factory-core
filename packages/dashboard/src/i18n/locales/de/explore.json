@@ -363,5 +363,7 @@
     "send": "Zeichnen",
     "fromPage": "Von der Doku-Seite {{path}} ({{title}}).",
     "fromDesign": "Aus dem Design-Leitfaden in der Doku."
-  }
+  },
+  "onItsWay": "Unterwegs zu Bolt",
+  "handOffInterrupted": "Kobble wurde neu gestartet, bevor es fertig war."
 }

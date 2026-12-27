@@ -20,6 +20,7 @@ import {
   isPlanned,
   PLANNED_LABEL,
 } from "../../../cards/cards.ts";
+import { shownNow } from "../../../cards/shown-now.ts";
 import { Refused } from "../../../refused.ts";
 import {
   BACK_ASK,
@@ -84,7 +85,7 @@ export class CardControls {
       this.changed();
       return { pausing: true };
     }
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     if (card.stage !== "doing")
       throw new Refused(`#${String(number)} is not building.`);
     if (!heldNow({ stage: card.stage, thread: withoutStatus(card.comments) }))
@@ -108,7 +109,7 @@ export class CardControls {
   // GitHub's) tries again at once. The owner's word ends its pause, and the
   // wait every card shares ends too, or it would still hold them all.
   async carryOn(number: number): Promise<void> {
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     const thread = withoutStatus(card.comments);
     if (card.stage !== "doing" || !waitingPause(thread, new Date()))
       throw new Refused(`#${String(number)} is not paused.`);
@@ -120,7 +121,7 @@ export class CardControls {
   // Let in: a Planned card (agreed work too big to build right now) loses
   // its label and is in line in To do like any other card.
   async letIn(number: number): Promise<void> {
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     if (card.stage !== "todo" || !isPlanned(card.labels))
       throw new Refused(`#${String(number)} is not Planned.`);
     if (!this.cards.removeLabels)
@@ -145,7 +146,7 @@ export class CardControls {
   // goes to To do, where this factory builds it next. What the other factory
   // pushed or saved is built on.
   async buildHere(number: number): Promise<void> {
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     const by = whoBuilds(
       { stage: card.stage, thread: withoutStatus(card.comments) },
       this.self.me,
@@ -177,7 +178,7 @@ export class CardControls {
   // Take it back: the copy holding its branch by hand let go of it (only
   // when nothing there is uncommitted), and the card to To do.
   async takeBack(number: number): Promise<void> {
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     const folder = byHandFolder(card.comments);
     if (!folder)
       throw new Refused(`#${String(number)} is not worked on by hand.`);
@@ -194,7 +195,7 @@ export class CardControls {
   // in Done; a clean copy holding its branch by hand lets go of it.
   async close(number: number, why: CloseWhy): Promise<void> {
     if (!this.cards.close) throw new Refused("This board cannot close cards.");
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     const folder = byHandFolder(card.comments);
     if (folder) await letGo(folder, branchOf(number));
     await this.cards.comment(number, CLOSED[why]);
@@ -205,7 +206,7 @@ export class CardControls {
   }
 
   private async pausedOrRefuse(number: number): Promise<void> {
-    const card = await this.cards.show(number);
+    const card = await shownNow(this.cards, number);
     if (!heldNow({ stage: card.stage, thread: withoutStatus(card.comments) }))
       throw new Refused(`#${String(number)} is not paused.`);
   }

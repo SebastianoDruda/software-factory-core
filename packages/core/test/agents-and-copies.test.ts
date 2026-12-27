@@ -82,6 +82,14 @@ test("an agent's tools, model, board tools and conversation are passed on", () =
     ),
     ["prototype", "browser"],
   );
+  // Each waits longer than the longest wait a tool accepts (ten minutes):
+  // Claude Code would otherwise give up after a minute and say it failed.
+  const { mcpServers } = JSON.parse(
+    two[two.indexOf("--mcp-config") + 1] ?? "{}",
+  ) as { mcpServers: Record<string, { timeout: number }> };
+  assert.ok(
+    Object.values(mcpServers).every((server) => server.timeout > 10 * 60_000),
+  );
   const fresh = claudeArgs({
     ...base,
     readOnly: false,

@@ -27,6 +27,7 @@ test("the mark comes through the schemas of the chats", () => {
     problem: null,
     went: null,
     joined: null,
+    handOffs: {},
   });
   assert.equal(view.messages[0]?.waiting, true);
 });

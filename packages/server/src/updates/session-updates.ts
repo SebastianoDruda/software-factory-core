@@ -72,7 +72,8 @@ export function updatesOf(
     // the builder on a card keeps it waiting (served.ts).
     working: () =>
       session.options.coach.claude.working?.() === true ||
-      session.plugged.plug("work")?.busy() === true,
+      session.plugged.plug("work")?.busy() === true ||
+      session.plugged.plug("ideas")?.busy() === true,
     hold: (why) => {
       session.plugged.plug("work")?.hold(why);
     },
