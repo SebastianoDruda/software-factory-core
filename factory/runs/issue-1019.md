@@ -1,16 +1,29 @@
 # A merged card in Done no longer counts as waiting
 
-Kobble now looks once more at the pull request of a card in Done that it last saw as open. Once it is merged or closed, Kobble remembers that. You don't have to restart it.
+It works. Kobble now looks once more at the pull request of a card in Done that it last saw as open, and remembers when it has been merged. You don't have to restart it.
 
-- [x] Seen in the running product before the fix: a card merged outside Kobble moved to Done, and Kobble still held its pull request as "open" after reading the board again.
-- [x] Same steps after the fix: the card went from "open" in Review to "merged" in Done.
-- [x] It also works with Bolt switched off.
-- [x] A test does the same, and fails without the fix.
+- [x] A card merged outside Kobble and moved to Done shows as merged at the next reading
 
-**What you can see has changed since your report.** The "Pull request" / "Merged" button you saw on the board cards (0.16.7) has since been taken off them, so there is no before and after picture. When you open a card, its panel already says "Merged". What this fixes now is what Kobble remembers underneath, which other apps connected to Kobble read: they were never told "merged" for such a card.
+  In the demo, with Bolt on, card #921 was "open" in Review. I merged it outside Kobble, moved it to Done and had the board read again: Kobble then held it as "merged".
 
-**One choice I made:** if somebody moves a card to Done while its pull request really is still open, Kobble keeps saying "open", because that is true. It looks again at each reading until it changes.
+- [x] A card moved to Done while its pull request is really still open catches up once it is merged
 
-The demo used the board and code kept on this computer in place of GitHub, and a made-up AI. I did not try it on a real GitHub project. In the demo I made cards #921 and #922 and switched Bolt on for a while (it began the demo's card #48), then off again.
+  Card #922 stayed "open" in Done, which was true. After the merge, **Read it again** changed it to "merged".
 
-To ask of the team: add an example settings file (`.env.example`) to the dashboard and the server, as a copy gets none.
+- [x] The card's panel says "Merged"
+
+  ![The panel of card #922 in Done, with its pull request marked Merged](issue-1019-panel.png)
+
+- [x] The new test fails without the fix
+
+- [ ] It works on a real GitHub project
+
+  The demo keeps its board and code on this computer. To see it on GitHub: with Bolt on, merge a card's pull request on GitHub, then press **Read it again**. The card's pull request should count as merged, also if the card reached Done in the same moment.
+
+**What you can see has changed since your report.** The "Pull request" / "Merged" button you saw on the board cards (0.16.7) has since been taken off them, so there is no before and after picture. The panel of a card already reads the pull request itself. What this fixes is what Kobble remembers underneath, which is also what it passes on to other apps connected to it. I did not try such an app.
+
+Bolt's build reported that it saw the fault in the running demo before fixing it. I saw it only through the test.
+
+**Left running:** I was not allowed to stop the demo server I started for this copy (port 20199, process group 3445437). Bolt is switched off in it. You can stop it with `kill -TERM -- -3445437`.
+
+**To ask of the team:** add an example settings file (`.env.example`) to the dashboard and the server, as a copy gets none.
