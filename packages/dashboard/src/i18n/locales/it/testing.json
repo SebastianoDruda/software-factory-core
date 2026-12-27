@@ -73,5 +73,48 @@
     "changed": "Modificato: «{{said}}»",
     "change": "Cambia qualcosa, per esempio «solo dal telefono»",
     "changeIt": "Cambia il piano"
+  },
+  "empty": {
+    "title": "Guarda la tua app con gli occhi degli altri",
+    "text": "Mimic ci vive qualche giornata normale e ti dice cosa è andato storto. Prima controlla se riesce a entrare e propone chi potrebbe usarla.",
+    "start": "Inizia",
+    "skip": "Pianifica subito una prova"
+  },
+  "access": {
+    "looking": "Riesco a entrare?",
+    "missing_one": "Manca una cosa",
+    "missing_other": "Mancano {{count}} cose",
+    "madeUp": "Mimic apre ogni app con dati inventati, mai quella pubblicata.",
+    "waiting": "Mimic aspetta che la scheda in costruzione sia finita.",
+    "failed": "Non ha funzionato",
+    "again": "Controlla di nuovo",
+    "never": "Mimic non ha ancora provato se riesce a entrare nelle tue app.",
+    "ready": "Mimic può usare {{apps}}, nei panni di {{people}}",
+    "noApp": "Non c’è un’app con un indirizzo web da aprire",
+    "notTried": "Non ancora provata",
+    "signedIn": "Accesso fatto con un utente inventato ({{who}})",
+    "signedInPerson": "Accesso fatto con un utente inventato",
+    "open": "Si apre senza accesso",
+    "noSignIn": "Non c’è un utente inventato ({{who}}) con cui accedere",
+    "noSignInPerson": "Non c’è un utente inventato con cui accedere",
+    "broken": "Non si apre",
+    "untried": "Avviata. L’accesso aspetta l’IA.",
+    "card": "La scheda #{{n}} è pronta per Bolt",
+    "addOne": "Aggiungine uno",
+    "fix": "Fallo sistemare a Bolt",
+    "people": "Persone",
+    "onePerKind": "Una per ogni tipo di utente nominato dal progetto",
+    "noPeople": "Le proposte aspettano l’IA",
+    "leaveOut": "Lascia fuori {{name}}",
+    "add_one": "Aggiungi {{count}} persona",
+    "add_many": "Aggiungi {{count}} persone",
+    "add_other": "Aggiungi {{count}} persone",
+    "missing_many": "Mancano {{count}} cose",
+    "sign": {
+      "todo": "Non ancora",
+      "running": "In corso",
+      "done": "Fatto",
+      "yours": "Serve il tuo intervento"
+    }
   }
 }

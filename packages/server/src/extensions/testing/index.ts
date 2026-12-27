@@ -11,6 +11,8 @@ import {
   defineExtension,
   type KobblePersona,
   type KobbleStore,
+  loadFactory,
+  type Product,
 } from "@software-factory/core";
 
 import { asked } from "../../asked.ts";
@@ -19,6 +21,7 @@ import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { Refused } from "../../refused.ts";
+import { AccessCheck } from "./access.ts";
 import { TestRuns } from "./runs.ts";
 import { testingPlug } from "./support.ts";
 import type { TestPlan } from "./plan.ts";
@@ -41,6 +44,8 @@ const SHOT_TYPES: Record<string, string> = {
 
 export function serve(host: Host): Served {
   const personas = () => host.plug("personas")?.all() ?? [];
+  const products = () => productsOf(host);
+  const access = accessOf(host, products);
   const runs = new TestRuns({
     claude: host.claude,
     cwd: host.project,
@@ -56,12 +61,22 @@ export function serve(host: Host): Served {
         ? host.app(test.product ?? null)
         : prototype(host, test.on, test.persona),
     browser: host.browser,
+    signIn: (product) => {
+      const id = product ?? host.apps()[0]?.id;
+      return products().find((one) => one.id === id)?.standIns?.signIn;
+    },
+    unusable: (product, state, why) => {
+      access.unusable(product, state, why);
+    },
     onChange: () => {
       host.changed("tests");
     },
   });
   return {
-    routes: testingRoutes(host, runs, personas),
+    routes: {
+      ...testingRoutes(host, runs, access, personas),
+      ...accessRoutes(host, access),
+    },
     offers: { tests: testsOffer(host.store, personas, runs) },
     support: () =>
       testingPlug({
@@ -73,8 +88,72 @@ export function serve(host: Host): Served {
     start: () => {
       if (host.records()) runs.recover();
     },
+    stop: () => {
+      access.stop();
+    },
   };
 }
+
+function productsOf(host: Host): Product[] {
+  const loaded = loadFactory(host.factory, host.available);
+  return "problem" in loaded ? [] : loaded.products;
+}
+
+function accessOf(host: Host, products: () => Product[]): AccessCheck {
+  return new AccessCheck({
+    claude: host.claude,
+    cwd: host.project,
+    store: host.store,
+    personas: () => host.plug("personas"),
+    apps: host.apps,
+    app: host.app,
+    browser: () => host.browser(),
+    products,
+    busy: () => host.plug("work")?.busy() ?? false,
+    card: async (title, body) =>
+      (await host.cards().create(title, body, "todo")).number,
+    cardOver: async (number) => {
+      const card = await host.cards().show(number);
+      return card.closed || card.stage === "done";
+    },
+    onChange: () => {
+      host.changed("tests");
+    },
+  });
+}
+
+// Start and Check again, the suggested people, and a card for what an app
+// lacks.
+function accessRoutes(host: Host, access: AccessCheck): Record<string, Route> {
+  return {
+    "POST /api/kobble/testing/access": () =>
+      kept(() => {
+        access.start();
+        return {};
+      }),
+    "POST /api/kobble/testing/access/people": (body) =>
+      kept(() => {
+        const { names } = (body ?? {}) as { names?: unknown };
+        access.addPeople(
+          Array.isArray(names)
+            ? names.filter((one) => typeof one === "string")
+            : [],
+        );
+        host.changed("personas");
+        host.changed("tests");
+        return {};
+      }),
+    "POST /api/kobble/testing/access/card": (body) =>
+      kept(async () => ({
+        card: await access.makeCard(appAsked(body)),
+      })),
+  };
+}
+
+const appAsked = (body: unknown) => {
+  const { app } = (body ?? {}) as { app?: unknown };
+  return typeof app === "string" ? app : "";
+};
 
 // The tests, as other extensions reach them.
 export function testsOffer(
@@ -107,12 +186,16 @@ function prototype(host: Host, on: string, persona: string): Promise<string> {
 function testingRoutes(
   host: Host,
   runs: TestRuns,
+  access: AccessCheck,
   personas: () => KobblePersona[],
 ): Record<string, Route> {
   const signals = () => host.plug("signals")?.all() ?? [];
   return {
     "GET /api/kobble/testing": () =>
-      kept(() => testsView(host.store(), personas(), signals())),
+      kept(() => ({
+        ...testsView(host.store(), personas(), signals()),
+        access: access.view(),
+      })),
     "POST /api/kobble/testing/plan": (body) =>
       kept(async () => ({ plan: await runs.plan(askOf(body)) })),
     "POST /api/kobble/testing": (body) =>

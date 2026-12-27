@@ -14,7 +14,13 @@ import type {
 import { browserMcp } from "../../kobble/browser.ts";
 import { askForTest } from "./ask.ts";
 import { BrowserConsole } from "./browser-console.ts";
-import { dayPrompt, diaryOf, stepNow, stepNumber } from "./prompts.ts";
+import {
+  dayPrompt,
+  diaryOf,
+  stepNow,
+  stepNumber,
+  type NoWayIn,
+} from "./prompts.ts";
 import type { BrowserRecorder } from "./recorder.ts";
 
 export type LiveOptions = {
@@ -22,11 +28,14 @@ export type LiveOptions = {
   cwd: string;
   store: () => KobbleStore;
   update: (change: Partial<PersonaTest>) => void;
+  // The persona could not get into the app at all.
+  noWayIn?: (why: NoWayIn) => void;
 };
 
 export type Living = {
   id: string;
   app: string;
+  signIn: { user: string; password: string } | undefined;
   recorder: BrowserRecorder;
   days: TestPersonDays;
   persona: KobblePersona;
@@ -75,6 +84,7 @@ export async function liveDays(
       ...(test && stuck ? stuckFor(test, persona.id, stuck) : {}),
     });
     // Stuck as the person would be: the days after would only repeat it.
+    if (lived.noWayIn) options.noWayIn?.(lived.noWayIn);
     if (stuck) break;
   }
   return own;
@@ -83,7 +93,7 @@ export async function liveDays(
 // One day: the persona says the moment they are at as they go.
 async function liveDay(
   options: LiveOptions,
-  { id, app, recorder, days, persona }: Living,
+  { id, app, signIn, recorder, days, persona }: Living,
   so: SoFar,
   today: {
     shots: string;
@@ -91,7 +101,7 @@ async function liveDay(
     day: TestDay;
     before: TestStep[];
   },
-): Promise<{ steps: TestStep[]; stuck: boolean }> {
+): Promise<{ steps: TestStep[]; stuck: boolean; noWayIn: NoWayIn | null }> {
   let doing: string | null = null;
   const { number } = today;
   // Each moment's actions are kept at it, numbered over all the diaries.
@@ -108,6 +118,7 @@ async function liveDay(
       person: so.person,
       persona,
       app,
+      signIn,
     }),
     {
       mcp: browserMcp(recorder.url),

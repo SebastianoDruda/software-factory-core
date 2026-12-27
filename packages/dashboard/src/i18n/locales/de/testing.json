@@ -69,5 +69,46 @@
     "changed": "Geändert: „{{said}}“",
     "change": "Ändere etwas, etwa „nur auf dem Handy“",
     "changeIt": "Plan ändern"
+  },
+  "empty": {
+    "title": "Sieh deine App mit den Augen anderer",
+    "text": "Mimic erlebt darin ein paar gewöhnliche Tage und sagt dir, was schiefging. Zuerst prüft Mimic, ob der Zugang klappt, und schlägt vor, wer sie nutzen könnte.",
+    "start": "Los",
+    "skip": "Gleich einen Durchlauf planen"
+  },
+  "access": {
+    "looking": "Komme ich hinein?",
+    "missing_one": "Eine Sache fehlt",
+    "missing_other": "{{count}} Sachen fehlen",
+    "madeUp": "Mimic öffnet jede App mit erfundenen Daten, nie die veröffentlichte.",
+    "waiting": "Mimic wartet, bis die Karte in Arbeit fertig ist.",
+    "failed": "Das hat nicht geklappt",
+    "again": "Erneut prüfen",
+    "never": "Mimic hat noch nicht geprüft, ob der Zugang zu deinen Apps klappt.",
+    "ready": "Mimic kann {{apps}} nutzen, als {{people}}",
+    "noApp": "Es gibt keine App mit einer Webadresse zum Öffnen",
+    "notTried": "Noch nicht geprüft",
+    "signedIn": "Angemeldet mit erfundenem Zugang ({{who}})",
+    "signedInPerson": "Angemeldet mit erfundenem Zugang",
+    "open": "Öffnet ohne Anmeldung",
+    "noSignIn": "Es gibt keinen erfundenen Zugang ({{who}}) zum Anmelden",
+    "noSignInPerson": "Es gibt keinen erfundenen Zugang zum Anmelden",
+    "broken": "Öffnet nicht",
+    "untried": "Gestartet. Die Anmeldung wartet auf die KI.",
+    "card": "Karte #{{n}} liegt für Bolt bereit",
+    "addOne": "Einen anlegen",
+    "fix": "Bolt reparieren lassen",
+    "people": "Personen",
+    "onePerKind": "Eine für jede Art von Nutzern, die das Projekt nennt",
+    "noPeople": "Vorschläge warten auf die KI",
+    "leaveOut": "{{name}} weglassen",
+    "add_one": "{{count}} Person hinzufügen",
+    "add_other": "{{count}} Personen hinzufügen",
+    "sign": {
+      "todo": "Noch nicht",
+      "running": "Läuft",
+      "done": "Fertig",
+      "yours": "Braucht dich"
+    }
   }
 }

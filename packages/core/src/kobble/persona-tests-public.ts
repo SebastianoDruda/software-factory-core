@@ -7,3 +7,9 @@ export {
   type TestPersonDays,
   type TestStep,
 } from "./persona-tests.ts";
+export type {
+  AppAccess,
+  SuggestedPerson,
+  TestingAccess,
+} from "./testing-access-schema.ts";
+export { readTestingAccess, saveTestingAccess } from "./testing-access.ts";
