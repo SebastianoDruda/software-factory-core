@@ -1,46 +1,62 @@
 # Doodle shows instead of explaining
 
-**Why there were no circles:** a card on the board always hid Doodle's notes, and Doodle draws only cards now. Cards show the circle again, with Doodle's face in the card's bar to hide it.
+**It works:** Doodle's circle is back on cards, its drawings have a short title and little text, and its instructions are a third shorter.
+
+**Why there were no circles:** a card on the board always hid Doodle's notes. Now they show, and Doodle's face in the card's bar hides them.
+
+![A card with both marks](issue-1154-card.png)
 
 ## What is different
-- **Five new example cards** replace the three that looked alike. Doodle gets only one line about each and opens one when it helps. A team's own cards work the same way.
-- **Doodle's instructions are your wording.** On this project the whole prompt went from 30,681 to 19,959 characters, and `SKILL.md` is no longer than before.
-- **Products are described briefly:** packages, the blueprint's opening, what must always work and the libraries. Other parts are named, to open when needed.
-- **A new "Look here" mark** for something that is there already.
-- **A tag no longer covers words.** With no room it shrinks to Doodle's face, or only the circle is drawn.
+- **Five new examples** replace three that looked alike. Doodle gets one line about each and opens one when it helps.
+- **The instructions are your wording,** and products are described briefly: 30,681 characters before, 19,959 now.
+- **A "Look here" mark** for something that is there already.
+- **A tag no longer covers words.** With no room it shrinks to Doodle's face.
 - A company has nothing to do.
 
-![A card in the running page with both marks](issue-1154-card.png)
-![The same on a phone, in German](issue-1154-phone-de.png)
+![The five examples as cards on a board](issue-1154-examples.png)
 
-## Choices I made
-- The new mark is `data-here`, not `data-look`: your receipts example already uses `data-look` for something else.
-- In the Expert's file, "One picture that says one thing" took the place of "Point at it".
-- To make room in `SKILL.md` I tightened the shared-memory lines and dropped "They know their customers. You know what is possible."
+## What the real AI drew here
+The plain order list that had four paragraphs under it on main now has none:
 
-## What the real AI did (demo shop, after the change only)
-![Four cards it drew](issue-1154-real.png)
+![An order list with one circle on the new button](issue-1154-orders.png)
+![Three ways to find things, side by side](issue-1154-ways.png)
 
-- **Tools:** it named the one in use in 5 of 6 talks, and the kit's suggestion in all 3 where no product had one. For a spring newsletter it put a new service (Brevo) before the email tool in use.
-- **Good:** short titles, real choices side by side, four cards that look different, and one circle on the right part of the returns card.
-- **Not yet as wanted:**
-  - Small lines of text still stand under or inside the phones ("Then: pay", "8–9 is full.").
-  - The three cards showing a choice of ways have no circle.
-  - Asked to require an account before paying, it offered that without saying it breaks "pay without an account", though it recommended the way that keeps it. In two sign-in talks it did say so.
+## Worth a look before merging
+- **One drawing is your receipts example with other words.** Asked for a free-delivery rule, it drew the same torn receipts and tilted stamps. Your plan says to change the words or the example then. I left both, since a delivery rule is close to the refund rule.
 
-I did not change your agreed wording for these.
+  ![Three receipts for the delivery rule](issue-1154-rule.png)
+- **A circle around everything points nowhere.** When all of it was new (gift cards), the whole drawing got one circle.
+
+  ![One circle around the whole gift card drawing](issue-1154-gift.png)
+- **Gaps:** for gift cards it asked about missing payment before saying "ready". It decided by itself that money left on a card stays on it, and wrote that into the plan without saying so.
+- **Some small text remains** under or inside phones in a few drawings ("8–9 is full.").
+- **Hiding the circle starts a card over:** what you had tapped in it (a booked place, say) goes back to the start.
 
 ## Checks
-- [x] Prompt clearly shorter, Doodle's files not longer
-- [x] Tool in use named first (one exception, above; one of each set asked a question instead of naming a tool in chat)
-- [ ] A wish touching a journey: Doodle knows it (yes in two talks, unsaid in one)
-- [ ] Old against new, two rounds each: not run
-- [ ] Ten topics side by side, with a whole new product: only five drawn, no new product
-- [ ] A fresh reader can say what changes from the sketch alone
-- [ ] A plan with a planted gap: Doodle asks before "ready"
-- [x] Wide and phone, German seen in the page
-  - Italian was not looked at; the examples themselves are in English.
-- [x] Old explorations and a team's own Doodle files still work (tests)
-- [x] Lint, types, format, unused code, copies and import borders pass; the tests for what changed pass
-  - The full run took longer than my 10 minutes, so the whole test suite has not run here.
-- [ ] Compared with main in the Board gallery (only this copy was available; it got a new card with both marks)
+- [x] Circles and tags on cards, enlarged, and hidden and shown again
+
+  Board gallery, the card "Both of Doodle's marks", and the tight rows card. No tag covers a word; the hand-drawn line itself touches words that stand very close.
+- [x] German and Italian, wide and phone
+
+  The examples' own words are in English.
+
+  ![German on a phone](issue-1154-phone-de.png)
+- [x] The prompt is clearly shorter and Doodle's files are not longer
+- [x] Old explorations and a team's own Doodle files still work
+- [x] More than ten different topics, one a whole new product
+
+  They look different, apart from the receipts above. The new product was asked inside a talk about the shop.
+- [x] The tool already in use is named first
+
+  From the build's talks, not repeated by me: 5 of 6. For a newsletter it put a new service before the email tool in use.
+- [ ] A wish that touches something that must always work: Doodle knows it
+
+  Uneven. In the build's talks it said so twice, and once offered to break "pay without an account" without saying. To try: ask to require an account before paying.
+- [ ] Old against new, two rounds each
+
+  Not run: only the new version runs here. To try: give main and this version the same seven wishes.
+- [ ] Somebody new can say what changes from the sketch alone
+
+  Needs a person who hasn't read the talk.
+
+The real AI answered in the demo shop. The board and the rest of the outside world there are made up.
