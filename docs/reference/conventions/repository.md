@@ -34,7 +34,8 @@ the test files side by side, each in a process of its own: at most 4 at once,
 and never more than half the computer's cores. Test files therefore share
 nothing on the computer. A test that names a port beforehand takes it from
 `scripts/test-ports.ts`, which holds it for the test's process, so no other
-file and no second run gets it; each process also has copy places of its own.
+file and no second run gets it; each process also has copy places of its own,
+which a test run that one of its tests starts uses too.
 A test never asks the system for a free port and lets go of it before using
 it, and waits for a file's words, not only for the file.
 
