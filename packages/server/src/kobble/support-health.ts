@@ -79,7 +79,14 @@ function workLines(work: Factory["work"]): string {
     builderLines(work.builder),
     section("Stuck cards", (work.stuck ?? []).map(stuckLine)),
     section("Waiting for an answer", asking),
+    ...(work.halted?.length
+      ? [section("Merge or Resolve stopped", work.halted.map(haltedLine))]
+      : []),
   ].join("\n\n");
+}
+
+function haltedLine(one: NonNullable<Work["halted"]>[number]): string {
+  return `- #${String(one.number)} ${one.title} (${one.halt.job}: ${one.halt.why})`;
 }
 
 function boardLine(work: Work): string {

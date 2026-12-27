@@ -5,6 +5,7 @@
 
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
 import {
   type Available,
@@ -19,6 +20,14 @@ import { homeOf } from "../../../prototypes/copies.ts";
 import { bringPackages } from "../../../prototypes/packages.ts";
 import { tidyUnusedCopies } from "../../../prototypes/upkeep.ts";
 import { Refused } from "../../../refused.ts";
+import type { HaltView } from "../../../halt-view.ts";
+import { downloadFailed } from "../builder/halt.ts";
+import {
+  DOWNLOAD_WAITS_MS,
+  downloadHalt,
+  halt,
+  haltSentence,
+} from "../builder/halt-note.ts";
 import { installProblem } from "../builder/install.ts";
 import { stopLeftovers } from "../builder/leftovers.ts";
 import { readyCopy } from "../builder/shared-builds.ts";
@@ -54,16 +63,29 @@ async function versionOf(project: string, number: number): Promise<string> {
   );
 }
 
+// What stops Try it and asks nothing: said as a sentence, the log behind
+// Show details (builder/halt.ts).
+export class Halted extends Error {
+  readonly halt: HaltView;
+  constructor(halt: HaltView) {
+    super(haltSentence(halt));
+    this.halt = halt;
+  }
+}
+
 // Makes the copy at the card's version, packages and builds ready. `step`
-// says what it does now. What fails is said in words (Refused).
+// says what it does now. What fails is said in words (Refused, Halted). A
+// download that did not come through is tried again after a wait.
 export async function makeTryCopy(
   project: string,
   number: number,
   tools: {
     available: Available;
-    step: (step: "copy" | "packages") => void;
+    step: (step: "copy" | "packages" | "download") => void;
     onActivity: (line: string) => void;
     free?: () => number;
+    // The wait before the next try; it rejects when Try it is stopped.
+    wait?: (ms: number) => Promise<unknown>;
   },
 ): Promise<TryCopy> {
   const folder = tryFolder(project, number);
@@ -89,15 +111,31 @@ export async function makeTryCopy(
   tools.step("packages");
   await bringPackages(project, folder);
   settingsFromExamples(folder);
-  const ready = await readyCopy(folder, {
-    available: tools.available,
-    onActivity: tools.onActivity,
-  });
-  if (!ready.ok)
-    throw new Refused(
-      `Installing the packages of the card's version failed:\n\n${installProblem(ready.output)}`,
-    );
+  await ready(folder, tools);
   return { folder, commit };
+}
+
+async function ready(
+  folder: string,
+  tools: Parameters<typeof makeTryCopy>[2],
+): Promise<void> {
+  const wait = tools.wait ?? ((ms: number) => sleep(ms));
+  for (let tried = 0; ; tried++) {
+    tools.step("packages");
+    const made = await readyCopy(folder, {
+      available: tools.available,
+      onActivity: tools.onActivity,
+    });
+    if (made.ok) return;
+    const log = installProblem(made.output, 30_000);
+    const download = downloadFailed(made.output);
+    if (!download) throw new Halted(halt("install", "try", log));
+    const ms = DOWNLOAD_WAITS_MS[tried];
+    if (ms === undefined)
+      throw new Halted(downloadHalt("try", download.server, log));
+    tools.step("download");
+    await wait(ms);
+  }
 }
 
 // The copy taken away, with what its products made beside it. Nothing of the

@@ -119,6 +119,9 @@ test("a handed-off merge that stops on an error: Review, saying why", async () =
 
   const card = stage.kept.get(2);
   assert.equal(card?.stage, "review", lastOf(card));
-  assert.match(lastOf(card), /Nothing was merged.*the runner broke/);
+  assert.match(
+    lastOf(card),
+    /Not merged yet: something went wrong.*the runner broke/s,
+  );
   assert.equal(stage.prompts.length, 2);
 });

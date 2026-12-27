@@ -11,6 +11,7 @@
 
 import type { FlowEnd, FlowLine, PlacedStep } from "@software-factory/core";
 
+import type { HaltView } from "../../../halt-view.ts";
 import type { RunReason } from "./build-runs.ts";
 import { type Note, ownerAsk } from "./protocol.ts";
 
@@ -26,6 +27,8 @@ export type Outcome =
       reason?: RunReason;
       // No question, something went wrong: tried again first (retries.ts).
       again?: boolean;
+      // Nothing is asked: said as a sentence with the log folded (halt.ts).
+      halt?: HaltView;
     }
   // The step ended the card: it is in Review or Done now.
   | { kind: "end"; to: FlowEnd }
@@ -85,6 +88,7 @@ export type Walked =
       reason?: RunReason;
       // No question, something went wrong: tried again first (retries.ts).
       again?: boolean;
+      halt?: HaltView;
     }
   | { kind: "left" }
   | { kind: "end"; to: FlowEnd }

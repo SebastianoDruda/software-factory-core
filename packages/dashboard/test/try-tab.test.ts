@@ -19,6 +19,7 @@ const view = (over: Partial<TryItView>): TryItView => ({
   phone: null,
   commit: null,
   problem: null,
+  halt: null,
   note: null,
   until: null,
   ...over,
@@ -53,6 +54,23 @@ test("when the start fails it shows the reason, the same as the card", () => {
   assert.deepEqual(tryTabOf(failed, { problem: null }), {
     show: "failed",
     problem: "It could not start: x",
+  });
+});
+
+test("a stop that asks nothing comes to the tab with its log", () => {
+  const halt: NonNullable<TryItView["halt"]> = {
+    why: "start",
+    job: "try",
+    server: null,
+    tries: 0,
+    minutes: 0,
+    detail: "Port taken.",
+  };
+  const failed = view({ state: "failed", problem: "It did not start.", halt });
+  assert.deepEqual(tryTabOf(failed, { problem: null }), {
+    show: "failed",
+    problem: "It did not start.",
+    halt,
   });
 });
 

@@ -15,7 +15,8 @@
     "copy": "Die Version der Karte wird geholt…",
     "packages": "Ihre Pakete werden vorbereitet…",
     "start": "Die App wird mit den Demo-Daten gestartet…",
-    "situation": "Die Situation zum Ausprobieren wird hergestellt…"
+    "situation": "Die Situation zum Ausprobieren wird hergestellt…",
+    "download": "Ein Download kam nicht an. Wird von selbst erneut versucht."
   },
   "running": "Die Version der Karte läuft ({{commit}}) und wurde in einem neuen Tab geöffnet.",
   "runningOpen": "Die Version der Karte läuft ({{commit}}).",

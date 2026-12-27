@@ -18,16 +18,28 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { CardPanel, FactoryCard } from "@/api/schemas/factory";
+import type {
+  CardPanel,
+  FactoryCard,
+  FactoryView,
+} from "@/api/schemas/factory";
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
 import type { Waiting } from "./answer-text";
 import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
+import { ResolveAgain } from "./halt-again";
+import { HaltBox } from "./halt-box";
 import { Heading, ICON, STEP } from "./card-history";
 import { MergingLine } from "./merging-line";
-import { openAsk, type Place, statusOf, type Where } from "./card-view";
+import {
+  openAsk,
+  type Place,
+  type Said,
+  statusOf,
+  type Where,
+} from "./card-view";
 import { LookingBackFound } from "./looking-back-found";
 import { MimicsPage, MimicTrying } from "./mimic";
 import { mimicTries } from "./trying";
@@ -54,6 +66,7 @@ export function CardTab({
   card,
   place,
   waiting,
+  halted,
   working,
   onSent,
 }: Readonly<{
@@ -61,6 +74,8 @@ export function CardTab({
   card: FactoryCard | null;
   place: Place | null;
   waiting: Waiting | null;
+  // Its merge or Resolve stopped and asks nothing.
+  halted: FactoryView["halted"][number] | null;
   // An agent works on it: Pause and Resume are on the Live tab.
   working: boolean;
   onSent: () => unknown;
@@ -86,21 +101,8 @@ export function CardTab({
         working={working}
         onSent={onSent}
       />
-      {open && (
-        <section
-          aria-label={t("factory.panel.needsYou")}
-          className="grid gap-3 rounded-xl border border-warning/40 bg-warning/[0.07] p-4"
-        >
-          <Heading icon={Bell}>{t("factory.panel.needsYou")}</Heading>
-          {waiting ? (
-            <AskForm waiting={waiting} onSent={onSent} />
-          ) : (
-            <div className={STEP}>
-              <Markdown text={open.text} />
-            </div>
-          )}
-        </section>
-      )}
+      {open && <NeedsYou open={open} waiting={waiting} onSent={onSent} />}
+      <StoppedMerge halted={card?.merging ? null : halted} onSent={onSent} />
       {card?.merging && (
         <MergingLine number={panel.number} merging={card.merging} />
       )}
@@ -124,6 +126,58 @@ export function CardTab({
       <PullRequest panel={panel} />
       <LookingBackFound number={panel.number} />
     </div>
+  );
+}
+
+// The open question, answered right here.
+function NeedsYou({
+  open,
+  waiting,
+  onSent,
+}: Readonly<{
+  open: Said;
+  waiting: Waiting | null;
+  onSent: () => unknown;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <section
+      aria-label={t("factory.panel.needsYou")}
+      className="grid gap-3 rounded-xl border border-warning/40 bg-warning/[0.07] p-4"
+    >
+      <Heading icon={Bell}>{t("factory.panel.needsYou")}</Heading>
+      {waiting ? (
+        <AskForm waiting={waiting} onSent={onSent} />
+      ) : (
+        <div className={STEP}>
+          <Markdown text={open.text} />
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Its merge or Resolve stopped. Merge is in the review box below; Resolve
+// is pressed here.
+function StoppedMerge({
+  halted,
+  onSent,
+}: Readonly<{
+  halted: FactoryView["halted"][number] | null;
+  onSent: () => unknown;
+}>) {
+  if (!halted) return null;
+  return (
+    <section className="rounded-xl border border-warning/40 bg-warning/[0.07] p-4">
+      <HaltBox
+        halt={halted.halt}
+        action={
+          halted.halt.job === "resolve" ? (
+            <ResolveAgain number={halted.number} onSent={onSent} />
+          ) : null
+        }
+      />
+    </section>
   );
 }
 

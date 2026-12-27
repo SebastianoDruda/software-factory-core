@@ -107,7 +107,10 @@ test("tests red twice: Review with one question, nothing merged", async () => {
   await settled(stage.work);
 
   assert.equal(stage.kept.get(2)?.stage, "review");
-  assert.match(lastOf(stage.kept.get(2)), /still red after one round/);
+  assert.match(
+    lastOf(stage.kept.get(2)),
+    /Not merged yet: the tests are still red after Bolt.s fix\./,
+  );
   assert.equal(await mainTree(stage.folder), before);
   assert.equal(stage.prompts.length, 1);
 });

@@ -2,9 +2,11 @@
 // Done, read from its last note that keeps a page: how much is ticked, and
 // Try it's word (review-note.ts).
 
-import type { Asking } from "../../../api.ts";
+import type { Asking, StuckView } from "../../../api.ts";
+import type { Halted } from "../../../halt-view.ts";
 import type { Card, Cards } from "../../../cards/cards.ts";
 import { askingOf, type BoardCard } from "./decide.ts";
+import { haltedOf } from "./halt.ts";
 import { type Shown, shownOf } from "./review-note.ts";
 import type { KeptDetails } from "./snapshot.ts";
 
@@ -54,7 +56,7 @@ async function inReviewIn(
   listed: Card[],
   read: (cards: Card[]) => Promise<BoardCard[]>,
   asking: Asking[],
-): Promise<[Map<number, ReviewSays>, Asking[]]> {
+): Promise<[Map<number, ReviewSays>, Asking[], Halted[]]> {
   const review = listed.filter((card) => card.stage === "review");
   const board = await read(review);
   const others = new Set(
@@ -65,12 +67,14 @@ async function inReviewIn(
   return [
     reviewMarks(board),
     [...asking.filter((one) => others.has(one.number)), ...askingOf(board)],
+    haltedOf(board),
   ];
 }
 
 // The words the board shows: of the cards in Review, and of the newest
 // ones in Done.
 export class ReviewWords {
+  private halts: Halted[] = [];
   private review = new Map<number, ReviewSays>();
   private done = new Map<number, ReviewSays>();
 
@@ -78,15 +82,33 @@ export class ReviewWords {
     return new Map([...this.review, ...this.done]);
   }
 
-  note(board: Parameters<typeof reviewMarks>[0]): void {
+  // The cards in Review whose merge stopped and asks nothing.
+  // What the owner is told stopped: not a card a job is on, it is being
+  // built, nor one being merged.
+  stopped(
+    stuck: StuckView[],
+    jobs: { has: (number: number) => boolean },
+    merges: { has: (number: number) => boolean },
+  ): { halted: Halted[]; stuck: StuckView[] } {
+    return {
+      halted: this.halts.filter(
+        (one) => !jobs.has(one.number) && !merges.has(one.number),
+      ),
+      stuck: stuck.filter((one) => !jobs.has(one.number)),
+    };
+  }
+
+  note(board: BoardCard[]): void {
     this.review = reviewMarks(board);
+    this.halts = haltedOf(board);
   }
 
   // With the builder and the coach off, the cards in Review are read here;
   // the questions that are then known.
   async readReview(...args: Parameters<typeof inReviewIn>): Promise<Asking[]> {
-    const [review, asking] = await inReviewIn(...args);
+    const [review, asking, stopped] = await inReviewIn(...args);
     this.review = review;
+    this.halts = stopped;
     return asking;
   }
 

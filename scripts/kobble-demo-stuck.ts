@@ -2,8 +2,9 @@
 // kind the bar above the board shows: a long question with no ready answers,
 // written as the check before To do writes it; a card the board still keeps in
 // In progress after the builder gave up on it; one whose branch is open by hand
-// in a folder of the owner's; a decision and a key with ready answers; and one
-// that used its sessions up.
+// in a folder of the owner's; a decision and a key with ready answers; one
+// that used its sessions up; and one that stopped on a download and asks
+// nothing.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -15,6 +16,10 @@ import {
   askMark,
   markComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
+import {
+  downloadHalt,
+  haltComment,
+} from "../packages/server/src/extensions/factory/builder/halt-note.ts";
 
 const QUESTION =
   "Are the three proposed tests (a real order paid by bank transfer, a payment that is forced to fail, and a basket with named and unnamed pictures) how you want this card checked, or what should be changed, and who tries the bank transfer if it cannot be done on this computer?";
@@ -125,4 +130,16 @@ export async function seedStuck(
     ),
   );
   put(915, "Search the order history by product name", "backlog", spent);
+  // Nothing is asked: the sentence, Try again and the log.
+  const download = downloadHalt(
+    "build",
+    "downloads.example.com",
+    "npm error Error: connect ETIMEDOUT 203.0.113.53:443",
+  );
+  put(
+    916,
+    "Show the stock of each shop",
+    "backlog",
+    markComment(haltComment(download), "setup-failed"),
+  );
 }
