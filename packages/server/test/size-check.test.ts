@@ -28,6 +28,20 @@ const words = (count: number): string =>
   "# Page\n\n" + Array.from({ length: count }, () => "word").join(" ") + "\n";
 const longLine = `const text = "${"a sentence that goes on ".repeat(20)}";\n`;
 
+// A project with a factory of its own, in a new folder.
+function shop(prefix: string): string {
+  const project = mkdtempSync(join(tmpdir(), prefix));
+  createFactoryFolder(
+    join(project, "factory"),
+    { name: "Shop" },
+    {
+      knowledgeBase: templateFolder,
+      agents: join(templatesFolder, "AGENTS.md"),
+    },
+  );
+  return project;
+}
+
 test("a new code file over the limit is too big", () => {
   const [problem] = sizeProblems("src/a.ts", lines(CODE_LINES + 1), undefined);
   assert.match(problem ?? "", /src\/a\.ts: 401 lines, over 400\. Split it/);
@@ -131,15 +145,7 @@ test("no more long lines than before, except ones that can't be broken", () => {
 });
 
 test("the command reads what is staged and compares it with the last commit", () => {
-  const project = mkdtempSync(join(tmpdir(), "size-"));
-  createFactoryFolder(
-    join(project, "factory"),
-    { name: "Shop" },
-    {
-      knowledgeBase: templateFolder,
-      agents: join(templatesFolder, "AGENTS.md"),
-    },
-  );
+  const project = shop("size-");
   const git = (...args: string[]) =>
     execFileSync(GIT, args, { cwd: project, stdio: "ignore" });
   git("init", "-q");
@@ -197,15 +203,7 @@ test("a merge counts only growth neither side had", () => {
       before: ours,
       merged: { theirs },
     });
-  const project = mkdtempSync(join(tmpdir(), "size-merge-"));
-  createFactoryFolder(
-    join(project, "factory"),
-    { name: "Shop" },
-    {
-      knowledgeBase: templateFolder,
-      agents: join(templatesFolder, "AGENTS.md"),
-    },
-  );
+  const project = shop("size-merge-");
   const big = lines(CODE_LINES + 20);
   const said: string[] = [];
   const check = (versions: ReturnType<typeof read>) =>
@@ -222,15 +220,7 @@ test("a merge counts only growth neither side had", () => {
 });
 
 test("a real merge of main may bring in main's big files", () => {
-  const project = mkdtempSync(join(tmpdir(), "size-git-merge-"));
-  createFactoryFolder(
-    join(project, "factory"),
-    { name: "Shop" },
-    {
-      knowledgeBase: templateFolder,
-      agents: join(templatesFolder, "AGENTS.md"),
-    },
-  );
+  const project = shop("size-git-merge-");
   const git = (...args: string[]) =>
     execFileSync(GIT, args, { cwd: project, stdio: "ignore" });
   git("init", "-q", "-b", "main");
@@ -255,6 +245,52 @@ test("a real merge of main may bring in main's big files", () => {
     checkSizeHere(project, ["src/big.ts"], (l) => said.push(l)),
     0,
   );
+});
+
+test("a moved file is compared with what it was, not judged as new", () => {
+  const project = shop("size-move-");
+  const git = (...args: string[]) =>
+    execFileSync(GIT, args, { cwd: project, stdio: "ignore" });
+  git("init", "-q");
+  git("config", "user.email", "a@example.com");
+  git("config", "user.name", "A");
+  // A git set to show no renames must not change the answer.
+  git("config", "diff.renames", "false");
+  const trail = "[Home](../index.md)";
+  const page = (crumbs: string, extra = "") =>
+    `# Long\n\n${crumbs}\n\n${"a sentence of five words\n".repeat(300)}${extra}`;
+  mkdirSync(join(project, "pages", "deeper"), { recursive: true });
+  writeFileSync(join(project, "pages", "long.md"), page(trail));
+  writeFileSync(join(project, "pages", "big.ts"), lines(CODE_LINES + 10));
+  git("add", "pages");
+  git("commit", "-q", "-m", "start");
+
+  git("mv", "pages/long.md", "pages/deeper/long.md");
+  git("mv", "pages/big.ts", "pages/deeper/big.ts");
+  const moved = ["pages/deeper/long.md", "pages/deeper/big.ts"];
+  const said: string[] = [];
+  const check = () => {
+    said.length = 0;
+    return checkSizeHere(project, moved, (line) => said.push(line));
+  };
+  assert.equal(check(), 0, said.join("\n"));
+
+  // A folder deeper, the trail of links at the top is one link longer
+  writeFileSync(
+    join(project, "pages", "deeper", "long.md"),
+    page(`${trail} · [Deeper pages](index.md)`),
+  );
+  git("add", "pages");
+  assert.equal(check(), 0, said.join("\n"));
+
+  // Moving is no way to grow
+  writeFileSync(
+    join(project, "pages", "deeper", "long.md"),
+    page(trail, "one more\n"),
+  );
+  git("add", "pages");
+  assert.equal(check(), 1);
+  assert.match(said.join("\n"), /long\.md: \d+ words, over 1200, and longer/);
 });
 
 test("the command needs a factory", () => {
