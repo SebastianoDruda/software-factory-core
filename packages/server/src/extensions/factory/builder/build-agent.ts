@@ -71,19 +71,19 @@ export async function buildAgent(
   const told = await toldOf(options, card, copy.path, [prompt, setup.guide]);
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
-  const look = opened.browser?.look;
   const tools = await startStepTools({
     step: turn.step,
     copy: copy.path,
     card: card.number,
-    ...(look ? { look } : {}),
+    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
     column: async (number) =>
       COLUMNS[(await options.cards.show(number)).stage ?? "backlog"],
     situations: tryItOf(copy.path, available).length > 0,
     ...(options.wait ? { wait: options.wait } : {}),
   });
   const phone = await phoneFor(options, turn, copy.path);
-  const stop = () => options.claude.interrupt?.(turn.conversation.id);
+  const id = turn.conversation.id;
+  const stop = (why: string) => options.claude.interrupt?.(id, why);
   try {
     return await holds.turn(card.number, stop, () =>
       builderTurn({

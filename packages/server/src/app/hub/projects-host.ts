@@ -68,14 +68,14 @@ export class ProjectsHost {
 
   // Stops the project's factory (its builder, its prototypes, its kobolds);
   // its files stay as they are.
-  async stop(id: string): Promise<void> {
+  async stop(id: string, why: string): Promise<void> {
     const entry = this.entries.get(id);
     this.entries.delete(id);
-    await entry?.started?.stop();
+    await entry?.started?.stop(why);
   }
 
-  async stopAll(): Promise<void> {
-    await Promise.all([...this.entries.keys()].map((id) => this.stop(id)));
+  async stopAll(why: string): Promise<void> {
+    await Promise.all([...this.entries.keys()].map((id) => this.stop(id, why)));
   }
 
   // Where the project's factory answers, for the hub to pass requests on.

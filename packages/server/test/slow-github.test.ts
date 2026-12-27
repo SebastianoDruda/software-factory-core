@@ -114,7 +114,7 @@ async function openRefused(refusal: Error) {
     wait: () => Promise.resolve(),
   });
   prs.pullRequests.open = () => Promise.reject(refusal);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const last = kept.get(4)?.comments.at(-1)?.body ?? "";
   return {

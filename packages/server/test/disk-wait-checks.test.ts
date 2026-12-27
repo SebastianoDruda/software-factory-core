@@ -76,7 +76,7 @@ async function building(story: Story) {
     built: () => prompts.filter((p) => isBuild(p) && isCard(p, 4)).length,
     fixed: () => prompts.filter((p) => p.includes("`fix-checks`")).length,
     build: async () => {
-      staged.work.switch("build", true);
+      staged.work.switch("build", true, "by the test");
       await settled(staged.work);
     },
     later: async (minutes: number) => {
@@ -164,7 +164,7 @@ test("main moved before the merge on a full disk: the card waits to check it aga
     },
     { now: () => new Date(clock) },
   );
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(checks, 1);
   assert.equal(reasonOf(kept.get(2)?.comments.at(-1)?.body ?? ""), "disk-full");

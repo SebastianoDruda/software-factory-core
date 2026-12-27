@@ -72,7 +72,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   assert.equal(work.view().read, "1970-01-01T00:00:00.000Z");
   assert.deepEqual(board.said, []);
 
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   const kept2 = readRuns(runs).find((one) => one.card === 2);
@@ -200,7 +200,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
     card.stage = "todo";
   };
   const stuck = () => card.labels?.includes(STUCK_LABEL) ?? false;
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   // Still red after three rounds of fixing: nothing is pushed, no pull request
   // opens; the card says what fails and waits in Backlog, stuck.
@@ -260,7 +260,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   await settled(work);
   assert.equal(card.stage, "backlog");
   assert.equal(readNote(last()), "out-of-sessions");
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
   assert.equal(work.view().builder.on, false);
 });
 
@@ -285,7 +285,7 @@ test("a card moved to In progress by a person is left to them; so is one whose b
   ]);
   const { claude, prompts } = pretendClaude(() => "Built.\nSTATUS: done");
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(prompts.length, 0);
   assert.deepEqual(kept.get(3)?.comments, []);
@@ -312,7 +312,7 @@ test("a card moved to In progress by a person is left to them; so is one whose b
     ).trim(),
     "factory/issue-6",
   );
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("each of the builder's turns gets a browser of its own, its only MCP server, saving in the card's copy, closed after the turn", async () => {
@@ -353,7 +353,7 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
       });
     },
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(servers[0]?.url, "http://localhost:91/mcp");
   assert.equal(servers[0].alwaysLoad, true);
@@ -404,7 +404,7 @@ test("a builder that stops halfway is told to carry on in the same conversation"
       : "Built and checked.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(kept.get(8)?.stage, "review");
   assert.equal(sessions[1]?.resume, true);
@@ -444,7 +444,7 @@ test("the feature check runs in a conversation of its own and sends a change lis
     return "Done.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(kept.get(10)?.stage, "review");
   assert.equal(built, 2);

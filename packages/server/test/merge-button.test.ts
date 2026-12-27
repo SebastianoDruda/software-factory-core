@@ -211,7 +211,7 @@ test("a card sent back with the merge ask is merged when green, though the team 
     },
     mergeOnGreen: () => false,
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(merged.length, 1);
 });

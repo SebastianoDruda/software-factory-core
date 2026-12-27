@@ -736,6 +736,25 @@
         }
       ],
       "shown": 0
+    },
+    {
+      "id": "card-8",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "Both of Doodle's marks, with words close on every side",
+      "versions": [
+        {
+          "title": "Both of Doodle's marks, with words close on every side",
+          "content": "<div style=\"max-width:300px\"><h3 style=\"margin:0\">Your basket, kept for tonight</h3><p style=\"margin:0\">2 × Oat milk, 1 l</p><div data-here=\"Look here\" style=\"border:1px solid var(--line);padding:4px\">Sourdough loaf, baked every morning before the shop opens its doors</div><p style=\"margin:0\">1 × Rye rolls, a bag of six</p><button data-new=\"New\">Keep it for tomorrow</button></div>",
+          "format": "html",
+          "at": "2026-12-27T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0,
+      "group": "Cards with no type"
     }
   ],
   "links": [

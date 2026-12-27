@@ -48,6 +48,8 @@ export class SeenPullRequests {
       left.map(async ({ number }) => {
         const found = await pullRequests
           .find(branchOf(number))
+          // Not logged: it is tried with every reading, so a lost connection
+          // would fill the log.
           .catch(() => null);
         if (found) this.keep(number, found);
       }),

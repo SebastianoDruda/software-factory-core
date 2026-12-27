@@ -310,8 +310,8 @@ export interface Claude {
   tell?(session: string, message: string): boolean;
   // Stops the turn a conversation is in now (the person pressed Stop); the
   // conversation goes on with the next turn. False when it is in no turn
-  // (or this Claude Code cannot).
-  interrupt?(session: string): boolean;
+  // (or this Claude Code cannot). Why is written into Kobble's log.
+  interrupt?(session: string, why: string): boolean;
   // True while any conversation is in a turn (an agent at work); none
   // where this Claude Code cannot tell.
   working?(): boolean;

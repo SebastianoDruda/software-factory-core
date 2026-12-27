@@ -31,5 +31,5 @@ test("the owner's assistant presses the hub's buttons with the owner token, nobo
   const added = await press({ authorization: `Bearer ${owner}` });
   assert.equal(added.status, 200);
   assert.equal(listProjects(home).length, 2);
-  await started.stop();
+  await started.stop("The test is done");
 });

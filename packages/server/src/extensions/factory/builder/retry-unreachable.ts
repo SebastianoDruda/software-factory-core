@@ -2,7 +2,7 @@
 // dropped, as after the computer slept) is no reason to end a build: the run
 // is tried again a little later, in the same conversation once it has begun.
 
-import type { ClaudeResult } from "@software-factory/core";
+import { type ClaudeResult, logEvent } from "@software-factory/core";
 
 import { unreachable } from "./usage-limit.ts";
 
@@ -28,6 +28,7 @@ export function retryingUnreachable(
   begun: boolean,
   onActivity: (line: string) => void,
   waitsMs: number[] = UNREACHABLE_WAITS_MS,
+  where: { project?: string; card?: number } = {},
 ): (text: string, again: boolean) => Promise<ClaudeResult> {
   let exists = begun;
   const answering = () => {
@@ -38,6 +39,11 @@ export function retryingUnreachable(
     for (const wait of waitsMs) {
       if (result.ok || !unreachable(result.error)) break;
       onActivity("Claude could not be reached: waiting to try again");
+      logEvent({
+        what: "card.retried",
+        why: "Claude could not be reached",
+        ...where,
+      });
       await new Promise((resolve) => setTimeout(resolve, wait));
       result = await once(
         exists ? `${BACK_ONLINE}\n\n${text}` : text,

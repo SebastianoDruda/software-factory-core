@@ -56,7 +56,7 @@ test("it works, every line tried: merged, Done, and the next card is taken at on
     mergeOnGreen: () => true,
     shell: checksThat(),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   for (const number of [2, 3]) {
@@ -102,7 +102,7 @@ for (const [name, answer, why] of REVIEW) {
       mergeOnGreen: () => true,
       shell: checksThat(),
     });
-    work.switch("build", true);
+    work.switch("build", true, "by the test");
     await settled(work);
 
     assert.equal(kept.get(2)?.stage, "review");
@@ -123,7 +123,7 @@ test("Try it finding it broken goes back to Build twice, then stops: never merge
     mergeOnGreen: () => true,
     shell: checksThat(),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.notEqual(kept.get(2)?.stage, "done");
@@ -148,7 +148,7 @@ test("with no feature check on the line, the card is never merged by itself", as
     shell: checksThat(),
     flow: () => line,
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "review");
@@ -164,7 +164,7 @@ test("Auto-merge off: everything proven still waits in Review", async () => {
     codeHost: host.codeHost,
     shell: checksThat(),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "review");
@@ -178,7 +178,7 @@ test("a code host that cannot merge, or refuses, leaves the card in Review with 
     mergeOnGreen: () => true,
     shell: checksThat(),
   });
-  one.work.switch("build", true);
+  one.work.switch("build", true, "by the test");
   await settled(one.work);
   assert.equal(first.get(2)?.stage, "review");
   assert.match(lastOf(first.get(2)), /cannot merge it by itself/);
@@ -194,7 +194,7 @@ test("a code host that cannot merge, or refuses, leaves the card in Review with 
     mergeOnGreen: () => true,
     shell: checksThat(),
   });
-  two.work.switch("build", true);
+  two.work.switch("build", true, "by the test");
   await settled(two.work);
   assert.equal(second.get(2)?.stage, "review");
   assert.match(lastOf(second.get(2)), /did not merge it \(not allowed\)/);
@@ -219,7 +219,7 @@ test("main moved: a merge job brings it in, fixes what is red and merges; nothin
       (run) => run === 2,
     ),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "done");
@@ -246,7 +246,7 @@ test("main moving every time: Review after the limit, with why", async () => {
     mergeOnGreen: () => true,
     shell: checksThat(() => mainMoves(folder)),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "review");
@@ -272,7 +272,7 @@ test("two cards check at the same time, neither waits, and the second brings the
       if (started >= 2) together = true;
     }),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.ok(together);
@@ -296,7 +296,7 @@ test("another computer merged in between: merged all the same, and a card says t
     mergeOnGreen: () => true,
     shell: checksThat(),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "done");
@@ -320,7 +320,7 @@ test("the owner's Merge with something open goes through the same steps, and cou
     codeHost: host.codeHost,
     shell: checksThat(),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(2);
   assert.ok(card);

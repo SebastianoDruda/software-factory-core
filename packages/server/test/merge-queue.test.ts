@@ -39,7 +39,7 @@ test("a restart right after Stop: the job does not run as a merge again", async 
   const kept = file();
   const before = queueOf(kept, never);
   before.queue.add(2, true);
-  before.queue.stop(2);
+  before.queue.stop(2, "The test is done");
 
   const after = queueOf(kept, () => Promise.resolve({}));
   after.queue.resume();
@@ -58,7 +58,7 @@ test("Stop on a job waiting out a pause, then a failure: kept until it left the 
   });
   queue.add(2, true);
   await setImmediate();
-  queue.stop(2);
+  queue.stop(2, "The test is done");
   await setImmediate();
   assert.equal(queue.has(2), true, "not left to the builder");
   queue.wake();
@@ -77,7 +77,7 @@ test("Merge again after Stop: a new job, which merges", async () => {
   const { queue, ran } = queueOf(file(), never);
   queue.add(2, true);
   queue.add(3, true);
-  queue.stop(3);
+  queue.stop(3, "The test is done");
   queue.add(3, true);
   await setImmediate();
   assert.equal(queue.of(3)?.after, 2);

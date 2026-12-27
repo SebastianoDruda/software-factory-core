@@ -31,7 +31,7 @@ import {
 import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
 import { backToTodo } from "./back-to-todo.ts";
-import { readRuns, runsFileIn } from "./builder/build-runs.ts";
+import { type CutOff, readRuns, runsFileIn } from "./builder/build-runs.ts";
 import { copiesFolder } from "./builder/work-for.ts";
 import {
   branchReady,
@@ -62,6 +62,9 @@ export type CardPanel = {
   // carries on by itself and why (none in a pause written before the
   // reason was kept); null when it does not wait.
   pause: { until: string; reason: PauseReason | null } | null;
+  // The card's last build was cut off as Kobble ended, when and by what;
+  // none when it was not, or a newer one ran.
+  cutOff: CutOff | null;
   said: {
     by: "factory" | "person";
     author: string;
@@ -143,6 +146,7 @@ export function factoryCardRoutes(
       return panelOf(card, pr, {
         merges: codeHost().merge !== undefined,
         line: lineName(card.labels),
+        cutOff: cutOffOf(factory, number),
       });
     },
     ...mergeRoutes(connected, codeHost, merges, async (number) => {
@@ -176,6 +180,13 @@ export function factoryCardRoutes(
   return tries ? stoppingWhenDecided(guarded, tries) : guarded;
 }
 
+function cutOffOf(factory: string, number: number): CutOff | null {
+  const runs = readRuns(runsFileIn(copiesFolder(dirname(factory))));
+  return (
+    runs.findLast((one) => one.card === number && !one.merge)?.cutOff ?? null
+  );
+}
+
 function noBoard(): never {
   throw new Refused("Connect a board first: the builder works its cards.");
 }
@@ -200,7 +211,7 @@ function typeRoute(connected: () => { cards: Cards }): Record<string, Route> {
 function panelOf(
   card: CardDetail,
   pr: { url: string; state: string; draft: boolean } | null,
-  shown: { merges: boolean; line: string | null },
+  shown: { merges: boolean; line: string | null; cutOff: CutOff | null },
 ): CardPanel {
   const plan = planOf(card.body);
   const about = aboutOf(card.body);
@@ -220,6 +231,7 @@ function panelOf(
     plan,
     status: (last && STATUS[last]) ?? (plan ? "Planned" : "Not planned yet"),
     pause: pauseShown(card, comments),
+    cutOff: shown.cutOff,
     ...reviewPart(card, comments),
     said: comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",

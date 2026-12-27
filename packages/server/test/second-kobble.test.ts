@@ -43,7 +43,7 @@ test("a second Kobble on the project declines and says where the first is", asyn
     second.problems.join(" "),
     new RegExp(`already running on this project, at ${first.address}\\.`),
   );
-  await first.stop();
+  await first.stop("The test is done");
   const third = await start(folder, () => "http://localhost:4300");
   assert.ok(third.ok, JSON.stringify(third));
   // Behind the hub, the owner is told the hub's page.
@@ -51,7 +51,7 @@ test("a second Kobble on the project declines and says where the first is", asyn
     await otherKobble(join(folder, "factory")),
     "http://localhost:4300",
   );
-  await third.stop();
+  await third.stop("The test is done");
 });
 
 test("what a crashed Kobble left behind holds nobody back", async () => {

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
+import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
 import { holdPlaces } from "./test-ports.ts";
 import { keepTempOutsideFactories } from "./test-temp.ts";
 
@@ -31,6 +32,15 @@ setDefaultAutoSelectFamilyAttemptTimeout(30_000);
 // short, because the path of a socket has a length limit on macOS. It is never
 // inside a project with a factory (test-temp.ts).
 const computer = keepTempOutsideFactories();
+// One of the computer's cores for as long as this test file runs, so every
+// run on this computer together stays within them (core: cores.ts). Only in
+// a test file's own process, and not in one a test itself starts, which
+// would wait for the core its parent holds.
+if (process.env.NODE_TEST_CONTEXT && !process.env.KOBBLE_TEST_CORE) {
+  const giveBack = await takeCore(coresFolder());
+  process.env.KOBBLE_TEST_CORE = "1";
+  process.on("exit", giveBack);
+}
 const RUN_FOLDER = /^kobtest-(\d+)-\w{6}$/;
 const runFolder = mkdtempSync(
   join(computer, `kobtest-${String(process.pid)}-`),

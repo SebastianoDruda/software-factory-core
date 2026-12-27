@@ -53,6 +53,19 @@ export function replySoFar(event: ClaudeEvent, writing: string): string {
 }
 
 // Whether this event is part of its thinking before (or between) its words.
+// Claude Code starting to answer a message (its "init", before each turn).
+export function isStart(event: ClaudeEvent): boolean {
+  return event.type === "system" && event.subtype === "init";
+}
+
+// The events of Claude Code at work: its words, its tool calls and their
+// results.
+const WORK = new Set(["assistant", "user", "stream_event"]);
+
+export function isWork(event: ClaudeEvent): boolean {
+  return isStart(event) || WORK.has(event.type ?? "");
+}
+
 export function addsThinking(event: ClaudeEvent): boolean {
   return event.event?.delta?.type === "thinking_delta";
 }

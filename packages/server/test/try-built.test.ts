@@ -53,7 +53,7 @@ async function walk(when: string[] | undefined, red: (n: number) => boolean) {
       );
     },
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   return { card: kept.get(2), order, builds };
 }

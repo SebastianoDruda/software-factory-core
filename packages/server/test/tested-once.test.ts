@@ -32,7 +32,7 @@ async function built({ fixes = true, auto = true } = {}) {
       return Promise.resolve({ ok: true, output: "" });
     },
   });
-  stage.work.switch("build", true);
+  stage.work.switch("build", true, "by the test");
   await settled(stage.work);
   const steps = readRuns(stage.runs).flatMap((one) => one.steps);
   return { card: kept.get(2), folder, tested, steps };

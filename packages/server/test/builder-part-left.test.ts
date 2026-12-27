@@ -50,7 +50,7 @@ async function building(number: number, title: string, left: string) {
       : "Built the rest.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, [true, true, true, true]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(number);
   assert.ok(card);
