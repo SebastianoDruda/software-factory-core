@@ -8,10 +8,11 @@
 - A lock file that doesn't fit is said at once, and Bolt gets everything npm said.
 - Kobble's own repo no longer makes the large download that started this. Nothing for a company to do.
 - #1139 is closed with this card.
+- The newest main is brought in. The only clash was the description of the demo board, and it keeps both sides.
 
 ## Pictures
 
-The board is made up and a pretend AI stood in. The grey pause and the Try it screen were made by feeding the page a made-up answer.
+The board is made up and a pretend AI stood in. The grey pause and the Try it screen were made by feeding the page a made-up answer. The pictures were taken before main was brought in.
 
 ![Grey pause on card 908](issue-1148-paused.png)
 ![The stopped merge with its details open](issue-1148-details-en.png)
@@ -32,7 +33,7 @@ The board is made up and a pretend AI stood in. The grey pause and the Try it sc
 - [ ] Voice still works, tried with a microphone
   Not tried. The page uses the browser's version of that library, which the setting does not touch.
 - [ ] A real merge in the running app with a server really blocked
-- [x] All 2858 tests, lint, types and the other checks pass
+- [x] With the newest main in: all 2863 tests, lint, types and the other checks pass
 
 ## What I'm unsure about
 
