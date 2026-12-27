@@ -19,6 +19,7 @@ import {
 } from "../../../../../core/src/kobble/drawing-document.ts";
 import { fitScale, spotsWithAnswers, watchSays } from "./drawing-frame";
 import { placeNotes } from "./drawing-notes";
+import { pressEscape } from "./press-escape";
 import { PartChoices, PartPick, Say } from "./drawing-part";
 
 export function HtmlDrawing({
@@ -73,6 +74,10 @@ export function HtmlDrawing({
       cancelAnimationFrame(next);
       next = requestAnimationFrame(fit);
     };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") pressEscape(frame.current);
+    };
+    doc.addEventListener("keydown", escape);
     const MOVES = ["change", "toggle", "click", "transitionend"];
     for (const event of MOVES) doc.addEventListener(event, moved, true);
     const watch = new ResizeObserver(fit);
@@ -80,6 +85,7 @@ export function HtmlDrawing({
     fit();
     return () => {
       watch.disconnect();
+      doc.removeEventListener("keydown", escape);
       cancelAnimationFrame(next);
       for (const event of MOVES) doc.removeEventListener(event, moved, true);
     };

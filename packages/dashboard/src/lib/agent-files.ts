@@ -54,6 +54,7 @@ const TOOL_KINDS: Record<string, string> = {
   "write the plan": "write",
   "run the app": "run",
   "use the app": "use",
+  "the browser": "browser",
   search: "search",
   "call the Expert": "call",
   park: "park",

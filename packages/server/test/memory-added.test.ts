@@ -1,0 +1,67 @@
+// What a turn added to the shared memory, as Kobble says it, and what stands
+// in Doodle's panel instead of the chat.
+
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import { addedLines, takeBack } from "../src/memory/added.ts";
+import {
+  note,
+  panelNotes,
+  saveState,
+  stateOf,
+  waitingNotes,
+} from "../src/memory/state.ts";
+
+const PATH = "factory/memory/taste/a.md";
+
+test("new lines are said; headings and code are not; a line made better keeps the old one", () => {
+  const before = new Map([[PATH, "# About\n\n- Old, because.\n"]]);
+  const better = new Map([[PATH, "# About\n\n- Better, because.\n"]]);
+  assert.deepEqual(addedLines(before, better), [
+    { path: PATH, line: "- Better, because.", was: "- Old, because." },
+  ]);
+  const more = new Map([
+    [PATH, "# About\n\n- Old, because.\n- New, because.\n```\ncode\n```\n"],
+  ]);
+  assert.deepEqual(addedLines(before, more), [
+    { path: PATH, line: "- New, because." },
+  ]);
+  assert.deepEqual(addedLines(before, before), []);
+});
+
+test("Forget it brings back the line that was made better", () => {
+  const project = mkdtempSync(join(tmpdir(), "added-"));
+  try {
+    writeFileSync(join(project, "a.md"), "# About\n\n- Better.\n- Stays.\n");
+    takeBack(project, { path: "a.md", line: "- Better.", was: "- Old." });
+    assert.equal(
+      readFileSync(join(project, "a.md"), "utf8"),
+      "# About\n\n- Old.\n- Stays.\n",
+    );
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
+test("what was carried over or clashed goes to the panel, the rest to the chat", () => {
+  const project = mkdtempSync(join(tmpdir(), "panel-"));
+  try {
+    const state = stateOf(project);
+    note(state, "a", { kind: "carried", words: "Kept small." });
+    note(state, "b", { kind: "held", folder: "competitors" });
+    saveState(project, state);
+    assert.equal(panelNotes(project).length, 1);
+    assert.deepEqual(waitingNotes(project).shown(), [
+      { kind: "held", folder: "competitors" },
+    ]);
+    assert.deepEqual(panelNotes(project), [
+      { kind: "carried", words: "Kept small." },
+    ]);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});

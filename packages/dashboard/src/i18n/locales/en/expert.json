@@ -2,23 +2,11 @@
   "name": "Expert",
   "hand": "Has a thought about the prototype",
   "handPlain": "Has a thought",
-  "look": "Look",
-  "fixLabel": "Suggestion",
   "stepsLabel": "What happens",
-  "whyHere": "Why it matters here:",
-  "ruleLabel": "Based on:",
   "source": "Source",
   "reasonLabel": "Your reason",
   "leave": "Leave it",
-  "whyLine": "Why",
   "whyKeep": "Why keep it? (optional)",
-  "state": {
-    "doing": "Working on it…",
-    "done": "Done",
-    "fix": "Done",
-    "kept": "Left as it is",
-    "undone": "Undone"
-  },
   "thinking": "Expert is thinking…",
   "question": {
     "because": "I'm asking because the plan assumes {{takes}}.",
@@ -61,10 +49,7 @@
   "youAsked": "You asked:",
   "handAsked": "Has an answer",
   "doIt": "Do it",
-  "changeLabel": "What I'd change",
   "undoneLine": "You undid this. Everything is as it was.",
-  "changedLine_one": "changed {{count}} thing on the board",
-  "changedLine_other": "changed {{count}} things on the board",
   "show": "Show",
   "label": {
     "added": "Added by the Expert",
@@ -108,5 +93,8 @@
     "choice": "choice",
     "prototype": "prototype",
     "other": "thing"
-  }
+  },
+  "whyAsk": "Why?",
+  "less": "Less",
+  "leftLine": "Left as it is."
 }

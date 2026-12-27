@@ -21,6 +21,7 @@ import { isInteractive, waitingOf } from "./question";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
+import { FLUSH } from "./flush";
 import { Frame } from "./frame";
 import { isOpenWay, type Thing, type ThingNode } from "./nodes";
 import { SketchWidthsContext } from "./sketch-widths";
@@ -129,6 +130,7 @@ function Body({
         sketch={thing.id}
         html={drawing.html}
         tokens={drawing.tokens}
+        styles={FLUSH}
         sent={thing.sent ?? null}
         starts={drawing.starts}
         open={open}
@@ -220,6 +222,7 @@ function HtmlBody({
     <>
       <HtmlDrawing
         sketch={sketch}
+        styles={FLUSH}
         notesHidden={notesHidden}
         html={drawing.html}
         tokens={drawing.tokens}

@@ -33,11 +33,11 @@ import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf } from "./actions.ts";
 import { Asking } from "./asks.ts";
-import { boardActed } from "./talk-things.ts";
+import { asksTheTeam, boardActed } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { keptFile } from "../../memory/agents.ts";
-import { memoryInTurn } from "./memory-lines.ts";
+import { forget, memoryInTurn } from "./memory-lines.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers } from "./doodle-browser.ts";
@@ -46,15 +46,6 @@ import { sentBack } from "./states-held.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
-
-// What puts a new question to the team by being drawn: a table of ways, or a
-// sketch with a control of its own (ways side by side are picked together).
-const asksTheTeam = (act: Act) =>
-  act.act === "choice" ||
-  (act.act === "drawing" &&
-    !act.way &&
-    act.drawing.form === "html" &&
-    act.drawing.interactive === true);
 
 export class ExplorationTalks {
   private readonly talks = new Map<string, Talk>();
@@ -160,6 +151,11 @@ export class ExplorationTalks {
   private makers(): Makers {
     if (!this.maker) throw new Refused("Prototypes cannot be made here.");
     return this.maker;
+  }
+
+  // Forget it on a line Doodle remembered; Doodle hears so.
+  forget(id: string, asked: { path: string; line: string }): void {
+    this.personDid(id, forget(this.options, this.talk(id), asked));
   }
 
   // `things`: what they put on the board by it, taken in once heard.

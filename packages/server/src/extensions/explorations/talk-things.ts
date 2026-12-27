@@ -65,3 +65,12 @@ export function drawnLikeTheProduct(
   if (Object.keys(tokens).length === 0 && !drawing.tokens) return act;
   return { ...act, drawing: { ...drawing, tokens } } as Act;
 }
+
+// What puts a new question to the team by being drawn: a table of ways, or a
+// sketch with a control of its own (ways side by side are picked together).
+export const asksTheTeam = (act: Act) =>
+  act.act === "choice" ||
+  (act.act === "drawing" &&
+    !act.way &&
+    act.drawing.form === "html" &&
+    act.drawing.interactive === true);

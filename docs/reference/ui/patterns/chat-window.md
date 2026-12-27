@@ -60,6 +60,9 @@
 
 - As big as what is in it, growing as things are added.
 - Opens and grows only when the person did something.
+- No header over the talk. A name stands over a message only when somebody
+  else spoke before.
+- Say a little, keep the rest one press away, never gone.
 - Minimal, but clear what to do: give a few things to press.
 
 **See:** `packages/dashboard/src/components/layout/sprocket-dock.tsx`

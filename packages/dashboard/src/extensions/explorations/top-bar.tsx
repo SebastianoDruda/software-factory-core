@@ -1,5 +1,5 @@
-// The bar over an exploration: back, its title, the Plan button, the two
-// agents, Drop and Send it to be built.
+// The bar over an exploration: back, its title, the Plan button, Drop and
+// Send it to be built. An agent's panel opens from its name in the chat.
 
 import { Link } from "react-router";
 import { Archive, ChevronLeft, Send } from "lucide-react";
@@ -8,7 +8,6 @@ import { useTranslation } from "react-i18next";
 import { type ExplorationPage as Page } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
-import { AgentButtons } from "./agent-buttons";
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { PlanSwitch } from "./plan-switch";
 import { pressHandOff } from "./top-bar-press";
@@ -103,10 +102,9 @@ export function TopBar({
         {exploration.title}
       </span>
       <UnfinishedHandOff exploration={exploration} />
-      {/* The plan and the agents stay once it is sent; only Send is
-          replaced by where it went. */}
+      {/* The plan stays once it is sent; only Send is replaced by where it
+          went. */}
       <PlanSwitch plan={page.plan} showing={plan} onSwitch={onPlan} />
-      <AgentButtons />
       {open ? (
         <>
           <Button

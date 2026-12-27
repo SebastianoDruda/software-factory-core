@@ -1,0 +1,24 @@
+// The thing a new one on the board came from, for the arrow it gets when the
+// kobold names none.
+
+import { type Board, runsApp, type Thing } from "@software-factory/core";
+
+// What the kobold draws is joined to what it came from.
+const DRAWN = new Set(["card", "drawing", "diagram", "choice"]);
+
+// The thing a new one came from, when the kobold named none: the newest
+// drawn or made before it, else the idea, else what was heard. A way of a
+// choice is the choice's own, and sticky notes stand alone.
+export function cameFrom(board: Board, thing: Thing): string | undefined {
+  const way = thing.kind === "drawing" && thing.way !== undefined;
+  if (thing.by !== "kobold" || !DRAWN.has(thing.kind) || way) return undefined;
+  const before = board.things.findLast(
+    (one) =>
+      (DRAWN.has(one.kind) || runsApp(one)) &&
+      !(one.kind === "card" && one.away) &&
+      !(one.kind === "drawing" && one.way !== undefined),
+  );
+  const start = (kind: Thing["kind"]) =>
+    board.things.find((one) => one.kind === kind);
+  return (before ?? start("idea") ?? start("heard"))?.id;
+}

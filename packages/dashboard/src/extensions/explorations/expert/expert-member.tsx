@@ -1,34 +1,47 @@
+// What the Expert says in the chat, in its violet frame: its small face and
+// name stand in the box, what it says under them.
+
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
-import { Message } from "@/components/ui/message";
+import { cn } from "@/lib/utils";
 
 import { AgentName } from "../agent-name";
-import { MemberAvatar } from "../member-avatar";
 import { EXPERT } from "./expert-face";
 
-// The Expert's face and name, with what it says under the name.
 export function Member({
   anchor,
+  mark,
   children,
-}: Readonly<{ anchor?: string; children: ReactNode }>) {
+}: Readonly<{ anchor?: string; mark?: ReactNode; children: ReactNode }>) {
+  return (
+    <div
+      id={anchor}
+      className={cn(
+        "grid max-w-[94%] gap-1 rounded-[11px] border border-[#6d4ad8]/30 bg-[#f7f4fe] px-3 py-2 text-[13px]",
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <Who />
+        {mark}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Who() {
   const t = useTranslation().t;
   return (
-    <Message id={anchor} className="w-full max-w-[94%] text-[13px]">
-      <MemberAvatar>
-        <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
-      </MemberAvatar>
-      <div className="grid min-w-0 flex-1 gap-1">
-        <AgentName
-          agent="expert"
-          className="text-[11px] font-semibold"
-          style={{ color: EXPERT.color }}
-        >
-          {t("expert.name")}
-        </AgentName>
-        {children}
-      </div>
-    </Message>
+    <span className="flex items-center gap-1.5">
+      <KoboldHead size={20} hat={EXPERT.hat} color={EXPERT.color} />
+      <AgentName
+        agent="expert"
+        className="text-[13px] font-semibold text-[#6d4ad8]"
+      >
+        {t("expert.name")}
+      </AgentName>
+    </span>
   );
 }

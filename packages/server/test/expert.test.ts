@@ -26,11 +26,11 @@ import { waitTime } from "./waiting.ts";
 const POINT = `I opened the pictures.
 
 \`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": {"name": "WCAG 1.4.1", "says": "Colour and contrast are easy to see.", "link": "https://www.w3.org/TR/WCAG21/"}, "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"}}
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "title": "Full looks like free", "todo": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "on": "prototype-a"}}
 \`\`\``;
 
 const ANSWER = `\`\`\`json
-{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": {"name": "WCAG 1.4.11", "says": "Colour and contrast are easy to see.", "link": "https://www.w3.org/TR/WCAG21/"}}}
+{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "title": "Grey fades in the sun", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "remark": true}}
 \`\`\``;
 
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
@@ -138,17 +138,20 @@ test("its answer is read from its last JSON block, fenced or not", () => {
 });
 
 const UNFOUNDED = `\`\`\`json
-{"point": {"area": "product", "what": "Readings arrive hours apart, so every unit shows the red line all day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short.", "rule": "Try it with figures"}}
+{"point": {"area": "product", "title": "Always red", "what": "In prototype B every unit shows the red line all day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short."}}
 \`\`\``;
 
-test("a long point is taken whole; one without a principle is asked for again, fixed, once", async () => {
+test("a long point is taken whole; one naming a prototype by its letter is asked for again, fixed, once", async () => {
   const long = POINT.replace(
-    "Write full on the full ones.",
-    "Write full on the full ones. ".repeat(20).trim(),
+    "I'd write Full on the full slots.",
+    "I'd write Full on the full slots. ".repeat(20).trim(),
   );
   assert.ok(readAnswer(long)?.point);
   assert.equal(pointProblem(long), null);
-  assert.match(pointProblem(UNFOUNDED) ?? "", /`rule` must name/);
+  assert.match(
+    pointProblem(UNFOUNDED) ?? "",
+    /never name a prototype by its letter/,
+  );
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory([
@@ -288,7 +291,10 @@ test("a point that arrives after the exploration left exploring is dropped", asy
 test("when it is asked unasked is its own words, and a project's own wins", () => {
   const root = mkdtempSync(join(tmpdir(), "expert-when-"));
   try {
-    assert.match(expertWhen(root), /before the first sketch, after a way/i);
+    assert.match(
+      expertWhen(root),
+      /call it when somebody picked a way that is hard to undo/i,
+    );
     mkdirSync(join(root, "expert"), { recursive: true });
     writeFileSync(
       join(root, "expert", "SKILL.md"),

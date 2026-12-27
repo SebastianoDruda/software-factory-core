@@ -21,21 +21,10 @@ const POINT = lookAt(
   {
     area: "screens",
     what: "Free and full slots differ only by colour.",
-    todo: "Write full on the full ones.",
-    change: "I'd write Full on the full slots.",
+    title: "Full looks like free",
+    todo: "I'd write Full on the full slots.",
     why: "About one in twelve men cannot tell red from green (WCAG 1.4.1).",
-    steps: [
-      "Tom opens the week view.",
-      "Monday has free and full slots side by side.",
-      "Only their colour differs, red or green.",
-    ],
-    rule: {
-      name: "WCAG 1.4.1",
-      says: "Colour and contrast are easy to see.",
-      link: "https://www.w3.org/TR/WCAG21/",
-    },
     on: "prototype-a",
-    source: "WCAG 1.4.1 Use of colour",
   },
   "I opened the pictures.",
 );
@@ -43,17 +32,10 @@ const POINT = lookAt(
 const ANSWER = lookAt({
   area: "screens",
   what: "In the sun the grey full slots almost disappear.",
+  title: "Grey fades in the sun",
   todo: "A darker grey, or the word in bold.",
+  remark: true,
   why: "Outdoor light washes out low contrast; WCAG asks 3:1.",
-  steps: [
-    "Tom checks the week outside.",
-    "The full slots are light grey and fade in the sun.",
-  ],
-  rule: {
-    name: "WCAG 1.4.11",
-    says: "Colour and contrast are easy to see.",
-    link: "https://www.w3.org/TR/WCAG21/",
-  },
 });
 
 test("Do it has the Expert ask Doodle for the change; Leave it with why proposes a house rule the team confirms", async () => {

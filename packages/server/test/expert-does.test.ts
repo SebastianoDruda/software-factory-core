@@ -15,15 +15,9 @@ import { explorationsFactory } from "./explorations-factory.ts";
 const POINT = {
   area: "product",
   what: "Mia's day has no step for the reminder.",
-  todo: "Add the reminder.",
-  change: "I'd add the reminder to Mia's day, with a note.",
+  title: "Nothing reminds her",
+  todo: "I'd add the reminder to Mia's day, with a note.",
   why: "She forgets the basket by night.",
-  steps: ["Mia fills the basket.", "Nothing reminds her."],
-  rule: {
-    name: "WCAG 1.4.1",
-    says: "Colour and contrast are easy to see.",
-    link: "https://www.w3.org/TR/WCAG21/",
-  },
   on: "card-1",
 };
 const lookAt = (point: object) =>
@@ -190,7 +184,7 @@ test("a point with no change is a remark: no Do it; the Expert's tools are for a
   const factory = await explorationsFactory([
     {
       calls: [],
-      reply: lookAt({ ...POINT, change: undefined }),
+      reply: lookAt({ ...POINT, remark: true }),
     },
   ]);
   try {

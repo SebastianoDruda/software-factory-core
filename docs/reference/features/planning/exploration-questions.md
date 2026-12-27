@@ -16,13 +16,13 @@ is answered only in an interactive sketch.
   open question, or that it is ready. One question per answer, asked last
   in the turn (after the board and the plan). Three kinds: **sketch** (no
   question box: the board moves to the sketch), **answers**, two or
-  three short answers to tap (each at most 40 letters, an optional short
-  line under it and an icon from a short list of plain words, `ASK_ICONS`),
-  the question shown above them, the recommended one marked, and **Or say it in
-  your own words** set apart; and **ready**, two to four lines of
+  three short answers to tap (each at most 40 letters, a short line under it
+  only when the name isn't enough, and an icon from a short list of plain words, `ASK_ICONS`),
+  the question shown above them, the recommended one framed and marked
+  **Suggested**; their own words go in the chat's box; and **ready**, two to four lines of
   what they will get with **Hand off** and **Change something** (refused
-  while a choice is open). Below a question are **What do you mean?** and
-  **What would you do?**: each asks Doodle that, and its answer comes with
+  while a choice is open). **Not sure?** under the answers opens **What
+  do you mean?** and **What would you do?**: each asks Doodle that, and its answer comes with
   **Do that** (`ask-helps.tsx`). Boards from before may hold
   **confirm** and **result** cards; they show as they were
   ([decision 0044](../../../decisions/0044-one-set-of-chat-parts.md)). A
