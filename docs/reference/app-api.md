@@ -38,7 +38,7 @@ header does not open it.
 | `GET cards/<number>`         |                                                                                              | one card, with `question` (below)                                 |
 | `POST cards/<number>/answer` | `text`                                                                                       | `{ answered }`: the owner's answer on a stuck card                |
 | `POST cards`                 | `title`, `body` (optional), `stage` (`backlog`, the default, or `todo`), `labels` (optional) | `{ number, title, url, stage, labels }`                           |
-| `GET signals`                |                                                                                              | `{ signals }`, in the order of their ids                          |
+| `GET signals`                |                                                                                              | `{ signals, waiting }`: in the order of their ids; what waits     |
 | `GET signals/<id>`           |                                                                                              | one signal                                                        |
 | `POST signals`               | `type`, `text`, `source` (optional), `sourceId`, `customer`, `version` (optional)            | the signal as kept, with its id                                   |
 | `GET events`                 |                                                                                              | the stream (below)                                                |

@@ -145,3 +145,8 @@ test("only a very long run may break, never a word, a tag, a style or a picture'
   assert.match(doc, /a{10}\u200Ba{10}/);
   assert.ok(doc.includes("&amp;"), "an entity is never cut");
 });
+
+test("Kobble's own styles for a card go into its still picture, as into the running one", () => {
+  const doc = frameDocument("<p>x</p>", {}, true, ".chip{color:red}");
+  assert.match(doc, /<style>\.chip\{color:red\}<\/style>/);
+});

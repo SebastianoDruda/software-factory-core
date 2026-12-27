@@ -198,7 +198,7 @@ test("Home lists a stuck card among what waits, leading to the Factory page", ()
     coach: { on: false } as WorkView["coach"],
     stuck: [stuck({ note: "checks-failed" })],
   } as WorkView;
-  const [item] = waitingOf({ work, signals: [], fresh: 0, exploring: [] });
+  const [item] = waitingOf({ work, signals: [], waiting: 0, exploring: [] });
   assert.deepEqual(item, {
     id: "answer-214",
     kind: "Answer",

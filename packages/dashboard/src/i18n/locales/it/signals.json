@@ -205,7 +205,8 @@
     },
     "recurring_one": "Ricorrente: già corretto una volta",
     "recurring_many": "Ricorrente: già corretto {{count}} volte",
-    "recurring_other": "Ricorrente: già corretto {{count}} volte"
+    "recurring_other": "Ricorrente: già corretto {{count}} volte",
+    "would": "Cosa farei:"
   },
   "repro": {
     "title": "Come riprodurlo ({{n}} momenti registrati)",

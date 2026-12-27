@@ -139,8 +139,14 @@ export function frameDocument(
   html: string,
   own: Record<string, string> = {},
   clickable = true,
+  // Styles of Kobble's the content may use (a card's ready styles).
+  styles?: string,
 ): string {
-  return documentWith(html, own, { clickable, policy: POLICY });
+  return documentWith(html, own, {
+    clickable,
+    policy: POLICY,
+    ...(styles ? { head: `<style>${styles}</style>` } : {}),
+  });
 }
 
 // The same document for a picture: the one script that fits it and draws

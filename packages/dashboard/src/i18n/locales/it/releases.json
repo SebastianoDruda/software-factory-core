@@ -69,5 +69,27 @@
     "patch": "Patch: sale solo l'ultimo numero",
     "minor": "Minor: sale il numero di mezzo",
     "major": "Major: sale il primo numero"
+  },
+  "empty": {
+    "title": "Porta la tua app alle persone",
+    "text": "Parcel raccoglie ciò che è pronto in una versione, e decidi tu quando esce.",
+    "start": "Inizia",
+    "first": "Vai alla prima versione",
+    "didNotStart": "Non è stato possibile iniziare"
+  },
+  "connect": {
+    "looking": "Parcel sta cercando un modo in cui pubblicate già…",
+    "shouldShip": "Va eseguito a ogni rilascio?",
+    "changes": "Con Sì cambia: va online solo quando rilasci.",
+    "yes": "Sì",
+    "no": "No",
+    "nothing": "Il rilascio crea una versione su GitHub. Per portarla da qualche parte, configuralo con Claude Code.",
+    "copy": "Copia un testo di partenza",
+    "startingText": "Voglio portare la versione rilasciata di questo progetto dove le persone la usano. La pagina Rilascio di Kobble crea ogni versione su GitHub, come tag vX.Y.Z. Prepara con me un solo comando che porti lì quella versione rilasciata, controlli che sia arrivata e fallisca quando non è successo. Il comando riceve il tag come FACTORY_TAG. Quando funziona, aggiungilo a factory/factory.json sotto release.after, così viene eseguito a ogni rilascio.",
+    "failed": "Parcel non è riuscito a guardare.",
+    "again": "Riprova",
+    "card": "La scheda #{{number}} lo collega.",
+    "cardThen": "Una volta integrata, viene eseguito a ogni rilascio.",
+    "button": "Collega uno script"
   }
 }

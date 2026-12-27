@@ -27,12 +27,14 @@ export function HtmlDrawing({
   onNeed,
   sketch,
   notesHidden,
+  styles,
 }: Readonly<{
   // Which drawing this is, for its notes to be drawn step by step once.
   sketch: string;
   notesHidden: boolean;
   html: string;
   tokens?: Record<string, string>;
+  styles?: string;
   // How wide the sketch needs to be, for its card (sketch-widths.ts).
   onNeed: (need: number) => void;
 }>) {
@@ -95,7 +97,7 @@ export function HtmlDrawing({
       // frame's height and listens for clicks on its spots (data-say), which
       // same-origin lets it do safely.
       sandbox="allow-same-origin"
-      srcDoc={frameDocument(html, tokens, say !== null)}
+      srcDoc={frameDocument(html, tokens, say !== null, styles)}
       onLoad={() => {
         setLoads((n) => n + 1);
       }}

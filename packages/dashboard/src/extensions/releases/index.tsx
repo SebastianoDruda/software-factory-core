@@ -11,11 +11,13 @@ import type { PageModule } from "@/lib/page-module";
 
 import { ReleasesPage } from "./releases-page";
 
-// Parcel: at work while it packs.
+// Parcel: at work while it packs or looks.
 function Watch() {
   const t = useTranslation().t;
   const { data } = useRead("/api/releases", releasesViewSchema);
-  const packing = data?.connected === true && data.coming.packing;
+  const packing =
+    data?.connected === true &&
+    (data.coming.packing || data.connect.line?.kind === "looking");
   useReport(
     "releaser",
     packing ? { now: t("meet.now.releaser"), last: null } : null,

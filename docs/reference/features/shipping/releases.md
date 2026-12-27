@@ -13,6 +13,11 @@ own: a tag `v<x.y.z>` and a GitHub release on it with the notes; past ones
 are read back from GitHub. It is one release for the whole repository, and
 needs a connected repository whose account may create tags and releases.
 
+- **Before the first version** the page is an [empty page](../../ui/patterns/empty.md):
+  **Start** (Parcel looks for a way the project deploys already, see
+  [rolling out](rolling-out.md#connecting-a-way-you-deploy-already)) and,
+  quietly, **Go to the first version** (the page as below, at `?first`).
+  It is over once somebody pressed Start or a version exists.
 - **The last release** is the highest `vX.Y.Z` tag; tags of other shapes are
   ignored. A pull request is merged since then when its merge commit is
   among the commits since that tag.
@@ -69,15 +74,16 @@ needs a connected repository whose account may create tags and releases.
 
 ## Where it lives
 
-| Part          | Where                                                                                                                                                                             |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension | `packages/server/src/extensions/releases/`: `numbers.ts`, `pack.ts` (what Parcel keeps), `judge.ts`, `coming.ts`, `ship.ts`, `notes.ts`, `release-hook.ts`, `routes.ts`           |
-| The code host | `CodeHost.releases` in `packages/server/src/code-host.ts`; GitHub's in `packages/server/src/extensions/github/releases.ts` and `release-runs.ts` (the workflows a release starts) |
-| The notes     | `packages/core/src/release-notes.ts`                                                                                                                                              |
-| The page      | `packages/dashboard/src/extensions/releases/`                                                                                                                                     |
+| Part          | Where                                                                                                                                                                                                          |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension | `packages/server/src/extensions/releases/`: `numbers.ts`, `pack.ts` (what Parcel keeps), `judge.ts`, `coming.ts`, `ship.ts`, `notes.ts`, `release-hook.ts`, `connect.ts`, `look.ts`, `own-way.ts`, `routes.ts` |
+| The code host | `CodeHost.releases` in `packages/server/src/code-host.ts`; GitHub's in `packages/server/src/extensions/github/releases.ts` and `release-runs.ts` (the workflows a release starts)                              |
+| The notes     | `packages/core/src/release-notes.ts`                                                                                                                                                                           |
+| The page      | `packages/dashboard/src/extensions/releases/`                                                                                                                                                                  |
 
 The routes: `GET /api/releases`, `POST /api/releases` (ship), and the POSTs
-`/api/releases/number`, `…/change`, `…/runs/again` and `…/after`.
+`/api/releases/number`, `…/change`, `…/runs/again`, `…/after`, `…/connect` (look) and
+`…/connect/answer`.
 
 ## Checked and not checked
 
@@ -86,7 +92,8 @@ Checked by tests: the numbers, the notes and their shape
 `release-notes.test.ts`), GitHub's runs with a stand-in
 (`release-runs.test.ts`),
 and the release.after hook at the tag, failing and run again
-(`release-hook.test.ts`).
+(`release-hook.test.ts`), and connecting a deploy script: when Parcel looks,
+yes, no, and not asked again (`releases-connect.test.ts`).
 Not checked: the kobold's judgement and its notes and translations on real
 merged work, a real release on a team's repository, and its workflows. Releases declares
 the slots it uses, `code` and `tasks` (its repository is the one the board

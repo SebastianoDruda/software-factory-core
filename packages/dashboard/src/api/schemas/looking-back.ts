@@ -20,6 +20,7 @@ export const lookingBackSchema = z.object({
           url: z.string().nullable(),
         })
         .nullable(),
+      noted: z.boolean(),
     }),
   ),
 }) satisfies z.ZodType<LookingBackView>;

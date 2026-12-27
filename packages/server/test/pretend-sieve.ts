@@ -34,6 +34,7 @@ export function written(thing: Thing): Call {
             group: thing.topic ?? "Other",
             type,
             way: type === "bug" ? "easy" : "open",
+            ...(type === "bug" ? { would: "Make it work as it should." } : {}),
             question: thing.why ?? "which way?",
             ...(thing.card ? { card: thing.card } : {}),
             ...(thing.exploration ? { exploration: thing.exploration } : {}),

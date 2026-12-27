@@ -1,5 +1,5 @@
 // The small numbers beside a project in the picker: the cards the builder
-// is working on now, and the signals nobody has looked at yet. Read from
+// is working on now, and what waits for a person in Signals. Read from
 // the project's own factory through its app API, so the hub holds none of
 // its records.
 
@@ -42,12 +42,17 @@ export async function badgesOf(factory: {
     read(factory.port, factory.token, "cards").catch(() => null),
     read(factory.port, factory.token, "signals").catch(() => null),
   ]);
+  const waiting = (signals as { waiting?: unknown } | null)?.waiting;
   return {
     building: listOf(cards, "cards").filter(
       (card) => (card as { working?: unknown }).working === true,
     ).length,
-    signals: listOf(signals, "signals").filter(
-      (signal) => (signal as { status?: unknown }).status === "new",
-    ).length,
+    // Signals counts it; a factory on an earlier version only lists them.
+    signals:
+      typeof waiting === "number"
+        ? waiting
+        : listOf(signals, "signals").filter(
+            (signal) => (signal as { status?: unknown }).status === "new",
+          ).length,
   };
 }

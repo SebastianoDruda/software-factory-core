@@ -19,7 +19,8 @@ import { basename, dirname } from "node:path";
 import type { Claude } from "@software-factory/core";
 
 import type { SignalsPlug } from "../../../plugs/signals.ts";
-import { lookBack as askKobold, type Seen } from "./look-back.ts";
+import { lookBack as askKobold, type Known, type Seen } from "./look-back.ts";
+import { countFindings, reportOf } from "./same-trouble.ts";
 import type { TeamWords } from "../../../feedback/team-words.ts";
 import { publicPost } from "./public-text.ts";
 import {
@@ -30,8 +31,9 @@ import {
   sessionsOf,
 } from "./traces.ts";
 
-// "dismissed": put away on the Retrospectives page, which is gone.
-export type Status = "new" | "sent" | "dismissed";
+// "noted": too small to report, only shown on its card. "dismissed": put away
+// on the Retrospectives page, which is gone.
+export type Status = "new" | "noted" | "sent" | "dismissed";
 
 export type Sent = {
   to: "kobble" | "signals";
@@ -39,7 +41,7 @@ export type Sent = {
   url: string | null;
 };
 
-export type Finding = Seen & {
+export type Finding = Omit<Seen, "same" | "report"> & {
   id: string;
   // When it was first and last seen, and how many runs showed it.
   at: string;
@@ -67,6 +69,7 @@ export type CardFinding = {
   title: string;
   what: string;
   sent: Sent | null;
+  noted: boolean;
 };
 
 export type LookingBackView = {
@@ -108,7 +111,8 @@ export type Options = {
 // Runs looked back at in one go, newest first; older ones waiting on the
 // first look are passed over.
 const AT_ONCE = 3;
-const FIRST_ID = 1;
+// How long a finding is shown to the kobold, so that it is not named anew.
+const WEEKS_MS = 4 * 7 * 24 * 60 * 60_000;
 
 const EMPTY: Kept = { looked: [], findings: [], toKobble: null };
 
@@ -171,11 +175,12 @@ export class LookingBack {
     );
     return {
       sendToKobble: this.sends(),
-      findings: findings.map(({ id, title, what, sent }) => ({
+      findings: findings.map(({ id, title, what, sent, status }) => ({
         id,
         title,
         what,
         sent,
+        noted: status === "noted",
       })),
     };
   }
@@ -202,19 +207,34 @@ export class LookingBack {
       this.options.claude,
       this.options.cwd,
       digests,
+      this.known(before),
     );
     // A look that failed tries the same runs again next time.
     if (seen === null) return 0;
     const at = this.now().toISOString();
     const kept = this.read();
-    const merged = this.merge(kept, seen, at);
+    const merged = countFindings(
+      kept.findings,
+      seen,
+      at,
+      this.options.signals(),
+    );
     // Every run waiting is looked at now or passed over.
     this.write({
-      ...merged.kept,
+      ...kept,
+      findings: merged.findings,
       looked: [...kept.looked, ...waiting.map(runKey)],
     });
     await this.settle();
     return merged.fresh;
+  }
+
+  private known(kept: Kept): Known {
+    const since = this.now().getTime() - WEEKS_MS;
+    return {
+      findings: kept.findings.filter((one) => Date.parse(one.last) >= since),
+      tickets: this.options.signals()?.tickets() ?? [],
+    };
   }
 
   private async digestOf(run: Run): Promise<string> {
@@ -229,38 +249,6 @@ export class LookingBack {
       .slept(run.started, run.ended ?? this.now().toISOString())
       .catch(() => []);
     return runDigest(run, sessions, slept);
-  }
-
-  // The findings seen, added to those kept: a problem already kept is
-  // counted again; a new one gets an id.
-  private merge(kept: Kept, seen: Seen[], at: string) {
-    const findings = [...kept.findings];
-    let fresh = 0;
-    let next = nextNumber(findings);
-    for (const one of seen) {
-      const there = findings.findIndex((finding) => finding.key === one.key);
-      const old = there >= 0 ? findings[there] : undefined;
-      if (old) {
-        findings[there] = {
-          ...old,
-          last: at,
-          times: old.times + 1,
-          alsoOn: alsoOn(old, one.card),
-        };
-        continue;
-      }
-      findings.push({
-        ...one,
-        id: `R-${String(next++).padStart(4, "0")}`,
-        at,
-        last: at,
-        times: 1,
-        status: "new",
-        sent: null,
-      });
-      fresh++;
-    }
-    return { kept: { ...kept, findings }, fresh };
   }
 
   // Sends on every finding that still waits, also one an earlier Kobble left
@@ -300,25 +288,9 @@ export class LookingBack {
 
   private toSignals(finding: Finding): Sent | null {
     const [signal] =
-      this.options.signals()?.report([
-        {
-          type: "bug",
-          source: "errors",
-          sourceId: `retrospective:${finding.key}`,
-          customer: null,
-          persona: null,
-          at: this.now().toISOString(),
-          text: [
-            finding.title,
-            finding.what,
-            finding.evidence && `From the trace:\n${finding.evidence}`,
-          ]
-            .filter(Boolean)
-            .join("\n\n"),
-          status: "new",
-          to: null,
-        },
-      ]) ?? [];
+      this.options
+        .signals()
+        ?.report([reportOf(finding, finding.title, this.now())]) ?? [];
     return signal ? { to: "signals", ref: signal.id, url: null } : null;
   }
 
@@ -331,13 +303,6 @@ export class LookingBack {
   }
 }
 
-function alsoOn(finding: Finding, card: number | null): number[] {
-  const also = finding.alsoOn ?? [];
-  return card === null || card === finding.card || also.includes(card)
-    ? also
-    : [...also, card];
-}
-
 // A file of the factory's, or null when it is not there or does not read.
 function readJson(file: string): unknown {
   if (!existsSync(file)) return null;
@@ -346,13 +311,4 @@ function readJson(file: string): unknown {
   } catch {
     return null;
   }
-}
-
-function nextNumber(findings: Finding[]): number {
-  return (
-    findings.reduce(
-      (most, one) => Math.max(most, Number(one.id.slice(2)) || 0),
-      FIRST_ID - 1,
-    ) + 1
-  );
 }

@@ -30,6 +30,7 @@ export function serve(host: Host): Served {
     extensions: host.available.extensions,
     claude: host.claude,
     changed: host.changed,
+    carded: () => host.plug("work")?.refresh(),
   });
   return {
     routes: releases.routes,

@@ -54,8 +54,8 @@
   "last": {
     "builder": "Built card #{{number}}, “{{title}}”",
     "explorer": "Thought through “{{title}}”",
-    "sorter_one": "{{count}} new signal waits for you on Signals",
-    "sorter_other": "{{count}} new signals wait for you on Signals"
+    "sorter_one": "{{count}} waits for you on Signals",
+    "sorter_other": "{{count}} wait for you on Signals"
   },
   "calm": {
     "support": "Answering a question",

@@ -57,9 +57,9 @@
   "last": {
     "builder": "Ha costruito la scheda #{{number}}, «{{title}}»",
     "explorer": "Ha approfondito «{{title}}»",
-    "sorter_one": "{{count}} nuovo segnale ti aspetta in Segnali",
-    "sorter_many": "{{count}} nuovi segnali ti aspettano in Segnali",
-    "sorter_other": "{{count}} nuovi segnali ti aspettano in Segnali"
+    "sorter_one": "{{count}} cosa ti aspetta in Segnali",
+    "sorter_many": "{{count}} cose ti aspettano in Segnali",
+    "sorter_other": "{{count}} cose ti aspettano in Segnali"
   },
   "calm": {
     "support": "Risponde a una domanda",
