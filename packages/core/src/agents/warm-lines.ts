@@ -1,6 +1,7 @@
 // What the warm Claude Code is told and tells, line by line, and its end in
 // the log.
 
+import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
 import type { ClaudeEvent } from "./events.ts";
 
@@ -31,6 +32,13 @@ export function ended(open: Ending, exit: number | null): void {
     ...open.where,
     exit,
   });
+}
+
+// Why a turn failed, as the log says it: the first line of what Claude Code
+// called the error, short and blanked.
+export function failedWhy(error: string | undefined): string {
+  const first = errorSaid(error ?? "").split("\n")[0] ?? "";
+  return first ? `Its turn failed: ${first.slice(0, 160)}` : "Its turn failed";
 }
 
 // One message from the user, as Claude Code reads it over standard input.

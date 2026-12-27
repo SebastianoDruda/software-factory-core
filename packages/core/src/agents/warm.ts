@@ -14,7 +14,14 @@ import { describeEvent } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
-import { begun, ended, isStart, userLine, WORK } from "./warm-lines.ts";
+import {
+  begun,
+  ended,
+  failedWhy,
+  isStart,
+  userLine,
+  WORK,
+} from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
@@ -237,7 +244,7 @@ export class WarmClaude {
       const done = result as ClaudeResult;
       // A failed turn (for example a lost conversation) starts afresh next
       // time; a one-off run has no next turn, so its Claude Code goes too.
-      if (!done.ok) this.close(id, "Its turn failed");
+      if (!done.ok) this.close(id, failedWhy(done.error));
       else if (options.once) this.close(id, "It was asked for one turn only");
       else if (this.open.get(id) === open && !open.closed)
         open.idle = setTimeout(() => {
