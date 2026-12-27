@@ -3,7 +3,12 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
+import {
+  type Mcp,
+  MCP_TOOL_TIMEOUT_MS,
+  pictureHook,
+  type RunOptions,
+} from "./claude.ts";
 import { usesRestrictedPermissions } from "./codex-limits.ts";
 
 export type Wire = {
@@ -137,6 +142,12 @@ function argsFor(options?: RunOptions): string[] {
       )
     : [];
   for (const server of servers) args.push("--config", mcpConfig(server));
+  const picture = options ? pictureHook(options) : null;
+  if (picture)
+    args.push(
+      "--config",
+      `hooks.PreToolUse=[{ matcher = "^view_image$", hooks = [{ type = "command", command = ${toml(picture.command)}, timeout = ${String(picture.timeout)} }] }]`,
+    );
   return args;
 }
 
