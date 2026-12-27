@@ -93,24 +93,54 @@ const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
-// Gives this process a few places of its own in its places folder: every
-// other place is marked as held there.
-export async function holdPlaces(folder: string): Promise<void> {
+// How long a test process waits for places, and how often it looks. The wait
+// is before its tests, so it counts against no test's time limit.
+const WAIT_MS = 90_000;
+const LOOK_EVERY_MS = 500;
+
+type Waiting = {
+  // Whether the set from this place is this process's now.
+  take?: (first: number, mine: number[]) => Promise<boolean>;
+  waitMs?: number;
+  everyMs?: number;
+};
+
+const takeSet = (first: number, mine: number[]) =>
+  hold(
+    portOf(first),
+    mine.flatMap((place) => [portOf(place) + 98, portOf(place) + 99]),
+  );
+
+// The first set of places that is free; none when every one is held.
+async function freeSet(
+  take: NonNullable<Waiting["take"]>,
+): Promise<number[] | null> {
   for (
     let first = FIRST_PLACE;
     first + PLACES_EACH - 1 <= LAST_PLACE;
     first += PLACES_EACH
   ) {
     const mine = Array.from({ length: PLACES_EACH }, (_, more) => first + more);
-    const used = mine.flatMap((place) => [
-      portOf(place) + 98,
-      portOf(place) + 99,
-    ]);
-    if (!(await hold(portOf(first), used))) continue;
-    for (let place = 1; place <= LAST_PLACE; place += 1)
-      if (!mine.includes(place))
-        writeFileSync(join(folder, String(place)), folder);
-    return;
+    if (await take(first, mine)) return mine;
   }
-  throw new Error("No free copy places for this test process.");
+  return null;
+}
+
+// Gives this process a few places of its own in its places folder: every
+// other place is marked as held there. When other runs hold every set, it
+// waits for one of their test files to end.
+export async function holdPlaces(
+  folder: string,
+  { take = takeSet, waitMs = WAIT_MS, everyMs = LOOK_EVERY_MS }: Waiting = {},
+): Promise<void> {
+  const until = performance.now() + waitMs;
+  let mine = await freeSet(take);
+  while (!mine && performance.now() < until) {
+    await new Promise((again) => setTimeout(again, everyMs));
+    mine = await freeSet(take);
+  }
+  if (!mine) throw new Error("No free copy places for this test process.");
+  for (let place = 1; place <= LAST_PLACE; place += 1)
+    if (!mine.includes(place))
+      writeFileSync(join(folder, String(place)), folder);
 }
