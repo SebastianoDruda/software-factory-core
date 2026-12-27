@@ -36,7 +36,6 @@ import {
 } from "./exploration-parts.ts";
 
 export { EXPLORATION_STATUSES, fileId, kobblePersonaSchema, text, time };
-export { PERSONA_ORIGINS } from "./persona-schema.ts";
 
 // From the live app: bug, request or feedback. From a test (a persona
 // living a few days in the app before launch): bug, idea or question (an

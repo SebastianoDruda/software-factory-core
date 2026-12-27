@@ -29,6 +29,7 @@
     "doneTitle": "Passato a Bolt",
     "done": "#{{number}} è in Da fare.",
     "doneParts_one": "{{count}} scheda da #{{number}} in poi è in Da fare.",
+    "doneParts_many": "{{count}} schede da #{{number}} in poi sono in Da fare.",
     "doneParts_other": "{{count}} schede da #{{number}} in poi sono in Da fare.",
     "building": "#{{number}} è già in costruzione, quindi è rimasta com'è.",
     "questionTitle": "Prima Bolt ha bisogno di una risposta",
