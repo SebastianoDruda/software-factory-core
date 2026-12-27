@@ -5,6 +5,7 @@
 
 import type { CodeHost } from "../../code-host.ts";
 import type { WorkView } from "../../api.ts";
+import { passedOver } from "../../log/passed-over.ts";
 import { dayOf, daysUpTo, type Week, weekOf } from "./week.ts";
 
 // A board read is no reason to ask again this soon.
@@ -71,8 +72,9 @@ export class KeptWeek {
         releases.releaseDates?.() ?? null,
       ]);
       this.view = { state: "read", ...weekOf(merges, dates, now) };
-    } catch {
+    } catch (error) {
       // Numbers read before stay; without any, the widget says so.
+      passedOver("Home's numbers could not be read")(error);
       if (this.view.state !== "read") this.view = { state: "failed" };
     } finally {
       this.reading = false;

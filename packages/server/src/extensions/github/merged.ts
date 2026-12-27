@@ -4,6 +4,7 @@
 // not close (only part of it is built) is asked for by its branch's number.
 
 import type { DatedMerge } from "../../code-host.ts";
+import { passedOver } from "../../log/passed-over.ts";
 
 type Json = <T>(args: string[]) => Promise<T>;
 
@@ -109,13 +110,14 @@ async function issues(
     .map((n) => `i${String(n)}: issue(number: ${String(n)}) { ${FIELDS} }`)
     .join(" ");
   // A number that is no issue any more fails the whole answer in GitHub's
-  // command: those cards are then left out of the time they took.
+  // command: those cards are then left out of the time they took, and the
+  // log says so.
   const read = await json<{ data: { repository: Record<string, Issue> } }>([
     "api",
     "graphql",
     "-f",
     `query={ repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) { ${asked} } }`,
-  ]).catch(() => null);
+  ]).catch(passedOver("The cards of merged pull requests could not be read"));
   return new Map(
     Object.values(read?.data.repository ?? {}).map((issue) => [
       issue.number,
