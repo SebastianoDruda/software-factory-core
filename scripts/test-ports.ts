@@ -93,9 +93,29 @@ const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
-// Gives this process a few places of its own in its places folder: every
-// other place is marked as held there.
-export async function holdPlaces(folder: string): Promise<void> {
+// How long a test process waits for a set, and how often it looks. Another
+// test file ends every few seconds; the limit on time is each test's own
+// (test-flags.mjs), so waiting before the first one fails nothing.
+const WAIT_MS = 5 * 60_000;
+const LOOK_MS = 500;
+
+// Tries until it works, for as long as `within`.
+export async function tryFor(
+  attempt: () => Promise<boolean>,
+  within: number,
+  every: number,
+): Promise<boolean> {
+  const until = Date.now() + within;
+  while (!(await attempt())) {
+    if (Date.now() >= until) return false;
+    await new Promise((done) => setTimeout(done, every));
+  }
+  return true;
+}
+
+// Marks every place but those of one set nobody else holds as held in the
+// places folder, when there is such a set.
+async function holdSet(folder: string): Promise<boolean> {
   for (
     let first = FIRST_PLACE;
     first + PLACES_EACH - 1 <= LAST_PLACE;
@@ -110,7 +130,14 @@ export async function holdPlaces(folder: string): Promise<void> {
     for (let place = 1; place <= LAST_PLACE; place += 1)
       if (!mine.includes(place))
         writeFileSync(join(folder, String(place)), folder);
-    return;
+    return true;
   }
-  throw new Error("No free copy places for this test process.");
+  return false;
+}
+
+// Gives this process a few places of its own in its places folder, waiting
+// while the test runs of other cards hold them all.
+export async function holdPlaces(folder: string): Promise<void> {
+  if (!(await tryFor(() => holdSet(folder), WAIT_MS, LOOK_MS)))
+    throw new Error("No free copy places for this test process.");
 }
