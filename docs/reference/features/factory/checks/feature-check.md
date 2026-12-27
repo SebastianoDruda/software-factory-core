@@ -48,6 +48,14 @@ version for you ([Try it](try-it.md)).
   product was changed for it since
   ([the build line](../build-line.md#the-same-code-is-never-tested-twice)).
 
+## What it has to look at
+
+Mimic is told which products the card changes, and whether each runs or is
+switched off. A product counts as changed when a changed file is in its folder
+or in its `alsoChecks`. When Mimic ends without one of them having run, it is
+not sent back: the card's page says **Changed, but not tried running** and
+names it. Its word still decides what happens to the card.
+
 ## When it cannot look
 
 Mimic cannot always see everything. That is mostly no reason to stop.
@@ -63,7 +71,7 @@ Mimic cannot always see everything. That is mostly no reason to stop.
 Before the step, the factory starts the copy's products with a screen on ports of
 the copy's own, and stops them afterwards
 ([starting a copy's products](../copies/copy-start.md)). Mimic can
-[restart a product](step-products.md). What needs a key or an account is made up
+[have a switched-off one started, and restart one](step-products.md). What needs a key or an account is made up
 or given only for trying:
 [what the copy has instead of keys](feature-check-copy.md).
 

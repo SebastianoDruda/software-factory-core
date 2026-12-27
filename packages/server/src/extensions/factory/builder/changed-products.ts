@@ -1,0 +1,91 @@
+// Which products a card changes, for Try it: it is told which they are and
+// whether each runs, so it knows what it has to look at, and the card's page
+// says which of them were never started while it was tried (card 968).
+
+import { join } from "node:path";
+
+import {
+  FACTORY_FOLDER,
+  loadFactory,
+  type Product,
+} from "@software-factory/core";
+
+import { changedFiles, changedSince } from "./checks.ts";
+import { isStartable } from "./copy-ports.ts";
+import { copyParts, type Started } from "./copy-servers.ts";
+import type { LineTools } from "./line-tools.ts";
+import { pageText, untriedOn, writeUntried } from "./page-file.ts";
+import { builtFiles } from "./run-folder.ts";
+import { counts } from "./touches.ts";
+
+export type Change = {
+  // What the card changes.
+  changed: Product[];
+  // Those this round has to have seen running.
+  judged: Product[];
+  // What the factory can start: the others are never "left untried".
+  startable: Set<string>;
+  // What ran during the round's turns.
+  ran: Set<string>;
+};
+
+export async function changeOf(
+  { available, codeHost, card }: LineTools,
+  copy: string,
+  tried: { at: string; stale: boolean } | undefined,
+): Promise<Change> {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  const products = "problem" in loaded ? [] : loaded.products;
+  const among = (files: string[]) => {
+    const built = builtFiles(files, card.number);
+    return products.filter((product) => counts(copy, product, built));
+  };
+  const changed = among(await changedFiles(copy, await codeHost.baseBranch()));
+  let judged = changed;
+  // Looked at again: what was seen before and not changed since still holds.
+  if (tried?.stale) {
+    const since = await changedSince(copy, tried.at).catch(() => null);
+    if (since) {
+      const again = among(since);
+      const before = untriedOn(pageText(copy, card.number));
+      judged = changed.filter(
+        (one) => again.includes(one) || before.includes(one.id),
+      );
+    }
+  }
+  const startable = new Set(
+    copyParts(copy, available)
+      .filter(isStartable)
+      .map((part) => part.id),
+  );
+  return { changed, judged, startable, ran: new Set() };
+}
+
+export function changedSection(
+  change: Change | undefined,
+  started: Started[],
+): string {
+  if (!change || change.changed.length === 0) return "";
+  const lines = change.changed.map((product) => {
+    const off = change.startable.has(product.id)
+      ? "switched off"
+      : "nothing the factory starts";
+    const running = started.some((one) => one.id === product.id);
+    return `- **${product.name}** (\`${product.id}\`): ${running ? "running" : off}`;
+  });
+  return `## What this card changes
+
+The factory matched the card's changed files to these products:
+
+${lines.join("\n")}
+
+Before you judge what depends on one that is switched off, ask the factory to start it. What you did not see running stays unticked.`;
+}
+
+// Only a product that could have run was left untried.
+export function noteUntried(copy: string, card: number, change: Change): void {
+  const untried = change.judged.filter(
+    ({ id }) => change.startable.has(id) && !change.ran.has(id),
+  );
+  writeUntried(copy, card, untried);
+}

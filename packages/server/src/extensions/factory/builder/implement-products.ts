@@ -5,7 +5,7 @@
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
-import { productsSection } from "./copy-products.ts";
+import { productsSection, startedSections } from "./copy-products.ts";
 import { withRestartableCopyProducts } from "./copy-servers.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
@@ -31,14 +31,24 @@ export async function withImplementProducts<A>(
       tools.onActivity,
       async (open) => {
         products.started = true;
-        return await withCheckControl(open, async (control) => {
-          const section = productsSection(copy, tools.available, open.started);
-          const told = [section, control?.guide].filter(Boolean);
-          return await turn(beforeAnswer(prompt, told.join("\n\n")), {
-            browser: false,
-            ...(control ? { env: control.env } : {}),
-          });
-        });
+        return await withCheckControl(
+          open,
+          async (control) => {
+            const section = productsSection(
+              copy,
+              tools.available,
+              open.started,
+              false,
+              Boolean(control),
+            );
+            const told = [section, control?.guide].filter(Boolean);
+            return await turn(beforeAnswer(prompt, told.join("\n\n")), {
+              browser: false,
+              ...(control ? { env: control.env } : {}),
+            });
+          },
+          (now) => startedSections(copy, tools.available, now, false),
+        );
       },
     );
   } catch (error) {

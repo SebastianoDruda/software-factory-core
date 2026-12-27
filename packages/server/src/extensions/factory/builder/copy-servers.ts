@@ -26,7 +26,7 @@ import { closedParts } from "../../../outside/closed-copy.ts";
 import { placeOf } from "./copy-env.ts";
 import { withCopyEnv, withEnv, withStandIns } from "./copy-part-env.ts";
 import { withTrialValues } from "./copy-trying.ts";
-import { isScreen, movable, onOwnPorts } from "./copy-ports.ts";
+import { isScreen, isStartable, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { didNotStart, stillRunning } from "./screens-failed.ts";
 
@@ -76,71 +76,6 @@ export function copyParts(
     : parts;
 }
 
-// What each product's stand-ins are, for the step that tries them: the
-// products that declare some, with what they stand in for and the made-up
-// sign-in they offer, if any.
-export function standInsOf(
-  copy: string,
-  available: Available,
-): {
-  id: string;
-  name: string;
-  about: string;
-  signIn?: { user: string; password: string };
-}[] {
-  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
-  if ("problem" in loaded) return [];
-  return loaded.products.flatMap((product) =>
-    product.standIns
-      ? [
-          {
-            id: product.id,
-            name: product.name,
-            about: product.standIns.about,
-            signIn: product.standIns.signIn,
-          },
-        ]
-      : [],
-  );
-}
-
-// The products that say their copy reaches the real AI, with what it is and
-// how to bring it into a situation that shows a feature (`realAi`).
-export function realAiOf(
-  copy: string,
-  available: Available,
-): { id: string; name: string; about: string; how: string }[] {
-  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
-  if ("problem" in loaded) return [];
-  return loaded.products.flatMap((product) =>
-    product.realAi
-      ? [
-          {
-            id: product.id,
-            name: product.name,
-            about: product.realAi.about,
-            how: product.realAi.how,
-          },
-        ]
-      : [],
-  );
-}
-
-// The products that say how the situation of a card's Try it is made
-// (`tryIt`), with the words the check's `Set up` line may use.
-export function tryItOf(
-  copy: string,
-  available: Available,
-): { id: string; name: string; about: string }[] {
-  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
-  if ("problem" in loaded) return [];
-  return loaded.products.flatMap((product) =>
-    product.tryIt
-      ? [{ id: product.id, name: product.name, about: product.tryIt.about }]
-      : [],
-  );
-}
-
 // The work, with the copy's screens running (what they need started
 // first), stopped after it whatever happens.
 export async function withCopyProducts<T>(
@@ -172,6 +107,8 @@ export async function withRestartableCopyProducts<T>(
   );
   await stopLeftoversIn(copy, onActivity);
   const open = await openOwnedScreens(root, parts, onActivity);
+  // What came up without an address runs too: it is not said to be off.
+  open.addRunning();
   try {
     return await work(open);
   } finally {
@@ -195,9 +132,14 @@ export async function withScreens<T>(
 }
 
 type OpenScreens = {
+  // What runs; a product started on request joins it.
   started: Started[];
   stop: () => Promise<void>;
   restart: (id: string) => Promise<void>;
+  // The products the step may ask the factory to start, and how (card 968).
+  startable: string[];
+  start: (id: string) => Promise<void>;
+  addRunning: () => void;
 };
 
 // The parts' screens started and left running, with what runs and how to
@@ -218,61 +160,149 @@ async function openOwnedScreens(
   onActivity: (line: string) => void,
 ): Promise<OpenScreens> {
   const screens = parts.filter(isScreen);
-  if (screens.length === 0)
-    return {
-      started: [],
-      stop: () => Promise.resolve(),
-      restart: () =>
-        Promise.reject(new Error("No products are running in this check.")),
-    };
+  const startable = parts.filter(isStartable);
+  if (startable.length === 0 && screens.length === 0) return nothingToRun();
   const launcher = new Launcher({ root, parts });
   const stop = async () => {
     await launcher.stopAll();
     launcher.close();
   };
+  const owned = { root, parts, startable, onActivity };
+  const open = ownedBy(launcher, owned, stop);
+  if (screens.length === 0) return open;
   try {
     onActivity("Starting the copy's products to try them");
-    const { state, links, failing } = await startTwice(
+    const { state, links } = await startOwn(
       launcher,
+      root,
+      parts,
       screens,
       onActivity,
     );
-    if (failing.length > 0) throw didNotStart(state, failing);
-    const old = notStartedHere(parts, state);
-    if (old.length > 0) throw stillRunning(old, parts, root);
-    return {
-      started: runningOf(root, parts, state, links),
-      stop,
-      restart: async (id) => {
-        onActivity("Restarting " + id + " in the check copy");
-        await launcher.restartOwnedPart(id);
-      },
-    };
+    open.started.push(...runningOf(root, parts, state, links));
+    return open;
   } catch (error) {
     await stop();
     throw error;
   }
 }
 
-// The screens started, and once more those that did not come up: a slow
+// What the step may do with the copy's products once the launcher has them.
+function ownedBy(
+  launcher: Launcher,
+  {
+    root,
+    parts,
+    startable,
+    onActivity,
+  }: {
+    root: string;
+    parts: Part[];
+    startable: Part[];
+    onActivity: (line: string) => void;
+  },
+  stop: () => Promise<void>,
+): OpenScreens {
+  const started: Started[] = [];
+  const addRunning = () => {
+    started.push(...newlyUp(root, parts, launcher.state(), started));
+  };
+  return {
+    started,
+    stop,
+    restart: async (id) => {
+      onActivity("Restarting " + id + " in the check copy");
+      await launcher.restartOwnedPart(id);
+    },
+    startable: startable.map((part) => part.id),
+    start: async (id) => {
+      const wanted = startable.filter((part) => part.id === id);
+      onActivity("Starting " + id + " in the check copy");
+      try {
+        await startOwn(launcher, root, parts, wanted, onActivity);
+      } finally {
+        addRunning();
+      }
+    },
+    addRunning,
+  };
+}
+
+const nothingToRun = (): OpenScreens => ({
+  started: [],
+  stop: () => Promise.resolve(),
+  restart: () =>
+    Promise.reject(new Error("No products are running in this check.")),
+  startable: [],
+  start: () => Promise.reject(new Error("This check has nothing to start.")),
+  addRunning: () => undefined,
+});
+
+// These started, each tried twice, and none of them answered by something
+// this launcher did not start.
+async function startOwn(
+  launcher: Launcher,
+  root: string,
+  parts: Part[],
+  wanted: Part[],
+  onActivity: (line: string) => void,
+) {
+  const up = await startTwice(launcher, wanted, onActivity);
+  if (up.failing.length > 0) throw didNotStart(up.state, up.failing);
+  const old = notStartedHere(parts, up.state);
+  if (old.length > 0) throw stillRunning(old, parts, root);
+  return up;
+}
+
+// The products that run and are not yet listed, such as one started on
+// request with what it needs. One without an address has "".
+function newlyUp(
+  root: string,
+  parts: Part[],
+  state: PartView[],
+  listed: Started[],
+): Started[] {
+  const outside = outsideOf(state);
+  const up = new Set(
+    state.filter((part) => part.light === "running").map((part) => part.id),
+  );
+  return parts
+    .filter(movable)
+    .filter(
+      (part) => up.has(part.id) && !listed.some((one) => one.id === part.id),
+    )
+    .map((part) => ({
+      id: part.id,
+      address: addressOf(part, parts, root) ?? "",
+      screen: false,
+      ...(outside.has(part.id) ? { outside: true as const } : {}),
+    }));
+}
+
+// The products started, and once more those that did not come up: a slow
 // first start (a build, a database waking) often works the second time.
 async function startTwice(
   launcher: Launcher,
-  screens: Part[],
+  wanted: Part[],
   onActivity: (line: string) => void,
 ) {
   const attempt = async (which: Part[]) => {
-    for (const screen of which) await launcher.start(screen.id);
+    for (const part of which) await launcher.start(part.id);
     const state = launcher.state();
     const links = new Map(
       state.flatMap((part) =>
         part.light === "running" && part.link ? [[part.id, part.link]] : [],
       ),
     );
-    const failing = screens.filter((screen) => !links.has(screen.id));
+    // A page is up when it has its link; anything else when it runs.
+    const failing = which.filter((part) =>
+      part.open
+        ? !links.has(part.id)
+        : state.find((one) => one.id === part.id)?.light !== "running",
+    );
     return { state, links, failing };
   };
-  const first = await attempt(screens);
+  const first = await attempt(wanted);
   if (first.failing.length === 0) return first;
   onActivity("The copy's products did not start, trying once more");
   return await attempt(first.failing);

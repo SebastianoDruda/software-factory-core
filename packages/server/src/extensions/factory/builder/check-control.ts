@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { createServer, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import type { Started } from "./copy-servers.ts";
+import { ScreensDidNotStart } from "./screens-failed.ts";
 
 export type CheckControl = {
   env: Record<string, string>;
@@ -12,22 +13,27 @@ export type CheckControl = {
 type RunningCheck = {
   started: Started[];
   restart: (part: string) => Promise<void>;
+  // The copy's products the step may ask to have started, and how.
+  startable?: string[];
+  start?: (part: string) => Promise<void>;
 };
 
 // Capability for one turn only (the feature check's, or Implement's). It never accepts a port, process id,
 // executable, or project path. The launcher owns the requested part.
+// `about` says what else is true of products started on request.
 export async function withCheckControl<T>(
   copy: RunningCheck,
   work: (control?: CheckControl) => Promise<T>,
+  about: (started: Started[]) => string = () => "",
 ): Promise<T> {
-  // A product that was running already is not the step's: never offered.
-  const ids = new Set(
-    copy.started.filter((part) => !part.outside).map((part) => part.id),
+  const ids = [...restartable(copy)];
+  const off = (copy.startable ?? []).filter(
+    (id) => !copy.started.some((part) => part.id === id),
   );
-  if (ids.size === 0) return await work();
+  if (ids.length === 0 && off.length === 0) return await work();
   const token = randomUUID();
-  const state: RestartState = { active: null, closing: false };
-  const server = makeCheckServer(copy, ids, token, state);
+  const state: ControlState = { active: null, closing: false };
+  const server = makeCheckServer(copy, token, state, about);
   await new Promise<void>((ready, refuse) => {
     server.once("error", refuse);
     server.listen(0, "127.0.0.1", ready);
@@ -39,13 +45,7 @@ export async function withCheckControl<T>(
         FACTORY_CHECK_RESTART_URL: "http://127.0.0.1:" + String(port),
         FACTORY_CHECK_RESTART_TOKEN: token,
       },
-      guide: [
-        "## Restart a product in this step",
-        "To restart a product, use the factory's scoped control. It restarts only a product started for your step, also one that has stopped or failed since. " +
-          "It waits until that product answers. A refusal or a failure says why. Other products and fixtures stay running.",
-        'Run: curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $FACTORY_CHECK_RESTART_TOKEN" "$FACTORY_CHECK_RESTART_URL/<product-id>"',
-        "Use one of these product ids: " + [...ids].join(", ") + ".",
-      ].join("\n\n"),
+      guide: [startGuide(off), restartGuide(ids)].filter(Boolean).join("\n\n"),
     });
   } finally {
     state.closing = true;
@@ -59,41 +59,82 @@ export async function withCheckControl<T>(
   }
 }
 
-type RestartState = { active: Promise<void> | null; closing: boolean };
+// A product that was running already is not the step's: never offered.
+const restartable = (copy: RunningCheck) =>
+  new Set(copy.started.filter((part) => !part.outside).map((part) => part.id));
+
+const CALL =
+  'curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $FACTORY_CHECK_RESTART_TOKEN" "$FACTORY_CHECK_RESTART_URL';
+
+function startGuide(off: string[]): string {
+  if (off.length === 0) return "";
+  return [
+    "## Start a product in this step",
+    "A product of your copy that is switched off is started by the factory when you ask, from your copy, with what it needs first. " +
+      "It waits until the product answers and says where. The factory stops it when your step ends. A failure says why, and your step goes on.",
+    `Run: ${CALL}/start/<product-id>"`,
+    "Use one of these product ids: " + off.join(", ") + ".",
+  ].join("\n\n");
+}
+
+function restartGuide(ids: string[]): string {
+  return [
+    "## Restart a product in this step",
+    "To restart a product, use the factory's scoped control. It restarts only a product started for your step, also one that has stopped or failed since. " +
+      "It waits until that product answers. A refusal or a failure says why. Other products and fixtures stay running.",
+    `Run: ${CALL}/<product-id>"`,
+    ids.length > 0
+      ? "Use one of these product ids: " + ids.join(", ") + "."
+      : "Use the id of a product you had started.",
+  ].join("\n\n");
+}
+
+type ControlState = { active: Promise<unknown> | null; closing: boolean };
+
+type Reply = [status: number, text: string];
 
 function makeCheckServer(
   copy: RunningCheck,
-  ids: ReadonlySet<string>,
   token: string,
-  state: RestartState,
+  state: ControlState,
+  about: (started: Started[]) => string,
 ) {
   return createServer((request, response) => {
-    const id = request.url?.slice(1) ?? "";
+    const send = ([status, text]: Reply) => {
+      response.writeHead(status).end(text);
+    };
     if (request.headers.authorization !== "Bearer " + token) {
-      response.writeHead(403).end();
+      send([403, ""]);
       return;
     }
     if (state.closing || request.method !== "POST") {
-      response.writeHead(404).end();
+      send([404, ""]);
       return;
     }
-    if (!ids.has(id)) {
-      refuse(response, copy.started, ids, id);
+    const path = request.url?.slice(1) ?? "";
+    const starting = path.startsWith("start/");
+    const id = starting ? path.slice("start/".length) : path;
+    const refused = starting ? noStart(copy, id) : noRestart(copy, id);
+    if (refused) {
+      send(refused);
       return;
     }
     if (state.active) {
-      response.writeHead(409).end("A restart is already running.");
+      send([409, "A start or restart is already running."]);
       return;
     }
-    const started = copy.restart(id);
-    state.active = started;
-    void started
+    const done = starting
+      ? startOne(copy, id, about)
+      : copy.restart(id).then(() => "The replacement is ready.");
+    state.active = done;
+    void done
       .then(
-        () => response.writeHead(200).end("The replacement is ready."),
-        (error: unknown) =>
-          response
-            .writeHead(503)
-            .end(error instanceof Error ? error.message : String(error)),
+        (text) => {
+          send([200, text]);
+        },
+        (error: unknown) => {
+          send([503, whyOf(error)]);
+        },
       )
       .finally(() => {
         state.active = null;
@@ -101,20 +142,47 @@ function makeCheckServer(
   });
 }
 
-function refuse(
-  response: ServerResponse,
-  started: Started[],
-  ids: ReadonlySet<string>,
-  id: string,
-): void {
-  if (started.some((part) => part.id === id))
-    response
-      .writeHead(403)
-      .end(`${id} was not started by this check, so it is never restarted.`);
-  else
-    response
-      .writeHead(404)
-      .end(
+function noRestart(copy: RunningCheck, id: string): Reply | null {
+  const ids = restartable(copy);
+  if (ids.has(id)) return null;
+  return copy.started.some((part) => part.id === id)
+    ? [403, `${id} was not started by this check, so it is never restarted.`]
+    : [
+        404,
         `This check has no product "${id}". It can restart: ${[...ids].join(", ")}.`,
-      );
+      ];
 }
+
+function noStart(copy: RunningCheck, id: string): Reply | null {
+  if (copy.started.some((part) => part.id === id))
+    return [409, `${id} runs already.`];
+  const startable = copy.startable ?? [];
+  return startable.includes(id) && copy.start
+    ? null
+    : [
+        404,
+        `This check cannot start "${id}". It can start: ${startable.join(", ")}.`,
+      ];
+}
+
+// The answer to a start: where it runs, and what stands in there.
+async function startOne(
+  copy: RunningCheck,
+  id: string,
+  about: (started: Started[]) => string,
+): Promise<string> {
+  const before = copy.started.length;
+  await copy.start?.(id);
+  const fresh = copy.started.slice(before);
+  const lines = fresh.map((one) =>
+    one.address
+      ? `${one.id} is running at ${one.address}`
+      : `${one.id} is running`,
+  );
+  return [lines.join("\n"), about(fresh).trim()].filter(Boolean).join("\n\n");
+}
+
+const whyOf = (error: unknown) => {
+  if (error instanceof ScreensDidNotStart) return error.output.trim();
+  return error instanceof Error ? error.message : String(error);
+};

@@ -258,7 +258,10 @@ export function checksAgain(
 }
 
 // The files changed since a commit, committed or not.
-async function changedSince(copy: string, head: string): Promise<string[]> {
+export async function changedSince(
+  copy: string,
+  head: string,
+): Promise<string[]> {
   const out = await run("git", ["-C", copy, "diff", "--name-only", head]);
   return out.split("\n").filter((line) => line.trim() !== "");
 }
