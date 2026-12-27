@@ -45,3 +45,5 @@ The last fix changes what Mimic is told during a run. The box was seen coming ba
 - The demo's Shop does not open as the factory starts it (its data answers 404). Mimic reported exactly that.
 - The demo's Shop and Orders service may still be running on this computer: a restart left them outside the factory, and I did not force them to stop.
 - Nothing to do by hand after an upgrade.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ftesting%22%2C%22setUp%22%3A%22real%20AI%22%7D -->
