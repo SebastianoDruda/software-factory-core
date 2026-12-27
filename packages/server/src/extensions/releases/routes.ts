@@ -16,7 +16,11 @@ import {
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
-import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
+import {
+  cardsFor,
+  connectedCards,
+  type TaskBoards,
+} from "../../cards/cards-for.ts";
 import {
   codeHostFor,
   type CodeHosts,
@@ -24,9 +28,11 @@ import {
 } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
 import { type Coming, comingOf, type MainState, mainState } from "./coming.ts";
+import { Connect, type ConnectView } from "./connect.ts";
 import { judgeWith } from "./judge.ts";
 import type { Merged } from "./notes.ts";
 import { checkNumber } from "./numbers.ts";
+import { lookWith } from "./look.ts";
 import { keyOf, packedFile, Parcel } from "./pack.ts";
 import { type AfterRelease, ReleaseHook } from "./release-hook.ts";
 import {
@@ -80,6 +86,8 @@ export type ReleasesView =
       // is made, and how the last one went (release-hook.ts); none yet.
       hook: boolean;
       after: AfterRelease | null;
+      // Connecting Ship to the way the project deploys already (connect.ts).
+      connect: ConnectView;
     };
 
 export const NO_REPOSITORY =
@@ -104,6 +112,12 @@ export function releasesExtension(options: Options) {
     project: options.project,
     changed: options.changed,
   });
+  const connect = new Connect({
+    project: options.project,
+    look: lookWith(options.claude, options.project),
+    cards: () => connectedCards(factory, options.boards),
+    changed,
+  });
   const kept = keptVersions();
   // `fresh`: the code's version read again, not the one read a moment ago.
   const found = (fresh: boolean) =>
@@ -116,11 +130,20 @@ export function releasesExtension(options: Options) {
     const main = await mainState(one.releases, one.repository);
     return { ...one, main };
   };
-  const page: Page = { found, now, parcel, hook, changed, raising: null };
+  const page: Page = {
+    found,
+    now,
+    parcel,
+    hook,
+    connect,
+    changed,
+    raising: null,
+  };
   const routes: Record<string, Route> = {
     "GET /api/releases": () => viewOf(page),
     ...packingRoutes(page),
     ...shippingRoutes(page),
+    ...connectRoutes(page),
   };
   return { routes, ...looking(found, parcel) };
 }
@@ -135,6 +158,7 @@ type Page = {
   }>;
   parcel: Parcel;
   hook: ReleaseHook;
+  connect: Connect;
   changed: () => void;
   // The number whose version pull request goes through now.
   raising: string | null;
@@ -166,6 +190,7 @@ async function viewOf(page: Page): Promise<ReleasesView> {
     raising: page.raising,
     hook: page.hook.declared(),
     after: page.hook.shown(),
+    connect: page.connect.view(last),
   };
 }
 
@@ -199,7 +224,7 @@ function packingRoutes({ now, parcel, changed }: Page): Record<string, Route> {
 
 // Shipping, and running again what failed on the way.
 function shippingRoutes(page: Page): Record<string, Route> {
-  const { now, parcel, hook, changed } = page;
+  const { now, parcel, hook, connect, changed } = page;
   const tellRaising = (number: string | null) => {
     page.raising = number;
     changed();
@@ -220,6 +245,7 @@ function shippingRoutes(page: Page): Record<string, Route> {
         tellRaising,
       );
       parcel.unpack();
+      connect.shipped();
       changed();
       hook.start(number);
       return { number };
@@ -248,6 +274,23 @@ function shippingRoutes(page: Page): Record<string, Route> {
             : "factory.json declares no release.after hook.",
         );
       return { number: last };
+    },
+  };
+}
+
+// Looking for a way to deploy, after a press, and the answer to it.
+function connectRoutes({ connect }: Page): Record<string, Route> {
+  return {
+    "POST /api/releases/connect": () => {
+      connect.start();
+      return {};
+    },
+    "POST /api/releases/connect/answer": async (body) => {
+      const answer = field(body, "answer");
+      if (answer !== "yes" && answer !== "no")
+        throw new Refused("Answer yes or no.");
+      await connect.give(answer === "yes");
+      return {};
     },
   };
 }

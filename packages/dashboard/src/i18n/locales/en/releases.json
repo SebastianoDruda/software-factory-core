@@ -68,5 +68,27 @@
     "patch": "Patch: only the last number goes up",
     "minor": "Minor: the middle number goes up",
     "major": "Major: the first number goes up"
+  },
+  "empty": {
+    "title": "Bring your app to people",
+    "text": "Parcel packs what is ready into a version, and you decide when it goes out.",
+    "start": "Start",
+    "first": "Go to the first version",
+    "didNotStart": "Shipping could not start"
+  },
+  "connect": {
+    "looking": "Parcel is looking for a way you deploy already…",
+    "shouldShip": "Should Ship run it?",
+    "changes": "With Yes, that changes: it goes live only when you ship.",
+    "yes": "Yes",
+    "no": "No",
+    "nothing": "Ship makes a version on GitHub. To bring it somewhere, set that up with Claude Code.",
+    "copy": "Copy a starting text",
+    "startingText": "I want to bring the released version of this project to where people use it. Shipping in Kobble makes each version on GitHub, as a tag vX.Y.Z. Set up one command with me that brings that released version there, checks that it arrived, and fails when it did not. The command gets the tag as FACTORY_TAG. When it works, add it to factory/factory.json under release.after, so that Ship runs it.",
+    "failed": "Parcel could not look just now.",
+    "again": "Try again",
+    "card": "Card #{{number}} connects it.",
+    "cardThen": "Once it is merged, Ship runs it.",
+    "button": "Connect a script"
   }
 }

@@ -100,11 +100,11 @@ title, in this order:
   anything ever came in, handled things included.
 - The page's head holds no second button that does what the card's does.
 
-| Page               | Title                                    | Button | Under it                            |
-| ------------------ | ---------------------------------------- | ------ | ----------------------------------- |
-| Signals            | Hear what people need                    | Add    | Send Mimic in, Connect the live app |
-| Testing (planned)  | See your app through other people's eyes | Start  | Plan a run right away               |
-| Shipping (planned) | Bring your app to people                 | Start  | Go to the first version             |
+| Page              | Title                                    | Button | Under it                            |
+| ----------------- | ---------------------------------------- | ------ | ----------------------------------- |
+| Signals           | Hear what people need                    | Add    | Send Mimic in, Connect the live app |
+| Testing (planned) | See your app through other people's eyes | Start  | Plan a run right away               |
+| Shipping          | Bring your app to people                 | Start  | Go to the first version             |
 
 ### Every empty page or list
 
