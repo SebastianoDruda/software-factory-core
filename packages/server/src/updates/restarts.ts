@@ -11,7 +11,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import type { AtWork } from "../plugs/extension.ts";
 
-// Why: the project whose update brought the new version, the version that
+// Why: the project whose update found the new version, the version that
 // runs and the one on disk.
 export type RestartReason = { project: string; from: string; to: string };
 
@@ -170,7 +170,7 @@ export class Restarts {
     return this.reasons
       .map(
         ({ project, from, to }) =>
-          `the update of ${project} brought ${to} (running ${from})`,
+          `the update of ${project} found ${to} (running ${from})`,
       )
       .join("; ");
   }

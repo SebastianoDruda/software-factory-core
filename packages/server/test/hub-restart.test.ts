@@ -152,7 +152,7 @@ for (const [updated, busy] of [
     assert.equal(kobble.restarted.length, 1);
     assert.match(
       readFileSync(join(kobble.home, "restarts.log"), "utf8"),
-      new RegExp(`the update of ${updated} brought 99\\.0\\.0`),
+      new RegExp(`the update of ${updated} found 99\\.0\\.0`),
     );
     await kobble.stop();
   });

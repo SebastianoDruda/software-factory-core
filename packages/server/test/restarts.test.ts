@@ -74,7 +74,7 @@ test("another project's card building keeps the restart waiting; then one restar
     { project: "portal", cards: [1123, 1149] },
   ]);
   assert.deepEqual(notes, [
-    "Kobble waits to start again (the update of shop brought 0.2.0 (running 0.1.0)) for portal #1123, #1149.",
+    "Kobble waits to start again (the update of shop found 0.2.0 (running 0.1.0)) for portal #1123, #1149.",
   ]);
   portal.state.work = null;
   await asked;
