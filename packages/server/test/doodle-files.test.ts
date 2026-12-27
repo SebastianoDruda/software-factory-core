@@ -153,7 +153,10 @@ test("Doodle is given what each product already says it uses, read afresh", () =
     assert.match(text, /package\.json depends on: react\./);
     assert.doesNotMatch(text, /vitest/);
     // A part with another heading is only named, with where to open it.
-    assert.match(text, /`orders\/BLUEPRINT\.md`[\s\S]*open it[^\n]*: Sign-in\./);
+    assert.match(
+      text,
+      /`orders\/BLUEPRINT\.md`[\s\S]*open it[^\n]*: Sign-in\./,
+    );
     assert.doesNotMatch(text, /Staff use Clerk/);
     write(
       "orders/BLUEPRINT.md",
@@ -174,7 +177,10 @@ test("Doodle is given what each product already says it uses, read afresh", () =
     );
     const brief = doodleInstructionFiles(factory);
     assert.match(brief, /Takes the orders\./);
-    assert.match(brief, /#### What must always work\n\n- A customer can order\./);
+    assert.match(
+      brief,
+      /#### What must always work\n\n- A customer can order\./,
+    );
     assert.match(brief, /#### Libraries\n\n\| Sign-in \| Clerk \|/);
     assert.match(brief, /: Layout, Where it differs\./);
     assert.doesNotMatch(brief, /not a heading|Nothing\./);

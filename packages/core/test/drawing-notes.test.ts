@@ -4,9 +4,9 @@ import { test } from "node:test";
 import {
   hasNotes,
   penLine,
-  tagSpot,
   type NoteBox,
 } from "../src/kobble/drawing-notes.ts";
+import { tagSpot } from "../src/kobble/note-spots.ts";
 
 const box = (
   left: number,

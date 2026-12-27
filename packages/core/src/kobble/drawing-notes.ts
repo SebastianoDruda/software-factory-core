@@ -7,6 +7,16 @@
 // exists where it runs. A release build shortens names, so the script takes
 // every name from the function itself and writes none by hand.
 
+import {
+  type NoteBox,
+  shared,
+  type Size,
+  spotsAround,
+  tagSpot,
+} from "./note-spots.ts";
+
+export type { NoteBox };
+
 export const DOODLE_COLOR = "#e9a23b";
 
 // Doodle's face, the same drawing as the dashboard's KoboldHead with Doodle's
@@ -24,15 +34,6 @@ export const DOODLE_FACE = [
   `<circle cx="21" cy="13.4" r="1.7" fill="${DOODLE_COLOR}"/>`,
   `</svg>`,
 ].join("");
-
-export type NoteBox = {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-};
-
-type Size = { width: number; height: number };
 
 export type NoteOptions = {
   // What a tag says, with {label} for the mark's own words. A mark with no
@@ -122,70 +123,6 @@ export function penLine(box: NoteBox, seed: string): string {
     `Q ${at(left, top)} ${at(left + r, top)}`,
     `Q ${at(left + r + 5, top)} ${left + r + 10} ${top - 1}`,
   ].join(" ");
-}
-
-// How much of a box two share.
-function shared(a: NoteBox, b: NoteBox): number {
-  const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-  const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-  return width > 0 && height > 0 ? width * height : 0;
-}
-
-// The places a tag may take at one box: on its top or bottom line, just
-// above or below it, or beside it, centred or else level with its bottom or
-// top: a tag a little taller than the box then still misses the words next to
-// the other edge.
-function spotsAround(box: NoteBox, size: Size): [number, number][] {
-  const { width, height } = size;
-  const across = [
-    box.left + 8,
-    box.right - width - 8,
-    (box.left + box.right - width) / 2,
-  ];
-  const down = [
-    box.top - height / 2,
-    box.bottom - height / 2,
-    box.top - height + 1,
-    box.bottom - 1,
-  ];
-  const middle = (box.top + box.bottom - height) / 2;
-  const beside = [middle, box.bottom - height, box.top];
-  return [
-    ...down.flatMap((y) => across.map((x): [number, number] => [x, y])),
-    ...beside.flatMap((y): [number, number][] => [
-      [box.right - 1, y],
-      [box.left - width + 1, y],
-    ]),
-  ];
-}
-
-// Where the tag goes: the first place at any of the boxes that covers none of
-// what is taken, or else the one that covers least. Always inside the page.
-export function tagSpot(
-  boxes: NoteBox[],
-  size: Size,
-  taken: NoteBox[],
-  page: Size,
-): { left: number; top: number } {
-  const within = (value: number, most: number) =>
-    Math.max(1, Math.min(value, most - 1));
-  let best = { left: 1, top: 1 };
-  let least = Infinity;
-  for (const box of boxes)
-    for (const [x, y] of spotsAround(box, size)) {
-      const left = within(x, page.width - size.width);
-      const top = within(y, page.height - size.height);
-      const spot = {
-        left,
-        top,
-        right: left + size.width,
-        bottom: top + size.height,
-      };
-      const covered = taken.reduce((sum, one) => sum + shared(spot, one), 0);
-      if (covered === 0) return { left, top };
-      if (covered < least) [best, least] = [{ left, top }, covered];
-    }
-  return best;
 }
 
 // Where the sketch's words are, and what holds words of its own.
