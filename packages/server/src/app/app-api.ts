@@ -158,7 +158,10 @@ const ROUTES: Record<string, AppRoute | undefined> = {
       labels: [...new Set([...card.labels, ...asked.labels])],
     };
   },
-  "GET signals": (reach) => ({ signals: signalsOrRefuse(reach).all() }),
+  "GET signals": (reach) => {
+    const signals = signalsOrRefuse(reach);
+    return { signals: signals.all(), waiting: signals.waiting() };
+  },
   "GET signals/<id>": (reach, _body, id) => {
     const signal = signalsOrRefuse(reach).get(id);
     if (!signal) throw new NotFound(`There is no signal ${id}.`);

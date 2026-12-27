@@ -12,13 +12,15 @@ import {
 import type { TestNow } from "../../plugs/tests.ts";
 import type { InterviewView } from "./interviews.ts";
 import type { SortingView } from "./sorter.ts";
+import { waitingCount } from "./sorter-helpers.ts";
 import type { SyncView } from "./sync.ts";
 import { heldSignals } from "./working.ts";
 
 export type SignalsView = {
   // The new signals, newest first.
   signals: SignalRow[];
-  counts: { new: number };
+  // What waits for a person (sorter-helpers.ts): the number beside Signals.
+  counts: { waiting: number };
   // Whether anything ever came in, handled or not: the page that never had
   // anything says what it is for.
   heard: boolean;
@@ -48,7 +50,6 @@ export function signalsView(
   around: Around,
 ): SignalsView {
   const all = store.all("signals");
-  const fresh = all.filter((signal) => signal.status === "new");
   // A thing still being worked on keeps its signals' words on the page.
   const held = new Set(
     heldSignals(around.sorting.groups, around.sorting.working),
@@ -62,7 +63,7 @@ export function signalsView(
       workColumn:
         row.already?.kind === "work" ? around.column(row.already.id) : null,
     })),
-    counts: { new: fresh.length },
+    counts: { waiting: waitingCount(store) },
     heard: all.length > 0 || around.interviews.length > 0,
     sync,
     tests: around.tests,

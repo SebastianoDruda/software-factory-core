@@ -58,7 +58,7 @@ export function useHomeInput(state: FactoryState) {
   const input: HomeInput = {
     work: state.work,
     signals: signals?.signals ?? [],
-    fresh: signals?.counts.new ?? 0,
+    waiting: signals?.counts.waiting ?? 0,
     exploring: explorations?.exploring ?? [],
   };
   const read =

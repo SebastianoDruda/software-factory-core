@@ -4,6 +4,7 @@ import { alreadyFor, type KobbleStore } from "@software-factory/core";
 
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
+import { freshOf, stillOpen, waitingCount } from "./sorter-helpers.ts";
 
 // The signals, as other extensions reach them: new ones get their id and
 // the "already" check against the explorations (Explorations' plug) and the
@@ -12,7 +13,7 @@ export function signalsOffer(
   store: () => KobbleStore,
   ideas: () => IdeasPlug | null,
 ): SignalsPlug {
-  return {
+  const offer: SignalsPlug = {
     all: () => store().all("signals"),
     get: (id) => store().get("signals", id),
     report: (reported) => {
@@ -30,6 +31,37 @@ export function signalsOffer(
       });
     },
     change: (signal) => store().put("signals", signal),
+    waiting: () => waitingCount(store()),
+    tickets: () =>
+      stillOpen(store().sorting(), freshOf(store())).map((group) => ({
+        id: group.id,
+        title: group.title,
+        about: group.about || (group.detail.split("\n\n")[0] ?? ""),
+        signals: group.signals,
+      })),
+    addToTicket: (ticket, reported) => {
+      const records = store();
+      if (!records.sorting().groups.some((one) => one.id === ticket))
+        return null;
+      const [signal] = offer.report([reported]);
+      if (!signal) return null;
+      const sorting = records.sorting();
+      records.saveSorting({
+        ...sorting,
+        sorted: [...sorting.sorted, signal.id],
+        groups: sorting.groups.map((one) =>
+          one.id === ticket
+            ? {
+                ...one,
+                signals: [...one.signals, signal.id],
+                fresh: [...one.fresh, signal.id],
+              }
+            : one,
+        ),
+      });
+      return signal;
+    },
     interviews: () => store().all("interviews"),
   };
+  return offer;
 }

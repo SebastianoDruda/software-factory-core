@@ -6,5 +6,6 @@
   "found_one": "Beim Bauen lief eine Sache seltsam.",
   "found_other": "Beim Bauen liefen {{count}} Sachen seltsam.",
   "signal": "Signal {{id}}",
-  "kobble": "Auf Kobbles Feedback-Board, {{id}}"
+  "kobble": "Auf Kobbles Feedback-Board, {{id}}",
+  "noted": "Hier vermerkt, nicht gemeldet"
 }

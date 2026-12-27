@@ -1,4 +1,4 @@
-// Signals on the page: its page (/signals) with the count of new signals
+// Signals on the page: its page (/signals) with the count of what waits
 // in the sidebar, its block on Home, and the live app's card in Settings.
 // The app mounts it only while Signals is installed.
 
@@ -20,20 +20,20 @@ function Page({ state, open }: PageProps) {
   return <SignalsPage open={open} app={state.company.name} testing={testing} />;
 }
 
-// The new signals: something waiting for you, so a badge.
+// What waits for you, so a badge.
 function Count() {
   const { data } = useSignals();
-  return <PageCount n={data?.counts.new ?? 0} badge />;
+  return <PageCount n={data?.counts.waiting ?? 0} badge />;
 }
 
 // Sieve: at work while it sorts the new signals; otherwise resting, with
-// the new signals that wait for a person to decide on its suggestions.
+// what waits for a person.
 function Watch() {
   const t = useTranslation().t;
   const { data } = useSignals();
-  const count = data?.counts.new ?? 0;
-  const now = sorterNow(data?.sorting.sorting ? count : 0, t);
-  const last = sorterLast(count, t);
+  const sorting = data?.sorting;
+  const now = sorterNow(sorting?.sorting ? sorting.unsorted.length : 0, t);
+  const last = sorterLast(data?.counts.waiting ?? 0, t);
   useReport("sorter", now || last ? { now, last } : null);
   return null;
 }

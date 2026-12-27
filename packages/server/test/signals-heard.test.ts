@@ -10,7 +10,10 @@ import { signalsView } from "../src/extensions/signals/views.ts";
 
 const view = (signals: object[], interviews: object[] = []) =>
   signalsView(
-    { all: () => signals } as unknown as KobbleStore,
+    {
+      all: () => signals,
+      sorting: () => ({ sorted: [], groups: [], done: [] }),
+    } as unknown as KobbleStore,
     { connected: false, address: null, last: null, next: null, problem: null },
     {
       personas: [],

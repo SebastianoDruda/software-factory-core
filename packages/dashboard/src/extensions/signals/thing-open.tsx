@@ -16,6 +16,7 @@ import { issueWords } from "@/lib/signals-view";
 
 import { BacklogFrom, PillButton } from "./sieve-bits";
 import { MainButton } from "./main-button";
+import { Would } from "./would";
 import { TicketEdit } from "./ticket-edit";
 import { placeOf, voiceOf, whenOf } from "./thing-groups";
 import { TryOutResult } from "./try-out-result";
@@ -83,6 +84,7 @@ export function ThingOpen({
       <Said group={group} signals={signals} />
       {group.type === "bug" && <TryOutResult group={group} acting={acting} />}
       <Proposals group={group} acting={acting} />
+      <Would group={group} />
       <Foot
         group={group}
         acting={acting}

@@ -22,12 +22,19 @@ export type HandedOff = {
   to: string | null;
 };
 
+// What Sieve would do, as the card gets it: beside the goal, not part of it.
+const wouldLine = ({ way, would }: SortGroup): string =>
+  would && way !== "open"
+    ? `**Sieve's suggestion** (one way, not part of the goal: Bolt plans the details, may choose a better way and then says so): ${would}`
+    : "";
+
 async function sendGroup(
   group: SortGroup,
   on: { store: KobbleStore; project: string; cards: () => Cards },
 ): Promise<HandedOff> {
   const { store, cards } = on;
   const more = [
+    wouldLine(group),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
   ]

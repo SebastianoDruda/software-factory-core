@@ -27,19 +27,21 @@
 
 ## What must always work
 
-What the page and the commands rely on; each has a test that fails when it
-breaks.
+What the page and the commands rely on, each with its test.
 
+- What comes into Signals is kept, sorted and handed off to the board, and so
+  is an exploration, never twice (`test/sieve.test.ts`,
+  `test/backlog-buttons.test.ts`, `test/hand-off-on-board.test.ts`).
 - A card in To do is built, checked and waits in Review
   (`test/builder.test.ts`).
-- An exploration handed off becomes cards on the board, never twice
-  (`test/hand-off-on-board.test.ts`).
-- Shipping makes the release the page showed, with its notes
-  (`test/releases.test.ts`).
+- A reviewed card is merged into main (`test/merge-job.test.ts`).
+- A new project gets through setup (`test/setup-coach.test.ts`).
+- Another app reads and changes a project's work over the app API
+  (`test/app-api.test.ts`).
+- Shipping makes the release the page showed, with its notes, and runs the
+  project's release hook at its tag, which reports failure and can run again (`test/releases.test.ts`, `test/release-hook.test.ts`).
 - Buttons are pressed only by the factory's page or the owner
   (`test/owner-token.test.ts`).
-- A project's own release hook runs at the release's tag, says when it
-  failed and can run again (`test/release-hook.test.ts`).
 
 ## Layout
 
@@ -72,8 +74,7 @@ Tests may import any of it.
 
 ## Plugs and records
 
-Who offers and uses each plug and slot, and which extension owns each
-collection of records: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+Who offers and uses each plug and slot, and who owns each record collection: [plugs and slots](../../docs/reference/plugs-and-slots.md).
 An extension alone reads and writes its own records.
 
 ## The TypeScript package kit's rules

@@ -13,10 +13,10 @@
     "waits": "Wartet auf deine Prüfung"
   },
   "asks": "Der Baumeister hat angehalten und fragt dich",
-  "newSignals_one": "1 neues Signal",
-  "newSignals_other": "{{count}} neue Signale",
+  "signalsWaiting_one": "1 wartet unter Signale",
+  "signalsWaiting_other": "{{count}} warten unter Signale",
   "stages": {
-    "newSignals": "neu",
+    "signalsWaiting": "warten",
     "exploring": "in Erkundung",
     "toBuild": "zu bauen",
     "toBuildAndReview": "zu bauen, {{review}} zu prüfen",

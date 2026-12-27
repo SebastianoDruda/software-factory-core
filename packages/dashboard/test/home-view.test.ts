@@ -62,7 +62,7 @@ test("what waits: questions first, then pull requests to review, explorations wi
       [{ number: 58, title: "Export", url: "", text: "", ask: null }],
     ),
     signals: [{ text: "Export button missing on iPad" }],
-    fresh: 3,
+    waiting: 3,
     exploring: [
       row("X-1", "Try the prototype"),
       row("X-2", "Busy", "Making a prototype"),
@@ -75,7 +75,7 @@ test("what waits: questions first, then pull requests to review, explorations wi
       ["Answer", "Export", "/factory"],
       ["Review", "Card 55", "https://github.com/acme/shop/pull/61"],
       ["Continue", "Exploration X-1", "/planning/X-1"],
-      ["Sort", "3 new signals", "/signals"],
+      ["Sort", "3 waiting in Signals", "/signals"],
     ],
   );
   assert.equal(waiting[1]?.outside, true);
@@ -84,21 +84,21 @@ test("what waits: questions first, then pull requests to review, explorations wi
 
 test("nothing waits without work, and a review without a pull request leads to its card", () => {
   assert.deepEqual(
-    waitingOf({ work: null, signals: [], fresh: 0, exploring: [] }),
+    waitingOf({ work: null, signals: [], waiting: 0, exploring: [] }),
     [],
   );
   const [only] = waitingOf({
     work: work([card(9, "review")]),
     signals: [],
-    fresh: 0,
+    waiting: 0,
     exploring: [],
   });
   assert.deepEqual(
     [only?.href, only?.about],
     ["https://github.com/acme/shop/issues/9", "Waits for your review"],
   );
-  const one = waitingOf({ work: null, signals: [], fresh: 1, exploring: [] });
-  assert.equal(one[0]?.title, "1 new signal");
+  const one = waitingOf({ work: null, signals: [], waiting: 1, exploring: [] });
+  assert.equal(one[0]?.title, "1 waiting in Signals");
 });
 
 test("the loop counts each stage and shows its latest two", () => {
@@ -111,24 +111,24 @@ test("the loop counts each stage and shows its latest two", () => {
       card(5, null, { closed: true }),
     ]),
     signals: [{ text: "a" }, { text: "b" }, { text: "c" }],
-    fresh: 3,
+    waiting: 3,
     exploring: [row("X-1", null)],
   });
   assert.deepEqual(
     loop.map((stage) => [stage.id, stage.count, stage.says, stage.items]),
     [
-      ["signals", 3, "new", ["a", "b"]],
+      ["signals", 3, "waiting", ["a", "b"]],
       ["explore", 1, "being explored", ["Exploration X-1"]],
       ["build", 2, "to build, 1 to review", ["Card 3", "Card 1"]],
       ["done", 2, "merged", ["Card 4", "Card 5"]],
     ],
   );
-  const empty = loopOf({ work: null, signals: [], fresh: 0, exploring: [] });
+  const empty = loopOf({ work: null, signals: [], waiting: 0, exploring: [] });
   assert.equal(empty[2]?.says, "to build");
 });
 
 test("the loop follows the order of work: stages of removed extensions leave, a team's own shows without a count", () => {
-  const input = { work: null, signals: [], fresh: 0, exploring: [] };
+  const input = { work: null, signals: [], waiting: 0, exploring: [] };
   const place = (id: string, own: boolean, by = "Factory") => ({
     id,
     name: id.toUpperCase(),
@@ -145,7 +145,7 @@ test("the loop follows the order of work: stages of removed extensions leave, a 
   assert.deepEqual(
     loop.map((stage) => [stage.id, stage.count, stage.says]),
     [
-      ["signals", 0, "new"],
+      ["signals", 0, "waiting"],
       ["build", 0, "to build"],
       ["check", null, "Checks"],
       ["done", 0, "merged"],
@@ -161,7 +161,7 @@ test("a team's stage shows how many cards it holds: the open ones labelled with 
     own: false,
   };
   const says = (cards: CardView[]) => {
-    const input = { work: work(cards), signals: [], fresh: 0, exploring: [] };
+    const input = { work: work(cards), signals: [], waiting: 0, exploring: [] };
     const [stage] = loopOf(input, undefined, undefined, [place]);
     return [stage?.count, stage?.says];
   };
