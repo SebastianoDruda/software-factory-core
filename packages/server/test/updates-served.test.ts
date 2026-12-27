@@ -222,7 +222,6 @@ test("the routes show the updates with the release and its pull request", async 
     project,
     restartRunning: () => Promise.resolve(),
     install: () => Promise.resolve(),
-    newKobble: () => false,
     releases: {
       current: "0.11.1",
       tags: () => Promise.resolve(["x\trefs/tags/release-0.12.0"]),
@@ -288,7 +287,6 @@ function whatsNewRoute(github: { up: boolean }) {
     project,
     restartRunning: () => Promise.resolve(),
     install: () => Promise.resolve(),
-    newKobble: () => false,
     releases: {
       current: "0.11.1",
       tags: () =>

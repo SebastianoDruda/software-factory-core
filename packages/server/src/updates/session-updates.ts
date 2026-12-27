@@ -7,13 +7,13 @@
 import {
   CORE_VERSION,
   FACTORY_FOLDER,
-  releaseOf,
   run,
   Workspace,
 } from "@software-factory/core";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
+import type { Restarts } from "./restarts.ts";
 import { cardsFor, type TaskBoards } from "../cards/cards-for.ts";
 import {
   type CodeHost,
@@ -23,6 +23,7 @@ import {
 } from "../code-host.ts";
 import { homeOf } from "../prototypes/copies.ts";
 import { CORE_PACKAGE } from "../pin-core.ts";
+import { type AtWork, together } from "../plugs/extension.ts";
 import type { Session } from "../session.ts";
 import { pinnedRelease } from "./kobble-release.ts";
 import {
@@ -31,9 +32,21 @@ import {
   upgradeKobble,
 } from "./self-upgrade.ts";
 import { hostNotes, offlineNotes } from "./kobble-notes.ts";
-import { runsAnOldKobble, unreleasedChanges } from "./running-kobble.ts";
+import { otherKobbleOnDisk, unreleasedChanges } from "./running-kobble.ts";
 import { servedUpdates } from "./served.ts";
 import { roomForUpgradeCopy } from "./upgrade-room.ts";
+
+// What one project's factory brings to a restart of the whole of Kobble.
+export type RestartSeat = {
+  restarts: Restarts;
+  name: string;
+  // What the installed extensions are doing (app/plug-board.ts).
+  atWork: () => AtWork | null;
+  // Tells the open pages that the factory starts again.
+  ending: () => void;
+  // The version on disk when it is not the running one (a test's stand-in).
+  onDisk?: () => string | null;
+};
 
 export function updatesOf(
   session: Session,
@@ -43,11 +56,11 @@ export function updatesOf(
   // The code hosts, by the extension that fills the `code` slot: Kobble's
   // own releases are read through the one in use.
   hosts: CodeHosts,
-  restartFactory?: (resume: string[]) => Promise<void>,
+  seat?: RestartSeat,
 ) {
   const { project } = session.options;
   const home = kobbleHome(hosts, join(project, FACTORY_FOLDER));
-  return servedUpdates({
+  const updates = servedUpdates({
     project,
     onChange,
     restartRunning: async () => {
@@ -62,31 +75,8 @@ export function updatesOf(
         cwd: project,
       });
     },
-    newKobble: () => {
-      const pinned = pinnedKobble(project);
-      return pinned !== null && pinned !== releaseOf(CORE_VERSION);
-    },
-    oldKobble: () => runsAnOldKobble(),
+    ...(seat ? restartsFor(seat) : {}),
     unreleased: () => unreleasedChanges(project),
-    // Before the factory starts again: an agent in a turn (any kobold) or
-    // the builder on a card keeps it waiting (served.ts).
-    working: () =>
-      session.options.coach.claude.working?.() === true ||
-      session.plugged.plug("work")?.busy() === true ||
-      session.plugged.plug("ideas")?.busy() === true,
-    hold: (why) => {
-      session.plugged.plug("work")?.hold(why);
-    },
-    ...(restartFactory
-      ? {
-          restartFactory: () =>
-            restartFactory(
-              (launcherOf(session)?.state() ?? [])
-                .filter((part) => part.light === "running")
-                .map((part) => part.id),
-            ),
-        }
-      : {}),
     releases: {
       current: projectRelease(project),
       tags: () => releaseTags(home?.host.cloneUrl),
@@ -95,6 +85,55 @@ export function updatesOf(
         hostNotes(kobbleReleases(session, hosts, home?.repository ?? "")),
       ...upgradeOf(session, boards, hosts, home?.host.compareLink),
     },
+  });
+  const leave = seat && joined(session, seat, updates);
+  return {
+    ...updates,
+    close: () => {
+      leave?.();
+      updates.close();
+    },
+  };
+}
+
+// Asking for a restart, only when the version on disk is another one.
+function restartsFor(seat: RestartSeat) {
+  const onDisk = seat.onDisk ?? otherKobbleOnDisk;
+  return {
+    newVersion: () => {
+      const to = onDisk();
+      return to === null ? null : { from: CORE_VERSION, to };
+    },
+    askRestart: (version: { from: string; to: string }) =>
+      seat.restarts.ask({ project: seat.name, ...version }),
+  };
+}
+
+// The project's factory, as the restart asks it: a kobold in a turn, what
+// the extensions are on, and Kobble's own install or upgrade here.
+function joined(
+  session: Session,
+  seat: RestartSeat,
+  updates: ReturnType<typeof servedUpdates>,
+): () => void {
+  return seat.restarts.join({
+    name: seat.name,
+    folder: session.options.project,
+    atWork: () =>
+      together([
+        session.options.coach.claude.working?.() ? { cards: [] } : null,
+        seat.atWork(),
+        updates.atWork(),
+      ]),
+    hold: (why) => {
+      session.plugged.plug("work")?.hold(why);
+    },
+    waits: updates.waits,
+    ending: seat.ending,
+    parts: () =>
+      (launcherOf(session)?.state() ?? [])
+        .filter((part) => part.light === "running")
+        .map((part) => part.id),
   });
 }
 

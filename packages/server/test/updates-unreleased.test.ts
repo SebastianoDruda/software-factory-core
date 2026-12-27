@@ -43,7 +43,6 @@ test("the view says how many changes are merged since the running release, count
     project,
     restartRunning: () => Promise.resolve(),
     install: () => Promise.resolve(),
-    newKobble: () => false,
     unreleased: () => {
       counted += 1;
       return Promise.resolve(merged);

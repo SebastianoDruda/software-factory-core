@@ -28,11 +28,10 @@ export type ProjectView = {
   setup: boolean;
 } & Badges;
 
-// Starts one project's factory; the hub says how it starts again.
+// Starts one project's factory.
 export type Starter = (
   project: Project,
   resume: string[],
-  host: ProjectsHost,
 ) => Promise<StartedFactory | NotStarted>;
 
 type Entry = {
@@ -57,7 +56,7 @@ export class ProjectsHost {
     const entry: Entry = { started: null, starting: true, problem: null };
     this.entries.set(project.id, entry);
     try {
-      const result = await this.starter(project, resume, this);
+      const result = await this.starter(project, resume);
       if (result.ok) entry.started = result;
       else entry.problem = result.problems.join(" ");
     } catch (error) {
@@ -83,16 +82,6 @@ export class ProjectsHost {
   reach(id: string): { port: number; token: string } | null {
     const started = this.entries.get(id)?.started;
     return started ? { port: started.port, token: started.token } : null;
-  }
-
-  // The parts each running project has running, to start again after the
-  // hub does.
-  runningParts(): Record<string, string[]> {
-    return Object.fromEntries(
-      [...this.entries]
-        .filter(([, entry]) => entry.started)
-        .map(([id, entry]) => [id, entry.started?.runningParts() ?? []]),
-    );
   }
 
   // Whether the project was started here and has not been stopped.

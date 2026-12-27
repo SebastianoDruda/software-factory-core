@@ -62,7 +62,9 @@ export function UpdateRow() {
   const { data } = useRead("/api/updates", updatesViewSchema);
   const [open, setOpen] = useState(false);
   const { locale } = useLanguage();
-  const row = data ? updateRow(data, undefined, messagesIn(locale)) : null;
+  const row = data
+    ? updateRow(data, undefined, { m: messagesIn(locale), locale })
+    : null;
   if (!data || !row) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>

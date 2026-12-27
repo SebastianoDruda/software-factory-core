@@ -21,7 +21,7 @@ import { ownErrorsOf } from "../own-errors.ts";
 import type { PlugBoard } from "../plugs/index.ts";
 import type { Session } from "../session.ts";
 import { stagesRoutes } from "../stages.ts";
-import { updatesOf } from "../updates/session-updates.ts";
+import { type RestartSeat, updatesOf } from "../updates/session-updates.ts";
 import { workRoutes } from "../work-book.ts";
 
 export function coreOf(
@@ -31,7 +31,7 @@ export function coreOf(
     // The slots' fillers: where work is tracked and where the code lives.
     slots: { tasks: TaskBoards; code: CodeHosts };
     plug: PlugBoard;
-    restartFactory?: (resume: string[]) => Promise<void>;
+    seat?: RestartSeat;
   },
 ) {
   const { project } = session.options;
@@ -44,7 +44,7 @@ export function coreOf(
     },
     more.slots.tasks,
     more.slots.code,
-    more.restartFactory,
+    more.seat,
   );
   const memory = memoryOf(session, more.slots, more.plug);
   const feedback = feedbackFor(session, more, changed);

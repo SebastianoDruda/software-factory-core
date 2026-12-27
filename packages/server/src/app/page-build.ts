@@ -70,18 +70,10 @@ export class PageFiles {
   }
 }
 
-// The factory starting again: every open page hears it first (an "updating"
-// event), and covers itself until a factory that started with the new
-// build answers (dashboard: api/page-build.ts).
-function announcing(
-  restart: (resume: string[]) => Promise<void>,
-  tell: (event: string) => void,
-): (resume: string[]) => Promise<void> {
-  return async (resume) => {
-    tell("event: updating\ndata: now\n\n");
-    await restart(resume);
-  };
-}
+// The factory starting again: every open page hears it first, and covers
+// itself until a factory that started with the new build answers
+// (dashboard: api/page-build.ts).
+export const UPDATING = "event: updating\ndata: now\n\n";
 
 const TYPES: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -127,14 +119,4 @@ export function sendFile(
     "cache-control": cacheOf(page.folder, file),
   });
   response.end(content);
-}
-
-// The options of a server, with its restarting announced to its pages.
-export function announcingIn<
-  T extends { restartFactory?: (resume: string[]) => Promise<void> },
->(options: T, tell: (event: string) => void): T {
-  const { restartFactory } = options;
-  return restartFactory
-    ? { ...options, restartFactory: announcing(restartFactory, tell) }
-    : options;
 }

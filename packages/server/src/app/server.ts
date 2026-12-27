@@ -28,7 +28,8 @@ import { aiModelCatalog } from "../ai-models.ts";
 import { activityTo, type Started, whenStateChanges } from "./activity.ts";
 import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
-import { announcingIn, PageFiles, sendFile } from "./page-build.ts";
+import { PageFiles, sendFile, UPDATING } from "./page-build.ts";
+import type { RestartSeat } from "../updates/session-updates.ts";
 import { mayPress } from "./presser.ts";
 import {
   admit,
@@ -54,9 +55,9 @@ export function startServer(options: {
   reach?: Reach;
   // What persona tests run on (stand-ins in the tests).
   testsRunOn?: TestsRunOn;
-  // Starts the factory again on a new Kobble, with the parts that ran; the
-  // command line gives it, the tests do not.
-  restartFactory?: (resume: string[]) => Promise<void>;
+  // Where this factory asks for Kobble to start again on a new version; none
+  // where it cannot.
+  restart?: Pick<RestartSeat, "restarts" | "name" | "onDisk">;
 }): Started {
   const watchers = new Set<ServerResponse>();
   // Who else looks at every change: the app API's stream (app-api.ts).
@@ -80,7 +81,7 @@ export function startServer(options: {
     session,
     tell,
     { stateChanged: changed, activity: activityTo(watchers) },
-    announcingIn(options, tell),
+    withEnding(options, tell),
   );
   reconcile = app.reconcile;
   const appReach = appReachOf(session.options.project, app);
@@ -114,6 +115,19 @@ export function startServer(options: {
   server.on("close", app.close);
   server.listen(options.port, reach.lan ? "0.0.0.0" : "127.0.0.1");
   return { server, changed, activity: activityTo(watchers) };
+}
+
+// The server's options, with a restart telling its pages right before it.
+function withEnding<
+  T extends {
+    restart?: Pick<RestartSeat, "restarts" | "name" | "onDisk">;
+  },
+>({ restart, ...rest }: T, tell: (event: string) => void) {
+  if (!restart) return rest;
+  const ending = () => {
+    tell(UPDATING);
+  };
+  return { ...rest, restart: { ...restart, ending } };
 }
 
 // The server listens: the kobolds' tools at its address, then the rest begins.

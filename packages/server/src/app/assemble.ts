@@ -25,6 +25,7 @@ import { Refused } from "../refused.ts";
 import type { SupportTools } from "../kobble/support-tools.ts";
 import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
 import type { Session } from "../session.ts";
+import type { RestartSeat } from "../updates/session-updates.ts";
 import { coreOf } from "./core-routes.ts";
 import { hostOf } from "./host.ts";
 import { servePlugged } from "./plug-board.ts";
@@ -43,7 +44,7 @@ type Options = {
   modules: ExtensionModule[];
   testsRunOn?: TestsRunOn;
   // Starts the factory again on a new Kobble, with the parts that ran.
-  restartFactory?: (resume: string[]) => Promise<void>;
+  restart?: Omit<RestartSeat, "atWork">;
 };
 
 // Tells the page what of Kobble changed ("signals", "explorations" …).
@@ -81,8 +82,8 @@ export function assemble(
   const core = coreOf(session, changed, {
     slots,
     plug: board.plug,
-    ...(options.restartFactory
-      ? { restartFactory: options.restartFactory }
+    ...(options.restart
+      ? { seat: { ...options.restart, atWork: board.atWork } }
       : {}),
   });
   const { press, pressable } = pressOf(stateChanged);

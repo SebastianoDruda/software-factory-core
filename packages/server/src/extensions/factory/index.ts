@@ -23,7 +23,7 @@ import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { orderCard } from "../../cards/order.ts";
 import { Refused } from "../../refused.ts";
-import { ConnectedWork } from "./builder/connect-work.ts";
+import { atWorkOf, ConnectedWork } from "./builder/connect-work.ts";
 import { copiesFolder, copyMaker } from "./builder/work-for.ts";
 import { claimAll, claimsIn } from "./builder/job-claims.ts";
 import { inCopyOfMain } from "./builder/try-copy.ts";
@@ -106,6 +106,7 @@ export function serve(host: Host): Served {
   const offer = workOffer(work, new PastBuilds(host.cards), host);
   const following = followed(host, work);
   return {
+    atWork: () => atWorkOf(work, tries),
     routes: {
       ...boardRoute(host, work),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
@@ -207,7 +208,7 @@ function workOffer(
       work.builder()?.placed(cards);
     },
     hold: (why) => {
-      work.builder()?.hold(why);
+      work.hold(why);
     },
     busy: () => work.builder()?.busy() ?? false,
     // The copy Sieve tries a bug out in: a folder of its own beside the

@@ -84,7 +84,7 @@ export class BoardWork {
   private next: Promise<void> | null = null;
   private readonly on: Record<Lane, boolean>;
   // The jobs under way, by card.
-  private readonly running = new Map<number, Running>();
+  readonly running = new Map<number, Running>();
   // The jobs that ended while the board was being read: what that reading
   // says of their cards is from before they ended, so they are not taken
   // again on its word (the next reading sees them as they are).

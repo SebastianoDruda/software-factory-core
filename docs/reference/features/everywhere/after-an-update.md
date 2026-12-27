@@ -9,24 +9,27 @@
 A running factory keeps the code it started with in memory, while an
 install replaces the files around it. Left running, it would serve the new
 page (read from disk) with its old answers, which the page cannot read. So
-the factory starts again on the new Kobble:
-
-- after an update whose package files pin a new Kobble, once it is
-  installed ([settings and updates](settings-and-updates.md#updates));
-- after any update, and when an update finds nothing new, once the Kobble
-  on disk around its code (the `software-factory` package in the project's
-  `node_modules`) is no longer the one it runs: a pull and an install by
-  hand brought it (`packages/server/src/updates/running-kobble.ts`,
-  `whenCurrent` in `packages/server/src/updates/served.ts`). Run from
-  Kobble's source (the source command below) there is no such package, and
-  nothing starts again.
+after any update, and when an update finds nothing new, the factory starts
+again once the Kobble on disk around its code (the `software-factory`
+package in the project's `node_modules`) is no longer the version it runs:
+the update installed it, or a pull and an install by hand brought it
+(`packages/server/src/updates/running-kobble.ts`, `startedAgain` in
+`packages/server/src/updates/served.ts`). The version that would be started
+is the one compared, so an update of another project that pins a newer
+Kobble installs and starts that project's products again, nothing else. Run
+from Kobble's source (the source command below) there is no such package,
+and nothing starts again.
 
 A change merged to main never starts the factory again by itself, nor
-rebuilds its page: only a new Kobble does (an update that changed
-`package.json`, or a Kobble on disk that is not the one running).
+rebuilds its page: only a Kobble on disk that is not the one running does.
 
-Either way it waits until no kobold is at work
-([decision 0060](../../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
+It waits until no kobold is at work in any project, one place deciding for
+all of them (`packages/server/src/updates/restarts.ts`,
+[decision 0060](../../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
+A plan being handed off counts too, though no kobold may be writing then.
+Meanwhile every project's sidebar says "The new Kobble starts when the
+kobolds are done", with the projects and cards waited for, and `restarts.log`
+in Kobble's home folder says why, before Kobble ends.
 The factory starts again in the same window, and leaves nothing behind. The
 process started in the window is only a supervisor
 (`packages/server/src/supervisor.ts`): it runs Kobble as a worker with a
@@ -119,6 +122,9 @@ older), instead of only that it cannot read it (`unreadable` in
 `old-kobbles.test.ts` and `stale-relays.test.ts` (what is stopped, what stays),
 `running-kobble.test.ts` (and the count of unreleased changes),
 `updates-restart.test.ts` (a merge to main restarts nothing),
+`restarts.test.ts`, `restart-work.test.ts` and `hub-restart.test.ts` (two
+projects in one Kobble: an update waits for the other one's work),
+`one-way-to-restart.test.ts`,
 `updates-unreleased.test.ts`, `source-command.test.ts` and
 `page-build.test.ts` (the factory keeps serving the page it started with when
 its files are replaced, and announces it; the page's cover and its reload,

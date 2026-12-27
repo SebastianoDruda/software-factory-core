@@ -222,6 +222,7 @@ const quiet = {
   lastLookAt: null,
   lastUpdate: null,
   step: null,
+  restartWaits: null,
   release: {
     newest: null,
     pullRequest: null,

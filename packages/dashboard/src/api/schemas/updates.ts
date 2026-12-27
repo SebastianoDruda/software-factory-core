@@ -46,6 +46,9 @@ export const updatesViewSchema = z.object({
   lastLookAt: z.string().nullable(),
   lastUpdate: z.object({ at: z.string(), count: z.number() }).nullable(),
   step: z.string().nullable(),
+  restartWaits: z
+    .array(z.object({ project: z.string(), cards: z.array(z.number()) }))
+    .nullable(),
   release: releaseSchema,
 }) satisfies z.ZodType<ServedUpdates>;
 

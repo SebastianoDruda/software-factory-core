@@ -76,8 +76,10 @@ choices, later ones never change them.
   whose factory ran on this computer (`factories.json`, which a factory
   writes in the home folder), once an hour, while that project's factory is
   closed ([room on the disk](disk-room.md)).
-- **A restart** (an update on a new Kobble) starts the hub again with every
-  project's running parts (`SOFTWARE_FACTORY_RESUME_PROJECTS`).
+- **A restart** (the Kobble on disk is a new version) starts the hub again
+  with every project's running parts (`SOFTWARE_FACTORY_RESUME_PROJECTS`),
+  and only once no kobold is at work in any project: the hub decides
+  (`src/updates/restarts.ts`, [after an update](after-an-update.md)).
 - **The page** (`packages/dashboard/src/api/project.ts`,
   `src/components/projects/`, `src/app/project-gate.tsx`): every request
   names the open project; switching clears what was read for the last one.

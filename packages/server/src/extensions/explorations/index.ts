@@ -104,6 +104,8 @@ export function serve(host: Host): Served {
       }),
       home: { blocks: () => homeBlocks(host) },
     },
+    // A hand-off under way runs without a kobold in a turn.
+    atWork: () => (explorations.handingOff() ? { cards: [] } : null),
     support: () =>
       explorationsPlug({
         store: host.store,
