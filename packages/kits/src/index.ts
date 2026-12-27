@@ -3,6 +3,7 @@
 
 import type { Kit } from "@software-factory/core";
 
+import { type BlueprintPage, blueprintPagesOf } from "./blueprint.ts";
 import { expoApp } from "./expo-app.ts";
 import {
   laterToolsIn,
@@ -17,6 +18,8 @@ import { sveltekitApp } from "./sveltekit-app.ts";
 import { typescriptPackage } from "./typescript-package.ts";
 
 export {
+  type BlueprintPage,
+  blueprintPagesOf,
   expoApp,
   laterToolsIn,
   librariesIn,
