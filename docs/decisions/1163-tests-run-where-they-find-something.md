@@ -36,7 +36,8 @@ as before.
 - **Shared cores.** Each test file of Kobble's waits for one of the computer's
   permits (`~/.software-factory/cores`), so one check gets all of them and
   several get their part. There are as many as the computer has cores, with
-  memory kept back: a test file mostly waits and uses about a third of a core.
+  memory kept back. No core is kept back, although the plan asked for some:
+  a full run beside another card's work had the 12 cores 95% busy (median).
   Vitest, which takes no permits, is told its part when a check starts while
   others run.
 - **How many at once**, measured on a computer with 12 cores while other

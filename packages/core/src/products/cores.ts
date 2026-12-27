@@ -3,9 +3,8 @@
 // for the whole computer: a test file takes one before it runs and gives it
 // back when it ends, so a check alone gets all of them and several get their
 // part, worked out again each time one begins or ends. As many as the computer
-// has cores: a test file mostly waits (git, servers) and uses about a third of
-// one, so most cores stay free for the person at the computer and the agents'
-// browsers, and memory is kept for them.
+// has cores, with memory kept for the person at the computer and the agents'
+// browsers. No core is kept back: a full run can fill them all.
 
 import { randomUUID } from "node:crypto";
 import {

@@ -10,7 +10,7 @@ Bolt, also when it mends red tests or settles a clash, runs only the tests near
 its change and leaves the rest to All tests:
 
 - `software-factory verify --near` picks the test files that import a changed
-  file (also through an index file, for what they use), else those one import
+  file (also through a file that passes it on, for what they use), else those one import
   further, and the changed tests. It runs them with each product's `testFile`
   command (or its package's `test` script), then types and lint. Named files
   run instead of the picked ones, which is the way for a product whose imports
@@ -26,6 +26,6 @@ its change and leaves the rest to All tests:
 Everything that tests on the computer shares them
 ([decision 1163](../../../../decisions/1163-tests-run-where-they-find-something.md)):
 a check alone runs as many test files as the computer has cores, several get
-their part, and memory stays free. A test file mostly waits, so most cores
-stay free too. Kobble's test files each wait for a permit; Vitest is
+their part, and memory stays free. No core is kept back, so a full run can
+keep the computer busy. Kobble's test files each wait for a permit; Vitest is
 told its part (`VITEST_MAX_WORKERS`) when a check starts while others run.

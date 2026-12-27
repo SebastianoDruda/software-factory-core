@@ -25,16 +25,17 @@ const IMPORT_WORDS = [
   /(?<![\w.])import\s+["']([^"'\n]+)["']/g,
   /(?<![\w.])require\s*\(\s*["']([^"'\n]+)["']/g,
 ];
-// A file that only passes on what others export (a package's index).
+// What a file passes on of others; a package's index does nothing else.
 const PASSED_ON = /(?<![\w.])export\b[^'";]*?\bfrom\s*["'][^"'\n]+["'];?/g;
+const LISTED = /^export\s*\{([^}]*)\}(?!\s*from\b)/gm;
 const EXPORTED =
   /^export\s+(?:default\s+)?(?:declare\s+)?(?:async\s+)?(?:function\*?|const|let|var|class|enum)\s+([\w$]+)/gm;
 
 export const isTestFile = (file: string) => TEST_NAME.test(file);
 
 // The test files near the changed ones, sorted: the changed tests, and those
-// that import a changed file, also through an index file when they use a name
-// that file exports. When no test imports one, those one import further away.
+// that import a changed file, also through a file that passes it on when they
+// use a name it exports. When no test imports one, those one import further away.
 export function nearTests(tree: Tree, changed: string[]): string[] {
   const resolve = resolver(tree);
   const known = new Map<string, FileFacts>();
@@ -50,16 +51,15 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
   // An index file only passes on: a change to it says nothing about which
   // tests are near (the type check sees it).
   const wanted = new Set(changed.filter((file) => !look(file).passes));
-  // What a file imports, an index file replaced by those it passes on whose
-  // names the test mentions.
+  // What a file imports, and what those pass on whose names the test
+  // mentions; a file that only passes on is left out itself.
   const used = (test: string, file: string): string[] =>
-    look(file).imports.flatMap((to) =>
-      look(to).passes
-        ? behind(to, look).filter((one) =>
-            mentions(look(test).text, look(one).names),
-          )
-        : [to],
-    );
+    look(file).imports.flatMap((to) => [
+      ...(look(to).passes ? [] : [to]),
+      ...behind(to, look).filter((one) =>
+        mentions(look(test).text, look(one).names),
+      ),
+    ]);
   const tests = tree.files.filter(isTestFile);
   const own = tests.filter((test) => wanted.has(test));
   let near = tests.filter((test) =>
@@ -77,6 +77,7 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
 type FileFacts = {
   text: string;
   imports: string[];
+  passedOn: string[];
   // It only passes on what others export.
   passes: boolean;
   // What it exports itself.
@@ -87,17 +88,34 @@ function factsOf(file: string, text: string, resolve: Resolve): FileFacts {
   return {
     text,
     imports: importsOf(file, text, resolve),
+    passedOn: importsOf(
+      file,
+      (text.match(PASSED_ON) ?? []).join("\n"),
+      resolve,
+    ),
     passes: onlyPassesOn(text),
-    names: [...text.matchAll(EXPORTED)].map((match) => match[1] ?? ""),
+    names: namesExported(text),
   };
 }
 
-// What an index file passes on, through further index files too.
-function behind(index: string, look: (file: string) => FileFacts): string[] {
-  const seen = new Set([index]);
-  for (const one of seen)
-    if (look(one).passes) for (const next of look(one).imports) seen.add(next);
-  seen.delete(index);
+// The names a file exports itself: declared so, or listed afterwards.
+function namesExported(text: string): string[] {
+  const listed = [...text.matchAll(LISTED)].flatMap((match) =>
+    (match[1] ?? "")
+      .split(",")
+      .map((one) => one.trim().split(/\s+/).at(-1) ?? ""),
+  );
+  return [
+    ...[...text.matchAll(EXPORTED)].map((match) => match[1] ?? ""),
+    ...listed,
+  ].filter((name) => name !== "" && name !== "default");
+}
+
+// What a file passes on of others, through further files too.
+function behind(from: string, look: (file: string) => FileFacts): string[] {
+  const seen = new Set([from]);
+  for (const one of seen) for (const next of look(one).passedOn) seen.add(next);
+  seen.delete(from);
   return [...seen];
 }
 

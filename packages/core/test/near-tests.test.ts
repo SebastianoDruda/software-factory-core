@@ -56,3 +56,18 @@ test("when no test imports a file, those one import further, a shortcut followed
   ]);
   assert.deepEqual(near(["README.md"]), []);
 });
+
+test("what a file with code of its own passes on is followed too", () => {
+  const more = {
+    "packages/core/src/index.ts": `export * from "./parts.ts";`,
+    "packages/core/src/parts.ts": `export { money } from "./money.ts";
+export function parts() {}`,
+    "packages/core/src/money.ts": `const money = 1;
+export { money };`,
+    "packages/core/test/money.test.ts": `import { money } from "../src/index.ts";
+money;`,
+  };
+  assert.deepEqual(near(["packages/core/src/money.ts"], more), [
+    "packages/core/test/money.test.ts",
+  ]);
+});
