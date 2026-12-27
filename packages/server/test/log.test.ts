@@ -183,3 +183,31 @@ test("a day of five builds is small and quick to write", (t) => {
   const size = readFileSync(join(logFolderIn(home), file ?? "")).length;
   assert.ok(size < 250_000, `${String(size)} bytes for 1000 lines`);
 });
+
+test("the command takes a project by the name Kobble shows for it", async (t) => {
+  const home = newHome();
+  const before = process.env["SOFTWARE_FACTORY_HOME"];
+  process.env["SOFTWARE_FACTORY_HOME"] = home;
+  t.after(() => {
+    closeLog();
+    if (before === undefined) delete process.env["SOFTWARE_FACTORY_HOME"];
+    else process.env["SOFTWARE_FACTORY_HOME"] = before;
+  });
+  writeFileSync(
+    join(home, "projects.json"),
+    JSON.stringify({
+      projects: [
+        { id: "acme", name: "Acme", folder: "/x/acme-app", color: "indigo" },
+      ],
+    }),
+  );
+  openLog({ home });
+  logEvent({ what: "card.paused", why: "Pause", project: "acme-app" });
+  for (const typed of ["Acme", "acme-app"]) {
+    const out: string[] = [];
+    await topCommand(["log", "--project", typed], home, (line) =>
+      out.push(line),
+    );
+    assert.match(out.join("\n"), /Pause/, typed);
+  }
+});
