@@ -5,10 +5,8 @@ import { test } from "node:test";
 
 import { readFindings } from "../src/extensions/factory/looking-back/look-back.ts";
 import { scrubbed, teamsIn, teamWordsOf } from "../src/feedback/team-words.ts";
-import {
-  sessionDigest,
-  sleptIn,
-} from "../src/extensions/factory/looking-back/traces.ts";
+import { sessionDigest } from "../src/extensions/factory/looking-back/traces.ts";
+import { sleptIn } from "../src/extensions/factory/looking-back/slept.ts";
 import { at, folder, TEAM } from "./looking-back-world.ts";
 
 // What looking back reads: a run's trace as a digest (the long calls, the

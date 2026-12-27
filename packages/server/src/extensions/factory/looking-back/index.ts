@@ -12,14 +12,8 @@ import { teamWordsOf } from "../../../feedback/team-words.ts";
 import type { Host } from "../../../plugs/extension.ts";
 import { LookingBack } from "./looking-back.ts";
 import { lookingBackRoutes } from "./routes.ts";
-import {
-  claudeHome,
-  copiesOf,
-  readRuns,
-  sessionFolders,
-  sleptIn,
-  type Slept,
-} from "./traces.ts";
+import { type Slept, sleptIn } from "./slept.ts";
+import { claudeHome, copiesOf, readRuns, sessionFolders } from "./traces.ts";
 
 const EVERY_MS = 10 * 60_000;
 

@@ -72,6 +72,10 @@ A card joins the line on its own when it merges by itself and:
 - Mimic changed its code, so the line runs the tests;
 - another merge is already waiting.
 
+The build's **Merge** step then says "Not merged yet" and why, in the run's
+[history](factory-history.md). The merge job is a run of its own, not a second
+try of the card.
+
 A merge needs no place in **Cards at once**, and runs while Bolt is switched
 off or waiting to restart. Kobble restarts only after it. A restart carries the
 line on, and another computer leaves the card alone. If Claude's usage limit is
