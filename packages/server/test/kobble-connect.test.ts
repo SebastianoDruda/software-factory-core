@@ -75,7 +75,7 @@ test("Connect checks the address with the token once, keeps both in .env, and ne
     );
     // It reads at once, and says when it reads next.
     let view = await factory.read<SignalsView>("/api/kobble/signals");
-    while (view.counts.new < 15)
+    while (view.counts.waiting < 15)
       view = await factory.read<SignalsView>("/api/kobble/signals");
     assert.equal(view.sync.address, url);
     assert.ok(view.sync.next);

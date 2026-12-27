@@ -49,7 +49,7 @@ Five times each: a broken card (5 of 5 said so and repaired it), a cut-off card 
 **For you to know**
 
 - Each time Doodle looks at the board it now takes about 10 seconds longer, and it often looks more than once in an answer.
-- Kobble's server had no "What must always work" list. The builder drafted four journeys in `packages/server/BLUEPRINT.md`: please check them.
+- Main now has its own "What must always work" list for Kobble's server, with seven journeys. It replaces the four the builder drafted. I kept all seven, added what only the draft had (the exploration board, the upgrade, serving a project's page), and shortened the wording so the page stays within its size limit. Please check those in `packages/server/BLUEPRINT.md`.
 - The copy has no `packages/server/.env` or `packages/dashboard/.env`. Nothing needed them; an `.env.example` for each would help.
 - The trials left explorations X-7, X-8, X-90 and X-200 to X-230 in the demo project.
 

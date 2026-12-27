@@ -27,11 +27,22 @@
 
 ## What must always work
 
-- A person starts Kobble on a project and reads its page and records.
-- An exploration's board keeps what the team and Doodle put on it.
-- A card sent to be built is built on its own branch, and only work whose
-  checks pass is pushed.
-- An upgrade brings a project's factory to the new release.
+- Signals are kept, sorted and handed to the board, and so are explorations,
+  never twice (`test/sieve.test.ts`, `test/backlog-buttons.test.ts`,
+  `test/hand-off-on-board.test.ts`).
+- Exploration boards keep what people and Doodle add (`test/explorations.test.ts`), and a To
+  do card is built on its branch, checked and waits in Review
+  (`test/builder.test.ts`).
+- A reviewed card is merged into main (`test/merge-job.test.ts`).
+- A new project gets through setup, and upgrades work (`test/setup-coach.test.ts`,
+  `test/upgrade.test.ts`).
+- Kobble serves a project's page and records, also to other apps over the app
+  API (`test/hub.test.ts`, `test/app-api.test.ts`).
+- Shipping releases what the page showed, with its notes, and runs the release
+  hook at its tag; a failed hook says so and can run again
+  (`test/releases.test.ts`, `test/release-hook.test.ts`).
+- Only the factory's page or the owner press buttons
+  (`test/owner-token.test.ts`).
 
 ## Layout
 
@@ -64,10 +75,8 @@ Tests may import any of it.
 
 ## Plugs and records
 
-Which plug each extension offers and uses, and whose each collection of
-records is: [plugs and slots](../../docs/reference/plugs-and-slots.md). A
-collection belongs to one extension, which alone reads and writes it;
-everyone else goes through its plug and copes with `null` (not installed).
+Who offers and uses each plug and slot, and who owns each record collection: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+An extension alone reads and writes its own records.
 
 ## The TypeScript package kit's rules
 
@@ -93,6 +102,7 @@ everyone else goes through its plug and copes with `null` (not installed).
 | A link's title and preview       | **open-graph-scraper** (`open-graph-scraper`)         | reads the page's Open Graph tags, refusing private nets  |
 | A theme's colours and its CSS    | **culori** (`culori`), **PostCSS** (`postcss`)        | reading colours and contrast, and parsing CSS            |
 | The core, kits and their checks  | the repository's own packages (`@software-factory/*`) | the factory's core, shared with every company            |
+| Reading GitHub's workflow files  | **yaml** (`yaml`)                                     | the widely used YAML parser                              |
 | A QR code for the page's address | **uqr** (`uqr`)                                       | small, no dependencies, draws the code as plain data     |
 | Pictures of a running page       | **Playwright** (`playwright-core`)                    | holds motion still; downloads no browser of its own      |
 

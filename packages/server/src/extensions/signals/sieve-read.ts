@@ -49,6 +49,9 @@ export function listTickets(deps: SieveDeps): string {
       one.topic ?? "no group",
       one.way ?? one.type,
       ...(touched(one) ? ["a person worked on it: only add to it"] : []),
+      ...(one.way && one.way !== "open" && !one.would
+        ? ["does not say yet what you would do (would)"]
+        : []),
     ].join("; ");
     return `${one.id} [${marks}] ${one.title} (signals ${one.signals.join(", ")})`;
   });
@@ -73,6 +76,7 @@ export function read(deps: SieveDeps, id: string): string {
       group.title,
       group.detail,
       group.why,
+      ...(group.would ? [`What you would do: ${group.would}`] : []),
       group.signals
         .map((one) => signalLine(signalOf(deps.store, one)))
         .join("\n"),

@@ -99,7 +99,7 @@ place in the sidebar: it lives only in the chat, its face drawn there
   out of interviews. It only suggests; a person decides
   ([decision 0052](../decisions/0052-sieve-goes-through-them-when-asked.md)).
   It is shown at work only while it goes through them; otherwise its card
-  says how many new signals wait for you. It also matches the feedback
+  says how much waits for you on Signals. It also matches the feedback
   board's posts to personas ([Sieve](features/signals/sieve.md)).
 
 ## Without a face

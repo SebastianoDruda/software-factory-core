@@ -14,7 +14,11 @@ import { after } from "node:test";
 
 import type { Claude, KobbleSignal, RunOptions } from "@software-factory/core";
 
-import type { NewSignal, SignalsPlug } from "../src/plugs/signals.ts";
+import type {
+  NewSignal,
+  OpenTicket,
+  SignalsPlug,
+} from "../src/plugs/signals.ts";
 import type { TeamWords } from "../src/feedback/team-words.ts";
 import {
   type Finding,
@@ -48,6 +52,7 @@ export function world(
     replies?: string[];
     kept?: object;
     team?: object;
+    tickets?: OpenTicket[];
   } = {},
 ) {
   const root = folder("retro");
@@ -76,6 +81,7 @@ export function world(
     },
   };
   const reported: NewSignal[] = [];
+  const added: { ticket: string; text: string }[] = [];
   const signals: SignalsPlug = {
     all: () => [],
     get: () => null,
@@ -89,6 +95,13 @@ export function world(
     },
     change: (signal) => signal,
     interviews: () => [],
+    waiting: () => 0,
+    tickets: () => options.tickets ?? [],
+    addToTicket: (ticket, signal) => {
+      if (!options.tickets?.some((one) => one.id === ticket)) return null;
+      added.push({ ticket, text: signal.text });
+      return { ...signal, id: `S-9${String(added.length)}`, already: null };
+    },
   };
   const posted: { title: string; body: string }[] = [];
   let changes = 0;
@@ -126,6 +139,7 @@ export function world(
     runs,
     asked,
     reported,
+    added,
     posted,
     changes: () => changes,
   };

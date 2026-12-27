@@ -128,7 +128,7 @@ const interviewViewSchema = z.object({
 export const signalsViewSchema = z.object({
   interviews: z.array(interviewViewSchema),
   signals: z.array(signalRowSchema),
-  counts: z.object({ new: z.number() }),
+  counts: z.object({ waiting: z.number() }),
   // Missing from a factory that is not restarted yet: it had something.
   heard: z.boolean().default(true),
   sync: syncViewSchema,

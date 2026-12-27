@@ -94,10 +94,14 @@ test("with several issues in one thing, the oldest is the card and the others ar
     [12, "not-needed"],
   ]);
   const said = calls.comments;
-  assert.deepEqual(said.slice(1), [
+  assert.deepEqual(said.slice(1, -1), [
     [9, "Moved into #7"],
     [12, "Moved into #7"],
   ]);
+  // And what Sieve would do, beside the goal.
+  const [on, suggestion] = said.at(-1) ?? [];
+  assert.equal(on, 7);
+  assert.match(String(suggestion), /Sieve's suggestion.*as it should/);
   // What the others said is not lost: it goes to the card as a comment.
   const [first] = said;
   assert.ok(first);

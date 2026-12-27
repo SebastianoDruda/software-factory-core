@@ -54,8 +54,8 @@
   "last": {
     "builder": "Hat Karte #{{number}} gebaut, „{{title}}“",
     "explorer": "Hat „{{title}}“ durchdacht",
-    "sorter_one": "{{count}} neues Signal wartet auf dich bei Signale",
-    "sorter_other": "{{count}} neue Signale warten auf dich bei Signale"
+    "sorter_one": "{{count}} wartet unter Signale auf dich",
+    "sorter_other": "{{count}} warten unter Signale auf dich"
   },
   "calm": {
     "support": "Beantwortet eine Frage",

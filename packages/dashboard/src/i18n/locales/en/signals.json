@@ -193,7 +193,8 @@
       "notTried": "Not tried out yet: if Try it out sees it, it is ready to hand off"
     },
     "recurring_one": "Recurring: fixed once before",
-    "recurring_other": "Recurring: fixed {{count}} times before"
+    "recurring_other": "Recurring: fixed {{count}} times before",
+    "would": "What I’d do:"
   },
   "repro": {
     "title": "How to reproduce ({{n}} moments recorded)",
