@@ -66,7 +66,7 @@ export function SignalDetail({
   const button = (what: Act, words: string, dark: boolean) => (
     <Button
       variant={dark ? "default" : "ring"}
-      size="pill"
+      size="sm"
       busy={busy === what}
       disabled={busy !== null}
       className={cn(what === "dismiss" && "ml-auto")}

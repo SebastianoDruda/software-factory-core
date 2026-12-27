@@ -3,7 +3,7 @@
 // it and from a card that was tried without it.
 
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, Smartphone } from "lucide-react";
+import { RefreshCw, Smartphone, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -62,7 +62,7 @@ export function PhoneNeed({ phone }: Readonly<{ phone: PhoneView }>) {
         {broken ? t(`phone.why.${broken.why ?? "other"}`) : t("phone.warning")}
       </p>
       <Button
-        size="pill-sm"
+        size="sm"
         className="mt-auto self-start"
         onClick={() => {
           setOpen(true);
@@ -123,13 +123,13 @@ export function PhoneDialog({ onClose }: Readonly<{ onClose: () => void }>) {
         ))}
         {problem && <p className="text-xs text-destructive">{problem}</p>}
         <Button
-          size="pill-sm"
-          variant="outline"
+          variant="ring"
           className="w-fit"
           onClick={() => {
             send(`${PATH}/dismiss`, {}, onClose);
           }}
         >
+          <EyeOff aria-hidden />
           {t("phone.notHere")}
         </Button>
       </DialogContent>
@@ -178,12 +178,7 @@ function OneKind({
           )}
         </div>
       )}
-      <Button
-        size="pill-sm"
-        className="w-fit"
-        busy={checking}
-        onClick={onCheck}
-      >
+      <Button className="w-fit" busy={checking} onClick={onCheck}>
         <RefreshCw aria-hidden className="size-3.5" />
         {checking ? t("phone.checking") : t("phone.check")}
       </Button>

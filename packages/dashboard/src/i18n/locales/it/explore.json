@@ -128,8 +128,6 @@
     "pasted": "Immagine incollata",
     "pastedFile": "File incollato",
     "openFile": "Apri",
-    "recommended": "Consigliata",
-    "recommendsThis": "Il kobold consiglia questa",
     "usualState": "normali",
     "situation": "Stato",
     "leftOut": "Non mostrata: {{screen}} ({{why}})",
@@ -327,7 +325,7 @@
   "goal": {
     "title": "Una domanda mentre si costruiva #{{number}}",
     "found": "Cosa è emerso",
-    "suggested": "Risposta suggerita",
+    "answer": "Risposta",
     "agree": "D’accordo, si va avanti"
   },
   "agents": {

@@ -85,7 +85,7 @@ function Suggested({
               </span>
             </span>
             <Button
-              size="icon-xs"
+              size="icon-sm"
               variant="ghost"
               aria-label={t("testing.access.leaveOut", { name: one.name })}
               onClick={() => {
@@ -98,7 +98,7 @@ function Suggested({
         ))}
       </ul>
       <Button
-        size="pill-sm"
+        size="sm"
         className="w-fit"
         busy={access.busy}
         disabled={kept.length === 0}

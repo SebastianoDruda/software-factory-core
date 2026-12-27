@@ -18,8 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Pick, WhichWork } from "../pick";
 import { StageMapping } from "../stage-map";
 
-export const SMALL = "h-9 justify-self-start px-3 text-[13px]";
-
 // The repository and its owner's board, from lists; then the check.
 export function BoardPicker({
   connected,
@@ -77,13 +75,13 @@ export function BoardPicker({
       <WhichWork value={label} onPick={choice.setLabel} noun="cards" />
       {problem && <ProblemBox title={t("connect.didNotWork")} text={problem} />}
       {problem?.includes("allow it") && (
-        <Button variant="outline" className={SMALL} onClick={onAllow}>
+        <Button variant="ring" className="justify-self-start" onClick={onAllow}>
           <KeyRound aria-hidden />
           {t("connect.github.allow")}
         </Button>
       )}
       <Button
-        className="h-10 justify-self-start px-4"
+        className="justify-self-start"
         disabled={!repository || !board || checking}
         onClick={() => connect()}
       >

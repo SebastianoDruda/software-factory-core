@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { FIELD } from "@/lib/field-style";
 import { useRead } from "@/api/query";
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +14,6 @@ import {
 } from "./run-history-schema";
 
 const PAGE_SIZE = 25;
-const field = "rounded-md border border-border bg-card px-2 py-1 text-[13px]";
 const dateOf = (value: string) => new Date(value).toLocaleString();
 
 export function RunHistory({ card }: Readonly<{ card: number | null }>) {
@@ -69,7 +69,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
           <div className="flex justify-end gap-2">
             {offset > 0 && (
               <Button
-                size="pill-sm"
+                size="sm"
                 onClick={() => {
                   setOffset(offset - PAGE_SIZE);
                 }}
@@ -80,7 +80,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
             )}
             {offset + PAGE_SIZE < data.count && (
               <Button
-                size="pill-sm"
+                size="sm"
                 onClick={() => {
                   setOffset(offset + PAGE_SIZE);
                 }}
@@ -117,7 +117,7 @@ function HistoryFilters({
         <label key={name} className="grid gap-1 text-xs">
           {t(`factory.history.${name}`)}
           <input
-            className={field}
+            className={FIELD}
             name={name}
             type={type}
             min={name === "card" ? 1 : undefined}
@@ -128,7 +128,7 @@ function HistoryFilters({
       <label className="grid gap-1 text-xs">
         {t("factory.history.reasonLabel")}
         <select
-          className={field}
+          className={FIELD}
           name="reason"
           defaultValue={chosen.get("reason") ?? ""}
         >
@@ -140,7 +140,7 @@ function HistoryFilters({
           ))}
         </select>
       </label>
-      <Button size="pill-sm" type="submit">
+      <Button size="sm" type="submit">
         <ListFilter aria-hidden className="size-3.5" />
         {t("factory.history.apply")}
       </Button>

@@ -6,6 +6,8 @@
 
 **Use it for:** A thing is in a special state a person should notice.
 
+**Instead:** for a normal state, nothing; for something that went wrong, a [problem box](problem-box.md).
+
 ## Examples
 
 ```tsx example: The special cases, each with an icon and a few words
@@ -32,6 +34,11 @@
 ```tsx not: A chip Building in the column Building
 <StatusSign kind="building" tint="blue" words="Building" />
 ```
+
+## Sizes and kinds
+
+One size. The colour says the kind: blue at work, amber asks you, grey paused,
+red a clash.
 
 ## Rules
 

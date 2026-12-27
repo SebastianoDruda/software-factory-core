@@ -152,8 +152,7 @@ function Saving({
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          size="sm"
-          variant={changed ? "default" : "outline"}
+          variant={changed ? "default" : "ring"}
           onClick={() => form.save()}
           disabled={!changed}
         >
@@ -170,8 +169,7 @@ function Saving({
           running.map((part) => (
             <Button
               key={part.id}
-              variant="outline"
-              className="h-9 px-3 text-[13px]"
+              variant="ring"
               onClick={() =>
                 post(`/api/parts/${encodeURIComponent(part.id)}/restart`)
               }

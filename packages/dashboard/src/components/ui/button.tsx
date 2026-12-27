@@ -4,39 +4,36 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
+// The sizes and kinds the design guide names (docs/reference/ui/components/
+// button.md), and no others: everything in one row has one height. On a
+// finger screen the press area is at least 40px, also when the button looks
+// smaller (the invisible ::after, measured inside a 1px border).
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-[10px] text-[13px] font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 pointer-coarse:after:absolute pointer-coarse:after:content-[''] [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20",
-        outline:
-          "border border-border bg-card text-foreground hover:bg-surface",
-        blue: "bg-blue text-blue-foreground hover:bg-blue/90",
         ring: "border border-border bg-card text-foreground hover:bg-surface",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        grey: "bg-secondary text-foreground hover:bg-[#e7e8ee]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        blue: "bg-blue text-blue-foreground hover:bg-blue/90",
       },
       size: {
-        default: "h-8 rounded-lg px-3 py-1.5 has-[>svg]:px-2.5",
-        xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-[30px] gap-1.5 px-[11px] text-xs has-[>svg]:px-2.5",
-        lg: "h-10 px-6 has-[>svg]:px-4",
-        pill: "h-8 gap-1.5 rounded-lg px-3 text-[13px] font-medium",
-        "pill-sm": "h-7 gap-1.5 rounded-md px-2.5 text-xs font-medium",
-        icon: "size-9",
-        "icon-xs": "size-6 rounded-md [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8",
-        "icon-lg": "size-10",
+        default:
+          "h-8 px-3 text-[13px] has-[>svg]:px-2.5 pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[5px] [&_svg:not([class*='size-'])]:size-4",
+        sm: "h-7 px-2.5 text-xs has-[>svg]:px-2 pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px] [&_svg:not([class*='size-'])]:size-3.5",
+        icon: "size-8 text-[13px] pointer-coarse:after:-inset-[5px] [&_svg:not([class*='size-'])]:size-4",
+        "icon-sm":
+          "size-7 text-xs pointer-coarse:after:-inset-[7px] [&_svg:not([class*='size-'])]:size-3.5",
       },
+      // Only the send arrow and the microphone of a chat are round.
+      round: { true: "rounded-full", false: "" },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
+      round: false,
     },
   },
 );
@@ -49,6 +46,7 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  round = false,
   asChild = false,
   busy = false,
   children,
@@ -75,7 +73,7 @@ function Button({
       data-size={size}
       aria-busy={busy || undefined}
       disabled={disabled || busy}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, round, className }))}
       onClick={press}
       {...props}
     >

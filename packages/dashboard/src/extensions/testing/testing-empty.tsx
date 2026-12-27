@@ -1,7 +1,7 @@
 // Testing before anything: what a person gets, Start, and quietly the way
 // past it. Opening it starts nothing.
 
-import { Play } from "lucide-react";
+import { Play, SkipForward } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { Face } from "@/api/client";
@@ -33,18 +33,18 @@ export function TestingEmpty({
         title={t("testing.empty.title")}
         text={t("testing.empty.text")}
         action={
-          <Button size="pill" busy={access.busy} onClick={access.check}>
+          <Button busy={access.busy} onClick={access.check}>
             <Play aria-hidden />
             {t("testing.empty.start")}
           </Button>
         }
         quiet={
           <Button
-            size="pill"
             variant="ghost"
             className="text-muted-foreground"
             onClick={onSkip}
           >
+            <SkipForward aria-hidden />
             {t("testing.empty.skip")}
           </Button>
         }

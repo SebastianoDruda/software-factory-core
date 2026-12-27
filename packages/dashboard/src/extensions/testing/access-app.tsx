@@ -52,8 +52,8 @@ export function AppRow({
       )}
       {lacks && app.card === null && !state.running && (
         <Button
-          size="pill-sm"
-          variant="outline"
+          size="sm"
+          variant="ring"
           className="w-fit"
           busy={access.busy}
           onClick={() => {

@@ -31,7 +31,7 @@ export function ArrangeButton({
 }: Readonly<{ editing: boolean; onClick: () => void }>) {
   const t = useTranslation().t;
   return (
-    <Button variant="ring" size="pill" onClick={onClick}>
+    <Button variant="ring" onClick={onClick}>
       {editing ? <Check aria-hidden /> : <LayoutGrid aria-hidden />}
       {editing ? t("home.arrange.done") : t("home.arrange.arrange")}
     </Button>

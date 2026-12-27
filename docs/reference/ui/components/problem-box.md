@@ -6,6 +6,8 @@
 
 **Use it for:** An action failed, or something can't be read.
 
+**Instead:** for work that is stuck or waits, [stuck, paused, failed](../patterns/stuck.md); for a mistake in a field, the line under it ([field](field.md)).
+
 ## Examples
 
 ```tsx example: A problem
@@ -35,6 +37,10 @@
 ```tsx not: That did not work
 <ProblemBox title="That did not work" text="Something went wrong." />
 ```
+
+## Sizes and kinds
+
+Red for a problem, amber (`warning`) for something that may not work as meant.
 
 ## Rules
 

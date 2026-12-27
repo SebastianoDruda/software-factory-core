@@ -56,7 +56,7 @@ export function ChangeBox({
       />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <Button
-        size="pill-sm"
+        size="sm"
         className="w-fit"
         busy={sending}
         disabled={text.trim() === ""}

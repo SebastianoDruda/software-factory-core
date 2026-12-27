@@ -286,7 +286,7 @@ function PersonaForm({
       <label className="grid gap-1 text-xs text-muted-foreground">
         {t("setup.cards.who")}
         <input
-          className="h-9 rounded-lg bg-ground px-3 text-[13px] text-foreground outline-none aria-invalid:ring-1 aria-invalid:ring-destructive"
+          className="h-8 rounded-lg bg-ground px-3 text-[13px] text-foreground outline-none aria-invalid:ring-1 aria-invalid:ring-destructive"
           placeholder={t("setup.cards.whoExample")}
           {...markOf(who, whyNot)}
           {...form.register("title")}
@@ -304,14 +304,13 @@ function PersonaForm({
       <div className="flex gap-2">
         <Button
           type="submit"
-          size="pill-sm"
           busy={form.formState.isSubmitting}
           disabled={!form.formState.isValid}
         >
           <Plus aria-hidden />
           {t("setup.cards.add")}
         </Button>
-        <Button type="button" size="pill-sm" variant="ring" onClick={onDone}>
+        <Button type="button" variant="ring" onClick={onDone}>
           <X aria-hidden />
           {t("setup.cards.cancel")}
         </Button>

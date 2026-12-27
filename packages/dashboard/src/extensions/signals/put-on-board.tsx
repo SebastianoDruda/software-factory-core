@@ -2,13 +2,13 @@
 // them on the board, once: this says how many there are and how many issues
 // that makes (one that is somebody's own issue already makes none).
 
+import { ListPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/ui/button";
 import { messageOf, post, type SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
-
-import { PillButton } from "./sieve-bits";
 
 export function PutOnBoard({
   groups,
@@ -47,9 +47,10 @@ export function PutOnBoard({
           issues: t("signals.sieve.board.issues", { count: made }),
         })}
       </p>
-      <PillButton tone="grey" busy={busy} onClick={put}>
+      <Button size="sm" variant="grey" busy={busy} onClick={put}>
+        <ListPlus aria-hidden />
         {busy ? t("signals.sieve.board.putting") : t("signals.sieve.board.put")}
-      </PillButton>
+      </Button>
     </div>
   );
 }

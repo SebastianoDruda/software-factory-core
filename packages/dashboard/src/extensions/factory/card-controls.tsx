@@ -67,7 +67,7 @@ export function CardControls({
         {controls === "held" && <HeldButtons act={act} />}
         {controls === "paused" && (
           <Button
-            size="pill-sm"
+            size="sm"
             busy={waiting === "carry-on"}
             onClick={() => act("carry-on")}
           >
@@ -79,8 +79,8 @@ export function CardControls({
         )}
         {controls === "running" && (
           <Button
-            size="pill-sm"
-            variant="outline"
+            size="sm"
+            variant="ring"
             busy={pausing}
             onClick={() => act("pause")}
           >
@@ -101,15 +101,11 @@ function HeldButtons({
   const t = useTranslation().t;
   return (
     <>
-      <Button size="pill-sm" onClick={() => act("resume")}>
+      <Button size="sm" onClick={() => act("resume")}>
         <Play aria-hidden className="size-3.5" />
         {t("factory.pause.resume")}
       </Button>
-      <Button
-        size="pill-sm"
-        variant="outline"
-        onClick={() => act("back-to-todo")}
-      >
+      <Button size="sm" variant="ring" onClick={() => act("back-to-todo")}>
         <Undo2 aria-hidden className="size-3.5" />
         {t("factory.pause.backToTodo")}
       </Button>
@@ -130,7 +126,7 @@ function BuildHere({
   const t = useTranslation().t;
   return (
     <Button
-      size="pill-sm"
+      size="sm"
       busy={busy}
       title={t("factory.pause.buildHereWhy", { who })}
       onClick={onClick}

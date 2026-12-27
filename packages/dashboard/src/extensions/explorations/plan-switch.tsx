@@ -18,7 +18,7 @@ export function PlanSwitch({
   const written = useJustWritten(plan);
   const Icon = showing ? Kanban : ClipboardList;
   return (
-    <Button variant="ring" size="pill-sm" onClick={onSwitch}>
+    <Button variant="ring" onClick={onSwitch}>
       <Icon aria-hidden />
       <span className="max-sm:sr-only">
         {showing ? t("explore.card.back") : t("explore.card.open")}

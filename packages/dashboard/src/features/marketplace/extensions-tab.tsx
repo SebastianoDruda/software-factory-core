@@ -191,7 +191,7 @@ export function InstallButton({
 }: Readonly<{ onInstall: () => Promise<unknown> }>) {
   const t = useTranslation().t;
   return (
-    <Button size="pill" onClick={onInstall}>
+    <Button size="sm" onClick={onInstall}>
       <Download aria-hidden />
       {t("market.install")}
     </Button>

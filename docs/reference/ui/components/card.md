@@ -6,10 +6,27 @@
 
 **Use it for:** One thing among others: a signal, a piece of work, a persona.
 
+**Instead:** for a row in one list, a [list](../patterns/list.md) with dividers; for settings, a [settings card](settings-card.md).
+
 ## Examples
 
 ```tsx example: A card of the Factory board
 <BoardCard title="The order list forgets its filter" />
+```
+
+```tsx example: The frame, with a head and a button
+<Card className="w-full max-w-[290px] gap-3 py-4 text-left">
+  <CardHeader className="px-4">
+    <CardTitle className="text-[15px]">Release 1.4.3</CardTitle>
+    <CardAction>
+      <Button variant="ring" size="sm">
+        <Pencil />
+        Change
+      </Button>
+    </CardAction>
+  </CardHeader>
+  <CardContent className="px-4 text-[13px]">Two fixes are ready.</CardContent>
+</Card>
 ```
 
 ## Good and not
@@ -57,6 +74,12 @@
 </div>
 ```
 
+## Sizes and kinds
+
+- A board card or a list's card: the thing itself.
+- The frame (`Card`, `CardHeader`, `CardTitle`, `CardContent`): a box with a
+  head, around anything else. Its buttons are small.
+
 ## Rules
 
 - Only what helps to choose it: its type as an icon, its title, at most one short line. The full story is there when it is opened.
@@ -64,4 +87,5 @@
 - Show the thing itself where there is a picture of it.
 - A special state gets a [status sign](status-sign.md); a normal one gets nothing.
 
-**See:** `packages/dashboard/src/extensions/factory/board-card.tsx`, `packages/dashboard/src/extensions/signals/thing-row.tsx`
+**See:** `packages/dashboard/src/extensions/factory/board-card.tsx`,
+`packages/dashboard/src/extensions/signals/thing-row.tsx`, the frame `packages/dashboard/src/components/ui/card.tsx`

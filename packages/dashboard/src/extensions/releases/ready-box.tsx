@@ -2,7 +2,7 @@
 // dark button, what is in it (with a line to change it in words), and
 // folded, what was merged and what shipping does.
 
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { ReleasesView } from "@/api/client";
@@ -52,14 +52,11 @@ export function ReadyBox({
             </h2>
             <NumberLine view={view} />
           </div>
-          <Button
-            variant="default"
-            size="pill"
-            disabled={action.working}
-            onClick={ship}
-          >
-            {action.working && (
+          <Button disabled={action.working} onClick={ship}>
+            {action.working ? (
               <LoaderCircle aria-hidden className="animate-spin" />
+            ) : (
+              <Package aria-hidden />
             )}
             {action.working
               ? t("releases.shipping")

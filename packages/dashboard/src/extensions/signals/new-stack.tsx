@@ -6,9 +6,10 @@ import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { PillButton, SieveFace } from "./sieve-bits";
+import { SieveFace } from "./sieve-bits";
 
 const CARD = "rounded-[14px] border border-border bg-panel";
 
@@ -46,10 +47,10 @@ export function NewStack({
         <p className="m-0 min-w-0 flex-1 text-[14px] font-medium">
           {words.join(t("signals.sieve.and"))}
         </p>
-        <PillButton tone="blue" onClick={onGo}>
+        <Button size="sm" variant="blue" onClick={onGo}>
           <Play aria-hidden className="size-3.5" />
           {t("signals.sieve.go")}
-        </PillButton>
+        </Button>
       </div>
     </section>
   );

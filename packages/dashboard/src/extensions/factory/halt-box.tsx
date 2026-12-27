@@ -2,7 +2,7 @@
 // the programs said behind Show details, its lines kept
 // (docs/reference/ui/patterns/stuck.md). No answer box: nothing is asked.
 
-import { CircleHelp } from "lucide-react";
+import { ChevronDown, CircleHelp } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,7 +13,15 @@ export function HaltBox({
   halt,
   mark = false,
   action,
-}: Readonly<{ halt: Halt; mark?: boolean; action?: ReactNode }>) {
+  dialog = false,
+}: Readonly<{
+  halt: Halt;
+  mark?: boolean;
+  action?: ReactNode;
+  // In a dialog its buttons are normal, like the ones under them; the
+  // action passed in takes the same size.
+  dialog?: boolean;
+}>) {
   const t = useTranslation().t;
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
@@ -33,7 +41,7 @@ export function HaltBox({
           </p>
         </div>
       </div>
-      <Details detail={halt.detail} action={action} />
+      <Details detail={halt.detail} action={action} dialog={dialog} />
     </div>
   );
 }
@@ -41,7 +49,8 @@ export function HaltBox({
 function Details({
   detail,
   action,
-}: Readonly<{ detail: string; action: ReactNode }>) {
+  dialog,
+}: Readonly<{ detail: string; action: ReactNode; dialog: boolean }>) {
   const t = useTranslation().t;
   const [open, setOpen] = useState(false);
   if (!action && !detail) return null;
@@ -51,13 +60,14 @@ function Details({
         {action}
         {detail && (
           <Button
-            size="pill"
+            size={dialog ? "default" : "sm"}
             variant="ghost"
             aria-expanded={open}
             onClick={() => {
               setOpen(!open);
             }}
           >
+            <ChevronDown aria-hidden className={open ? "rotate-180" : ""} />
             {t(open ? "factory.halt.hide" : "factory.halt.show")}
           </Button>
         )}

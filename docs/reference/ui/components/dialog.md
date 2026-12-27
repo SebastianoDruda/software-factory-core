@@ -6,6 +6,8 @@
 
 **Use it for:** One short thing, then back to the page. Or a yes before something hard to take back.
 
+**Instead:** for reading one item while its list stays, a [side panel](side-panel.md); for the result of an action, a [toast](toast.md).
+
 ## Examples
 
 ```tsx example: As big as what is in it
@@ -13,10 +15,8 @@
   <p className="text-[15px] leading-tight font-semibold">Delete #12?</p>
   <p className="text-[13px] text-muted-foreground">Its branch goes too.</p>
   <div className="flex justify-end gap-2">
-    <Button variant="ring" size="pill">
-      Cancel
-    </Button>
-    <Button size="pill">
+    <Button variant="ring">Cancel</Button>
+    <Button>
       <Trash2 />
       Delete #12
     </Button>
@@ -37,10 +37,8 @@
   <p className="text-[15px] leading-tight font-semibold">Delete #12?</p>
   <p className="text-[13px] text-muted-foreground">Its branch goes too.</p>
   <div className="flex justify-end gap-2">
-    <Button variant="ring" size="pill">
-      Cancel
-    </Button>
-    <Button size="pill">
+    <Button variant="ring">Cancel</Button>
+    <Button>
       <Trash2 />
       Delete #12
     </Button>
@@ -52,13 +50,16 @@
 <div className="grid w-full max-w-[290px] gap-3 rounded-lg border bg-background p-4 text-left shadow-lg">
   <p className="text-[15px] leading-tight font-semibold">Are you sure?</p>
   <div className="flex justify-end gap-2">
-    <Button variant="ring" size="pill">
-      No
-    </Button>
-    <Button size="pill">Yes</Button>
+    <Button variant="ring">No</Button>
+    <Button>Yes</Button>
   </div>
 </div>
 ```
+
+## Sizes and kinds
+
+As wide as what is in it. Its buttons are normal size: Cancel `ring`, the yes
+dark. `Confirm` asks yes or no; `Dialog` holds a short form.
 
 ## Rules
 

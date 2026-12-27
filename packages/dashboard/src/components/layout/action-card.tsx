@@ -35,7 +35,7 @@ export function ActionCard({
           <p className="truncate text-muted-foreground">{did.detail}</p>
         )}
       </div>
-      <Button size="pill-sm" variant="outline" asChild>
+      <Button size="sm" variant="ring" asChild>
         <Link to={signal ? signalPath(did.id) : cardPath(did.number)}>
           <ArrowRight aria-hidden className="size-3.5" />
           {t("support.did.open")}

@@ -108,8 +108,8 @@ export function FrozenBox({
       </div>
       {commit && (
         <Button
-          size="xs"
-          variant="outline"
+          size="sm"
+          variant="ring"
           className="justify-self-start"
           disabled={!acts.can}
           title={t("explore.board.ideas.goBackHint")}

@@ -9,7 +9,7 @@ import { Popover } from "radix-ui";
 import { type KeyboardEvent, type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { FIELD } from "@/lib/field-style";
+import { FIELD, FIELD_SMALL } from "@/lib/field-style";
 import { cn } from "@/lib/utils";
 
 export type ComboOption = { value: string; label: string };
@@ -24,6 +24,7 @@ export function Combobox({
   placeholder,
   label,
   disabled = false,
+  size,
   className,
 }: Readonly<{
   id?: string;
@@ -34,6 +35,7 @@ export function Combobox({
   // Said to a screen reader when there is no visible label.
   label?: string;
   disabled?: boolean;
+  size?: "default" | "sm";
   className?: string;
 }>) {
   const t = useTranslation().t;
@@ -46,12 +48,9 @@ export function Combobox({
     <Popover.Root open={open} onOpenChange={toggle}>
       <Popover.Trigger asChild disabled={disabled}>
         <Field
-          id={id}
-          open={open}
-          label={label}
+          {...{ id, open, label, size, className }}
           text={chosen?.label ?? null}
           placeholder={placeholder ?? t("words.combo.choose")}
-          className={className}
         />
       </Popover.Trigger>
       <Popover.Portal>
@@ -108,6 +107,7 @@ function Field({
   label,
   text,
   placeholder,
+  size,
   className,
   ...trigger
 }: Readonly<{
@@ -116,6 +116,7 @@ function Field({
   label: string | undefined;
   text: string | null;
   placeholder: string;
+  size: "default" | "sm" | undefined;
   className: string | undefined;
 }>) {
   return (
@@ -127,8 +128,8 @@ function Field({
       aria-expanded={open}
       aria-label={label}
       className={cn(
-        FIELD,
-        "flex items-center justify-between gap-2 text-left",
+        size === "sm" ? FIELD_SMALL : FIELD,
+        "relative flex items-center justify-between gap-2 text-left pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px] pointer-coarse:after:content-['']",
         className,
       )}
     >

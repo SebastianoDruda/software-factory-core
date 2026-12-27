@@ -34,23 +34,20 @@ export function CloseCard({
       {closing ? (
         <>
           <Button
-            size="pill-sm"
-            variant="outline"
+            variant="ring"
             onClick={() => send("/api/work/close", { why: "done" })}
           >
             <Check aria-hidden />
             {t("builder.stuck.alreadyDone")}
           </Button>
           <Button
-            size="pill-sm"
-            variant="outline"
+            variant="ring"
             onClick={() => send("/api/work/close", { why: "not-needed" })}
           >
             <CircleX aria-hidden />
             {t("builder.stuck.notNeeded")}
           </Button>
           <Button
-            size="pill-sm"
             variant="ghost"
             onClick={() => {
               setClosing(false);
@@ -64,7 +61,6 @@ export function CloseCard({
         <>
           {one.heldIn?.clean && (
             <Button
-              size="pill-sm"
               variant="ghost"
               onClick={() => send("/api/work/take-back", {})}
             >
@@ -73,7 +69,6 @@ export function CloseCard({
             </Button>
           )}
           <Button
-            size="pill-sm"
             variant="ghost"
             onClick={() => {
               setClosing(true);

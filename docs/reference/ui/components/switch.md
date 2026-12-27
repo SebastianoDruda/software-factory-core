@@ -6,6 +6,8 @@
 
 **Use it for:** A setting that is on or off.
 
+**Instead:** for one of several, [choice](choice.md); for something that needs a sign-in or a key first, a row with its button, as below.
+
 ## Examples
 
 ```tsx example: Works at once, with no Save
@@ -37,9 +39,12 @@
 ```
 
 ```tsx good: Says why, with the way out right there
-<div className="flex items-center gap-3 text-[13px]">
-  <span>Slack: Not connected</span>
-  <Button variant="ring">
+<div className="flex w-full items-center justify-between gap-4 text-left text-[13px]">
+  <span>
+    Slack
+    <span className="block text-xs text-muted-foreground">Not connected</span>
+  </span>
+  <Button variant="ring" size="sm">
     <Plug />
     Connect
   </Button>
@@ -52,6 +57,11 @@
   <Switch disabled />
 </label>
 ```
+
+## Sizes and kinds
+
+One switch, on or off. In a row of settings its name is at the left and the
+switch at the right.
 
 ## Rules
 

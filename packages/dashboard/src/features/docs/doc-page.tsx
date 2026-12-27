@@ -62,14 +62,14 @@ function Actions({
         label={t("docs.copyPage")}
         words={t("docs.copyPage")}
       />
-      <Button type="button" variant="ring" size="pill-sm" onClick={onToggle}>
+      <Button type="button" variant="ring" onClick={onToggle}>
         {asText ? <Eye aria-hidden /> : <FileText aria-hidden />}
         {asText ? t("docs.viewPage") : t("docs.viewMarkdown")}
       </Button>
       {beside.map(
         ({ page, label, Icon }) =>
           page && (
-            <Button key={label} asChild variant="ring" size="icon-sm">
+            <Button key={label} asChild variant="ring" size="icon">
               <Link
                 to={page.to}
                 aria-label={t(label, { title: page.title })}

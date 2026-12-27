@@ -169,10 +169,11 @@ function PlanBar({
       <span className="ml-auto flex flex-wrap gap-2">
         {editing ? (
           <>
-            <Button variant="ghost" size="pill-sm" onClick={onCancel}>
+            <Button variant="ghost" size="sm" onClick={onCancel}>
               {t("explore.card.cancel")}
             </Button>
-            <Button size="pill-sm" busy={saving} onClick={onSave}>
+            <Button size="sm" busy={saving} onClick={onSave}>
+              <Check aria-hidden />
               {t("explore.card.save")}
             </Button>
           </>
@@ -181,7 +182,7 @@ function PlanBar({
             {spec && (
               <Button
                 variant="ring"
-                size="pill-sm"
+                size="sm"
                 onClick={() =>
                   navigator.clipboard.writeText(spec).then(() => {
                     setCopied(true);
@@ -193,7 +194,7 @@ function PlanBar({
               </Button>
             )}
             {open && (
-              <Button variant="ring" size="pill-sm" onClick={onEdit}>
+              <Button variant="ring" size="sm" onClick={onEdit}>
                 <Pencil aria-hidden />
                 {t("explore.card.edit")}
               </Button>

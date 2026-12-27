@@ -44,7 +44,7 @@ function LinkForm({ onLink }: Readonly<{ onLink: (address: string) => void }>) {
         }}
         className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-card px-2.5 text-[13px] outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-blue/25 aria-invalid:border-destructive"
       />
-      <Button type="submit" size="pill-sm">
+      <Button type="submit">
         <Link2 aria-hidden />
         {t("explore.board.mine.linkAdd")}
       </Button>
@@ -113,8 +113,8 @@ function ToolButton({
   return (
     <Button
       type="button"
-      size="pill-sm"
-      variant={on ? "blue" : "ghost"}
+      size="sm"
+      variant={on ? "default" : "ghost"}
       aria-pressed={on ?? false}
       title={title}
       onClick={onClick}

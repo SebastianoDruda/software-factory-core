@@ -239,7 +239,7 @@ export function AddInterview({
           busy={busy}
           disabled={busy || (file === null && text.trim() === "")}
           onClick={add}
-          className="justify-self-end rounded-full"
+          className="justify-self-end"
         >
           <Plus aria-hidden />
           {t("signals.add.go")}

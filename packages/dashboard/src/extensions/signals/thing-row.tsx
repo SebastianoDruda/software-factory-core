@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { CaughtLine } from "./caught-line";
@@ -93,17 +94,18 @@ function Dismiss({
 }>) {
   const t = useTranslation().t;
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="icon-sm"
       title={t("signals.sieve.menu.dismiss")}
       aria-label={t("signals.sieve.menu.dismiss")}
       aria-busy={doing === "dismiss"}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-full text-faint hover:bg-secondary hover:text-foreground disabled:opacity-50 max-sm:hidden"
+      className="text-faint max-sm:hidden"
     >
-      <X aria-hidden className="size-3.5" />
-    </button>
+      <X aria-hidden />
+    </Button>
   );
 }
 

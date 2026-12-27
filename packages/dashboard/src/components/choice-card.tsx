@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -12,6 +13,8 @@ export function ChoiceCard({
   text,
   onChoose,
   big = false,
+  suggested = false,
+  settled = false,
 }: Readonly<{
   chosen: boolean;
   icon: ReactNode;
@@ -19,6 +22,9 @@ export function ChoiceCard({
   text: string;
   onChoose: () => void;
   big?: boolean;
+  // The suggested answer; `settled`: another one has been picked.
+  suggested?: boolean;
+  settled?: boolean;
 }>) {
   return (
     <button
@@ -29,7 +35,7 @@ export function ChoiceCard({
       className={cn(
         "relative flex gap-3 rounded-[14px] border bg-card text-left text-card-foreground shadow-[0_1px_2px_rgb(27_31_42/0.04)] transition outline-none hover:border-foreground/40 focus-visible:ring-[3px] focus-visible:ring-ring/40",
         big ? "flex-col p-6" : "min-h-[76px] items-center px-[18px] py-4",
-        chosen ? "border-[1.5px] border-foreground" : "border-border-soft",
+        frameOf(chosen, suggested, settled),
       )}
     >
       <span
@@ -46,6 +52,7 @@ export function ChoiceCard({
       <span className="flex flex-col gap-0.5">
         <span className={cn("font-medium", big ? "text-lg" : "text-[15px]")}>
           {title}
+          {suggested && <SuggestedBadge className="ml-1.5" />}
         </span>
         <span
           className={cn(
@@ -63,4 +70,10 @@ export function ChoiceCard({
       )}
     </button>
   );
+}
+
+// Picked keeps its dark frame; else the suggested one is framed.
+function frameOf(chosen: boolean, suggested: boolean, settled: boolean) {
+  if (chosen) return "border-[1.5px] border-foreground";
+  return suggestedFrame(suggested, settled) || "border-border-soft";
 }

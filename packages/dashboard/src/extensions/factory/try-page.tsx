@@ -102,8 +102,8 @@ function Halted({ halt }: Readonly<{ halt: Halt }>) {
         halt={halt}
         action={
           <Button
-            size="pill"
-            variant="outline"
+            size="sm"
+            variant="ring"
             onClick={() => {
               window.location.reload();
             }}

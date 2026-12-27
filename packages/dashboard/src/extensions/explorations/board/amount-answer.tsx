@@ -1,8 +1,10 @@
 // A choice answered with a number: its value, the slider (from stop to
 // stop, or along the scale; amount-scale.ts), the marks under the track and
-// what the value shown means, with the Recommended badge on the value the
-// kobold recommends. Letting go of the slider keeps the answer.
+// what the value shown means, with the Suggested badge and the value the
+// kobold suggests. Letting go of the slider keeps the answer.
 
+import { cn } from "@/lib/utils";
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,7 +18,6 @@ import {
   ticksOf,
 } from "./amount-scale";
 import type { ThingNode } from "./nodes";
-import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 
@@ -37,10 +38,24 @@ export function Amount({
   const say = (value: number) =>
     t("explore.board.amount", { value, unit: scale.unit });
   return (
-    <div className="grid gap-2 rounded-[10px] bg-ground px-3 pt-2.5 pb-3">
+    <div
+      className={cn(
+        "grid gap-2 rounded-[10px] border border-transparent bg-ground px-3 pt-2.5 pb-3",
+        suggestedFrame(scale.recommended === shown),
+      )}
+    >
       <span className="flex flex-wrap items-center gap-2">
         <span className="text-lg font-semibold">{say(shown)}</span>
-        {scale.recommended === shown && <RecommendedBadge />}
+        {scale.recommended !== undefined && (
+          <>
+            <SuggestedBadge />
+            {scale.recommended !== shown && (
+              <span className="text-xs text-muted-foreground">
+                {say(scale.recommended)}
+              </span>
+            )}
+          </>
+        )}
       </span>
       <Slider
         min={slider.min}

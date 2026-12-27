@@ -29,7 +29,7 @@ export function MakeOwn() {
         </p>
       </div>
       <Button
-        size="pill"
+        size="sm"
         onClick={() => {
           askSupport(t("market.makeOwn.ask"));
         }}

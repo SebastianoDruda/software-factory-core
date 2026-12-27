@@ -73,7 +73,6 @@
     "defaultModel": "Modello predefinito del provider",
     "defaultDescription": "Lascia che il provider scelga il modello predefinito.",
     "available": "Disponibile per questo account",
-    "recommended": "Consigliato",
     "noCodexModels": "Non sono stati restituiti modelli Codex. Accedi a Codex e riapri le impostazioni.",
     "providers": {
       "claude": "Claude Code",

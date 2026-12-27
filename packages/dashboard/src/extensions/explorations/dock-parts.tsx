@@ -64,7 +64,7 @@ export function HandOffRow({
             : t("explore.card.noEstimate")}
         </span>
         <Button
-          size="pill-sm"
+          size="sm"
           busy={busy}
           disabled={missing !== null || pending !== null || busy}
           onClick={() => {

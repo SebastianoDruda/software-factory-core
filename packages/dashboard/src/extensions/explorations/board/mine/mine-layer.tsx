@@ -188,7 +188,7 @@ function NoteBox({
       aria-label={t("explore.board.mine.noteLabel")}
       placeholder={t("explore.board.mine.notePlaceholder")}
       style={{ left: at.x, top: at.y, width: 240 }}
-      className="nopan nodrag pointer-events-auto absolute h-9 rounded-xl border-[1.5px] border-blue bg-wash px-3 text-[13.5px] shadow-card outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-blue/25"
+      className="nopan nodrag pointer-events-auto absolute h-8 rounded-lg border-[1.5px] border-blue bg-wash px-3 text-[13.5px] shadow-card outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-blue/25"
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();

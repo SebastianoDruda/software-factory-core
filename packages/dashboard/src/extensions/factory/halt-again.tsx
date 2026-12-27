@@ -24,12 +24,7 @@ export function MergeAgain({
   );
   return (
     <>
-      <Button
-        size="pill"
-        variant="outline"
-        busy={merge.busy}
-        onClick={merge.press}
-      >
+      <Button size="sm" variant="ring" busy={merge.busy} onClick={merge.press}>
         <GitMerge aria-hidden />
         {t("factory.halt.mergeAgain")}
       </Button>
@@ -67,7 +62,7 @@ export function ResolveAgain({
   };
   return (
     <>
-      <Button size="pill" variant="outline" busy={busy} onClick={resolve}>
+      <Button size="sm" variant="ring" busy={busy} onClick={resolve}>
         <GitMerge aria-hidden />
         {t("factory.halt.resolveAgain")}
       </Button>

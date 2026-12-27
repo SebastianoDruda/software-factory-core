@@ -4,6 +4,7 @@
 // the exploration's chat, a signal Sprocket handed on under its answer.
 
 import type { TFunction } from "i18next";
+import { ArrowRight, RotateCw } from "lucide-react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -102,12 +103,16 @@ export function HandOffCard({
         {detail && <p className="truncate text-faint">{detail}</p>}
       </div>
       {opens ? (
-        <Button size="pill-sm" variant="outline" asChild>
-          <Link to={cardPath(card)}>{t("support.handOffCard.open")}</Link>
+        <Button size="sm" variant="ring" asChild>
+          <Link to={cardPath(card)}>
+            <ArrowRight aria-hidden className="size-3.5" />
+            {t("support.handOffCard.open")}
+          </Link>
         </Button>
       ) : null}
       {state === "failed" && onTryAgain && (
-        <Button size="pill-sm" variant="outline" onClick={onTryAgain}>
+        <Button size="sm" variant="ring" onClick={onTryAgain}>
+          <RotateCw aria-hidden />
           {t("support.handOffCard.tryAgain")}
         </Button>
       )}

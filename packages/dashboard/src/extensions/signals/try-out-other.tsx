@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import type { SortGroup } from "@/api/schemas/signals";
 
-import { PillButton } from "./sieve-bits";
+import { Button } from "@/components/ui/button";
 import { TryOutFacts } from "./try-out-facts";
 import { TryOutSteps } from "./try-out-steps";
 
@@ -33,10 +33,10 @@ export function TryOutOther({
             {t("signals.sieve.tryOut.added")}
           </span>
         ) : (
-          <PillButton tone="grey" disabled={busy} onClick={onAdd}>
+          <Button size="sm" variant="grey" disabled={busy} onClick={onAdd}>
             <Plus aria-hidden className="size-3.5" />
             {t("signals.sieve.tryOut.add")}
-          </PillButton>
+          </Button>
         )}
       </span>
       {other.steps.length > 0 && <TryOutSteps steps={other.steps} />}

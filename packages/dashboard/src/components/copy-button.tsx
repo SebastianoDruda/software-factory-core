@@ -10,7 +10,14 @@ export function CopyButton({
   text,
   label,
   words,
-}: Readonly<{ text: string; label: string; words?: string }>) {
+  small = false,
+}: Readonly<{
+  text: string;
+  label: string;
+  words?: string;
+  // In a card or on a block of code, not in a head.
+  small?: boolean;
+}>) {
   const t = useTranslation().t;
   const [done, setDone] = useState(false);
   const copy = () => {
@@ -31,7 +38,7 @@ export function CopyButton({
     <Button
       type="button"
       variant={words ? "ring" : "ghost"}
-      size={words ? "pill-sm" : "icon-sm"}
+      size={sizeOf(words, small)}
       aria-label={done ? t("docs.copied") : label}
       onClick={copy}
     >
@@ -40,3 +47,8 @@ export function CopyButton({
     </Button>
   );
 }
+
+const sizeOf = (words: string | undefined, small: boolean) => {
+  if (words) return small ? "sm" : "default";
+  return small ? "icon-sm" : "icon";
+};

@@ -3,7 +3,7 @@
 // language when the release has them in it, else in English. The latest six,
 // then all.
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -54,13 +54,14 @@ export function PastReleases({ past }: Readonly<{ past: Past[] }>) {
       )}
       {!all && past.length > LATEST && (
         <Button
-          variant="outline"
+          variant="ring"
           size="sm"
           className="w-fit"
           onClick={() => {
             setAll(true);
           }}
         >
+          <ChevronDown aria-hidden />
           {t("releases.showAll", { count: past.length })}
         </Button>
       )}

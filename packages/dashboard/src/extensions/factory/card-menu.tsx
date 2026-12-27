@@ -64,7 +64,7 @@ export function CardMenu({
               <div className="flex justify-end gap-1.5">
                 <Button
                   variant="ghost"
-                  size="pill-sm"
+                  size="sm"
                   onClick={() => {
                     setAsking(false);
                   }}
@@ -72,7 +72,7 @@ export function CardMenu({
                   <X aria-hidden className="size-3.5" />
                   {t("factory.remove.cancel")}
                 </Button>
-                <Button variant="destructive" size="pill-sm" onClick={onDelete}>
+                <Button size="sm" onClick={onDelete}>
                   <Trash2 aria-hidden className="size-3.5" />
                   {t("factory.remove.delete")}
                 </Button>

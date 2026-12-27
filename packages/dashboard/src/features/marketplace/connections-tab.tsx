@@ -97,7 +97,7 @@ export function BoardButton({
   if (action.kind === "none") return null;
   if (action.kind === "connect")
     return (
-      <Button asChild size="pill">
+      <Button asChild size="sm">
         <Link to="/settings/connections">
           <Plug aria-hidden />
           {t("market.connections.connect")}
@@ -113,7 +113,7 @@ export function BoardButton({
   return (
     <Button
       variant="ring"
-      size="pill"
+      size="sm"
       onClick={() => {
         onSwitch(action.from, action.to);
       }}

@@ -77,10 +77,10 @@ test("an example that no longer fits its part is found", () => {
       path: "reference/ui/components/x",
       file: "x.md",
       markdown:
-        '```tsx example: Old\n<Button variant="gone" />\n```\n\n```tsx not: Gone\n<NoSuchPart />\n```\n',
+        '```tsx example: Old\n<Button variant="outline" />\n```\n\n```tsx example: Older\n<Button size="pill" />\n```\n\n```tsx not: Gone\n<NoSuchPart />\n```\n',
     },
   ];
-  assert.equal(problemsOf(moduleFor(broken)).length >= 2, true);
+  assert.equal(problemsOf(moduleFor(broken)).length >= 3, true);
 });
 
 let vite: ViteDevServer;

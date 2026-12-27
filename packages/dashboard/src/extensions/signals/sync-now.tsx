@@ -18,7 +18,6 @@ export function SyncNow({
   return (
     <Button
       variant="ring"
-      size="pill"
       disabled={busy}
       onClick={() => {
         setBusy(true);

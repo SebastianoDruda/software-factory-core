@@ -69,7 +69,7 @@ export function SetupDialog({
           ))}
         </ol>
         {need.link && (
-          <Button asChild size="pill-sm" variant="outline" className="w-fit">
+          <Button asChild variant="ring" className="w-fit">
             <a href={need.link} target="_blank" rel="noreferrer">
               <ArrowUpRight aria-hidden className="size-3.5" />
               {t("factory.setup.openPage")}
@@ -159,7 +159,6 @@ function KeyForm({
       )}
       <Button
         type="submit"
-        size="pill-sm"
         className="justify-self-end"
         busy={saving}
         disabled={value.trim() === ""}

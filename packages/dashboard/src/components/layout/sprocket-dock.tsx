@@ -203,7 +203,7 @@ export function SprocketHead({
       {children}
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={t("feedback.close")}
         onClick={onClose}
       >

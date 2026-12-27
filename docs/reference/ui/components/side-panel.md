@@ -6,6 +6,8 @@
 
 **Use it for:** Reading or answering one item while its list stays in view.
 
+**Instead:** for one short thing and back, a [dialog](dialog.md); for a place of its own, a [page](../patterns/page.md).
+
 ## Examples
 
 ```tsx example: The card beside its board
@@ -47,6 +49,11 @@
   </div>
 </div>
 ```
+
+## Sizes and kinds
+
+One width, beside the list. On a phone it covers the page. Its buttons are
+small.
 
 ## Rules
 

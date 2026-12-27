@@ -14,7 +14,7 @@
     title="Shipping"
     about="The next release, kept ready."
     actions={
-      <Button size="pill">
+      <Button>
         <Package />
         Release 1.4.3
       </Button>
@@ -73,4 +73,5 @@
 - Words in the head wrap on a phone. One line that cannot (long in Italian or German) widens the whole page and cuts off what is below; check `scrollWidth` there, not only the part you changed.
 - Something made with one click has its button at the top right of its box, and the label says what comes out. With nothing to make, it is greyed out, with the reason beside it.
 
-**See:** `packages/dashboard/src/components/layout/page-head.tsx`, `packages/dashboard/src/extensions/factory/auto-merge.tsx`
+**See:** `packages/dashboard/src/components/layout/page-head.tsx`,
+`packages/dashboard/src/extensions/factory/auto-merge.tsx`

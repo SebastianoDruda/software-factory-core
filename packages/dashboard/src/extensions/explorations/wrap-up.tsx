@@ -47,8 +47,7 @@ export function WrapUp({
       <div className="flex flex-wrap gap-1">
         {top && (
           <Button
-            size="pill-sm"
-            className="px-2 text-[11.5px]"
+            size="sm"
             disabled={missing !== null || top.pending !== null}
             title={missing ? missingWords(t, missing) : undefined}
             onClick={() => {
@@ -61,9 +60,8 @@ export function WrapUp({
         )}
         {prototype && (
           <Button
-            size="pill-sm"
-            className="px-2 text-[11.5px]"
-            variant="outline"
+            size="sm"
+            variant="ring"
             onClick={() => {
               show(prototype.id);
             }}
@@ -73,9 +71,8 @@ export function WrapUp({
           </Button>
         )}
         <Button
-          size="pill-sm"
-          className="px-2 text-[11.5px]"
-          variant="outline"
+          size="sm"
+          variant="ring"
           onClick={() => {
             showPlan(true);
           }}
