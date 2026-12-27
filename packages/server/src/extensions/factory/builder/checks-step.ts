@@ -4,11 +4,12 @@
 import { publishBranch } from "./branches.ts";
 import { changedFiles, checkOnce, checksFor, type Earlier } from "./checks.ts";
 import { withRoom } from "./disk-pause.ts";
-import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
+import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { installIfStale } from "./install.ts";
 import { installReport, installStop } from "./install-stop.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
+import { notKept, timedCodeHost } from "./step-parts.ts";
 import { onNewestMain } from "./newest-main.ts";
 import { realShell } from "./shell.ts";
 import type { Outcome } from "./walk.ts";
@@ -30,7 +31,7 @@ export class ChecksStep {
     this.tools = tools;
     this.keeping = keeping;
     this.turn = turn;
-    this.again = codeHostCall({
+    this.again = timedCodeHost(tools.during ?? notKept, {
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
       within: null,
@@ -54,7 +55,9 @@ export class ChecksStep {
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
     const publish = async () => {
       await this.again(async () => this.tools.stillOurs?.());
-      return await publishBranch(copy.path, card, this.again);
+      return await (this.tools.during ?? notKept)("push", undefined, () =>
+        publishBranch(copy.path, card, this.again),
+      );
     };
     if (this.keeping.kept.tested === (await codeOf(copy.path))) {
       onActivity("All tests passed on this code already");

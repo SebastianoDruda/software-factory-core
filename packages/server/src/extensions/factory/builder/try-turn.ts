@@ -19,6 +19,7 @@ import {
   withRestartableCopyProducts,
 } from "./copy-servers.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
+import { notKept, untilGoing } from "./step-parts.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
 import { stepMessage } from "./step-message.ts";
 import type { StepNeeds } from "./step-needs.ts";
@@ -112,6 +113,10 @@ async function builtFailure(
     : { status: "back", text: report, builtFailed: true };
 }
 
+type Open = Parameters<
+  Parameters<typeof withRestartableCopyProducts<Answer>>[3]
+>[0];
+
 export async function ownTurn(
   tools: LineTools,
   own: OwnTurn,
@@ -121,38 +126,45 @@ export async function ownTurn(
   const take = taker(tools, own, copy, conversation);
   const built = await builtOf(tools, own, copy);
   const products = { started: false };
+  // The turn, with the products started.
+  const started = async (open: Open): Promise<Answer> => {
+    products.started = true;
+    const failed = await builtFailure(tools, own, copy, built, true);
+    if (failed) return failed;
+    const phone = phoneNeed(tools, own, copy, open.started);
+    return await withCheckControl(open, async (control) =>
+      take(
+        [
+          productsSection(
+            copy,
+            tools.available,
+            open.started,
+            own.step === "try",
+          ),
+          builtSection(built),
+          control?.guide ?? "",
+        ],
+        {
+          browser: open.started.some((one) => one.screen),
+          ...(control ? { env: control.env } : {}),
+          ...(phone ? { phone } : {}),
+        },
+      ),
+    );
+  };
   try {
     const run = () =>
-      withRestartableCopyProducts(
-        copy,
-        tools.available,
-        tools.onActivity,
-        async (open) => {
-          products.started = true;
-          const failed = await builtFailure(tools, own, copy, built, true);
-          if (failed) return failed;
-          const phone = phoneNeed(tools, own, copy, open.started);
-          return await withCheckControl(open, async (control) =>
-            take(
-              [
-                productsSection(
-                  copy,
-                  tools.available,
-                  open.started,
-                  own.step === "try",
-                ),
-                builtSection(built),
-                control?.guide ?? "",
-              ],
-              {
-                browser: open.started.some((one) => one.screen),
-                ...(control ? { env: control.env } : {}),
-                ...(phone ? { phone } : {}),
-              },
-            ),
-          );
-        },
-        built,
+      untilGoing(tools.during ?? notKept, "products", (going) =>
+        withRestartableCopyProducts(
+          copy,
+          tools.available,
+          tools.onActivity,
+          async (open) => {
+            going();
+            return await started(open);
+          },
+          built,
+        ),
       );
     return await withSettingsOf(own, copy, tools.available, run);
   } catch (error) {

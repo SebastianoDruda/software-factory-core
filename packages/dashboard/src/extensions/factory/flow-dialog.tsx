@@ -118,6 +118,12 @@ function cardNumber(params: URLSearchParams): number | null {
   return Number(params.get("card")) || null;
 }
 
+// What the dialog opens on: a a card opened beside the board may ask for its history.
+function firstMode(params: URLSearchParams): Mode {
+  if (params.get("show") === "history") return "history";
+  return cardNumber(params) ? "card" : "line";
+}
+
 // Whether it merges by itself changes the drawing's last arrows.
 const mergesByItself = (state: FactoryState) => mergeSwitch(state)?.on === true;
 
@@ -126,8 +132,9 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const box = useRef<HTMLDivElement>(null);
   const [chosen, choose] = useState<string | null>(null);
   const [line, pickLine] = useState<TeamLineView | null>(null);
-  const card = cardNumber(useSearchParams()[0]);
-  const [mode, setMode] = useState<Mode>(card ? "card" : "line");
+  const [params] = useSearchParams();
+  const card = cardNumber(params);
+  const [mode, setMode] = useState<Mode>(() => firstMode(params));
   const runs = useRead("/api/kobble/factory/runs", runsViewSchema).data;
   const marks = marksOf(mode === "card" ? (runs?.last[card ?? 0] ?? []) : []);
   const view = narrowed(state.flow, line);

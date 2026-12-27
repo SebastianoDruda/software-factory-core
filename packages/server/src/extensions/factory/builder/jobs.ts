@@ -237,6 +237,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
+      ...(record ? { during: record.during } : {}),
       agent: this.agentFor(card, at, onActivity),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {

@@ -21,6 +21,23 @@ const stepSchema = z.object({
   outcome: z.enum(["now", "passed", "failed", "stopped"]),
   note: z.string().nullable(),
   reason: reasonSchema.nullable(),
+  parts: z
+    .array(
+      z.object({
+        what: z.enum([
+          "agent",
+          "command",
+          "push",
+          "github",
+          "merge-turn",
+          "products",
+        ]),
+        name: z.string().optional(),
+        at: z.string(),
+        ended: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 export const proceededSchema = z.enum([

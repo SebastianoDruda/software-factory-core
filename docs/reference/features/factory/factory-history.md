@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Features](../index.md)
 
-**Type:** Reference · Answers: how can I see why a card stopped, and what the runs before did?
+**Type:** Reference · Answers: how can I see why a card stopped, what the runs before did, and where their time went?
 
 A card that stopped and needs you shows under **Stuck**. **History**, under
 **How it builds**, lists what ran on this computer in the last 30 days, step by
@@ -34,6 +34,23 @@ Each run shows:
 - which steps recovered;
 - how each step ended, with its reason.
 
+### Where the time went
+
+Each step shows how long it took, or how long it runs so far. Under it, what it
+was at when that took more than 10 seconds: Bolt's or Mimic's session, a
+command (all tests, an install), the commit and push through the git hooks,
+GitHub not answering, the wait for its turn to merge, the copy's products
+starting.
+
+A minute or more that none of these explains says **Nothing recorded for …**.
+So does a minute or more **between steps**, or after the last one. A step that
+runs with a long command is slow; one waiting for GitHub or its turn is
+waiting; one that runs with nothing recorded may be stuck.
+
+A step cut off (Kobble closed on it) shows no time: its end was never written.
+
+A card's **Activity** has **Step times**, which opens its runs here.
+
 A [merge job](merging.md) after a build is a run of its own, not another
 attempt: it is headed **Merge job**.
 
@@ -50,14 +67,16 @@ It prints JSON, for your assistant.
 
 ## For agents
 
-| What                 | Where                                                           |
-| -------------------- | --------------------------------------------------------------- |
-| Run records, reasons | `packages/server/src/extensions/factory/builder/build-runs.ts`  |
-| Filters and attempts | `packages/server/src/extensions/factory/builder/run-history.ts` |
-| The lock             | `packages/server/src/extensions/factory/builder/run-lock.ts`    |
-| Page                 | `packages/dashboard/src/extensions/factory/run-history.tsx`     |
-| Why a card is stuck  | `packages/dashboard/src/lib/stuck-view.ts`                      |
-| The command          | `packages/server/src/owner/command.ts`                          |
+| What                 | Where                                                                          |
+| -------------------- | ------------------------------------------------------------------------------ |
+| Run records, reasons | `packages/server/src/extensions/factory/builder/build-runs.ts`                 |
+| Parts of a step      | `packages/server/src/extensions/factory/builder/run-parts.ts`, `step-parts.ts` |
+| Times on the page    | `packages/dashboard/src/extensions/factory/run-times.ts`, `run-steps.tsx`      |
+| Filters and attempts | `packages/server/src/extensions/factory/builder/run-history.ts`                |
+| The lock             | `packages/server/src/extensions/factory/builder/run-lock.ts`                   |
+| Page                 | `packages/dashboard/src/extensions/factory/run-history.tsx`                    |
+| Why a card is stuck  | `packages/dashboard/src/lib/stuck-view.ts`                                     |
+| The command          | `packages/server/src/owner/command.ts`                                         |
 
 - **The route** is `GET /api/kobble/factory/history`, per project, with
   `card`, `step`, `reason`, `since`, `until` (exclusive), `limit` (50, at most 100) and `offset`. It answers the factory's page or the local owner token.
@@ -66,4 +85,5 @@ It prints JSON, for your assistant.
 - **Several builders** may write the run file at once: each change takes a lock
   folder next to it.
 
-Checked by tests: `factory-run-history.test.ts`.
+Checked by tests: `factory-run-history.test.ts`, `build-runs.test.ts`,
+`step-parts.test.ts` and `run-times.test.ts`.

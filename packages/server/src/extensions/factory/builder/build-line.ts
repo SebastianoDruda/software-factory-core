@@ -13,7 +13,7 @@ import type { PlacedStep } from "@software-factory/core";
 import { headOf } from "../../../push.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { leftOf } from "../../../cards/part-left.ts";
-import { type CodeHostCall, codeHostCall } from "../../../code-host-calls.ts";
+import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { ALREADY_DONE } from "./answer.ts";
 import { ChecksStep } from "./checks-step.ts";
 import { startCard } from "./claim.ts";
@@ -33,6 +33,7 @@ import {
 } from "./proven-step.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { stepMessage } from "./step-message.ts";
+import { notKept, timed, timedCodeHost } from "./step-parts.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import { beforeTaking, doneAlready } from "./take-guards.ts";
 import { OwnSteps } from "./try-step.ts";
@@ -86,7 +87,8 @@ export class BuildLine {
   // of them may take a minute, so together they get longer.
   private readonly openCall: CodeHostCall;
 
-  constructor(tools: LineTools) {
+  constructor(given: LineTools) {
+    const tools = timed(given);
     this.keeping = new Keeping(tools.kept, tools.onKeep);
     this.tools = {
       ...tools,
@@ -111,8 +113,9 @@ export class BuildLine {
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
     };
-    this.call = codeHostCall(calls);
-    this.openCall = codeHostCall({ ...calls, within: OPEN_WITHIN_MS });
+    const during = tools.during ?? notKept;
+    this.call = timedCodeHost(during, calls);
+    this.openCall = timedCodeHost(during, { ...calls, within: OPEN_WITHIN_MS });
   }
 
   // The step's work, by what it is.
