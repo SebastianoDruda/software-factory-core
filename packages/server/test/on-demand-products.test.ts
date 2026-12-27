@@ -14,6 +14,7 @@ import {
   withoutTryMark,
   writePage,
 } from "../src/extensions/factory/builder/page-file.ts";
+import { readPage } from "../src/extensions/factory/builder/page.ts";
 
 import { available, copyWithShop, takeHighPlace } from "./copy-with-shop.ts";
 
@@ -149,6 +150,10 @@ test("a changed service that was never started is said on the card's page", asyn
     return Promise.resolve();
   });
   assert.match(pageText(copy, 7), UNTRIED);
+  // Kobble shows the words, never the factory's marks around them.
+  const { after } = readPage(pageText(copy, 7));
+  assert.match(after, UNTRIED);
+  assert.doesNotMatch(after, /<!--/);
   // The factory's own part is not the agent's to carry along.
   assert.equal(withoutTryMark(pageText(copy, 7)), PAGE);
 });

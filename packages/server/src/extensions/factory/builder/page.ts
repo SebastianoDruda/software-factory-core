@@ -17,6 +17,10 @@ const HEADING = /^# (.*)$/;
 export const PHONE_MARK =
   /<!-- software-factory:phone-browser-only (setup|memory|own-build|busy|start|crashed|app|read|late) -->/g;
 
+// The factory's other marks on the page: for itself, never shown. Markdown
+// would show them as words.
+const MARK = /<!-- \/?software-factory:[^>]*-->/g;
+
 type Part = { line: string; fenced: boolean };
 
 // Each line of the text, and whether it is inside a code block, where a tick
@@ -70,7 +74,7 @@ function sorted(text: string) {
 
 export function readPage(written: string): Page {
   const browserOnly = [...written.matchAll(PHONE_MARK)].at(-1)?.[1];
-  const { intro, found, after } = sorted(written.replace(PHONE_MARK, ""));
+  const { intro, found, after } = sorted(written.replace(MARK, ""));
   const heading = intro.find((one) => !one.fenced && HEADING.test(one.line));
   const lines: PageLine[] = found.map((one) => ({
     ok: one.ok,
