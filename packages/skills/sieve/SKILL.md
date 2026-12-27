@@ -24,6 +24,7 @@ For example: "Let a page that was already too long be moved, as long as it doesn
 - It must agree with the ticket's text, and somebody who doesn't build software understands it.
 - When you don't know a good way, say that instead of making one up, and suggest exploring it first.
 - A ticket to explore has none: there the way is still open.
+- Don't name a card in it, also when the ticket joins one: the line goes onto that card. Say what should change there.
 - A ticket the list marks as not saying it yet gets it when you go through.
 
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.

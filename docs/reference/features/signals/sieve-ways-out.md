@@ -11,7 +11,8 @@ off), **easy** (one obvious answer: **Yes, do it**) or **open** (two good
 answers: **Explore**).
 
 A clear or easy ticket has one line above its **Hand off**, "What I'd do: …":
-what would change for people, in plain words. When Sieve knows no good way it
+what would change for people, in plain words, naming no card. When Sieve knows
+no good way it
 says so and suggests exploring. A ticket to explore has none. The line goes to
 the card as Sieve's suggestion, not part of the goal: Bolt plans the details
 and may choose better. Sieve writes it again when it writes new words or a new
