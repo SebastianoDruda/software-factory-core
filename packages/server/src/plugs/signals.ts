@@ -8,6 +8,14 @@ import type { Interview, KobbleSignal } from "@software-factory/core";
 // is kept.
 export type NewSignal = Omit<KobbleSignal, "id" | "already">;
 
+export type OpenTicket = {
+  // G-2.
+  id: string;
+  title: string;
+  about: string;
+  signals: string[];
+};
+
 export type SignalsPlug = {
   // Every signal, in the order of their ids.
   all: () => KobbleSignal[];
@@ -17,6 +25,13 @@ export type SignalsPlug = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // A signal changed (the persona it is from), as kept.
   change: (signal: KobbleSignal) => KobbleSignal;
+  // What waits for a person: the open tickets and the signals on none.
+  waiting: () => number;
+  // Sieve's open tickets.
+  tickets: () => OpenTicket[];
+  // A new report of what a ticket is about, kept on it at once: it does not
+  // wait to be sorted. Null when that ticket is not there.
+  addToTicket: (ticket: string, signal: NewSignal) => KobbleSignal | null;
   // Every interview kept, with its words.
   interviews: () => Interview[];
 };

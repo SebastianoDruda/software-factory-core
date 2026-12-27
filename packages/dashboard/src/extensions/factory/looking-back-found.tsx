@@ -37,6 +37,11 @@ export function LookingBackFound({ number }: Readonly<{ number: number }>) {
               <span className="text-[12.5px] break-words text-muted-foreground">
                 {finding.what}
               </span>
+              {finding.noted && (
+                <span className="text-[12.5px] text-muted-foreground">
+                  {t("lookingBack.noted")}
+                </span>
+              )}
               {finding.sent && (
                 <span className="text-[12.5px] text-blue">
                   {finding.sent.to === "signals"

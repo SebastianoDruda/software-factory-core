@@ -13,11 +13,11 @@
     "waits": "Aspetta la tua revisione"
   },
   "asks": "Il costruttore si è fermato e ti chiede",
-  "newSignals_one": "1 nuovo segnale",
-  "newSignals_other": "{{count}} nuovi segnali",
-  "newSignals_many": "{{count}} nuovi segnali",
+  "signalsWaiting_one": "1 in attesa in Segnali",
+  "signalsWaiting_many": "{{count}} in attesa in Segnali",
+  "signalsWaiting_other": "{{count}} in attesa in Segnali",
   "stages": {
-    "newSignals": "nuovi",
+    "signalsWaiting": "in attesa",
     "exploring": "in esplorazione",
     "toBuild": "da costruire",
     "toBuildAndReview": "da costruire, {{review}} da rivedere",

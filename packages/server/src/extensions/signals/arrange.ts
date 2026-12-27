@@ -52,6 +52,10 @@ export function editTicket(store: KobbleStore, id: string, edit: Edit): void {
     topic: topic || null,
     moved: true,
     ...editedTicket(group, title, detail),
+    // Said about the words as they were: Sieve says it again.
+    ...(title === group.title && detail === group.detail
+      ? {}
+      : { would: undefined }),
   };
   store.saveSorting({
     ...sorting,

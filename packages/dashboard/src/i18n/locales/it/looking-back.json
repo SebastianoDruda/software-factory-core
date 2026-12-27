@@ -7,5 +7,6 @@
   "found_other": "{{count}} cose sono andate storte mentre veniva costruita.",
   "signal": "Segnale {{id}}",
   "kobble": "Sulla bacheca di Kobble, {{id}}",
-  "found_many": "{{count}} cose sono andate storte mentre veniva costruita."
+  "found_many": "{{count}} cose sono andate storte mentre veniva costruita.",
+  "noted": "Annotato qui, non segnalato"
 }

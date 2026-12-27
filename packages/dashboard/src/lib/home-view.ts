@@ -34,7 +34,8 @@ type Row = {
 export type HomeInput = {
   work: WorkView | null;
   signals: { text: string }[];
-  fresh: number;
+  // What waits for a person in Signals.
+  waiting: number;
   exploring: Row[];
 };
 
@@ -71,12 +72,12 @@ export function waitingOf(
       outside: false,
     }));
   const sort: WaitingItem[] =
-    input.fresh > 0
+    input.waiting > 0
       ? [
           {
             id: "sort",
             kind: "Sort",
-            title: m("home.newSignals", { count: input.fresh }),
+            title: m("home.signalsWaiting", { count: input.waiting }),
             about: input.signals[0]?.text ?? "",
             number: null,
             href: "/signals",
@@ -187,8 +188,8 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
     {
       id: "signals",
       name: pages("shell.pages.signals"),
-      count: input.fresh,
-      says: m("home.stages.newSignals"),
+      count: input.waiting,
+      says: m("home.stages.signalsWaiting"),
       items: two(input.signals.map((signal) => signal.text)),
       href: "/signals",
     },

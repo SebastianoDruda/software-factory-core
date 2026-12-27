@@ -183,10 +183,12 @@ function Badges({ project }: Readonly<{ project: ProjectView }>) {
       </span>
       <span
         className="flex items-center gap-1"
-        title={t("projects.newSignals", { count: project.signals })}
+        title={t("projects.signalsWaiting", { count: project.signals })}
       >
         <Radio aria-hidden className="size-3" />
-        <span aria-label={t("projects.newSignals", { count: project.signals })}>
+        <span
+          aria-label={t("projects.signalsWaiting", { count: project.signals })}
+        >
           {project.signals}
         </span>
       </span>

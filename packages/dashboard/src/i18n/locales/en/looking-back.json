@@ -6,5 +6,6 @@
   "found_one": "One thing went oddly while it was built.",
   "found_other": "{{count}} things went oddly while it was built.",
   "signal": "Signal {{id}}",
-  "kobble": "On Kobble’s feedback board, {{id}}"
+  "kobble": "On Kobble’s feedback board, {{id}}",
+  "noted": "Noted here, not reported"
 }

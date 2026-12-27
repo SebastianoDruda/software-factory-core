@@ -13,10 +13,10 @@
     "waits": "Waits for your review"
   },
   "asks": "The builder stopped and asks you",
-  "newSignals_one": "1 new signal",
-  "newSignals_other": "{{count}} new signals",
+  "signalsWaiting_one": "1 waiting in Signals",
+  "signalsWaiting_other": "{{count}} waiting in Signals",
   "stages": {
-    "newSignals": "new",
+    "signalsWaiting": "waiting",
     "exploring": "being explored",
     "toBuild": "to build",
     "toBuildAndReview": "to build, {{review}} to review",

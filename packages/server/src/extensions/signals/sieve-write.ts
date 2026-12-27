@@ -31,6 +31,8 @@ export type Asked = {
   group?: string;
   type?: "bug" | "wish" | "feedback";
   way?: "clear" | "easy" | "open";
+  // Clear or easy: what Sieve would do.
+  would?: string;
   // Clear: where it was agreed, a file of the product or a card (#41).
   agreed?: string;
   // Open: the question to decide.
@@ -78,6 +80,17 @@ function agreedThere(deps: SieveDeps, place: string): boolean {
   return file.startsWith(`${root}${sep}`) && existsSync(file);
 }
 
+// What Sieve would do is asked for whenever it writes what can be handed
+// off: a new ticket, or new words or a new way for one. A way for one that is
+// open is not there yet, so none is kept.
+function checkWould(next: SortGroup, asked: Asked): void {
+  const writes = !asked.ticket || asked.text || asked.way;
+  if (next.way === "open" || !writes || asked.would?.trim()) return;
+  throw new Refused(
+    "A clear or easy ticket says what you would do (would): one or two plain sentences. When you know no good way, say that.",
+  );
+}
+
 function checkWay(deps: SieveDeps, next: SortGroup): void {
   if (next.way === "open" && !next.why)
     throw new Refused("An open ticket needs the question to decide.");
@@ -95,7 +108,7 @@ function checkWords(deps: SieveDeps, next: SortGroup): void {
   const signals = next.signals.flatMap(
     (id) => deps.store.get("signals", id) ?? [],
   );
-  for (const words of [next.title, next.detail])
+  for (const words of [next.title, next.detail, next.would])
     if (words && repeats(words, signals))
       throw new Refused(
         "The title or text repeats what somebody said, or names a customer. A ticket may be public: say it in your own words.",
@@ -123,6 +136,12 @@ const namedBy = (asked: Asked) => ({
   ...(asked.agreed ? { agreed: asked.agreed.trim() } : {}),
   ...(asked.recurs?.length ? { recurs: asked.recurs } : {}),
 });
+
+// What Sieve would do, as asked or as it was: none for an open one.
+function wouldOf(before: SortGroup, way: SortGroup["way"], asked: Asked) {
+  const would = asked.would?.trim() || before.would;
+  return { would: way === "open" ? undefined : would };
+}
 
 // Its type and way out with what was asked.
 function wayOf(before: SortGroup, asked: Asked) {
@@ -182,6 +201,7 @@ const changed = (before: SortGroup, asked: Asked): SortGroup => ({
   ...before,
   ...wordsOf(before, asked),
   ...wayOf(before, asked),
+  ...wouldOf(before, asked.way ?? before.way, asked),
 });
 
 // A new ticket, not yet filled in.
@@ -249,6 +269,7 @@ export function writeTicket(deps: SieveDeps, asked: Asked): string {
   });
   const join = joining(deps, draft, asked.joins ?? []);
   const next = join.ticket;
+  checkWould(next, asked);
   checkWords(deps, next);
   checkWay(deps, next);
   deps.doing(`Writing “${next.title}”`);

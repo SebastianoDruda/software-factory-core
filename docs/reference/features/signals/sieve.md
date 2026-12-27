@@ -11,7 +11,9 @@ markdown, with what people said below it, in a group. Sieve, the sorter
 kobold, turns what waits into tickets when somebody presses **Go through
 them**, never on its own, except that an interview just read is gone through
 at once ([decision 0052](../../../decisions/0052-sieve-goes-through-them-when-asked.md)).
-It says what should be true and why, never how to build it.
+A ticket says what should be true and why, never how to build it. Beside
+that, one that can be handed off says **what Sieve would do**
+([decision 1131](../../../decisions/1131-sieve-says-what-it-would-do.md)).
 
 Sieve is an open agent: a goal and tools, no fixed steps
 ([why](../../../explanation/agents-as-a-core-and-texts.md),
@@ -50,39 +52,17 @@ Each signal is saved as it is placed. After **Stop**, a crash or a restart,
 what is sorted stays and the rest waits. One round at a time; a run has 20
 minutes.
 
-## The way out
+## The number beside Signals
 
-Each ticket says how it leaves: **clear** (it breaks something agreed: handed
-off), **easy** (one obvious answer: **Yes, do it**) or **open** (two good
-answers: **Explore**).
+It is what waits for a person: the open tickets, and the new signals on no
+ticket (before Sieve ever ran, the signals). The sidebar, Home and the project
+picker show the same one (`waitingCount` in `sorter-helpers.ts`). How many
+reports are behind a ticket is on the ticket.
 
-## A clear bug waits for Hand off
+## Handing off
 
-Nothing leaves Signals without a person
-([decision 1025](../../../decisions/1025-nothing-leaves-signals-without-a-person.md)).
-Sieve tries bugs out by itself, which changes nothing in the product. A ticket
-is **ready** when code says so (`ready.ts`): a clear bug that names where it was
-agreed, the try-out has **seen** it, it is on the board, no card or exploration
-is about it, and it was never taken back. A ticket somebody edited or put in
-Next can be ready too.
-
-The ready ones are one row, "3 bugs seen, ready to fix", with one **Hand off**
-for all of them, only when there is at least one. It takes the bugs it shows
-when pressed. Opened, it shows each bug, where what it breaks was agreed and its
-own **Hand off**; a tap on a bug opens its ticket, with what the try-out saw.
-The tickets stay in their groups too. A clear one that is not ready says why on
-its row.
-
-A bug that went to the factory by itself, before this, keeps its label
-`auto-fix` and has **Take back** under **Handed off and finished**, while nobody
-has started on the card. Taken back, it is a normal ticket with its own Hand
-off, never in the ready row.
-
-A bug is **recurring** when a finished card fixed it and it is seen again in a
-released version that holds the fix (`recurring.ts` checks the versions; a
-report from an older one does not count). Ticket and card say so with the
-earlier cards, the card asks Bolt to say first why the last fix did not hold,
-and it gets the label `recurring` when it is handed off.
+How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
+[Sieve's ways out](sieve-ways-out.md).
 
 ## The page
 
