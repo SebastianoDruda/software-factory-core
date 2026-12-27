@@ -16,6 +16,8 @@ import {
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 
+import type { Slept } from "./slept.ts";
+
 // A run as the builder keeps it (factory/builder/build-runs.ts).
 export type Run = {
   card: number;
@@ -24,9 +26,6 @@ export type Run = {
   merge?: boolean;
   steps: { step: string; outcome: string; at: string; note: string | null }[];
 };
-
-// A stretch the computer slept, as ISO times.
-export type Slept = { from: string; to: string };
 
 // One call of a tool in a session.
 type Call = {
@@ -343,34 +342,4 @@ export function runDigest(
   if (sessions.length === 0)
     lines.push("", "No Claude Code session was found for this run.");
   return lines.join("\n");
-}
-
-// The stretches the computer slept between two times, from macOS's power
-// log (`pmset -g log`): from each Sleep to the next wake.
-export function sleptIn(log: string, from: string, to: string): Slept[] {
-  const start = Date.parse(from);
-  const end = Date.parse(to);
-  const found: Slept[] = [];
-  let asleep: number | null = null;
-  for (const line of log.split("\n")) {
-    const match =
-      /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}) ([+-]\d{2})(\d{2})\s+(Sleep|Wake|DarkWake)\s/.exec(
-        line,
-      );
-    if (!match) continue;
-    const [, day, time, hours, mins, what] = match;
-    const at = Date.parse(
-      `${day ?? ""}T${time ?? ""}${hours ?? ""}:${mins ?? ""}`,
-    );
-    if (what === "Sleep") asleep ??= at;
-    else if (asleep !== null) {
-      if (at >= start && asleep <= end)
-        found.push({
-          from: new Date(asleep).toISOString(),
-          to: new Date(at).toISOString(),
-        });
-      asleep = null;
-    }
-  }
-  return found;
 }

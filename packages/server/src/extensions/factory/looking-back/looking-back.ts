@@ -21,15 +21,10 @@ import type { Claude } from "@software-factory/core";
 import type { SignalsPlug } from "../../../plugs/signals.ts";
 import { lookBack as askKobold, type Known, type Seen } from "./look-back.ts";
 import { countFindings, reportOf } from "./same-trouble.ts";
+import type { Slept } from "./slept.ts";
 import type { TeamWords } from "../../../feedback/team-words.ts";
 import { publicPost } from "./public-text.ts";
-import {
-  type Run,
-  runDigest,
-  runKey,
-  type Slept,
-  sessionsOf,
-} from "./traces.ts";
+import { type Run, runDigest, runKey, sessionsOf } from "./traces.ts";
 
 // "noted": too small to report, only shown on its card. "dismissed": put away
 // on the Retrospectives page, which is gone.
