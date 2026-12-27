@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 
+import { haltSchema } from "./halt.ts";
 import { simulatorSchema } from "./phone.ts";
 
 import { mergingSchema } from "./work.ts";
@@ -139,6 +140,15 @@ const stuckSchema = askingSchema.extend({
   // Its branch is open by hand there; clean: nothing uncommitted.
   heldIn: z.object({ folder: z.string(), clean: z.boolean() }).nullish(),
   finish: finishSchema.nullish(),
+  halt: haltSchema.nullish(),
+});
+
+// A card whose merge or Resolve stopped and asks nothing.
+const haltedSchema = z.object({
+  number: z.number(),
+  title: z.string(),
+  url: z.string(),
+  halt: haltSchema,
 });
 
 export const factoryViewSchema = z.object({
@@ -155,6 +165,7 @@ export const factoryViewSchema = z.object({
     }),
   ),
   waiting: z.array(askingSchema),
+  halted: z.array(haltedSchema),
   stuck: z.array(stuckSchema),
   builder: z.object({
     on: z.boolean(),
@@ -258,7 +269,9 @@ export type TryPhone = z.infer<typeof tryPhoneSchema>;
 export const tryItViewSchema = z.object({
   canRun: z.boolean(),
   state: z.enum(["idle", "starting", "running", "failed"]),
-  step: z.enum(["copy", "packages", "start", "situation"]).nullable(),
+  step: z
+    .enum(["copy", "packages", "download", "start", "situation"])
+    .nullable(),
   url: z.string().nullable(),
   // For a phone app that runs; none for any other product.
   phone: tryPhoneSchema.nullable(),
@@ -266,6 +279,7 @@ export const tryItViewSchema = z.object({
   simulator: simulatorSchema.nullable().optional(),
   commit: z.string().nullable(),
   problem: z.string().nullable(),
+  halt: haltSchema.nullable(),
   note: z.string().nullable(),
   until: z.string().nullable(),
 });

@@ -9,6 +9,8 @@ import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
 import { readPage } from "../src/extensions/factory/builder/page.ts";
 import { Refused } from "../src/refused.ts";
 import { TryIts } from "../src/extensions/factory/try-it/run.ts";
+import { Halted } from "../src/extensions/factory/try-it/copy.ts";
+import { downloadHalt } from "../src/extensions/factory/builder/halt-note.ts";
 import {
   stoppingWhenDecided,
   tryItRoutes,
@@ -236,4 +238,25 @@ test("a card's decision (merge, ask for a change) stops its copy", async () => {
   assert.equal(tries.view(9).state, "running");
   await routes["POST /api/kobble/factory/change"]?.({ number: 9 }, ANY);
   assert.equal(tries.view(9).state, "idle");
+});
+
+test("a copy whose install failed says it as a sentence, with the log apart", async () => {
+  const tries = new TryIts({
+    project: "/nowhere/project",
+    factory: REPO + "/factory",
+    available,
+    using: {
+      copy: () =>
+        Promise.reject(
+          new Halted(downloadHalt("try", "api.nuget.org", "npm error log")),
+        ),
+    },
+  });
+  tries.start(9);
+  const failed = await settledState(tries, 9);
+  assert.equal(
+    failed.problem,
+    "Try it didn't start: a download didn't come through.",
+  );
+  assert.equal(failed.halt?.detail, "npm error log");
 });

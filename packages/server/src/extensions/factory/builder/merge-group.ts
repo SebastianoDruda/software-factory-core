@@ -122,7 +122,7 @@ class Group {
           onActivity: this.on.onActivity,
           onPause: this.on.onPause,
         });
-      return { done: this.done, retryAt: error.until };
+      return { done: this.done, retryAt: error.until, paused: error.reason };
     }
     this.on.onActivity(`They could not be merged together: ${why}`);
     return this.alone(members);

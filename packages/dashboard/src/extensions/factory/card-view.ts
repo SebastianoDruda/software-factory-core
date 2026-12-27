@@ -92,6 +92,7 @@ type NoteKey =
   | "tried"
   | "held"
   | "part"
+  | "halted"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   question: "question",
@@ -115,6 +116,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   tried: "tried",
   held: "held",
   part: "part",
+  halted: "halted",
 };
 
 type StatusKey =
@@ -132,6 +134,7 @@ type StatusKey =
   | "paused"
   | "held"
   | "byHand"
+  | "halted"
   | "done"
   | "todo"
   | "planned"
@@ -150,6 +153,7 @@ const BY_NOTE: Record<string, [StatusKey, Where] | undefined> = {
   "moved-back": ["movedBack", "other"],
   paused: ["paused", "other"],
   "by-hand": ["byHand", "other"],
+  halted: ["halted", "other"],
 };
 
 // Where the card is on the board, when no note says more.

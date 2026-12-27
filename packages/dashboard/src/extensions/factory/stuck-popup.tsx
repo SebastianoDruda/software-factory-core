@@ -7,7 +7,6 @@ import { Send, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post } from "@/api/client";
 import { Markdown } from "@/components/markdown";
 import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
@@ -25,6 +24,8 @@ import {
 import { cn } from "@/lib/utils";
 
 import { CloseCard } from "./stuck-close-card";
+import { StuckHalt } from "./stuck-halt";
+import { useSend } from "./use-send";
 import { KindChip } from "./stuck-kind";
 
 export function StuckPopup({
@@ -66,11 +67,27 @@ export function StuckPopup({
             <X aria-hidden className="size-4" />
           </button>
         </div>
-        <DialogTitle className="text-[15px] leading-snug font-semibold break-words">
-          <Markdown text={question} inline />
-        </DialogTitle>
-        <Why one={one} />
-        <Answering one={one} kind={kind} onSent={onSent} />
+        {one.halt ? (
+          <StuckHalt
+            number={one.number}
+            halt={one.halt}
+            onSent={onSent}
+            more={
+              <>
+                <AskSprocket one={one} said="" />
+                <CloseCard one={one} onDone={onSent} />
+              </>
+            }
+          />
+        ) : (
+          <>
+            <DialogTitle className="text-[15px] leading-snug font-semibold break-words">
+              <Markdown text={question} inline />
+            </DialogTitle>
+            <Why one={one} />
+            <Answering one={one} kind={kind} onSent={onSent} />
+          </>
+        )}
       </DialogContent>
     </Dialog>
   );
@@ -130,24 +147,6 @@ function moreOf(one: Stuck, t: TFunction): string {
   const said = finishLines(one.finish, t).filter(Boolean).join("\n\n");
   if (said || one.ask) return said;
   return saidOf(one.text) === reasonOf(one, t) ? "" : one.text;
-}
-
-// Sending an answer: the key of the ready one on its way (none for words).
-function useSend(number: number, onSent: () => void) {
-  const [sending, setSending] = useState<{ key: string | null } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const send = (text: string, key: string | null) => {
-    setSending({ key });
-    setProblem(null);
-    post("/api/work/answer", { number, text }).then(
-      onSent,
-      (error: unknown) => {
-        setSending(null);
-        setProblem(messageOf(error));
-      },
-    );
-  };
-  return { sending, problem, send };
 }
 
 // The ready answers, and whether the card goes on without a word: one that

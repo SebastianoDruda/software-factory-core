@@ -50,6 +50,10 @@ switched on.
 
 ## When you open a tile
 
+A stop that asks you nothing (a download, a broken install, an error of the
+builder) has no answer box: one sentence, **Try again**, and the log behind
+**Show details**.
+
 A small popup shows the question, why in a sentence or two, and the rest behind
 **Read more**. Then:
 

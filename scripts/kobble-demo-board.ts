@@ -23,6 +23,10 @@ import {
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
+import {
+  downloadHalt,
+  haltComment,
+} from "../packages/server/src/extensions/factory/builder/halt-note.ts";
 import { statusComment } from "../packages/server/src/extensions/factory/builder/build-status.ts";
 import { pageMark } from "../packages/server/src/extensions/factory/builder/review-note.ts";
 import type { PageLine, Verdict } from "../packages/server/src/page-view.ts";
@@ -57,6 +61,8 @@ const WORDS: Record<PauseReason, string> = {
     "git cannot be run: accept Apple's licence. The card carries on by itself once it works.",
   "try-again":
     "Something went wrong on the way. The card is tried again by itself in a moment.",
+  download:
+    "A download didn't come through. Kobble tries again by itself in a moment.",
 };
 const OTHER_COMPUTER = "the-other-computer";
 const store = new KobbleStore(factory);
@@ -75,6 +81,7 @@ const cards: { title: string; reason: PauseReason | null; hours: number }[] = [
     hours: 0.2,
   },
   { title: "Offer gift wrapping", reason: "tool-missing", hours: 0.1 },
+  { title: "Show a map of the shops", reason: "download", hours: 0.1 },
 ];
 cards.forEach((card, index) => {
   const number = index + 1;
@@ -335,5 +342,42 @@ reviewed.forEach(({ title, intro, lines, word, say, browserOnly }, index) => {
     at: ago(8),
   });
 });
+
+// Cards in Review whose merge stopped and asks nothing: the box above the
+// columns, with Merge again and Show details.
+const log = [
+  "npm error path /shop/node_modules/image-tools",
+  "npm error command sh -c node ./install.js",
+  "npm error Error: connect ETIMEDOUT 203.0.113.53:443",
+  "npm error     at createConnectionError (node:net:2124:14)",
+  "npm error   errno: -110, code: 'ETIMEDOUT', syscall: 'connect'",
+].join("\n");
+const stopped = [
+  {
+    number: 908,
+    title: "Show the opening hours on every shop page",
+    halt: downloadHalt("merge", "downloads.example.com", log),
+  },
+];
+for (const { number, title, halt } of stopped)
+  store.put("cards", {
+    id: String(number),
+    number,
+    title,
+    body: "A made-up card whose merge stopped.",
+    stage: "review",
+    labels: [],
+    closed: false,
+    onBoard: true,
+    waitsFor: [],
+    comments: [
+      {
+        author: "acme-owner",
+        body: markComment(haltComment(halt), "halted"),
+        at: ago(0.3),
+      },
+    ],
+    at: ago(8),
+  });
 
 await seedStuck(store, ago);

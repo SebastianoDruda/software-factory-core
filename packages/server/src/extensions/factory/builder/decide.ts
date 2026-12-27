@@ -18,6 +18,7 @@ import { takenByAnother } from "./claim.ts";
 import { heldNow } from "./holds.ts";
 import type { Message } from "../../../code-host.ts";
 import { readFinish } from "./finish-mark.ts";
+import { readHalt } from "./halt-note.ts";
 import { leftOf } from "../../../cards/part-left.ts";
 import {
   AGREEMENT_NOTES,
@@ -283,6 +284,7 @@ export function stuckOf(
     // (card-controls.ts).
     heldIn: heldInFolder(last.body),
     finish: readFinish(last.body),
+    halt: readHalt(last.body),
   };
 }
 

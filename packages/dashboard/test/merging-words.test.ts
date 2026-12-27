@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import type { TFunction } from "i18next";
 
+import { ENGLISH } from "../src/i18n/messages.ts";
 import { mergingWords } from "../src/extensions/factory/merging-words.ts";
 
 // The words a card being merged says, by where the merge is.
@@ -47,5 +48,12 @@ test("a card tested with others, or red with them, says so", () => {
   assert.equal(
     said({ phase: "waiting", redWith: [12], after: 12, resolve: false }),
     'factory.merging.redWith {"cards":["#12"]}',
+  );
+});
+
+test("waiting to try a download again says so", () => {
+  assert.equal(
+    mergingWords({ phase: "waiting", resolve: false, download: true }, ENGLISH),
+    "A download didn't come through. Tries again by itself.",
   );
 });

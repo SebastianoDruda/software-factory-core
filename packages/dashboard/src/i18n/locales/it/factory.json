@@ -149,7 +149,8 @@
     "todo": "In Da fare, il costruttore la riprende",
     "planned": "Pianificata",
     "notPlanned": "Non ancora pianificata",
-    "held": "In pausa: riprendila o rimettila in Da fare"
+    "held": "In pausa: riprendila o rimettila in Da fare",
+    "halted": "Fermo, non ti viene chiesto niente"
   },
   "note": {
     "progress": "Sessione {{n}} di {{of}} finita",
@@ -173,7 +174,8 @@
     "part": "Cosa resta da fare",
     "other": "Aggiornamento",
     "held": "In pausa",
-    "tried": "L'hai provata: funziona"
+    "tried": "L'hai provata: funziona",
+    "halted": "Non unita"
   },
   "change": {
     "title": "Chiedi una modifica",
@@ -236,7 +238,8 @@
       "disk-full": "Non c'è abbastanza spazio sul disco",
       "folder-busy": "Un programma è ancora in esecuzione nella vecchia cartella della scheda",
       "try-again": "Qualcosa è andato storto: Kobble riprova",
-      "tool-missing": "git o l'app dell'IA (Claude Code o Codex) non si avvia. Controlla che entrambi partano in un terminale; su Mac forse va accettata la licenza Apple"
+      "tool-missing": "git o l'app dell'IA (Claude Code o Codex) non si avvia. Controlla che entrambi partano in un terminale; su Mac forse va accettata la licenza Apple",
+      "download": "un download non è arrivato"
     }
   },
   "sign": {
@@ -323,7 +326,8 @@
     "waitingResolve": "In attesa di risolvere",
     "testsWith": "Eseguo tutti i test, insieme a {{cards, list}}",
     "redWith": "Test rossi insieme a {{cards, list}}: ora si prova da sola",
-    "stop": "Ferma"
+    "stop": "Ferma",
+    "download": "Un download non è arrivato. Riprova da sola."
   },
   "review": {
     "title": "Il verdetto di Mimic",
@@ -343,5 +347,38 @@
     "openTitle": "Non provato",
     "provenTitle": "Provato",
     "page": "La pagina di Mimic"
+  },
+  "halt": {
+    "title": {
+      "merge": "Non ancora unita: {{reason}}",
+      "resolve": "Non aggiornata: {{reason}}",
+      "build": "Fermo: {{reason}}",
+      "try": "Provala non è partita: {{reason}}"
+    },
+    "reason": {
+      "download": "un download non è arrivato.",
+      "install": "i pacchetti non si installano.",
+      "push": "non è stato possibile inviare il codice sistemato.",
+      "tests": "i test falliscono ancora dopo la correzione di Bolt.",
+      "cant": "Bolt non è riuscito a finire.",
+      "moved": "main è cambiato ogni volta.",
+      "error": "qualcosa è andato storto.",
+      "start": "l'app non è partita."
+    },
+    "download": "La scheda non ha niente che non va. Kobble ha provato {{times}} volte in {{minutes}} minuti; il server {{server}} non ha risposto.",
+    "downloadUnnamed": "La scheda non ha niente che non va. Kobble ha provato {{times}} volte in {{minutes}} minuti; un server non ha risposto.",
+    "next": {
+      "merge": "Unisci di nuovo, o chiedi una modifica.",
+      "resolve": "Risolvi di nuovo, o chiedi una modifica.",
+      "build": "Riprova rimette la scheda in Da fare.",
+      "try": "Prova di nuovo."
+    },
+    "mergeAgain": "Unisci di nuovo",
+    "resolveAgain": "Risolvi di nuovo",
+    "tryAgain": "Riprova",
+    "show": "Mostra i dettagli",
+    "hide": "Nascondi i dettagli",
+    "log": "Cosa hanno detto i programmi",
+    "answer": "Riprova."
   }
 }

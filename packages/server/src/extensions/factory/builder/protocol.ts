@@ -3,6 +3,7 @@
 // factory comment ends with a hidden mark naming what kind of note it is.
 
 import { withoutFinish } from "./finish-mark.ts";
+import { withoutHalt } from "./halt-note.ts";
 import { withoutReviewMarks } from "./review-note.ts";
 
 // A new kind of report on a card is a new kind here and in REPORTS, with its
@@ -53,6 +54,8 @@ export const NOTES = [
   "tried",
   // Resolve brought the newest main in and all tests pass (merge-run.ts).
   "caught-up",
+  // A merge or Resolve stopped and nothing is asked (halt.ts).
+  "halted",
   // Whether parts of the card are still to do (cards/part-left.ts).
   "part",
 ] as const;
@@ -123,6 +126,8 @@ export const PAUSE_REASONS = [
   "tool-missing",
   // Something went wrong: tried again in a little while (retries.ts).
   "try-again",
+  // A download did not come through: tried again (halt.ts).
+  "download",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 
@@ -301,7 +306,7 @@ export function stripMarker(body: string): string {
     .replace(UNTIL, "")
     .replace(REASON, "")
     .replace(HELD_IN, "");
-  return withoutFinish(withoutAsk(unmarked)).trimEnd();
+  return withoutFinish(withoutHalt(withoutAsk(unmarked))).trimEnd();
 }
 
 // An agent names screenshots and files by their path in the repository;

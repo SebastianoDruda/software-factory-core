@@ -10,7 +10,7 @@ import type { CardPanel as Panel } from "@/api/schemas/factory";
 import { WorkDot } from "@/components/work-dot";
 import { cn } from "@/lib/utils";
 
-import type { FactoryCard } from "@/api/schemas/factory";
+import type { FactoryCard, FactoryView } from "@/api/schemas/factory";
 import type { Waiting } from "./answer-text";
 import type { Place } from "./card-view";
 import { ChangeBox } from "./change-box";
@@ -29,6 +29,8 @@ export type Known = {
   place: Place | null;
   trace: string[];
   waiting: Waiting | null;
+  // Its merge or Resolve stopped and asks nothing.
+  halted: FactoryView["halted"][number] | null;
   working: boolean;
 };
 
@@ -67,6 +69,7 @@ export function Tabbed({
           card={known.card}
           place={known.place}
           waiting={known.waiting}
+          halted={known.halted}
           working={known.working}
           onSent={onSent}
         />
