@@ -15,6 +15,7 @@ type HistoryRun = {
   id: string;
   started: string;
   ended: string | null;
+  cutOff: CardRun["cutOff"] | null;
   worker: string | null;
   retryOf: string | null;
   resumedBy: CardRun["resumedBy"] | null;
@@ -155,6 +156,7 @@ function historyRun(
     card: run.card,
     started: run.started,
     ended: run.ended,
+    cutOff: run.cutOff ?? null,
     worker: run.worker ?? null,
     retryOf: run.retryOf ?? null,
     resumedBy: run.resumedBy ?? null,

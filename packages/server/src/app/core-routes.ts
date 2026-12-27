@@ -4,13 +4,14 @@
 // stages and the pieces of work going through them, the public feedback
 // board, and the start file on the desktop.
 
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import { FACTORY_FOLDER, readCompany } from "@software-factory/core";
 
 import { connectedCards, type TaskBoards } from "../cards/cards-for.ts";
 import { teamRoutes } from "../coach/setup-team.ts";
 import { putStartOnDesktop } from "../desktop-start.ts";
+import { logSaid } from "../log/view.ts";
 import { docsRoutes } from "../docs/routes.ts";
 import { feedbackRoutes } from "../feedback/routes.ts";
 import type { CodeHosts } from "../code-host.ts";
@@ -52,6 +53,12 @@ export function coreOf(
   return {
     routes: {
       ...ownErrors.routes,
+      // What Kobble did in this project, and its own lines (Sprocket).
+      "GET /api/kobble/log": (_body: unknown, url: URL) =>
+        logSaid({
+          ...Object.fromEntries(url.searchParams),
+          project: basename(project),
+        }),
       ...updates.routes,
       ...teamRoutes(project),
       ...languageRoutes(project),

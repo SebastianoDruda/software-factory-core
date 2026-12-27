@@ -11,6 +11,8 @@ import type { Jobs } from "./jobs.ts";
 export const EVERY_MS = 5 * 60_000;
 
 export type BoardWorkOptions = {
+  // The project's name, for the log.
+  project?: string;
   cards: Cards;
   pullRequests: PullRequests;
   jobs: Jobs;

@@ -52,7 +52,7 @@ async function built(
     return "Added a greeting.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, [true], 1, more);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   return kept.get(2);
 }

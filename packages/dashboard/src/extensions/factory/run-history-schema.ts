@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { cutOffSchema } from "@/api/schemas/factory";
+
 export const reasonSchema = z.enum([
   "owner-decision",
   "environment",
@@ -43,6 +45,7 @@ export const historySchema = z.object({
       card: z.number(),
       started: z.string(),
       ended: z.string().nullable(),
+      cutOff: cutOffSchema.nullable().optional(),
       worker: z.string().nullable(),
       retryOf: z.string().nullable(),
       resumedBy: z

@@ -10,7 +10,7 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Claude, Mcp } from "@software-factory/core";
+import { type Claude, type Mcp, whereOf } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
 import { commitTurn } from "./branches.ts";
@@ -116,6 +116,7 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
     resume,
     options.onActivity,
     options.unreachableWaitsMs,
+    whereOf(copy.path),
   );
   let result = await ran(options.tools, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);

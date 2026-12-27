@@ -31,7 +31,7 @@ test("each builder turn's prompt says the shell's limit and the interpreters her
     return "Added a greeting.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, [true]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const turns = prompts.filter((p) => /## Your answer/.test(p));
   assert.ok(turns.length > 0);

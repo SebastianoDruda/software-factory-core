@@ -9,10 +9,12 @@
 
 import { createInterface } from "node:readline";
 
+import { errorSaid, whereOf } from "../log/exports.ts";
 import { describeEvent } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
+import { begun, ended, isStart, userLine, WORK } from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
@@ -67,6 +69,11 @@ type Open = {
   idle: NodeJS.Timeout | null;
   errors: string;
   closed: boolean;
+  // Why Kobble closed it (none: it stopped by itself), and whether its end
+  // is in the log already.
+  why: string | null;
+  said: boolean;
+  where: ReturnType<typeof whereOf>;
 };
 
 export class WarmClaude {
@@ -105,7 +112,7 @@ export class WarmClaude {
     ]);
     let open = this.open.get(id);
     if (open && (open.closed || open.key !== key || open.turn)) {
-      this.close(id);
+      this.close(id, "Another turn asked for other settings");
       open = undefined;
     }
     open ??= this.begin(id, key, options);
@@ -126,10 +133,10 @@ export class WarmClaude {
   // Stops a conversation's turn: its Claude Code is closed, the turn ends
   // without an answer, and the next turn starts it again on the same
   // conversation (what was said so far is kept by Claude Code).
-  interrupt(session: string): boolean {
+  interrupt(session: string, why: string): boolean {
     const open = this.open.get(session);
     if (!open || open.closed || !open.turn) return false;
-    this.close(session);
+    this.close(session, why);
     return true;
   }
 
@@ -145,8 +152,12 @@ export class WarmClaude {
   }
 
   // Closes every open conversation (the factory is stopping).
-  stop(): void {
-    for (const id of [...this.open.keys()]) this.close(id);
+  stop(why: string): void {
+    for (const [id, open] of [...this.open]) {
+      this.close(id, why);
+      // Said now: the process may end before the child's own end comes.
+      ended(open, null);
+    }
   }
 
   private begin(id: string, key: string, options: RunOptions): Open {
@@ -163,7 +174,11 @@ export class WarmClaude {
       idle: null,
       errors: "",
       closed: false,
+      why: null,
+      said: false,
+      where: whereOf(options.cwd),
     };
+    begun(open.where, Boolean(options.session?.resume));
     this.open.set(id, open);
     createInterface({ input: child.stdout }).on("line", (line) => {
       this.heard(open, line);
@@ -171,7 +186,8 @@ export class WarmClaude {
     child.stderr?.on("data", (chunk: Buffer) => {
       open.errors += chunk.toString();
     });
-    const ended = (why: string) => {
+    const gone = (why: string, exit: number | null) => {
+      ended(open, exit);
       open.closed = true;
       if (open.idle) clearTimeout(open.idle);
       if (this.open.get(id) === open) this.open.delete(id);
@@ -182,10 +198,11 @@ export class WarmClaude {
       });
     };
     child.on("close", (code) => {
-      ended(`Claude stopped (exit code ${code}).`);
+      gone(`Claude stopped (exit code ${code}).`, code);
     });
     child.on("error", (error) => {
-      ended(error.message);
+      open.why ??= `Claude could not be run: ${errorSaid(error)}`;
+      gone(error.message, null);
     });
     return open;
   }
@@ -200,7 +217,7 @@ export class WarmClaude {
     return new Promise((resolve) => {
       const timer = setTimeout(() => {
         options.onActivity("Time limit reached, stopping Claude");
-        this.close(id);
+        this.close(id, "Its turn reached the time limit");
       }, options.timeLimitMs ?? TIME_LIMIT_MS);
       open.turn = {
         options,
@@ -220,10 +237,11 @@ export class WarmClaude {
       const done = result as ClaudeResult;
       // A failed turn (for example a lost conversation) starts afresh next
       // time; a one-off run has no next turn, so its Claude Code goes too.
-      if (!done.ok || options.once) this.close(id);
+      if (!done.ok) this.close(id, "Its turn failed");
+      else if (options.once) this.close(id, "It was asked for one turn only");
       else if (this.open.get(id) === open && !open.closed)
         open.idle = setTimeout(() => {
-          this.close(id);
+          this.close(id, "No turn for a while");
         }, this.idleMs);
       return done;
     });
@@ -322,12 +340,15 @@ export class WarmClaude {
   // turn's start (issue #406).
   private unasked(open: Open, event: ClaudeEvent): void {
     if (!isStart(event) && !WORK.has(event.type ?? "")) return;
-    for (const [id, one] of this.open) if (one === open) this.close(id);
+    for (const [id, one] of this.open)
+      if (one === open)
+        this.close(id, "It went on working without being asked");
   }
 
-  private close(id: string): void {
+  private close(id: string, why: string): void {
     const open = this.open.get(id);
     if (!open) return;
+    open.why = why;
     this.open.delete(id);
     open.closed = true;
     if (open.idle) clearTimeout(open.idle);
@@ -339,18 +360,4 @@ export class WarmClaude {
       error: "The conversation was closed.",
     });
   }
-}
-
-// One message from the user, as Claude Code reads it over standard input.
-function userLine(content: string): string {
-  return `${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`;
-}
-
-// Claude Code starting to answer a message (its "init", before each turn).
-// The events of Claude Code at work: its words, its tool calls and their
-// results.
-const WORK = new Set(["assistant", "user", "stream_event"]);
-
-function isStart(event: ClaudeEvent): boolean {
-  return event.type === "system" && event.subtype === "init";
 }

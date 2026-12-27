@@ -90,7 +90,7 @@ test("a card with a line's label is built on that line", async () => {
       return cardFlow(folder, FLOW, labels);
     },
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.deepEqual(asked, [["line: short"]]);

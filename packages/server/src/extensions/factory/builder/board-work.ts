@@ -11,6 +11,7 @@
 // apart (Stuck); the owner's hint on one hands it back to the builder (To do).
 
 import type { Asking, CardView, StuckView, WorkView } from "../../../api.ts";
+import { passedOver } from "../../../log/passed-over.ts";
 import type { Card } from "../../../cards/cards.ts";
 import {
   type BoardCard,
@@ -22,6 +23,7 @@ import {
 } from "./decide.ts";
 import { ownerWords } from "./answered.ts";
 import { type BoardWorkOptions, EVERY_MS } from "./board-work-options.ts";
+import { logHold, logLeftOff, logSwitch } from "./board-log.ts";
 import { Hold } from "./hold.ts";
 import { mergeQueueFor } from "./merge-wiring.ts";
 import type { MergeQueue } from "./merge-queue.ts";
@@ -100,6 +102,7 @@ export class BoardWork {
   constructor(options: BoardWorkOptions) {
     this.options = options;
     this.on = { chat: false, build: options.building === true };
+    if (options.building === false) logLeftOff(options.project);
     this.merges = mergeQueueFor({
       jobs: options.jobs,
       cards: options.cards,
@@ -164,8 +167,9 @@ export class BoardWork {
 
   // The coach (chat) or the builder (build) on or off; off finishes the job
   // it is on and takes no more.
-  switch(lane: Lane, on: boolean): void {
+  switch(lane: Lane, on: boolean, by: string): void {
     this.on[lane] = on;
+    logSwitch(this.options.project, lane, on, by);
     if (lane === "build") this.options.rememberBuilder?.(on);
     if (on) this.laneProblem = null;
     this.options.onChange();
@@ -175,6 +179,7 @@ export class BoardWork {
   // No new job starts while held (why, in words); the jobs under way go
   // on. Null takes jobs again.
   hold(why: string | null): void {
+    if (why !== this.holding.words) logHold(this.options.project, why);
     this.holding.set(why);
     this.options.onChange();
     // Read the board now, to know which cards the hold keeps waiting.
@@ -266,7 +271,9 @@ export class BoardWork {
       await this.says.readDone(listed, this.kept, this.options);
       this.show(this.justPlaced.with(listed, reading));
       // Out of reach now, it is tried again with the next reading.
-      await this.options.settle?.(listed, this.taken()).catch(() => undefined);
+      await this.options
+        .settle?.(listed, this.taken())
+        .catch(passedOver("Cards that left building could not be let go"));
       if (worked) await this.work(listed);
       else await this.signs.watch(listed, (cards) => this.snapshot(cards));
     } catch (error) {

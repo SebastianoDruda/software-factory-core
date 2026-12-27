@@ -284,7 +284,7 @@ test("a build that stops is saved, and another computer's builder finishes the c
       return true;
     },
   });
-  first.work.switch("build", true);
+  first.work.switch("build", true, "by the test");
   await working;
   // Kobble closes now: what is there is saved while the session runs.
   await first.jobs.saveAll();
@@ -294,7 +294,7 @@ test("a build that stops is saved, and another computer's builder finishes the c
   );
   await settled(first.work);
   assert.equal(kept.get(7)?.stage, "doing");
-  first.work.switch("build", false);
+  first.work.switch("build", false, "by the test");
 
   await b.cards.takeOver(7);
   kept.get(7)?.comments.push({
@@ -310,9 +310,9 @@ test("a build that stops is saved, and another computer's builder finishes the c
       return finished(options, "Done.\nSTATUS: done");
     },
   });
-  second.work.switch("build", true);
+  second.work.switch("build", true, "by the test");
   await settled(second.work);
-  second.work.switch("build", false);
+  second.work.switch("build", false, "by the test");
   assert.equal(found[0], true);
   assert.equal(kept.get(7)?.stage, "review");
   // Pushed whole: the branch is there, nothing saved, claimed or left over.

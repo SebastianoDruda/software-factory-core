@@ -6,6 +6,7 @@ import { FIELD } from "@/lib/field-style";
 import { useRead } from "@/api/query";
 import { Button } from "@/components/ui/button";
 
+import { CutOffLine } from "./cut-off-line";
 import {
   type HistoryRun,
   type HistorySummary,
@@ -205,6 +206,7 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
           </li>
         ))}
       </ul>
+      {run.cutOff && <CutOffLine cutOff={run.cutOff} />}
     </article>
   );
 }

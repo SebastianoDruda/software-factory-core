@@ -157,9 +157,9 @@ export async function inReview(options: StageOptions = {}) {
     },
     options.told,
   );
-  stage.work.switch("build", true);
+  stage.work.switch("build", true, "by the test");
   await settled(stage.work);
-  stage.work.switch("build", false);
+  stage.work.switch("build", false, "by the test");
   armed = true;
   prompts.length = 0;
 

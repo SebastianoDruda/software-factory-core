@@ -94,7 +94,7 @@ async function twoKobbles(second: Map<number, Kept>) {
   const kept = new Map<number, Kept>([[2, agreed("First")]]);
   const one = gated();
   const a = setUp(kept, one.claude, copy, [], 1, shared);
-  a.work.switch("build", true);
+  a.work.switch("build", true, "by the test");
   await until(() => one.begun() === 1);
   const two = gated();
   two.open();
@@ -108,7 +108,7 @@ async function twoKobbles(second: Map<number, Kept>) {
     // The page hears each line of a job; without it none is kept.
     { onActivity: () => undefined },
   );
-  b.work.switch("build", true);
+  b.work.switch("build", true, "by the test");
   return { a, b, one, two, kept };
 }
 

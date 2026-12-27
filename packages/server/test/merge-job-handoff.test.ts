@@ -53,7 +53,7 @@ test("main moved under a build that merges by itself: merged by a merge job", as
   const stage = await handedOff();
   const added: number[] = [];
   onAdd(stage.work.merges, (number) => added.push(number));
-  stage.work.switch("build", true);
+  stage.work.switch("build", true, "by the test");
   await settled(stage.work);
 
   assert.deepEqual(added, [2]);
@@ -77,9 +77,9 @@ async function assertStopped(
 test("Stop as the card is handed over: Review, nothing merged or built again", async () => {
   const stage = await handedOff();
   onAdd(stage.work.merges, (number) => {
-    stage.work.merges.stop(number);
+    stage.work.merges.stop(number, "The test is done");
   });
-  stage.work.switch("build", true);
+  stage.work.switch("build", true, "by the test");
   await settled(stage.work);
 
   await assertStopped(stage, 2);
@@ -99,10 +99,10 @@ test("Stop while the card waits behind another merge: Review, not built again", 
   onAdd(stage.work.merges, (number) => {
     if (number !== 3) return;
     assert.equal(stage.work.merges.of(3)?.after, 2);
-    stage.work.merges.stop(3);
+    stage.work.merges.stop(3, "The test is done");
     release();
   });
-  stage.work.switch("build", true);
+  stage.work.switch("build", true, "by the test");
   await settled(stage.work);
 
   assert.equal(stage.kept.get(2)?.stage, "done");
@@ -114,7 +114,7 @@ test("a handed-off merge that stops on an error: Review, saying why", async () =
     if (run === 2) throw new Error("the runner broke");
     return Promise.resolve();
   });
-  stage.work.switch("build", true);
+  stage.work.switch("build", true, "by the test");
   await settled(stage.work);
 
   const card = stage.kept.get(2);

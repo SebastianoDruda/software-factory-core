@@ -34,6 +34,9 @@ Each run shows:
 - which steps recovered;
 - how each step ended, with its reason.
 
+A run Kobble ended in the middle of says **Cut off**, when and by what
+([Kobble's log](../../kobble-log.md)); the card's panel says it too.
+
 Only a run that waited for your decision is labelled **Waiting for you**. The
 text of your answer is never kept.
 

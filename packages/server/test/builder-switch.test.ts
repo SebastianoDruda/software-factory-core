@@ -45,8 +45,8 @@ test("switching the builder on the board is remembered; the coach's switch is no
     building: true,
     rememberBuilder: (on) => told.push(on),
   });
-  work.switch("chat", false);
-  work.switch("build", false);
+  work.switch("chat", false, "by the test");
+  work.switch("build", false, "by the test");
   work.stop();
   assert.deepEqual(told, [false]);
 });

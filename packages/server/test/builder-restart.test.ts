@@ -58,7 +58,7 @@ async function checksAfterRestart(builds: boolean): Promise<number> {
     cut.begin(step);
     cut.end("passed", null);
   }
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const last = readRuns(runs)
     .filter((one) => one.card === 2)

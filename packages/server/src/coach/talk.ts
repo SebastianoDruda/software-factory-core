@@ -214,7 +214,8 @@ export class Talk {
     this.stopping = true;
     this.waiting = [];
     this.told = [];
-    if (this.claude.interrupt?.(this.conversation)) return true;
+    if (this.claude.interrupt?.(this.conversation, "A person pressed Stop"))
+      return true;
     this.stopping = false;
     return false;
   }

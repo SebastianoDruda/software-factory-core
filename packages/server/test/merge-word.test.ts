@@ -26,7 +26,7 @@ async function built(answer: string, auto = true) {
     mergeOnGreen: () => auto,
     shell: checksThat(),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(2);
   assert.ok(card);

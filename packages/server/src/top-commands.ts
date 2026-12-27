@@ -26,6 +26,8 @@ import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
 import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
+import { LOG_COMMAND } from "./log/command.ts";
+import { toWindow } from "./log/window.ts";
 import { rulesHere } from "./rules-command.ts";
 import { SERVER_USAGE, serverCommand } from "./server-service/command.ts";
 import { checkSizeHere } from "./size-check.ts";
@@ -142,6 +144,7 @@ software-factory check-docs --changed        the pages that name what your branc
       answer: (from, rest, out) => checkSizeHere(from, rest, out),
     },
   ],
+  ["log", LOG_COMMAND],
   [
     "upgrade",
     {
@@ -211,9 +214,7 @@ export const USAGE = [
 export async function topCommand(
   args: string[],
   from = process.cwd(),
-  out: Out = (line) => {
-    process.stdout.write(`${line}\n`);
-  },
+  out: Out = toWindow,
 ): Promise<number | null> {
   const [first] = parseArgs({
     args,

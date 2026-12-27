@@ -48,7 +48,7 @@ test("the builder is given the card's exploration, though it is not committed", 
   ]);
   const { claude, prompts } = pretendClaude(() => null);
   const { work } = setUp(kept, claude, copy, [], 1, { project: source });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const told = /## The card's explorations[\s\S]*?- X-1: `([^`]+)`/.exec(
     prompts[0] ?? "",
