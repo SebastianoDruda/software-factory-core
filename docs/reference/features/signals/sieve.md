@@ -81,7 +81,7 @@ How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
   **What went where** folded (each signal can be moved to another ticket or
   back to waiting), and **Put these on the board** for things that are only on
   this computer.
-- **Handed off and finished** is folded at the end, with **Put back** and
+- **Passed on and finished** is folded at the end, with **Put back** and
   **Take back** where they are still possible.
 
 ## Tickets on the board

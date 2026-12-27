@@ -1,4 +1,4 @@
-// "Handed off and finished", folded at the end: each ticket with where it went
+// "Passed on and finished", folded at the end: each ticket with where it went
 // (a dismissed one can be put back, and a card Bolt has not started taken
 // back), and the signals Sieve put away, each with why and a way back.
 

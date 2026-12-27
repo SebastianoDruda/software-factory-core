@@ -1,39 +1,67 @@
 ## A ticket on Signals is now simple
 
-**What is different**
-- An opened ticket shows its description, **What I'd do**, and one button that says who does it: **Let Bolt fix it** (a wish: **build it**), or **Explore with Doodle** when there are two good ways. **Explore first** is beside it; **Let Sieve try it out** and **Dismiss** are at the right. Edit, Next and "Hand off" are gone from Signals.
-- A row has a slim button with the kobold's face and one word, right beside the X.
-- After the press the ticket stays where it is: "Bolt has it now", with **Take back** while Bolt hasn't started.
-- Sieve tries nothing out by itself. A bug nobody has seen can go to Bolt, and its card says so.
-- The number beside Signals is the open tickets only.
-- What went where and **Put these on the board** are in Sieve's panel.
+It does what the card asks. I used it with the real AI on the demo project's made-up board.
 
-![The list: the ready row and slim buttons](issue-1132-list.png)
-![A ticket opened](issue-1132-ticket.png)
-![After the press](issue-1132-bolt-has-it.png)
-![Several given to Bolt at once](issue-1132-both-with-bolt.png)
-![A ticket on a phone](issue-1132-phone-ticket.png)
-![The list on a phone](issue-1132-phone-list.png)
-![Italian](issue-1132-it.png)
-![German on a phone](issue-1132-de-phone.png)
+**Before**
+
 ![Before: the list](issue-1132-before-list.png)
+
+**Now:** the tickets start at the top. A row has one slim button, Fix, Build or Explore, right beside the X.
+
+![The list, with the row for sending several bugs at once opened](issue-1132-list.png)
+
+**Before, a ticket opened**
+
 ![Before: a ticket](issue-1132-before-ticket.png)
 
-**Choices I made that you might change**
-- The row "2 clear bugs, ready to fix · Let Bolt fix all 2" stays above the tickets, as the only place to send several at once. It shows only from two bugs.
-- A bug that Sieve tried and did **not** see is left out of "fix all". It still has its own button.
-- After you leave the page, **Take back** is under "Handed off and finished". That part is hidden once no ticket or new signal is left.
-- Tickets that stood in Next are back in their groups, in the groups' order, not in Next's order.
-- A try-out still waiting when Kobble updates is dropped. One that was running says "Could not try".
-- A ticket about an open card says **Build** or **Fix** in the row, and "Add to #44" on hover and when opened.
+**Now:** description, "What I'd do", and a button that says who does it.
+
+![Tickets opened](issue-1132-tickets.png)
+
+**After "Let Bolt fix it"**
+
+![Bolt has it, with Take back](issue-1132-bolt-has-it.png)
+
+![Several given to Bolt at once](issue-1132-all-with-bolt.png)
+
+**What went where is now in Sieve's panel**
+
+![Sieve's panel](issue-1132-panel.png)
+
+**On a phone**
+
+![The list on a phone](issue-1132-phone-list.png)
+![A ticket on a phone, in German](issue-1132-phone-de.png)
+
+**What I fixed**
+- The bottom of the page still said "Handed off and finished". It now says **Passed on and finished**, in German too.
+
+**Worth knowing before you merge**
+- With no tickets, the sidebar shows no number, but Home's Signals box says "0 waiting", like its other boxes. The plan says "no ticket, no number". Say if the 0 should go too.
+- "Stop trying it out" took about 15 seconds to take effect, and nothing shows meanwhile. This card didn't change that part.
+- "Explore first" moves the ticket to Doodle at once. It has no "Take back" like Bolt's.
+- "Fix all" only takes bugs that break something already agreed, so the row is often not there.
+- A ticket about an open card says **Add to #44** instead of "Let Bolt build it".
 
 **Checked**
-- [x] All tests, lint, types, formatting and docs checks
-  The full test run had one failure, a test still waiting for the old count. I fixed it and ran that test again.
-- [x] Real AI: a round tries nothing out, and an older ticket gets its "What I'd do" line with its description unchanged
-  In some rounds Sieve also moved a ticket I had set to "clear" to "explore". That was its own judgment.
-- [x] In the running page: fix, take back, several at once, dismiss, try out and stop, Sieve's panel, old Next tickets, English, German, Italian and phone width
-  I set up the clear tickets and the earlier try-out result by hand in this copy's demo project, on its made-up board.
-- [ ] A fresh reader looks at ten tickets and says what is wrong and what happens after the press
-- [ ] "Explore first" pressed in the running page
-- [ ] The number with 29 tickets and 4 unsorted signals in the page (a test covers the rule, with smaller numbers)
+- [x] A ticket shows its description, what Sieve would do, and buttons that say who does them
+- [x] A round of Sieve tries nothing out; trying starts only on a press, and can be stopped
+
+  I pressed it twice in a row: it started once.
+- [x] Let Bolt fix it, Take back, Explore first, Dismiss
+- [x] Several bugs given to Bolt at once
+
+  For this I marked two real tickets by hand in the demo's data as breaking something agreed. Sieve had marked them "explore".
+- [x] The number counts open tickets only: 29 tickets and 4 new signals show 29
+
+  The extra tickets were made up by hand in the demo's data.
+- [x] A ticket from before gets its "What I'd do" line on the next round, and keeps its description
+- [x] A ticket that stood in Next is back in its group, and Next is gone
+- [x] What went where is in Sieve's panel
+- [x] English, German, Italian and phone width
+- [x] Ten tickets written by the real AI say what is wrong and what happens after the press
+
+  Read by me, an AI that did not build this. Your own read is still worth a minute.
+- [ ] "Put these on the board" in Sieve's panel
+
+  Every ticket here was already on the board. To see it, open Sieve's panel in a project with tickets kept only on this computer.
