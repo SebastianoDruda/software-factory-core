@@ -1,20 +1,21 @@
 // Answers to tap in a chat, each a button of its own with a little space
 // between (decisions 0044, 0110): its number (or an icon when it helps), the
-// answer, a plain line under it, and "Recommended" in words on the one
-// recommended. One answer is sent with a tap; with `several`, ticked ones are
+// answer, a plain line under it, and a frame with "Suggested" in words on the
+// one recommended. One answer is sent with a tap; with `several`, ticked ones are
 // sent together (or "None of these"). With one to pick, their own words are
-// set apart below and become a box to write in, right there. With `keys`, 1
+// set apart below and become a box to write in, right there (not where
+// the chat's own box is right below). With `keys`, 1
 // to 4 pick an answer while the person is not writing, and every number
 // shows. The same parts serve every chat: Doodle's questions, Sprocket's
 // replies.
 
-import { Loader2, PenLine, Send, X } from "lucide-react";
+import { Loader2, PenLine } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
-import { QUIET_BUTTON, SEND_BUTTON } from "./chat-buttons";
+import { SeveralFoot } from "./choices-several";
 import { type ChoiceRow, choiceRows } from "./choices-sending";
 
 export type Choice = {
@@ -33,6 +34,7 @@ export function Choices({
   disabled: stopped = false,
   onAnswer,
   onOwnWords,
+  noOwnRow,
   className,
 }: Readonly<{
   choices: Choice[];
@@ -46,8 +48,10 @@ export function Choices({
   sent?: string[] | null;
   disabled?: boolean;
   onAnswer: (picked: string[]) => void;
-  // Their own words, written in the last row; no row without it.
+  // Their own words, written in the last row; no row without it, or with
+  // `noOwnRow` (then only "None of these" says words).
   onOwnWords?: (text: string) => void;
+  noOwnRow?: boolean;
   className?: string;
 }>) {
   const [ticked, setTicked] = useState<string[]>([]);
@@ -74,17 +78,17 @@ export function Choices({
         <ChoiceRow
           key={choice.label}
           choice={choice}
-          number={keys || lit !== null ? at + 1 : null}
-          lit={lit === null ? null : lit.includes(at)}
-          ticked={several ? ticked.includes(choice.label) : null}
+          number={numberAt(keys, lit, at)}
+          lit={heardAt(lit, at)}
+          ticked={tickOf(several, ticked, choice.label)}
           disabled={disabled}
-          state={rows[at] ?? "idle"}
+          state={stateAt(rows, at)}
           onPick={() => {
             pick(choice.label);
           }}
         />
       ))}
-      {onOwnWords && !several && (
+      {!noOwnRow && onOwnWords && !several && (
         <OwnWordsRow disabled={disabled} onSend={onOwnWords} />
       )}
       {several && (
@@ -100,6 +104,20 @@ export function Choices({
     </div>
   );
 }
+
+// Whether this answer is ticked (null: one is picked with a tap).
+const tickOf = (several: boolean, ticked: string[], label: string) =>
+  several ? ticked.includes(label) : null;
+
+// The number this answer shows: with keys, or in a call, to be said.
+const numberAt = (keys: boolean, lit: number[] | null, at: number) =>
+  keys || lit !== null ? at + 1 : null;
+
+const stateAt = (rows: ChoiceRow[], at: number): ChoiceRow =>
+  rows[at] ?? "idle";
+
+// Whether the answer at this place is the one heard (null: no call).
+const heardAt = (lit: number[] | null, at: number) => lit?.includes(at) ?? null;
 
 // The agreed look's measures (decision 0110), as drawn.
 export const ANSWER =
@@ -136,6 +154,7 @@ function ChoiceRow({
       className={cn(
         ANSWER,
         "group/row border-[#d5d9e4] bg-card transition-colors hover:border-blue hover:bg-[#f7f9ff] disabled:opacity-60",
+        choice.recommended && "border-blue/40 bg-blue/[0.06]",
         marked && "border-blue bg-[#f7f9ff]",
         state === "sending" && "disabled:opacity-100",
       )}
@@ -254,49 +273,6 @@ function OwnWordsRow({
         }}
       />
     </label>
-  );
-}
-
-function SeveralFoot({
-  ticked,
-  disabled,
-  onSend,
-  onNone,
-}: Readonly<{
-  ticked: string[];
-  disabled: boolean;
-  onSend: () => void;
-  onNone: ((text: string) => void) | undefined;
-}>) {
-  const t = useTranslation().t;
-  return (
-    <div className="flex items-center gap-2 py-1">
-      <span className="min-w-0 flex-1 text-[12px] break-words text-faint">
-        {ticked.length > 0 ? ticked.join(", ") : t("chat.ask.pickAny")}
-      </span>
-      {onNone && (
-        <button
-          type="button"
-          className={QUIET_BUTTON}
-          disabled={disabled}
-          onClick={() => {
-            onNone(t("chat.ask.none"));
-          }}
-        >
-          <X aria-hidden />
-          {t("chat.ask.none")}
-        </button>
-      )}
-      <button
-        type="button"
-        className={SEND_BUTTON}
-        disabled={disabled || ticked.length === 0}
-        onClick={onSend}
-      >
-        <Send aria-hidden />
-        {t("chat.ask.send", { count: ticked.length })}
-      </button>
-    </div>
   );
 }
 

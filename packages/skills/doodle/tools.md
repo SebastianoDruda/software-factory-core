@@ -8,6 +8,7 @@
 | **ask**             | One question in the talk, with answers to tap                                  |
 | **write the plan**  | Changes a passage in the plan                                                  |
 | **run the app**     | Makes the change in a copy of the app and opens it on a card                   |
+| **the browser**     | Opens the running app: to copy a screen, take its HTML with its styles         |
 | **search**          | The product's code and docs, earlier explorations, and the web                 |
 | **call the Expert** | Asks for a second pair of eyes                                                 |
 | **park**            | Makes another idea a signal, so it isn't lost                                  |

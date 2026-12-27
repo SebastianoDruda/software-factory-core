@@ -17,13 +17,9 @@ cards (`card`, `arrange`), and asks Doodle to change the prototype.
 
 ## The journey
 
-1. **The point.** Opened, the card shows the problem in one line, **What I'd
-   change** (`change`, "I'd …"), a
-   small preview when a diagram shows the result (`preview`), the principle
-   as one folded line, and **Do it** · **Leave it**. A point with
-   no concrete change is a remark: no Do it (the server refuses it), only
-   Leave it. Tidy up is gone: a small fix to how screens look is a
-   point like any other.
+1. **The point.** Opened, the box shows two sentences: what happens, and what
+   it would do (`todo`). Then **Do it** · **Leave it** · **Why?**. A remark
+   (`remark`, so no `change`) has no Do it (the server refuses it).
 2. **Do it** (`expert/do`, `expert-acts.ts`). The point is logged as
    decided and the Expert takes a turn of its own (`expert-does.ts`): its
    guide `expert-does.md`, read-only for files, the board's tools
@@ -42,9 +38,9 @@ cards (`card`, `arrange`), and asks Doodle to change the prototype.
    the step says so ("⚠ Doodle could not change the prototype “…”", `failed` on the step), its
    label goes, and it is not counted as a change. The Expert never shows or
    proposes a plan edit.
-5. **Done.** The point shows **Done**, the chat gets one quiet line
-   ("Expert changed 2 things on the board · Show", `changed` on the
-   message), and Doodle hears what changed with the team's next words so it
+5. **Done.** The box stays, slim, with a tick and one line (`after`, such as
+   "Bolt will ask you instead."). The message marked `changed` is kept in the
+   chat's file but not shown: opened, the box has **Show**. And Doodle hears what changed with the team's next words so it
    does not redo it, and keeps the plan in line. When the Expert needs
    input first it changes nothing: its words go under the point (a reply
    quoting it), the point stays open, and Do it can be pressed again. When
@@ -53,7 +49,7 @@ cards (`card`, `arrange`), and asks Doodle to change the prototype.
 6. **A restart while it works.** Nothing is doing the point any more, so as
    the explorations start a point left on `doing` goes back to open, keeping
    the steps already done (a step that waited for Doodle's build is dropped), or is
-   done, with its quiet line, when all its steps were over
+   done, with its `changed` message, when all its steps were over
    (`expert-recover.ts`).
 
 ## The label
@@ -67,7 +63,7 @@ point. To take a change back, show the card's version before
 
 ## Where it lives
 
-`packages/core/src/kobble/conversation.ts` (`change`, `preview`, `work`, the
+`packages/core/src/kobble/conversation.ts` (`title`, `after`, `change`, `work`, the
 states `doing`, `done`, `undone`; `fix` still reads in older chats) and
 `expert-label.ts`; the server's `expert-does.ts`, `expert-work.ts`,
 `expert-tools.ts`, `expert-acts.ts`, `expert-routes.ts`; the page's
@@ -77,9 +73,8 @@ states `doing`, `done`, `undone`; `fix` still reads in older chats) and
 ## What is checked
 
 `expert-recover.test.ts` (a point left on doing), `expert-does.test.ts` (the turn's tools, scope refusal, labels, steps, the
-quiet line, what Doodle hears, asking first, remarks,
+`changed` message, what Doodle hears, asking first, remarks,
 moved on), `expert-decides.test.ts` (Do it through Doodle, Doodle failing,
 Leave it),
-`expert-in-flow.test.ts` and `expert.test.ts` (the point's change and
-preview). The page was walked by hand in the browser: there is no browser
+`expert-in-flow.test.ts` and `expert.test.ts` (the point's form). The page was walked by hand in the browser: there is no browser
 test harness in the page's package yet (its blueprint lists that).

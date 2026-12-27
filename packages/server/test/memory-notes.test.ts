@@ -18,7 +18,7 @@ import {
 
 import { withMemory } from "../src/memory/agents.ts";
 import { lookThroughNotes } from "../src/memory/private-notes.ts";
-import { waitingNotes } from "../src/memory/state.ts";
+import { panelNotes, waitingNotes } from "../src/memory/state.ts";
 
 const temp = mkdtempSync(join(tmpdir(), "memory-notes-"));
 after(() => {
@@ -66,7 +66,9 @@ test("the private notes are looked through once, and only read", async () => {
     ["docs/reference/lessons", "factory/memory"],
   );
   assert.match(readFileSync(noteIn(slug, "days.md"), "utf8"), /Busy/);
-  const [carried, ...more] = waitingNotes(project).shown();
+  // Only for information: Doodle's panel shows it, the chat does not.
+  assert.deepEqual(waitingNotes(project).shown(), []);
+  const [carried, ...more] = panelNotes(project);
   assert.match(JSON.stringify(carried), /"kind":"carried".*Mondays are busy/);
   assert.deepEqual(more, []);
   assert.deepEqual(waitingNotes(project).words, []);

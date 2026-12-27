@@ -20,11 +20,12 @@
     "pickAny": "Scegli quante vuoi",
     "answered": "Risposto",
     "change": "Cambia",
-    "recommended": "Consigliato",
+    "recommended": "Suggerito",
     "whatDoYouMean": "Cosa intendi?",
     "whatWouldYouDo": "Tu cosa faresti?",
     "iWouldTake": "Io sceglierei «{{label}}».",
-    "doThat": "Fai così"
+    "doThat": "Fai così",
+    "notSure": "Non sei sicuro?"
   },
   "pictures": {
     "add": "Aggiungi un'immagine",

@@ -9,14 +9,14 @@ import { waitTime } from "./waiting.ts";
 
 // The Expert in the team's flow: its thoughts on a choice's options go
 // under the options before anything is picked; its point says in one
-// sentence what it would change, with a preview when that is visual; and
+// sentence what it would change, with
 // Doodle says where things stand once they have settled, under its answer.
 
 type Thing = Board["things"][number];
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
 const LOOK = `\`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "preview": {"title": "Booking", "diagram": "flowchart TD\\n  A[Pick a slot] --> B[Full]"}, "why": "About one in twelve men cannot tell red from green.", "steps": ["Tom opens the week view.", "Only their colour differs."], "rule": {"name": "WCAG 1.4.1", "says": "Colour and contrast are easy to see.", "link": "https://www.w3.org/TR/WCAG21/"}, "on": "prototype-a"},
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "title": "Full looks like free", "todo": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green.", "on": "prototype-a"},
  "options": [{"choice": "choice-1", "option": "A", "note": "Good to know: it needs a card reader."}, {"choice": "choice-1", "option": "Z", "note": "Not there."}]}
 \`\`\``;
 
@@ -96,11 +96,6 @@ test("its look puts notes under the options and says in one sentence what it wou
       ),
     );
     assert.equal(point?.point?.change, "I'd write Full on the full slots.");
-    assert.deepEqual(point.point.preview, {
-      title: "Booking",
-      diagram: "flowchart TD\n  A[Pick a slot] --> B[Full]",
-    });
-    assert.equal(point.point.smaller, undefined);
     assert.deepEqual(
       choiceOf(factory)?.options.map((one) => one.expert),
       ["Good to know: it needs a card reader.", undefined, undefined],

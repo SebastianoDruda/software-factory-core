@@ -10,7 +10,8 @@ Waiting list and no Later. A card shows the live picture of its prototype
 when it has one (the server photographs the running prototype's opening page
 each time it changes, reusing the check that opens it; the picture is a
 file on this computer, `card-picture.ts`, "Prototype · updated 2 min ago"),
-and the board in small until then. With nothing open the page says "Nothing
+and the board in small, with its lines, until then. While a question of
+Doodle's is open the card shows it; otherwise only the title. With nothing open the page says "Nothing
 being explored". A side idea Doodle parks (`add_exploration`) becomes a
 signal, a note on the Signals page, not an exploration that waits; a new
 exploration starts open, as a chat in Sprocket's window

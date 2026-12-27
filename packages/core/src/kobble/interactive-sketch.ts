@@ -49,6 +49,7 @@ window.kobble=Object.freeze({state,answer(words,next){
 send({type:"answer",words:String(words),state:JSON.stringify(next===undefined?null:next)})}});
 window.__kobbleSend=send;
 addEventListener("error",()=>send({type:"failed"}));
+addEventListener("keydown",(e)=>{if(e.key==="Escape")send({type:"escape"})});
 send({type:"beat"});setInterval(()=>send({type:"beat"}),${String(BEAT_MS)});
 })()`;
 }

@@ -6,7 +6,8 @@
 import { type Board, runsApp } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
-import { linkedFromAll, withThing } from "./board-things.ts";
+import { linkedFromAll, thingOf, withThing } from "./board-things.ts";
+import { cameFrom } from "./came-from.ts";
 import { freeKey, prototypeBranch } from "./versions.ts";
 
 export type AppAsked = {
@@ -56,5 +57,10 @@ export function appCard(
     tests: [],
     ...(asked.opens ? { opens: asked.opens } : {}),
   });
-  return { board: linkedFromAll(made, asked.basedOn, id), key };
+  // Built from nothing named: joined to what it came from.
+  const source = asked.basedOn?.length
+    ? undefined
+    : cameFrom(board, thingOf(made, id));
+  const basedOn = source ? [source] : asked.basedOn;
+  return { board: linkedFromAll(made, basedOn, id), key };
 }

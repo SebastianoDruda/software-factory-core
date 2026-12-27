@@ -31,7 +31,7 @@ import { PlanShown } from "./show-plan";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
-import { AgentPanels } from "./agent-buttons";
+import { AgentPanels } from "./agent-panels";
 import { TopBarPress } from "./top-bar-press";
 import { TopBar } from "./top-bar";
 

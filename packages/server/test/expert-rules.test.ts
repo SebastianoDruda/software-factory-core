@@ -1,29 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  namesALetter,
-  ruleOf,
-} from "../src/extensions/explorations/expert-rules.ts";
+import { namesALetter } from "../src/extensions/explorations/expert-rules.ts";
 import { pointProblem } from "../src/extensions/explorations/expert-prompt.ts";
 
-// What the Expert's points rest on: an established principle it brings with
-// its words and a page to read it up; a prototype is never named by its letter.
-
-const FITTS = {
-  name: "Fitts's law",
-  says: "Big, close targets are faster to hit.",
-  link: "https://www.nngroup.com/articles/fitts-law/",
-};
-
-test("a principle counts with its name, its words and a page to read it up", () => {
-  assert.deepEqual(ruleOf(FITTS), { id: "Fitts's law", ...FITTS });
-  assert.equal(ruleOf("my taste"), null);
-  assert.equal(ruleOf(null), null);
-  assert.equal(ruleOf({ ...FITTS, link: "" }), null);
-  assert.equal(ruleOf({ ...FITTS, link: "nngroup.com" }), null);
-  assert.equal(ruleOf({ ...FITTS, says: "" }), null);
-});
+// A point of the Expert's never names a prototype by its letter.
 
 test("a prototype's letter is caught, a sentence's first word is not", () => {
   assert.ok(namesALetter("Once the earliest is full, A keeps opening on it"));
@@ -43,23 +24,14 @@ const said = (point: object) =>
   `\`\`\`json\n${JSON.stringify({ point, smaller: [] })}\n\`\`\``;
 const GOOD = {
   area: "product",
+  title: "A full time opens first",
   what: "When the earliest time is full, the booking page still opens on it.",
-  todo: "Open on the earliest time still free.",
+  todo: "I'd open it on the earliest time still free.",
   why: "Most people want the earliest time.",
-  steps: [
-    "Mia opens the booking page at 8:30.",
-    "In the sample data 9:00 is full and 10:00 free.",
-    "The page opens on 9:00.",
-  ],
-  rule: FITTS,
 };
 
-test("a point without a principle, or with a letter, is sent back", () => {
+test("a point with a letter is sent back, one with no source is not", () => {
   assert.equal(pointProblem(said(GOOD)), null);
-  assert.match(
-    pointProblem(said({ ...GOOD, rule: "taste" })) ?? "",
-    /`rule` must name the established principle/,
-  );
   assert.match(
     pointProblem(
       said({ ...GOOD, what: "Once full, A keeps opening on it." }),

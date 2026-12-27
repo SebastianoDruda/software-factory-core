@@ -4,6 +4,7 @@
 import { CARD_STYLES } from "../../../../../core/src/kobble/card-styles.ts";
 import { shownVersion } from "../../../../../core/src/kobble/board-card.ts";
 import { cardHtml } from "./card-html";
+import { FLUSH } from "./flush";
 import { useBoardDo } from "./frame";
 import { InteractiveSketch } from "./interactive-sketch";
 import type { Thing } from "./nodes";
@@ -27,7 +28,7 @@ export function CardContent({
       sketch={card.id}
       html={cardHtml(shownVersion(card))}
       tokens={tokens}
-      styles={CARD_STYLES}
+      styles={CARD_STYLES + FLUSH}
       sent={card.sent ?? null}
       starts={undefined}
       open={false}

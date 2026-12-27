@@ -1,5 +1,7 @@
-// The two helps under Doodle's question (ask-widget.tsx).
+// The two helps under Doodle's question (ask-widget.tsx), behind one quiet
+// "Not sure?".
 
+import { CircleHelp } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,7 +12,7 @@ import type { Ask } from "./ask-words";
 
 type Answers = Extract<Ask, { kind: "answers" }>;
 
-// Under the answers: "What do you mean?" asks Doodle to say it again, and
+// Under the answers: "Not sure?" opens "What do you mean?", which asks Doodle to say it again, and
 // "What would you do?" shows its pick with "Do that"; with no pick of its own
 // it is asked.
 export function AskHelps({
@@ -19,9 +21,8 @@ export function AskHelps({
   take,
 }: Readonly<{ id: string; ask: Answers; take: (label: string) => void }>) {
   const t = useTranslation().t;
-  const [shown, setShown] = useState(false);
+  const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const pick = ask.chips.find((chip) => chip.label === ask.recommended);
   const say = (text: string) => {
     setProblem(null);
     post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
@@ -31,7 +32,43 @@ export function AskHelps({
     );
   };
   return (
-    <div className="grid max-w-[440px] gap-1.5">
+    <div className="grid max-w-[440px] justify-items-start gap-1.5">
+      <Button
+        variant="ghost"
+        size="pill-sm"
+        className="-ml-2 text-muted-foreground"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen(!open);
+        }}
+      >
+        <CircleHelp aria-hidden />
+        {t("chat.ask.notSure")}
+      </Button>
+      {open && <Helps ask={ask} say={say} take={take} />}
+      {problem && (
+        <p role="alert" className="text-xs text-destructive">
+          {problem}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Helps({
+  ask,
+  say,
+  take,
+}: Readonly<{
+  ask: Answers;
+  say: (text: string) => void;
+  take: (label: string) => void;
+}>) {
+  const t = useTranslation().t;
+  const [shown, setShown] = useState(false);
+  const pick = ask.chips.find((chip) => chip.label === ask.recommended);
+  return (
+    <>
       <div className="flex flex-wrap gap-1.5">
         <Button
           variant="ring"
@@ -72,11 +109,6 @@ export function AskHelps({
           </Button>
         </div>
       )}
-      {problem && (
-        <p role="alert" className="text-xs text-destructive">
-          {problem}
-        </p>
-      )}
-    </div>
+    </>
   );
 }

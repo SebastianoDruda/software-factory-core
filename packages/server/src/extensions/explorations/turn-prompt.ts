@@ -61,7 +61,7 @@ export function turnPrompt(
     `(${planReading(store, id)})`,
     ...ourWay,
     "",
-    "(Think it through as your guide says, update the board and the plan, then answer in a line or two, always in words and after the work; a question goes in the question box, last.)",
+    "(Think it through as your guide says, update the board and the plan, then answer in one or two short sentences, always in words and after the work; a question goes in the question box, last.)",
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
 }
@@ -86,7 +86,7 @@ function sinceLines(words: string[], who: string): string[] {
 // bug, never the team's to fix (refusals.ts).
 // The same with the shared memory to write, which Doodle keeps as it talks.
 export const doodleRights = (on: Parameters<typeof rightsFor>[0]): TurnRights =>
-  writingMemory(on.project, rightsFor(on));
+  writingMemory(on.project, rightsFor(on), true);
 
 export function rightsFor(on: {
   root: string;

@@ -106,8 +106,6 @@ export class KeptSteps {
   private live = "";
   // Whether a quick question was shown in this turn: nothing is said after.
   private asked = false;
-  // Whether this turn was reminded to say what it kept.
-  private reminded = false;
   // Which files are the shared memory's (its design pages too).
   private isKept: (about: string) => boolean;
 
@@ -116,7 +114,6 @@ export class KeptSteps {
   }
 
   start(): void {
-    this.reminded = false;
     this.said = "";
     this.seen = "";
     this.live = "";
@@ -147,18 +144,6 @@ export class KeptSteps {
   private named(step: string): string {
     const about = /^edit \| (.*)$/.exec(step)?.[1];
     return about && this.isKept(about) ? `memory | ${about}` : step;
-  }
-
-  // Whether something was kept and no words came after it; true once a turn,
-  // so whoever asks for those words never holds the turn up twice.
-  keptUnsaid(): boolean {
-    if (this.reminded) return false;
-    const shown = joined(this.said, this.after());
-    const at = shown.lastIndexOf("<!-- step: memory ");
-    if (at < 0) return false;
-    const words = shown.slice(at).replace(new RegExp(STEP_MARK, "g"), "");
-    this.reminded = words.trim() === "";
-    return this.reminded;
   }
 
   // A tool answered with an error: when the step before was a drawing, it

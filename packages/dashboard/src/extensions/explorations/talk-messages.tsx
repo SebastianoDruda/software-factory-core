@@ -27,12 +27,14 @@ import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
 import { ProposedRules } from "./expert/house-rules";
 import { SentPictures } from "./chat-pictures";
+import { DoodleName } from "./doodle-name";
 import { MemoryLines } from "./memory-lines";
 import { Said } from "./said";
 import { endsWithStep, piecesOf, withoutQuestion } from "./said-pieces";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
+import { namesDoodle } from "./who-spoke";
 import { SentLine, ShowMe } from "./chat-lines";
 
 type Spoken = ExplorationPage["talk"]["messages"][number];
@@ -53,11 +55,28 @@ export function Messages({
   const anchor = useNewestOwnTurn(talk.messages);
   // What waits to be taken in is shown under the answer being written.
   const waitingAt = waitingFrom(talk.messages);
-  const turn = (message: Spoken, at: number) => (
-    <ChatTurn key={at} id={String(at)} mine={at === anchor}>
-      <Message message={message} page={page} onOwnWords={onOwnWords} />
-    </ChatTurn>
-  );
+  // Everything said, in the order it shows: the answer being written comes
+  // before what waits to be taken in.
+  const shown: { from: string }[] = [
+    ...talk.messages.slice(0, waitingAt),
+    ...(talk.writing === null ? [] : [{ from: "kobold" }]),
+    ...talk.messages.slice(waitingAt),
+    ...talk.after,
+  ];
+  const named = (message: { from: string }) =>
+    namesDoodle(shown, shown.indexOf(message));
+  // The Expert's quiet line after a point stays out: its box says it.
+  const turn = (message: Spoken, at: number) =>
+    message.changed ? null : (
+      <ChatTurn key={at} id={String(at)} mine={at === anchor}>
+        <Message
+          message={message}
+          named={named(message)}
+          page={page}
+          onOwnWords={onOwnWords}
+        />
+      </ChatTurn>
+    );
   return (
     <Chat>
       {talk.messages
@@ -65,17 +84,24 @@ export function Messages({
         .map((message, at) => turn(message, at))}
       {talk.writing !== null && (
         <ChatTurn id="writing">
-          <Writing talk={talk} />
+          <Writing talk={talk} named={namesDoodle(shown, waitingAt)} />
         </ChatTurn>
       )}
       {talk.messages
         .slice(waitingAt)
         .map((message, at) => turn(message, waitingAt + at))}
-      {talk.after.map((message, at) => (
-        <ChatTurn key={`after-${String(at)}`} id={`after-${String(at)}`}>
-          <Message message={message} page={page} onOwnWords={onOwnWords} />
-        </ChatTurn>
-      ))}
+      {talk.after.map((message, at) =>
+        message.changed ? null : (
+          <ChatTurn key={`after-${String(at)}`} id={`after-${String(at)}`}>
+            <Message
+              message={message}
+              named={named(message)}
+              page={page}
+              onOwnWords={onOwnWords}
+            />
+          </ChatTurn>
+        ),
+      )}
       {page.expert.thinking && (
         <ChatTurn id="expert-thinking">
           <ExpertThinking />
@@ -103,16 +129,20 @@ export function Messages({
 // prototypes itself (an old conversation) reads as plain words.
 function Message({
   message,
+  named,
   page,
   onOwnWords,
 }: Readonly<{
   message: Spoken;
+  // Doodle's name stands over it.
+  named: boolean;
   page: ExplorationPage;
   onOwnWords: () => void;
 }>) {
   if (message.from === "tinker")
     return message.text.trim() ? (
       <ChatTheirs>
+        {named && <DoodleName />}
         <Markdown text={message.text} />
       </ChatTheirs>
     ) : null;
@@ -120,26 +150,12 @@ function Message({
     return <ExpertSaid page={page} said={message} />;
   if (message.from === "kobold")
     return (
-      <ChatTheirs>
-        <Said
-          text={
-            message.ask?.kind === "answers"
-              ? withoutQuestion(message.text, message.ask.question)
-              : message.text
-          }
-        />
-        {message.ask && (
-          <AskWidget
-            id={page.exploration.id}
-            ask={message.ask}
-            working={page.talk.writing !== null}
-            last={message.ask.id === lastQuestion(page)}
-            onOwnWords={onOwnWords}
-          />
-        )}
-        {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
-        {message.memory && <MemoryLines notes={message.memory} />}
-      </ChatTheirs>
+      <Doodle
+        message={message}
+        named={named}
+        page={page}
+        onOwnWords={onOwnWords}
+      />
     );
   return (
     <ChatMine
@@ -155,6 +171,45 @@ function Message({
     >
       {message.text.trim() ? <Markdown text={message.text} /> : null}
     </ChatMine>
+  );
+}
+
+// Doodle's words, with the quick question and what it remembered under them.
+function Doodle({
+  message,
+  named,
+  page,
+  onOwnWords,
+}: Readonly<{
+  message: Spoken;
+  named: boolean;
+  page: ExplorationPage;
+  onOwnWords: () => void;
+}>) {
+  return (
+    <ChatTheirs>
+      {named && <DoodleName />}
+      <Said
+        text={
+          message.ask?.kind === "answers"
+            ? withoutQuestion(message.text, message.ask.question)
+            : message.text
+        }
+      />
+      {message.ask && (
+        <AskWidget
+          id={page.exploration.id}
+          ask={message.ask}
+          working={page.talk.writing !== null}
+          last={message.ask.id === lastQuestion(page)}
+          onOwnWords={onOwnWords}
+        />
+      )}
+      {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
+      {message.memory && (
+        <MemoryLines exploration={page.exploration.id} notes={message.memory} />
+      )}
+    </ChatTheirs>
   );
 }
 
@@ -195,14 +250,24 @@ function Problem({
 }
 
 // The kobold's answer while it writes, or what it is doing before it does.
-function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
+function Writing({
+  talk,
+  named,
+}: Readonly<{ talk: ExplorationPage["talk"]; named: boolean }>) {
   const doing = useDoing(talk);
   const line = <ChatStatus>{doing.line}</ChatStatus>;
   // Nothing to show yet (only the question box's step, which is not drawn).
-  if (!talk.writing || piecesOf(talk.writing).length === 0) return line;
+  if (!talk.writing || piecesOf(talk.writing).length === 0)
+    return (
+      <div className="grid gap-2">
+        {named && <DoodleName />}
+        {line}
+      </div>
+    );
   // Its words so far, with the steps it took; after a step, what it does now.
   return (
     <div className="grid max-w-[94%] gap-2 self-start">
+      {named && <DoodleName />}
       <div className="text-muted-foreground">
         <Said text={talk.writing} live />
       </div>

@@ -51,10 +51,10 @@ test("a folded question says it was answered, in every language", () => {
       "chat.ask.handOffAsk",
       "chat.toEnd",
       "explore.talk.tryAgain",
-      "expert.whyLine",
+      "expert.whyAsk",
+      "expert.leftLine",
     ] as const)
       assert.notEqual(t(key), key, `${locale}: ${key}`);
-    assert.notEqual(t("expert.fixLabel"), "expert.fixLabel", locale);
   }
 });
 

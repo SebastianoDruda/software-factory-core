@@ -47,8 +47,7 @@
     "agreed": "Vereinbart: bereit zur Übergabe",
     "toTry_one": "1 Prototyp zum Ausprobieren",
     "toTry_other": "{{count}} Prototypen zum Ausprobieren",
-    "choosing": "Ein Weg wird gewählt",
-    "understanding": "Die Idee verstehen"
+    "choosing": "Ein Weg wird gewählt"
   },
   "kinds": {
     "idea": "Deine Idee",
@@ -64,7 +63,7 @@
     "mark": "Markierung",
     "concept": "Begriff",
     "drawing": "Skizze",
-    "card": "Karte"
+    "card": "Zeichnung"
   },
   "memory": {
     "title": "Gemeinsames Gedächtnis",
@@ -77,15 +76,15 @@
       "email": "eine E-Mail-Adresse",
       "address": "eine Straßenadresse",
       "name": "den Namen einer Person"
-    }
+    },
+    "remembered": "Gemerkt: {{line}}",
+    "forget": "Vergiss es",
+    "forgotten": "Vergessen"
   },
   "talk": {
-    "role": "Denkt es mit dir durch und zeichnet aufs Board",
     "talk": "Mit dem Kobold sprechen",
     "placeholder": "Sprich mit dem Kobold…",
     "yourIdea": "Was ist deine Idee?",
-    "yourExplorer": "dein Erkunder",
-    "talking": "Spricht mit dir",
     "outLoud": "Laut sprechen",
     "about": "Zu: {{text}}",
     "takeOff": "Abnehmen",
@@ -219,7 +218,9 @@
     },
     "waitingForYou": "Wartet auf dich",
     "answered": "Beantwortet",
-    "comparison": "Vergleich"
+    "comparison": "Vergleich",
+    "more": "Mehr",
+    "less": "Weniger"
   },
   "doing": {
     "start": "Denkt darüber nach",

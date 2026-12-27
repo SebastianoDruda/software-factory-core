@@ -82,7 +82,16 @@ test("every page of Kobble loads on the environment with Acme's data", async () 
       [...new Set(gallery.board.things.map((thing) => thing.kind))].sort(
         (a, b) => a.localeCompare(b),
       ),
-      ["card", "choice", "diagram", "drawing", "idea", "note", "prototype"],
+      [
+        "card",
+        "choice",
+        "diagram",
+        "drawing",
+        "heard",
+        "idea",
+        "note",
+        "prototype",
+      ],
     );
 
     // Factory: a card in every stage of the board.

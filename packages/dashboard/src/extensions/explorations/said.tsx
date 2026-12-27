@@ -2,7 +2,7 @@
 // a small line with an icon, what it did and what it was about ("Read the
 // product's code", then "checkout.tsx"), after shadcn's AI Elements Task. While
 // it works its steps stay open, the newest shimmering; once it has said
-// more, three or more in a row fold into one line ("4 steps") that opens.
+// more, two or more in a row fold into one line ("4 steps") that opens.
 // The server keeps a step in the words as `<!-- step: name | about -->`
 // (said-pieces.ts cuts them apart; the question box's step is never drawn).
 
@@ -14,7 +14,7 @@ import { Markdown } from "@/components/markdown";
 import { piecesOf, type Step } from "./said-pieces";
 import { stepIcon } from "./step-icons";
 
-const FOLDED_FROM = 3;
+const FOLDED_FROM = 2;
 
 export function Said({
   text,

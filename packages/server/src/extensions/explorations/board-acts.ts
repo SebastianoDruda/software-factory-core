@@ -19,6 +19,7 @@ import {
   withoutThing,
   withThing,
 } from "./board-things.ts";
+import { cameFrom } from "./came-from.ts";
 import {
   type Answer,
   answered,
@@ -89,9 +90,16 @@ type Done = { board: Board; said: string };
 const fresh = (by: By) => ({ agreed: false, place: null, by });
 
 // A thing added, with its arrow from the thing it follows when one is named
-// (an unknown one is said, and the thing is still added).
+// (an unknown one is said, and the thing is still added), else from the one
+// it came from, which the kobold can change or take away.
 function added(board: Board, thing: Thing, from: From = {}): Done {
   const next = withThing(board, inGroup(thing, from.group));
+  const source = from.from ? undefined : cameFrom(board, thing);
+  if (source)
+    return {
+      board: linked(next, source, thing.id),
+      said: `Added ${thing.id}, linked from ${source}.`,
+    };
   if (!from.from) return { board: next, said: `Added ${thing.id}.` };
   if (!board.things.some((one) => one.id === from.from))
     return {

@@ -14,8 +14,8 @@ import {
   Paperclip,
   PenLine,
   Pencil,
+  PencilLine,
   Quote,
-  SquarePen,
   StickyNote,
   Workflow,
 } from "lucide-react";
@@ -57,8 +57,8 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
       tint: "bg-[#e3f4f8] text-[#106a80]",
     },
     card: {
-      Icon: SquarePen,
-      tint: "bg-[#e3f4f8] text-[#106a80]",
+      Icon: PencilLine,
+      tint: "bg-[#e0f4f1] text-[#0b7a6d]",
     },
     picture: {
       Icon: Image,
@@ -75,14 +75,15 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
   };
 
 // Where an exploration is, in words, from what its board holds: its icon
-// and colour are those of the thing it is at.
+// and colour are those of the thing it is at. Null while there is nothing to
+// say yet.
 export function whereItIs(
   row: {
     status: string;
     things: { kind: Thing["kind"]; agreed: boolean }[];
   },
   m: TFunction = ENGLISH,
-): { text: string; kind: Thing["kind"] } {
+): { text: string; kind: Thing["kind"] } | null {
   const count = (kind: Thing["kind"]) =>
     row.things.filter((thing) => thing.kind === kind).length;
   if (row.status === "handed-off")
@@ -97,5 +98,5 @@ export function whereItIs(
     };
   const choices = count("choice");
   if (choices > 0) return { text: m("explore.where.choosing"), kind: "choice" };
-  return { text: m("explore.where.understanding"), kind: "idea" };
+  return null;
 }

@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { Components } from "react-markdown";
-import Shown from "react-markdown";
+import Shown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "react-router";
 
@@ -14,17 +14,33 @@ import { CardPicture, diagramIn } from "./markdown-pictures";
 // is, and a code block in Mermaid is drawn as the diagram it describes.
 // `inline` keeps it in the line it sits in (a
 // row, a chip, a clamped preview): paragraphs, headings, list items and a
-// table's cells become words with a space after them.
+// table's cells become words with a space after them. `link` draws the links
+// itself, and may then lead to `card:` and `ticket:` addresses too.
 export function Markdown({
   text,
   inline = false,
   pictures = false,
-}: Readonly<{ text: string; inline?: boolean; pictures?: boolean }>) {
-  const parts = pictures ? WITH_PICTURES : PARTS;
+  link: Linked,
+}: Readonly<{
+  text: string;
+  inline?: boolean;
+  pictures?: boolean;
+  link?: ComponentType<{ href: string; children: ReactNode }>;
+}>) {
+  const shownWith = pictures ? WITH_PICTURES : PARTS;
+  const parts: Components = Linked
+    ? {
+        ...shownWith,
+        a: ({ children, href }) => (
+          <Linked href={href ?? ""}>{children}</Linked>
+        ),
+      }
+    : shownWith;
   const shown = (
     <Shown
       remarkPlugins={[remarkGfm]}
       components={inline ? INLINE : parts}
+      {...(Linked ? { urlTransform: keepingOwn } : {})}
       disallowedElements={pictures && !inline ? [] : ["img"]}
       unwrapDisallowed
     >
@@ -34,6 +50,9 @@ export function Markdown({
   if (inline) return <span>{shown}</span>;
   return <div className="grid grid-cols-1 gap-2">{shown}</div>;
 }
+
+const keepingOwn = (url: string) =>
+  /^(card|ticket):/.test(url) ? url : defaultUrlTransform(url);
 
 const LINK =
   "font-medium text-primary underline underline-offset-2 transition-colors hover:text-primary/80";
