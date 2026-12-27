@@ -38,6 +38,13 @@ While Bolt works a card, its steps share one conversation, told each step's shor
 ([what Kobble reads](cards/card-page.md)). Mimic keeps a conversation of its
 own.
 
+A step's first message holds its card's title, text and conversation, and says
+that this is all of the card. So a build goes on when the agent cannot reach
+GitHub to read it. Another card it cannot read stops it with a question (Mimic
+ends with **Needs you**), unless its own card makes clear that the other one is
+only background: then it goes on and says on the card's page what it could not
+read.
+
 Each new conversation hears the go-ahead first:
 
 - The card is your approved request, reviewed in its pull request. This covers
@@ -88,6 +95,7 @@ For example the team's computer and yours:
 | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
 | The line, walked        | `packages/server/src/extensions/factory/builder/`: `walk.ts`, `build-line.ts`, `try-step.ts`, `jobs.ts`    |
 | The board's rules       | `builder/decide.ts`, `board-work.ts`                                                                       |
+| Reading cards           | `readingCards` in `builder/first-message.ts`                                                               |
 | The go-ahead            | `goAhead` in `builder/prompts.ts`                                                                          |
 | Claims and who builds   | `builder/claims.ts` (a git ref on origin), `claim.ts`, `who-builds.ts`; on the page `factory/built-by.tsx` |
 | A branch held elsewhere | `packages/core/src/copies/free-branch.ts`, `builder/by-hand.ts`                                            |
