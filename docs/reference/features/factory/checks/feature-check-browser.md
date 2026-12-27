@@ -38,6 +38,11 @@ A call that is not answered ends after 2 minutes, for every kobold's browser.
 The browser is restarted. The kobold keeps its conversation and opens the page
 again; what was on it is lost.
 
+A kobold is told this before it starts, so it keeps each call short: the
+browser tools that can run long (waiting, and running a script in the page) say
+the limit, and Bolt's and Mimic's starting words say it too. The message after
+a restart repeats it.
+
 ## A picture is opened only once it is saved
 
 An agent often asks for a screenshot and for the picture in one go. In every
