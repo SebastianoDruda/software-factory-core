@@ -51,6 +51,19 @@ const listed = (files: string[]) =>
 export const NEAR_TESTS =
   "Run the tests near your change (`npx software-factory verify --near`); all tests come right after you, so don't run them yourself.";
 
+// The turn's work could not be committed: fixed by the session that wrote it.
+export function hooksRefused(said: string): string {
+  return `## The git hooks refused your work
+
+The factory could not commit what you left. The hooks said:
+
+\`\`\`
+${said.trim()}
+\`\`\`
+
+Fix the cause (never skip the hooks, never loosen a check), then call \`done\` again, with everything you gave it before. The products may have stopped by now: you need none of them for this.`;
+}
+
 // The latest main was merged into the branch and clashed: settled first.
 export function clashPrompt(files: string[]): string {
   return `## First: bringing main in
