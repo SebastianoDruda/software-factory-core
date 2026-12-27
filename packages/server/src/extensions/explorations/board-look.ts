@@ -74,6 +74,9 @@ export const lookAtBoard: LookAtBoard = async (asked) => {
       if (view)
         view.style.transform = `translate(${String(24 - at.m41)}px, ${String(24 - at.m42)}px) scale(1)`;
     });
+    // With less motion asked for, the move still takes a frame: a picture
+    // taken at once is cut at where the thing was before.
+    await page.waitForTimeout(MOVE_MS);
     return { board, thing: await node.screenshot(SHOT) };
   } finally {
     await browser.close();

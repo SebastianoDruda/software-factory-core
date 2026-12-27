@@ -2,35 +2,53 @@
 
 In the built Kobble, a drawn card runs again, looks as drawn and its buttons answer. The cause: the release shortens function names, and Doodle's notes called one by its old name.
 
-![The built page: a card with buttons, a sketch with its notes, the app's frame, and a card broken on purpose that stops alone and keeps its look](issue-1124-board-built.png)
+![The built page: the real Doodle drew both cards, and a tap on 12:00 reached the chat](issue-1124-tapped.png)
 
 **What is different**
 
-- A stopped or held card keeps its styles.
-- If only Doodle's notes can't be drawn, the card still runs.
-- Cards already marked as broken run again after the update, without being drawn anew. If one still stops, it is marked again.
-- Doodle's `look` now also gives it a picture of the board and of one card. Its guide says to look before calling a drawing ready, and never to say "repaired" if it is still broken.
-- Publishing a release first opens the built page in a real browser (about half a minute here). It needs Chrome, or downloads Chromium.
+- A stopped card keeps its look.
+- Cards the old release marked as broken run again after the update.
+- Doodle now gets a picture of the board and of one card when it looks.
+- Publishing a release first opens the built page in a real browser, and stops if something is broken.
 - The demo copy of Kobble serves the built page on its own address.
-- Also fixed, found on the way: a factory answering on its own, without a list of projects, could rebuild its page over and over.
 
-![What Doodle sees when a card has stopped](issue-1124-look-card.jpg)
+**Tried** (built page, real Doodle, made-up board instead of GitHub)
 
-**Checked**
+- [x] Asked Doodle for a card with time buttons and one with a slider: both drawn, styled and running. A double tap sent one answer.
 
-- [x] The release check fails on the old code (`drawNotes is not defined`, both cards stopped) and passes on the new one.
-- [x] A new test builds the notes with shortened names. It fails on the old code with the same error.
-- [x] Real AI, broken card: 5 of 5 said it had stopped and repaired it. One more run after the last change did the same.
-- [x] Real AI, cut-off card: 5 of 5 saw that only two of five orders showed, and fixed it.
-- [x] Real AI, "fine" card: 5 of 5 found the time buttons touching or the card not laid out for a phone, and redrew it. The buttons in my test card did touch, so it was a weak "fine" case.
-- [x] Looked for other places that put a function's text into a frame or worker: only the microphone, which already names it itself.
-- [ ] One test fails on this computer, with and without this change: `sketch-notes-browser.test.ts`, "a chip right under a line of text".
-- [ ] The full `verify` takes longer than one command may run here. I ran the tests in batches (the one failure above, plus one of mine that is fixed), and lint, types, format and docs separately. The coverage limits were not measured.
-- [ ] A real publish was not run. The check was run on releases built here.
+- [x] A card marked broken by the old release runs. A really broken one stops alone and keeps its look. Doodle then made a working version.
+
+  The second card shows its old, broken version here, picked with the arrow.
+
+  ![An old mark no longer stops a card; a really broken version stops but stays styled](issue-1124-old-mark.png)
+
+- [x] Doodle really receives pictures, also with several projects on one Kobble. It described colours and positions that the words don't hold.
+
+- [x] **Found and fixed:** on a full, zoomed-out board, Doodle's close-up of one card was a tiny crop of the wrong spot.
+
+  On the Board gallery it got only the word "self" instead of a card. The picture was taken before the board had moved. It now waits, and a new test fails without this. Close-up after the fix:
+
+  ![Doodle's close-up of a sketch on the Board gallery](issue-1124-doodle-look.jpg)
+
+- [x] The Board gallery in the built page: no card stopped, notes drawn, no script errors.
+
+- [x] The pre-publish check passes on a release built from this code (about 30 seconds) and refuses the old one (`drawNotes is not defined`).
+
+- [ ] A real publish.
+
+  Only releasing shows it. The check needs Chrome, or downloads Chromium.
+
+- [ ] All of the factory's checks in one run.
+
+  I ran lint, types and the tests around my fix. One test fails on this computer, "a chip right under a line of text". The builder saw it fail without this change too.
+
+**Earlier trials by the builder (real Doodle, I did not repeat them)**
+
+Five times each: a broken card (5 of 5 said so and repaired it), a cut-off card (5 of 5 fixed it), a "fine" card (5 of 5 redrew it, its buttons did touch).
 
 **For you to know**
 
-- Kobble's server had no "What must always work" list. I drafted four journeys in `packages/server/BLUEPRINT.md`; please check them. To keep that page within its size limit, its table of plugs is now a link to the page that already lists them.
-- In a few real runs Doodle tried to read a card's source with a command and was refused. It then rewrote the card from what it saw. This card does not change that.
-- The made-up board stood in for GitHub. Doodle was the real AI. The trials left explorations X-90 and X-200 to X-230 in the demo project.
-- The copy has no `packages/server/.env` or `packages/dashboard/.env`, and nothing needed them. An `.env.example` for each would help.
+- Each time Doodle looks at the board it now takes about 10 seconds longer, and it often looks more than once in an answer.
+- Kobble's server had no "What must always work" list. The builder drafted four journeys in `packages/server/BLUEPRINT.md`: please check them.
+- The copy has no `packages/server/.env` or `packages/dashboard/.env`. Nothing needed them; an `.env.example` for each would help.
+- The trials left explorations X-7, X-8, X-90 and X-200 to X-230 in the demo project.
