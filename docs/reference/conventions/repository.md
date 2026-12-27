@@ -26,7 +26,8 @@ At the root: `npm install` once, then `npm run verify`: the page's build,
 format, lint, type check, unused code, copy-paste, the import rules of both
 halves, tests with coverage, the example company's records, the docs check,
 and the docs following the code. The pre-push hook runs it; the pre-commit
-hook checks the format of what is staged.
+hook checks what is staged: format, file size, the docs' pages and copies left
+behind by a merge.
 
 The full run (`npm test`, `npm run test:coverage`: `scripts/test.mjs`) runs
 the test files side by side, each in a process of its own: at most 4 at once,

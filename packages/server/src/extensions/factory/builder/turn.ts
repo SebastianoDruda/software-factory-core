@@ -2,7 +2,9 @@
 // latest main brought in first (a clash goes to the builder to settle), the
 // same conversation told to carry on when it stops halfway, and whatever it
 // left committed through the repository's own git hooks, so a question or a
-// review continues from it. Nothing is pushed here: only work whose checks
+// review continues from it. What the hooks refuse goes back to the same
+// conversation: the checks ran before Try it wrote, so nothing else would
+// see it until the pull request. Nothing is pushed here: only work whose checks
 // pass goes where the code lives (jobs.ts). Claude's usage limit ends the
 // turn as a pause; Claude out of reach (a lookup that failed after the
 // computer slept) is waited out a few times in the same conversation, then
@@ -21,7 +23,7 @@ import type { BoardCard } from "./decide.ts";
 import { answerOf } from "./answer.ts";
 import type { StepTools } from "./step-tools.ts";
 import type { Answer } from "./line-tools.ts";
-import { clashPrompt, DONE_AGAIN, goAhead } from "./prompts.ts";
+import { clashPrompt, DONE_AGAIN, goAhead, hooksRefused } from "./prompts.ts";
 import { linkRepositoryFiles, ownerAsk } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
@@ -122,7 +124,9 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
   await stopLeftoversIn(copy.path, options.onActivity);
   const left = await leftClashing(copy, clashes, result.ok);
   options.beforeCommit?.();
-  await commitTurn(copy.path, card, options.onActivity);
+  const refused = await commitTurn(copy.path, card, options.onActivity);
+  if (refused && !left && isFinished(options.tools, result))
+    result = await fixRefused(options, turn, refused);
   if (!result.ok) pauseOn(result.error, options.now);
   const ended = () => answerOf(options.tools.ended(), copy.path, card.number);
   if (left) return unsettled(left, ended());
@@ -136,6 +140,28 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
     ...answer,
     text: await linkedIn(options.host, copy.path, answer.text),
   };
+}
+
+// Whether the turn ended well, with its word: one that stopped to ask a
+// person, or did not finish, is left as it is.
+function isFinished(tools: StepTools, result: { ok: boolean }): boolean {
+  const word = tools.ended()?.word;
+  return result.ok && word !== undefined && word !== "ask";
+}
+
+// One more go for work the git hooks refused to commit, in the same
+// conversation; what they still refuse is left for the checks to report.
+async function fixRefused<R extends { ok: boolean }>(
+  options: TurnOptions,
+  turn: (text: string, again: boolean) => Promise<R>,
+  refused: string,
+): Promise<R> {
+  const { copy, card, onActivity } = options;
+  const result = await turn(hooksRefused(refused), true);
+  await stopLeftoversIn(copy.path, onActivity);
+  options.beforeCommit?.();
+  await commitTurn(copy.path, card, onActivity);
+  return result;
 }
 
 // The files an answer names, linked in the commit the turn ended on (what
