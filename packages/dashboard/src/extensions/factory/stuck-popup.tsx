@@ -184,7 +184,6 @@ function Answering({
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          size="sm"
           busy={sending !== null && sending.key === null}
           disabled={!sent || sending !== null}
           onClick={() => {
@@ -289,7 +288,6 @@ function AskSprocket({ one, said }: Readonly<{ one: Stuck; said: string }>) {
   const t = useTranslation().t;
   return (
     <Button
-      size="sm"
       variant="ghost"
       onClick={() => {
         askSupport(

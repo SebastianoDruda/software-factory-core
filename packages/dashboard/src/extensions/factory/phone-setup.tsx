@@ -123,7 +123,6 @@ export function PhoneDialog({ onClose }: Readonly<{ onClose: () => void }>) {
         ))}
         {problem && <p className="text-xs text-destructive">{problem}</p>}
         <Button
-          size="sm"
           variant="ring"
           className="w-fit"
           onClick={() => {
@@ -179,7 +178,7 @@ function OneKind({
           )}
         </div>
       )}
-      <Button size="sm" className="w-fit" busy={checking} onClick={onCheck}>
+      <Button className="w-fit" busy={checking} onClick={onCheck}>
         <RefreshCw aria-hidden className="size-3.5" />
         {checking ? t("phone.checking") : t("phone.check")}
       </Button>

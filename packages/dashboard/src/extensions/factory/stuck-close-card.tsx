@@ -34,7 +34,6 @@ export function CloseCard({
       {closing ? (
         <>
           <Button
-            size="sm"
             variant="ring"
             onClick={() => send("/api/work/close", { why: "done" })}
           >
@@ -42,7 +41,6 @@ export function CloseCard({
             {t("builder.stuck.alreadyDone")}
           </Button>
           <Button
-            size="sm"
             variant="ring"
             onClick={() => send("/api/work/close", { why: "not-needed" })}
           >
@@ -50,7 +48,6 @@ export function CloseCard({
             {t("builder.stuck.notNeeded")}
           </Button>
           <Button
-            size="sm"
             variant="ghost"
             onClick={() => {
               setClosing(false);
@@ -64,7 +61,6 @@ export function CloseCard({
         <>
           {one.heldIn?.clean && (
             <Button
-              size="sm"
               variant="ghost"
               onClick={() => send("/api/work/take-back", {})}
             >
@@ -73,7 +69,6 @@ export function CloseCard({
             </Button>
           )}
           <Button
-            size="sm"
             variant="ghost"
             onClick={() => {
               setClosing(true);

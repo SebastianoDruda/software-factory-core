@@ -92,6 +92,8 @@ All are small (`sm`, `icon-sm`), 28px, with the same corners as every
 
 - All the actions of a row have one height.
 - Light: the first action grey, the others outlined, an X to throw away. Also when only one row has one.
+- A setting's row with one button (**Change**, **Connect**) is not this: its
+  button is `ring` ([settings card](settings-card.md)).
 - Always visible, never only on hover. On a phone they shrink to their icons.
 - On a ticket in Signals: a quiet button without a frame, a kobold's face
   and one word, right beside the X.

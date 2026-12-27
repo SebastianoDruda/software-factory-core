@@ -225,6 +225,10 @@ There are no other sizes or kinds: anything else is a type error.
 
 - **Everything in one row has one height:** buttons, icon buttons, fields and
   selects. A row is all normal or all small, never both.
+- A form, and a field with its button, is normal wherever it is, also inside a
+  card or panel. Small is for the rows of a list and a card's own actions.
+  A row that turns into a form (a name changed in place) is a form: its
+  field and all its buttons are normal.
 - A button's height, corners and text size come from its size, never from its
   `className`: a lint rule refuses it.
 - One shape: all buttons have the same corners. Only the send arrow and the

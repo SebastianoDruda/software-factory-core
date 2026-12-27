@@ -106,7 +106,9 @@
 ## Sizes and kinds
 
 - `ChoiceCard` for a few big choices, each with an icon.
-- A kobold's question in a chat: its answers, one button each.
+- `Choices` for a question's answers, one button each: in a chat, and in a
+  dialog that asks one thing. It draws its own buttons: you give it no size
+  or kind.
 - Many options: a combobox, with the same two heights as a field.
 
 ## Rules

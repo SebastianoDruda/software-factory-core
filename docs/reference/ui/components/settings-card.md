@@ -61,6 +61,8 @@ on or off, a [switch](switch.md) where it acts.
 - `Topic`: a card with a title, a line about it, and anything in it.
 - `GroupCard`: a group of the server's settings, with its fields and Save.
 - A form's fields and its Save are normal size; a row's button is small.
+- A service not connected yet is a row too: its name, **Not connected**
+  quietly under it, and **Connect** at the right ([switch](switch.md)).
 
 ## Rules
 

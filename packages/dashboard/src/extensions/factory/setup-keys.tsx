@@ -108,7 +108,7 @@ function SetupCard({
       <p className="text-[13px] leading-[1.35] font-medium">{need.name}</p>
       <p className="text-xs leading-snug text-muted-foreground">{need.why}</p>
       <div className="mt-auto flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={onStart}>
+        <Button size="sm" variant="ring" onClick={onStart}>
           <KeyRound aria-hidden className="size-3.5" />
           {t("factory.setup.start")}
         </Button>

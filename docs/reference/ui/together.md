@@ -6,7 +6,8 @@
 
 The combinations the app uses. Copy the closest one (**Code** under it). In
 each, one row has one height: normal (32px) in heads, forms, dialogs and
-beside a field; small (28px) in rows, cards and panels
+beside a field; small (28px) in rows, cards and panels. A form keeps the
+normal height wherever it is, also inside a card or a panel
 ([button](components/button.md)).
 
 ## A field with its button

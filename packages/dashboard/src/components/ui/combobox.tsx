@@ -129,7 +129,7 @@ function Field({
       aria-label={label}
       className={cn(
         size === "sm" ? FIELD_SMALL : FIELD,
-        "relative flex items-center justify-between gap-2 text-left pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1.5 pointer-coarse:after:content-['']",
+        "relative flex items-center justify-between gap-2 text-left pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-[7px] pointer-coarse:after:content-['']",
         className,
       )}
     >
