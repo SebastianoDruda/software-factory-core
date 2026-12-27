@@ -42,6 +42,7 @@
   },
   "title": "Cronologia",
   "attempt": "Tentativo {{n}}",
+  "mergeJob": "Unione",
   "waited": "Tentativo precedente: {{reason}}.",
   "earlier": "Vedi il tentativo precedente",
   "proceeded": {

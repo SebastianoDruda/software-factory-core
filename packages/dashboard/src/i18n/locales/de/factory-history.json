@@ -40,6 +40,7 @@
   },
   "title": "Verlauf",
   "attempt": "Versuch {{n}}",
+  "mergeJob": "Zusammenführen",
   "waited": "Früherer Versuch: {{reason}}.",
   "earlier": "Früheren Versuch ansehen",
   "proceeded": {

@@ -42,6 +42,7 @@
   of several cards fit side by side, and a test file waits for one when all are
   taken (`scripts/test-ports.ts`)
   ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md),
+  [card 1030](../../../../factory/runs/issue-1030.md),
   [card 1017](../../../../factory/runs/issue-1017.md),
   [card 1091](../../../../factory/runs/issue-1091.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's

@@ -7,7 +7,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@software-factory/core": "0.1.0"
+    "@software-factory/core": "0.1.0",
+    "remark": "15.0.1"
   },
   "engines": {
     "node": ">=24"

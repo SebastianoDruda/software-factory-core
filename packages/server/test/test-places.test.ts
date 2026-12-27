@@ -3,7 +3,7 @@
 // file then waits for one instead of failing.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,16 +12,29 @@ import { holdPlaces, tryFor } from "../../../scripts/test-ports.ts";
 
 const folder = () => mkdtempSync(join(tmpdir(), "places-"));
 
-test("a test process waits for places when every set is taken", async () => {
-  const places = folder();
-  let looks = 0;
-  await holdPlaces(places, {
-    // Taken for the first round of looking, then the first set is free.
-    take: () => Promise.resolve(++looks > 24),
+test("a test process that finds no free places waits for one", async () => {
+  let tries = 0;
+  const freedOnTheThird = () => Promise.resolve(++tries === 3);
+  assert.equal(await tryFor(freedOnTheThird, 10_000, 1), true);
+  assert.equal(tries, 3);
+});
+
+test("it gives up when none is freed in time", async () => {
+  assert.equal(await tryFor(() => Promise.resolve(false), 20, 1), false);
+});
+
+test("with every set held, the places it gets later are its own", async () => {
+  const marks = folder();
+  let asked = 0;
+  // The 24 sets are all held the first time round, then the first is free.
+  await holdPlaces(marks, {
+    take: () => Promise.resolve(++asked > 24),
     everyMs: 1,
   });
-  assert.equal(looks, 25);
-  assert.ok(readdirSync(places).length > 0);
+
+  assert.equal(asked, 25);
+  assert.ok(existsSync(join(marks, "1")), "the others' places are marked");
+  assert.ok(!existsSync(join(marks, "25")), "its own are not");
 });
 
 test("a test process gives up when no set comes free", async () => {
@@ -33,15 +46,4 @@ test("a test process gives up when no set comes free", async () => {
     }),
     /No free copy places/,
   );
-});
-
-test("a test process that finds no free places waits for one", async () => {
-  let tries = 0;
-  const freedOnTheThird = () => Promise.resolve(++tries === 3);
-  assert.equal(await tryFor(freedOnTheThird, 10_000, 1), true);
-  assert.equal(tries, 3);
-});
-
-test("it gives up when none is freed in time", async () => {
-  assert.equal(await tryFor(() => Promise.resolve(false), 20, 1), false);
 });

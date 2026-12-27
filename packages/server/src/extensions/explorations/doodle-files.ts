@@ -7,7 +7,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { findProducts, type Kit } from "@software-factory/core";
-import { allKits, laterToolsIn } from "@software-factory/kits";
+import {
+  allKits,
+  type BlueprintPage,
+  blueprintPagesOf,
+  laterToolsIn,
+} from "@software-factory/kits";
 
 import {
   type GuideFile,
@@ -48,7 +53,7 @@ function kitsSuggest(factory: string): string {
     ...products.map((one) => {
       const folder = relative(project, one.folder) || ".";
       const kit = kitOf(one.kind)?.name ?? "no kit";
-      return `## ${one.name} (\`${folder}\`, ${kit})\n\n${usesOf(one.folder)}`;
+      return `## ${one.name} (\`${folder}\`, ${kit})\n\n${usesOf(project, one.folder)}`;
     }),
     ...[...used].flatMap((kit) => suggestedBy(kit)),
   ].join("\n\n");
@@ -57,20 +62,42 @@ function kitsSuggest(factory: string): string {
 // A very long blueprint is cut, so the instructions stay a size a turn takes.
 const BLUEPRINT_AT_MOST = 12_000;
 
-function usesOf(folder: string): string {
+function usesOf(project: string, folder: string): string {
   const packages = dependenciesIn(join(folder, "package.json"));
   const depends =
     packages.length > 0
       ? `Its package.json depends on: ${packages.join(", ")}.`
       : "No package.json names a package.";
-  const file = join(folder, "BLUEPRINT.md");
-  if (!existsSync(file)) return `${depends}\n\nIt has no BLUEPRINT.md.`;
-  const whole = readFileSync(file, "utf8").trim();
-  const text =
-    whole.length > BLUEPRINT_AT_MOST
-      ? `${whole.slice(0, BLUEPRINT_AT_MOST)}\n\n(Cut here: read the file for the rest.)`
-      : whole;
-  return `${depends}\n\nIts BLUEPRINT.md:\n\n${text.replace(/^#/gm, "###")}`;
+  const pages = blueprintPagesOf(folder);
+  if (pages.length === 0) return `${depends}\n\nIt has no BLUEPRINT.md.`;
+  return [depends, ...blueprintShown(project, pages)].join("\n\n");
+}
+
+// BLUEPRINT.md and the pages it links to, cut together; a linked page that
+// no longer fits is named, so Doodle can open it.
+function blueprintShown(project: string, pages: BlueprintPage[]): string[] {
+  let room = BLUEPRINT_AT_MOST;
+  const shown: string[] = [];
+  const left: string[] = [];
+  for (const [index, page] of pages.entries()) {
+    const path = relative(project, page.file);
+    if (room <= 0) {
+      left.push(`\`${path}\``);
+      continue;
+    }
+    const whole = page.text.trim();
+    const rest =
+      whole.length > room
+        ? `\n\n(Cut here: read \`${path}\` for the rest.)`
+        : "";
+    const text = `${whole.slice(0, room)}${rest}`;
+    const title = index === 0 ? "Its BLUEPRINT.md" : `Its linked \`${path}\``;
+    shown.push(`${title}:\n\n${text.replace(/^#/gm, "###")}`);
+    room -= whole.length;
+  }
+  if (left.length > 0)
+    shown.push(`Left out here, open them when needed: ${left.join(", ")}.`);
+  return shown;
 }
 
 function dependenciesIn(file: string): string[] {
