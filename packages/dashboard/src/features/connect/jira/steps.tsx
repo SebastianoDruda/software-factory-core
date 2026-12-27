@@ -45,7 +45,7 @@ export function JiraSteps({
           />
           {!found && (
             <Button
-              className="h-9 justify-self-start px-3 text-[13px]"
+              className="justify-self-start"
               disabled={busy || !login.site || !login.email || !login.token}
               onClick={() =>
                 void run(async () => {
@@ -129,7 +129,7 @@ function ProjectStep({
       )}
       <WhichWork value={label} onPick={setLabel} noun="issues" />
       <Button
-        className="h-10 justify-self-start px-4"
+        className="justify-self-start"
         disabled={!project || busy}
         onClick={() =>
           void run(async () => {

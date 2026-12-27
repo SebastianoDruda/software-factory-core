@@ -100,7 +100,7 @@ function Body({
       <Who persona={persona} />
       <div className="flex flex-wrap gap-2">
         <Button
-          size="pill"
+          size="sm"
           onClick={() => {
             testWith(persona.id);
           }}
@@ -110,7 +110,7 @@ function Body({
         </Button>
         <Button
           variant="ring"
-          size="pill"
+          size="sm"
           onClick={() => {
             close();
             askSupport(t("personas.askChange", { name: persona.name }));

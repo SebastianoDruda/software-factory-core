@@ -94,8 +94,8 @@ function Box({
       </ol>
       {!running && (
         <Button
-          size="pill-sm"
-          variant="outline"
+          size="sm"
+          variant="ring"
           className="w-fit"
           busy={access.busy}
           onClick={access.check}

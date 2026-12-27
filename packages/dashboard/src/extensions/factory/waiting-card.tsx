@@ -6,13 +6,13 @@
 // through" opens the question as an exploration with the kobold. The same
 // question and answers are in the card's panel (AskForm).
 
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import {
   ArrowUpRight,
   CircleHelp,
   LoaderCircle,
   MessagesSquare,
   Send,
-  Star,
 } from "lucide-react";
 import { use, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -117,7 +117,6 @@ export function AskForm({
       {problem && <p className="text-[13px] text-destructive">{problem}</p>}
       <div className="flex flex-wrap gap-2">
         <Button
-          size="pill"
           busy={sending !== null}
           disabled={!said || sending !== null}
           onClick={() => {
@@ -140,7 +139,6 @@ function TalkItThrough({
   const t = useTranslation().t;
   return (
     <Button
-      size="pill"
       variant="ring"
       onClick={() =>
         talkItThrough(waiting).then(
@@ -220,6 +218,7 @@ function Answers({
             className={cn(
               "flex items-start gap-3 rounded-xl border bg-card px-3.5 py-2.5 text-left text-[13px] transition-opacity",
               on ? "border-foreground/40 bg-wash" : "border-border",
+              suggestedFrame(ask.suggested === one.key && !on, !!sending),
               sending && !on && "opacity-50",
             )}
           >
@@ -227,6 +226,9 @@ function Answers({
             <span className="grid flex-1 gap-0.5">
               <span className="font-medium">
                 <Markdown text={one.answer} inline />
+                {ask.suggested === one.key && (
+                  <SuggestedBadge className="ml-1.5" />
+                )}
               </span>
               {one.means && (
                 <span className="text-muted-foreground">
@@ -234,12 +236,6 @@ function Answers({
                 </span>
               )}
             </span>
-            {ask.suggested === one.key && !on && (
-              <span className="inline-flex items-center gap-1 text-xs text-faint">
-                <Star aria-hidden className="size-3" />
-                {t("factory.waiting.suggested")}
-              </span>
-            )}
             {on && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
           </button>
         );

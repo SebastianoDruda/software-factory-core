@@ -56,20 +56,20 @@ export function ReviewBox({
       <Word Icon={look.Icon} sign={sign} verdict={verdict} />
       <div className="flex flex-wrap items-center gap-2">
         {canMerge && (
-          <Button size="pill" busy={merge.busy} onClick={merge.press}>
+          <Button size="sm" busy={merge.busy} onClick={merge.press}>
             <GitMerge aria-hidden />
             {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}
           </Button>
         )}
         {tryIt.view?.canRun === true && (
-          <Button size="pill" variant="outline" onClick={tryIt.press}>
+          <Button size="sm" variant="ring" onClick={tryIt.press}>
             <FlaskConical aria-hidden />
             {t("tryIt.button")}
           </Button>
         )}
         <Button
-          size="pill"
-          variant="outline"
+          size="sm"
+          variant="ring"
           aria-expanded={changing}
           onClick={() => {
             setChanging(!changing);
@@ -144,7 +144,7 @@ function ChangeField({
       />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <Button
-        size="pill-sm"
+        size="sm"
         className="w-fit"
         disabled={text.trim() === ""}
         onClick={send}

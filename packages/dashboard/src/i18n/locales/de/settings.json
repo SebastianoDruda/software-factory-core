@@ -73,7 +73,6 @@
     "defaultModel": "Standard des Anbieters",
     "defaultDescription": "Der Anbieter wählt sein Standardmodell.",
     "available": "Für dieses Konto verfügbar",
-    "recommended": "Empfohlen",
     "noCodexModels": "Codex hat keine Modelle zurückgegeben. Melde dich bei Codex an und öffne die Einstellungen erneut.",
     "providers": {
       "claude": "Claude Code",

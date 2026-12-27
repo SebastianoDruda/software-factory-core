@@ -70,7 +70,6 @@ function Screen({
       {run?.state === "starting" && <Starting run={run} dataMade={dataMade} />}
       {start && !starting && (
         <Button
-          size="pill"
           className="nodrag absolute z-10 gap-2 shadow-[0_8px_24px_-10px_rgb(20_24_36/0.45)]"
           onClick={start}
         >

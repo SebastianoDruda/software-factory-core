@@ -89,12 +89,12 @@ function Question({ card, step }: Readonly<{ card: Card; step: Step }>) {
             // Said without its Markdown marks.
             title: card.title.replaceAll(/[*`]/g, ""),
           })}
-          className="h-9 min-w-0 flex-1 rounded-xl bg-ground px-3 text-[13.5px] outline-none aria-invalid:ring-1 aria-invalid:ring-destructive"
+          className="h-8 min-w-0 flex-1 rounded-lg bg-ground px-3 text-[13.5px] outline-none aria-invalid:ring-1 aria-invalid:ring-destructive"
           placeholder={t("setup.says.yourAnswer")}
           {...markOf(answer, why)}
           {...form.register("answer")}
         />
-        <Button type="submit" size="pill-sm" disabled={!form.formState.isValid}>
+        <Button type="submit" disabled={!form.formState.isValid}>
           <Send aria-hidden />
           {t("setup.says.answer")}
         </Button>

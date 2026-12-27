@@ -127,8 +127,6 @@
     "pasted": "Eingefügtes Bild",
     "pastedFile": "Eingefügte Datei",
     "openFile": "Öffnen",
-    "recommended": "Empfohlen",
-    "recommendsThis": "Der Kobold empfiehlt diese",
     "usualState": "normal",
     "situation": "Zustand",
     "leftOut": "Nicht gezeigt: {{screen}} ({{why}})",
@@ -322,7 +320,7 @@
   "goal": {
     "title": "Eine Frage beim Bauen von #{{number}}",
     "found": "Was gefunden wurde",
-    "suggested": "Vorgeschlagene Antwort",
+    "answer": "Antwort",
     "agree": "Einverstanden, weiter geht’s"
   },
   "agents": {

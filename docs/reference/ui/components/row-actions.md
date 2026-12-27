@@ -6,27 +6,39 @@
 
 **Use it for:** Actions that repeat on every row or card of a list.
 
+**Instead:** for the one action of a page or dialog, a [button](button.md); for more than a few actions on one thing, open it in a [side panel](side-panel.md).
+
 ## Examples
 
-```tsx example: The first action grey, the others outlined, a round X
-<PillButton tone="grey" onClick={() => undefined}><ArrowRight className="size-3.5" />Send</PillButton>
-<PillButton tone="outline" onClick={() => undefined}><FlaskConical className="size-3.5" />Explore</PillButton>
-<Button variant="ghost" size="icon-sm" aria-label="Dismiss"><X /></Button>
+```tsx example: The first action grey, the others outlined, an X to throw away
+<div className="flex items-center gap-2">
+  <Button variant="grey" size="sm">
+    <ArrowRight />
+    Send
+  </Button>
+  <Button variant="ring" size="sm">
+    <FlaskConical />
+    Explore
+  </Button>
+  <Button variant="ghost" size="icon-sm" aria-label="Dismiss">
+    <X />
+  </Button>
+</div>
 ```
 
 ## Good and not
 
 ```tsx good: A white Update on each row, one Update all 3 above
 <div className="grid gap-2">
-  <Button>
+  <Button size="sm">
     <Download />
     Update all 3
   </Button>
-  <Button variant="ring">
+  <Button variant="ring" size="sm">
     <Download />
     Update
   </Button>
-  <Button variant="ring">
+  <Button variant="ring" size="sm">
     <Download />
     Update
   </Button>
@@ -35,15 +47,15 @@
 
 ```tsx not: A dark Update on every row
 <div className="grid gap-2">
-  <Button>
+  <Button size="sm">
     <Download />
     Update
   </Button>
-  <Button>
+  <Button size="sm">
     <Download />
     Update
   </Button>
-  <Button>
+  <Button size="sm">
     <Download />
     Update
   </Button>
@@ -51,31 +63,39 @@
 ```
 
 ```tsx good: Send all 3, once, at the top
-<PillButton tone="grey" onClick={() => undefined}>
-  <ArrowRight className="size-3.5" />
+<Button variant="grey" size="sm">
+  <ArrowRight />
   Send all 3
-</PillButton>
+</Button>
 ```
 
 ```tsx not: Send all in every group
 <div className="grid gap-2">
-  <PillButton tone="grey" onClick={() => undefined}>
-    <ArrowRight className="size-3.5" />
+  <Button variant="grey" size="sm">
+    <ArrowRight />
     Send all
-  </PillButton>
-  <PillButton tone="grey" onClick={() => undefined}>
-    <ArrowRight className="size-3.5" />
+  </Button>
+  <Button variant="grey" size="sm">
+    <ArrowRight />
     Send all
-  </PillButton>
+  </Button>
 </div>
 ```
 
+## Sizes and kinds
+
+All are small (`sm`, `icon-sm`), 28px, with the same corners as every
+[button](button.md). `grey` for the first action, `ring` for the others, a
+`ghost` X to throw away.
+
 ## Rules
 
-- Light: the first action a small grey pill, the others outlined, a round X to throw away. Also when only one row has one.
+- All the actions of a row have one height.
+- Light: the first action grey, the others outlined, an X to throw away. Also when only one row has one.
 - Always visible, never only on hover. On a phone they shrink to their icons.
-- On a ticket in Signals: a slim grey button without a frame, a kobold's face
+- On a ticket in Signals: a quiet button without a frame, a kobold's face
   and one word, right beside the X.
 - An action for all items is offered once for the whole page, and says how many.
 
-**See:** `packages/dashboard/src/extensions/signals/ready-row.tsx`, `packages/dashboard/src/extensions/signals/sieve-bits.tsx`
+**See:** `packages/dashboard/src/extensions/signals/ready-row.tsx`,
+`packages/dashboard/src/extensions/signals/thing-row.tsx`

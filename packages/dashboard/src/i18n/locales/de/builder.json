@@ -14,7 +14,6 @@
     "askAbout": "Karte #{{n}} „{{title}}“ steckt fest. Was ist los, und was soll ich tun?",
     "askAbout_asked": "Karte #{{n}} „{{title}}“ steckt fest. {{question}}",
     "pick": "Eine Antwort wählen",
-    "suggested": "Vorgeschlagen",
     "takeBack": "Zurückholen",
     "close": "Karte schließen",
     "alreadyDone": "Schon erledigt",

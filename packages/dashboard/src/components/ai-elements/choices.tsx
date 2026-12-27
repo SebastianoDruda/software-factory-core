@@ -9,6 +9,7 @@
 // shows. The same parts serve every chat: Doodle's questions, Sprocket's
 // replies.
 
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import { Loader2, PenLine } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -81,6 +82,7 @@ export function Choices({
           number={numberAt(keys, lit, at)}
           lit={heardAt(lit, at)}
           ticked={tickOf(several, ticked, choice.label)}
+          settled={ticked.length > 0 && !ticked.includes(choice.label)}
           disabled={disabled}
           state={stateAt(rows, at)}
           onPick={() => {
@@ -130,6 +132,7 @@ function ChoiceRow({
   number,
   lit,
   ticked,
+  settled,
   disabled,
   state,
   onPick,
@@ -139,6 +142,8 @@ function ChoiceRow({
   // In a call: whether this answer is the one heard (null: no call).
   lit: boolean | null;
   ticked: boolean | null;
+  // Others are ticked, this one is not.
+  settled: boolean;
   disabled: boolean;
   state: ChoiceRow;
   onPick: () => void;
@@ -154,7 +159,7 @@ function ChoiceRow({
       className={cn(
         ANSWER,
         "group/row border-[#d5d9e4] bg-card transition-colors hover:border-blue hover:bg-[#f7f9ff] disabled:opacity-60",
-        choice.recommended && "border-blue/40 bg-blue/[0.06]",
+        suggestedFrame(!!choice.recommended, settled || state === "held"),
         marked && "border-blue bg-[#f7f9ff]",
         state === "sending" && "disabled:opacity-100",
       )}
@@ -164,7 +169,7 @@ function ChoiceRow({
       <span className="grid min-w-0 flex-1">
         <span className="text-[13.5px] leading-[1.35] font-semibold break-words text-foreground">
           {choice.label}
-          {choice.recommended && <Recommended />}
+          {choice.recommended && <SuggestedBadge className="ml-1.5" />}
         </span>
         {choice.line && (
           <span className="text-[12.5px] leading-[1.4] break-words text-muted-foreground">
@@ -179,15 +184,6 @@ function ChoiceRow({
         />
       )}
     </button>
-  );
-}
-
-function Recommended() {
-  const t = useTranslation().t;
-  return (
-    <span className="ml-1.5 inline-block rounded-full bg-blue/10 px-[7px] py-px align-middle text-[11px] font-semibold whitespace-nowrap text-blue">
-      {t("chat.ask.recommended")}
-    </span>
   );
 }
 

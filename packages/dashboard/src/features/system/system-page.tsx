@@ -48,19 +48,11 @@ export function SystemPage({ state }: Readonly<{ state: FactoryState }>) {
         actions={
           products.length > 0 && (
             <>
-              <Button
-                variant="outline"
-                className="h-9 px-3.5 text-[13px]"
-                onClick={() => press("/api/start-all")}
-              >
+              <Button variant="ring" onClick={() => press("/api/start-all")}>
                 <Play aria-hidden />
                 {s("system.startAll")}
               </Button>
-              <Button
-                variant="outline"
-                className="h-9 px-3.5 text-[13px]"
-                onClick={() => press("/api/stop-all")}
-              >
+              <Button variant="ring" onClick={() => press("/api/stop-all")}>
                 <Square aria-hidden />
                 {s("system.stopAll")}
               </Button>

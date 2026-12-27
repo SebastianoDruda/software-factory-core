@@ -14,7 +14,6 @@
     "askAbout": "Card #{{n}} “{{title}}” is stuck. What is going on, and what should I do?",
     "askAbout_asked": "Card #{{n}} “{{title}}” is stuck. {{question}}",
     "pick": "Pick an answer",
-    "suggested": "Suggested",
     "takeBack": "Take it back",
     "close": "Close card",
     "alreadyDone": "Already done",

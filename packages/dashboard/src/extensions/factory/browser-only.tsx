@@ -1,6 +1,6 @@
 // On a card's page: the phone app was tried in the browser only, and why.
 
-import { Smartphone } from "lucide-react";
+import { Smartphone, CircleQuestionMark } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -25,12 +25,13 @@ export function BrowserOnly({ why }: Readonly<{ why: Why }>) {
       </p>
       {why === "setup" && (
         <Button
-          size="pill-sm"
-          variant="outline"
+          size="sm"
+          variant="ring"
           onClick={() => {
             setOpen(true);
           }}
         >
+          <CircleQuestionMark aria-hidden />
           {t("phone.how")}
         </Button>
       )}

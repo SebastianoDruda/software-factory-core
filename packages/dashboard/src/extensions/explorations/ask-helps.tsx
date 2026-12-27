@@ -1,7 +1,7 @@
 // The two helps under Doodle's question (ask-widget.tsx), behind one quiet
 // "Not sure?".
 
-import { CircleHelp } from "lucide-react";
+import { CircleHelp, CircleQuestionMark, Lightbulb, Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -35,7 +35,7 @@ export function AskHelps({
     <div className="grid max-w-[440px] justify-items-start gap-1.5">
       <Button
         variant="ghost"
-        size="pill-sm"
+        size="sm"
         className="-ml-2 text-muted-foreground"
         aria-expanded={open}
         onClick={() => {
@@ -72,22 +72,24 @@ function Helps({
       <div className="flex flex-wrap gap-1.5">
         <Button
           variant="ring"
-          size="pill-sm"
+          size="sm"
           onClick={() => {
             say(t("chat.ask.whatDoYouMean"));
           }}
         >
+          <CircleQuestionMark aria-hidden />
           {t("chat.ask.whatDoYouMean")}
         </Button>
         <Button
           variant="ring"
-          size="pill-sm"
+          size="sm"
           aria-expanded={pick ? shown : undefined}
           onClick={() => {
             if (pick) setShown(!shown);
             else say(t("chat.ask.whatWouldYouDo"));
           }}
         >
+          <Lightbulb aria-hidden />
           {t("chat.ask.whatWouldYouDo")}
         </Button>
       </div>
@@ -100,11 +102,12 @@ function Helps({
             )}
           </p>
           <Button
-            size="pill-sm"
+            size="sm"
             onClick={() => {
               take(pick.label);
             }}
           >
+            <Check aria-hidden />
             {t("chat.ask.doThat")}
           </Button>
         </div>

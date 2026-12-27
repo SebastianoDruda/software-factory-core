@@ -128,9 +128,10 @@ function Buttons({
         <TalkButton onTalk={onTalk} label={t("setup.coach.talk")} />
         <Button
           type="submit"
-          size="icon-sm"
+          size="icon"
+          round
           aria-label={t("setup.coach.send")}
-          className="rounded-full disabled:opacity-30"
+          className="disabled:opacity-30"
           disabled={!canSend}
         >
           <ArrowUp aria-hidden className="size-4" />
@@ -149,8 +150,8 @@ function Buttons({
       <Button
         type="submit"
         size="icon"
+        round
         aria-label={t("setup.coach.send")}
-        className="size-10 rounded-full"
         disabled={!canSend}
       >
         <ArrowUp aria-hidden />
@@ -175,10 +176,10 @@ function IconAction({
     <Button
       type="button"
       size="icon"
+      round
       variant="ghost"
       aria-label={label}
       title={title}
-      className="size-10 rounded-full"
       onClick={onClick}
     >
       {children}

@@ -86,7 +86,7 @@ function DoesNotStart({
         </pre>
       )}
       <div className="flex items-center gap-2">
-        <Button size="pill-sm" variant="ring" onClick={retry}>
+        <Button size="sm" variant="ring" onClick={retry}>
           <RotateCw aria-hidden className="size-3.5" />
           {t("explore.board.tryAgain")}
         </Button>

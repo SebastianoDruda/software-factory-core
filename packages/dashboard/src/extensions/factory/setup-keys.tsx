@@ -8,7 +8,7 @@
 // every entry (ProductKeys), set or not, where a set one can be changed.
 // Beside them, the phone simulator this computer lacks (phone-setup.tsx).
 
-import { Check, KeyRound } from "lucide-react";
+import { Check, KeyRound, Clock } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -108,12 +108,13 @@ function SetupCard({
       <p className="text-[13px] leading-[1.35] font-medium">{need.name}</p>
       <p className="text-xs leading-snug text-muted-foreground">{need.why}</p>
       <div className="mt-auto flex flex-wrap items-center gap-2">
-        <Button size="pill-sm" onClick={onStart}>
+        <Button size="sm" onClick={onStart}>
           <KeyRound aria-hidden className="size-3.5" />
           {t("factory.setup.start")}
         </Button>
         {need.for === "trying" && (
-          <Button size="pill-sm" variant="ghost" onClick={notNow}>
+          <Button size="sm" variant="ghost" onClick={notNow}>
+            <Clock aria-hidden />
             {t("factory.setup.notNow")}
           </Button>
         )}
@@ -159,8 +160,8 @@ export function ProductKeys() {
             </div>
             <KeyState set={one.need.set} />
             <Button
-              size="pill-sm"
-              variant={one.need.set ? "outline" : "default"}
+              size="sm"
+              variant="ring"
               onClick={() => {
                 setOpen(one);
               }}

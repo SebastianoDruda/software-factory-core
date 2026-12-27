@@ -15,7 +15,6 @@
     "askAbout": "La scheda #{{n}} “{{title}}” è bloccata. Cosa succede, e cosa devo fare?",
     "askAbout_asked": "La scheda #{{n}} “{{title}}” è bloccata. {{question}}",
     "pick": "Scegli una risposta",
-    "suggested": "Suggerita",
     "takeBack": "Riprendila",
     "close": "Chiudi la scheda",
     "alreadyDone": "Già fatta",

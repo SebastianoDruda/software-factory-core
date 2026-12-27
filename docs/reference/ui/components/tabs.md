@@ -6,6 +6,8 @@
 
 **Use it for:** A page or panel holds several themes that don't belong together.
 
+**Instead:** for one list in another order, a filter; for places with their own address, the sidebar's [pages](../patterns/page.md).
+
 ## Examples
 
 ```tsx example: The tabs of a card's panel
@@ -65,6 +67,10 @@
   </Button>
 </div>
 ```
+
+## Sizes and kinds
+
+Along a panel's top, or at a page's side for its sections.
 
 ## Rules
 

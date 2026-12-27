@@ -31,11 +31,12 @@ export function ChatSend({
     return (
       <Button
         type="button"
-        size="icon-sm"
-        variant="secondary"
+        size="icon"
+        round
+        variant="ring"
         aria-label={t("chat.stop")}
         title={t("chat.stop")}
-        className={cn("rounded-full", className)}
+        className={className}
         onClick={onStop}
       >
         <Square aria-hidden className="size-3 fill-current" />
@@ -44,10 +45,11 @@ export function ChatSend({
   return (
     <Button
       type="submit"
-      size="icon-sm"
+      size="icon"
+      round
       aria-label={label ?? t("chat.send")}
       title={busy ? t("chat.steer") : (label ?? t("chat.send"))}
-      className={cn("rounded-full disabled:opacity-30", className)}
+      className={cn("disabled:opacity-30", className)}
       disabled={!typed}
     >
       <ArrowUp aria-hidden className="size-4" />

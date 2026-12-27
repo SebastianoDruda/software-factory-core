@@ -125,7 +125,7 @@ function OpenFullScreen({
   return (
     <Button
       variant="ring"
-      size="pill-sm"
+      size="sm"
       className="nodrag"
       onClick={() => {
         full.open(app.key);

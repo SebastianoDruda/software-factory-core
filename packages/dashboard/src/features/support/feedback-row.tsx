@@ -77,12 +77,7 @@ function ErrorNotice({
       <span className="line-clamp-2 pl-[22px] font-mono text-[11px] leading-relaxed text-sidebar-muted">
         {error.text}
       </span>
-      <Button
-        size="sm"
-        variant="outline"
-        className="mt-0.5 h-7"
-        onClick={onReport}
-      >
+      <Button size="sm" variant="ring" className="mt-0.5" onClick={onReport}>
         <Flag aria-hidden />
         {t("feedback.report")}
       </Button>

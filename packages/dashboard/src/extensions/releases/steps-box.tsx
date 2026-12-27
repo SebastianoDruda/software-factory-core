@@ -110,7 +110,7 @@ function Again({ path, body }: Readonly<{ path: string; body: object }>) {
     <>
       <Button
         size="sm"
-        variant="outline"
+        variant="ring"
         className="w-fit"
         disabled={action.working}
         onClick={() => {

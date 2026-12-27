@@ -33,7 +33,7 @@ function ForBolt({
   const t = useTranslation().t;
   return (
     <Button
-      size="pill-sm"
+      size="sm"
       variant="ring"
       busy={busy}
       disabled={disabled}

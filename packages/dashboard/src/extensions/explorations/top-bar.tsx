@@ -48,7 +48,6 @@ function HandOffButton({
         </span>
       )}
       <Button
-        size="pill-sm"
         busy={busy}
         disabled={missing !== null || pending !== null || page.handingOff}
         aria-describedby={missing ? "hand-off-missing" : undefined}
@@ -109,7 +108,6 @@ export function TopBar({
         <>
           <Button
             variant="ring"
-            size="pill-sm"
             busy={pending === "drop"}
             disabled={pending !== null}
             onClick={() => {

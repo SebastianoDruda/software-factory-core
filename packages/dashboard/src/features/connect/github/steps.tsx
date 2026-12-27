@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 import { Step } from "../step";
 
-import { BoardPicker, SMALL } from "./board-picker";
+import { BoardPicker } from "./board-picker";
 
 // GitHub through its CLI: installed, signed in (a code to type in the
 // browser), a repository and a board picked from lists, then checked.
@@ -32,8 +32,8 @@ export function GitHubSteps({
         <Step n={1} title={t("connect.github.cli")} done={status.cli}>
           {!status.cli && (
             <Button
-              variant="outline"
-              className={SMALL}
+              variant="ring"
+              className="justify-self-start"
               onClick={() => act("/api/add-ons/github/install")}
             >
               <Download aria-hidden />
@@ -105,7 +105,7 @@ function SignIn({ status, act }: Readonly<{ status: GitHubStatus; act: Act }>) {
     >
       {status.cli && !status.login && !signing?.code && (
         <Button
-          className={SMALL}
+          className="justify-self-start"
           onClick={() => act("/api/add-ons/github/sign-in")}
         >
           <LogIn aria-hidden />

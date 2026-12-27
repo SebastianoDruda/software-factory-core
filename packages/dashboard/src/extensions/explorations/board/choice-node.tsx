@@ -10,6 +10,7 @@
 // answer (choice-answers.tsx). Its words are shown whole, wrapped, however
 // long: an option's name and its line, the table's labels and cells.
 
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +21,6 @@ import { OnOption } from "../expert/ask-expert";
 import { choiceOpen } from "../hand-off-needs";
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
-import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 import { questionOf } from "./question";
 import { runsApp } from "../running.ts";
@@ -104,11 +104,13 @@ function OptionRow({
   choose,
 }: Shown & { option: Option }) {
   const chosen = thing.chosen === option.key;
+  const suggested = thing.recommended === option.key;
   return (
     <div
       className={cn(
-        "nodrag grid gap-0.5 rounded-[10px] px-2 py-[7px]",
+        "nodrag grid gap-0.5 rounded-[10px] border border-transparent px-2 py-[7px]",
         chosen ? `${CHOSEN} shadow-[inset_0_0_0_1.5px_#12a594]` : "bg-ground",
+        suggestedFrame(suggested && !chosen, !!thing.chosen),
       )}
     >
       <span className="flex min-w-0 items-center gap-2">
@@ -124,8 +126,8 @@ function OptionRow({
           <span className="grid min-w-0 flex-1">
             <span className={cn("break-words", chosen && "font-semibold")}>
               {option.name}
+              {suggested && <SuggestedBadge className="ml-1.5" />}
             </span>
-            {thing.recommended === option.key && <RecommendedBadge />}
           </span>
         </button>
         {made.has(option.key) && <HasPrototype className="flex-none" />}
@@ -220,8 +222,9 @@ function OptionHead({
         type="button"
         aria-pressed={chosen}
         className={cn(
-          "grid min-h-[62px] w-full content-start gap-1 px-[9px] py-2 text-left font-semibold",
+          "grid min-h-[62px] w-full content-start gap-1 border border-transparent px-[9px] py-2 text-left font-semibold",
           !chosen && "hover:bg-[#f0f4ff]",
+          suggestedFrame(thing.recommended === option.key, !!thing.chosen),
         )}
         onClick={() => {
           choose(option.key);
@@ -232,8 +235,10 @@ function OptionHead({
             <Check aria-hidden className="mr-1 inline size-3.5 align-[-2px]" />
           )}
           {option.name}
+          {thing.recommended === option.key && (
+            <SuggestedBadge className="ml-1.5" />
+          )}
         </span>
-        {thing.recommended === option.key && <RecommendedBadge />}
         {made.has(option.key) && <HasPrototype />}
       </button>
       {!asked && <Difference option={option} className="px-[9px] pb-1.5" />}

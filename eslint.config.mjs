@@ -173,6 +173,20 @@ export default tseslint.config(
             "JSXAttribute[name.name='href'] > Literal[value=/^#/], JSXAttribute[name.name='href'] > JSXExpressionContainer > TemplateLiteral > TemplateElement:first-child[value.raw=/^#/]",
           message: 'Link to a page with <Link to="/page"> from react-router.',
         },
+        // Everything in one row has one height and one shape: a Button's
+        // size is its `size` (see the design guide), never its classes.
+        ...[
+          "Literal[value=OWN_SHAPE]",
+          "TemplateElement[value.raw=OWN_SHAPE]",
+        ].map((said) => ({
+          selector:
+            `JSXOpeningElement[name.name=/^(Button|InputGroupButton)$/] > JSXAttribute[name.name='className'] ${said}`.replace(
+              "OWN_SHAPE",
+              String.raw`/(^|\s|:)!?(h-|min-h-|max-h-|size-|rounded|text-(xs|sm|base|lg|[0-9]?xl|\[[0-9]))/`,
+            ),
+          message:
+            "A Button's height, corners and text size come from its size (and `round`), never from className.",
+        })),
       ],
     },
   },

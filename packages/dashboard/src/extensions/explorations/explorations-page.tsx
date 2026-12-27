@@ -5,6 +5,7 @@
 // with the kobold where the team says its idea; the canvas comes when
 // something is drawn.
 
+import { PageHead } from "@/components/layout/page-head";
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
 import { ChevronDown, ChevronUp, Lightbulb, Plus, Radar } from "lucide-react";
@@ -23,7 +24,7 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { joinExploration } from "@/lib/join-exploration";
 import { cn } from "@/lib/utils";
-import { CARD, Chevron, Head, ROW } from "@/components/page-bits";
+import { CARD, Chevron, ROW } from "@/components/page-bits";
 import { Markdown } from "@/components/markdown";
 
 import { Faces, Preview } from "./bits";
@@ -49,10 +50,10 @@ export function ExplorationsPage() {
   };
   return (
     <>
-      <Head
+      <PageHead
         title={t("shell.pages.explore")}
-        right={
-          <Button size="pill" onClick={adding}>
+        actions={
+          <Button onClick={adding}>
             <Plus aria-hidden strokeWidth={2.2} />
             {t("explore.newExploration")}
           </Button>
@@ -151,13 +152,13 @@ function NothingYet({ onOwn }: Readonly<{ onOwn: () => Promise<unknown> }>) {
           {t("explore.whatItIs")}
         </p>
         <div className="mt-1.5 flex flex-wrap gap-2.5">
-          <Button asChild size="pill">
+          <Button asChild>
             <Link to="/signals">
               <Radar aria-hidden />
               {t("explore.exploreSignal")}
             </Link>
           </Button>
-          <Button variant="ring" size="pill" onClick={onOwn}>
+          <Button variant="ring" onClick={onOwn}>
             <Lightbulb aria-hidden />
             {t("explore.ownIdea")}
           </Button>

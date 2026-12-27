@@ -24,7 +24,7 @@ export function LocalSteps({
             {t("connect.local.about")}
           </p>
           <Button
-            className="h-9 justify-self-start px-3 text-[13px]"
+            className="justify-self-start"
             onClick={() =>
               post<{ message: string }>("/api/add-ons/local/connect", {}).then(
                 (answer) => {

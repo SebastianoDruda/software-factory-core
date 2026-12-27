@@ -34,8 +34,7 @@ export function ChangeLine() {
         />
         <Button
           type="submit"
-          size="sm"
-          variant="outline"
+          variant="ring"
           disabled={action.working || !line.trim()}
         >
           {action.working && (

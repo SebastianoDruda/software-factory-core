@@ -6,6 +6,8 @@
 
 **Use it for:** A kobold speaks or works, or a persona is meant.
 
+**Instead:** for a thing and not someone, its type's icon.
+
 ## Examples
 
 ```tsx example: Each kobold wears the hat of its job
@@ -30,6 +32,10 @@
   Sieve is currently analysing your signals, please wait
 </span>
 ```
+
+## Sizes and kinds
+
+From 18px on a button to 52px on an empty page; asleep when resting.
 
 ## Rules
 

@@ -21,8 +21,8 @@ export function ShowMe({ page }: Readonly<{ page: ExplorationPage }>) {
   if (!pointed) return null;
   return (
     <Button
-      size="pill-sm"
-      variant="outline"
+      size="sm"
+      variant="ring"
       className="w-fit lg:hidden"
       onClick={() => {
         planShown(false);

@@ -15,7 +15,7 @@
     title="Bolt has a question about #12"
     text="Should the filter stay after signing out?"
   />
-  <Button size="pill-sm" variant="ring" className="justify-self-end">
+  <Button size="sm" variant="ring" className="justify-self-end">
     <MessageCircle />
     Answer
   </Button>

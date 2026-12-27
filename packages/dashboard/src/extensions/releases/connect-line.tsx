@@ -67,6 +67,7 @@ function Said({ line, action }: Readonly<{ line: Line; action: Action }>) {
     return (
       <Row text={t("releases.connect.nothing")}>
         <CopyButton
+          small
           text={t("releases.connect.startingText")}
           label={t("releases.connect.copy")}
           words={t("releases.connect.copy")}
@@ -76,8 +77,8 @@ function Said({ line, action }: Readonly<{ line: Line; action: Action }>) {
   return (
     <Row text={t("releases.connect.failed")}>
       <Button
-        size="pill-sm"
-        variant="outline"
+        size="sm"
+        variant="ring"
         disabled={action.working}
         onClick={() => {
           action.ask(LOOK_PATH, {});
@@ -126,15 +127,15 @@ function Question({
       </code>
       <div className="flex gap-2 pt-1">
         <Button
-          size="pill"
-          variant="outline"
+          size="sm"
+          variant="ring"
           disabled={action.working}
           onClick={answer("yes")}
         >
           {t("releases.connect.yes")}
         </Button>
         <Button
-          size="pill"
+          size="sm"
           variant="ghost"
           disabled={action.working}
           onClick={answer("no")}

@@ -2,7 +2,13 @@
 // row of what Mimic needs. Set it up opens the same popup; Not on this
 // computer puts it away.
 
-import { CircleAlert, CircleCheck, KeyRound, Smartphone } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  KeyRound,
+  Smartphone,
+  EyeOff,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -68,8 +74,8 @@ function PhoneRow({
       {!ready && (
         <div className="flex flex-wrap gap-2 pl-[26px]">
           <Button
-            size="pill-sm"
-            variant="outline"
+            size="sm"
+            variant="ring"
             onClick={() => {
               setOpen(true);
             }}
@@ -77,7 +83,8 @@ function PhoneRow({
             <KeyRound aria-hidden />
             {t("factory.setup.start")}
           </Button>
-          <Button size="pill-sm" variant="ghost" onClick={dismiss}>
+          <Button size="sm" variant="ghost" onClick={dismiss}>
+            <EyeOff aria-hidden />
             {t("phone.notHere")}
           </Button>
         </div>

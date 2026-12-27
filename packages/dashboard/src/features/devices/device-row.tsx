@@ -66,7 +66,7 @@ function CopyLink({ address }: Readonly<{ address: string }>) {
       </code>
       <Button
         size="sm"
-        variant="outline"
+        variant="ring"
         onClick={() => {
           void navigator.clipboard.writeText(address).then(() => {
             setCopied(true);

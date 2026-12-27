@@ -68,7 +68,6 @@ export function StepActions({
       {at > 0 && step.id !== "start" && !setUpDone(coach) && (
         <Button
           variant="ring"
-          size="pill"
           onClick={() => {
             onGo(at - 1);
           }}
@@ -76,12 +75,7 @@ export function StepActions({
           <ArrowLeft className="size-4" aria-hidden /> {t("setup.actions.back")}
         </Button>
       )}
-      <Button
-        size="pill"
-        busy={busy}
-        disabled={coach.working}
-        onClick={main.act}
-      >
+      <Button busy={busy} disabled={coach.working} onClick={main.act}>
         {main.label}
         <ArrowRight className="size-4" aria-hidden />
       </Button>

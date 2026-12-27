@@ -6,6 +6,7 @@
 // changes). Under any choice: the part of the plan it decides and the pages
 // its facts came from, with the day they were read.
 
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import { ArrowDown, ArrowUp, Check, ExternalLink, Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,6 @@ import { Amount } from "./amount-answer";
 import { startOf } from "./amount-scale";
 import type { ThingNode } from "./nodes";
 import { cellsOf } from "./option-text";
-import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 type Option = Choice["options"][number];
@@ -69,7 +69,7 @@ export function ChoiceAnswer({
       {thing.mode === "order" && <Ordered thing={thing} answer={answer} />}
       {thing.mode === "amount" && <Amount thing={thing} answer={answer} />}
       <Button
-        size="pill-sm"
+        size="sm"
         className="justify-self-start"
         disabled={!answeredYet(thing) || told === given}
         onClick={submit}
@@ -105,8 +105,10 @@ function OptionWords({
           {option.key}
         </span>
         {option.name}
+        {thing.recommended === option.key && (
+          <SuggestedBadge className="ml-1.5" />
+        )}
       </span>
-      {thing.recommended === option.key && <RecommendedBadge />}
       {option.difference && (
         <span className="min-w-0 text-[11.5px] break-words text-muted-foreground">
           {option.difference}
@@ -132,8 +134,12 @@ function Several({
       <label
         key={option.key}
         className={cn(
-          "flex cursor-pointer items-start gap-2 rounded-[10px] px-2 py-[7px]",
+          "flex cursor-pointer items-start gap-2 rounded-[10px] border border-transparent px-2 py-[7px]",
           on ? ON : "bg-ground",
+          suggestedFrame(
+            thing.recommended === option.key,
+            picked.length > 0 && !on,
+          ),
         )}
       >
         <input
@@ -162,7 +168,10 @@ function Scoped({
   return thing.options.map((option) => (
     <div
       key={option.key}
-      className="flex items-start gap-2 rounded-[10px] bg-ground px-2 py-[7px]"
+      className={cn(
+        "flex items-start gap-2 rounded-[10px] border border-transparent bg-ground px-2 py-[7px]",
+        suggestedFrame(thing.recommended === option.key),
+      )}
     >
       <OptionWords thing={thing} option={option} />
       <span
@@ -212,7 +221,10 @@ function Ordered({
     return (
       <div
         key={key}
-        className="flex items-start gap-2 rounded-[10px] bg-ground px-2 py-[7px]"
+        className={cn(
+          "flex items-start gap-2 rounded-[10px] border border-transparent bg-ground px-2 py-[7px]",
+          suggestedFrame(thing.recommended === option.key),
+        )}
       >
         <span className="grid size-5 flex-none place-items-center rounded-md bg-card text-[11px] font-semibold">
           {at + 1}
@@ -220,7 +232,7 @@ function Ordered({
         <OptionWords thing={thing} option={option} />
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon-sm"
           disabled={at === 0}
           aria-label={t("explore.board.moveUp", { name: option.name })}
           onClick={() => {
@@ -231,7 +243,7 @@ function Ordered({
         </Button>
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="icon-sm"
           disabled={at === order.length - 1}
           aria-label={t("explore.board.moveDown", { name: option.name })}
           onClick={() => {

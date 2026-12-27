@@ -6,6 +6,8 @@
 
 **Use it for:** Any press that does something.
 
+**Instead:** to pick one of a few, [choice](choice.md); to turn something on or off, [switch](switch.md); to go to another part of the page, [tabs](tabs.md).
+
 ## How it works
 
 ```tsx live:
@@ -61,6 +63,68 @@ a link.
 </Button>
 ```
 
+```tsx example: Grey, the first action on a row
+<Button variant="grey" size="sm">
+  <Send />
+  Hand off
+</Button>
+```
+
+## Two sizes
+
+```tsx example: Normal, 32px: a page's head, a form, a dialog, a field with its button
+<div className="flex gap-2">
+  <Input aria-label="Email" placeholder="name@company.com" />
+  <Button>
+    <Mail />
+    Send invite
+  </Button>
+</div>
+```
+
+```tsx example: Small, 28px: a row of a list, a card, a panel
+<div className="flex items-center gap-2 text-[13px]">
+  <span>Print the orders</span>
+  <Button variant="grey" size="sm">
+    <Send />
+    Hand off
+  </Button>
+  <Button variant="ring" size="sm">
+    <FlaskConical />
+    Explore
+  </Button>
+  <Button variant="ghost" size="icon-sm" aria-label="Dismiss">
+    <X />
+  </Button>
+</div>
+```
+
+## One row, one height
+
+```tsx good: Everything in the row is small
+<div className="flex items-center gap-2">
+  <Button variant="ring" size="sm">
+    <Copy />
+    Copy page
+  </Button>
+  <Button variant="ring" size="icon-sm" aria-label="Next page">
+    <ArrowRight />
+  </Button>
+</div>
+```
+
+```tsx not: A small button beside a normal one
+<div className="flex items-center gap-2">
+  <Button variant="ring" size="sm">
+    <Copy />
+    Copy page
+  </Button>
+  <Button variant="ring" size="icon" aria-label="Next page">
+    <ArrowRight />
+  </Button>
+</div>
+```
+
 ## States
 
 ```tsx example: While it runs
@@ -77,7 +141,7 @@ a link.
 ```
 
 ```tsx example: Its icon alone, only when it is obvious
-<Button variant="ring" size="icon-sm" aria-label="Hand off">
+<Button variant="ring" size="icon" aria-label="Hand off">
   <Send />
 </Button>
 ```
@@ -132,21 +196,47 @@ a link.
 ```
 
 ```tsx not: A red button
-<Button variant="destructive">
+<Button className="bg-destructive hover:bg-destructive">
   <Trash2 />
   Delete #12
 </Button>
 ```
 
+## Sizes and kinds
+
+| Size      | High | Where                                           |
+| --------- | ---- | ----------------------------------------------- |
+| (none)    | 32px | a page's head, a form, a dialog, beside a field |
+| `sm`      | 28px | a row of a list, a card, a panel                |
+| `icon`    | 32px | only an icon, beside normal ones                |
+| `icon-sm` | 28px | only an icon, beside small ones                 |
+
+| Kind (`variant`) | Looks             | For                                            |
+| ---------------- | ----------------- | ---------------------------------------------- |
+| (none)           | dark              | the one main action                            |
+| `ring`           | white with a ring | every other action                             |
+| `ghost`          | quiet, no frame   | beside a stronger one                          |
+| `grey`           | soft grey         | the first of the [row actions](row-actions.md) |
+| `blue`           | blue              | adds or starts something on a page of lists    |
+
+There are no other sizes or kinds: anything else is a type error.
+
 ## Rules
 
-- At most one filled button in a page, dialog or box. The others are white with
-  a ring (`ring`), or quiet (`ghost`). `outline` looks the same as `ring`: take
-  `ring`.
+- **Everything in one row has one height:** buttons, icon buttons, fields and
+  selects. A row is all normal or all small, never both.
+- A button's height, corners and text size come from its size, never from its
+  `className`: a lint rule refuses it.
+- One shape: all buttons have the same corners. Only the send arrow and the
+  microphone of a chat are round (`round`).
+- On a finger screen every button takes a press on at least 40px, also when it
+  looks smaller: `Button` does this itself.
+- At most one dark button in a page, dialog or box. A list whose every row has
+  an action has white ones.
 - Blue only for the one button that adds or starts something on a page of lists.
   Never green.
 - No red button. A delete is the dark button with a bin, and its words name what
-  goes. The `destructive` variant is not used.
+  goes.
 - An icon before the words, the same for the same action everywhere: Play
   starts, Square stops, RotateCw restarts, Send hands off, Trash2 deletes, Plug
   connects, Download installs, Check saves.

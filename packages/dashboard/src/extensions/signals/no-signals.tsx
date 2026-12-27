@@ -2,11 +2,12 @@
 // ever came in (nothing-yet.tsx), the personas in a test before launch, or
 // that all is quiet. And how to connect the live app, opened from it.
 
+import { PageHead } from "@/components/layout/page-head";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalsView } from "@/api/client";
-import { Head } from "@/components/page-bits";
+
 import { Button } from "@/components/ui/button";
 import type { emptyOf } from "@/lib/signals-view";
 
@@ -55,10 +56,10 @@ export function Connecting({
   const t = useTranslation().t;
   return (
     <>
-      <Head
+      <PageHead
         title={t("shell.pages.signals")}
-        right={
-          <Button size="pill-sm" variant="ring" onClick={onBack}>
+        actions={
+          <Button variant="ring" onClick={onBack}>
             <ArrowLeft aria-hidden />
             {t("signals.empty.back")}
           </Button>

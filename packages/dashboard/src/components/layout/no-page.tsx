@@ -24,7 +24,7 @@ export function NoPage({
       <p className="text-[14.5px] text-foreground-2">
         {t(`shell.noPage.${why}`)}
       </p>
-      <Button asChild size="pill" className="mt-2">
+      <Button asChild className="mt-2">
         <Link to="/">
           <House aria-hidden />
           {t("shell.noPage.home")}

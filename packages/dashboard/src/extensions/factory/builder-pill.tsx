@@ -45,7 +45,7 @@ function ReadAgain({
   return (
     <Button
       variant="ring"
-      size="icon-sm"
+      size="icon"
       aria-label={t("factory.readAgain")}
       title={t("factory.readAgain")}
       onClick={() => {
@@ -70,7 +70,7 @@ function OpenAway({
 }: Readonly<{ away: { href: string; site: string } }>) {
   const t = useTranslation().t;
   return (
-    <Button asChild variant="ring" size="pill">
+    <Button asChild variant="ring">
       <a href={away.href} target="_blank" rel="noreferrer">
         <ArrowUpRight aria-hidden className="size-4" />
         {t("factory.openOn", { site: away.site })}
@@ -100,7 +100,7 @@ function Pill({
   return (
     <label
       className={cn(
-        "inline-flex min-h-9 min-w-0 items-center gap-2 rounded-full border border-border bg-card pr-3 pl-1.5 text-[12.5px] transition-colors",
+        "inline-flex min-h-8 min-w-0 items-center gap-2 rounded-lg border border-border bg-card pr-3 pl-1.5 text-[12.5px] transition-colors",
         !on && "text-muted-foreground",
       )}
     >

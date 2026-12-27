@@ -24,10 +24,7 @@ export function PartPhone({ part }: Readonly<{ part: PartView }>) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          className="h-7 rounded-lg px-2.5 text-xs font-normal"
-        >
+        <Button variant="ring" size="sm">
           <Smartphone aria-hidden />
           {t("system.part.phone")}
         </Button>
