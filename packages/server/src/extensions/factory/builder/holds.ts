@@ -36,7 +36,9 @@ export function heldText(number: number, at: string | null): string {
 export class Holds {
   private readonly building = new Set<number>();
   private readonly asked = new Set<number>();
-  private readonly stops = new Map<number, () => unknown>();
+  private readonly stops = new Map<number, (why: string) => unknown>();
+  // Why each paused card was paused.
+  private readonly why = new Map<number, string>();
   // The step each card is on.
   private readonly steps = new Map<number, string>();
 
@@ -48,6 +50,7 @@ export class Holds {
   end(number: number): void {
     this.building.delete(number);
     this.asked.delete(number);
+    this.why.delete(number);
     this.stops.delete(number);
     this.steps.delete(number);
   }
@@ -65,10 +68,11 @@ export class Holds {
 
   // Pause asked: true when a job is on the card here, which stops at its
   // next safe point (the session it is in ends now).
-  ask(number: number): boolean {
+  ask(number: number, why: string): boolean {
     if (!this.building.has(number)) return false;
     this.asked.add(number);
-    this.stops.get(number)?.();
+    this.why.set(number, why);
+    this.stops.get(number)?.(why);
     return true;
   }
 
@@ -76,11 +80,11 @@ export class Holds {
   // the job stops after it, at the step it was on.
   async turn<T>(
     number: number,
-    stop: () => unknown,
+    stop: (why: string) => unknown,
     turn: () => Promise<T>,
   ): Promise<T> {
     this.stops.set(number, stop);
-    if (this.asked.has(number)) stop();
+    if (this.asked.has(number)) stop(this.why.get(number) ?? "Paused");
     let answer: T;
     try {
       answer = await turn();

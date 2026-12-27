@@ -3,6 +3,7 @@
 // (build-runs.ts), so a slow step can be told from one that waits.
 
 import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
+import type { BuildRun } from "./build-runs.ts";
 import type { LineTools } from "./line-tools.ts";
 import type { PartKind } from "./run-parts.ts";
 import { realShell } from "./shell.ts";
@@ -47,6 +48,22 @@ export function timedCodeHost(
   options: Parameters<typeof codeHostCall>[0],
 ): CodeHostCall {
   return timedCalls(during, codeHostCall(options));
+}
+
+// What the line writes into the card's run, when runs are kept.
+export function recordedIn(
+  record: BuildRun | null,
+): Pick<LineTools, "during" | "onKeep" | "onlyPullRequestLeft"> {
+  if (!record) return {};
+  return {
+    during: record.during,
+    onKeep: (kept) => {
+      record.keep(kept);
+    },
+    onlyPullRequestLeft: (left) => {
+      record.leavePullRequest(left);
+    },
+  };
 }
 
 // The line's tools, with what takes time kept: the agents' sessions, the

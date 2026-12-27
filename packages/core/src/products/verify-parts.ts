@@ -6,6 +6,12 @@ import { availableParallelism } from "node:os";
 
 import { z } from "zod";
 
+// The rest of what runs a product's checks: the cores they share and the
+// tests near a change.
+export { coresFolder, holdCheck, sharedWorkers, takeCore } from "./cores.ts";
+export { coreSlots } from "./cores.ts";
+export { isTestFile, nearTests, type Tree } from "./near-tests.ts";
+
 const partSchema = z.object({
   // What people call it in a result ("lint").
   name: z.string().min(1),

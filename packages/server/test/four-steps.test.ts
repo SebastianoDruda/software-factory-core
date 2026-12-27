@@ -112,7 +112,7 @@ async function walk({
       return Promise.resolve();
     }, red),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   return { card: kept.get(2), order, prompts, runs, work, kept, folder };
 }
@@ -294,8 +294,8 @@ async function closedAfter(last: string, forgetTried = false) {
   assert.ok(card);
   card.stage = "todo";
   const before = order.length;
-  work.switch("build", false);
-  work.switch("build", true);
+  work.switch("build", false, "by the test");
+  work.switch("build", true, "by the test");
   await settled(work);
   return order.slice(before);
 }
@@ -325,7 +325,7 @@ async function restarted(tried: { at: string; stale: boolean } | null) {
     built: true,
     ...(tried ? { tried } : {}),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const last = readRuns(runs)
     .filter((one) => one.card === 2)
@@ -347,7 +347,7 @@ test("a card stopped at the old feature check is tested before it is tried", asy
   cut.begin("check-feature");
   cut.end("stopped", null);
   cut.finish();
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const steps =
     readRuns(runs)

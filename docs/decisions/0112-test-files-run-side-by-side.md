@@ -24,7 +24,8 @@ coverage, over eight minutes on a busy computer with twelve cores.
 
 Chosen: the second. Node starts the processes and adds the coverage up itself.
 At most 4 run at once, and never more than half the computer's cores, since
-other cards are built beside a run. One named test file still runs in one
+other cards are built beside a run (how many run at once is since
+[decision 1163](1163-tests-run-where-they-find-something.md)). One named test file still runs in one
 process.
 
 So test files share nothing on the computer: a test holds its ports before it

@@ -10,6 +10,7 @@ import {
   readRuns,
   runsView,
 } from "../src/extensions/factory/builder/build-runs.ts";
+import { closeCutRuns } from "../src/extensions/factory/builder/close-cut.ts";
 
 // The builder's runs, step by step: written as they go, the newest kept,
 // each card's last one and the failures over the last runs.
@@ -137,4 +138,28 @@ test("a step keeps what it was at, when that took long enough to matter", async 
       ["agent", "build", 60_000],
     ],
   );
+});
+
+test("a run cut off ends what its step was at, too", () => {
+  const file = fileIn();
+  const step = {
+    step: "checks",
+    outcome: "now",
+    at: new Date(0).toISOString(),
+    note: null,
+    parts: [{ what: "command", at: new Date(0).toISOString() }],
+  };
+  writeFileSync(
+    file,
+    JSON.stringify({
+      runs: [{ card: 7, started: step.at, ended: null, steps: [step] }],
+    }),
+  );
+  const end = new Date(90_000).toISOString();
+  closeCutRuns(file, {
+    running: () => false,
+    endOf: () => ({ at: end, cause: "crashed", why: "it crashed" }),
+    now: new Date(90_000),
+  });
+  assert.equal(readRuns(file)[0]?.steps[0]?.parts?.[0]?.ended, end);
 });

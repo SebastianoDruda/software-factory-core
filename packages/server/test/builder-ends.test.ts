@@ -50,7 +50,7 @@ test("a card the builder finds done already goes to Done, with no pull request a
     () => "Main is on 0.2 already, newer than the card asks.\nSTATUS: done",
   );
   const { work, prs, runs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -94,7 +94,7 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
       open: () => Promise.reject(new Error("the code host said no")),
     },
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -135,7 +135,7 @@ test("a built card's run ends the moment its pull request is open, with the card
   const { work, runs, prs } = setUp(kept, claude, copy, [], 1, {
     now: () => new Date(1_000 * seconds++),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -191,7 +191,7 @@ test("an earlier Kobble's upgrade card, for a release main already has, is answe
   ]);
   const { claude, prompts } = pretendClaude(() => "Done.\nSTATUS: done");
   const { work, prs, runs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -233,7 +233,7 @@ test("a card whose problem no longer happens ends at Implement: Done, no pull re
       "Saved twice in the running product: the list stays still, fixed by #12.\nSTATUS: already-done",
   );
   const { work, prs, runs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 

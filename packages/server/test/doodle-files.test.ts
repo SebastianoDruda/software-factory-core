@@ -2,7 +2,13 @@
 // them, and which of Kobble's tools goes by which name.
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -13,15 +19,44 @@ import {
   ownPagesNow,
 } from "../src/extensions/explorations/doodle-files.ts";
 
-test("Doodle reads how it works first, its tools last, with example cards, and Kobble's tool names", () => {
+test("Doodle reads how it works first, its tools last, and Kobble's tool names", () => {
   const names = doodleFiles("/nowhere").map((file) => file.name);
   assert.equal(names[0], "SKILL.md");
   assert.equal(names.at(-1), "tools.md");
   assert.ok(names.includes("docs/in-kobble.md"));
-  assert.ok(names.includes("cards/steps.html"));
+  assert.ok(names.includes("cards/receipts.html"));
   const text = doodleInstructionFiles("/nowhere");
   assert.match(text, /\*\*run the app\*\* is run_app/);
   assert.match(text, /<!-- SKILL\.md -->/);
+});
+
+test("an example card is named with what it is for, and lies where Doodle can open it", () => {
+  const factory = mkdtempSync(join(tmpdir(), "doodle-cards-"));
+  try {
+    mkdirSync(join(factory, "doodle", "cards"), { recursive: true });
+    writeFileSync(
+      join(factory, "doodle", "cards", "ours.html"),
+      "<!-- The till,\n     as ours looks. -->\n<p>Sourdough</p>",
+    );
+    writeFileSync(join(factory, "doodle", "cards", "bare.md"), "Just words.");
+    const text = doodleInstructionFiles(factory);
+    const folder = join(factory, "scratch", "guides", "doodle", "cards");
+    for (const [name, inside] of [
+      ["ours.html", /Sourdough/],
+      ["receipts.html", /class="till"/],
+      ["running-app.md", /run_app/],
+    ] as const) {
+      assert.ok(text.includes(`\`${join(folder, name)}\``), name);
+      assert.match(readFileSync(join(folder, name), "utf8"), inside);
+    }
+    assert.match(text, /ours\.html`: The till, as ours looks\./);
+    assert.match(text, /bare\.md`\n/);
+    assert.doesNotMatch(text, /Sourdough|class="till"|Just words/);
+    // Nor at every turn of a talk under way.
+    assert.deepEqual(ownPagesNow(factory), []);
+  } finally {
+    rmSync(factory, { recursive: true, force: true });
+  }
 });
 
 test("a project's file of the same name replaces Kobble's, and its new file is added", () => {
@@ -117,24 +152,58 @@ test("Doodle is given what each product already says it uses, read afresh", () =
     assert.match(text, /## shop \(`shop`, React web app\)/);
     assert.match(text, /package\.json depends on: react\./);
     assert.doesNotMatch(text, /vitest/);
-    assert.match(text, /#### Sign-in\n\nStaff use Clerk\./);
+    // A part with another heading is only named, with where to open it.
+    assert.match(
+      text,
+      /`orders\/BLUEPRINT\.md`[\s\S]*open it[^\n]*: Sign-in\./,
+    );
+    assert.doesNotMatch(text, /Staff use Clerk/);
+    write(
+      "orders/BLUEPRINT.md",
+      [
+        "# Orders",
+        "Takes the orders.",
+        "## Layout",
+        "```",
+        "## not a heading",
+        "```",
+        "## What must always work",
+        "- A customer can order.",
+        "## Libraries",
+        "| Sign-in | Clerk |",
+        "## Where it differs",
+        "Nothing.",
+      ].join("\n\n"),
+    );
+    const brief = doodleInstructionFiles(factory);
+    assert.match(brief, /Takes the orders\./);
+    assert.match(
+      brief,
+      /#### What must always work\n\n- A customer can order\./,
+    );
+    assert.match(brief, /#### Libraries\n\n\| Sign-in \| Clerk \|/);
+    assert.match(brief, /: Layout, Where it differs\./);
+    assert.doesNotMatch(brief, /not a heading|Nothing\./);
     write("orders/BLUEPRINT.md", "# Orders\n\nStaff use Auth0.\n");
     assert.match(doodleInstructionFiles(factory), /Staff use Auth0\./);
 
-    // Pages the blueprint links to are shown with it; one limit for all of
-    // them, naming those left out.
+    // Of the pages it links to, the same parts, within one limit.
     write(
       "orders/BLUEPRINT.md",
-      "# Orders\n\n[a](parts/a.md) [b](parts/b.md) [c](parts/c.md)\n",
+      "# Orders\n\n[a](parts/a.md) [b](parts/b.md)\n",
     );
-    write("orders/parts/a.md", "# A\n\nStaff use Clerk.\n");
-    write("orders/parts/b.md", `# B\n\n${"long ".repeat(3000)}`);
-    write("orders/parts/c.md", "# C\n\nNever shown.\n");
+    write(
+      "orders/parts/a.md",
+      "# A\n\nNot the opening.\n\n## Screens\n\n## Libraries\n\nClerk.\n",
+    );
+    write("orders/parts/b.md", `## Libraries\n\n${"long ".repeat(3000)}`);
     const linked = doodleInstructionFiles(factory);
-    assert.match(linked, /Its linked `orders\/parts\/a\.md`:\n\n### A/);
+    assert.match(
+      linked,
+      /Its linked `orders\/parts\/a\.md`:\n\n#### Libraries\n\nClerk\.[\s\S]*: Screens\./,
+    );
+    assert.doesNotMatch(linked, /Not the opening/);
     assert.match(linked, /Cut here: read `orders\/parts\/b\.md` for the rest/);
-    assert.match(linked, /Left out here.*`orders\/parts\/c\.md`/);
-    assert.doesNotMatch(linked, /Never shown/);
   } finally {
     rmSync(project, { recursive: true, force: true });
   }

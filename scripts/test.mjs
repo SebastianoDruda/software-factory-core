@@ -1,11 +1,10 @@
 // `npm test` and `npm run test:coverage` (`--coverage`): every test file,
-// side by side, each in a process of its own. At most four at once, and never
-// more than half the computer's cores: other cards are built beside a run,
-// and many tests start programs of their own.
+// side by side, each in a process of its own. Each waits for one of the
+// computer's cores (test-setup.mjs), shared with every other run here.
 
 import { spawnSync } from "node:child_process";
-import { availableParallelism } from "node:os";
 
+import { coreSlots } from "../packages/core/src/products/cores.ts";
 import { TEST_FLAGS } from "./test-flags.mjs";
 import { keepTempOutsideFactories } from "./test-temp.ts";
 
@@ -18,7 +17,7 @@ const COVERAGE = [
 ];
 
 const args = process.argv.slice(2);
-const atOnce = Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2)));
+const atOnce = coreSlots();
 // Once for the whole run, not in each test file's process: the line is said once.
 keepTempOutsideFactories();
 const run = spawnSync(

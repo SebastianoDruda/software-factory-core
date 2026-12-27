@@ -5,16 +5,21 @@
 
 import type { NodeProps } from "@xyflow/react";
 import { ChevronLeft, ChevronRight, Maximize } from "lucide-react";
-import { use, useCallback, useEffect } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { hasNotes } from "../../../../../core/src/kobble/drawing-notes.ts";
+import { shownVersion } from "../../../../../core/src/kobble/board-card.ts";
+
 import { awayUnder } from "./away";
 import { CardBigger } from "./card-bigger";
 import { BoardClosed } from "./closed.ts";
 import { CardContent } from "./card-content";
+import { cardHtml } from "./card-html";
+import { NotesToggle } from "./drawing-notes";
 import { AppVersionBefore, CardApp } from "./card-app";
 import { UnfoldedContext } from "./card-unfolded";
 import { isAppCard } from "../running.ts";
@@ -44,6 +49,7 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
     [say, thing.id],
   );
   const closed = use(BoardClosed);
+  const [notesHidden, setNotesHidden] = useState(false);
   if (thing.kind !== "card") return null;
   const others = awayUnder(page.board.things).get(thing.id) ?? [];
   const content = (
@@ -52,6 +58,7 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
       exploration={page.exploration.id}
       tokens={page.look}
       onNeed={onNeed}
+      notesHidden={notesHidden}
     />
   );
   const app = isAppCard(thing) ? thing : null;
@@ -62,7 +69,17 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
       title={thing.title}
       badge={app ? "prototype" : undefined}
       action={
-        <Actions card={thing} page={page} closed={closed} content={content} />
+        <>
+          {hasNotes(cardHtml(shownVersion(thing))) && (
+            <NotesToggle
+              hidden={notesHidden}
+              toggle={() => {
+                setNotesHidden(!notesHidden);
+              }}
+            />
+          )}
+          <Actions card={thing} page={page} closed={closed} content={content} />
+        </>
       }
     >
       <div className={cn(thing.away && "opacity-60")}>

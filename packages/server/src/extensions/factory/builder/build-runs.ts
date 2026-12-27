@@ -14,6 +14,9 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { currentRun } from "@software-factory/core";
+
+import type { KobbleEnd } from "../../../log/life.ts";
 import type { Kept } from "./kept.ts";
 import { runDiagnostic } from "./run-diagnostic.ts";
 import { withRunsLock } from "./run-lock.ts";
@@ -70,7 +73,13 @@ export type CardRun = {
   // A merge job's run (merge-run.ts): it says nothing about where the card's
   // build carries on.
   merge?: boolean;
+  // The start of Kobble that ran it (log/life.ts).
+  kobble?: string;
+  // Closed by the next start, as its own ended with the run open.
+  cutOff?: CutOff;
 };
+
+export type CutOff = { at: string; cause: KobbleEnd["cause"] };
 
 export const RUN_HISTORY_DAYS = 30;
 const HISTORY_AGE = RUN_HISTORY_DAYS * 24 * 60 * 60_000;
@@ -116,12 +125,13 @@ function retained(runs: CardRun[], now: Date): CardRun[] {
 function needsCheckpoint(run: CardRun): boolean {
   return (
     run.ended === null ||
+    Boolean(run.cutOff) ||
     Boolean(run.pullRequestLeft) ||
     run.steps.at(-1)?.outcome === "stopped"
   );
 }
 
-function saveRuns(file: string, runs: CardRun[], now: Date): void {
+export function saveRuns(file: string, runs: CardRun[], now: Date): void {
   mkdirSync(dirname(file), { recursive: true });
   const pending = `${file}.${String(process.pid)}.pending`;
   writeFileSync(pending, JSON.stringify({ runs: retained(runs, now) }) + "\n", {
@@ -169,6 +179,7 @@ export class BuildRun {
         started: now().toISOString(),
         ended: null,
         steps: [],
+        kobble: currentRun(),
         ...(worker ? { worker } : {}),
         ...(kind ? { merge: true } : {}),
         ...(previous?.kept ? { kept: previous.kept } : {}),
@@ -272,7 +283,7 @@ function appendRun(file: string, run: CardRun): void {
 // not do again (build-line.ts). None when its last run ended.
 export function passedBeforeStop(runs: CardRun[], card: number): string[] {
   const last = runs.filter((one) => one.card === card && !one.merge).at(-1);
-  if (!last || last.ended !== null) return [];
+  if (!last || (last.ended !== null && !last.cutOff)) return [];
   return last.steps
     .filter((one) => one.outcome === "passed")
     .map((one) => one.step);
@@ -296,7 +307,7 @@ function lastRunThatGotOn(runs: CardRun[], card: number): CardRun | undefined {
 // factory (passedBeforeStop), or ended any other way.
 export function stoppedAtStep(runs: CardRun[], card: number): string | null {
   const last = lastRunThatGotOn(runs, card);
-  if (!last || last.ended === null) return null;
+  if (!last || last.ended === null || last.cutOff) return null;
   const step = last.steps.at(-1);
   return step?.outcome === "stopped" ? step.step : null;
 }

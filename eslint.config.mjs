@@ -9,6 +9,11 @@ import tseslint from "typescript-eslint";
 // One set of checks for every package. Tighten them freely; loosen them only
 // with the maintainer's agreement. Inline `eslint-disable` comments are
 // refused, so a rule cannot be switched off quietly in one file.
+//
+// `npm run lint` uses two threads (`--concurrency 2`): about a quarter less
+// time than one on a busy computer. Each thread holds the project's types (3 GB),
+// so more would take memory other checks need for little gain. No `--cache`:
+// with type information, a change in one file can break a rule in another.
 
 const limits = {
   "no-console": "error",
@@ -23,6 +28,49 @@ const limits = {
     "error",
     { max: 60, skipBlankLines: true, skipComments: true },
   ],
+};
+
+// Kobble's server never passes an error over without a word: a catch that
+// does nothing writes a line (passedOver, src/log/passed-over.ts) or says in
+// a comment why not. What did so before this rule is listed in
+// eslint-suppressions.json, and the list may only get shorter
+// (server/test/log-checks.test.ts).
+const saidOrWhy = {
+  rules: {
+    "said-or-why": {
+      meta: {
+        type: "problem",
+        schema: [],
+        messages: {
+          silent:
+            "This error is passed over without a word: write a line (passedOver) or say in a comment why not.",
+        },
+      },
+      create(context) {
+        const source = context.sourceCode;
+        const nothing = (body) =>
+          body.type === "BlockStatement"
+            ? body.body.length === 0
+            : (body.type === "Identifier" && body.name === "undefined") ||
+              (body.type === "Literal" && body.value === null);
+        return {
+          "CallExpression[callee.property.name='catch']"(node) {
+            const [handler] = node.arguments;
+            if (
+              !handler ||
+              (handler.type !== "ArrowFunctionExpression" &&
+                handler.type !== "FunctionExpression") ||
+              !nothing(handler.body) ||
+              source.getCommentsInside(node).length > 0 ||
+              source.getCommentsBefore(node).length > 0
+            )
+              return;
+            context.report({ node: handler, messageId: "silent" });
+          },
+        };
+      },
+    },
+  },
 };
 
 export default tseslint.config(
@@ -205,6 +253,20 @@ export default tseslint.config(
     // Command-line programs tell the person in the terminal what happens.
     files: ["packages/*/bin/**/*.ts"],
     rules: { "no-console": "off" },
+  },
+  {
+    files: ["packages/server/src/**/*.ts", "packages/core/src/log/**/*.ts"],
+    plugins: { kobble: saidOrWhy },
+    rules: {
+      "kobble/said-or-why": "error",
+      "no-empty": ["error", { allowEmptyCatch: false }],
+    },
+  },
+  {
+    // The server's own program writes to the window through the log
+    // (src/log/window.ts), so it has no bare console either.
+    files: ["packages/server/bin/run-factory.ts"],
+    rules: { "no-console": "error" },
   },
   {
     files: ["packages/*/test/**/*.ts"],

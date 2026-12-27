@@ -47,7 +47,9 @@ So does a minute or more **between steps**, or after the last one. A step that
 runs with a long command is slow; one waiting for GitHub or its turn is
 waiting; one that runs with nothing recorded may be stuck.
 
-A step cut off (Kobble closed on it) shows no time: its end was never written.
+A run Kobble ended in the middle of says **Cut off**, when and by what
+([Kobble's log](../../kobble-log.md)); the card's panel says it too. The step
+it was on, and what that step was at, run until then.
 
 A card's **Activity** has **Step times**, which opens its runs here.
 

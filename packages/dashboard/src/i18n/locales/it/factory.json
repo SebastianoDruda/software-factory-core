@@ -69,6 +69,12 @@
     "feature": "Funzione",
     "improvement": "Miglioria"
   },
+  "cutOff": {
+    "stopped": "Interrotta il {{when}}: Kobble è stato fermato",
+    "restarted": "Interrotta il {{when}}: Kobble si è riavviato",
+    "crashed": "Interrotta il {{when}}: Kobble è andato in crash",
+    "unknown": "Interrotta il {{when}}: Kobble si è chiuso senza dire perché"
+  },
   "panel": {
     "close": "Chiudi",
     "cardLabel": "Scheda #{{number}}",

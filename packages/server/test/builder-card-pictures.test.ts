@@ -32,7 +32,7 @@ test("the builder is told where the card's drawing is, and finds it there", asyn
   ]);
   const { claude, prompts } = pretendClaude(() => null);
   const { work } = setUp(kept, claude, copy, [], 1, { project: source });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const told = /## The card's pictures[\s\S]*?- “The line”: `([^`]+)`/.exec(
     prompts[0] ?? "",

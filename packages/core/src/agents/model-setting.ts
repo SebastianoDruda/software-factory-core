@@ -264,9 +264,10 @@ export function withChosenModel(
         false
       );
     },
-    interrupt(session: string) {
+    interrupt(session: string, why: string) {
       return (
-        (runnerBySession.get(session) ?? claude).interrupt?.(session) ?? false
+        (runnerBySession.get(session) ?? claude).interrupt?.(session, why) ??
+        false
       );
     },
   } satisfies Claude;

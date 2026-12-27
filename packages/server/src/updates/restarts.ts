@@ -5,9 +5,9 @@
 // waits for. Updates that ask while it waits join the same restart. Why it
 // waits and why it starts again is written down before Kobble ends.
 
-import { appendFileSync, mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+
+import { errorSaid, logEvent, type LogEvent } from "@software-factory/core";
 
 import type { AtWork } from "../plugs/extension.ts";
 
@@ -46,28 +46,11 @@ export type RestartsOptions = {
     reasons: [RestartReason, ...RestartReason[]],
     running: RunningParts,
   ) => Promise<void>;
-  // Writes down a line about a restart.
+  // Told each line written about a restart (the tests).
   note?: (line: string) => void;
   // How long to wait between two looks at whether the kobolds are done.
   waitMs?: number;
 };
-
-// A line in Kobble's home folder (restarts.log) and in its window.
-export function restartLog(home: string): (line: string) => void {
-  return (line) => {
-    process.stdout.write(`${line}\n`);
-    try {
-      mkdirSync(home, { recursive: true });
-      appendFileSync(
-        join(home, "restarts.log"),
-        `${new Date().toISOString()} ${line}\n`,
-      );
-    } catch (error) {
-      // Not writable: said in the window at least; the restart goes on.
-      process.stderr.write(`Could not write restarts.log: ${String(error)}\n`);
-    }
-  };
-}
 
 export class Restarts {
   private readonly options: RestartsOptions;
@@ -117,6 +100,7 @@ export class Restarts {
     try {
       if (!(await this.untilNobodyWorks())) return;
       this.note(
+        "update.installed",
         `Kobble starts again: ${this.why()}. No kobold is at work in ${[...this.members].map((one) => one.name).join(", ")}.`,
       );
       const running = [...this.members].map((one) => ({
@@ -132,7 +116,10 @@ export class Restarts {
         running,
       );
     } catch (error) {
-      this.note(`Kobble could not start again: ${String(error)}`);
+      this.note(
+        "update.failed",
+        `Kobble could not start again: ${errorSaid(error)}`,
+      );
       for (const member of this.members) member.waits(null);
       for (const member of this.held) member.hold(null);
       this.held.clear();
@@ -149,7 +136,7 @@ export class Restarts {
       const waits = this.busy();
       if (waits.length === 0) return true;
       const line = `Kobble waits to start again (${this.why()}) for ${waits.map(named).join(", ")}.`;
-      if (line !== said) this.note(line);
+      if (line !== said) this.note("update.waiting", line);
       said = line;
       for (const member of this.members) member.waits(waits);
       await sleep(this.options.waitMs ?? 10_000, undefined, { signal }).catch(
@@ -175,8 +162,9 @@ export class Restarts {
       .join("; ");
   }
 
-  private note(line: string): void {
+  private note(what: LogEvent, line: string): void {
     this.options.note?.(line);
+    logEvent({ what, why: line });
   }
 }
 

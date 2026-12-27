@@ -1,0 +1,332 @@
+{
+  "packages/server/src/agent-tools.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/app/hub/badges.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/app/hub/hub.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/app/hub/start.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/app/hub/tidy-projects.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/cards/readiness.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/disk-room.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/evals/checker-files.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/answers.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/explorations/finishing.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/hand-off-now.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/index.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/keeper.ts": {
+    "kobble/said-or-why": {
+      "count": 3
+    }
+  },
+  "packages/server/src/extensions/explorations/main-catch-up.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/page-framing.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/prototype-upkeep.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/explorations/prototypes.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/starting-up.ts": {
+    "kobble/said-or-why": {
+      "count": 3
+    }
+  },
+  "packages/server/src/extensions/explorations/talks.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/version-keeping.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/explorations/web-pages.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/explorations/world-route.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/card-controls.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/card-views.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/check-control.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/closed-project.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/main-result.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/merge-run.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/factory/builder/problem-signal.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/review-cards.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/stopped-step.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/sweep.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/tidy-copies.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/try-copy.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/turn.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/builder/who-builds.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/looking-back/index.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/looking-back/look-back.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/factory/phone/agent-phone.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/github/board-setup.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/github/card-texts.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/carry-pictures.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/issues.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/limit.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/live.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/open-pull-request.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/pictures-branch.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/github/signed-in.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/extensions/releases/judge.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/releases/look.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/releases/pack.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/signals/actions.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/signals/caught.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/signals/hand-off.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/extensions/signals/support.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/feedback/arrivals.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/feedback/board.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/feedback/trial-board.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/kobble/support-kobble.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/memory/serve.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/memory/sync.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/product-keys.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/prototypes/address-watch.ts": {
+    "kobble/said-or-why": {
+      "count": 2
+    }
+  },
+  "packages/server/src/prototypes/upkeep.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/updates/restarts.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  },
+  "packages/server/src/updates/self-upgrade.ts": {
+    "kobble/said-or-why": {
+      "count": 1
+    }
+  }
+}

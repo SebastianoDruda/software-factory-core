@@ -30,3 +30,6 @@
 - [The phone simulator: phone apps tried on a phone](phone-simulator.md): how
   does the factory open a phone app on a simulator, what does the owner press,
   what must be set up, and what happens without it?
+- [The tests near a change, and the computer's cores](near-tests-and-cores.md):
+  which tests does Bolt run while building, and how are the cores shared between
+  everything that tests?

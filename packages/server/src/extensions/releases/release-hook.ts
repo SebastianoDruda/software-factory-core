@@ -8,7 +8,12 @@
 import { existsSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-import { run } from "@software-factory/core";
+import {
+  errorSaid,
+  logEvent,
+  type LogEvent,
+  run,
+} from "@software-factory/core";
 
 import { hookIn, lastLines, runHook } from "../../factory-hooks.ts";
 
@@ -31,7 +36,7 @@ export const tagOfRelease = (number: string) => `v${number}`;
 
 export class ReleaseHook {
   private now: AfterRelease | null = null;
-  private readonly options: Options;
+  readonly options: Options;
 
   constructor(options: Options) {
     this.options = options;
@@ -51,13 +56,24 @@ export class ReleaseHook {
   start(number: string): boolean {
     if (!this.declared() || this.now?.state === "running") return false;
     this.now = { number, state: "running", said: null };
+    this.say("release.step", `The release hook of ${number} runs`);
     this.options.changed("releases");
     void this.runFor(number).then(
       (said) => {
         this.now = { number, state: "done", said: lastLines(said) };
+        this.say(
+          "release.ended",
+          `The release hook of ${number} is done`,
+          "done",
+        );
         this.options.changed("releases");
       },
       (error: unknown) => {
+        this.say(
+          "release.ended",
+          `The release hook of ${number} failed: ${errorSaid(error)}`,
+          "failed",
+        );
         this.now = {
           number,
           state: "failed",
@@ -67,6 +83,11 @@ export class ReleaseHook {
       },
     );
     return true;
+  }
+
+  private say(what: LogEvent, why: string, outcome?: string): void {
+    const project = basename(this.options.project);
+    logEvent({ what, why, project, step: "hook", outcome });
   }
 
   // The release's code at its tag, in a copy of its own; the hook as that

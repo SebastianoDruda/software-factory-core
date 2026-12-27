@@ -54,7 +54,7 @@ test("a build's line is an activity of its card, not a change of the whole state
       onActivity: (activity) => activities.push(activity),
     },
   );
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.ok(perLine.length > 0);

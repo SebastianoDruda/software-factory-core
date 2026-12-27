@@ -7,7 +7,6 @@
 // plain words, rather than only printed.
 
 import { readFileSync } from "node:fs";
-import type { Server } from "node:http";
 import { basename, join } from "node:path";
 
 import {
@@ -24,6 +23,7 @@ import { templateFolder } from "@software-factory/knowledge-base";
 import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
 import { appToken } from "../app-token.ts";
+import { endLife, startLife } from "../log/life.ts";
 import { noteFactory } from "../known-folders.ts";
 import {
   alreadyRunning,
@@ -40,10 +40,12 @@ import { Refused } from "../refused.ts";
 import { Session } from "../session.ts";
 import type { TestsRunOn } from "./assemble.ts";
 import {
-  type RestartReason,
-  restartLog,
-  Restarts,
-} from "../updates/restarts.ts";
+  listening,
+  resumeParts,
+  runningPartsOf,
+  stopper,
+} from "./start-parts.ts";
+import { type RestartReason, Restarts } from "../updates/restarts.ts";
 import { addOnModules, KOBBLE_MODULES } from "./modules.ts";
 import { type Reach, THIS_COMPUTER } from "./reach.ts";
 import { startServer } from "./server.ts";
@@ -80,10 +82,12 @@ export type FactoryStart = {
   reach?: Reach;
   // Claude Code as the factory's kobolds use it. None: the one on this
   // computer (CLAUDE_PATH, or `claude`).
-  claude?: Claude & { stop?: () => void };
+  claude?: Claude & { stop?: (why: string) => void };
   // Codex app-server runner. None: start it with CODEX_PATH or `codex`.
   codex?: Claude &
-    Partial<Pick<Codex, "models" | "status">> & { stop?: () => void };
+    Partial<Pick<Codex, "models" | "status">> & {
+      stop?: (why: string) => void;
+    };
   // The parts to start once it runs, by id (those that ran before the
   // factory started again on a new Kobble).
   resume?: string[];
@@ -106,8 +110,8 @@ export type StartedFactory = {
   // The parts running now, by id: what to start again after a new Kobble.
   runningParts: () => string[];
   // Stops what the factory started (its parts, its background work, its
-  // agents) and lets go of the port.
-  stop: () => Promise<void>;
+  // agents) and lets go of the port. Why is written into Kobble's log.
+  stop: (why: string) => Promise<void>;
 };
 
 export type NotStarted = { ok: false; problems: string[] };
@@ -125,10 +129,25 @@ type Inside = StandIns & {
   onDisk?: () => string | null;
 };
 
-export function startFactory(
+export async function startFactory(
   options: FactoryStart,
 ): Promise<StartedFactory | NotStarted> {
-  return startWith(options, {});
+  startLife(kobbleHome(), "A project's factory was started");
+  const started = await startWith(options, {});
+  if (!started.ok) {
+    endLife(
+      "kobble.stopped",
+      `It did not start: ${started.problems.join("; ")}`,
+    );
+    return started;
+  }
+  return {
+    ...started,
+    stop: async (why) => {
+      await started.stop(why);
+      endLife("kobble.stopped", why);
+    },
+  };
 }
 
 export async function startWith(
@@ -166,7 +185,7 @@ export async function startWith(
   });
   const failed = await listening(server);
   if (failed !== null) {
-    await stop();
+    await stop("The factory cannot listen");
     return notStarted(`The factory cannot listen: ${failed}`);
   }
   resumeParts(session, options.resume ?? []);
@@ -195,7 +214,6 @@ function ownRestarts(options: FactoryStart, standIns: Inside): Restarts | null {
   return new Restarts({
     restart: ([reason], running) =>
       restartFactory(running[0]?.parts ?? [], reason),
-    note: restartLog(kobbleHome()),
   });
 }
 
@@ -243,37 +261,17 @@ function serverOptions(options: FactoryStart) {
   };
 }
 
-// The ids of the parts running now.
-function runningPartsOf(session: Session): string[] {
-  try {
-    return session
-      .launcherOrRefuse()
-      .state()
-      .filter((part) => part.light === "running")
-      .map((part) => part.id);
-  } catch {
-    return [];
-  }
-}
-
-// Starts the parts that ran before the factory started again.
-function resumeParts(session: Session, ids: string[]): void {
-  for (const id of ids)
-    void session
-      .launcherOrRefuse()
-      .start(id)
-      .catch(() => {});
-}
-
 // The session, or what keeps it from opening (headless, any problem does:
 // nobody would see it on a page). `follow` gives it the server's telling
 // of changes, once there is a server.
 function openSession(
   options: FactoryStart,
   modules: ExtensionModule[],
-  claude: Claude & { stop?: () => void },
+  claude: Claude & { stop?: (why: string) => void },
   codex: Claude &
-    Partial<Pick<Codex, "models" | "status">> & { stop?: () => void },
+    Partial<Pick<Codex, "models" | "status">> & {
+      stop?: (why: string) => void;
+    },
 ):
   | { ok: true; session: Session; follow: (changed: () => void) => void }
   | NotStarted {
@@ -284,16 +282,16 @@ function openSession(
       changed();
     });
   } catch (error) {
-    claude.stop?.();
-    codex.stop?.();
+    claude.stop?.("The factory did not open");
+    codex.stop?.("The factory did not open");
     if (error instanceof Refused) return notStarted(error.message);
     throw error;
   }
   const problems = session.problems();
   if (options.headless && problems.length > 0) {
     session.close();
-    claude.stop?.();
-    codex.stop?.();
+    claude.stop?.("The factory has problems");
+    codex.stop?.("The factory has problems");
     return { ok: false, problems };
   }
   return {
@@ -302,44 +300,6 @@ function openSession(
     follow: (told) => {
       changed = told;
     },
-  };
-}
-
-// Null once the server listens, or why it cannot.
-function listening(server: Server): Promise<string | null> {
-  return new Promise((resolve) => {
-    server.once("listening", () => {
-      resolve(null);
-    });
-    server.once("error", (error) => {
-      resolve(error.message);
-    });
-  });
-}
-
-// Stops what the factory started and lets go of the port.
-function stopper(
-  session: Session,
-  runners: { stop?: () => void }[],
-  server: Server,
-  forget: () => void,
-): () => Promise<void> {
-  return async () => {
-    forget();
-    await session.plugged.closing();
-    // Claude Code goes even when something else would not stop cleanly: a
-    // kobold left running would outlive the factory.
-    try {
-      session.close();
-    } finally {
-      for (const runner of runners) runner.stop?.();
-    }
-    server.closeAllConnections();
-    await new Promise<void>((resolve) => {
-      server.close(() => {
-        resolve();
-      });
-    });
   };
 }
 

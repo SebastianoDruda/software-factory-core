@@ -1,5 +1,6 @@
 // JSON-RPC connection to Codex's local app-server.
 
+import { logEvent, whereOf } from "../log/log.ts";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
@@ -30,6 +31,22 @@ export class CodexAppServer {
   private readonly listeners = new Set<(message: Wire) => void>();
   private requestId = 0;
   private errors = "";
+  // Why Kobble closed it; none: it stopped by itself.
+  why: string | null = null;
+  // The folder a turn runs in, for the log; none for a look at the models.
+  private where: ReturnType<typeof whereOf> | null = null;
+
+  // Says in the log that the turn's Codex ended, once.
+  saidEnded(exit: number | null): void {
+    if (!this.where) return;
+    logEvent({
+      what: "agent.ended",
+      why: this.why ?? "Codex stopped",
+      ...this.where,
+      exit,
+    });
+    this.where = null;
+  }
 
   private constructor(child: ChildProcessWithoutNullStreams) {
     this.child = child;
@@ -40,6 +57,7 @@ export class CodexAppServer {
       this.errors += part.toString();
     });
     child.on("close", (code) => {
+      this.saidEnded(code);
       const error = new Error(
         this.errors.trim() || `Codex app-server exited (${code ?? "unknown"}).`,
       );
@@ -58,6 +76,14 @@ export class CodexAppServer {
       env: { ...process.env, ...options?.env },
     });
     const server = new CodexAppServer(child);
+    if (options) {
+      server.where = whereOf(options.cwd);
+      logEvent({
+        what: "agent.begun",
+        why: "A conversation with Codex starts",
+        ...server.where,
+      });
+    }
     try {
       await server.request("initialize", {
         clientInfo: {

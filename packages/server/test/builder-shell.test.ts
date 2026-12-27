@@ -31,7 +31,7 @@ test("each builder turn's prompt says the shell's limit and the interpreters her
     return "Added a greeting.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, [true]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const turns = prompts.filter((p) => /## Your answer/.test(p));
   assert.ok(turns.length > 0);
@@ -70,7 +70,7 @@ test("a turn with a browser is told how long one browser call may take", async (
         close: () => undefined,
       }),
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const turns = prompts.filter((p) => /## Your answer/.test(p));
   assert.ok(turns.length > 0);

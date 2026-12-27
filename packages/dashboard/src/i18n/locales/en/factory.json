@@ -66,6 +66,12 @@
     "feature": "Feature",
     "improvement": "Improvement"
   },
+  "cutOff": {
+    "stopped": "Cut off {{when}}: Kobble was stopped",
+    "restarted": "Cut off {{when}}: Kobble started again",
+    "crashed": "Cut off {{when}}: Kobble crashed",
+    "unknown": "Cut off {{when}}: Kobble ended without saying why"
+  },
   "panel": {
     "close": "Close",
     "cardLabel": "Card #{{number}}",

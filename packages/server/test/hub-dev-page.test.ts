@@ -26,7 +26,7 @@ test("a prototype serves its page from the sources, and the API, on one port", a
   } finally {
     delete process.env.KOBBLE_DEV_PAGE;
     // Stopping ends the page's watcher too: it does not hang.
-    await started.stop();
+    await started.stop("The test is done");
   }
   await assert.rejects(fetch(`${base}/`));
 });

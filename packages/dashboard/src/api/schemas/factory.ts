@@ -180,6 +180,11 @@ export const factoryViewSchema = z.object({
     .nullable(),
 }) satisfies z.ZodType<Served>;
 
+export const cutOffSchema = z.object({
+  at: z.string(),
+  cause: z.enum(["stopped", "restarted", "crashed", "unknown"]),
+});
+
 export const cardPanelSchema = z.object({
   number: z.number(),
   title: z.string(),
@@ -192,6 +197,7 @@ export const cardPanelSchema = z.object({
   about: z.string(),
   plan: z.string().nullable(),
   status: z.string(),
+  cutOff: cutOffSchema.nullable().default(null),
   pause: z
     .object({
       until: z.string(),
