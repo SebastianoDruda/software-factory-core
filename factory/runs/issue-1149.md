@@ -1,39 +1,72 @@
 # You always see that something is handed off
 
-**What is different**
+It works as far as I could try it. One card with Bolt's face now says where a hand-off went, and Doodle no longer claims it succeeded or failed.
 
-- One card with Bolt's face in the chat now says where a hand-off is, and changes in place: On its way, then Handed off, a question, Planned, or Not handed off with Try again. The label at the top says the same.
-- Sprocket's window stays open with that card until you close it, and the Factory page shows the new card at once.
-- Kobble's tools are no longer cut off after 60 s, and Doodle's `send` answers within seconds, so Doodle no longer says it "timed out".
-- Sprocket is told which cards are paused or waiting, and a single card is read without reading the whole board.
+![Sprocket's window after a plan was sent from it](issue-1149-try-window-done.png)
 
-![Sprocket's window while the plan is on its way](issue-1149-window-on-its-way.png)
-![Sprocket's window once it is done](issue-1149-window-done.png)
+The hand-offs and pictures below used the real AI, on the demo board kept on this computer. GitHub was not involved.
 
-**Each row, on a computer and a phone, in English, Italian and German** (these states were put into the page by hand, to show every one)
+**What I saw**
 
-![Every row on a computer](issue-1149-rows-computer.png)
-![Every row on a phone](issue-1149-rows-phone.png)
+- [x] A plan sent from Sprocket's window: the window stays open, the top says "Handed off as #923", and the card offers Open.
 
-**Proof**
+  Doodle only said "I'm handing it to Bolt now". There was no grey line.
 
-- [x] A hand-off slowed to about 80 s, with the real AI: "On its way" stayed up through a page reload, then "#921 is in To do", and #921 was on the Factory page.
-  ![Still on its way after a reload](issue-1149-real-reloaded.png)
-- [x] A slowed hand-off that fails: Doodle only said it was handing it over, and the card said "Not handed off".
-  ![A real failed hand-off](issue-1149-real-failed.png)
-- [ ] The same, run for real, for a hand-off held for a question and for a Planned one. Only their looks were checked, plus tests.
-- [ ] A signal handed to Bolt by Sprocket, seen in the app. Only tests cover it.
-- [x] "make sure the tickets are picked up again", with the real AI, **once**: answered in about 16 s and named the paused cards.
-  ![Sprocket's answer](issue-1149-sprocket-answer.png)
-- [ ] Three runs before and after, with four paused and five waiting cards. The demo board is set up differently, and I did not run the old version.
-- [ ] `wait_for` for five minutes really waiting five minutes. A test checks the longer limit is set for Claude and Codex; a live wait was not tried.
-- [ ] One card on a real board of over 500 in under 2 s. A test checks the whole board is not read; the time was not measured.
+- [x] A signal that Sprocket hands to Bolt shows the same card, still there after a page reload, and Open leads to the new card.
+
+  I typed "buidler" by mistake and it understood.
+
+  ![A signal handed to Bolt](issue-1149-signal.png)
+
+- [x] A plan longer than the team's limit: the card said "#922 is Planned: it waits until you let it in", and it was on the Factory page with Let in.
+
+  I set the limit to 1 minute to get this, then put it back to 120.
+
+  ![The Planned card on the Factory page](issue-1149-try-planned.png)
+
+- [x] A hand-off that really fails, then Try again: "Not handed off", still there after a reload, then "On its way", then "#924 is in To do".
+
+  I made it fail by locking the demo board's folder for a moment.
+
+  ![Not handed off, on a phone](issue-1149-try-failed-phone.png)
+
+  ![After trying again](issue-1149-try-again-done.png)
+
+- [x] Claude waits five minutes for a tool instead of giving up after one.
+
+  A stand-in tool that answers after five minutes, called by the real Claude through Kobble's own code, came back after 301 s. It was not `wait_for` itself: the demo builder could not reach Claude ("connection refused", twice), so it never got that far. Codex was not tried.
+
+- [x] Every row of the table, on a computer and a phone, in English, Italian and German.
+
+  These are the builder's pictures. The states were put into the page by hand.
+
+  ![Every row on a computer](issue-1149-rows-computer.png)
+
+  ![Every row on a phone](issue-1149-rows-phone.png)
+
+**What I did not see**
+
+- [ ] A hand-off that takes over a minute, with a page reload in between.
+
+  Mine finished in seconds. The builder saw it with a temporary slow-down, which I did not repeat.
+
+- [ ] A hand-off that stops with "Bolt needs an answer first", for real.
+
+  My try went to To do: I answered "Send it anyway", which leaves the open points to Bolt and skips that check. That rule was there before this card. Only its look and the tests cover this row.
+
+- [ ] One card read in under 2 s on a GitHub board of over 500, and the new reading used on real GitHub at all.
+
+  The demo board is on this computer. I read the code, and tests cover it.
+
+- [ ] "make sure the tickets are picked up again", three times before and after.
+
+  The builder ran it once: about 16 s, and it named the paused cards. I did not repeat it.
 
 **Worth knowing**
 
-- #1128, #1143 and #1147 are most likely fixed by this. Close them once a long wait has been seen to work.
-- In the run above, Sprocket switched the demo project's builder on to answer. I switched it off again.
-- Once, a first message to Doodle on the demo's "Your order is in" stopped with "The conversation was closed"; Try again worked. I don't know whether this card has anything to do with it.
-- The real hand-offs made #921 in the demo project. The slow-down used for them was a temporary edit and is gone.
-- The last full test run on this computer did not finish within my 10 minutes. The page, core and kit tests (900) and this card's server tests pass; the other checks pass.
-- The copy has no example settings file for `packages/server/.env` and `packages/dashboard/.env`; please add one.
+- A failure shows its reason as the system wrote it, not always in plain words. Mine was a long file path, because of how I made it fail.
+- After a failure, Try again can first bring a new question from the Expert, as the Send button does. Until you answer it, the old "Not handed off" card stays under the question.
+- Close #1128, #1143 and #1147 once a long `wait_for` has been seen in a real build.
+- Pressing Send twice on a new idea stopped Doodle with "The conversation was closed". I don't think this card causes it; it is now #1165.
+- In the demo project I made #921 to #925 and two new or sent plans, moved its To do cards to Backlog, and left the builder off.
+- Please add example settings files for `packages/server/.env` and `packages/dashboard/.env`.
