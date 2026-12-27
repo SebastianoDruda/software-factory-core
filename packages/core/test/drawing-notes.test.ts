@@ -55,6 +55,17 @@ test("the tag takes a free edge: never over the words around the part", () => {
   for (const one of words) assert.ok(!covers(spot, one), JSON.stringify(spot));
 });
 
+test("a tag taller than the marked part sits beside it, level with its bottom", () => {
+  // As a browser measures a chip right under a line, with a taller tag.
+  const chip = box(7, 25.2, 57.4, 53.2);
+  const words = [box(12, 12, 232, 30), box(12, 31, 52, 47)];
+  const taller = { width: 104, height: 19 };
+  const low = { width: 454, height: 60.4 };
+  const spot = tagSpot([chip], taller, words, low);
+  assert.equal(spot.left, 56.4);
+  assert.ok(spot.top >= 30, JSON.stringify(spot));
+});
+
 test("of several places the first with a free spot takes the tag", () => {
   const crowded = box(10, 100, 200, 120);
   const free = box(10, 220, 200, 240);

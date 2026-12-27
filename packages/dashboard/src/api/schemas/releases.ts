@@ -51,6 +51,26 @@ const runSchema = z.object({
   again: z.boolean(),
 });
 
+// One sentence in every language of the page.
+const saysSchema = z.object({
+  en: z.string(),
+  it: z.string(),
+  de: z.string(),
+});
+
+const connectLineSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("looking") }),
+  z.object({
+    kind: z.literal("script"),
+    command: z.string(),
+    says: saysSchema,
+    today: saysSchema.nullable(),
+  }),
+  z.object({ kind: z.literal("nothing") }),
+  z.object({ kind: z.literal("failed") }),
+  z.object({ kind: z.literal("card"), card: z.number() }),
+]);
+
 export const releasesViewSchema = z.discriminatedUnion("connected", [
   z.object({ connected: z.literal(false), problem: z.string() }),
   z.object({
@@ -81,6 +101,11 @@ export const releasesViewSchema = z.discriminatedUnion("connected", [
         said: z.string().nullable(),
       })
       .nullable(),
+    connect: z.object({
+      begun: z.boolean(),
+      offer: z.boolean(),
+      line: connectLineSchema.nullable(),
+    }),
   }),
 ]) satisfies z.ZodType<Served>;
 

@@ -25,6 +25,22 @@
   with `npm run check:borders:server` (dependency-cruiser, its rules in
   `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.
 
+## What must always work
+
+What the page and the commands rely on; each has a test that fails when it
+breaks.
+
+- A card in To do is built, checked and waits in Review
+  (`test/builder.test.ts`).
+- An exploration handed off becomes cards on the board, never twice
+  (`test/hand-off-on-board.test.ts`).
+- Shipping makes the release the page showed, with its notes
+  (`test/releases.test.ts`).
+- Buttons are pressed only by the factory's page or the owner
+  (`test/owner-token.test.ts`).
+- A project's own release hook runs at the release's tag, says when it
+  failed and can run again (`test/release-hook.test.ts`).
+
 ## Layout
 
 | Part       | Where                                    | What                                                                                                                                                                                                                                                                                  |
@@ -56,22 +72,9 @@ Tests may import any of it.
 
 ## Plugs and records
 
-| Plug       | Offered by    | Used by                                                                    |
-| ---------- | ------------- | -------------------------------------------------------------------------- |
-| `ideas`    | Explorations  | Signals (Explore, the "already" check), setup, Testing, the Factory's page |
-| `signals`  | Signals       | Testing (a test's findings), the feedback board, the Factory's page        |
-| `personas` | Personas      | Explorations, Signals, Testing, the feedback board, setup                  |
-| `tests`    | Testing       | Explorations (a prototype's tests), Signals (tests going on)               |
-| `work`     | Factory       | the session's state, updates, Explorations, Signals                        |
-| `home`     | each with one | Home (`GET /api/home`)                                                     |
-| `support`  | each with one | Sprocket                                                                   |
-| `tasks`    | GitHub        | Factory, Signals (Fix), Explorations (hand-off), Releases                  |
-| `code`     | GitHub        | Factory (the builder, the card panel), Releases, updates (Kobble's notes)  |
-
-Each collection of records belongs to one extension, which alone reads and
-writes it: `signals` to Signals, `explorations` to Explorations, `personas`
-and `tests` to Personas. Everyone else goes through its plug and copes with
-`null` (not installed).
+Who offers and uses each plug and slot, and which extension owns each
+collection of records: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+An extension alone reads and writes its own records.
 
 ## The TypeScript package kit's rules
 
@@ -97,6 +100,7 @@ and `tests` to Personas. Everyone else goes through its plug and copes with
 | A link's title and preview       | **open-graph-scraper** (`open-graph-scraper`)         | reads the page's Open Graph tags, refusing private nets  |
 | A theme's colours and its CSS    | **culori** (`culori`), **PostCSS** (`postcss`)        | reading colours and contrast, and parsing CSS            |
 | The core, kits and their checks  | the repository's own packages (`@software-factory/*`) | the factory's core, shared with every company            |
+| Reading GitHub's workflow files  | **yaml** (`yaml`)                                     | the widely used YAML parser                              |
 | A QR code for the page's address | **uqr** (`uqr`)                                       | small, no dependencies, draws the code as plain data     |
 | Pictures of a running page       | **Playwright** (`playwright-core`)                    | holds motion still; downloads no browser of its own      |
 

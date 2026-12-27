@@ -14,7 +14,7 @@ import { addressOf, decisionNumber } from "@/lib/docs";
 import { ordered, shortTitle, treeOf } from "@/lib/docs-tree";
 import { cn } from "@/lib/utils";
 
-import { CopyButton } from "./copy-button";
+import { CopyButton } from "@/components/copy-button";
 import { Crumbs } from "./crumbs";
 import { useDocsContext } from "./docs-context";
 import { Gone } from "./gone";

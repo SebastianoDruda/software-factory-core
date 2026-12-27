@@ -68,5 +68,27 @@
     "patch": "Patch: nur die letzte Zahl steigt",
     "minor": "Minor: die mittlere Zahl steigt",
     "major": "Major: die erste Zahl steigt"
+  },
+  "empty": {
+    "title": "Bring deine App zu den Menschen",
+    "text": "Parcel packt Fertiges zu einer Version, und du entscheidest, wann sie rausgeht.",
+    "start": "Start",
+    "first": "Zur ersten Version",
+    "didNotStart": "Die Auslieferung konnte nicht starten"
+  },
+  "connect": {
+    "looking": "Parcel sucht, wie ihr heute schon ausliefert …",
+    "shouldShip": "Soll es beim Ausliefern mitlaufen?",
+    "changes": "Mit Ja ändert sich das: Es geht nur noch live, wenn du auslieferst.",
+    "yes": "Ja",
+    "no": "Nein",
+    "nothing": "Beim Ausliefern entsteht eine Version auf GitHub. Um sie irgendwohin zu bringen, richte das mit Claude Code ein.",
+    "copy": "Starttext kopieren",
+    "startingText": "Ich möchte die veröffentlichte Version dieses Projekts dorthin bringen, wo die Menschen sie nutzen. Die Auslieferung in Kobble erstellt jede Version auf GitHub, als Tag vX.Y.Z. Richte mit mir einen einzigen Befehl ein, der diese veröffentlichte Version dorthin bringt, prüft, dass sie angekommen ist, und fehlschlägt, wenn nicht. Der Befehl bekommt den Tag als FACTORY_TAG. Wenn er funktioniert, trage ihn in factory/factory.json unter release.after ein, damit er beim Ausliefern läuft.",
+    "failed": "Parcel konnte gerade nicht nachsehen.",
+    "again": "Erneut versuchen",
+    "card": "Karte #{{number}} verbindet es.",
+    "cardThen": "Sobald sie gemergt ist, läuft es beim Ausliefern mit.",
+    "button": "Skript verbinden"
   }
 }

@@ -4,11 +4,15 @@ import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { ReleasesView } from "@/api/client";
+import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+
+import { useAction } from "./actions";
+import { LOOK_PATH } from "./connect-line";
 
 type Connected = Extract<ReleasesView, { connected: true }>;
 
@@ -40,7 +44,29 @@ export function WhatHappens({ view }: Readonly<{ view: Connected }>) {
             </li>
           ))}
         </ol>
+        {view.connect.offer && <ConnectScript />}
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+function ConnectScript() {
+  const t = useTranslation().t;
+  const action = useAction();
+  return (
+    <div className="grid gap-1 pt-2 pl-5 text-[13px]">
+      <Button
+        size="pill-sm"
+        variant="ghost"
+        className="w-fit text-muted-foreground"
+        disabled={action.working}
+        onClick={() => {
+          action.ask(LOOK_PATH, {});
+        }}
+      >
+        {t("releases.connect.button")}
+      </Button>
+      {action.said && <p className="text-destructive">{action.said}</p>}
+    </div>
   );
 }
