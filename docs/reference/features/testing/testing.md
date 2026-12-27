@@ -10,6 +10,11 @@ A **test** sends **Mimic**, the tester, to live a few ordinary days in the
 app as one or more personas, the way a real customer would, on this computer
 only and never the live app. Bugs and ideas come out of the same days.
 
+Before the first test, [getting ready](getting-ready.md) tries whether Mimic
+can get into the apps.
+
+## A test
+
 1. **The plan.** At the top of the Testing page (`/testing`) the team may
    say what it wants to find out, or nothing, and press **Plan a run**. Mimic
    chooses one to three personas and writes each one's story (who they are,
@@ -84,12 +89,12 @@ A bug from a test carries [how to reproduce it](bug-reproduction.md).
 
 ## Where it lives
 
-| Part          | Where                                                                                                                                                                                |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The extension | `packages/server/src/extensions/testing/`: `runs.ts`, `plan.ts`, `live-days.ts`, `prompts.ts`, `new-test.ts`, `recorder.ts` and `repro.ts` (the reproduction), `index.ts` (its plug) |
-| The skill     | `packages/skills/skills/persona-test/SKILL.md`                                                                                                                                       |
-| The page      | `packages/dashboard/src/extensions/testing/`                                                                                                                                         |
-| The files     | `factory/kobble/tests/T-<n>.json`, `factory/kobble/test-shots/T-<n>/`                                                                                                                |
+| Part          | Where                                                                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension | `packages/server/src/extensions/testing/`: `runs.ts`, `plan.ts`, `live-days.ts`, `prompts.ts`, `new-test.ts`, `recorder.ts` and `repro.ts` (the reproduction), `access.ts` (getting ready), `index.ts` (its plug) |
+| The skill     | `packages/skills/skills/persona-test/SKILL.md`                                                                                                                                                                    |
+| The page      | `packages/dashboard/src/extensions/testing/`                                                                                                                                                                      |
+| The files     | `factory/kobble/tests/T-<n>.json`, `factory/kobble/test-shots/T-<n>/`                                                                                                                                             |
 
 ## Checked and not checked
 
@@ -98,7 +103,8 @@ only on sending, no answer when the days did not show it, a test through its
 routes, the queue,
 the days in order with their screenshots, old tests, the browser's options
 (`testing.test.ts`, `testing-plan.test.ts`, `test-runs.test.ts`), the recorder, a bug kept with its
-reproduction and its card (`test-repro.test.ts`). Not checked by a test: what Mimic
+reproduction and its card (`test-repro.test.ts`), [getting ready](getting-ready.md)
+(`testing-access.test.ts`). Not checked by a test: what Mimic
 finds in a real app. Tried once by hand (#1000), on a small shop with four
 planted faults (half-typed words lost, a second press ordering twice, a
 full basket gone the next day, an address that cannot be corrected): five

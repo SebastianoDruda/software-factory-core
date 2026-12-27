@@ -11,3 +11,5 @@
 - [Personas](personas.md): what is a persona?
 - [A bug's reproduction](bug-reproduction.md): what is kept of a bug a test
   found, so it can be seen again?
+- [Getting ready](getting-ready.md): how does a team know, before the first
+  test, that Mimic can use the apps?

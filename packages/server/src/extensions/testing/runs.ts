@@ -33,6 +33,7 @@ import { BrowserRecorder } from "./recorder.ts";
 import { fileFindings } from "./findings-go.ts";
 import { failedRequests, type Recording, reproOf } from "./repro.ts";
 import { versionHere } from "./version.ts";
+import { signInOf, unusable } from "./on-main.ts";
 
 export type TestOptions = {
   claude: Claude;
@@ -52,6 +53,16 @@ export type TestOptions = {
   app: (
     test: Pick<PersonaTest, "on" | "persona" | "product">,
   ) => Promise<string>;
+  // The made-up sign-in of the product (the first app's without one).
+  signIn?: (
+    product: string | null,
+  ) => { user: string; password: string } | undefined;
+  // A test could not use the app as it is now.
+  unusable?: (
+    product: string | null,
+    state: "broken" | "no-sign-in",
+    why: string | null,
+  ) => void;
   // A browser the persona agent uses through MCP.
   browser: (wish: BrowserWish) => Promise<Browser>;
   onChange: () => void;
@@ -191,6 +202,7 @@ export class TestRuns {
     id: string,
     people: { persona: KobblePersona; days: TestPersonDays }[],
     app: string,
+    of: Pick<PersonaTest, "on" | "product">,
     open: { browsers: Browser[]; recorders: BrowserRecorder[] },
   ): Promise<{ steps: TestStep[]; keptBy: BrowserRecorder[] }> {
     const shots = this.options.store().testShots(id);
@@ -214,8 +226,19 @@ export class TestRuns {
           update: (change) => {
             this.update(id, change);
           },
+          noWayIn: (why) => {
+            const state = why === "no-open" ? "broken" : "no-sign-in";
+            unusable(this.options, of, state, null);
+          },
         },
-        { id, app, recorder, days, persona },
+        {
+          id,
+          app,
+          signIn: signInOf(this.options, of),
+          recorder,
+          days,
+          persona,
+        },
         { before: steps, many: people.length > 1, person },
       );
       steps.push(...lived);
@@ -234,8 +257,11 @@ export class TestRuns {
         if (!persona) throw new TestProblem("Its persona is gone.");
         return { days, persona };
       });
-      const app = await this.appFor(test);
-      const { steps, keptBy } = await this.liveAll(id, people, app, {
+      const app = await this.appFor(test).catch((error: unknown) => {
+        unusable(this.options, test, "broken", (error as Error).message);
+        throw error;
+      });
+      const { steps, keptBy } = await this.liveAll(id, people, app, test, {
         browsers,
         recorders,
       });
