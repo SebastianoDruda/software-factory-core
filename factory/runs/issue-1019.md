@@ -27,3 +27,5 @@ Bolt's build reported that it saw the fault in the running demo before fixing it
 **Left running:** I was not allowed to stop the demo server I started for this copy (port 20199, process group 3445437). Bolt is switched off in it. You can stop it with `kill -TERM -- -3445437`.
 
 **To ask of the team:** add an example settings file (`.env.example`) to the dashboard and the server, as a copy gets none.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
