@@ -52,7 +52,7 @@ test("built again with a changed picture, the first description keeps the old on
     return "Done.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, [true, true]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   const pr = prs.made[0];

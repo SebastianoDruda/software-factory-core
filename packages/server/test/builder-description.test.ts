@@ -55,7 +55,7 @@ test("a job stopped after Implement, gone on in later, opens the pull request wi
     return "Done.\nSTATUS: done";
   });
   const { work, prs, runs } = setUp(kept, claude, copy, [true, true]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(2);
   assert.ok(card);

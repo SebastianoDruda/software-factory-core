@@ -67,7 +67,7 @@ test("Claude Code that cannot be run: the card waits in To do, untaken, and is b
   let missing: string | null = "claude was not found";
   claude.problem = () => Promise.resolve(missing);
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await work.refresh();
   await settled(work);
   waits(kept);
@@ -78,7 +78,7 @@ test("Claude Code that cannot be run: the card waits in To do, untaken, and is b
   // Still missing: nothing new is written.
   const said = kept.get(2)?.comments.length;
   const second = setUp(kept, claude, copy, [], 1, ...later(1));
-  second.work.switch("build", true);
+  second.work.switch("build", true, "by the test");
   await second.work.refresh();
   await settled(second.work);
   assert.equal(kept.get(2)?.comments.length, said);
@@ -91,7 +91,7 @@ test("Claude Code that cannot be run: the card waits in To do, untaken, and is b
 
   missing = null;
   const third = setUp(kept, claude, copy, [], 1, ...later(2));
-  third.work.switch("build", true);
+  third.work.switch("build", true, "by the test");
   await third.work.refresh();
   await settled(third.work);
   assert.equal(third.prs.made.length, 1);
@@ -141,7 +141,7 @@ test(
         return "Done.\nSTATUS: done";
       });
       const first = setUp(kept, claude, copy, []);
-      first.work.switch("build", true);
+      first.work.switch("build", true, "by the test");
       await first.work.refresh();
       await settled(first.work);
       waits(kept);
@@ -151,7 +151,7 @@ test(
       breaks = false;
       git.fix();
       const second = setUp(kept, claude, copy, [], 1, ...later(1));
-      second.work.switch("build", true);
+      second.work.switch("build", true, "by the test");
       await second.work.refresh();
       await settled(second.work);
       assert.equal(second.prs.made.length, 1);
@@ -215,7 +215,7 @@ test("a card whose branch is opened by hand after it is taken goes to Backlog, s
     },
     [],
   );
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await work.refresh();
   await settled(work);
   assert.equal(kept.get(2)?.stage, "backlog");

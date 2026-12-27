@@ -63,6 +63,10 @@ here reach every company with its next upgrade, so they are made with care.
   Working in a worktree of your own, take it away once its pull request is
   merged (`git worktree remove <folder>`; the branch stays). The factory
   sweeps merged, clean copies too, but only while its builder runs.
+- **What Kobble does by itself is in its log, with why**: a function that
+  ends, pauses, restarts or cuts off something takes the reason, and a new
+  kind of event comes with a test that makes it happen
+  ([Kobble's log](docs/reference/kobble-log.md)).
 - **Extensions never talk to each other; they plug in.** An extension can
   be installed and removed, so no code reaches into another one: the core
   defines the plugs (the slots, what an extension brings: pages, Home

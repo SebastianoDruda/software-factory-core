@@ -161,7 +161,7 @@ test("the chosen model keeps stopping a conversation's turn", () => {
     },
   };
   const chosen = withChosenModel(claude, () => null);
-  assert.equal(chosen.interrupt("s1"), true);
+  assert.equal(chosen.interrupt("s1", "The test is done"), true);
   assert.deepEqual(stopped, ["s1"]);
 });
 

@@ -7,9 +7,10 @@
 // computer takes it with its next update (project-updates.ts), installs it
 // and starts the factory again on it (served.ts).
 
-import { compareVersions } from "@software-factory/core";
+import { compareVersions, errorSaid, logEvent } from "@software-factory/core";
 
 import type { PullRequest } from "../code-host.ts";
+import { passedOver } from "../log/passed-over.ts";
 import { upgradeBranch, type UpgradeStage } from "./self-upgrade.ts";
 import { type UpgradeProblem, upgradeProblem } from "./upgrade-problem.ts";
 
@@ -119,6 +120,8 @@ export class KobbleReleases {
       newest !== this.newest ||
       offline !== this.offline ||
       JSON.stringify(pullRequest) !== JSON.stringify(this.pullRequest);
+    if (newest && newest !== this.newest)
+      logEvent({ what: "update.found", why: `Kobble ${newest} is out` });
     this.newest = newest;
     this.pullRequest = pullRequest;
     this.offline = offline;
@@ -151,12 +154,20 @@ export class KobbleReleases {
     this.merging = true;
     try {
       await merge(open.number);
+      logEvent({
+        what: "update.taken",
+        why: "Kobble merged its upgrade's pull request",
+      });
       this.pullRequest = { ...open, state: "MERGED" };
       this.problem = null;
       this.options.onChange();
       this.options.onMerged?.();
     } catch (error) {
       const why = error instanceof Error ? error.message : String(error);
+      logEvent({
+        what: "update.failed",
+        why: `Kobble could not merge its upgrade: ${errorSaid(why)}`,
+      });
       this.problem = upgradeProblem(
         new Error(`Kobble could not merge its upgrade's pull request: ${why}`),
       );
@@ -199,6 +210,10 @@ export class KobbleReleases {
       },
       (error: unknown) => {
         this.upgrading = null;
+        logEvent({
+          what: "update.failed",
+          why: `The upgrade to Kobble ${newest} failed: ${errorSaid(error)}`,
+        });
         this.problem = upgradeProblem(error);
         this.options.onChange();
       },
@@ -217,7 +232,8 @@ export class KobbleReleases {
       return found
         ? { number: found.number, url: found.url, state: found.state }
         : null;
-    } catch {
+    } catch (error) {
+      passedOver("The upgrade's pull request could not be read")(error);
       return this.pullRequest;
     }
   }

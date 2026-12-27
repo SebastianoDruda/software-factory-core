@@ -41,6 +41,7 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 
 - Everything the card asks for is there, and works when you use it yourself.
 - What can break has a test that would notice.
+- What the product does when nobody watches (a job, an email, a payment, a sync), and every failure, leaves a line in its log that says what and why, without personal data.
 - What people look up about the product is still true.
 - Everything is committed, and the card's note says what changed and what you're unsure about.
 

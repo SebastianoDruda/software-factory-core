@@ -52,7 +52,7 @@ test("a card the builder takes is seen in Building, with its step, while it is b
     },
   );
   work = set.work;
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   assert.ok(

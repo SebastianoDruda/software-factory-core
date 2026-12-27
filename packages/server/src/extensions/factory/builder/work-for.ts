@@ -33,6 +33,7 @@ import { BoardWork } from "./board-work.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { CardControls, type Self } from "./card-controls.ts";
 import { CardCopies } from "./card-copies.ts";
+import { closeRunsCutOff } from "./close-cut.ts";
 import { builderIdIn } from "./claim.ts";
 import { Jobs } from "./jobs.ts";
 import { type JobsOptions, keptBeside, reportersOf } from "./jobs-options.ts";
@@ -105,6 +106,8 @@ export function workFor(
   const cardCopies = cardCopiesFor(settings, copies, codeHost, async (n) => {
     return (await found.cards.show(n)).closed;
   });
+  // Before any card is taken: what an ended Kobble left open.
+  closeRunsCutOff(project, copies);
   const builder = builderIdIn(copies);
   const room = roomFor(settings, copies, codeHost);
   const jobs: Jobs = new Jobs({
@@ -124,6 +127,7 @@ export function workFor(
     ...(settings.phones ? { phones: settings.phones } : {}),
   });
   const work = new BoardWork({
+    project: basename(project),
     builder,
     cards: found.cards,
     // Worktrees beside the project whose pull request was merged go.

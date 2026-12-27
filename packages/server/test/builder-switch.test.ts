@@ -45,8 +45,8 @@ test("switching the builder on the board is remembered; the coach's switch is no
     building: true,
     rememberBuilder: (on) => told.push(on),
   });
-  work.switch("chat", false);
-  work.switch("build", false);
+  work.switch("chat", false, "by the test");
+  work.switch("build", false, "by the test");
   work.stop();
   assert.deepEqual(told, [false]);
 });
@@ -104,10 +104,10 @@ test("a card in Done does not keep its pull request as open", async () => {
   const shown = () => work.view().cards.map((c) => c.pullRequestState);
   // Worked, so the pull requests are read; then switched off again, which
   // must make no difference to a card in Done.
-  work.switch("chat", true);
+  work.switch("chat", true, "by the test");
   await work.refresh();
   assert.deepEqual(shown(), ["open"]);
-  work.switch("chat", false);
+  work.switch("chat", false, "by the test");
   Object.assign(card, { stage: "done", closed: true });
   // Not told yet that it was merged: it is asked again the next time.
   await work.refresh();

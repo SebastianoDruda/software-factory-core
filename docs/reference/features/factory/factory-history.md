@@ -34,6 +34,9 @@ Each run shows:
 - which steps recovered;
 - how each step ended, with its reason.
 
+A run Kobble ended in the middle of says **Cut off**, when and by what
+([Kobble's log](../../kobble-log.md)); the card's panel says it too.
+
 A [merge job](merging.md) after a build is a run of its own, not another
 attempt: it is headed **Merge job**.
 

@@ -56,7 +56,7 @@ test("with two cards at once, two agreed cards are built side by side, each in a
     return "Built.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, [], 2);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.deepEqual(
     [...copies].sort((a, b) => a.localeCompare(b)),
@@ -123,7 +123,7 @@ test("main is brought into a card's branch; a clash goes to the builder, who set
     },
   };
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.ok(prompts[0]?.includes("- `app/README.md`"));
   const branch = await run("git", [
@@ -140,7 +140,7 @@ test("an unresolved clash stops the card with its diagnostic", async () => {
   const { copy, kept } = await clashingBranch();
   const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
   const { work } = setUp(kept, claude, copy, [], 1, TRIED_AT_ONCE);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const last = kept.get(6)?.comments.at(-1)?.body ?? "";
   assert.equal(readNote(last), "setup-failed");
@@ -173,7 +173,7 @@ test("Claude's usage limit pauses the card where it is, and the lanes, until it 
     },
   };
   const { work, board, jobs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   await work.refresh();
   const last = kept.get(7)?.comments.at(-1)?.body ?? "";
@@ -213,7 +213,7 @@ test("held for a new Kobble, the builder takes no new card and says why; let go,
   });
   const { work } = setUp(kept, claude, copy, []);
   work.hold("The new Kobble starts when the kobolds are done");
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(prompts.length, 0);
   assert.equal(work.busy(), false);
@@ -268,7 +268,7 @@ test("held for a new Kobble with a card running, the page's state says what it w
       .columns.flatMap((column) => column.cards)
       .filter((one) => one.waitsForKobble)
       .map((one) => one.number);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await until(() => work.busy(), "The builder did not start.");
   assert.equal(work.busy(), true);
   assert.equal(columns().hold, null);

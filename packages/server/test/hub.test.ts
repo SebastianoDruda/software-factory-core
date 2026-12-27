@@ -63,7 +63,7 @@ test("the factory a team uses today becomes the first project, with its data as 
   assert.ok(
     existsSync(join(shop, "factory", "kobble", "signals", "S-0001.json")),
   );
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("two projects keep their own signals; switching shows each one's own", async () => {
@@ -104,7 +104,7 @@ test("two projects keep their own signals; switching shows each one's own", asyn
     ((await byHeader.json()) as { company: { name: string } }).company.name,
     "portal",
   );
-  await first.stop();
+  await first.stop("The test is done");
 });
 
 test("a project stopped waits to be started, and the other keeps running", async () => {
@@ -134,7 +134,7 @@ test("a project stopped waits to be started, and the other keeps running", async
     200,
   );
   // A stopped project stays stopped when Kobble starts again.
-  await started.stop();
+  await started.stop("The test is done");
   const again = await hub({ home, open: shop });
   listed = (await asked(again.address, "/api/projects")) as Listed;
   assert.deepEqual(
@@ -147,7 +147,7 @@ test("a project stopped waits to be started, and the other keeps running", async
   await pressed(again.address, "/api/projects/start", { id: portalId });
   listed = (await asked(again.address, "/api/projects")) as Listed;
   assert.equal(listed.projects[1]?.running, true);
-  await again.stop();
+  await again.stop("The test is done");
 });
 
 test("a folder without a factory is a project that starts setting one up", async () => {
@@ -167,7 +167,7 @@ test("a folder without a factory is a project that starts setting one up", async
     `/api/state?project=${added.id}`,
   )) as { mode: string };
   assert.equal(state.mode, "setup");
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("a repository from a link is fetched into Kobble's projects folder and added", async () => {
@@ -200,7 +200,7 @@ test("a repository from a link is fetched into Kobble's projects folder and adde
     link: "https://example.com/acme/shop",
   });
   assert.equal(refused.status, 409);
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("what the page may press: only its own page presses; a missing folder is refused in words", async () => {
@@ -219,7 +219,7 @@ test("what the page may press: only its own page presses; a missing folder is re
     ((await missing.json()) as { error: string }).error,
     /no folder/i,
   );
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("what is private stays in its project, and what is general is the same in every one", async () => {
@@ -255,7 +255,7 @@ test("what is private stays in its project, and what is general is the same in e
   await pressed(started.address, `/api/language?project=${shopId}`, {
     choice: "browser",
   });
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("the folders of this computer can be listed, saying which are repositories or have a factory", async () => {
@@ -286,7 +286,7 @@ test("the folders of this computer can be listed, saying which are repositories 
     `${started.address}/api/projects/folders?path=${encodeURIComponent(join(parent, "nowhere"))}`,
   );
   assert.equal(missing.status, 409);
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("each project has its own look, and the files its theme names come from the same project", async () => {
@@ -316,7 +316,7 @@ test("each project has its own look, and the files its theme names come from the
     own,
     new RegExp(`/api/theme/file\\?project=${portalId}&path=logo.svg`),
   );
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("a page's stream of changes reaches it through the hub, for the project it names", async () => {
@@ -331,5 +331,5 @@ test("a page's stream of changes reaches it through the hub, for the project it 
   const first = new TextDecoder().decode((await reader.read()).value);
   assert.match(first, /: connected/);
   await reader.cancel();
-  await started.stop();
+  await started.stop("The test is done");
 });

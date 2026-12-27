@@ -33,6 +33,7 @@ ends with exit code 1 ([one session at a time](features/factory/one-session.md))
 | `software-factory upgrade`                     | brings the project's factory to this core's version                                                 |
 | `software-factory app-token [--new]`           | the token another program uses for the [app API](app-api.md)                                        |
 | `software-factory owner-token [--new]`         | the token the owner's own assistant presses the page's buttons with ([owner token](owner-token.md)) |
+| `software-factory log`                         | what Kobble did and why ([its log](kobble-log.md))                                                  |
 | `software-factory server install [folder]`     | on a Linux server, the factory as a service ([how](../how-to/run-the-factory-on-a-server.md))       |
 | `software-factory server status\|logs\|remove` | whether the service runs, what it says, taking it away                                              |
 | `software-factory card …`                      | the board's cards, for planning in a coding agent (`software-factory card help`)                    |

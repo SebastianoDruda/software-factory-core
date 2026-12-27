@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { test } from "node:test";
 
 import {
-  restartLog,
   Restarts,
   type RestartMember,
   type RestartWaits,
@@ -145,14 +141,4 @@ test("a person's stop ends the wait at once: nothing starts again", async () => 
   restarts.close();
   await asked;
   assert.deepEqual(done, []);
-});
-
-test("the restart log is a file in Kobble's home folder", (t) => {
-  t.mock.method(process.stdout, "write", () => true);
-  const home = join(mkdtempSync(join(tmpdir(), "restart-log-")), "home");
-  restartLog(home)("Kobble starts again: because.");
-  assert.match(
-    readFileSync(join(home, "restarts.log"), "utf8"),
-    /^\d{4}-\d\d-\d\dT.* Kobble starts again: because\.\n$/,
-  );
 });

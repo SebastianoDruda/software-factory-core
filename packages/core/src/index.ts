@@ -174,22 +174,7 @@ export {
   PERSONAL_FILE,
   TEAM_FILE,
 } from "./settings/team-file.ts";
-export { claudeCommand, commandProblem } from "./agents/claude-command.ts";
-export {
-  agentEnv,
-  SHELL_LIMIT_MS,
-  WarmClaude,
-  type Child,
-  type Start,
-} from "./agents/warm.ts";
-export {
-  addsText,
-  readEvent,
-  replySoFar,
-  resultOf,
-  type ClaudeResult,
-  type Refusal,
-} from "./agents/events.ts";
+export * from "./agents/process-exports.ts";
 export {
   changedFiles,
   settingsFromExamples,
@@ -202,6 +187,7 @@ export {
   type CopySettings,
 } from "./copies/workspace.ts";
 export { run } from "./processes.ts";
+export * from "./log/exports.ts";
 export { alreadyFor, titleOf } from "./kobble/already.ts";
 export {
   DOING_KINDS,

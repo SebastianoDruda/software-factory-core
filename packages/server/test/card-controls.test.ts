@@ -75,7 +75,7 @@ test("Pause stops a building card at a safe point, keeps its branch and frees it
     },
   };
   const { work, controls } = staged(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await turnStarted;
 
   assert.deepEqual(await controls.pause(2), { pausing: true });
@@ -102,7 +102,7 @@ test("Pause stops a building card at a safe point, keeps its branch and frees it
   await controls.resume(2);
   await settled(work);
   assert.equal(two.stage, "review");
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("a paused card in In progress waits; Back to To do puts it in line again; only a paused card can be resumed", async () => {
@@ -127,7 +127,7 @@ test("a paused card in In progress waits; Back to To do puts it in line again; o
   assert.deepEqual(await controls.pause(3), { pausing: false });
   const three = kept.get(3);
   assert.equal(readNote(lastOf(three)), "held");
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(prompts.length, 0);
   assert.equal(three?.stage, "doing");
@@ -139,7 +139,7 @@ test("a paused card in In progress waits; Back to To do puts it in line again; o
   await settled(work);
   assert.equal(three.stage, "review");
   await assert.rejects(controls.pause(3), /is not building/);
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("a card held by hand is stuck with where; Take it back frees a clean copy and builds it; a copy with changes is never taken, only closed", async () => {
@@ -171,7 +171,7 @@ test("a card held by hand is stuck with where; Take it back frees a clean copy a
     closed.push(`#${String(number)} ${why}`);
     return Promise.resolve();
   };
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
 
   const six = kept.get(6);
@@ -206,7 +206,7 @@ test("a card held by hand is stuck with where; Take it back frees a clean copy a
   assert.ok(!seven.labels?.includes(STUCK_LABEL));
   assert.equal(lastOf(seven), "Closed: it is done already.");
   assert.equal((await on(changed)).trim(), "factory/issue-7");
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("Carry on now refuses a card that is not paused; on a paused one it writes the owner's word, ends the pause and the shared wait", async () => {
@@ -286,7 +286,7 @@ test("a Planned card waits in To do until Let in takes its label off; then the b
   const { work, controls, board } = staged(kept, claude, copy, []);
   const said = board.said;
   await assert.rejects(controls.letIn(4), /is not Planned/);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   // The small card was built; the Planned one was left alone.
   assert.equal(kept.get(4)?.stage, "review");
@@ -297,7 +297,7 @@ test("a Planned card waits in To do until Let in takes its label off; then the b
   assert.deepEqual(kept.get(3)?.labels, []);
   await settled(work);
   assert.equal(kept.get(3)?.stage, "review");
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("a Planned card shows its estimate on the board, with the builder off", async () => {

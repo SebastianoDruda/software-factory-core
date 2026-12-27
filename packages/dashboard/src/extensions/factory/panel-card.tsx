@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import type { Waiting } from "./answer-text";
 import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
+import { CutOffLine } from "./cut-off-line";
 import { ResolveAgain } from "./halt-again";
 import { HaltBox } from "./halt-box";
 import { Heading, ICON, STEP } from "./card-history";
@@ -219,6 +220,7 @@ function Where({
             </>
           )}
         </p>
+        {!working && panel.cutOff && <CutOffLine cutOff={panel.cutOff} />}
         {!working && (
           <CardControls
             panel={panel}
