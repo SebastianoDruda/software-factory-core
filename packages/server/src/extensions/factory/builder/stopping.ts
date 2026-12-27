@@ -2,6 +2,9 @@
 // when its step's rounds ran out and the flow ends it there, else in
 // Backlog, marked stuck, with why.
 
+import { errorSaid } from "@software-factory/core";
+
+import { cardLog } from "./card-log.ts";
 import { changedFiles } from "./checks.ts";
 import type { BuildLine } from "./build-line.ts";
 import type { BoardCard } from "./decide.ts";
@@ -76,7 +79,9 @@ export class Stopping {
   // on that pause. Tried often enough, it goes on to a person.
   private tryLater(card: BoardCard, why: string): void {
     const pause = tryAgain(card.thread, why, this.now());
-    if (pause) throw pause;
+    if (!pause) return;
+    cardLog(this.options.project, card.number).retried(errorSaid(why));
+    throw pause;
   }
 
   // The line stopped (a question, or a failure) or a step's rounds ran out:
@@ -135,6 +140,9 @@ export class Stopping {
     note: Note,
     report: string | null,
   ) {
+    cardLog(this.options.project, card.number).gaveUp(
+      report === null ? `It stopped: ${note}` : "Its checks kept failing",
+    );
     const copy = await at.build();
     const base = await this.options.codeHost.baseBranch();
     const changed = (await changedFiles(copy.path, base)).length > 0;

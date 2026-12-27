@@ -127,7 +127,7 @@ test("Resolve on a card in Review: main brought in, the checks, the same pull re
     return "Done.\nSTATUS: done";
   });
   const { work, prs, runs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card2 = kept.get(2);
   assert.equal(card2?.stage, "review");

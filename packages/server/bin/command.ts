@@ -2,7 +2,12 @@
 // starts it): the commands that answer and end, or the project's factory
 // on this computer.
 
-import { WarmClaude } from "@software-factory/core";
+import {
+  kobbleHome,
+  logEvent,
+  openLog,
+  WarmClaude,
+} from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
 import { cardCommand } from "../src/cards/command.ts";
@@ -12,6 +17,7 @@ import { topCommand } from "../src/top-commands.ts";
 import { upgradeCommand } from "../src/upgrade/command.ts";
 import { addOnModules, KOBBLE_MODULES } from "../src/app/modules.ts";
 import { isWorker, supervise } from "../src/supervisor.ts";
+import { toWindow } from "../src/log/window.ts";
 
 // The extensions that ship with the factory: Kobble's own and the add-ons.
 const modules = [...KOBBLE_MODULES, ...addOnModules()];
@@ -27,7 +33,7 @@ if (process.argv[2] === "card") {
     (line) => process.stdout.write(`${line}\n`),
     claude,
   );
-  claude.stop();
+  claude.stop("The card command is done");
   process.exit(code);
 }
 
@@ -58,8 +64,12 @@ if (process.argv[2] === "upgrade")
 // worker when an update restarts it, so one process stays however many
 // updates run.
 if (isWorker()) await import("./run-factory.ts");
-else
+else {
+  openLog({ home: kobbleHome(), print: toWindow });
   supervise({
+    crashed: (run, how) => {
+      logEvent({ what: "kobble.crashed", why: `Kobble crashed: ${how}` }, run);
+    },
     program: process.execPath,
     args: [...process.execArgv, ...process.argv.slice(1)],
     next: [
@@ -68,3 +78,4 @@ else
       "--no-open",
     ],
   });
+}

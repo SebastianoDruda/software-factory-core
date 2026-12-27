@@ -12,8 +12,9 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Claude, Mcp } from "@software-factory/core";
+import { type Claude, type Mcp, whereOf } from "@software-factory/core";
 
+import { browserLimitNote } from "../../../kobble/browser-limit.ts";
 import { headOf } from "../../../push.ts";
 import { commitTurn } from "./branches.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
@@ -118,6 +119,7 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
     resume,
     options.onActivity,
     options.unreachableWaitsMs,
+    whereOf(copy.path),
   );
   let result = await ran(options.tools, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);
@@ -198,7 +200,7 @@ function runIn(
       resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
       "End by calling `done` or `ask` (from the `factory` MCP server).",
       options.browser
-        ? "Use the factory-provided `browser` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser."
+        ? `Use the factory-provided \`browser\` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser. ${browserLimitNote()}`
         : undefined,
     ]
       .filter(Boolean)

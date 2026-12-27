@@ -99,4 +99,5 @@ one choice each, with the options considered and the reasons.
 - [1132: A ticket is simple, and Sieve tries nothing out by itself](1132-a-ticket-is-simple.md)
 - [1133: What breaks only in a built page is found on the card, not before the release](1133-try-it-tries-the-built-page.md)
 - [1149: A hand-off is one card in the chat that changes](1149-a-hand-off-is-a-card-that-changes.md)
+- [1163: Tests run where they find something, on the cores that are free](1163-tests-run-where-they-find-something.md)
 - [1179: Home is an overview of clear widgets](1179-home-is-an-overview-of-widgets.md)

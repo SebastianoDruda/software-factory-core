@@ -2,13 +2,20 @@
 // code that still says the last release's version is raised first, and the
 // tag goes on what that merged; else on the commit the page showed.
 
+import { errorSaid, logEvent } from "@software-factory/core";
+
 import { Refused } from "../../refused.ts";
 import type { Coming, MainState } from "./coming.ts";
 import { bodyOf } from "./notes.ts";
 import { checkNumber } from "./numbers.ts";
 import type { Releases } from "./product-releases.ts";
 
-export type Wanted = { number: string; seen: string };
+export type Wanted = {
+  number: string;
+  seen: string;
+  // The project's name, for the log.
+  project?: string;
+};
 
 export async function makeRelease(
   releases: Releases,
@@ -25,16 +32,37 @@ export async function makeRelease(
     throw new Refused(
       "This changed since you looked. Here is what would ship now: have a look, then ship it.",
     );
-  const commit =
-    keeps === null
-      ? (state.head ?? undefined)
-      : await raiseVersion(releases, number, keeps, tellRaising);
-  await releases.make(
-    number,
-    coming.why,
-    bodyOf(coming.notes, state.merged),
-    commit,
-  );
+  const say = (step: string, why: string) => {
+    logEvent({ what: "release.step", why, step, project: wanted.project });
+  };
+  const ended = (why: string, outcome: string) => {
+    logEvent({
+      what: "release.ended",
+      why,
+      project: wanted.project,
+      outcome,
+    });
+  };
+  try {
+    say("ship", `Release ${number} was asked`);
+    if (keeps !== null)
+      say("raise", `The code's version is raised to ${number}`);
+    const commit =
+      keeps === null
+        ? (state.head ?? undefined)
+        : await raiseVersion(releases, number, keeps, tellRaising);
+    say("tag", `Release ${number} is tagged`);
+    await releases.make(
+      number,
+      coming.why,
+      bodyOf(coming.notes, state.merged),
+      commit,
+    );
+  } catch (error) {
+    ended(`Release ${number}: ${errorSaid(error)}`, "failed");
+    throw error;
+  }
+  ended(`Release ${number} is made`, "done");
   return number;
 }
 

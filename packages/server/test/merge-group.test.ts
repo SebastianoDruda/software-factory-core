@@ -139,7 +139,7 @@ test("Stop on one in the middle: the others start again without it", async () =>
   const second = stage.gates.close("tests");
   stage.gates.open("tests");
   await second;
-  stage.work.merges.stop(4);
+  stage.work.merges.stop(4, "The test is done");
   stage.gates.open("tests");
   await settled(stage.work);
 

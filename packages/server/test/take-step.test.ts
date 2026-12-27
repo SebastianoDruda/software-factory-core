@@ -58,7 +58,7 @@ test("a card whose pull request is merged already goes to Done instead of being 
     body: "",
     thread: [],
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -102,7 +102,7 @@ async function takenAgain(merge: boolean) {
     return "Done.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
   return { card: kept.get(2) as Kept, prompts };
@@ -145,7 +145,7 @@ test("asked for a change after its merge, the card is built again", async () => 
     body: "",
     thread: [],
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -172,7 +172,7 @@ test("a job that ends while the board is read is not taken again on that reading
     },
   };
   const { work, board, runs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   while (turns === 0) await new Promise((done) => setTimeout(done, 10));
 
   // A reading starts while the card is built, and reads it as it is now
@@ -227,7 +227,7 @@ test("Claude's usage limit stops every card at once: none starts while the pause
     }
     await comment(number, text);
   };
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 

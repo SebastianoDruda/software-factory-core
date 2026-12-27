@@ -2,7 +2,7 @@
 // (core: verify-parts.ts), all to the end, each with its own result. A part
 // that has to come after another waits for it.
 
-import { runParts } from "@software-factory/core";
+import { holdCheck, runParts } from "@software-factory/core";
 
 import { reportOf } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
@@ -24,8 +24,13 @@ export async function runChecks(
   onStep: OnStep = () => undefined,
 ): Promise<CheckOutcome> {
   const results: CheckResult[] = [];
-  for (const group of byProduct(withNeeded(checks)))
-    results.push(...(await runGroup(copy, group, shell, onStep)));
+  const ended = holdCheck();
+  try {
+    for (const group of byProduct(withNeeded(checks)))
+      results.push(...(await runGroup(copy, group, shell, onStep)));
+  } finally {
+    ended();
+  }
   const failed = results.filter((r) => !r.ok);
   return {
     passed: failed.length === 0,

@@ -25,6 +25,8 @@
   pins and takes one.
 - [The software-factory command](the-command.md): its commands and options,
   what it says when one is wrong, and its exit codes.
+- [Kobble's log](kobble-log.md): what it writes down about what it does and
+  why, and how it is read.
 
 ## The page
 

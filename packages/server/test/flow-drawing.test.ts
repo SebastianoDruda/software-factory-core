@@ -89,7 +89,7 @@ async function walk(
     },
   });
   runs = set.runs;
-  set.work.switch("build", true);
+  set.work.switch("build", true, "by the test");
   await settled(set.work);
 
   for (const move of moves) {

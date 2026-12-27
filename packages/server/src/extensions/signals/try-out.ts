@@ -138,7 +138,11 @@ export class TryOuts {
       this.give(id);
       return;
     }
-    if (this.at?.id === id) this.options.claude.interrupt?.(this.at.session);
+    if (this.at?.id === id)
+      this.options.claude.interrupt?.(
+        this.at.session,
+        "Trying it out was stopped",
+      );
   }
 
   // What it showed before this try-out began.

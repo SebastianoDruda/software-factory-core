@@ -5,6 +5,7 @@
 // this computer uses the API under /api/app/ with the factory's app token
 // instead (app-api.ts).
 
+import { errorSaid, logEvent } from "@software-factory/core";
 import { existsSync, readFileSync } from "node:fs";
 import {
   createServer,
@@ -22,7 +23,7 @@ import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
 import { caughtByServer } from "../own-errors.ts";
 import { productKeyRoutes } from "../product-keys.ts";
-import { statusOf } from "../refused.ts";
+import { Refused, statusOf } from "../refused.ts";
 import type { Session } from "../session.ts";
 import { aiModelCatalog } from "../ai-models.ts";
 import { activityTo, type Started, whenStateChanges } from "./activity.ts";
@@ -256,6 +257,15 @@ const isMistake = (error: unknown): boolean =>
   error instanceof ReferenceError ||
   error instanceof RangeError;
 
+// What a route refused, or what went wrong in it, in the log.
+function logRefusal(path: string, error: unknown): void {
+  logEvent({
+    what: error instanceof Refused ? "refused" : "kobble.error",
+    why: errorSaid(error),
+    step: path,
+  });
+}
+
 async function answerApi(
   incoming: IncomingMessage,
   response: ServerResponse,
@@ -282,6 +292,7 @@ async function answerApi(
     send(response, 200, (await route(body, url)) ?? {});
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    logRefusal(url.pathname, error);
     if (isMistake(error)) caughtByServer(error);
     send(response, statusOf(error), { error: message });
   }

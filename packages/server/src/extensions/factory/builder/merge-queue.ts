@@ -14,6 +14,8 @@ import { renameSync, writeFileSync } from "node:fs";
 import type { MergePhase, Merging } from "../../../api-merging.ts";
 import { Refused } from "../../../refused.ts";
 import { numbersOf, readJobs, setGroup, shown } from "./merge-jobs.ts";
+import * as log from "./merge-log.ts";
+import type { MergeQueueOptions } from "./merge-options.ts";
 import type { PauseReason } from "./protocol.ts";
 
 export type MergeJob = {
@@ -51,20 +53,6 @@ export type GroupRan = {
   red?: boolean;
   retryAt?: Date;
   paused?: PauseReason;
-};
-
-export type MergeQueueOptions = {
-  // Where the jobs are kept; none: not kept.
-  file: string | undefined;
-  // Runs one job; `retryAt` when it only waits (a usage limit), `resolved`
-  // when a Resolve got through.
-  run: (job: MergeJob, on: MergeRun) => Promise<Ran>;
-  // Runs cards tested together, in the line's order; none: one by one.
-  runGroup?: (jobs: MergeJob[], on: MergeRun) => Promise<GroupRan>;
-  // Ends the job's session and stops it at its next step (holds.ts).
-  interrupt: (number: number) => void;
-  onChange: () => void;
-  now?: () => Date;
 };
 
 export type Current = {
@@ -127,6 +115,12 @@ export class MergeQueue {
     } else if (merge) there.merge = true;
     this.keep();
     const after = this.after(number);
+    log.mergeLog(
+      this.options.project,
+      "merge.asked",
+      number,
+      merge ? "A merge was asked" : "A Resolve was asked",
+    );
     this.options.onChange();
     this.pump();
     return { after };
@@ -134,7 +128,7 @@ export class MergeQueue {
 
   // Stop: out of the line, or the running job stops at its next safe point.
   // Kept as stopped, so a restart does not take it up as a merge again.
-  stop(number: number): void {
+  stop(number: number, why: string): void {
     const job = this.live(number);
     if (!job) {
       if (this.has(number)) return;
@@ -146,10 +140,11 @@ export class MergeQueue {
     // Waiting for a limit to reset: the next one does not wait for it.
     if (!current && this.head() === job) this.stopWaiting();
     job.stopped = true;
+    log.mergeLog(this.options.project, "merge.ended", number, why, "stopped");
     this.keep();
     if (current) {
       current.stopped = true;
-      this.options.interrupt(number);
+      this.options.interrupt(number, why);
       return;
     }
     this.leave(job);
@@ -276,6 +271,7 @@ export class MergeQueue {
     this.options.onChange();
     const on: MergeRun = {
       phase: (phase, files, only) => {
+        log.logPhase(this.options.project, jobs, only, phase);
         current.phase = phase;
         if (files === undefined) delete current.files;
         else current.files = files;
@@ -296,13 +292,13 @@ export class MergeQueue {
               jobs.map((job) => ({ ...job })),
               on,
             )
-            .catch((): GroupRan => ({ done: [], alone: numbersOf(jobs) }))
+            .catch(log.groupFailed(numbersOf(jobs)))
             .then((ran) => {
               this.groupEnded(current, ran);
             })
         : this.options
             .run(asked, on)
-            .catch((): Ran => ({}))
+            .catch(log.jobFailed(asked.number))
             .then((ran) => {
               this.ended(current, head, asked, ran);
             });
@@ -319,6 +315,7 @@ export class MergeQueue {
   private groupEnded(current: Current, ran: GroupRan): void {
     this.current = null;
     const { done, alone = [], red, retryAt } = ran;
+    log.logGroup(this.options.project, current.jobs, done, alone);
     for (const job of current.jobs) {
       if (done.includes(job.number)) this.remove(job);
       // Stopped while the others ran: it leaves its card, alone.
@@ -341,6 +338,7 @@ export class MergeQueue {
   ): void {
     const { retryAt } = ran;
     this.current = null;
+    log.logTurn(this.options.project, job.number, retryAt);
     if (retryAt && current.stopped) this.leave(job);
     else if (retryAt) this.wait(current, retryAt, ran.paused);
     // Merge pressed while its Resolve ran: it runs again, as a merge.

@@ -14,9 +14,12 @@
 // the factory, restarting what runs) is part of the update, so an update by
 // itself finishes the same as a press.
 
-import { run } from "@software-factory/core";
+import { errorSaid, logEvent, type LogEvent } from "@software-factory/core";
+
+import { basename } from "node:path";
 
 import { baseBranchFrom } from "../base-branch.ts";
+import { filesInTheWay, gitIn, isLockFile, titlesOf } from "./git-answers.ts";
 import { clearTheWay, givenUp } from "./in-the-way.ts";
 
 export type UpdatesState = {
@@ -168,6 +171,11 @@ export class ProjectUpdates {
       this.waitingChanges(),
       this.whatBlocks(),
     ]);
+    if (waiting.count > 0 && waiting.count !== this.current.waiting.count)
+      this.record(
+        "update.found",
+        `${String(waiting.count)} changes on ${this.branch}`,
+      );
     this.change({ offline: false, lastLookAt, waiting, blocked });
     return true;
   }
@@ -180,7 +188,7 @@ export class ProjectUpdates {
       await this.whenCurrent(this.say);
       return { kind: "current" };
     }
-    if (blocked) return { kind: "not-updated", reason: blocked.reason };
+    if (blocked) return this.notUpdated(blocked.reason);
     const before = (await this.git(["rev-parse", "HEAD"])).log[0] ?? "";
     await this.giveUpLockFiles();
     const cleared = await clearTheWay(
@@ -202,13 +210,32 @@ export class ProjectUpdates {
           ? "files here that git does not keep would be overwritten by the new version"
           : "git could not move this folder forward";
       this.change({ blocked: { reason, files: files.slice(0, SHOWN_FILES) } });
-      return { kind: "not-updated", reason };
+      return this.notUpdated(reason);
     }
     const lastUpdate = { at: new Date().toISOString(), count: waiting.count };
     this.change({ waiting: { count: 0, titles: [] }, lastUpdate });
+    this.record(
+      "update.taken",
+      `${String(waiting.count)} changes from ${this.branch}`,
+    );
     const changed = await this.git(["diff", "--name-only", before, "HEAD"]);
-    await this.after(changed.ok ? changed.log : [], this.say);
+    try {
+      await this.after(changed.ok ? changed.log : [], this.say);
+    } catch (error) {
+      this.record("update.failed", `After the update: ${errorSaid(error)}`);
+      throw error;
+    }
+    this.record("update.installed", "What the update needs is done");
     return { kind: "updated", count: waiting.count };
+  }
+
+  private notUpdated(reason: string): Outcome {
+    this.record("update.failed", `The folder was not updated: ${reason}`);
+    return { kind: "not-updated", reason };
+  }
+
+  private record(what: LogEvent, why: string): void {
+    logEvent({ what, why, project: basename(this.root) });
   }
 
   private async waitingChanges(): Promise<UpdatesState["waiting"]> {
@@ -324,54 +351,4 @@ export class ProjectUpdates {
     this.current = { ...this.current, ...next };
     for (const listener of this.listeners) listener(this.current);
   }
-}
-
-// Runs git in the folder and keeps its whole answer, never waiting for a
-// password prompt nobody sees.
-function gitIn(root: string): Git {
-  return async (args) => {
-    try {
-      const out = await run("git", ["-C", root, ...args], {
-        env: { GIT_TERMINAL_PROMPT: "0" },
-      });
-      return { ok: true, log: linesOf(out) };
-    } catch (error) {
-      return { ok: false, log: linesOf(String(error)) };
-    }
-  };
-}
-
-function linesOf(text: string): string[] {
-  return text.split(/\r?\n/).filter((line) => line.trim() !== "");
-}
-
-// "Merge pull request #51 from …" says little; its title is the body's first line.
-function titlesOf(log: string): string[] {
-  return log
-    .split("\x1e")
-    .map((entry) => entry.trim())
-    .filter((entry) => entry !== "")
-    .map((entry) => {
-      const [subject = "", body = ""] = entry.split("\x1f");
-      const title = body.trim().split("\n")[0]?.trim() ?? "";
-      return subject.startsWith("Merge pull request") && title
-        ? title
-        : subject;
-    });
-}
-
-// npm's lock file, anywhere in the project: written by npm install, never
-// by hand.
-function isLockFile(file: string): boolean {
-  return file === "package-lock.json" || file.endsWith("/package-lock.json");
-}
-
-// git lists the files it refuses to overwrite one per line, indented.
-function filesInTheWay(log: string[]): string[] {
-  return log
-    .filter((line) => /^\s+\S/.test(line))
-    .map((line) => line.trim())
-    .filter(
-      (line) => !line.startsWith("Please") && !line.startsWith("Aborting"),
-    );
 }

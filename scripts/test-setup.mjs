@@ -1,10 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { setDefaultResultOrder } from "node:dns";
 import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
+import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
 import { holdPlaces } from "./test-ports.ts";
 import { keepTempOutsideFactories } from "./test-temp.ts";
 
@@ -15,6 +17,12 @@ import { keepTempOutsideFactories } from "./test-temp.ts";
 // can hold the same port number and answer in the server's place: try IPv4
 // first, so a test never talks to a stranger.
 setDefaultResultOrder("ipv4first");
+// `localhost` is two addresses, and Node gives each only 250 ms to connect. A
+// test process on a busy computer can stall that long by itself, and then
+// gives up on a server that is there ("fetch failed", ETIMEDOUT). On this
+// computer an address nothing listens on is refused at once, so waiting longer
+// costs nothing.
+setDefaultAutoSelectFamilyAttemptTimeout(30_000);
 
 // Each test process has one temporary folder of its own (the full run starts
 // one for each test file), and everything its tests and the programs they
@@ -24,6 +32,15 @@ setDefaultResultOrder("ipv4first");
 // short, because the path of a socket has a length limit on macOS. It is never
 // inside a project with a factory (test-temp.ts).
 const computer = keepTempOutsideFactories();
+// One of the computer's cores for as long as this test file runs, so every
+// run on this computer together stays within them (core: cores.ts). Only in
+// a test file's own process, and not in one a test itself starts, which
+// would wait for the core its parent holds.
+if (process.env.NODE_TEST_CONTEXT && !process.env.KOBBLE_TEST_CORE) {
+  const giveBack = await takeCore(coresFolder());
+  process.env.KOBBLE_TEST_CORE = "1";
+  process.on("exit", giveBack);
+}
 const RUN_FOLDER = /^kobtest-(\d+)-\w{6}$/;
 const runFolder = mkdtempSync(
   join(computer, `kobtest-${String(process.pid)}-`),
@@ -81,11 +98,16 @@ for (const name of [
 // The copies the tests make take their places (copy-env.ts) in a folder of
 // this run's own, never in the computer's: those copies stay in the temporary
 // folder and would hold every place a real factory on this computer needs.
-const places = mkdtempSync(join(tmpdir(), "kobble-copy-places-test-"));
-process.env.KOBBLE_COPY_PLACES = places;
 // Each test process has places of its own in it, so test files running side
-// by side never give two copies the same ports.
-await holdPlaces(places);
+// by side never give two copies the same ports. A run that a test starts
+// (one-test-file.test.ts) works in that test's places: it is waited for, and a
+// busy computer may have no other places free until the test gives up.
+if (!process.env.KOBBLE_TEST_PLACES) {
+  const places = mkdtempSync(join(tmpdir(), "kobble-copy-places-test-"));
+  await holdPlaces(places);
+  process.env.KOBBLE_TEST_PLACES = places;
+}
+process.env.KOBBLE_COPY_PLACES = process.env.KOBBLE_TEST_PLACES;
 
 // The tests make small copies of made-up projects, and never depend on how
 // full this computer's disk is: Kobble takes this as the free space

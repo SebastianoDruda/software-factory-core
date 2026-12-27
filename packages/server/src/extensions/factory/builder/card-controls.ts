@@ -81,7 +81,7 @@ export class CardControls {
   // Pause: the job on it stops at its next safe point (pausing); a card in
   // In progress with no job here is paused at once.
   async pause(number: number): Promise<{ pausing: boolean }> {
-    if (this.holds.ask(number)) {
+    if (this.holds.ask(number, "The owner pressed Pause")) {
       this.changed();
       return { pausing: true };
     }

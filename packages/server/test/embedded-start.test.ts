@@ -130,7 +130,7 @@ test("an embedded factory starts headless with the app's own kit and extension, 
     checksFor(folder, available, ["notes-app/today.md"]).map((c) => c.command),
     ["node -e 0"],
   );
-  await started.stop();
+  await started.stop("The test is done");
   assert.equal(stopped, 1);
   await assert.rejects(fetch(started.address));
 });
@@ -140,7 +140,7 @@ test("only the extensions named run, whatever the company file says", async () =
   assert.ok(started.ok, JSON.stringify(started));
   const off = await fetch(`${started.address}/api/notes`);
   assert.equal(off.status, 409);
-  await started.stop();
+  await started.stop("The test is done");
 });
 
 test("a setting the installed Kobble does not know is dropped, said, and the factory still starts", async () => {
@@ -155,12 +155,12 @@ test("a setting the installed Kobble does not know is dropped, said, and the fac
   ).json()) as { unknownSettings: string[]; problems: string[] };
   assert.deepEqual(state.unknownSettings, ["prototype.situationz"]);
   assert.deepEqual(state.problems, []);
-  await started.stop();
+  await started.stop("The test is done");
   // Spelt right, or removed: nothing is said.
   const fine = await start({ project: project() });
   assert.ok(fine.ok, JSON.stringify(fine));
   assert.deepEqual(fine.unknownSettings, []);
-  await fine.stop();
+  await fine.stop("The test is done");
 });
 
 test("what keeps an embedded factory from starting comes back in plain words", async () => {

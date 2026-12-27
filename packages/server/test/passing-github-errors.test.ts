@@ -164,7 +164,7 @@ test("a take that fails in passing once is tried again, and the card is built", 
     if (stage === "doing" && failed++ === 0) return Promise.reject(TLS);
     return move(number, stage);
   };
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -181,7 +181,7 @@ test("a take that keeps failing pauses the card for ten minutes and closes its r
     wait: instantly,
   });
   board.cards.move = () => Promise.reject(TLS);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
 
@@ -226,7 +226,7 @@ async function openFailing(error: Error, times: number) {
     }
     return open(opening);
   };
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   work.stop();
   return { kept, prs, checks, prompts, runs, seen };
