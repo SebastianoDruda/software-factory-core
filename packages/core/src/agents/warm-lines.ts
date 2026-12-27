@@ -3,7 +3,6 @@
 
 import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
-import type { ClaudeEvent } from "./events.ts";
 
 export function begun(where: Ending["where"], resumed: boolean): void {
   logEvent({
@@ -44,13 +43,4 @@ export function failedWhy(error: string | undefined): string {
 // One message from the user, as Claude Code reads it over standard input.
 export function userLine(content: string): string {
   return `${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`;
-}
-
-// Claude Code starting to answer a message (its "init", before each turn).
-// The events of Claude Code at work: its words, its tool calls and their
-// results.
-export const WORK = new Set(["assistant", "user", "stream_event"]);
-
-export function isStart(event: ClaudeEvent): boolean {
-  return event.type === "system" && event.subtype === "init";
 }

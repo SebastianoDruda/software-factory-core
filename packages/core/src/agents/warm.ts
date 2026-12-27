@@ -14,19 +14,14 @@ import { describeEvent } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
-import {
-  begun,
-  ended,
-  failedWhy,
-  isStart,
-  userLine,
-  WORK,
-} from "./warm-lines.ts";
+import { begun, ended, failedWhy, userLine } from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
   type ClaudeEvent,
   type ClaudeResult,
+  isStart,
+  isWork,
   readEvent,
   replySoFar,
   resultOf,
@@ -346,7 +341,7 @@ export class WarmClaude {
   // step's), so it is closed: any sign of work counts, not only a new
   // turn's start (issue #406).
   private unasked(open: Open, event: ClaudeEvent): void {
-    if (!isStart(event) && !WORK.has(event.type ?? "")) return;
+    if (!isWork(event)) return;
     for (const [id, one] of this.open)
       if (one === open)
         this.close(id, "It went on working without being asked");
