@@ -32,6 +32,15 @@ export type MergeStepTools = ProvenTools &
 
 export const MAIN_MOVED = "Main moved on since the checks ran.";
 
+// The step ends a build with the card handed to the merge queue: its run says
+// why nothing is merged yet, or the merge job after it reads as the card done
+// twice.
+const handedOn = (why: string): Outcome => ({
+  kind: "end",
+  to: "done",
+  note: `Not merged yet: ${why}. A merge job takes the card on.`,
+});
+
 export async function mergeCard(
   tools: MergeStepTools,
   calls: HandOverCalls,
@@ -53,17 +62,18 @@ export async function mergeCard(
   const { says, advice } = builtWords(none);
   // A card whose build ends here while main moved (or another merge runs)
   // goes to the merge queue; a merge job goes back to the tests itself.
-  const handedOff: Outcome = { kind: "end", to: "done" };
   const moved = (): Outcome =>
-    tools.handOff?.(false) ? handedOff : { kind: "fail", report: MAIN_MOVED };
+    tools.handOff?.(false)
+      ? handedOn("main moved on since the checks ran")
+      : { kind: "fail", report: MAIN_MOVED };
   return await tools.inMergeTurn(async () => {
     if (!(await holdsNewestMain(copy, base))) return moved();
     // Not tested as it is (Mimic changed it): the merge line tests it.
     if ((await codeOf(copy)) !== tools.tested())
       return tools.handOff?.(false)
-        ? handedOff
+        ? handedOn("the code changed since its tests")
         : { kind: "fail", report: CHANGED_SINCE_TESTS };
-    if (tools.handOff?.(true)) return handedOff;
+    if (tools.handOff?.(true)) return handedOn("another merge is ahead of it");
     tools.beforeMerge?.();
     tools.onActivity("Merging the pull request");
     let commit: string;

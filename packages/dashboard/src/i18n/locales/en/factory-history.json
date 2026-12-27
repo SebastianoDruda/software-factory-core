@@ -40,6 +40,7 @@
   },
   "title": "History",
   "attempt": "Attempt {{n}}",
+  "mergeJob": "Merge job",
   "waited": "Earlier attempt: {{reason}}.",
   "earlier": "See the earlier attempt",
   "proceeded": {

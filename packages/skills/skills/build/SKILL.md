@@ -24,6 +24,8 @@ adds it to that check.
 
 **What the plan decided** for a product (a tool, who signs in, where it runs) goes into its `BLUEPRINT.md`.
 
+A blueprint may have parts, such as its libraries table or the list below, on pages of the product's folder that `BLUEPRINT.md` links to, under the same headings.
+
 **What must always work** is a list under that heading in each product's `BLUEPRINT.md`: three to seven journeys, one plain sentence each ("A customer can order and pay"); for a product without screens, what the products using it rely on.
 
 - Each journey has a test that fails when it breaks. A browser test for one is among those `verify` always runs.

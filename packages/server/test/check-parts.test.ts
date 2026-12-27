@@ -64,7 +64,7 @@ test("every red part is named with its own output, and a part waits for the one 
 
 test("an unreliable test excuses its own part only, never a red lint beside it", async () => {
   const copy = folderWith();
-  const red = " FAIL  test/a.test.ts > ticks";
+  const red = " FAIL  test/a.test.ts > ticks\n      Tests  1 failed (1)";
   const { shell } = shellOf({ tests: red, lint: "lint error" });
   const past = await pastUnreliable(
     { copy, changed: [], onActivity: () => undefined, shell },

@@ -41,6 +41,10 @@
   free copy places". Keep: a share is as small as the tests need, so the runs
   of several cards fit side by side (`scripts/test-ports.ts`)
   ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md)).
+  Five runs still needed more shares than there are: a file that finds none
+  free now waits for one
+  ([card 1030](../../../../factory/runs/issue-1030.md),
+  [card 1017](../../../../factory/runs/issue-1017.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's
   tests waited 400 × 25 ms for the work to settle, others 5 seconds: enough
   alone, but with other cards testing at once (load near 30 on 12 cores) many
@@ -69,7 +73,3 @@
   again (SIGABRT in `uv__epoll_ctl_flush`) with four and with nine at once.
   Keep: it is Node's, not the number at once; the factory runs that file again
   alone.
-- **The port blocks ran out with three full runs side by side**, with the old
-  setup too (some 300 failed tests each). Keep: a test process waits for a free
-  block instead of failing (`holdPlaces` in `scripts/test-ports.ts`)
-  ([decision 1163](../../../decisions/1163-tests-run-where-they-find-something.md)).

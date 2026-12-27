@@ -6,7 +6,6 @@
 - With a reason to run everything, `software-factory verify --long` runs all checks without the 10-minute limit.
 - **A full run alone takes about half the time.** Test files now run as many at once as the computer has cores (12 here, before 4), shared between everything that tests on it.
 - **Before a merge, all tests still run.** The smaller run was played over the 28 recorded runs and saved nothing: every one would have been a full run anyway. The plan allowed for this; decision 1163 says why. So no card says "The tests main can have broken", and there is no new setting or run on main.
-- A test file now waits for free test ports instead of failing. With three runs side by side, about 280 files each failed for lack of them, with the old setup too.
 - One test that failed only on a busy computer (the explorations list's speed) now takes the quickest of five readings.
 
 For a company there is nothing to do.
