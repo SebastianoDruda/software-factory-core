@@ -21,7 +21,12 @@ test("the picture of a sketch that is run holds all of it, and no empty window u
   try {
     const file = join(folder, "sketch.html");
     const shot = join(folder, "sketch.png");
-    const notes = { new: "New: {label}", open: "? {label}", hidden: false };
+    const notes = {
+      new: "New: {label}",
+      here: "Look here: {label}",
+      open: "? {label}",
+      hidden: false,
+    };
     writeFileSync(
       file,
       sketchPictureDocument(SKETCH, {}, { state: null, notes }),

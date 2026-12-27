@@ -49,7 +49,7 @@ test("one Claude Code process answers every turn of a conversation, streaming th
   ])
     assert.ok(args.includes(option), `missing ${option}`);
   assert.ok(args.includes("Edit"), "read-only: Edit is not allowed");
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("a message told in the middle of a turn joins that turn; with no turn it is not taken", async () => {
@@ -65,7 +65,7 @@ test("a message told in the middle of a turn joins that turn; with no turn it is
   assert.equal((await turn).text, "Sure, number 2");
   assert.deepEqual(pretend.started[0]?.turns, ["Make it (hold)", "also blue"]);
   assert.equal(warm.tell("s-1", "and green"), false);
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 // A pretend Claude Code that answers each message in a turn of its own,
@@ -136,21 +136,21 @@ test("a message Claude Code answers in a turn of its own is still part of this t
     session: { id: "s-1", resume: true },
   });
   assert.equal(alone.text, "About the moon.");
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("a stopped turn ends without an answer; the next turn goes on with the conversation", async () => {
   const pretend = pretendClaude();
   const warm = new WarmClaude("claude", { start: pretend.start });
-  assert.equal(warm.interrupt("s-1"), false);
+  assert.equal(warm.interrupt("s-1", "The test is done"), false);
   const turn = warm.run({
     ...base,
     prompt: "Make it (hold)",
     session: { id: "s-1", resume: false },
   });
-  assert.equal(warm.interrupt("s-1"), true);
+  assert.equal(warm.interrupt("s-1", "The test is done"), true);
   assert.equal((await turn).ok, false);
-  assert.equal(warm.interrupt("s-1"), false);
+  assert.equal(warm.interrupt("s-1", "The test is done"), false);
   const next = await warm.run({
     ...base,
     prompt: "Another way",
@@ -158,7 +158,7 @@ test("a stopped turn ends without an answer; the next turn goes on with the conv
   });
   assert.equal(next.ok, true);
   assert.equal(pretend.started.length, 2);
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("it says whether any conversation is in a turn, so a new Kobble waits for it", async () => {
@@ -179,10 +179,10 @@ test("it says whether any conversation is in a turn, so a new Kobble waits for i
     session: { id: "s-2", resume: false },
   });
   assert.equal(warm.working(), true);
-  warm.interrupt("s-2");
+  warm.interrupt("s-2", "The test is done");
   await turn;
   assert.equal(warm.working(), false);
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("each conversation has its own process; a stopped one starts again and continues", async () => {
@@ -207,7 +207,7 @@ test("each conversation has its own process; a stopped one starts again and cont
   assert.equal(pretend.started.length, 3);
   const restarted = pretend.started[2]!.args;
   assert.equal(restarted[restarted.indexOf("--resume") + 1], "a");
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("a conversation closes after a while without turns", async () => {
@@ -217,7 +217,7 @@ test("a conversation closes after a while without turns", async () => {
   await new Promise((resolve) => setTimeout(resolve, 60));
   await warm.run({ ...base, prompt: "B", session: { id: "a", resume: true } });
   assert.equal(pretend.started.length, 2);
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 // A one-off run (a quick look, a judge, a test's day) has no next turn: its
@@ -233,7 +233,7 @@ test("a one-off run closes its Claude Code as soon as it answers", async () => {
     pretend.started.map((one) => one.killed),
     [false, true],
   );
-  warm.stop();
+  warm.stop("The test is done");
   assert.equal(pretend.started[0]!.killed, true);
 });
 
@@ -412,7 +412,7 @@ test("while Claude thinks before its words, the activity says so once", async ()
   assert.equal(texts.at(-1), "Sure, number 1 ");
   const { args } = pretend.started[0]!;
   assert.equal(args[args.indexOf("--effort") + 1], "high");
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 // A background command ending woke the conversation after its turn was
@@ -430,7 +430,7 @@ test("a conversation that starts answering with no turn asked is closed", async 
   pretend.wake(0);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(pretend.started[0]!.killed, true);
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("factory agents run without background tasks", () => {
@@ -449,7 +449,7 @@ test("a conversation that goes on working after its answer, with no turn asked, 
   pretend.work(0);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(pretend.started[0]!.killed, true);
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("closing Claude Code ends what it started too: its whole process group", async (t) => {

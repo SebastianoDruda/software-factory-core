@@ -65,6 +65,6 @@ test("the hub, as it starts, takes away the unused copy of a stopped project and
     // The running project's factory noted its folder, for later.
     assert.ok(notedFolders(kobbleHome()).includes(running));
   } finally {
-    await started.stop();
+    await started.stop("The test is done");
   }
 });

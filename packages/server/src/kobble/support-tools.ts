@@ -14,6 +14,7 @@ import { COACH_HEADER } from "../coach/setup-tools.ts";
 import { answerMcp, toolAnswer } from "../mcp.ts";
 import { type Button, button, type Press } from "./support-buttons.ts";
 import { healthOf } from "./support-health.ts";
+import { logTool } from "./support-log-tool.ts";
 import { sendToKobble } from "./support-kobble.ts";
 import { pagePath, placeIn, SHOWN_PAGES } from "./support-places.ts";
 import { plugInto, READS, type SupportPlug } from "./support-plug.ts";
@@ -68,6 +69,7 @@ function serverFor(on: SupportTools): McpServer {
     },
     () => toolAnswer(() => healthOf(on.press)),
   );
+  logTool(server, on.press);
   plugInto(server, [...on.plugs, ownButtons(on.press)], on);
   return server;
 }

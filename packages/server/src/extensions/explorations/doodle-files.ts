@@ -1,7 +1,8 @@
 // What Doodle works from: its files (skill-folder.ts: the doodle/ folder
 // of the skills, and a project's own in factory/doodle/, which wins). The
 // code never reads meaning from them; it only says which of Kobble's tools
-// goes by which name there.
+// goes by which name there. The example cards are not given whole: each is
+// named with what it is for, and lies in factory/scratch to be opened.
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -18,6 +19,7 @@ import {
   type GuideFile,
   guideFiles,
   instructionsOf,
+  writeGuide,
 } from "../../skill-folder.ts";
 
 export const doodleFiles = (factory: string): GuideFile[] =>
@@ -28,12 +30,39 @@ const TOOL_NAMES = [
   "**call the Expert** is call_expert; **run the app** is run_app; **write the plan** is write_plan; **send or drop** is send and drop;",
   "**search** is Read, Grep, Glob, WebSearch and WebFetch. A card's look is the product's: its theme's colours and font are in every card's frame.",
   'Every frame also has the ready styles of the example cards: ways or screens beside each other go in class="side" (the card widens for them), a phone screen in class="phone", what goes wrong in class="bad" and what works in class="good".',
+  'A hand-drawn circle goes around what carries data-new="New", or data-here="Look here" for something there already that you talk about.',
 ].join("\n");
 
-export const doodleInstructionFiles = (factory: string): string =>
-  [TOOL_NAMES, instructionsOf(doodleFiles(factory)), kitsSuggest(factory)]
+const isCard = (one: GuideFile) => one.name.startsWith("cards/");
+
+export function doodleInstructionFiles(factory: string): string {
+  const files = doodleFiles(factory);
+  return [
+    TOOL_NAMES,
+    instructionsOf(files.filter((one) => !isCard(one))),
+    examplesList(factory, files.filter(isCard)),
+    kitsSuggest(factory),
+  ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+// The cards written where Doodle can open them, and each one's line: what its
+// first comment says.
+function examplesList(factory: string, cards: GuideFile[]): string {
+  const folder = join(factory, "scratch", "guides", "doodle");
+  if (existsSync(factory)) writeGuide(cards, folder);
+  return [
+    "<!-- cards/ -->",
+    "Example cards. Open one only when it helps with how something is made:",
+    ...cards.map((one) => {
+      const [, about = ""] = /^\s*<!--([\s\S]*?)-->/.exec(one.text) ?? [];
+      const path = `\`${join(folder, one.name)}\``;
+      const line = about.replaceAll(/\s+/g, " ").trim();
+      return line ? `- ${path}: ${line}` : `- ${path}`;
+    }),
+  ].join("\n");
+}
 
 // The project's products, what each already says it uses and what their kits
 // suggest for what many products need later. The uses are given here because,
@@ -62,6 +91,9 @@ function kitsSuggest(factory: string): string {
 // A very long blueprint is cut, so the instructions stay a size a turn takes.
 const BLUEPRINT_AT_MOST = 12_000;
 
+// The sections given whole; of the others only the names.
+const KEPT = new Set(["what must always work", "libraries"]);
+
 function usesOf(project: string, folder: string): string {
   const packages = dependenciesIn(join(folder, "package.json"));
   const depends =
@@ -73,31 +105,58 @@ function usesOf(project: string, folder: string): string {
   return [depends, ...blueprintShown(project, pages)].join("\n\n");
 }
 
-// BLUEPRINT.md and the pages it links to, cut together; a linked page that
-// no longer fits is named, so Doodle can open it.
+// What Doodle needs of BLUEPRINT.md and the pages it links to: the opening
+// words, what must always work and the libraries, and by name what else there
+// is, to open when the talk needs it.
 function blueprintShown(project: string, pages: BlueprintPage[]): string[] {
   let room = BLUEPRINT_AT_MOST;
-  const shown: string[] = [];
-  const left: string[] = [];
-  for (const [index, page] of pages.entries()) {
+  return pages.map((page, index) => {
     const path = relative(project, page.file);
-    if (room <= 0) {
-      left.push(`\`${path}\``);
-      continue;
-    }
-    const whole = page.text.trim();
+    const { opening, sections } = partsOf(page.text);
+    const kept = sections.filter((one) => KEPT.has(one.name.toLowerCase()));
+    const others = sections.filter((one) => !kept.includes(one));
+    const whole = [index === 0 ? opening : "", ...kept.map((one) => one.text)]
+      .filter(Boolean)
+      .join("\n\n");
     const rest =
       whole.length > room
         ? `\n\n(Cut here: read \`${path}\` for the rest.)`
         : "";
     const text = `${whole.slice(0, room)}${rest}`;
-    const title = index === 0 ? "Its BLUEPRINT.md" : `Its linked \`${path}\``;
-    shown.push(`${title}:\n\n${text.replace(/^#/gm, "###")}`);
-    room -= whole.length;
+    room = Math.max(0, room - whole.length);
+    const title =
+      index === 0 ? `Its BLUEPRINT.md (\`${path}\`)` : `Its linked \`${path}\``;
+    const names = others.map((one) => one.name).join(", ");
+    return [
+      `${title}:`,
+      text.replace(/^#/gm, "###"),
+      names ? `Also in it, open it when the talk needs one: ${names}.` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  });
+}
+
+// A page's words before its first `##` heading, and each of those parts.
+function partsOf(page: string): {
+  opening: string;
+  sections: { name: string; text: string }[];
+} {
+  const parts: string[][] = [[]];
+  let fenced = false;
+  for (const line of page.split(/\r?\n/)) {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    if (!fenced && line.startsWith("## ")) parts.push([]);
+    parts.at(-1)?.push(line);
   }
-  if (left.length > 0)
-    shown.push(`Left out here, open them when needed: ${left.join(", ")}.`);
-  return shown;
+  const [opening = [], ...rest] = parts;
+  return {
+    opening: opening.join("\n").trim(),
+    sections: rest.map((lines) => ({
+      name: (lines[0] ?? "").slice(3).trim(),
+      text: lines.join("\n").trim(),
+    })),
+  };
 }
 
 function dependenciesIn(file: string): string[] {
@@ -124,7 +183,7 @@ function suggestedBy(kit: Kit | undefined): string[] {
 // as they were when a talk started, so a line written since goes here.
 export function ownPagesNow(factory: string): string[] {
   const own = doodleFiles(factory).filter(
-    (one) => one.own && one.name.endsWith(".md"),
+    (one) => one.own && !isCard(one) && one.name.endsWith(".md"),
   );
   if (own.length === 0) return [];
   return [

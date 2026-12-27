@@ -89,6 +89,26 @@ test("in a browser, Doodle's notes mark the new part and its tag covers no words
       assert.deepEqual(got.tags, ["? Delivery day"]);
     });
 
+    await t.test("a mark with no words of its own says it once", async () => {
+      const got = await open(
+        `<p data-new="New">Evening slot</p><p style="margin-top:60px" data-here="Look here">Basket</p>`,
+      );
+      assert.deepEqual(got.tags, ["New", "Look here"]);
+      assert.deepEqual(got.covered, []);
+    });
+
+    await t.test(
+      "with no room beside words the tag is left out, never laid over them",
+      async () => {
+        const row = `<div>${"Sourdough and oat milk every morning ".repeat(6)}</div>`;
+        const got = await open(
+          `<div style="line-height:1;margin:-12px">${row}<div data-new="Evening slot">${row}</div>${row}</div>`,
+        );
+        assert.equal(got.lines, 1);
+        assert.deepEqual(got.covered, []);
+      },
+    );
+
     await t.test('an older mark that says "New:" says it once', async () => {
       const got = await open(`<p data-new="New: evening slot">Evening</p>`);
       assert.deepEqual(got.tags, ["New: evening slot"]);

@@ -1,0 +1,17 @@
+// Claude Code as a program: how it is started, kept open and read.
+export { claudeCommand, commandProblem } from "./claude-command.ts";
+export {
+  agentEnv,
+  SHELL_LIMIT_MS,
+  WarmClaude,
+  type Child,
+  type Start,
+} from "./warm.ts";
+export {
+  addsText,
+  readEvent,
+  replySoFar,
+  resultOf,
+  type ClaudeResult,
+  type Refusal,
+} from "./events.ts";

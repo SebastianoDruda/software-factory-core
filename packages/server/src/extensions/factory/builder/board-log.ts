@@ -1,0 +1,31 @@
+// Bolt switched on or off and by whom, and why it holds, in Kobble's log.
+
+import { logEvent } from "@software-factory/core";
+
+import type { Lane } from "./decide.ts";
+
+export function logSwitch(
+  project: string | undefined,
+  lane: Lane,
+  on: boolean,
+  by: string,
+): void {
+  const who = lane === "build" ? "Bolt" : "The coach in the cards";
+  logEvent({
+    what: "builder.switched",
+    why: `${who} was switched ${on ? "on" : "off"} ${by}`,
+    project,
+  });
+}
+
+export function logHold(project: string | undefined, why: string | null): void {
+  logEvent({
+    what: "builder.held",
+    why: why ?? "Bolt takes new cards again",
+    project,
+  });
+}
+
+export function logLeftOff(project: string | undefined): void {
+  logHold(project, "Bolt is switched off on this computer, as it was left");
+}

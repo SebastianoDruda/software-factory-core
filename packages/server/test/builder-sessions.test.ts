@@ -52,7 +52,7 @@ test("a builder that is not finished but not blocked goes on in the next session
       : "Everything is built and checked.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(9);
   assert.ok(card);
@@ -85,7 +85,7 @@ test("a builder that is not finished but not blocked goes on in the next session
     );
     assert.doesNotMatch(one.prompt, /The plan\./);
   }
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("a builder still not finished after 5 sessions stops, keeps its work unpushed, and asks a person", async () => {
@@ -111,7 +111,7 @@ test("a builder still not finished after 5 sessions stops, keeps its work unpush
     return "More to do.\nSTATUS: continue";
   });
   const { work, prs } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(12);
   assert.ok(card);
@@ -130,7 +130,7 @@ test("a builder still not finished after 5 sessions stops, keeps its work unpush
   assert.equal(session, 10);
   assert.match(firsts[5] ?? "", /## The card: #12 [\s\S]*The plan\./);
   assert.match(firsts[6] ?? "", /## Go on: card #12/);
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("a builder that is blocked after an unfinished session stops the card at once", async () => {
@@ -155,13 +155,13 @@ test("a builder that is blocked after an unfinished session stops the card at on
       : ownerQuestion("Can you grant access to the test account?", true);
   });
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(13);
   assert.ok(card);
   assert.equal(session, 2);
   assert.equal(readNote(card.comments.at(-1)?.body ?? ""), "blocked");
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 test("a builder that says it is not finished but adds nothing twice in a row is stopped", async () => {
@@ -187,7 +187,7 @@ test("a builder that says it is not finished but adds nothing twice in a row is 
     return "More to do.\nSTATUS: continue";
   });
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(11);
   assert.ok(card);
@@ -196,7 +196,7 @@ test("a builder that says it is not finished but adds nothing twice in a row is 
   assert.equal(card.stage, "backlog");
   assert.equal(readNote(card.comments.at(-1)?.body ?? ""), "failed");
   assert.match(card.comments.at(-1)?.body ?? "", /added nothing/);
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
 });
 
 // The commit a branch is at where the code lives (the test's origin);

@@ -1,0 +1,78 @@
+// The runs a start of Kobble left open as it ended are closed before the
+// builder takes a card again, and each one's card said in the log: cut off,
+// at which step, and why.
+
+import { basename } from "node:path";
+
+import { kobbleHome, logEvent, logOpen } from "@software-factory/core";
+
+import { endOf, isRunning, type KobbleEnd } from "../../../log/life.ts";
+import { type CardRun, readRuns, runsFileIn, saveRuns } from "./build-runs.ts";
+import { withRunsLock } from "./run-lock.ts";
+
+export function closeRunsCutOff(
+  project: string,
+  copies: string,
+  now: Date = new Date(),
+  home: string = kobbleHome(),
+): void {
+  // A command or a test without a log tells nothing apart.
+  if (!logOpen()) return;
+  const why = new Map<string | undefined, string>();
+  const cut = closeCutRuns(runsFileIn(copies), {
+    running: (run) => isRunning(home, run),
+    endOf: (run, seen) => {
+      const end = endOf(home, run, seen);
+      why.set(run, end.why);
+      return end;
+    },
+    now,
+  });
+  for (const run of cut)
+    logEvent({
+      what: "card.cut-off",
+      why: why.get(run.kobble) ?? "Kobble ended",
+      project: basename(project),
+      card: run.card,
+      step: run.steps.at(-1)?.step,
+      outcome: "cut off",
+    });
+}
+
+// Closes every run a start of Kobble left open as it ended: cut off, when
+// and by what, the step it was on stopped. A run the owner paused stays open
+// (holds.ts), and so does one of a Kobble that still runs.
+export function closeCutRuns(
+  file: string,
+  options: {
+    running: (run: string) => boolean;
+    endOf: (run: string | undefined, seen: string) => KobbleEnd;
+    now: Date;
+  },
+): CardRun[] {
+  return withRunsLock(file, () => {
+    const runs = readRuns(file);
+    const cut = runs.filter((run) => {
+      const last = run.steps.at(-1);
+      if (run.ended !== null || last?.reason === "owner-paused") return false;
+      return !(run.kobble && options.running(run.kobble));
+    });
+    for (const run of cut) closeCut(run, options.endOf);
+    if (cut.length > 0) saveRuns(file, runs, options.now);
+    return cut;
+  });
+}
+
+function closeCut(
+  run: CardRun,
+  endOf: (run: string | undefined, seen: string) => KobbleEnd,
+): void {
+  const last = run.steps.at(-1);
+  const end = endOf(run.kobble, last?.ended ?? last?.at ?? run.started);
+  run.ended = end.at;
+  run.cutOff = { at: end.at, cause: end.cause };
+  if (last?.outcome !== "now") return;
+  last.outcome = "stopped";
+  last.reason = "interrupted";
+  last.ended = end.at;
+}

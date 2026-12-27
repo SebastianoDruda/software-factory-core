@@ -30,7 +30,7 @@ for (const point of ["settle", "tests", "fix"] as const) {
     const reached = stage.gates.close(point);
     stage.work.merges.add(2, true);
     await reached;
-    stage.work.merges.stop(2);
+    stage.work.merges.stop(2, "The test is done");
     stage.gates.open(point);
     await settled(stage.work);
 
@@ -50,9 +50,9 @@ test("Stop while merging is refused; a waiting merge is taken out of line", asyn
   await reached;
   assert.equal(stage.work.merges.of(2)?.phase, "merging");
   assert.throws(() => {
-    stage.work.merges.stop(2);
+    stage.work.merges.stop(2, "The test is done");
   }, Refused);
-  stage.work.merges.stop(3);
+  stage.work.merges.stop(3, "The test is done");
   stage.gates.open("merge");
   await settled(stage.work);
 

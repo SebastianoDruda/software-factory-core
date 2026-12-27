@@ -35,7 +35,7 @@ bring kits and extensions of its own. The start is `startFactory` in
    // started.address: http://localhost:<port>
    // started.token: its app token, for the API under /api/app/
    // (Authorization: Bearer <token>; decision 0019)
-   await started.stop(); // its parts, background work and agents stop
+   await started.stop("the app closes"); // why, for Kobble's log; its parts, background work and agents stop
    ```
 
    What keeps it from starting comes back in `problems`, in plain words: no

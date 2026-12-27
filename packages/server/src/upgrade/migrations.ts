@@ -4,19 +4,14 @@
 // have to make by hand comes with one here; what a migration cannot decide
 // alone, it leaves to the owner, said in a line.
 
-import { spawnSync } from "node:child_process";
-import { join, relative } from "node:path";
+import { join } from "node:path";
 
 import {
   type Extension,
-  IGNORED_SIGNALS,
   ignoreAllFactoryKeeps,
-  ignoreSignals,
   type Kit,
   saveCompany,
 } from "@software-factory/core";
-
-import { GIT } from "@software-factory/knowledge-base";
 
 import { trackedWith } from "../extension-switch.ts";
 import { moveOut } from "./move-out.ts";
@@ -37,6 +32,8 @@ import {
   replaceIn,
 } from "./file-edits.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
+import { kitLogsSaid } from "./kit-logs.ts";
+import { signalsOutOfGit } from "./signals-out.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
@@ -287,27 +284,13 @@ export const MIGRATIONS: Migration[] = [
       "The project's shared memory (factory/memory/), with what the Expert and Sieve had learned",
     run: sharedMemory,
   },
+  {
+    version: "0.16.11",
+    about:
+      "Products keep a log of what they do when nobody watches: suggested for their lint",
+    run: kitLogsSaid,
+  },
 ];
-
-// The factory's .gitignore names the signal files' folder; signal files
-// already in git are left to the owner, with the command that takes them out.
-function signalsOutOfGit({ project, root }: UpgradeContext): Migrated {
-  const done = ignoreSignals(root)
-    ? [`Added ${IGNORED_SIGNALS} to the factory's .gitignore.`]
-    : [];
-  const tracked = spawnSync(
-    GIT,
-    ["ls-files", "--", join(relative(project, root), "kobble", "signals")],
-    { cwd: project, encoding: "utf8" },
-  );
-  const left =
-    tracked.status === 0 && tracked.stdout.trim() !== ""
-      ? [
-          `Signal files are tracked in git; remove them from git with \`git rm -r --cached ${relative(project, root)}/kobble/signals\` (the files stay on this computer).`,
-        ]
-      : [];
-  return { done, left };
-}
 
 export { companyOf } from "./company-of.ts";
 

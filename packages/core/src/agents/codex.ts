@@ -65,9 +65,10 @@ export class Codex implements Claude {
     return true;
   }
 
-  interrupt(session: string): boolean {
+  interrupt(session: string, why: string): boolean {
     const active = this.active.get(session);
     if (!active?.turnId) return false;
+    active.server.why = why;
     void active.server
       .request("turn/interrupt", {
         threadId: active.threadId,
@@ -77,8 +78,12 @@ export class Codex implements Claude {
     return true;
   }
 
-  stop(): void {
-    for (const active of this.active.values()) active.server.close();
+  stop(why: string): void {
+    for (const active of this.active.values()) {
+      active.server.why = why;
+      active.server.close();
+      active.server.saidEnded(null);
+    }
     this.active.clear();
   }
 

@@ -284,10 +284,10 @@ function homeBlocks(view: WorkView | null): Record<string, unknown> {
 function workRoutes(work: ConnectedWork): Record<string, Route> {
   return {
     "POST /api/builder": (body) => {
-      work.orRefuse().switch("build", on(body));
+      work.orRefuse().switch("build", on(body), "on the Factory page");
     },
     "POST /api/coach-in-cards": (body) => {
-      work.orRefuse().switch("chat", on(body));
+      work.orRefuse().switch("chat", on(body), "on the Factory page");
     },
     "POST /api/work/refresh": () => work.orRefuse().refresh(),
     "POST /api/work/answer": (body) => {

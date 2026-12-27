@@ -6,7 +6,7 @@
 // factory's page (app/server.ts); a release made is told on the page's
 // stream.
 
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import {
   type Claude,
@@ -244,7 +244,11 @@ function shippingRoutes(page: Page): Record<string, Route> {
         releases,
         main,
         comingOf(main, parcel),
-        { number: field(body, "number"), seen: field(body, "seen") },
+        {
+          number: field(body, "number"),
+          seen: field(body, "seen"),
+          project: basename(hook.options.project),
+        },
         tellRaising,
       );
       parcel.unpack();

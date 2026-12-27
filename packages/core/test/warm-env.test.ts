@@ -50,5 +50,5 @@ test("Claude Code gets the run's settings, and starts again when they change", a
   const moved = { ...env, FACTORY_PORT: "20200" };
   await warm.run({ ...run, env: moved, session: { id: "s", resume: true } });
   assert.deepEqual(pretend.envs, [env, moved]);
-  warm.stop();
+  warm.stop("The test is done");
 });
