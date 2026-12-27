@@ -100,7 +100,7 @@ Sieve reads only a short summary of each run, and has no tools.
 
 | Part           | Where                                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Server         | `packages/server/src/extensions/factory/looking-back/`: `traces.ts`, `look-back.ts`, `public-text.ts`, `looking-back.ts` |
+| Server         | `packages/server/src/extensions/factory/looking-back/`: `traces.ts`, `slept.ts`, `look-back.ts`, `public-text.ts`, `looking-back.ts` |
 | Team's words   | `packages/server/src/feedback/team-words.ts`, shared with what Sprocket sends                                            |
 | Kobble's board | `FeedbackBoard` in `packages/server/src/feedback/board.ts`                                                               |
 | Page           | `packages/dashboard/src/extensions/factory/`: `looking-back-found.tsx` (on the card), `looking-back-setting.tsx`         |
