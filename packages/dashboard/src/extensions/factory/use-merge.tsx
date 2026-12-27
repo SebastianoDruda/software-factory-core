@@ -84,10 +84,10 @@ function MergeAsk({
         </ul>
       )}
       <div className="flex gap-2">
-        <Button size="pill" onClick={onYes}>
+        <Button size="sm" onClick={onYes}>
           {t("factory.proof.anyway")}
         </Button>
-        <Button size="pill" variant="outline" onClick={onCancel}>
+        <Button size="sm" variant="ring" onClick={onCancel}>
           {t("factory.proof.cancel")}
         </Button>
       </div>

@@ -31,7 +31,7 @@ export function LiveAppCard() {
           </p>
           <Button
             variant="ring"
-            size="pill-sm"
+            size="sm"
             className="w-fit"
             onClick={() => {
               setProblem(null);

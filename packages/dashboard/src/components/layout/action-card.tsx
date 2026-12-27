@@ -14,7 +14,9 @@ import { cardPath, signalPath } from "@/lib/routes";
 // Signals keep their number in an id (S-0212): the card says #212.
 const numberOfSignal = (id: string) => Number(id.replace(/^\D+/, "")) || id;
 
-export function ActionCard({ did }: Readonly<{ did: Did }>) {
+export function ActionCard({
+  did,
+}: Readonly<{ did: Exclude<Did, { kind: "handoff" }> }>) {
   const t = useTranslation().t;
   const signal = did.kind === "signal";
   const Icon = signal ? Flag : CirclePause;
@@ -33,7 +35,7 @@ export function ActionCard({ did }: Readonly<{ did: Did }>) {
           <p className="truncate text-muted-foreground">{did.detail}</p>
         )}
       </div>
-      <Button size="pill-sm" variant="outline" asChild>
+      <Button size="sm" variant="ring" asChild>
         <Link to={signal ? signalPath(did.id) : cardPath(did.number)}>
           <ArrowRight aria-hidden className="size-3.5" />
           {t("support.did.open")}

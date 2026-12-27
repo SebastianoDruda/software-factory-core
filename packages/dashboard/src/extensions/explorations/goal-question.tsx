@@ -3,6 +3,9 @@
 // change and agree on. Agreed, the card goes on with it. Talking it over
 // first is the conversation beside it.
 
+import { cn } from "@/lib/utils";
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -67,10 +70,12 @@ function GoalQuestion({
         )}
         <label className="grid gap-1">
           <span className="text-[12.5px] font-semibold text-muted-foreground">
-            {t("explore.goal.suggested")}
+            {t("explore.goal.answer")}
+            <SuggestedBadge className="ml-1.5" />
           </span>
           <Textarea
             value={goal}
+            className={cn(suggestedFrame(true, goal !== question.suggested))}
             onChange={(event) => {
               setGoal(event.target.value);
             }}
@@ -78,13 +83,14 @@ function GoalQuestion({
         </label>
         <div>
           <Button
-            size="pill-sm"
+            size="sm"
             busy={pending}
             disabled={pending || goal.trim() === ""}
             onClick={() => {
               onAgree(goal);
             }}
           >
+            <Check aria-hidden />
             {t("explore.goal.agree")}
           </Button>
         </div>

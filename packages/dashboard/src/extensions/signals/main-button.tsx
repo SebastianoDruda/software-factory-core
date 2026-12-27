@@ -50,7 +50,7 @@ export function MainButton({
   const { route, who, words, short } = useMainWords(group, doing);
   return (
     <Button
-      size="pill-sm"
+      size="sm"
       variant={quiet ? "ghost" : "default"}
       busy={doing === "handoff"}
       disabled={disabled}

@@ -49,7 +49,7 @@ export function OnSimulator({
   };
   return (
     <div className="grid justify-items-center gap-2">
-      <Button size="pill" variant="outline" busy={busy} onClick={press}>
+      <Button size="sm" variant="ring" busy={busy} onClick={press}>
         <MonitorSmartphone aria-hidden />
         {t("phone.open")}
       </Button>
@@ -59,7 +59,7 @@ export function OnSimulator({
           {simulator.ready.map((platform) => (
             <Button
               key={platform}
-              size="pill-sm"
+              size="sm"
               onClick={() => {
                 open(platform);
               }}

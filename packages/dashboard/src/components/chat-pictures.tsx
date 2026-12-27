@@ -146,9 +146,9 @@ export function PictureButton({
     <>
       <Button
         type="button"
-        size="icon-sm"
+        size="icon"
         variant="ghost"
-        className="rounded-full text-muted-foreground"
+        className="text-muted-foreground"
         aria-label={t("chat.pictures.add")}
         title={t("chat.pictures.add")}
         disabled={pictures.full}

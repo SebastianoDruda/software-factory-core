@@ -86,6 +86,13 @@ function Said({
         waiting: message.waiting,
       }))}
       writing={support.writing}
+      handOffs={{
+        states: support.handOffs,
+        again: (id) =>
+          post("/api/kobble/support/hand-off-again", { id }).catch(
+            () => undefined,
+          ),
+      }}
       status={support.activity ?? t("support.thinking")}
       onSay={(text) =>
         post("/api/kobble/support", { text, page }).catch(() => undefined)

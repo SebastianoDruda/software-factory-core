@@ -71,7 +71,7 @@ function Field({
           placeholder={placeholder}
           {...markOf(state, problem)}
           {...field}
-          className="h-10 rounded-xl border border-border bg-card px-3 text-[13px] text-foreground outline-none placeholder:text-faint focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive"
+          className="h-8 rounded-lg border border-border bg-card px-3 text-[13px] text-foreground outline-none placeholder:text-faint focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive"
         />
       </label>
       <FieldProblem id={problem} field={state} />
@@ -149,7 +149,7 @@ function ConnectCard({ app }: Readonly<{ app: string }>) {
         </p>
       )}
       <div className="flex items-center gap-2.5">
-        <Button type="submit" size="pill" disabled={busy || !isValid}>
+        <Button type="submit" disabled={busy || !isValid}>
           <Plug aria-hidden />
           {busy ? t("signals.connect.checking") : t("signals.connect.connect")}
         </Button>
@@ -243,7 +243,6 @@ export function AllQuiet({
         </div>
         <Button
           variant="ring"
-          size="pill-sm"
           className="mt-2.5"
           onClick={() => {
             setHandled(!handled);

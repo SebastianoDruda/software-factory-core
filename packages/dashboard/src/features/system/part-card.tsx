@@ -141,11 +141,10 @@ function PartButtons({
     onPress(`/api/parts/${encodeURIComponent(part.id)}/${action}`);
   const t = useTranslation().t;
   if (!part.canStart && !part.canStop && !part.phone) return null;
-  const look = "h-7 rounded-lg px-2.5 text-xs font-normal";
   return (
     <div className="flex flex-wrap gap-1.5">
       {part.canStart && (
-        <Button variant="outline" className={look} onClick={press("start")}>
+        <Button size="sm" variant="ring" onClick={press("start")}>
           <Play aria-hidden />
           {part.light === "problem"
             ? t("system.part.tryAgain")
@@ -154,11 +153,11 @@ function PartButtons({
       )}
       {part.canStop && (
         <>
-          <Button variant="outline" className={look} onClick={press("restart")}>
+          <Button size="sm" variant="ring" onClick={press("restart")}>
             <RotateCw aria-hidden />
             {t("system.part.restart")}
           </Button>
-          <Button variant="outline" className={look} onClick={press("stop")}>
+          <Button size="sm" variant="ring" onClick={press("stop")}>
             <Square aria-hidden />
             {t("system.part.stop")}
           </Button>

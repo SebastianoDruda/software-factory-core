@@ -35,7 +35,7 @@ import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
 import { namesDoodle } from "./who-spoke";
-import { SentLine, ShowMe } from "./chat-lines";
+import { Sent, ShowMe } from "./chat-lines";
 
 type Spoken = ExplorationPage["talk"]["messages"][number];
 
@@ -108,7 +108,6 @@ export function Messages({
         </ChatTurn>
       )}
       <ShowMe page={page} />
-      <SentLine page={page} />
       <ProposedRules rules={page.rules} />
       {(talk.problem ?? refused) && (
         <ChatTurn id="problem">
@@ -119,6 +118,7 @@ export function Messages({
           />
         </ChatTurn>
       )}
+      <Sent page={page} />
     </Chat>
   );
 }

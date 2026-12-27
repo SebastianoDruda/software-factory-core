@@ -48,10 +48,10 @@ export function Confirm({
           ))}
         </DialogDescription>
         <div className="flex justify-end gap-2">
-          <Button variant="ring" size="pill" onClick={onClose}>
+          <Button variant="ring" onClick={onClose}>
             {t("market.cancel")}
           </Button>
-          <Button size="pill" onClick={() => answer(question, onClose)}>
+          <Button onClick={() => answer(question, onClose)}>
             {question?.yes}
           </Button>
         </div>

@@ -12,6 +12,7 @@ import {
   type SignalRow,
   type SignalsView,
 } from "@/api/client";
+import { Button } from "@/components/ui/button";
 import { KoboldHead } from "@/components/kobold-face";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { KOBOLDS } from "@/lib/kobolds";
@@ -20,7 +21,6 @@ import { AddButton } from "./add-button";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { ReadyRow } from "./ready-row";
-import { PillButton } from "./sieve-bits";
 import { SievePanel } from "./sieve-panel";
 import { Things } from "./sieve-things";
 import { SourceChips } from "./source-chips";
@@ -99,15 +99,15 @@ export function SieveView({
         right={
           <>
             {right}
-            <PillButton
-              tone="outline"
+            <Button
+              variant="ring"
               onClick={() => {
                 setPanel(true);
               }}
             >
               <KoboldHead size={18} hat={sieve?.hat} color={sieve?.color} />
               {t("signals.sieve.name")}
-            </PillButton>
+            </Button>
             <AddButton onClick={onAdd} />
           </>
         }

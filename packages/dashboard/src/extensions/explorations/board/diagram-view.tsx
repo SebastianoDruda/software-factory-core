@@ -116,7 +116,7 @@ function ZoomButtons({
       >
         <Plus aria-hidden />
       </Button>
-      <Button variant="ring" size="pill-sm" onClick={fit}>
+      <Button variant="ring" size="sm" onClick={fit}>
         <Scan aria-hidden />
         {t("explore.board.zoomFit")}
       </Button>

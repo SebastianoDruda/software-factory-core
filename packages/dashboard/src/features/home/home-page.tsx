@@ -126,7 +126,6 @@ function ArrangeActions({
       {arranging && (
         <Button
           variant="ghost"
-          size="pill"
           className="text-muted-foreground"
           onClick={onReset}
         >
@@ -135,7 +134,7 @@ function ArrangeActions({
         </Button>
       )}
       {arranging && (
-        <Button variant="ring" size="pill" onClick={onAdd}>
+        <Button variant="ring" onClick={onAdd}>
           <Plus aria-hidden />
           {t("home.arrange.add")}
         </Button>

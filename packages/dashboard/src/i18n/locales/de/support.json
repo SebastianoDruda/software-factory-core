@@ -22,5 +22,21 @@
     "open": "Öffnen"
   },
   "carryOn": "Weiter mit dem, was du mir erzählt hast",
-  "askAnything": "Frag etwas"
+  "askAnything": "Frag etwas",
+  "handOffCard": {
+    "sendingTitle": "Unterwegs zu Bolt",
+    "sending": "Du kannst das schließen. Es dauert ein, zwei Minuten.",
+    "doneTitle": "An Bolt übergeben",
+    "done": "#{{number}} ist in „Zu erledigen“.",
+    "doneParts_one": "{{count}} Karte ab #{{number}} ist in „Zu erledigen“.",
+    "doneParts_other": "{{count}} Karten ab #{{number}} sind in „Zu erledigen“.",
+    "building": "#{{number}} wird schon gebaut und blieb, wie sie ist.",
+    "questionTitle": "Bolt braucht zuerst eine Antwort",
+    "planned": "#{{number}} ist geplant: Sie wartet, bis du sie hineinlässt.",
+    "failedTitle": "Nicht übergeben",
+    "planSafe": "Dein Plan ist gespeichert.",
+    "signalSafe": "Dein Signal ist noch da.",
+    "open": "Öffnen",
+    "tryAgain": "Erneut versuchen"
+  }
 }

@@ -70,9 +70,9 @@ export function DocsAsk({ page }: DocsAskProps) {
               ? t("explore.docsAsk.about", { name: page.title })
               : t("explore.docsAsk.placeholder")
           }
-          className="h-9 min-w-0 flex-[1_1_200px] bg-transparent text-sm outline-none placeholder:text-muted-foreground sm:text-[15px]"
+          className="h-8 min-w-0 flex-[1_1_200px] bg-transparent text-sm outline-none placeholder:text-muted-foreground sm:text-[15px]"
         />
-        <Button type="submit" size="pill" className="ml-auto" busy={starting}>
+        <Button type="submit" className="ml-auto" busy={starting}>
           <Send aria-hidden className="size-[15px]" />
           {t("explore.docsAsk.send")}
         </Button>

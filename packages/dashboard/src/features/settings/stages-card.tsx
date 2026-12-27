@@ -107,7 +107,6 @@ function Clash({
           <Button
             key={answer.label}
             variant="ring"
-            size="pill"
             onClick={() => onAnswer(answer.ids)}
           >
             <Check aria-hidden />

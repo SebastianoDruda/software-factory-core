@@ -26,6 +26,7 @@ rebuilds its page: only a Kobble on disk that is not the one running does.
 It waits until no kobold is at work in any project, one place deciding for
 all of them (`packages/server/src/updates/restarts.ts`,
 [decision 0060](../../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
+A plan being handed off counts too, though no kobold may be writing then.
 Meanwhile every project's sidebar says "The new Kobble starts when the
 kobolds are done", with the projects and cards waited for, and `restarts.log`
 in Kobble's home folder says why, before Kobble ends.

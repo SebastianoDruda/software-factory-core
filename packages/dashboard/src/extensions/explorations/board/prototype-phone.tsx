@@ -160,12 +160,8 @@ function phoneButton({
   return (
     <Button
       size={compact ? "icon-sm" : "sm"}
-      variant="outline"
-      className={cn(
-        "nodrag",
-        compact ? "size-[30px]" : "self-start",
-        on && ON_PHONE,
-      )}
+      variant="ring"
+      className={cn("nodrag", !compact && "self-start", on && ON_PHONE)}
       aria-label={compact ? words : undefined}
       onClick={onClick}
     >

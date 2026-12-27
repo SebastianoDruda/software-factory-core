@@ -14,7 +14,7 @@ import {
 } from "../src/extensions/factory/builder/protocol.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import { finishedCards } from "../src/extensions/explorations/hand-off-cards.ts";
-import { handOffAnswer } from "../src/extensions/explorations/hand-off-result.ts";
+import { outcomeOf } from "../src/extensions/explorations/hand-off-result.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { githubAddOn } from "../src/extensions/github/index.ts";
 import { BOARD, pretendGitHub } from "./pretend-github.ts";
@@ -220,11 +220,12 @@ test("handing off an idea whose plan leaves a decision: the card is in the backl
           ? ["#52 asks Which currency?", "#52 to backlog"]
           : ["#52 to todo"],
       );
-      const said = handOffAnswer(handed, 60);
-      if (asked) {
-        assert.match(said, /not in To do/);
-        assert.match(said, /#52 asks: Which currency\?/);
-      } else assert.match(said, /in To do: the builder takes it from there/);
+      assert.deepEqual(
+        outcomeOf(handed),
+        asked
+          ? { state: "question", card: 52, question: "Which currency?" }
+          : { state: "done", card: 52 },
+      );
       assert.equal(
         factory.store.get("explorations", "X-1")?.status,
         "handed-off",

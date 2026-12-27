@@ -6,6 +6,8 @@
 
 **Use it for:** It worked, and the result is somewhere else.
 
+**Instead:** for something that went wrong on this thing, a [problem box](problem-box.md).
+
 ## Examples
 
 ```tsx example: Where it went, with a link
@@ -34,6 +36,10 @@
   Handing off, please wait
 </div>
 ```
+
+## Sizes and kinds
+
+One kind, at the bottom of the window (`toast` from Sonner).
 
 ## Rules
 

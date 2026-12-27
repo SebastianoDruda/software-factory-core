@@ -52,8 +52,8 @@ export function VoiceView({
         {status.retry && (
           <Button
             type="button"
-            variant="outline"
-            className="ml-auto h-9 rounded-full px-3.5 text-[13px]"
+            variant="ring"
+            className="ml-auto"
             onClick={() => {
               call.start();
             }}
@@ -64,12 +64,8 @@ export function VoiceView({
         )}
         <Button
           type="button"
-          variant="outline"
-          className={
-            status.retry
-              ? "h-9 rounded-full px-3.5 text-[13px]"
-              : "ml-auto h-9 rounded-full px-3.5 text-[13px]"
-          }
+          variant="ring"
+          className={status.retry ? undefined : "ml-auto"}
           onClick={onEnd}
         >
           {ended ? <X aria-hidden /> : <PhoneOff aria-hidden />}

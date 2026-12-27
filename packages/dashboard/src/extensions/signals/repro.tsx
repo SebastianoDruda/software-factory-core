@@ -44,7 +44,7 @@ export function ReproOf({ signal }: Readonly<{ signal: SignalRow }>) {
           </p>
         ))}
         <Button
-          variant="outline"
+          variant="ring"
           size="sm"
           className="self-start"
           onClick={() => {

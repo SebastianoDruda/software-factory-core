@@ -34,6 +34,8 @@ export type GoalQuestion = {
 };
 
 export type IdeasPlug = {
+  // True while a plan is being handed off: the factory is at work.
+  busy: () => boolean;
   // Every exploration, in the order of their ids.
   all: () => Exploration[];
   // A new idea, waiting to be explored; refused with why when it does not

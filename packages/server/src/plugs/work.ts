@@ -6,6 +6,7 @@
 // to try a bug out in).
 
 import type { WorkView } from "../api.ts";
+import type { Card } from "../cards/cards.ts";
 
 // A copy of the product to try a bug out in (`inCopy`): where it is, where
 // a browser's pictures go inside it, and what the agent is told about the
@@ -28,6 +29,9 @@ export type WorkPlug = {
   // refused without a board.
   answer: (number: number, text: string) => Promise<void>;
   refresh: () => void;
+  // Cards just put on the board (a hand-off's): shown on the Factory page
+  // at once, and the board is read again.
+  placed: (cards: Card[]) => void;
   // The board's ideas: open cards in its Backlog or in no column.
   ideas: () => BoardIdea[];
   // The column of an issue ("#41") on the board, in words; none when the

@@ -1,6 +1,7 @@
 // The bar over an exploration: back, its title, the Plan button, Drop and
 // Send it to be built. An agent's panel opens from its name in the chat.
 
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Archive, ChevronLeft, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -48,7 +49,6 @@ function HandOffButton({
         </span>
       )}
       <Button
-        size="pill-sm"
         busy={busy}
         disabled={missing !== null || pending !== null || page.handingOff}
         aria-describedby={missing ? "hand-off-missing" : undefined}
@@ -83,6 +83,9 @@ export function TopBar({
   const t = useTranslation().t;
   const { exploration } = page;
   const open = exploration.status === "exploring";
+  // On its way, the plan is neither dropped nor sent again: where it is
+  // stands in their place.
+  const sending = exploration.handOff?.state === "sending";
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border bg-card px-6 py-4 max-sm:px-4 max-sm:py-3">
       <Link
@@ -101,15 +104,18 @@ export function TopBar({
       >
         {exploration.title}
       </span>
-      <UnfinishedHandOff exploration={exploration} />
+      <UnfinishedHandOff
+        exploration={exploration}
+        handingOff={page.handingOff}
+      />
       {/* The plan stays once it is sent; only Send is replaced by where it
           went. */}
       <PlanSwitch plan={page.plan} showing={plan} onSwitch={onPlan} />
-      {open ? (
+      {sending && <Where>{t("explore.onItsWay")}</Where>}
+      {!sending && open && (
         <>
           <Button
             variant="ring"
-            size="pill-sm"
             busy={pending === "drop"}
             disabled={pending !== null}
             onClick={() => {
@@ -125,13 +131,23 @@ export function TopBar({
             <HandOffButton page={page} press={press} pending={pending} />
           )}
         </>
-      ) : (
-        <span className="inline-flex h-[22px] items-center rounded-md bg-wash px-2.5 text-xs font-medium text-wash-foreground">
+      )}
+      {!sending && !open && (
+        <Where>
           {exploration.work
             ? t("explore.handedOffAs", { number: exploration.work })
             : t("explore.dropped")}
-        </span>
+        </Where>
       )}
     </div>
+  );
+}
+
+// Where the plan went, in place of the buttons.
+function Where({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <span className="inline-flex h-[22px] items-center rounded-md bg-wash px-2.5 text-xs font-medium text-wash-foreground">
+      {children}
+    </span>
   );
 }

@@ -2,6 +2,7 @@
 // or two (the rest behind Read more), the ready answers (a tap sends one), a
 // line for one's own words, and Ask Sprocket and Close card.
 
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import type { TFunction } from "i18next";
 import { Send, X } from "lucide-react";
 import { useState } from "react";
@@ -182,7 +183,6 @@ function Answering({
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          size="pill-sm"
           busy={sending !== null && sending.key === null}
           disabled={!sent || sending !== null}
           onClick={() => {
@@ -256,13 +256,18 @@ function Answers({
             }}
             className={cn(
               "flex items-start gap-2 rounded-xl border px-3 py-2 text-left text-[13px] transition-opacity hover:border-foreground/30",
-              suggested ? "border-blue/40 bg-blue/[0.06]" : "border-border",
+              "border-border",
+              suggestedFrame(
+                suggested,
+                sending !== null && sending !== pick.key,
+              ),
               busy && sending !== pick.key && "opacity-50",
             )}
           >
             <span className="grid flex-1 gap-0.5">
               <span className="font-medium">
                 <Markdown text={pick.answer} inline />
+                {suggested && <SuggestedBadge className="ml-1.5" />}
               </span>
               {pick.means && (
                 <span className="text-xs text-muted-foreground">
@@ -270,11 +275,6 @@ function Answers({
                 </span>
               )}
             </span>
-            {suggested && (
-              <span className="rounded-full bg-blue/10 px-1.5 py-0.5 text-[11px] font-medium text-blue">
-                {t("builder.stuck.suggested")}
-              </span>
-            )}
           </button>
         );
       })}
@@ -287,7 +287,6 @@ function AskSprocket({ one, said }: Readonly<{ one: Stuck; said: string }>) {
   const t = useTranslation().t;
   return (
     <Button
-      size="pill-sm"
       variant="ghost"
       onClick={() => {
         askSupport(

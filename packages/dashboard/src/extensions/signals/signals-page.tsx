@@ -9,6 +9,7 @@
 // With none: what the page is for while nothing ever came in (nothing-yet.tsx),
 // one quiet line once everything is sorted.
 
+import { PageHead } from "@/components/layout/page-head";
 import { Link, useNavigate } from "react-router";
 import { ChevronLeft } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -21,13 +22,14 @@ import { cn } from "@/lib/utils";
 import { SignalList } from "./signal-list";
 import { BeforeLaunch } from "./before-launch";
 import { Connecting, NoSignals } from "./no-signals";
-import { CARD, Head, Toast } from "@/components/page-bits";
+import { CARD } from "@/components/page-bits";
 import { SieveView } from "./sieve-view";
 import { AddButton } from "./add-button";
 import { AddInterview } from "./add-interview";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
-import { say, useSaid } from "./said";
+import { say } from "./said";
+import { useSaidToast } from "./said-toast";
 import { useSignals } from "@/api/use-signals";
 import { type Handed, useHanded } from "./use-handed";
 import { signalPath } from "@/lib/routes";
@@ -39,7 +41,7 @@ export function SignalsPage({
   testing,
 }: Readonly<{ open: string | null; app: string; testing: boolean }>) {
   const { data, problem } = useSignals();
-  const said = useSaid();
+  useSaidToast();
   const t = useTranslation().t;
   return (
     <>
@@ -54,14 +56,6 @@ export function SignalsPage({
           testing={testing}
           open={open}
           onSaid={say}
-        />
-      )}
-      {said && (
-        <Toast
-          text={said}
-          onOk={() => {
-            say(null);
-          }}
         />
       )}
     </>
@@ -125,9 +119,9 @@ function Body({
   return (
     <>
       {add}
-      <Head
+      <PageHead
         title={t("shell.pages.signals")}
-        right={
+        actions={
           <>
             {synced}
             {/* On the empty page, its own Add is the one button. */}

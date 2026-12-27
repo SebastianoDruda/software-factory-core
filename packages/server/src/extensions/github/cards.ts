@@ -2,34 +2,32 @@
 // that are issues of the connected repository (and carry the factory's label,
 // unless it takes in every card), each in the column of its Status field.
 
-import { withKept } from "@software-factory/core";
-
 import type { Stage, StageMap } from "../../api.ts";
 import { answer, type Cli, ownerOf } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
 import type { Card, CardDetail, Cards, CardType } from "../../cards/cards.ts";
-import {
-  addToBoard,
-  type Place,
-  putInStage,
-  type Waiting,
-  WAITING,
-} from "./on-board.ts";
+import { type Place, type Waiting, WAITING } from "./on-board.ts";
 import { blockedBy, relationsOf } from "./relations.ts";
-import { type Budget, cardOf, readProject } from "./items.ts";
+import { type Budget, cardOf, type Item, readProject } from "./items.ts";
 import { limited } from "./limit.ts";
 import { placeCard } from "./place.ts";
 import { KeptComments } from "./kept-comments.ts";
 import { type CardTexts, cardTexts } from "./card-texts.ts";
 import { type Closing, removeCard, replaceCard, reopening } from "./closing.ts";
 import { picturesReader } from "./read-pictures.ts";
+import { type Adding, bringCard, createCard, type Made } from "./card-new.ts";
 import {
-  heldArgs,
-  labelArgs,
-  stuckArgs,
-  typeEdit,
-  withPlan,
-} from "../../cards/cards.ts";
+  type Changing,
+  close,
+  keepWork,
+  type Kept,
+  markStuck,
+  rewrite,
+  setType,
+  writePlan,
+} from "./card-changes.ts";
+import { moveCard, nowOf } from "./card-place.ts";
+import { SeenBoard } from "./seen-board.ts";
 import {
   detailOf,
   type Issue,
@@ -53,13 +51,16 @@ export function githubCards(
   // The project's folder, where the pictures a card names are; none: the
   // cards' texts are written as they come.
   project?: string,
+  // The board as last read, shared by everything that reads this board.
+  seen: SeenBoard = new SeenBoard(),
 ): Cards {
-  const cards = new GitHubCards(cli, board, waiting, project);
+  const cards = new GitHubCards(cli, board, waiting, project, seen);
   const kept = new KeptComments(cli, board.repository);
   return {
     list: () => cards.list(),
     allowance: () => cards.budget,
     show: (number, listed) => cards.show(number, listed),
+    nowOf: (number) => cards.nowOf(number),
     move: (number, stage) => cards.move(number, stage),
     place: (number, after) => cards.place(number, after),
     comment: (number, text) => cards.comment(number, text),
@@ -79,7 +80,10 @@ export function githubCards(
     unassign: (number) => cards.assign(number, false),
     remove: (number) => cards.remove(number),
     close: (number, why) => cards.close(number, why),
-    ...reopening(cli, board.repository, cards),
+    reopen: async (number) => {
+      await reopening(cli, board.repository, cards).reopen(number);
+      seen.forget(number);
+    },
   };
 }
 
@@ -95,6 +99,7 @@ class GitHubCards {
   private readonly added = new Map<number, Place>();
   // What GitHub still allows after the last list.
   budget: Budget | null = null;
+  private readonly seen: SeenBoard;
 
   // Run in the project's folder, so the paths a text names are found.
   private gh = async (args: string[]) => {
@@ -110,7 +115,9 @@ class GitHubCards {
     board: GitHubBoard,
     waiting: Waiting,
     folder: string | undefined,
+    seen: SeenBoard,
   ) {
+    this.seen = seen;
     this.folder = folder;
     this.written = cardTexts(this.gh, board.repository, folder);
     this.cli = cli;
@@ -123,19 +130,31 @@ class GitHubCards {
   async list(): Promise<Card[]> {
     const project = await this.project();
     this.budget = project.budget;
-    return project.items.flatMap((item) => cardOf(item, this.board) ?? []);
+    return this.cardsOf(project.items);
   }
 
   async show(number: number, listed?: Card): Promise<CardDetail> {
-    const card = listed ?? (await this.onBoardOrIssue(number));
+    const card =
+      listed ?? this.seen.card(number) ?? (await this.onBoardOrIssue(number));
     const read = await this.issue<IssueText>(number, "body,comments");
     const related = await relationsOf(this.cli, this.board.repository, number);
     return detailOf(card, read, related);
   }
 
+  // Where the card is right now; none when the board does not list it.
+  async nowOf(number: number) {
+    return await nowOf(this.onBoard, number);
+  }
+
   async move(number: number, stage: Stage): Promise<void> {
-    const { projectId, itemId } = await this.placeOf(number);
-    await putInStage(this.cli, this.board, { projectId, itemId }, stage);
+    const made = this.added.get(number);
+    await moveCard(this.onBoard, number, stage, made, () =>
+      this.placeOf(number),
+    );
+  }
+
+  private get onBoard() {
+    return { cli: this.cli, board: this.board, seen: this.seen };
   }
 
   async place(number: number, after: number | null): Promise<void> {
@@ -156,126 +175,59 @@ class GitHubCards {
     title: string,
     body: string,
     stage: Stage = "backlog",
-    made: (issue: { number: number; url: string }) => void = () => {},
+    made: Made = () => {},
   ): Promise<Card> {
-    const label = this.board.label === "*" ? [] : ["--label", this.board.label];
-    const url = (
-      await this.gh([
-        "issue",
-        "create",
-        ...this.repo,
-        "--title",
-        title,
-        "--body",
-        body,
-        ...label,
-      ])
-    ).trim();
-    const number = Number(/\/issues\/(\d+)/.exec(url)?.[1]);
-    made({ number, url });
-    await this.written.body(number, body);
-    const place = await this.addToBoard(number, url);
-    this.added.set(number, place);
-    await putInStage(this.cli, this.board, place, stage);
-    return {
-      number,
-      title,
-      stage,
-      column: this.board.stages[stage],
-      url,
-      labels: label.slice(1),
-      closed: false,
-      waitsFor: [],
-    };
+    return await createCard(this.adding, { title, body, stage }, made);
   }
 
-  // An issue made earlier, to be a card: already on the board, or added now
-  // and remembered by its item, as a card made here is (a board read right
-  // after may not list it yet).
   async bring(number: number): Promise<{ url: string }> {
-    const known = this.added.has(number);
-    const listed = known ? undefined : await this.listed(number);
-    if (listed) return { url: listed.url };
-    const { url } = await this.issue<{ url: string }>(number, "url");
-    if (!known) this.added.set(number, await this.addToBoard(number, url));
-    return { url };
+    return await bringCard(this.adding, number);
   }
 
-  // The issue put on the board, its item found there (on-board.ts).
-  private addToBoard(number: number, url: string) {
-    const on = {
+  private get adding(): Adding {
+    return {
+      cli: this.cli,
+      board: this.board,
       owner: this.owner,
-      board: this.board.board,
       waiting: this.waiting,
+      repo: this.repo,
+      gh: this.gh,
+      written: this.written,
+      added: this.added,
+      seen: this.seen,
+      project: () => this.project(),
+      listed: this.listed,
+      issueUrl: async (number) =>
+        (await this.issue<{ url: string }>(number, "url")).url,
     };
-    return addToBoard(this.cli, on, { number, url }, async () => {
-      const project = await this.project();
-      const item = project.items.find(
-        (one) => cardOf(one, this.board)?.number === number,
-      );
-      return { projectId: project.id, itemId: item?.id ?? null };
-    });
   }
 
   async writePlan(number: number, plan: string): Promise<void> {
-    await this.editBody(number, (body) => withPlan(body, plan));
-    const { body } = await this.issue<{ body: string }>(number, "body");
-    await this.written.body(number, body);
+    await writePlan(this.changes, number, plan);
   }
 
-  // A new title and text for the card, in place of its own.
   async rewrite(number: number, title: string, body: string): Promise<void> {
-    await this.edit(number, ["--title", title, "--body", body]);
-    await this.written.body(number, body);
+    await rewrite(this.changes, number, title, body);
   }
 
-  // The card's text, changed by `change`, written back when it differs.
-  private async editBody(
-    number: number,
-    change: (body: string) => string,
-  ): Promise<void> {
-    const { body } = await this.issue<{ body: string }>(number, "body");
-    const written = change(body);
-    if (written !== body) await this.edit(number, ["--body", written]);
-  }
-
-  private async edit(number: number, args: string[]): Promise<void> {
-    await this.gh(["issue", "edit", String(number), ...this.repo, ...args]);
-  }
-
-  // Closed on GitHub: not planned, or done already (completed).
   async close(number: number, why = "not-needed"): Promise<void> {
-    const reason = ["--reason", why === "done" ? "completed" : "not planned"];
-    await this.gh(["issue", "close", String(number), ...this.repo, ...reason]);
+    await close(this.changes, number, why);
   }
 
-  // The card's piece of work: what it keeps in its text, and the label of the
-  // team's stage that holds it.
   async keepWork(
     number: number,
-    kept: Parameters<typeof withKept>[1],
+    kept: Kept,
     held: string | null,
   ): Promise<void> {
-    const { card } = await this.find(number);
-    await this.editBody(number, (body) => withKept(body, kept));
-    for (const args of heldArgs(number, card.labels, held, this.repo))
-      await this.gh(args);
+    await keepWork(this.changes, number, kept, held);
   }
 
-  // The card's type as a label (made when GitHub has none of that name);
-  // its other type labels come off.
   async setType(number: number, type: CardType | null): Promise<void> {
-    const { card } = await this.find(number);
-    if (type) await this.gh(labelArgs(type, this.repo));
-    const edit = typeEdit(card.labels, type);
-    if (edit.length > 0) await this.edit(number, edit);
+    await setType(this.changes, number, type);
   }
 
-  // The stuck mark as a label (made when GitHub has none of that name).
   async markStuck(number: number, stuck: boolean): Promise<void> {
-    const { card } = await this.find(number);
-    for (const args of stuckArgs(number, card.labels, stuck, this.repo))
-      await this.gh(args);
+    await markStuck(this.changes, number, stuck);
   }
 
   // The account gh is signed in as, added to the issue's assignees (or,
@@ -285,11 +237,31 @@ class GitHubCards {
     await this.edit(number, [how, "@me"]);
   }
 
+  private async edit(number: number, args: string[]): Promise<void> {
+    await this.gh(["issue", "edit", String(number), ...this.repo, ...args]);
+  }
+
+  private get changes(): Changing {
+    return {
+      find: (number) => this.find(number),
+      seen: this.seen,
+      gh: this.gh,
+      edit: (number, args) => this.edit(number, args),
+      body: async (number) =>
+        (await this.issue<{ body: string }>(number, "body")).body,
+      written: this.written,
+      repo: this.repo,
+    };
+  }
+
   // GitHub's "blocked by": the card waits for the other one (once).
   async dependOn(number: number, on: number): Promise<void> {
     if (number === on) throw new Refused("A card can't depend on itself.");
     await this.placeOf(number);
     await blockedBy(this.cli, this.board.repository, number, on);
+    this.seen.change(number, (card) => ({
+      waitsFor: [...new Set([...card.waitsFor, on])],
+    }));
   }
 
   async replace(number: number, by: number): Promise<void> {
@@ -298,6 +270,7 @@ class GitHubCards {
 
   async remove(number: number): Promise<void> {
     const item = [String(this.board.board), "--owner", this.owner];
+    this.seen.forget(number);
     await removeCard(this.closing, number, item);
   }
 
@@ -334,11 +307,19 @@ class GitHubCards {
   // The card with that number, its item and the board.
   private async find(number: number) {
     const project = await this.project();
+    this.cardsOf(project.items);
     for (const item of project.items) {
       const card = cardOf(item, this.board);
       if (card?.number === number) return { project, item, card };
     }
     throw new Refused(`There is no card #${String(number)} on the board.`);
+  }
+
+  // The board's cards, remembered as the board as last read.
+  private cardsOf(items: Item[]): Card[] {
+    const cards = items.flatMap((item) => cardOf(item, this.board) ?? []);
+    this.seen.read(cards);
+    return cards;
   }
 
   // Where the card is on the board: as the board lists it, or, for a card

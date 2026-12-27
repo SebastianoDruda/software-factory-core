@@ -36,7 +36,7 @@ export function CodeBlock({ code }: Readonly<{ code: string }>) {
         {code}
       </pre>
       <span className="absolute top-1.5 right-1.5">
-        <CopyButton text={code} label={t("docs.copyCode")} />
+        <CopyButton small text={code} label={t("docs.copyCode")} />
       </span>
     </div>
   );

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { issueWords } from "@/lib/signals-view";
 
 import { CaughtLine } from "./caught-line";
-import { BacklogFrom, KoboldFaceOf, PillButton } from "./sieve-bits";
+import { BacklogFrom, KoboldFaceOf } from "./sieve-bits";
 import { MainButton } from "./main-button";
 import { Would } from "./would";
 import { placeOf, voiceOf, whenOf } from "./thing-groups";
@@ -107,7 +107,7 @@ function Given({ withBolt }: Readonly<{ withBolt: WithBolt }>) {
       </span>
       {withBolt.takeBack && (
         <Button
-          size="pill-sm"
+          size="sm"
           variant="ghost"
           className="text-muted-foreground"
           onClick={withBolt.takeBack}
@@ -175,8 +175,9 @@ function Proposals({
         </b>{" "}
         <span className="text-muted-foreground">{one.why}</span>
       </span>
-      <PillButton
-        tone="grey"
+      <Button
+        size="sm"
+        variant="grey"
         disabled={busy}
         onClick={() => {
           answer(one.id, true);
@@ -184,9 +185,10 @@ function Proposals({
       >
         <Check aria-hidden className="size-3.5" />
         {t("signals.sieve.yes")}
-      </PillButton>
-      <PillButton
-        tone="outline"
+      </Button>
+      <Button
+        size="sm"
+        variant="ring"
         disabled={busy}
         onClick={() => {
           answer(one.id, false);
@@ -194,7 +196,7 @@ function Proposals({
       >
         <X aria-hidden className="size-3.5" />
         {t("signals.sieve.no")}
-      </PillButton>
+      </Button>
     </div>
   ));
 }
@@ -213,7 +215,7 @@ function Foot({
       <MainButton group={group} doing={doing} disabled={busy} act={act} />
       {wayOf(group) !== "open" && (
         <Button
-          size="pill-sm"
+          size="sm"
           variant="ring"
           disabled={busy}
           onClick={() => {
@@ -227,7 +229,7 @@ function Foot({
       <span className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full">
         {tryOut && (
           <Button
-            size="pill-sm"
+            size="sm"
             variant="ghost"
             className="text-muted-foreground"
             disabled={busy}
@@ -244,8 +246,8 @@ function Foot({
           </Button>
         )}
         <Button
-          size="pill-sm"
-          variant="secondary"
+          size="sm"
+          variant="ring"
           busy={doing === "dismiss"}
           disabled={busy}
           onClick={() => {

@@ -15,6 +15,7 @@ import {
   type LiveEvents,
 } from "../../../code-host.ts";
 import { readBoard } from "../../../connect/board-file.ts";
+import type { AtWork } from "../../../plugs/extension.ts";
 import { Refused } from "../../../refused.ts";
 import { type BoardWork, EVERY_MS } from "./board-work.ts";
 import type { CardControls } from "./card-controls.ts";
@@ -251,4 +252,13 @@ export class ConnectedWork {
   hostOrRefuse(): CodeHost {
     return this.all().codeHost;
   }
+}
+
+// The cards a restart would cut off: built, merged or tried.
+export function atWorkOf(
+  work: ConnectedWork,
+  tries: { cardsAtWork: () => number[] },
+): AtWork | null {
+  const cards = [...work.cardsAtWork(), ...tries.cardsAtWork()];
+  return cards.length > 0 ? { cards } : null;
 }

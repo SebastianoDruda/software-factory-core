@@ -4,7 +4,8 @@
 // become a house rule) and Why?, which opens what it rests on. Anything else
 // about it is asked in the talk.
 
-import { Check } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Check, Minus } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -27,33 +28,14 @@ export function Acts({
 }>) {
   const t = useTranslation().t;
   const [keeping, setKeeping] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  // A double press sends once: the second one would only be refused.
-  const sent = useRef(false);
-  const act = (what: "do" | "keep", more: object = {}) => {
-    if (sent.current) return;
-    sent.current = true;
-    void post(`/api/kobble/explorations/expert/${what}`, {
-      id,
-      point: point.id,
-      ...more,
-    }).then(
-      () => {
-        setProblem(null);
-      },
-      (error: unknown) => {
-        sent.current = false;
-        setProblem(messageOf(error));
-      },
-    );
-  };
+  const { act, problem } = useAct(id, point);
   const open = point.state === "open";
   return (
     <div className="grid gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {open && point.change && (
           <Button
-            size="pill-sm"
+            size="sm"
             onClick={() => {
               act("do");
             }}
@@ -64,18 +46,19 @@ export function Acts({
         )}
         {open && (
           <Button
-            size="pill-sm"
+            size="sm"
             variant="ring"
             aria-expanded={keeping}
             onClick={() => {
               setKeeping((now) => !now);
             }}
           >
+            <Minus aria-hidden />
             {t("expert.leave")}
           </Button>
         )}
         <Button
-          size="pill-sm"
+          size="sm"
           variant="ghost"
           className="ml-auto text-muted-foreground"
           aria-expanded={why}
@@ -108,18 +91,40 @@ function Keep({ onKeep }: Readonly<{ onKeep: (reason: string) => void }>) {
         onKeep(reason.trim());
       }}
     >
-      <input
+      <Input
         aria-label={t("expert.whyKeep")}
         placeholder={t("expert.whyKeep")}
         value={reason}
         onChange={(event) => {
           setReason(event.target.value);
         }}
-        className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-[12.5px]"
+        className="min-w-0 flex-1"
       />
-      <Button size="pill-sm" type="submit">
-        {t("expert.leave")}
-      </Button>
+      <Button type="submit">{t("expert.leave")}</Button>
     </form>
   );
+}
+
+// Sends what was pressed, once: a double press would only be refused.
+function useAct(id: string, point: Point) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const sent = useRef(false);
+  const act = (what: "do" | "keep", more: object = {}) => {
+    if (sent.current) return;
+    sent.current = true;
+    void post(`/api/kobble/explorations/expert/${what}`, {
+      id,
+      point: point.id,
+      ...more,
+    }).then(
+      () => {
+        setProblem(null);
+      },
+      (error: unknown) => {
+        sent.current = false;
+        setProblem(messageOf(error));
+      },
+    );
+  };
+  return { act, problem };
 }

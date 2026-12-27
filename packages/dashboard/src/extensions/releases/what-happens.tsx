@@ -1,6 +1,6 @@
 // What shipping does, step by step, folded shut until asked.
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plug } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { ReleasesView } from "@/api/client";
@@ -56,7 +56,7 @@ function ConnectScript() {
   return (
     <div className="grid gap-1 pt-2 pl-5 text-[13px]">
       <Button
-        size="pill-sm"
+        size="sm"
         variant="ghost"
         className="w-fit text-muted-foreground"
         disabled={action.working}
@@ -64,6 +64,7 @@ function ConnectScript() {
           action.ask(LOOK_PATH, {});
         }}
       >
+        <Plug aria-hidden />
         {t("releases.connect.button")}
       </Button>
       {action.said && <p className="text-destructive">{action.said}</p>}

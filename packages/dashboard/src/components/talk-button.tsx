@@ -15,11 +15,12 @@ export function TalkButton({
   return (
     <Button
       type="button"
-      size="icon-sm"
+      size="icon"
+      round
       variant="ghost"
       aria-label={name}
       title={name}
-      className="ml-auto rounded-full text-muted-foreground"
+      className="ml-auto text-muted-foreground"
       onClick={onTalk}
     >
       <Mic aria-hidden className="size-4" />

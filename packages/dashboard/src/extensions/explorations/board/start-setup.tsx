@@ -64,7 +64,7 @@ export function CouldNot({
             : `${t("explore.board.couldNotTitle", { name })} ${reason}`}
         </p>
         <div>
-          <Button size="pill-sm" variant="ring" onClick={retry}>
+          <Button size="sm" variant="ring" onClick={retry}>
             <RotateCw aria-hidden className="size-3.5" />
             {t("explore.board.tryAgain")}
           </Button>

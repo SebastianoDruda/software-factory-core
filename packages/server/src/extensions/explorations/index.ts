@@ -17,7 +17,7 @@ import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
 import { tookTest } from "./test-notes.ts";
 import { settlePoints } from "./expert-recover.ts";
-import { servedExplorations } from "./routes.ts";
+import { type ExplorationsOptions, servedExplorations } from "./routes.ts";
 import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
 import { runningSettings } from "./running-settings.ts";
@@ -49,25 +49,37 @@ export const extension = defineExtension({
   ],
 });
 
+// Cards just handed off, on the Factory page at once.
+async function placedOn(host: Host, numbers: number[]): Promise<void> {
+  const work = host.plug("work");
+  if (!work) return;
+  const cards = host.cards();
+  work.placed(await Promise.all(numbers.map((number) => cards.show(number))));
+}
+
+// What the Explorations pages are served with.
+const servedWith = (host: Host): ExplorationsOptions => ({
+  project: host.project,
+  root: host.factory,
+  claude: host.claude,
+  store: host.store,
+  records: host.records,
+  cards: host.cards,
+  pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
+  placed: (numbers) => placedOn(host, numbers),
+  personas: () => host.plug("personas"),
+  testing: () => host.plug("tests"),
+  signals: () => host.plug("signals"),
+  browser: host.browser,
+  onChange: () => {
+    host.changed("explorations");
+  },
+});
+
 export function serve(host: Host): Served {
   const personas = () => host.plug("personas");
   const signals = () => host.plug("signals");
-  const explorations = servedExplorations({
-    project: host.project,
-    root: host.factory,
-    claude: host.claude,
-    store: host.store,
-    records: host.records,
-    cards: host.cards,
-    pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
-    personas,
-    testing: () => host.plug("tests"),
-    signals,
-    browser: host.browser,
-    onChange: () => {
-      host.changed("explorations");
-    },
-  });
+  const explorations = servedExplorations(servedWith(host));
   const resume = resumer(explorations, host);
   const usage = () => usageOf(host.factory, host.project);
   return {
@@ -84,6 +96,7 @@ export function serve(host: Host): Served {
     offers: {
       ideas: ideasOffer({
         store: host.store,
+        busy: explorations.handingOff,
         personas,
         prototype: (id, key, persona) =>
           explorations.prototypes.address(id, key, persona),
@@ -91,6 +104,8 @@ export function serve(host: Host): Served {
       }),
       home: { blocks: () => homeBlocks(host) },
     },
+    // A hand-off under way runs without a kobold in a turn.
+    atWork: () => (explorations.handingOff() ? { cards: [] } : null),
     support: () =>
       explorationsPlug({
         store: host.store,

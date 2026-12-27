@@ -3,7 +3,7 @@
 // into the app, the live app connected). The faces are the personas', or
 // stand-ins while there is none.
 
-import { Plus, Send } from "lucide-react";
+import { Plus, Send, Plug } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -44,7 +44,7 @@ export function NothingYet({
       title={t("signals.empty.title")}
       text={t("signals.empty.text")}
       action={
-        <Button size="pill" onClick={onAdd}>
+        <Button onClick={onAdd}>
           <Plus aria-hidden />
           {t("signals.add.button")}
         </Button>
@@ -53,12 +53,7 @@ export function NothingYet({
         (testing || onConnect) && (
           <>
             {testing && (
-              <Button
-                asChild
-                size="pill"
-                variant="ghost"
-                className="text-muted-foreground"
-              >
+              <Button asChild variant="ghost" className="text-muted-foreground">
                 <Link to={testingPath()}>
                   <Send aria-hidden />
                   {t("signals.empty.send")}
@@ -67,11 +62,11 @@ export function NothingYet({
             )}
             {onConnect && (
               <Button
-                size="pill"
                 variant="ghost"
                 className="text-muted-foreground"
                 onClick={onConnect}
               >
+                <Plug aria-hidden />
                 {t("signals.empty.connect")}
               </Button>
             )}

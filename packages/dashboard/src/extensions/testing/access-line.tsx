@@ -25,7 +25,7 @@ export function Line({
         <CircleCheck aria-hidden className="size-4 flex-none text-success" />
         <span className="min-w-0 flex-[1_1_180px]">{children}</span>
         <Button
-          size="pill-sm"
+          size="sm"
           variant="ghost"
           busy={access.busy}
           onClick={access.check}
@@ -49,7 +49,7 @@ export function CheckLine({ access }: Readonly<{ access: Access }>) {
       <p className="flex flex-wrap items-center gap-x-2 px-1 text-[13px] text-muted-foreground">
         {t("testing.access.never")}
         <Button
-          size="pill-sm"
+          size="sm"
           variant="ghost"
           busy={access.busy}
           onClick={access.check}

@@ -8,7 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import type { FactoryCard } from "@/api/schemas/factory";
 import { KoboldHead } from "@/components/kobold-face";
-import { Card } from "@/extensions/factory/board-card";
+import { Card as BoardTile } from "@/extensions/factory/board-card";
 import type { Chip, ChipKind } from "@/extensions/factory/card-chip";
 import type { Tint } from "@/extensions/factory/sign-look";
 import { StatusSign as RealStatusSign } from "@/extensions/factory/status-sign";
@@ -20,6 +20,8 @@ export {
   ArrowRight,
   Bug,
   Check,
+  ChevronDown,
+  Copy,
   CircleHelp,
   Download,
   FlaskConical,
@@ -42,12 +44,34 @@ export { Field } from "@/components/field";
 export { KoboldHead } from "@/components/kobold-face";
 export { PageHead } from "@/components/layout/page-head";
 export { ProblemBox } from "@/components/layout/problem-box";
+export { Choices } from "@/components/ai-elements/choices";
+export {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 export { Bubble, BubbleContent } from "@/components/ui/bubble";
 export { Button } from "@/components/ui/button";
 export { Input } from "@/components/ui/input";
+export {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+export { Slider } from "@/components/ui/slider";
+export { Textarea } from "@/components/ui/textarea";
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+export { Topic } from "@/components/settings-card";
 export { Switch } from "@/components/ui/switch";
 export { TabList } from "@/extensions/factory/panel-tabs";
-export { PillButton } from "@/extensions/signals/sieve-bits";
 export { TypeIcon } from "@/extensions/signals/thing-type";
 export { ComingIn, HowAPressWorks, OpenDialog, ShowToast } from "./docs-live";
 
@@ -105,7 +129,7 @@ export function BoardCard({
   };
   return (
     <div className="grid w-full max-w-[250px]">
-      <Card card={card} at={0} now={null} />
+      <BoardTile card={card} at={0} now={null} />
     </div>
   );
 }

@@ -19,10 +19,13 @@ import {
 } from "@/components/ai-elements/chat";
 import { SentPictures } from "@/components/chat-pictures";
 import { Markdown } from "@/components/markdown";
-import { partsOf, proposalsIn } from "@/lib/persona-proposal";
+import { type Did, partsOf, proposalsIn } from "@/lib/persona-proposal";
 import { waitingFrom } from "@/lib/waiting-words";
 
+import type { HandOffState } from "../../../../core/src/kobble/hand-off-state.ts";
+
 import { ActionCard } from "./action-card";
+import { HandOffCard } from "./hand-off-card";
 import { PersonaCard } from "./persona-card";
 
 export type Said = {
@@ -50,6 +53,7 @@ export function Messages({
   writing,
   status,
   onSay,
+  handOffs,
 }: Readonly<{
   messages: Said[];
   // The answer so far; "" before its first words; null when not answering.
@@ -59,6 +63,8 @@ export function Messages({
   // Says something to Sprocket for the person (a card's answer); a promise
   // back keeps the card's button spinning until it is sent.
   onSay?: (text: string) => Promise<unknown>;
+  // What was handed to Bolt, as it goes, and how to try one again.
+  handOffs?: HandOffs;
 }>) {
   // Sprocket's latest answer that proposed personas: its cards wait.
   const proposing = messages.findLastIndex(
@@ -87,6 +93,7 @@ export function Messages({
           text={message.text}
           onSay={at === proposing && writing == null ? onSay : undefined}
           onChange={focusAnswer}
+          handOffs={handOffs}
         />
       )}
     </ChatTurn>
@@ -98,7 +105,7 @@ export function Messages({
         <ChatTurn id="writing">
           {writing ? (
             <div className="grid max-w-[94%] gap-2 text-muted-foreground">
-              <Written text={writing} />
+              <Written text={writing} handOffs={handOffs} />
             </div>
           ) : (
             <ChatStatus>{status}</ChatStatus>
@@ -112,20 +119,47 @@ export function Messages({
   );
 }
 
+export type HandOffs = {
+  states: Record<string, HandOffState>;
+  again: (id: string) => Promise<unknown>;
+};
+
+// What Sprocket did: its card. One handed to Bolt changes as it goes; after
+// a restart nothing is known of it, and no card shows.
+function DidCard({
+  did,
+  handOffs,
+}: Readonly<{ did: Did; handOffs: HandOffs | undefined }>) {
+  if (did.kind !== "handoff") return <ActionCard did={did} />;
+  const handOff = handOffs?.states[did.id];
+  if (!handOff) return null;
+  return (
+    <HandOffCard
+      handOff={handOff}
+      safe="signal"
+      detail={did.detail}
+      onTryAgain={() => handOffs.again(did.id)}
+    />
+  );
+}
+
 function SprocketSaid({
   text,
   onSay,
   onChange,
+  handOffs,
 }: Readonly<{
   text: string;
   onSay: ((text: string) => Promise<unknown>) | undefined;
   onChange: () => void;
+  handOffs: HandOffs | undefined;
 }>) {
   const t = useTranslation().t;
   return (
     <ChatTheirs>
       {partsOf(text).map((part, at) => {
-        if ("did" in part) return <ActionCard key={at} did={part.did} />;
+        if ("did" in part)
+          return <DidCard key={at} did={part.did} handOffs={handOffs} />;
         if ("text" in part)
           return (
             <div key={at} className="self-start">
@@ -150,11 +184,15 @@ function SprocketSaid({
 }
 
 // The answer while it is written: each proposal's card once its block is done.
-function Written({ text }: Readonly<{ text: string }>) {
+function Written({
+  text,
+  handOffs,
+}: Readonly<{ text: string; handOffs: HandOffs | undefined }>) {
   return (
     <>
       {partsOf(text).map((part, at) => {
-        if ("did" in part) return <ActionCard key={at} did={part.did} />;
+        if ("did" in part)
+          return <DidCard key={at} did={part.did} handOffs={handOffs} />;
         if ("text" in part) return <Markdown key={at} text={part.text} />;
         return <PersonaCard key={at} proposal={part.proposal} />;
       })}

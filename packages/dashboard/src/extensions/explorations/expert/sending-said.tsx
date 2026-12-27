@@ -4,6 +4,7 @@
 // not read the plan, it says so and the plan can still be sent. Only the
 // newest one still has its buttons.
 
+import { MessagesSquare, Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
@@ -35,22 +36,24 @@ export function SendingSaid({
           <div className="flex flex-wrap gap-1.5">
             {!failed && (
               <Button
-                size="pill-sm"
-                variant="outline"
+                size="sm"
+                variant="ring"
                 onClick={() => {
                   void act("say", { text: t("explore.sending.settle") });
                 }}
               >
+                <MessagesSquare aria-hidden />
                 {t("explore.sending.settle")}
               </Button>
             )}
             <Button
-              size="pill-sm"
+              size="sm"
               disabled={page.handingOff}
               onClick={() => {
                 void act("hand-off", {});
               }}
             >
+              <Send aria-hidden />
               {failed ? t("explore.sending.anyway") : t("explore.sending.bolt")}
             </Button>
           </div>

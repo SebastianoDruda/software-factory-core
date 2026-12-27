@@ -128,8 +128,6 @@
     "pasted": "Immagine incollata",
     "pastedFile": "File incollato",
     "openFile": "Apri",
-    "recommended": "Consigliata",
-    "recommendsThis": "Il kobold consiglia questa",
     "usualState": "normali",
     "situation": "Stato",
     "leftOut": "Non mostrata: {{screen}} ({{why}})",
@@ -327,7 +325,7 @@
   "goal": {
     "title": "Una domanda mentre si costruiva #{{number}}",
     "found": "Cosa è emerso",
-    "suggested": "Risposta suggerita",
+    "answer": "Risposta",
     "agree": "D’accordo, si va avanti"
   },
   "agents": {
@@ -371,5 +369,7 @@
     "send": "Disegnalo",
     "fromPage": "Dalla pagina della documentazione {{path}} ({{title}}).",
     "fromDesign": "Dalla guida di design nella documentazione."
-  }
+  },
+  "onItsWay": "In viaggio verso Bolt",
+  "handOffInterrupted": "Kobble è stato riavviato prima di finire."
 }

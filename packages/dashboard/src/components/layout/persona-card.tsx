@@ -84,11 +84,11 @@ function Decision({
   if (onAdd && !added)
     return (
       <>
-        <Button size="pill-sm" onClick={onAdd}>
+        <Button size="sm" onClick={onAdd}>
           <Check aria-hidden />
           {t("support.persona.add", { name })}
         </Button>
-        <Button size="pill-sm" variant="ghost" onClick={onChange}>
+        <Button size="sm" variant="ghost" onClick={onChange}>
           <PencilLine aria-hidden />
           {t("support.persona.change")}
         </Button>

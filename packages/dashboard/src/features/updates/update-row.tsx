@@ -150,8 +150,8 @@ function UpdateDetails({
       <Problem text={problem} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button
-          variant="outline"
-          className="h-8 px-3 text-[13px]"
+          size="sm"
+          variant="ring"
           busy={data.looking}
           disabled={data.updating}
           onClick={() => press("/api/updates/look")}
@@ -161,7 +161,7 @@ function UpdateDetails({
         </Button>
         {summary.canUpdate && (
           <Button
-            className="h-8 px-3 text-[13px]"
+            size="sm"
             disabled={pressed}
             onClick={() => press("/api/updates/update", true)}
           >
@@ -239,8 +239,8 @@ function ReleaseBox({
         <div className="flex flex-wrap items-center gap-3">
           {canStart && (
             <Button
-              variant="outline"
-              className="h-8 px-3 text-[13px]"
+              size="sm"
+              variant="ring"
               disabled={pressed}
               onClick={onUpgrade}
             >

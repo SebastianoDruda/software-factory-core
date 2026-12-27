@@ -1,7 +1,7 @@
 // Mimic's plan of a run: who goes in and what happens to them, day by day,
 // with Send them in, Cancel and a line to change it in words.
 
-import { LoaderCircle, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -43,10 +43,10 @@ export function PlanCard({
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="ghost" size="pill" onClick={planning.cancel}>
+          <Button variant="ghost" size="sm" onClick={planning.cancel}>
             {t("testing.plan.cancel")}
           </Button>
-          <Button size="pill" disabled={busy} onClick={planning.send}>
+          <Button size="sm" disabled={busy} onClick={planning.send}>
             <Send aria-hidden className="size-[15px]" />
             {plan.people.length > 1 || !first
               ? t("testing.plan.sendAll")
@@ -147,20 +147,17 @@ function Change({
         }}
         aria-label={t("testing.plan.change")}
         placeholder={t("testing.plan.change")}
-        className="h-9 min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
+        className="h-8 min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
       />
-      <button
+      <Button
         type="submit"
-        disabled={busy}
+        variant="ghost"
+        size="icon"
+        busy={busy}
         aria-label={t("testing.plan.changeIt")}
-        className="grid size-8 flex-none place-items-center rounded-lg text-muted-foreground hover:bg-accent"
       >
-        {busy ? (
-          <LoaderCircle aria-hidden className="size-4 animate-spin" />
-        ) : (
-          <Send aria-hidden className="size-4" />
-        )}
-      </button>
+        {!busy && <Send aria-hidden />}
+      </Button>
     </form>
   );
 }

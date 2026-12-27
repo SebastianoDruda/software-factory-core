@@ -27,7 +27,7 @@ export function TryItStatus({ tryIt }: Readonly<{ tryIt: TryIt }>) {
         <HaltBox
           halt={view.halt}
           action={
-            <Button size="pill" variant="outline" onClick={tryIt.press}>
+            <Button size="sm" variant="ring" onClick={tryIt.press}>
               <RotateCcw aria-hidden />
               {t("factory.halt.tryAgain")}
             </Button>
@@ -90,11 +90,11 @@ function Running({ tryIt, view }: Readonly<{ tryIt: TryIt; view: TryItView }>) {
       </p>
       {view.note && <p className="text-muted-foreground">{view.note}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="pill" variant="outline" onClick={tryIt.press}>
+        <Button size="sm" variant="ring" onClick={tryIt.press}>
           <ExternalLink aria-hidden />
           {t("tryIt.open")}
         </Button>
-        <Button size="pill" variant="outline" onClick={tryIt.stop}>
+        <Button size="sm" variant="ring" onClick={tryIt.stop}>
           <Square aria-hidden />
           {t("tryIt.stop")}
         </Button>

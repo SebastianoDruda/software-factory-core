@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 
+import { handOffStateSchema } from "../../../../core/src/kobble/hand-off-state.ts";
 import type { SupportView as Served } from "../../../../server/src/kobble/support.ts";
 
 const messageSchema = z.object({
@@ -21,6 +22,7 @@ export const supportViewSchema = z.object({
   problem: z.string().nullable(),
   went: z.object({ to: z.string(), n: z.number() }).nullable(),
   joined: z.object({ exploration: z.string(), n: z.number() }).nullable(),
+  handOffs: z.record(z.string(), handOffStateSchema),
 }) satisfies z.ZodType<Served>;
 
 export type SupportView = z.infer<typeof supportViewSchema>;

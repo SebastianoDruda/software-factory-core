@@ -2,6 +2,7 @@
 // for the way the project deploys already) and, quietly, the way to the
 // first version.
 
+import { Play, Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { EmptyPage } from "@/components/empty-page";
@@ -31,22 +32,22 @@ export function NotStarted({
         text={t("releases.empty.text")}
         action={
           <Button
-            size="pill"
             disabled={action.working}
             onClick={() => {
               action.ask(LOOK_PATH, {});
             }}
           >
+            <Play aria-hidden />
             {t("releases.empty.start")}
           </Button>
         }
         quiet={
           <Button
-            size="pill"
             variant="ghost"
             className="text-muted-foreground"
             onClick={onFirstVersion}
           >
+            <Package aria-hidden />
             {t("releases.empty.first")}
           </Button>
         }

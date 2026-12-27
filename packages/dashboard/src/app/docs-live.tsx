@@ -235,7 +235,7 @@ export function ComingIn({
       </div>
       <Button
         variant="ring"
-        size="pill-sm"
+        size="sm"
         className="justify-self-start"
         onClick={() => {
           setRun(run + 1);

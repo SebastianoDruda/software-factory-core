@@ -31,9 +31,9 @@ export function StuckHalt({
       <DialogTitle className="sr-only">{haltTitle(halt, t)}</DialogTitle>
       <HaltBox
         halt={halt}
+        dialog
         action={
           <Button
-            size="pill"
             busy={sending !== null}
             onClick={() => {
               send(t("factory.halt.answer"), null);

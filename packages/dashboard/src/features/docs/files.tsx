@@ -76,7 +76,6 @@ export function Files({
         <Button
           variant="ring"
           aria-expanded={shown}
-          className="h-9"
           onClick={() => {
             setShown(!shown);
           }}

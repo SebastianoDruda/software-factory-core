@@ -375,9 +375,11 @@ test("a card shown as the board just listed it does not read the whole board aga
   const shown = await cards.show(3, three);
   assert.equal(shown.title, three.title);
   assert.equal(boardReads, reads, "the board was not read again");
-  await cards.show(3);
-  assert.ok(
-    boardReads > reads,
-    "without it, the board is read to find the card",
-  );
+  // Read alone too: its column and place are as the board was last read.
+  assert.equal((await cards.show(3)).column, three.column);
+  assert.equal(boardReads, reads, "the board was not read again");
+  // One that reading lacks is looked up on the board.
+  const made = await githubCards(github.cli, BOARD).create("New", "Words.");
+  assert.equal((await cards.show(made.number)).title, "New");
+  assert.ok(boardReads > reads, "the board is read to find that card");
 });

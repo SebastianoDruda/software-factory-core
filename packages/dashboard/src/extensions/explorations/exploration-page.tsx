@@ -2,7 +2,8 @@
 // agreed prototype), the canvas the kobold and the team work on (left), and
 // the conversation with the kobold (right). The plan so far opens from a
 // small Plan button in the top bar. Opening a new one starts it, and its
-// prototype runs on the board by itself. Handed off or dropped, it closes.
+// prototype runs on the board by itself. Dropped, it closes; handed off, it
+// stays with its hand-off card.
 
 import { useNavigate } from "react-router";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +26,6 @@ import {
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { QuestionStrip } from "./goal-question";
-import { toastHandedOff } from "./hand-off-toast";
 import { PlanView } from "./plan-view";
 import { PlanShown } from "./show-plan";
 import { ShowOnBoardProvider } from "./show-on-board";
@@ -244,22 +244,17 @@ function usePress(id: string, say: (text: string | null) => void) {
 }
 
 // Dropped while open (by the kobold too), it closes: back to the
-// explorations. Sent to be built, it stays and says where its card is.
+// explorations. Sent to be built, it stays: the talk's card says how it
+// went.
 function useClosed(exploration: Page["exploration"] | undefined): void {
-  const t = useTranslation().t;
   const status = exploration?.status;
-  const work = exploration?.work;
   const was = useRef(status);
   const navigate = useNavigate();
   useEffect(() => {
     // Waiting or kept for later too: Build now hands off from there.
     const open = (one: string | undefined) =>
       one === "exploring" || one === "waiting" || one === "later";
-    if (open(was.current) && status && !open(status)) {
-      // Sent, the page stays: the talk says so, with the card's link.
-      if (status === "handed-off" && work) toastHandedOff(work, t);
-      else void navigate("/planning");
-    }
+    if (open(was.current) && status === "dropped") void navigate("/planning");
     was.current = status;
-  }, [status, work, navigate, t]);
+  }, [status, navigate]);
 }

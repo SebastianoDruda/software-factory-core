@@ -5,29 +5,46 @@
 **Type:** Reference · Answers: what does the team see while a plan is handed off, and when it is done?
 
 A hand-off ([explorations](hand-off.md#the-hand-off)) shows no progress
-screen and no steps, from Sprocket's window and from the exploration page
-alike. (Before it goes, the Expert reads the plan once:
+screen and no steps, but it is visible: one card in the chat, with Bolt's
+face (`hand-off-card.tsx`, the look of
+[Sprocket's action cards](../everywhere/sprocket-cards.md)), which stays and
+changes in place, from Sprocket's window and from the exploration page
+alike ([decision 1149](../../../decisions/1149-a-hand-off-is-a-card-that-changes.md)).
+(Before it goes, the Expert reads the plan once:
 [the hand-off](hand-off.md#the-hand-off).)
-While it runs, only the Hand off button is busy (also when the page
-is opened again: `handingOff` in the exploration's view is a yes/no, kept by
-`HandOffs`, which also refuses a second hand-off of the same exploration).
 
-When it is done:
+| When            | The card                                                               | Button    |
+| --------------- | ---------------------------------------------------------------------- | --------- |
+| From the yes on | **On its way to Bolt.** You can close this. It takes a minute or two.  |           |
+| Done            | **Handed off to Bolt.** #724 is in To do.                              | Open      |
+| A question left | **Bolt needs an answer first.** The question.                          | Open      |
+| Over the limit  | **Handed off to Bolt.** #724 is Planned: it waits until you let it in. | Open      |
+| Failed          | **Not handed off.** Why, in plain words. Your plan is safe.            | Try again |
 
-- The window in Sprocket's bar closes and Doodle goes away; the exploration
-  page goes back to the explorations.
-- A toast says **Card #N is in To do** (**Card #N is already being built; it
-  was left as it is** when the hand-off left that card to the builder, and
-  **Handed off as card #N** when the page only saw the exploration closed:
-  the card may have moved on), with **See the card**, a link that
-  opens the card's panel on the Build page (`/factory?open=N`). It is shadcn's
-  toast, Sonner (`components/ui/sonner.tsx`), mounted once at the app root
-  (`app/app.tsx`), so it outlives the window that made it. The button and the
-  page seeing the exploration closed (a hand-off by Doodle too) tell the same
-  card with one toast id, so it shows once.
+A card the builder already had says so ("it was left as it is"), and a split
+says how many cards went to To do. How it goes is kept on the exploration
+(`handOff`, `handing-off.ts`), so the card is there after Doodle's turn and
+after the page is opened again. A hand-off cut off by a restart of Kobble
+shows as failed.
 
-When it fails, the window or page stays open and says the problem in plain
-words (`handOffProblem`); nothing is lost, and Hand off can be pressed again.
+- Doodle's `send` answers within a few seconds, with the card's number when
+  it is known, and the hand-off runs on (`send-off.ts`). Doodle says it is
+  handing it to Bolt and nothing about whether it worked: the card says that.
+  Sent again, it says where it is.
+- While it runs, the label at the top says **On its way to Bolt**, in place of
+  Drop and the Hand off button; then **Handed off as #N**. A hand-off is not
+  dropped while it runs, and Kobble does not restart itself during one. In
+  Sprocket's window the strip under its top says the same (`dock-parts.tsx`).
+- Sprocket's window stays open with the card until the person closes it. With
+  only the bar showing, a toast says **Handed off as card #N**, with **See the
+  card** (shadcn's toast, Sonner, mounted once in `app/app.tsx`).
+- The Factory page shows the card at once: the hand-off puts it there
+  (the work plug's `placed`) and the board is read again.
+- **The last hand-off did not finish** shows only when none is running.
 
-Checked by: `handing-off.test.ts` (one hand-off at a time, known only while
-it runs); the screens by eye in the run.
+A signal Sprocket hands to the builder shows the same card under its answer
+(`support-hand-offs.ts`), for as long as the conversation lives; there it says
+the signal is safe.
+
+Checked by: `handing-off.test.ts`, `send-off.test.ts`,
+`support-hand-offs.test.ts`; the screens by eye in the run.

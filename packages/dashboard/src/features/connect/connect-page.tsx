@@ -28,7 +28,7 @@ export function ConnectPage({ trackers }: Readonly<{ trackers: AddOnView[] }>) {
         <section className="grid gap-4 rounded-xl bg-card p-6 shadow-soft">
           <p className="text-[15px] font-medium text-success">{done}</p>
           <Button
-            className="h-10 justify-self-start px-4"
+            className="justify-self-start"
             onClick={() => {
               void navigate("/factory");
             }}

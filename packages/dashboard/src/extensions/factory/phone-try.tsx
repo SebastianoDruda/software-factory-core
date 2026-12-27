@@ -49,7 +49,7 @@ function WebVersions({ screens }: Readonly<{ screens: TryPhone["screens"] }>) {
   return (
     <div className="flex flex-wrap justify-center gap-2">
       {screens.map(({ name, url }) => (
-        <Button key={url} asChild size="pill" variant="outline">
+        <Button key={url} asChild size="sm" variant="ring">
           <a
             href={webAddress(url, window.location.hostname)}
             target="_blank"
@@ -75,7 +75,7 @@ function OnThePhone({
   return (
     <>
       {onPhone ? (
-        <Button asChild size="pill">
+        <Button asChild size="sm">
           <a href={phone.url}>
             <Smartphone aria-hidden />
             {t("tryIt.phone.open")}

@@ -132,7 +132,7 @@ function TipButtons({
       {tip.pick && (
         <Button
           size="sm"
-          variant="outline"
+          variant="ring"
           className="mr-auto"
           disabled={tip.run?.making === true}
           title={t("explore.board.lane.pickHint")}

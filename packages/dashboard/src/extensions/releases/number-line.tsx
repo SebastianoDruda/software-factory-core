@@ -1,6 +1,7 @@
 // The coming release's number, large: Change turns it into a field, how it
 // goes up, and why.
 
+import { Check } from "lucide-react";
 import { useState, type SyntheticEvent } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -85,7 +86,7 @@ function NumberForm({
           value={typed}
           aria-label={t("releases.numberLabel")}
           aria-invalid={problem !== null}
-          className="h-10 w-32 text-[18px] font-semibold tabular-nums"
+          className="w-32 font-semibold tabular-nums"
           autoFocus
           onChange={(event) => {
             onType(event.target.value);
@@ -93,10 +94,10 @@ function NumberForm({
         />
         <Button
           type="submit"
-          size="sm"
-          variant="outline"
+          variant="ring"
           disabled={action.working || problem !== null}
         >
+          <Check aria-hidden />
           {t("releases.useIt")}
         </Button>
       </div>

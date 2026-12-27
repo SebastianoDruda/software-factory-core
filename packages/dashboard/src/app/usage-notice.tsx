@@ -49,7 +49,7 @@ export function UsageNotice() {
       </p>
       <Button
         variant="ghost"
-        size="icon-sm"
+        size="icon"
         aria-label={t("shell.usageNotice.close")}
         onClick={close}
       >

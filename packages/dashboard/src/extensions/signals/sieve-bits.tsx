@@ -1,14 +1,11 @@
 // What Sieve's view on the Signals page shares: Sieve's face in its round
-// tile and the pills.
+// tile and the faces on buttons.
 
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
-import { Button } from "@/components/ui/button";
 import { KOBOLDS, type KoboldId, memberOf } from "@/lib/kobolds";
-import { cn } from "@/lib/utils";
 
 const sieve = KOBOLDS.find((kobold) => kobold.id === "sorter");
 
@@ -52,49 +49,5 @@ export function BacklogFrom({
     >
       {t("signals.sieve.fromBacklog", { number: signal.issue.number })}
     </a>
-  );
-}
-
-// How a pill looks: soft grey for the one to press first (Yes), white with an
-// outline for the other (No), and blue only for what starts Sieve's work or
-// adds something to the page.
-export type PillTone = "grey" | "outline" | "blue";
-
-export const PILL_TONE: Record<PillTone, string> = {
-  grey: "bg-secondary text-foreground hover:bg-[#e7e8ee]",
-  outline: "border border-border bg-panel text-foreground hover:bg-hover",
-  blue: "bg-blue text-blue-foreground hover:bg-blue/90",
-};
-
-// A small round button.
-export function PillButton({
-  tone,
-  busy = false,
-  disabled = false,
-  describedBy,
-  onClick,
-  children,
-}: Readonly<{
-  tone: PillTone;
-  busy?: boolean;
-  disabled?: boolean;
-  // What the press is about, when its words do not say.
-  describedBy?: string;
-  onClick: () => unknown;
-  children: ReactNode;
-}>) {
-  return (
-    <Button
-      busy={busy}
-      disabled={disabled}
-      onClick={onClick}
-      aria-describedby={describedBy}
-      className={cn(
-        "h-auto gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-[background] duration-[120ms]",
-        PILL_TONE[tone],
-      )}
-    >
-      {children}
-    </Button>
   );
 }

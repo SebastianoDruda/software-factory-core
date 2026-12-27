@@ -18,12 +18,12 @@ import { teamWordsOf } from "../../feedback/team-words.ts";
 import { type Route, send } from "../../http.ts";
 import { kept } from "../../kobble/records.ts";
 import { LIVE_PATH } from "../../code-host.ts";
-import type { AtWork, Host, Served } from "../../plugs/extension.ts";
+import type { Host, Served } from "../../plugs/extension.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { orderCard } from "../../cards/order.ts";
 import { Refused } from "../../refused.ts";
-import { ConnectedWork } from "./builder/connect-work.ts";
+import { atWorkOf, ConnectedWork } from "./builder/connect-work.ts";
 import { copiesFolder, copyMaker } from "./builder/work-for.ts";
 import { claimAll, claimsIn } from "./builder/job-claims.ts";
 import { inCopyOfMain } from "./builder/try-copy.ts";
@@ -162,12 +162,6 @@ export function serve(host: Host): Served {
   };
 }
 
-// The cards a restart would cut off: built, merged or tried.
-function atWorkOf(work: ConnectedWork, tries: TryIts): AtWork | null {
-  const cards = [...work.cardsAtWork(), ...tries.cardsAtWork()];
-  return cards.length > 0 ? { cards } : null;
-}
-
 // The board, as the Factory page shows it.
 function boardRoute(host: Host, work: ConnectedWork): Record<string, Route> {
   return {
@@ -210,6 +204,9 @@ function workOffer(
     ideas: () => boardIdeas(work.view()),
     column: (issue) => columnOf(issue, work.view()),
     pastBuilds: () => past.list(),
+    placed: (cards) => {
+      work.builder()?.placed(cards);
+    },
     hold: (why) => {
       work.hold(why);
     },

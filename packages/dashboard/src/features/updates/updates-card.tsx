@@ -37,13 +37,13 @@ export function UpdatesCard() {
           {summary.title}
         </span>
         {summary.canUpdate && (
-          <Button size="pill" onClick={() => press("/api/updates/update")}>
+          <Button size="sm" onClick={() => press("/api/updates/update")}>
             <Download aria-hidden />
             {m("updates.update")}
           </Button>
         )}
         <Button
-          size="pill"
+          size="sm"
           variant="ring"
           busy={data.looking}
           disabled={data.updating}
@@ -103,7 +103,7 @@ export function DesktopStart() {
         {said ?? m("updates.desktop.say")}
       </span>
       <Button
-        size="pill"
+        size="sm"
         variant="ring"
         onClick={() =>
           post<{ file: string }>("/api/desktop-start").then(

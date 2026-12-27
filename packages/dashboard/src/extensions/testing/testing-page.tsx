@@ -4,6 +4,7 @@
 // own page is /testing/<test> (test-run.tsx); /testing/persona/<id> is this
 // page with that persona open.
 
+import { PageHead } from "@/components/layout/page-head";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -14,7 +15,7 @@ import { testsSchema } from "@/api/schemas/testing";
 import type { TestRow } from "@/api/client";
 import { PersonaFace } from "@/components/kobold-face";
 import { ProblemBox } from "@/components/layout/problem-box";
-import { CARD, Head } from "@/components/page-bits";
+import { CARD } from "@/components/page-bits";
 import { useLocale } from "@/i18n/use-t";
 import type { NeedProps, SectionProps } from "@/lib/page-module";
 import { testingPath } from "@/lib/routes";
@@ -67,7 +68,7 @@ function Testing({
   if (fresh && !skipped)
     return (
       <>
-        <Head title={t("shell.pages.testing")} />
+        <PageHead title={t("shell.pages.testing")} />
         <TestingEmpty
           access={access}
           onSkip={() => {
@@ -78,7 +79,7 @@ function Testing({
     );
   return (
     <>
-      <Head title={t("shell.pages.testing")} />
+      <PageHead title={t("shell.pages.testing")} />
       {problem && <ProblemBox title={t("testing.cannotRead")} text={problem} />}
       {data && (
         <>

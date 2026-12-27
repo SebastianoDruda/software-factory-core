@@ -28,6 +28,7 @@ import {
   PLANNED_LABEL,
   UNFINISHED_LABEL,
 } from "../../cards/cards.ts";
+import { shownNow } from "../../cards/shown-now.ts";
 import {
   type OwnerCheck,
   readyOrHold,
@@ -216,7 +217,7 @@ async function beingBuilt(
   number: number,
 ): Promise<CardDetail | null> {
   try {
-    const card = await cards.show(number);
+    const card = await shownNow(cards, number);
     return isBeingBuilt(card) ? card : null;
   } catch {
     return null;

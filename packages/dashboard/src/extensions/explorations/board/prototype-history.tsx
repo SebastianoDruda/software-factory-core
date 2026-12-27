@@ -94,8 +94,8 @@ function GoBack({
   const t = useTranslation().t;
   return (
     <Button
-      size="xs"
-      variant="outline"
+      size="sm"
+      variant="ring"
       className="mt-0.5 justify-self-start"
       disabled={!acts.can}
       title={t("explore.board.versions.goBackHint")}

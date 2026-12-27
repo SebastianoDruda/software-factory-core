@@ -1,4 +1,6 @@
 import { Check, CircleAlert } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
@@ -193,6 +195,11 @@ function ModelTiles({
           name={model.name}
           description={model.description || t("settings.models.available")}
           recommended={model.recommended}
+          settled={
+            !!values[modelKey] &&
+            values[modelKey] !== "default" &&
+            values[modelKey] !== model.id
+          }
           selected={values[modelKey] === model.id}
           onClick={() => {
             update(agent, "MODEL", model.id);
@@ -209,6 +216,7 @@ function ModelTile({
   description,
   selected,
   recommended = false,
+  settled = false,
   onClick,
 }: Readonly<{
   id: string;
@@ -216,29 +224,34 @@ function ModelTile({
   description: string;
   selected: boolean;
   recommended?: boolean;
+  // Another model than this one was picked.
+  settled?: boolean;
   onClick: () => void;
 }>) {
-  const { t } = useTranslation();
   return (
     <button
       type="button"
       data-model={id || "default"}
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-20 rounded-xl border p-3 text-left transition-colors ${selected ? "border-primary bg-primary/5 ring-1 ring-primary/30" : "border-border hover:border-primary/50"}`}
+      className={cn(
+        "min-h-20 rounded-xl border p-3 text-left transition-colors",
+        selected
+          ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+          : "border-border hover:border-primary/50",
+        suggestedFrame(recommended && !selected, settled),
+      )}
     >
       <span className="flex items-center justify-between gap-2 text-sm font-medium">
-        {name}
+        <span>
+          {name}
+          {recommended && <SuggestedBadge className="ml-1.5" />}
+        </span>
         {selected && <Check aria-hidden className="size-4 text-primary" />}
       </span>
       <span className="mt-1 block text-xs text-muted-foreground">
         {description}
       </span>
-      {recommended && (
-        <span className="mt-2 inline-block text-[10px] font-medium text-primary">
-          {t("settings.models.recommended")}
-        </span>
-      )}
     </button>
   );
 }

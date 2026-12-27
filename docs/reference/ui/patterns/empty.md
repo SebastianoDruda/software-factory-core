@@ -19,13 +19,13 @@ There are two: the **empty page** of a stage that never had anything
     title="Hear what people need"
     text="Everything people say about your app comes together here. Sieve makes tickets of it when you ask."
     action={
-      <Button size="pill">
+      <Button>
         <Plus />
-        Add
+        Add interviews or notes
       </Button>
     }
     quiet={
-      <Button size="pill" variant="ghost" className="text-muted-foreground">
+      <Button variant="ghost" className="text-muted-foreground">
         <Send />
         Send Mimic in
       </Button>
@@ -55,7 +55,7 @@ There are two: the **empty page** of a stage that never had anything
     picture={<KoboldHead size={52} hat="courier" color="#7a4fd0" />}
     title="Bring your app to people"
     text="Parcel packs what is ready into a version, and you decide when it goes out."
-    action={<Button size="pill">Start</Button>}
+    action={<Button>Start</Button>}
   />
 </div>
 ```
@@ -64,8 +64,8 @@ There are two: the **empty page** of a stage that never had anything
 <div className="grid w-full max-w-[320px] justify-items-center gap-2 rounded-xl bg-card p-6 text-center text-[13px] shadow-card">
   <p className="font-medium">No versions found</p>
   <div className="flex gap-2">
-    <Button size="pill">Start</Button>
-    <Button size="pill">Go to the first version</Button>
+    <Button>Start</Button>
+    <Button>Go to the first version</Button>
   </div>
 </div>
 ```
@@ -100,11 +100,11 @@ title, in this order:
   anything ever came in, handled things included.
 - The page's head holds no second button that does what the card's does.
 
-| Page              | Title                                    | Button | Under it                            |
-| ----------------- | ---------------------------------------- | ------ | ----------------------------------- |
-| Signals           | Hear what people need                    | Add    | Send Mimic in, Connect the live app |
-| Testing (planned) | See your app through other people's eyes | Start  | Plan a run right away               |
-| Shipping          | Bring your app to people                 | Start  | Go to the first version             |
+| Page              | Title                                    | Button                  | Under it                            |
+| ----------------- | ---------------------------------------- | ----------------------- | ----------------------------------- |
+| Signals           | Hear what people need                    | Add interviews or notes | Send Mimic in, Connect the live app |
+| Testing (planned) | See your app through other people's eyes | Start                   | Plan a run right away               |
+| Shipping          | Bring your app to people                 | Start                   | Go to the first version             |
 
 ### Every empty page or list
 
@@ -113,4 +113,5 @@ title, in this order:
 - A calm picture may help, such as the faces. Nothing childish.
 - Failed to load is not empty: show the problem, keep what was there.
 
-**See:** `packages/dashboard/src/components/empty-page.tsx`, `packages/dashboard/src/extensions/signals/nothing-yet.tsx`
+**See:** `packages/dashboard/src/components/empty-page.tsx`,
+`packages/dashboard/src/extensions/signals/nothing-yet.tsx`

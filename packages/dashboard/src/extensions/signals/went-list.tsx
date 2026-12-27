@@ -1,6 +1,8 @@
 // "What went where": each signal of the last round with where it went, and a
 // choice to move it to another ticket or back to waiting.
 
+import { cn } from "@/lib/utils";
+import { FIELD_SMALL } from "@/lib/field-style";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -45,7 +47,7 @@ export function WentList({
                 onChange={(event) => {
                   void arrange.move(one.signal, event.target.value || null);
                 }}
-                className="mt-1 max-w-full rounded-md border border-border bg-panel px-1.5 py-1 text-[12.5px]"
+                className={cn(FIELD_SMALL, "mt-1 w-auto max-w-full")}
               >
                 <option value={WAITING}>
                   {t("signals.sieve.backToWaiting")}

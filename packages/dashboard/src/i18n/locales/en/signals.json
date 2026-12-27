@@ -193,7 +193,7 @@
     "copied": "Copied"
   },
   "add": {
-    "button": "Add",
+    "button": "Add interviews or notes",
     "title": "Add something for Sieve to read",
     "about": "This only throws things in. Sieve reads what is said and finds the separate things people asked for. It stays on this computer.",
     "tiles": {

@@ -67,8 +67,12 @@ export type Makers = {
     id: string,
     turn: { said: string; problem: string | null },
   ) => Promise<string[]>;
-  // Hands the exploration off, as the Hand off button does.
+  // Hands the exploration off, as the Hand off button does: it answers once
+  // the plan is on its way, and the card in the chat follows it.
   handOff: (id: string, split?: boolean) => Promise<string>;
+  // What to tell Doodle when it was sent already or is on its way; null when
+  // it can be sent.
+  handOffSaid: (id: string) => string | null;
   // A thing taken off the board, when a prototype: refused while Doodle
   // builds it; else what runs of it stops.
   release: (id: string, thing: string) => void;

@@ -266,7 +266,7 @@ function NotConnected() {
       <p className="max-w-prose text-[13px] text-muted-foreground">
         {t("factory.notConnected.text")}
       </p>
-      <Button asChild size="pill" className="mt-1">
+      <Button asChild className="mt-1">
         <Link to="/connect">
           <Plug aria-hidden />
           {t("factory.notConnected.connect")}

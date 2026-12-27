@@ -6,6 +6,8 @@ import type { Board, KobbleStore } from "@software-factory/core";
 import type { Cards } from "../src/cards/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import { applyAct } from "../src/extensions/explorations/board-acts.ts";
+import { serve } from "../src/extensions/explorations/index.ts";
+import type { Host } from "../src/plugs/extension.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { plugsOf } from "./plugs.ts";
 
@@ -58,6 +60,60 @@ test("an idea that changes no screen is handed off without a prototype, from the
     assert.match(made[0] ?? "", /- How does the basket wait until they pay\? /);
     assert.match(made[0] ?? "", /prototype=none/);
     assert.doesNotMatch(made[0] ?? "", /on the branch/);
+  } finally {
+    await factory.close();
+  }
+});
+
+test("a hand-off under way is work a new Kobble waits for", async () => {
+  const factory = await explorationsFactory();
+  try {
+    changeBoard(factory.store, (things) =>
+      things.filter((one) => one.kind !== "prototype").map(choiceAgreed),
+    );
+    // The board takes its time over the card, until the test lets it fail.
+    let fail = (_why: Error) => {};
+    const card = new Promise<never>((_resolve, reject) => {
+      fail = reject;
+    });
+    let asked = () => {};
+    const making = new Promise<void>((resolve) => {
+      asked = resolve;
+    });
+    const cards = {
+      create: () => {
+        asked();
+        return card;
+      },
+    } as unknown as Cards;
+    const served = serve({
+      project: factory.project,
+      factory: factory.root,
+      claude: { run: () => Promise.resolve({ ok: true, text: "" }) },
+      store: () => factory.store,
+      records: () => factory.store,
+      cards: () => cards,
+      plug: () => null,
+      changed: () => {},
+    } as unknown as Host);
+    const atWork = () => served.atWork?.() ?? null;
+    assert.equal(atWork(), null);
+    const send = () =>
+      Promise.resolve(
+        served.routes?.["POST /api/kobble/explorations/hand-off"]?.(
+          { id: "X-1" },
+          {} as never,
+        ),
+      );
+    // The Expert's read fails here, so the first press only warns.
+    await send();
+    assert.equal(atWork(), null);
+    const handingOff = send();
+    await Promise.race([making, handingOff]);
+    assert.deepEqual(atWork(), { cards: [] });
+    fail(new Error("The board is away."));
+    await assert.rejects(handingOff, /The board is away/);
+    assert.equal(atWork(), null);
   } finally {
     await factory.close();
   }

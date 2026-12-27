@@ -61,6 +61,12 @@ export type Cards = {
   // `listed`: the card as the board just listed it, so a tracker that
   // finds a card by reading the whole board need not read it again.
   show: (number: number, listed?: Card) => Promise<CardDetail>;
+  // Which column the card is in right now and whether it is closed, asked
+  // for this card alone, for a tracker whose `show` takes them from the board
+  // as last read; none: `show` says it.
+  nowOf?: (
+    number: number,
+  ) => Promise<{ stage: Stage | null; closed: boolean } | null>;
   move: (number: number, stage: Stage) => Promise<void>;
   // Puts the card right after another one in the board's order (the order
   // `list` answers in), or on top (`after` null). A tracker that cannot order

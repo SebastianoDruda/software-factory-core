@@ -63,7 +63,7 @@ function PlannedCard({ card }: Readonly<{ card: FactoryCard }>) {
         )}
         <Button
           variant="ring"
-          size="pill"
+          size="sm"
           className="ml-auto"
           disabled={sending}
           title={t("factory.planned.letInWhy", { number: card.number })}

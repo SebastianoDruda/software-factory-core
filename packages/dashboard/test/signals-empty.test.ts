@@ -145,7 +145,7 @@ const button = (name: string) => screen.queryAllByRole("button", { name });
 test("a page that never had anything says what it is for, and opening it only reads", async () => {
   const asked = await open(view());
   assert.ok(nothingYet());
-  assert.equal(button("Add").length, 1);
+  assert.equal(button("Add interviews or notes").length, 1);
   assert.equal(
     screen.getByRole("link", { name: "Send Mimic in" }).getAttribute("href"),
     "/testing",
@@ -160,7 +160,9 @@ test("a page that never had anything says what it is for, and opening it only re
 
 test("Add opens the popup, and the live app's way opens and closes", async () => {
   await open(view());
-  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Add interviews or notes" }),
+  );
   assert.ok(screen.getByRole("dialog"));
   cleanup();
 
@@ -188,7 +190,7 @@ test("all sorted is one quiet line, and the empty page does not come back", asyn
   await open(view({ heard: true }));
   assert.equal(nothingYet(), null);
   assert.ok(screen.getByText("All quiet"));
-  assert.equal(button("Add").length, 1);
+  assert.equal(button("Add interviews or notes").length, 1);
   cleanup();
 
   await open(view({ heard: true }, true));

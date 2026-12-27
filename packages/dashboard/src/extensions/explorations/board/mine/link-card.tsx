@@ -128,8 +128,8 @@ function PageCard({ item, picture }: Shown) {
         )}
         <Button
           asChild
-          size="xs"
-          variant="blue"
+          size="sm"
+          variant="ring"
           className="nodrag justify-self-start"
         >
           <a href={item.url} target="_blank" rel="noreferrer noopener">

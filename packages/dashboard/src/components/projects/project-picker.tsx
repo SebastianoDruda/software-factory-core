@@ -133,7 +133,7 @@ function Row({
         </button>
         {!project.running && (
           <Button
-            variant="outline"
+            variant="ring"
             size="sm"
             className="mr-1"
             busy={project.starting}

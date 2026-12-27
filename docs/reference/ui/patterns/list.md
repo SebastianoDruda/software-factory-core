@@ -78,7 +78,8 @@
 
 ## Rules
 
-- Each thing is its own [card](../components/card.md), with a gap between them. Groups fold, and an empty group is not shown.
+- Each thing is its own row: in one card with dividers, or its own
+  [card](../components/card.md) with a gap between them. Groups fold, and an empty group is not shown.
 - A group folds away and back in 200 ms (`grid-template-rows`), and a folded one is out of the keyboard's reach too (`inert`).
 - Unsorted things are one pile with a count: a person only needs to know there are many.
 - No counts anywhere else, such as in filter chips.

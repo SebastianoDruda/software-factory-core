@@ -148,7 +148,7 @@ function RunHead({ test }: Readonly<{ test: Test }>) {
         </div>
       </div>
       {persona && !going(test) && (
-        <Button asChild variant="ring" size="pill">
+        <Button asChild variant="ring">
           <Link
             to={`${testingPath({ with: persona.id })}${
               test.question

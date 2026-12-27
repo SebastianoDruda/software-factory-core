@@ -92,7 +92,7 @@ function Proposed({ rule }: Readonly<{ rule: Rule }>) {
           <Check aria-hidden />
           {t("expert.rules.yes")}
         </Button>
-        <Button size="sm" variant="outline" onClick={() => act("reject")}>
+        <Button size="sm" variant="ring" onClick={() => act("reject")}>
           <X aria-hidden />
           {t("expert.rules.no")}
         </Button>
@@ -149,7 +149,7 @@ function Confirmed({
         size="icon"
         variant="ghost"
         aria-label={t("expert.rules.change")}
-        className="size-7 text-muted-foreground"
+        className="text-muted-foreground"
         onClick={() => {
           setEditing((now) => !now);
         }}
@@ -160,7 +160,7 @@ function Confirmed({
         size="icon"
         variant="ghost"
         aria-label={t("expert.rules.remove")}
-        className="size-7 text-muted-foreground hover:text-destructive"
+        className="text-muted-foreground hover:text-destructive"
         onClick={() => {
           void act("remove");
         }}

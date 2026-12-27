@@ -23,7 +23,7 @@ export function SearchButton({ className }: Readonly<{ className?: string }>) {
       aria-haspopup="dialog"
       onClick={() => window.dispatchEvent(new Event(OPEN))}
       className={cn(
-        "flex h-9 w-full items-center gap-2 rounded-lg bg-card px-3 text-[13px] text-muted-foreground shadow-[0_0_0_1px_var(--border)] hover:text-foreground",
+        "flex h-8 w-full items-center gap-2 rounded-lg bg-card px-3 text-[13px] text-muted-foreground shadow-[0_0_0_1px_var(--border)] hover:text-foreground",
         className,
       )}
     >
