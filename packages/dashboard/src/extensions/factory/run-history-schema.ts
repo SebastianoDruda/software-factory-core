@@ -44,6 +44,7 @@ export const historySchema = z.object({
       started: z.string(),
       ended: z.string().nullable(),
       worker: z.string().nullable(),
+      merge: z.boolean(),
       retryOf: z.string().nullable(),
       resumedBy: z
         .enum(["owner-answer", "retry-requested", "automatic"])
