@@ -1,36 +1,46 @@
 # An error of Kobble itself comes into Signals, once
 
-When you work on Kobble, a broken page, card or server now turns up among the new signals. It says what stopped working, the error, the version and the page. In other projects nothing is added to Signals.
+When you work on Kobble, a broken card or page now turns up among the new signals by itself. The same error counts up instead of coming again. In other projects nothing is added.
 
-![The ticket, counted](issue-1134-ticket.png)
+![The error as a signal: what stopped, the error, the version and the page](issue-1134-signal.png)
 
-![The ticket opened: the error, version and page](issue-1134-ticket-open.png)
+![On a ticket it shows how often it happened](issue-1134-ticket.png)
 
-![The same broken cards in a project that isn't Kobble: the sidebar only offers to report](issue-1134-other-project.png)
+![The ticket opened: "Let Bolt fix it" is yours to press](issue-1134-ticket-open.png)
+
+![The same broken cards in another project: nothing in Signals, the sidebar only offers to report](issue-1134-other-project.png)
 
 ## Tried on the built page
-- [x] A mistake like #1124's in Kobble's part of the cards: one signal, counted 11 times (10 cards and 1 sketch), with version 0.16.8
-- [x] The same in another project: nothing added to Signals, the sidebar offers "Report this error"
-- [x] One drawing with a mistake of its own: it stops as before and nothing is reported
-- [x] An uncaught error of the page is sent and offered in the sidebar
-- [x] The signal is still there after a reload
+- [x] A mistake like #1124's in Kobble's part of the cards makes one signal
 
-## Checked by tests only
-- [x] Folders, project names and quoted words are left out of the signal and of the ticket's text
+  The board's cards broke 8 times and the signal said 8 times. Opening the board again raised the count on the same signal. It was still there after reloading.
+- [x] Another project keeps nothing and offers "Report this error"
+- [x] A drawing with a mistake of its own is not reported
+- [x] An error of the page comes in once, without the folder in its text
+
+  I raised the same error five times at once: one signal, counted 5. A lost connection raised at the same moment was not counted.
+- [x] The ticket shows the count and "Let Bolt fix it"
+
+  I put this ticket into the demo's data by hand, because the AI is made up in this copy.
+
+## Seen in the tests (I ran the two new test files, all pass)
+- [x] Project names and quoted words are left out of the signal and the ticket's text
 - [x] It comes back as a new signal in a release that has the repair
-- [x] Server errors nobody caught are kept, and changing errors don't flood Signals
+- [x] Server errors are kept, and errors whose words keep changing don't flood Signals
 
-## Not tried
-- [ ] Sieve going through it: the AI is made up in this copy, so I put the ticket in the demo's data by hand
+## Not seen
+- [ ] Sieve going through it and saying what it would do
+
+  The made-up AI stays on "Sieve is reading…". To see it, press "Go through them" in your own Kobble once an error has come in.
 - [ ] A ticket made from it on the real GitHub board
 
-To try it here, I let the demo project pose as Kobble's repository and put the mistake in for a while. Both are taken out again.
+## How I tried it
+The demo never keeps these errors, because it only runs to be tried. For the trial I switched that check off, let the demo project pose as Kobble's repository, and broke the cards on purpose. All of that is taken out again.
 
-## Choices I made
-- "Several cards with the same error" means **three**. Cards that only stop answering count the same way.
-- A server request that fails with a mistake in the code counts too, not only errors nothing caught at all.
-- Server errors go to Kobble's Signals even if they happened while you had another project open.
-- At most 10 new error signals an hour. A repeating one is sent at most every 10 seconds.
-- Names are removed by matching your project names and quoted text. An error message that spells out a card's words without quotes would get through.
+## Worth knowing
+- An error that happens while you have another project open does not reach Kobble's Signals. Only server errors do. This follows the plan ("in every other project nothing changes").
+- The signal shows "Someone" as its sender.
+- Names are found by matching your project names and quoted text. An error that spells out a card's words without quotes would get through, so read a ticket before it goes to a public board.
+- The builder's choices: three drawings with the same error count as Kobble's mistake, and at most 10 new error signals come in per hour.
 
 Nothing to do for a company.
