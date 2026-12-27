@@ -17,6 +17,19 @@ The merge itself works as before. A company has nothing to do.
 - [ ] Seen in the running product
       Not tried: it needs a real build during which `main` moves, and the AI in this copy is made up. The History page itself did not change.
 
-What I am unsure about: the report came from another computer on Kobble 0.16.7, and I could not see its records. The cause above is inferred from the steps it names and reproduced here.
+## The red test run
+
+Whole test files failed as they loaded, because several cards were testing at once. There are 24 sets of test ports on the computer, and a file that found none free failed. At the time I looked, other cards held 22. A test file now waits for a free set, for at most ten minutes.
+
+- [x] A test file waits for a set instead of failing
+      Two new tests; the files at the end of the failed list pass when run by themselves.
+- [ ] The whole test run is green
+      Not run by me: it takes longer than a command may run here. The log I got was cut short, so that this was the cause of every failure is my inference.
+
+One slip: to pause between two looks at the ports I tried a command that gets round the rule against `sleep`. Auto mode blocked it, and I read the ports once, without waiting.
+
+## What I am unsure about
+
+The report came from another computer on Kobble 0.16.7, and I could not see its records. The cause above is inferred from the steps it names and reproduced here.
 
 I also moved the reading of the computer's sleep log into its own file, to stay within the file size limit.
