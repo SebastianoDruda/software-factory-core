@@ -69,6 +69,7 @@ function connect(folder: string, found: Looked = SCRIPT) {
   const looks: number[] = [];
   const cards: { title: string; body: string; stage?: string }[] = [];
   const changes: number[] = [];
+  const carded: number[] = [];
   const one = new Connect({
     project: folder,
     look: () => {
@@ -82,13 +83,14 @@ function connect(folder: string, found: Looked = SCRIPT) {
           return Promise.resolve({ number: 41 });
         },
       }) as unknown as Cards,
+    carded: () => carded.push(1),
     changed: () => changes.push(1),
   });
   const looked = async () => {
     one.start();
     await new Promise((resolve) => setImmediate(resolve));
   };
-  return { one, looks, cards, looked };
+  return { one, looks, cards, carded, looked };
 }
 
 const view = (over: Partial<ConnectView>): ConnectView => ({
@@ -151,10 +153,12 @@ test("while it looks, the page says so, and a second press starts nothing", () =
 
 test("yes makes a card in To do, kept where another computer reads it, and it is not asked again", async () => {
   const folder = project();
-  const { one, cards, looked } = connect(folder);
+  const { one, cards, carded, looked } = connect(folder);
   await looked();
   await one.give(true);
   assert.equal(cards.length, 1);
+  // The board is read again, so the card shows in To do at once.
+  assert.equal(carded.length, 1);
   assert.equal(cards[0]?.stage, "todo");
   assert.match(cards[0].body, /release\.after/);
   assert.match(cards[0].body, /FACTORY_TAG/);

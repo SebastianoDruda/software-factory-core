@@ -54,6 +54,8 @@ type Options = {
   claude: Claude;
   // Tells the page that releases changed.
   changed: (what: string) => void;
+  // Parcel made a card: the board is to be read again.
+  carded: () => void;
   // Waits this long (ms) between two readings of the code host; only the
   // tests change it.
   pause?: (ms: number) => Promise<void>;
@@ -116,6 +118,7 @@ export function releasesExtension(options: Options) {
     project: options.project,
     look: lookWith(options.claude, options.project),
     cards: () => connectedCards(factory, options.boards),
+    carded: options.carded,
     changed,
   });
   const kept = keptVersions();

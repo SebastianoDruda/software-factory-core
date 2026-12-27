@@ -57,6 +57,8 @@ type Options = {
   look: Look;
   // The connected board's cards.
   cards: () => Cards;
+  // Called once yes made a card, so the board is read again and shows it.
+  carded: () => void;
   changed: () => void;
 };
 
@@ -126,6 +128,7 @@ export class Connect {
           .cards()
           .create(titleOf(found), bodyOf(found), "todo");
         this.keep({ answer: "yes", card: number }, found.command);
+        this.options.carded();
       } else this.keep({ answer: "no" }, found.command);
       this.write({ begun: true, found: null });
     } finally {
@@ -198,7 +201,8 @@ function offered(
   return answer !== null || last !== null;
 }
 
-const titleOf = ({ command }: Script) => `Ship runs \`${command}\``;
+// A card's title is shown as plain text, so no backticks.
+const titleOf = ({ command }: Script) => `Ship runs ${command}`;
 
 function bodyOf({ command, says, today }: Script): string {
   return [
