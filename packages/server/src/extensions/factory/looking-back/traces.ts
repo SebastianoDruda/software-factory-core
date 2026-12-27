@@ -21,6 +21,7 @@ export type Run = {
   card: number;
   started: string;
   ended: string | null;
+  merge?: boolean;
   steps: { step: string; outcome: string; at: string; note: string | null }[];
 };
 
@@ -318,6 +319,11 @@ export function runDigest(
     : "";
   const lines = [
     `## Card #${String(run.card)}: ${run.started} to ${run.ended ?? "not ended"}${took}`,
+    ...(run.merge
+      ? [
+          "A merge job (Merge, Resolve, or a build that handed its card on), not the card built again.",
+        ]
+      : []),
     "Steps:",
     ...run.steps.map((step) => {
       const note = step.note ? `: ${short(step.note, 300)}` : "";

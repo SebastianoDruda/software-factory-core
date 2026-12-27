@@ -34,6 +34,9 @@ Each run shows:
 - which steps recovered;
 - how each step ended, with its reason.
 
+A [merge job](merging.md) after a build is a run of its own, not another
+attempt.
+
 Only a run that waited for your decision is labelled **Waiting for you**. The
 text of your answer is never kept.
 
