@@ -70,3 +70,5 @@ The hand-offs and pictures below used the real AI, on the demo board kept on thi
 - Pressing Send twice on a new idea stopped Doodle with "The conversation was closed". I don't think this card causes it; it is now #1165.
 - In the demo project I made #921 to #925 and two new or sent plans, moved its To do cards to Backlog, and left the builder off.
 - Please add example settings files for `packages/server/.env` and `packages/dashboard/.env`.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
