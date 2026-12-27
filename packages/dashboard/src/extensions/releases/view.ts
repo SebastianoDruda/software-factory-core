@@ -24,6 +24,12 @@ export function shownOf(read: Read<ReleasesView>): Shown {
     : { state: "no-repository" };
 }
 
+// Whether Shipping never had anything: no version yet, and nobody pressed
+// Start. Then it is the empty page.
+export function neverStarted({ last, past, connect }: Connected): boolean {
+  return last === null && past.length === 0 && !connect.begun;
+}
+
 const NUMBER = /^(\d+)\.(\d+)\.(\d+)$/;
 
 function partsOf(number: string): number[] | null {

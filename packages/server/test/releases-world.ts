@@ -257,6 +257,7 @@ export function routesOf(
     extensions: [addOn.extension],
     claude,
     changed: (what) => told.push(what),
+    carded: () => {},
     pause: () => Promise.resolve(),
   });
   const call = async <T>(route: string, body: unknown) => {

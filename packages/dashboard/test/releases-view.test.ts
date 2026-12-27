@@ -9,6 +9,7 @@ import {
   bumpOf,
   goingOf,
   highlightsOf,
+  neverStarted,
   problemWith,
   shownOf,
   whyOf,
@@ -46,6 +47,7 @@ const ready = (over: Partial<Ready["coming"]>, last: string | null): Ready => ({
   raising: null,
   hook: false,
   after: null,
+  connect: { begun: true, offer: false, line: null },
 });
 
 test("the page is in the menu's address list and has its words", () => {
@@ -149,4 +151,11 @@ test("a number typed is checked before Release now is allowed", () => {
   assert.equal(problemWith("2.0.0", "1.9.9"), null);
   assert.equal(problemWith("0.15.6", "0.15.5", "0.15.6"), null);
   assert.equal(problemWith("0.16.0", "0.15.5", "0.15.6"), "not-declared");
+});
+
+test("the empty page is only before the first version and until Start", () => {
+  const fresh = { begun: false, offer: false, line: null };
+  assert.equal(neverStarted({ ...ready({}, null), connect: fresh }), true);
+  assert.equal(neverStarted(ready({}, null)), false);
+  assert.equal(neverStarted({ ...ready({}, "1.0.0"), connect: fresh }), false);
 });
