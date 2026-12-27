@@ -64,7 +64,12 @@ after(async () => {
   await vite.close();
 });
 
-afterEach(cleanup);
+// Its pretend server is put away again: other files may share the process.
+const realFetch = globalThis.fetch;
+afterEach(() => {
+  cleanup();
+  globalThis.fetch = realFetch;
+});
 
 const face = { hat: "cap", color: "blue" };
 const persona = { id: "anna", name: "Anna", place: "", about: "", face };
