@@ -93,9 +93,27 @@ const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
+// How long a test process waits for a set of places, and how often it looks
+// again. A set is free as soon as the test file that held it has ended.
+const PLACES_WAIT = { forMs: 10 * 60_000, everyMs: 1000 };
+
 // Gives this process a few places of its own in its places folder: every
-// other place is marked as held there.
-export async function holdPlaces(folder: string): Promise<void> {
+// other place is marked as held there. When more runs go on than there are
+// sets, it waits for one.
+export async function holdPlaces(
+  folder: string,
+  { take = hold, wait = PLACES_WAIT } = {},
+): Promise<void> {
+  const until = Date.now() + wait.forMs;
+  while (!(await takePlaces(folder, take))) {
+    if (Date.now() >= until)
+      throw new Error("No free copy places for this test process.");
+    await new Promise((done) => setTimeout(done, wait.everyMs));
+  }
+}
+
+// Takes the first set nothing holds; false when every set is held.
+async function takePlaces(folder: string, take: typeof hold): Promise<boolean> {
   for (
     let first = FIRST_PLACE;
     first + PLACES_EACH - 1 <= LAST_PLACE;
@@ -106,11 +124,11 @@ export async function holdPlaces(folder: string): Promise<void> {
       portOf(place) + 98,
       portOf(place) + 99,
     ]);
-    if (!(await hold(portOf(first), used))) continue;
+    if (!(await take(portOf(first), used))) continue;
     for (let place = 1; place <= LAST_PLACE; place += 1)
       if (!mine.includes(place))
         writeFileSync(join(folder, String(place)), folder);
-    return;
+    return true;
   }
-  throw new Error("No free copy places for this test process.");
+  return false;
 }
