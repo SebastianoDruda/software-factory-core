@@ -10,6 +10,7 @@ import { signalPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 import { CARD, FaceOf, SourceIcon, TypeChip } from "@/components/page-bits";
+import { CaughtLine } from "./caught-line";
 import { StepOf } from "./step";
 import { whoOf } from "@/lib/signals-view";
 
@@ -63,6 +64,7 @@ function Item({
           <Markdown text={signal.text} inline />
         </span>
         <StepOf signal={signal} />
+        <CaughtLine signals={[signal]} />
       </span>
     </Link>
   );

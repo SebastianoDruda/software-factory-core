@@ -25,3 +25,5 @@
   the running product, what does it show, and what does it never do?
 - [Interviews](interviews.md): how does an interview put into Signals become
   signals, and where do its recording and words stay?
+- [Kobble's own errors](kobbles-errors.md): when does an error of Kobble itself
+  come into Signals, and what does it say?

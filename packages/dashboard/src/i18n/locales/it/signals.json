@@ -1,4 +1,7 @@
 {
+  "caught_many": "{{count}} volte, l'ultima {{when}}, {{version}}",
+  "caught_one": "Una volta, {{when}}, {{version}}",
+  "caught_other": "{{count}} volte, l'ultima {{when}}, {{version}}",
   "cannotRead": "Non riesco a leggere i segnali",
   "syncFailed": "L'ultima sincronizzazione con l'app dal vivo non ha funzionato",
   "noneNew": "Nessun nuovo segnale.",
