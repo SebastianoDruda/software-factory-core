@@ -39,6 +39,9 @@ export function handingOff(
   on: {
     store: () => KobbleStore;
     id: string;
+    // What to answer when it was sent already: nothing is read or agreed
+    // again.
+    already?: () => string | null;
     // Before it goes ahead: the Expert may ask the team something first.
     before?: () => Promise<void>;
   },
@@ -46,6 +49,8 @@ export function handingOff(
   hand: HandOff,
 ): HandOff {
   return async ({ split, variant }) => {
+    const said = on.already?.();
+    if (said) return said;
     await on.before?.();
     const act = builtAct(on.store().board(on.id), variant);
     if (act) agree(act);
@@ -58,9 +63,9 @@ export function addHandOffTool(server: McpServer, handOff: HandOff) {
     "send",
     {
       description: [
-        "Send the plan to be built, only when a person said so: the plan and the running app become a card in To do and the exploration closes.",
-        "Over the team's limit no card is made: ask whether to build it now (call again) or make it smaller.",
-        "Cards exist only once this answers with their numbers.",
+        "Send the plan to be built, only when a person said so: the plan and the running app become a card for Bolt and the exploration closes.",
+        "It answers at once, while the plan is still on its way: the card in the chat says how it goes.",
+        "Say you are handing it to Bolt now, and nothing about whether it worked.",
       ].join(" "),
       inputSchema: {
         variant: z

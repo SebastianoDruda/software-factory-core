@@ -17,6 +17,7 @@ export function plugsOf(store: KobbleStore) {
     personas: () => personas,
     prototype: () => Promise.reject(new Error("No prototype runs here.")),
     tested: () => {},
+    busy: () => false,
   });
   const signals = signalsOffer(records, () => ideas);
   const tests = testsOffer(records, personas.all, {

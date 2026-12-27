@@ -4,10 +4,11 @@
 // the questions, and the updates. Read through the same routes the page
 // reads (GET /api/state, GET /api/updates); nothing is changed.
 
-import { CORE_VERSION } from "@software-factory/core";
+import { CORE_VERSION, parallelCards } from "@software-factory/core";
 
-import type { State } from "../api.ts";
+import type { CardView, State } from "../api.ts";
 import { kobbleAround } from "../updates/running-kobble.ts";
+import type { BuildSign } from "../build-sign-view.ts";
 import type { Press } from "./support-buttons.ts";
 
 export async function healthOf(
@@ -52,7 +53,7 @@ function factoryLines(state: Factory): string[] {
   return [
     section("Parts", parts),
     section("Problems", problems),
-    workLines(state.work),
+    workLines(state.work, parallelCards(state.root)),
   ];
 }
 
@@ -69,14 +70,15 @@ function also(label: string, text: string | null | undefined): string {
   return text ? ` · ${label}${text}` : "";
 }
 
-function workLines(work: Factory["work"]): string {
+function workLines(work: Factory["work"], atOnce: number): string {
   if (!work) return "## The board\n\nNo board connected.";
   const asking = (work.asking ?? []).map(
     (one) => `- #${String(one.number)} ${one.title}`,
   );
   return [
     boardLine(work),
-    builderLines(work.builder),
+    builderLines(work.builder, atOnce),
+    inLine(work),
     section("Stuck cards", (work.stuck ?? []).map(stuckLine)),
     section("Waiting for an answer", asking),
     ...(work.halted?.length
@@ -99,17 +101,74 @@ function boardLine(work: Work): string {
   return `## The board\n\n${read}${counted}${also("GitHub's signals: ", signals)}`;
 }
 
-function builderLines(builder: Work["builder"]): string {
+function builderLines(builder: Work["builder"], atOnce: number): string {
   const working = [builder.working, ...builder.also]
     .filter((one) => one !== null)
     .map((one) => `#${String(one.number)} ${one.title}: ${one.what}`);
   const lines = [
     `${builder.on ? "On" : "Off"}${also("problem: ", builder.problem)}${also("", builder.activity)}`,
+    `Builds up to ${String(atOnce)} ${atOnce === 1 ? "card" : "cards"} at once (Settings › AI models, Builder); at work on ${String(working.length)} now.`,
   ];
   if (working.length > 0) lines.push(`Working on: ${working.join("; ")}`);
   if (builder.steps.length > 0)
     lines.push(`Last steps: ${builder.steps.slice(-8).join(" → ")}`);
   return `## The builder\n\n${lines.join("\n\n")}`;
+}
+
+// Each card in To do and Building: what it does now, or what it waits for.
+function inLine(work: Work): string {
+  const open = work.cards.filter((card) => !card.closed);
+  const lines = (stage: CardView["stage"]) =>
+    open
+      .filter((card) => card.stage === stage)
+      .map(
+        (card) =>
+          `- #${String(card.number)} ${card.title}: ${stateOf(card, work)}`,
+      );
+  return [
+    section("To do, in the order they are built", lines("todo")),
+    section("Building", lines("doing")),
+  ].join("\n\n");
+}
+
+function stateOf(card: CardView, work: Work): string {
+  return card.stage === "todo"
+    ? waitingState(card, work.builder)
+    : buildingState(card);
+}
+
+function waitingState(card: CardView, builder: Work["builder"]): string {
+  const after = (card.waitsFor ?? []).map((n) => `#${String(n)}`);
+  if (card.planned)
+    return "Planned: waits until the team presses Let in (longer than their limit)";
+  if (card.held) return `held by the team's stage “${card.held}”`;
+  if (after.length > 0) return `waits for ${after.join(", ")} to be done`;
+  if (card.waitsForHold) return "waits: a new Kobble starts first";
+  if (!builder.on) return "waits: the builder is off";
+  return "next in line: starts when the builder has a free place";
+}
+
+// The sign the builder keeps on a card in Building, in words.
+const SIGNS: Record<BuildSign["state"], string> = {
+  building: "being built",
+  asks: "waits for the team's answer",
+  paused: "paused, goes on by itself",
+  held: "paused by the team: waits for Resume",
+  stuck: "stuck",
+  "no-sign": "no sign of life",
+};
+
+function buildingState(card: CardView): string {
+  const { sign } = card;
+  if (!sign) return "in Building, nothing known about it";
+  const more = [
+    sign.step,
+    sign.reason ? `because of ${sign.reason}` : null,
+    sign.until ? `until ${sign.until}` : null,
+    sign.since ? `since ${sign.since}` : null,
+    sign.here ? null : `on ${sign.computer ?? "another computer"}`,
+  ].filter(Boolean);
+  return [SIGNS[sign.state], ...more].join(", ");
 }
 
 function stuckLine(one: NonNullable<Work["stuck"]>[number]): string {

@@ -22,7 +22,7 @@ import {
 } from "./issue-acts.ts";
 
 // A new signal, not handled yet.
-export function fresh(store: KobbleStore, id: string): KobbleSignal {
+export function freshSignal(store: KobbleStore, id: string): KobbleSignal {
   const signal = store.get("signals", id);
   if (!signal) throw new Refused(`There is no signal “${id}”.`);
   if (signal.status !== "new")
@@ -73,7 +73,7 @@ export async function fixSignals(
   title: string | null = null,
   more = "",
 ): Promise<KobbleSignal[]> {
-  const signals = ids.map((id) => fresh(store, id));
+  const signals = ids.map((id) => freshSignal(store, id));
   const [first] = signals;
   if (!first) throw new Refused("There is no signal to fix.");
   const busy = ids.find((id) => fixing.has(id));
@@ -86,11 +86,15 @@ export async function fixSignals(
       [toldAll(signals), more].filter(Boolean).join("\n\n"),
       "todo",
     );
+    // The card is there already: a type that cannot be set undoes nothing,
+    // or trying again would make a second card.
     if (signals.every((one) => one.type === "bug"))
-      await cards().setType?.(card.number, "bug");
+      await cards()
+        .setType?.(card.number, "bug")
+        .catch(() => undefined);
     return ids.map((id) =>
       store.put("signals", {
-        ...fresh(store, id),
+        ...freshSignal(store, id),
         status: "fixed",
         to: `#${String(card.number)}`,
       }),
@@ -110,7 +114,7 @@ export async function addToCard(
   card: number,
   more = "",
 ): Promise<KobbleSignal[]> {
-  const signals = ids.map((id) => fresh(store, id));
+  const signals = ids.map((id) => freshSignal(store, id));
   const connected = cards();
   await connected.comment(
     card,
@@ -120,7 +124,7 @@ export async function addToCard(
   );
   const added = ids.map((id) =>
     store.put("signals", {
-      ...fresh(store, id),
+      ...freshSignal(store, id),
       status: "fixed",
       to: `#${String(card)}`,
     }),
@@ -137,7 +141,7 @@ export async function handOffToIssue(
   cards: () => Cards,
   more = "",
 ): Promise<{ card: number; signals: KobbleSignal[] }> {
-  const signals = ids.map((id) => fresh(store, id));
+  const signals = ids.map((id) => freshSignal(store, id));
   const busy = ids.find((id) => fixing.has(id));
   if (busy)
     throw new Refused(`A card for signal ${busy} is being made already.`);
@@ -152,7 +156,10 @@ export async function handOffToIssue(
 }
 
 export function dismissSignal(store: KobbleStore, id: string): KobbleSignal {
-  return store.put("signals", { ...fresh(store, id), status: "dismissed" });
+  return store.put("signals", {
+    ...freshSignal(store, id),
+    status: "dismissed",
+  });
 }
 
 // Explore: handed to Explorations as an idea it heard (its plug): added to
@@ -163,7 +170,7 @@ export function exploreSignal(
   id: string,
   ideas: IdeasPlug | null,
 ): { signal: KobbleSignal; exploration: Exploration } {
-  const signal = fresh(store, id);
+  const signal = freshSignal(store, id);
   if (!ideas)
     throw new Refused(
       "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
@@ -192,7 +199,7 @@ export function exploreSignals(
     ticket?: number | null;
   },
 ): { signals: KobbleSignal[]; exploration: Exploration } {
-  const signals = ids.map((id) => fresh(store, id));
+  const signals = ids.map((id) => freshSignal(store, id));
   if (!ideas)
     throw new Refused(
       "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
@@ -240,7 +247,7 @@ export async function dismissSignals(
   ids: string[],
   closing?: { cards: () => Cards; why: string },
 ): Promise<KobbleSignal[]> {
-  const signals = ids.map((id) => fresh(store, id));
+  const signals = ids.map((id) => freshSignal(store, id));
   await dismissedIssues(closing?.cards, issuesOf(signals), closing?.why ?? "");
   return ids.map((id) => dismissSignal(store, id));
 }

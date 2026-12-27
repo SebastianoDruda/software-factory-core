@@ -26,7 +26,9 @@ export type Proposal = { name: string; place: string; about: string };
 // keeps it), a card paused (its number), and a few words about it.
 export type Did =
   | { kind: "signal"; id: string; detail: string }
-  | { kind: "paused"; number: number; detail: string };
+  | { kind: "paused"; number: number; detail: string }
+  // Handed to Bolt: its card changes as it goes (hand-off-card.tsx).
+  | { kind: "handoff"; id: string; detail: string };
 
 // The answer in order: its words, and a card for each block.
 export type Part = { text: string } | { proposal: Proposal } | { did: Did };
@@ -43,8 +45,8 @@ function didIn(block: string): Did | null {
       found[field[1].toLowerCase()] = field[2].trim();
   }
   const detail = found.detail ?? "";
-  if (found.kind === "signal" && found.id)
-    return { kind: "signal", id: found.id, detail };
+  if ((found.kind === "signal" || found.kind === "handoff") && found.id)
+    return { kind: found.kind, id: found.id, detail };
   const number = Number(found.number);
   if (found.kind === "paused" && Number.isInteger(number) && number > 0)
     return { kind: "paused", number, detail };

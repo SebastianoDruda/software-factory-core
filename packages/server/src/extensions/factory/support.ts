@@ -34,6 +34,7 @@ export function factoryPlug(
     handOffs: [
       handOff({
         name: "look_at_card",
+        reads: true,
         description:
           "A card on the Factory board: its text, column, conversation, and what the builder did on its branch (commits, changed files, run file). Read only.",
         input: { number: cardNumber },

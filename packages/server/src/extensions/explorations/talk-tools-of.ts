@@ -88,6 +88,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       {
         store: () => options.store(),
         id,
+        already: () => on.makers().handOffSaid(id),
         before: async () => {
           asking.refuseOpenQuestion(id);
           await expert.asks.gate(id, "hand-off");

@@ -59,6 +59,7 @@ export function explorationsPlug(on: On): SupportPlug {
 function listExplorations(on: On) {
   return handOff({
     name: "list_explorations",
+    reads: true,
     description: "The explorations there are: id, title, where they are.",
     run: () => {
       const all = on.store().all("explorations");

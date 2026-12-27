@@ -12,6 +12,7 @@ import { z, type ZodRawShape } from "zod";
 
 import { toolAnswer } from "../mcp.ts";
 import { type Button, type Press, pressButtons } from "./support-buttons.ts";
+import type { HandingOver } from "./support-hand-offs.ts";
 import type { Shown } from "./support-shown.ts";
 
 // What a hand-off did, and where it takes the person (an address in the
@@ -25,12 +26,17 @@ export type Done = {
   to?: string;
   join?: string;
   shown?: Shown;
+  // Work on its way to Bolt, begun by Kobble and followed by a card under
+  // the answer (support-hand-offs.ts); `detail` says which.
+  handing?: { detail: string; run: HandingOver };
 };
 
 export type HandOff = {
   name: string;
   description: string;
   input: ZodRawShape;
+  // It only reads: told to Claude Code, so calls sent together run together.
+  reads: boolean;
   run: (args: unknown) => Done | Promise<Done>;
 };
 
@@ -46,11 +52,15 @@ export type SupportPlug = {
   buttons?: Button[];
 };
 
+// What a tool that changes nothing says about itself (MCP's annotations).
+export const READS = { readOnlyHint: true };
+
 // A hand-off with its input checked and typed.
 export function handOff<Shape extends ZodRawShape>(made: {
   name: string;
   description: string;
   input?: Shape;
+  reads?: boolean;
   run: (args: z.infer<z.ZodObject<Shape>>) => Done | Promise<Done>;
 }): HandOff {
   const input = made.input ?? ({} as Shape);
@@ -58,6 +68,7 @@ export function handOff<Shape extends ZodRawShape>(made: {
     name: made.name,
     description: made.description,
     input,
+    reads: made.reads === true,
     run: (args) => made.run(z.object(input).parse(args)),
   };
 }
@@ -73,6 +84,7 @@ export function plugInto(
     join?: (exploration: string) => void;
     press?: Press;
     shown?: (shown: Shown) => void;
+    hand?: (run: HandingOver) => string;
   },
 ): void {
   const { go, press } = on;
@@ -89,11 +101,19 @@ export function plugInto(
   for (const hand of plugs.flatMap((plug) => plug.handOffs))
     server.registerTool(
       hand.name,
-      { description: hand.description, inputSchema: hand.input },
+      {
+        description: hand.description,
+        inputSchema: hand.input,
+        ...(hand.reads ? { annotations: READS } : {}),
+      },
       (args: unknown) =>
         toolAnswer(async () => {
           const done = await hand.run(args);
           if (done.shown) show(done.shown);
+          if (done.handing && on.hand) {
+            const { detail, run } = done.handing;
+            show({ kind: "handoff", id: on.hand(run), detail });
+          }
           if (done.join) {
             join(done.join);
             return `${done.said} It goes on in your window: say nothing more, Doodle talks with them now.`;

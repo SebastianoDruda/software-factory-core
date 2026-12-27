@@ -178,6 +178,59 @@ test("factory_health says the Kobble on disk is not the one running, and what pa
   assert.match(idle, /No board connected/);
 });
 
+test("factory_health says of each card in To do and Building what it does or waits for, and how many build at once", async () => {
+  const card = (number: number, stage: string, more: object = {}) => ({
+    number,
+    title: `Card ${String(number)}`,
+    stage,
+    closed: false,
+    ...more,
+  });
+  const sign = (state: string) => ({
+    state,
+    step: null,
+    reason: null,
+    until: null,
+    since: null,
+    here: true,
+    computer: null,
+  });
+  const work = {
+    cards: [
+      card(1, "doing", { sign: sign("held") }),
+      card(2, "todo", { waitsFor: [1] }),
+      card(3, "todo", { planned: true }),
+      card(4, "todo"),
+      card(5, "done"),
+    ],
+    problem: null,
+    read: null,
+    builder: {
+      on: true,
+      working: null,
+      also: [],
+      activity: null,
+      steps: [],
+      problem: null,
+    },
+  };
+  const said = await healthOf(
+    (route) =>
+      Promise.resolve(
+        route === "GET /api/state"
+          ? { mode: "factory", parts: [], problems: [], work }
+          : {},
+      ),
+    null,
+  );
+  assert.match(said, /#1 Card 1: paused by the team: waits for Resume/);
+  assert.match(said, /#2 Card 2: waits for #1 to be done/);
+  assert.match(said, /#3 Card 3: Planned: waits until the team presses Let in/);
+  assert.match(said, /#4 Card 4: next in line/);
+  assert.doesNotMatch(said, /Card 5/);
+  assert.match(said, /Builds up to 1 card at once/);
+});
+
 // A board that only knows the titles of its cards.
 const tracked = (show: (number: number) => Promise<{ title: string }>) => () =>
   ({ show }) as unknown as Cards;

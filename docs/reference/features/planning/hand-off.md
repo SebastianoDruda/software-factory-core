@@ -33,5 +33,6 @@ read only; a running app shows its last picture, as on the ticket. Then:
    removed; its branch stays and the builder starts from it
    ([decision 0003](../../../decisions/0003-build-from-the-agreed-prototype.md)).
 
-See [quiet hand-off](quiet-hand-off.md) and
+The team sees how it goes on one card in the chat
+([quiet hand-off](quiet-hand-off.md)). See also
 [agreed reaches the builder](agreed-reaches-builder.md).

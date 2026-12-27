@@ -46,7 +46,7 @@ import { doodleFiles } from "./doodle-files.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
-import { HandOffs } from "./handing-off.ts";
+import { HandOffs, withHandOff } from "./handing-off.ts";
 import { testPrototype } from "./test-prototype.ts";
 import { expertRoutes } from "./expert-routes.ts";
 import { panelNotes } from "../../memory/state.ts";
@@ -64,6 +64,9 @@ export type ExplorationsOptions = {
   // The last cards the builder built (the Factory's plug), to estimate a
   // hand-off by.
   pastBuilds?: () => Promise<PastBuild[]>;
+  // Shows cards just handed off on the Factory page at once (the Factory's
+  // plug).
+  placed?: (numbers: number[]) => Promise<void>;
   // Who an idea is for (Personas' plug) and the prototypes' tests
   // (Testing's); none while that extension is not installed.
   personas: () => PersonasPlug | null;
@@ -132,6 +135,8 @@ export function servedExplorations(options: ExplorationsOptions) {
   };
   return {
     routes,
+    // While a hand-off is under way the factory is at work.
+    handingOff: () => handOffs.any(),
     talks,
     prototypes,
     keeper,
@@ -212,22 +217,38 @@ function readRoutes(
       const id = asked(url, "id", "exploration");
       explorationOf(store(), id);
       await settle([id]);
-      const exploration = explorationOf(store(), id);
-      return explorationPage(store(), exploration, {
-        runs: prototypes.runs(exploration.id),
-        canRun: prototypes.mode.canStart(),
-        canStartOver: prototypes.mode.canStartOver(),
-        situations: situationsShown(on.worlds, exploration.id),
-        talk: talks.view(exploration.id),
-        handingOff: handOffs.has(exploration.id),
-        unmade: unmadeIn(options.project, store().board(exploration.id)),
-        personas: options.personas(),
-        testing: options.testing(),
-        expertThinking: talks.expert.thinking(exploration.id),
-        look: productLook(options.root),
-      });
+      return pageOf(id, on, options);
     },
   };
+}
+
+// One exploration, as its page reads it.
+function pageOf(
+  id: string,
+  on: {
+    talks: ExplorationTalks;
+    prototypes: ExplorationPrototypes;
+    handOffs: HandOffs;
+    worlds: ExplorationWorlds;
+  },
+  options: ExplorationsOptions,
+) {
+  const { talks, prototypes } = on;
+  const exploration = explorationOf(options.store(), id);
+  const running = on.handOffs.has(id);
+  return explorationPage(options.store(), withHandOff(exploration, running), {
+    runs: prototypes.runs(id),
+    canRun: prototypes.mode.canStart(),
+    canStartOver: prototypes.mode.canStartOver(),
+    situations: situationsShown(on.worlds, id),
+    talk: talks.view(id),
+    handingOff: running,
+    unmade: unmadeIn(options.project, options.store().board(id)),
+    personas: options.personas(),
+    testing: options.testing(),
+    expertThinking: talks.expert.thinking(id),
+    look: productLook(options.root),
+  });
 }
 
 function buttonRoutes(
@@ -238,6 +259,7 @@ function buttonRoutes(
     prototypes: ExplorationPrototypes;
     keeper: PrototypeKeeper;
     handOffNow: HandOffNow;
+    handOffs: HandOffs;
     personas: () => PersonasPlug | null;
     // The prototypes never made, left out of a hand-off.
     unmade: (board: Board) => string[];
@@ -272,6 +294,7 @@ function buttonRoutes(
       talks.window.canvas(id(body));
     }),
     "POST /api/kobble/explorations/drop": button(async (body) => {
+      on.handOffs.refuseWhileSending(field(body, "id"));
       await dropExploration(store(), field(body, "id"), prototypes);
     }),
     ...situationRoutes(button, on, { id, key }),

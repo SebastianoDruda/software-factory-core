@@ -21,6 +21,7 @@ import {
 } from "../../plugs/extension.ts";
 import type { Route } from "../../http.ts";
 import { githubCards, type GitHubBoard } from "./cards.ts";
+import { SeenBoard } from "./seen-board.ts";
 import { GitHub } from "./github.ts";
 import {
   addIssueLabels,
@@ -31,6 +32,14 @@ import {
 import { type Cli, realCli } from "../../github-cli.ts";
 
 export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
+  // Each board as last read, shared by everything that reads it.
+  const seen = new Map<string, SeenBoard>();
+  const seenOf = (board: GitHubBoard): SeenBoard => {
+    const key = `${board.repository}#${String(board.board)}/${board.label}`;
+    const found = seen.get(key) ?? new SeenBoard();
+    seen.set(key, found);
+    return found;
+  };
   return {
     extension: defineExtension({
       id: "github",
@@ -51,12 +60,17 @@ export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
     setup: githubSetup(cli),
     tasks: (entry, factory) => {
       const board = entry as GitHubBoard;
+      const read = seenOf(board);
       const cards = {
-        ...githubCards(cli, board, undefined, dirname(factory)),
-        addLabels: (number: number, labels: string[]) =>
-          addIssueLabels(cli, board.repository, number, labels),
-        removeLabels: (number: number, labels: string[]) =>
-          removeIssueLabels(cli, board.repository, number, labels),
+        ...githubCards(cli, board, undefined, dirname(factory), read),
+        addLabels: async (number: number, labels: string[]) => {
+          await addIssueLabels(cli, board.repository, number, labels);
+          read.labelled(number, labels);
+        },
+        removeLabels: async (number: number, labels: string[]) => {
+          await removeIssueLabels(cli, board.repository, number, labels);
+          read.labelled(number, [], labels);
+        },
         describeLabel: (label: string, about: string) =>
           describeLabel(cli, board.repository, label, about),
         labelAbout: (label: string) => labelAbout(cli, board.repository, label),

@@ -124,6 +124,25 @@ export function pretendGitHub(taking: Taking = {}) {
     state: closed.has(n) ? "CLOSED" : "OPEN",
   });
   const api = (query: string) => {
+    if (query.includes("projectItems")) {
+      const n = Number(/issue\(number: (\d+)\)/.exec(query)?.[1]);
+      const onBoard = issues.has(n) && !removed.has(n) && !off.has(n);
+      const item = {
+        id: `item-${String(n)}`,
+        project: { id: "P1", number: BOARD.board, owner: { login: "acme" } },
+        fieldValueByName: { name: issues.get(n)?.column },
+      };
+      return says({
+        data: {
+          repository: {
+            issue: {
+              state: closed.has(n) ? "CLOSED" : "OPEN",
+              projectItems: { nodes: onBoard ? [item] : [] },
+            },
+          },
+        },
+      });
+    }
     if (query.includes("repository(owner:")) {
       const n = Number(/issue\(number: (\d+)\)/.exec(query)?.[1]);
       const blocking = [...blockedBy]

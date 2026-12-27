@@ -80,6 +80,7 @@ export function personasPlug(on: {
 function listPersonas(store: () => KobbleStore) {
   return handOff({
     name: "list_personas",
+    reads: true,
     description: "The personas there are: id, name, where, who they are.",
     run: () => ({ said: personasText(store()) }),
   });

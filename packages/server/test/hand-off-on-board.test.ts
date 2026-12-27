@@ -10,7 +10,7 @@ import {
 } from "../src/cards/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import { settleExplorations } from "../src/extensions/explorations/hand-off-seen.ts";
-import { handOffAnswer } from "../src/extensions/explorations/hand-off-result.ts";
+import { outcomeOf } from "../src/extensions/explorations/hand-off-result.ts";
 import { localCards } from "../src/extensions/local/cards.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
@@ -231,10 +231,12 @@ test("handing off again with every card past Backlog changes no card and says wh
       factory.store.get("explorations", "X-1")?.status,
       "handed-off",
     );
-    assert.match(
-      handOffAnswer(handed, 60),
-      new RegExp(`#${String(first)} is already being built \\(In progress\\)`),
-    );
+    // The card in the chat says the builder had it already.
+    assert.deepEqual(outcomeOf(handed), {
+      state: "done",
+      card: first,
+      building: true,
+    });
   } finally {
     await factory.close();
   }
