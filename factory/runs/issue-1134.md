@@ -44,3 +44,5 @@ The demo never keeps these errors, because it only runs to be tried. For the tri
 - The builder's choices: three drawings with the same error count as Kobble's mistake, and at most 10 new error signals come in per hour.
 
 Nothing to do for a company.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
