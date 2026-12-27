@@ -5,8 +5,9 @@
 import { changedFiles } from "./checks.ts";
 import type { BuildLine } from "./build-line.ts";
 import type { BoardCard } from "./decide.ts";
-import { giveUpText, HAND_BACK } from "./give-up.ts";
+import { giveUpText } from "./give-up.ts";
 import { exploreQuestion } from "./goal-question.ts";
+import { halt, haltComment } from "./halt-note.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import { reportFactoryProblem } from "./problem-signal.ts";
 import type { Note } from "./protocol.ts";
@@ -66,7 +67,7 @@ export class Stopping {
     this.tryLater(card, messageOf(error));
     await this.stuck(
       card.number,
-      `The builder stopped on an error: ${messageOf(error)}\n\n${HAND_BACK}`,
+      haltComment(halt("error", "build", messageOf(error))),
       "failed",
     );
   }
@@ -86,6 +87,11 @@ export class Stopping {
     walked: Exclude<Walked, { kind: "done" | "left" | "end" }>,
   ): Promise<void> {
     if (walked.kind === "stop") {
+      // Nothing is asked: the sentence and the log, to try again.
+      if (walked.halt) {
+        await this.stuck(card.number, haltComment(walked.halt), walked.note);
+        return;
+      }
       if (walked.again) this.tryLater(card, walked.text);
       const { signals, toKobble } = this.options;
       const text = await reportFactoryProblem(

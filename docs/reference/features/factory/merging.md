@@ -92,14 +92,26 @@ merges afterwards.
 
 ## When it stops
 
-- **It has a question:** a clash Bolt cannot settle, or tests still red. The
-  card waits in Review. Answer there, then press **Merge** again.
+A stop that asks you something has an answer box. Any other stop says one
+sentence, such as "Not merged yet: a download didn't come through.", with the
+button that helps and npm's or git's own words behind **Show details**
+([what it looks like](../../ui/patterns/stuck.md)). The comment on the card has
+the sentence first and the log folded.
+
+- **It has a question:** Bolt asks how a clash or red tests should be settled.
+  The card waits in Review. Answer there, then press **Merge** again.
+- **A download doesn't come through** while the packages are installed (the
+  network, or a server that does not answer): the job pauses and is tried
+  again by itself, three times within about ten minutes. Only then does it
+  stop, naming the server.
+- **The packages don't install for another reason**, such as a lock file that
+  does not fit: Bolt gets all npm said and fixes it, without waiting.
 - **You press Stop:** it works until the merge itself. What was settled is
   kept, and a test run already going finishes first.
 - **Main moves every time:** the card goes back to the tests three times, then
   waits in Review.
 - **The code host cannot merge, or refuses:** the card waits in Review.
-- **Something else breaks:** nothing is merged, and the card says the error.
+- **Something else breaks:** nothing is merged, and the error is in the details.
 
 A card that was merging by itself and stops goes to Review, so Bolt does not
 take it up again.
@@ -110,14 +122,15 @@ Backlog, to run the checks on main.
 
 ## For agents
 
-| What                                   | Where (`packages/server/src/extensions/factory/`) |
-| -------------------------------------- | ------------------------------------------------- |
-| **Merge**, **Resolve**, **Stop**       | `merge-routes.ts`                                 |
-| "Can it be merged?"                    | `builder/proven-step.ts`                          |
-| The **Merge** step of a build          | `builder/merge-step.ts`                           |
-| One merge job and its steps            | `builder/merge-run.ts`, `builder/merge-line.ts`   |
-| The line, kept in a file               | `builder/merge-queue.ts`                          |
-| Sprocket's `merge_card` and the others | `support-board-buttons.ts`                        |
+| What                                   | Where (`packages/server/src/extensions/factory/`)  |
+| -------------------------------------- | -------------------------------------------------- |
+| **Merge**, **Resolve**, **Stop**       | `merge-routes.ts`                                  |
+| "Can it be merged?"                    | `builder/proven-step.ts`                           |
+| The **Merge** step of a build          | `builder/merge-step.ts`                            |
+| One merge job and its steps            | `builder/merge-run.ts`, `builder/merge-line.ts`    |
+| Why it stopped, and tried again        | `builder/merge-stop.ts`, `halt.ts`, `halt-note.ts` |
+| The line, kept in a file               | `builder/merge-queue.ts`                           |
+| Sprocket's `merge_card` and the others | `support-board-buttons.ts`                         |
 
 - The server refuses a **Needs you** or **Broken** card without `anyway`, so
   the page's question is not the only guard.

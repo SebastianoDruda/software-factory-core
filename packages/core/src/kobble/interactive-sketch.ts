@@ -18,6 +18,10 @@ const SKETCH_POLICY =
 
 const WRAPPER_POLICY = `${SKETCH_POLICY}; frame-src 'none'`;
 
+// Kobble's own scripts in the frame are named, so an error in them is told
+// apart from one in the drawing's.
+const OWN = "kobble-frame";
+
 // How often the sketch says it is alive.
 export const BEAT_MS = 500;
 
@@ -48,10 +52,11 @@ let state=null;try{state=JSON.parse(${json(settings.state)})}catch{}
 window.kobble=Object.freeze({state,answer(words,next){
 send({type:"answer",words:String(words),state:JSON.stringify(next===undefined?null:next)})}});
 window.__kobbleSend=send;
-addEventListener("error",()=>send({type:"failed"}));
+addEventListener("error",(e)=>send({type:"failed",error:String(e.message).slice(0,500),ours:String(e.filename).includes("${OWN}")}));
 addEventListener("keydown",(e)=>{if(e.key==="Escape")send({type:"escape"})});
 send({type:"beat"});setInterval(()=>send({type:"beat"}),${String(BEAT_MS)});
-})()`;
+})()
+//# sourceURL=${OWN}-before.js`;
 }
 
 // What runs after it: the sketch's size (measured again when its frame gets
@@ -97,7 +102,8 @@ if(${String(settings.says)})document.addEventListener("click",(e)=>{
 const spot=e.target.closest&&e.target.closest("[data-say]");
 if(spot)send({type:"say",words:spot.getAttribute("data-say")})});
 report();
-})()`;
+})()
+//# sourceURL=${OWN}-after.js`;
 }
 
 // Kobble's own frame around the sketch: it holds the sketch's frame and does

@@ -30,7 +30,8 @@ const wordsIn = (text: string): string[] =>
 
 export function repeats(text: string, signals: KobbleSignal[]): boolean {
   const hidden = signals.filter(
-    (one) => one.source !== "backlog" && one.source !== "test",
+    // An error of Kobble's own holds nobody's words (own-errors.ts).
+    (one) => one.source !== "backlog" && one.source !== "test" && !one.caught,
   );
   if (hidden.some((one) => one.customer && text.includes(one.customer)))
     return true;

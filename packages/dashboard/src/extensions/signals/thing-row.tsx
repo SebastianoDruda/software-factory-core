@@ -12,6 +12,7 @@ import type { SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
+import { CaughtLine } from "./caught-line";
 import { MainButton } from "./main-button";
 import { KoboldFaceOf } from "./sieve-bits";
 import { ThingOpen, type Around, type WithBolt } from "./thing-open";
@@ -28,8 +29,9 @@ const lineOf = (group: SortGroup): string =>
 
 function ThingWords({
   group,
+  signals,
   open,
-}: Readonly<{ group: SortGroup; open: boolean }>) {
+}: Readonly<{ group: SortGroup; signals: SignalRow[]; open: boolean }>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
@@ -49,6 +51,7 @@ function ThingWords({
           {lineOf(group)}
         </span>
       )}
+      <CaughtLine signals={signals} />
       {group.again && (
         <span className="block text-[12.5px] font-medium text-[#8a5a00]">
           {t("signals.sieve.again", {
@@ -128,12 +131,14 @@ const dragProps = (
 function TitleButton({
   ref,
   group,
+  signals,
   around,
   open,
   onToggle,
 }: Readonly<{
   ref: Ref<HTMLButtonElement>;
   group: SortGroup;
+  signals: SignalRow[];
   around: Around;
   open: boolean;
   onToggle: () => void;
@@ -154,7 +159,7 @@ function TitleButton({
       onKeyDown={onKeyDown}
       className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
     >
-      <ThingWords group={group} open={open} />
+      <ThingWords group={group} signals={signals} open={open} />
     </button>
   );
 }
@@ -242,6 +247,7 @@ export function ThingRow({
         <TitleButton
           ref={title}
           group={group}
+          signals={signals}
           around={around}
           open={open}
           onToggle={() => {

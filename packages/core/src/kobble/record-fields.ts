@@ -1,4 +1,4 @@
-// The fields every one of Kobble's records is made of.
+// The fields many of Kobble's records share.
 
 import { z } from "zod";
 
@@ -10,3 +10,4 @@ export const fileId = z
     "only letters, digits and dashes, starting with a letter or digit",
   );
 export const text = z.string().trim().min(1);
+export const time = z.iso.datetime({ offset: true });

@@ -4,22 +4,25 @@
 // brought up to date (Resolve), stopped by the owner, or one question.
 
 import type { MergePhase } from "../../../api-merging.ts";
+import type { HaltView } from "../../../halt-view.ts";
 import { cardCopyName } from "./card-folders.ts";
 import { BuildLine } from "./build-line.ts";
 import { BuildRun, readRuns, recordedOf } from "./build-runs.ts";
 import type { BoardCard } from "./decide.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
+import { halt, haltComment } from "./halt-note.ts";
 import { Held, type Holds } from "./holds.ts";
 import { claimAll, cardClaim } from "./job-claims.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import type { LineTools } from "./line-tools.ts";
 import { mergeLine } from "./merge-line.ts";
+import { jobOf, stopSaid } from "./merge-stop.ts";
 import { pushed, settling } from "./merge-settle.ts";
 import { mergeTools, short } from "./merge-tools.ts";
 import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
 import { type Owned, TakenOver } from "./owned.ts";
-import { markComment, type Note, readAsk } from "./protocol.ts";
+import { markComment, type Note } from "./protocol.ts";
 import type { StatusKeeper } from "./status-keeper.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { waitForRoom } from "./disk-pause.ts";
@@ -96,7 +99,7 @@ export async function runMerge(
       status.end(number);
     }
   } catch (error) {
-    return await gotStuck(parts, card, on, pauseOf(error, parts.now()));
+    return await gotStuck(parts, job, card, on, pauseOf(error, parts.now()));
   } finally {
     if (renew) clearInterval(renew);
     claim?.release();
@@ -106,7 +109,8 @@ export async function runMerge(
 // Another computer has the card (then it is theirs, wherever it is on the
 // board), a limit to wait out, or an error.
 async function gotStuck(
-  { options }: MergeParts,
+  parts: MergeParts,
+  job: MergeJob,
   card: BoardCard,
   on: MergeWatch,
   error: unknown,
@@ -116,22 +120,17 @@ async function gotStuck(
     return {};
   }
   if (error instanceof Paused) {
-    await waitedOn(options.cards, card.number, error, {
+    await waitedOn(parts.options.cards, card.number, error, {
       onActivity: on.onActivity,
       onPause: on.onPause,
     });
-    return { retryAt: error.until };
+    return { retryAt: error.until, paused: error.reason };
   }
   const why = error instanceof Error ? error.message : String(error);
   // Never left in In progress, where the builder would take it up again.
-  if (card.stage === "doing") await options.cards.move(card.number, "review");
-  await options.cards.comment(
-    card.number,
-    markComment(
-      `Nothing was merged: the merge stopped on an error: ${why}`,
-      "failed",
-    ),
-  );
+  if (card.stage === "doing")
+    await parts.options.cards.move(card.number, "review");
+  await sayHalt(parts, card.number, halt("error", jobOf(job), why));
   return {};
 }
 
@@ -265,7 +264,7 @@ async function ended(
   if (walked.kind === "done" && job.settle)
     return await pushed(at, card, async (refused) => {
       await inReview(card, line, "the settled branch could not be pushed");
-      await say(parts, number, `Nothing was merged. ${refused}`, "failed");
+      await sayHalt(parts, number, halt("push", jobOf(job), refused));
     });
   if (walked.kind === "done") {
     if (job.merge) return false;
@@ -287,20 +286,18 @@ async function ended(
     );
     return false;
   }
-  await inReview(card, line, "the merge stopped on a question");
-  await say(parts, number, question(walked), "blocked");
+  const said = stopSaid(walked, job);
+  await inReview(card, line, said.why);
+  await say(parts, number, said.text, said.note);
   return false;
 }
 
-// The one question a merge that did not get through asks.
-function question(walked: Exclude<Walked, { kind: "done" | "end" | "left" }>) {
-  if (walked.kind === "stop") {
-    const then = readAsk(walked.text)
-      ? "\n\nAnswer here, then press **Merge** again."
-      : "";
-    return `Nothing was merged. ${walked.text}${then}`;
-  }
-  return `Nothing was merged: the tests are still red after one round of fixing. How should they be fixed? Say it on the card, then press **Merge** again, or ask for a change.\n\n${walked.report}`;
+async function sayHalt(
+  parts: MergeParts,
+  number: number,
+  why: HaltView,
+): Promise<void> {
+  await say(parts, number, haltComment(why), "halted");
 }
 
 // A card that merges by itself at the end of its build is still in In

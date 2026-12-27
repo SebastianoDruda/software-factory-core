@@ -104,6 +104,7 @@ const STATUS: Partial<Record<Note, string>> = {
     "Not finished after its sessions: continue to give it more",
   paused: "Paused; it carries on by itself",
   held: "Paused by you: resume it, or put it back in To do",
+  halted: "Not merged yet: nothing is asked of you",
 };
 
 export function factoryCardRoutes(

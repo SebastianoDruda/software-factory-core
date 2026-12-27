@@ -15,7 +15,8 @@
     "copy": "Getting the card's version…",
     "packages": "Getting its packages ready…",
     "start": "Starting the app with the demo's data…",
-    "situation": "Making the situation to try…"
+    "situation": "Making the situation to try…",
+    "download": "A download didn't come through. Tries again by itself."
   },
   "running": "The card's version is running ({{commit}}) and opened in a new tab.",
   "runningOpen": "The card's version is running ({{commit}}).",

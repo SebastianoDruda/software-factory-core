@@ -5,6 +5,7 @@
 import type { TFunction } from "i18next";
 import type { FactoryView } from "../api/schemas/factory.ts";
 import { ENGLISH } from "../i18n/messages.ts";
+import { haltTitle } from "./halt-words.ts";
 
 export type Stuck = FactoryView["stuck"][number];
 
@@ -93,6 +94,7 @@ function commentReason(text: string, m: TFunction): string {
 
 // Why the builder stopped, in one line: its question, or that it gave up.
 export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
+  if (stuck.halt) return haltTitle(stuck.halt, m);
   const said = finishReason(stuck, m);
   if (said !== null) return said;
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");

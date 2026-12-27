@@ -42,8 +42,8 @@ export function WaitingCards({ waiting }: Readonly<{ waiting: Waiting[] }>) {
 // The box above the columns: a head in one line, then the question.
 function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
   return (
-    <article className="grid gap-4 rounded-xl border border-warning/40 bg-warning/[0.07] px-5 py-4">
-      <WaitingHead waiting={waiting} />
+    <article className="grid grid-cols-1 gap-4 rounded-xl border border-warning/40 bg-warning/[0.07] px-5 py-4">
+      <CardHead number={waiting.number} title={waiting.title} />
       <AskForm waiting={waiting} mark />
     </article>
   );
@@ -161,20 +161,23 @@ function TalkItThrough({
 
 // One line: the number, the title once, and a quiet link that opens the
 // card's panel (not GitHub).
-function WaitingHead({ waiting }: Readonly<{ waiting: Waiting }>) {
+export function CardHead({
+  number,
+  title,
+}: Readonly<{ number: number; title: string }>) {
   const t = useTranslation().t;
   const open = use(OpenCard);
   return (
     <header className="flex items-baseline gap-2">
-      <span className="flex-none text-xs text-faint">#{waiting.number}</span>
+      <span className="flex-none text-xs text-faint">#{number}</span>
       <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
-        {waiting.title}
+        {title}
       </span>
       <button
         type="button"
-        aria-label={t("factory.waiting.openLabel", { number: waiting.number })}
+        aria-label={t("factory.waiting.openLabel", { number })}
         onClick={() => {
-          open(waiting.number);
+          open(number);
         }}
         className="inline-flex flex-none items-center gap-0.5 text-xs text-faint hover:text-foreground hover:underline"
       >

@@ -4,7 +4,7 @@
 // run (shared-builds.ts).
 
 import type { LineTools } from "./build-line.ts";
-import { installProblem } from "./install.ts";
+import { installStop } from "./install-stop.ts";
 import { readyCopy } from "./shared-builds.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import type { Outcome } from "./walk.ts";
@@ -22,10 +22,13 @@ export async function readyOnMain(
   }
   const installed = await readyCopy(copy, tools);
   if (installed.ok) return { kind: "pass" };
-  return {
-    kind: "stop",
-    text: `Installing the packages of the newest main failed:\n\n${installProblem(installed.output)}`,
-    note: "setup-failed",
-    again: true,
-  };
+  const stop = installStop(installed.output, card.thread, tools.now?.());
+  if (stop) return stop;
+  // Not the network: no waiting. The checks install again and fail with
+  // npm's words, which go to Bolt to fix (checks-step.ts).
+  await say(
+    "The packages of the newest main don't install. Bolt gets what npm said and fixes it.",
+    "progress",
+  );
+  return { kind: "pass" };
 }

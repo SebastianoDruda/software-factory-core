@@ -15,6 +15,7 @@ import {
 } from "../../../../../core/src/kobble/interactive-sketch.ts";
 import { HtmlDrawing } from "./drawing-html";
 import { pressEscape } from "./press-escape";
+import { sketchBroke } from "./sketch-broke";
 import { type SketchMessage, sketchMessage } from "./sketch-messages";
 import type { SketchAnswer } from "./sketch-answer";
 import { SketchSend } from "./sketch-send";
@@ -110,13 +111,15 @@ function useDocument({
   return built;
 }
 
-// Stopped, with its last picture, and said once it happens.
+// Stopped, with its last picture, and said once it happens: also as an
+// error of Kobble's, when it is one (sketch-broke.ts).
 function useStopped(
   picture: { current: string | undefined },
-  onStopped: (() => void) | undefined,
+  { sketch, atOnce, onStopped }: Pick<Props, "sketch" | "atOnce" | "onStopped">,
 ) {
   const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
-  const stop = () => {
+  const stop = (why: { error?: string; ours?: boolean } = {}) => {
+    sketchBroke({ sketch, card: atOnce === true, ...why });
     setStopped({ picture: picture.current });
     onStopped?.();
   };
@@ -194,7 +197,7 @@ function Sketch({
   const picture = useRef(sent?.html);
   const [answer, setAnswer] = useState<SketchAnswer | null>(null);
   const [height, setHeight] = useState(200);
-  const [stopped, stop] = useStopped(picture, onStopped);
+  const [stopped, stop] = useStopped(picture, { sketch, atOnce, onStopped });
   const built = useDocument({
     html,
     tokens,

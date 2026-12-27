@@ -2,12 +2,15 @@
 // the push through the git hooks. Code they passed on already is only pushed.
 
 import { publishBranch } from "./branches.ts";
-import { checkOnce, type Earlier } from "./checks.ts";
+import { changedFiles, checkOnce, checksFor, type Earlier } from "./checks.ts";
 import { withRoom } from "./disk-pause.ts";
 import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
+import { installIfStale } from "./install.ts";
+import { installReport, installStop } from "./install-stop.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
 import { onNewestMain } from "./newest-main.ts";
+import { realShell } from "./shell.ts";
 import type { Outcome } from "./walk.ts";
 
 export class ChecksStep {
@@ -61,6 +64,8 @@ export class ChecksStep {
         : { kind: "fail", report: refused };
     }
     const base = await this.again(() => codeHost.baseBranch());
+    const unready = await this.install(copy.path, base);
+    if (unready) return unready;
     const once = () =>
       checkOnce({
         copy: copy.path,
@@ -82,5 +87,33 @@ export class ChecksStep {
     if (!outcome.passed) return { kind: "fail", report: outcome.report };
     this.keeping.set({ tested: await codeOf(copy.path) });
     return { kind: "pass" };
+  }
+
+  // The packages the checks stand on, installed first: what does not install
+  // is npm's to say, not a red test's. A download that did not come through
+  // waits; anything else goes to Bolt with all npm said.
+  private async install(copy: string, base: string): Promise<Outcome | null> {
+    const { card, available } = this.tools;
+    const shell = this.tools.shell ?? realShell;
+    const changed = await changedFiles(copy, base);
+    const folders = [
+      copy,
+      ...checksFor(copy, available, changed).map((check) => check.folder),
+    ];
+    for (const folder of new Set(folders)) {
+      const installed = await withRoom(
+        this.tools,
+        () => installIfStale(copy, folder, shell),
+        (one) => !one.ok,
+      );
+      if (installed.ok) continue;
+      return (
+        installStop(installed.output, card.thread, this.tools.now?.()) ?? {
+          kind: "fail",
+          report: installReport(installed.output),
+        }
+      );
+    }
+    return null;
   }
 }
