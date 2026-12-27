@@ -52,3 +52,5 @@ Five times each: a broken card (5 of 5 said so and repaired it), a cut-off card 
 - Kobble's server had no "What must always work" list. The builder drafted four journeys in `packages/server/BLUEPRINT.md`: please check them.
 - The copy has no `packages/server/.env` or `packages/dashboard/.env`. Nothing needed them; an `.env.example` for each would help.
 - The trials left explorations X-7, X-8, X-90 and X-200 to X-230 in the demo project.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Customers%20should%20pick%20a%20pickup%20time%20when%20they%20order.%20Draw%20me%20a%20card%20with%20three%20time%20buttons.%5C%22%2C%20real%20AI%22%7D -->
