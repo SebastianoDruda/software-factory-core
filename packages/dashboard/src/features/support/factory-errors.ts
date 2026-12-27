@@ -2,9 +2,14 @@
 // broke in this window (uncaught errors and refused promises), the last ten,
 // to send with feedback. The newest one not yet reported or put away is
 // "fresh": the sidebar offers to report it. A harmless notice is not kept
-// (worth-keeping.ts).
+// (worth-keeping.ts). Each also goes to the server, which keeps it in
+// Signals where Kobble itself is worked on (api/own-errors.ts), as does a
+// card or sketch that stopped through a mistake of Kobble's.
 
 import { useSyncExternalStore } from "react";
+
+import { RequestProblem } from "../../api/client.ts";
+import { onStoppedDrawing, reportOwnError } from "../../api/own-errors.ts";
 
 import { worthKeeping } from "./worth-keeping.ts";
 
@@ -32,11 +37,27 @@ function keep(text: string) {
 window.addEventListener("error", (event) => {
   if (!worthKeeping(event.message)) return;
   keep(event.message || "An error without a message");
+  const error: unknown = event.error;
+  reportOwnError(
+    "page",
+    error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : event.message || "An error without a message",
+  );
 });
 window.addEventListener("unhandledrejection", (event) => {
   const reason: unknown = event.reason;
   keep(reason instanceof Error ? reason.message : String(reason));
+  // The factory's own "no" to a request is an answer, not a mistake.
+  if (reason instanceof RequestProblem) return;
+  reportOwnError(
+    "page",
+    reason instanceof Error
+      ? `${reason.name}: ${reason.message}`
+      : String(reason),
+  );
 });
+onStoppedDrawing(keep);
 
 // The notice is put away (reported, or not wanted).
 export function putAway() {

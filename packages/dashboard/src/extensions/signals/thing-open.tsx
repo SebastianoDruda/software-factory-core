@@ -15,6 +15,7 @@ import { SourceIcon } from "@/components/page-bits";
 import { Button } from "@/components/ui/button";
 import { issueWords } from "@/lib/signals-view";
 
+import { CaughtLine } from "./caught-line";
 import { BacklogFrom, KoboldFaceOf, PillButton } from "./sieve-bits";
 import { MainButton } from "./main-button";
 import { Would } from "./would";
@@ -288,6 +289,7 @@ function Quote({
             </span>
           )}
         </span>
+        <CaughtLine signals={[signal]} />
       </p>
     </div>
   );

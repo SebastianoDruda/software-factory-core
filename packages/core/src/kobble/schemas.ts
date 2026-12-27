@@ -22,22 +22,21 @@ import {
   prototypeKey,
 } from "./prototype-fields.ts";
 import { reproSchema } from "./repro.ts";
+import { fileId, text, time } from "./record-fields.ts";
+
+export { fileId, text, time };
+import {
+  alreadySchema,
+  caughtSchema,
+  issueOfSchema,
+  stepOfSchema,
+} from "./signal-parts.ts";
 import {
   EXPLORATION_STATUSES,
   goalQuestionSchema,
 } from "./exploration-parts.ts";
 
 export { EXPLORATION_STATUSES };
-
-// An id that is also a file or folder name: letters, digits and dashes.
-export const fileId = z
-  .string()
-  .regex(
-    /^[A-Za-z0-9][A-Za-z0-9-]*$/,
-    "only letters, digits and dashes, starting with a letter or digit",
-  );
-export const text = z.string().trim().min(1);
-export const time = z.iso.datetime({ offset: true });
 
 // From the live app: bug, request or feedback. From a test (a persona
 // living a few days in the app before launch): bug, idea or question (an
@@ -73,26 +72,6 @@ export const SIGNAL_STATUSES = [
   "fixed",
   "dismissed",
 ] as const;
-
-// Work that already exists for what a signal says, as the check found it:
-// an exploration, or work in the factory.
-const alreadySchema = z.strictObject({
-  kind: z.enum(["exploration", "work"]),
-  id: text,
-  title: text,
-});
-
-const stepOfSchema = z.strictObject({
-  test: fileId,
-  number: z.number().int().positive(),
-  did: text,
-});
-
-const issueOfSchema = z.strictObject({
-  number: z.number().int().positive(),
-  title: text,
-  url: text,
-});
 
 export const kobbleSignalSchema = z.strictObject({
   id: fileId.regex(/^S-\d{4,}$/, "a signal's id is S- and four digits"),
@@ -133,6 +112,8 @@ export const kobbleSignalSchema = z.strictObject({
   // The version of the product it was seen on, where its source says it;
   // never guessed.
   version: text.max(40).optional(),
+  // An error of Kobble itself: how often it happened (signal-parts.ts).
+  caught: caughtSchema.optional(),
   // Why Sieve put it away with no ticket (then dismissed): can come back.
   putAway: text.optional(),
   // Found by Sieve while it tried another bug out, and added by the team:

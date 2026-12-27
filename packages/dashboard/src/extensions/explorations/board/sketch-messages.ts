@@ -14,7 +14,13 @@ const size = z.number().min(0).max(20_000);
 
 const messageSchema = z.discriminatedUnion("type", [
   z.object({ kobble: z.literal(1), type: z.literal("beat") }),
-  z.object({ kobble: z.literal(1), type: z.literal("failed") }),
+  z.object({
+    kobble: z.literal(1),
+    type: z.literal("failed"),
+    // What broke, and whether it was in Kobble's own part of the frame.
+    error: z.string().max(500).optional(),
+    ours: z.boolean().optional(),
+  }),
   z.object({
     kobble: z.literal(1),
     type: z.literal("size"),

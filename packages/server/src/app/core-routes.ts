@@ -17,6 +17,7 @@ import type { CodeHosts } from "../code-host.ts";
 import type { Route } from "../http.ts";
 import { languageRoutes } from "../language.ts";
 import { memoryOf } from "../memory/serve.ts";
+import { ownErrorsOf } from "../own-errors.ts";
 import type { PlugBoard } from "../plugs/index.ts";
 import type { Session } from "../session.ts";
 import { stagesRoutes } from "../stages.ts";
@@ -46,21 +47,11 @@ export function coreOf(
     more.restartFactory,
   );
   const memory = memoryOf(session, more.slots, more.plug);
-  const feedback = feedbackRoutes({
-    project,
-    hosts: more.slots.code,
-    claude: session.options.coach.claude,
-    signals: () => more.plug("signals"),
-    personas: () => more.plug("personas"),
-    changed: () => {
-      changed("feedback");
-    },
-    onSignals: () => {
-      changed("signals");
-    },
-  });
+  const feedback = feedbackFor(session, more, changed);
+  const ownErrors = ownErrorsIn(project, more.plug, changed);
   return {
     routes: {
+      ...ownErrors.routes,
       ...updates.routes,
       ...teamRoutes(project),
       ...languageRoutes(project),
@@ -77,11 +68,49 @@ export function coreOf(
       memory.start();
     },
     close: () => {
+      ownErrors.close();
       updates.close();
       feedback.arrivals.close();
       memory.stop();
     },
   };
+}
+
+// The public feedback board, and what arrives there as signals.
+function feedbackFor(
+  session: Session,
+  more: { slots: { code: CodeHosts }; plug: PlugBoard },
+  changed: (what: string) => void,
+) {
+  const { project } = session.options;
+  return feedbackRoutes({
+    project,
+    hosts: more.slots.code,
+    claude: session.options.coach.claude,
+    signals: () => more.plug("signals"),
+    personas: () => more.plug("personas"),
+    changed: () => {
+      changed("feedback");
+    },
+    onSignals: () => {
+      changed("signals");
+    },
+  });
+}
+
+// Errors of Kobble itself, kept in Signals where Kobble is worked on.
+function ownErrorsIn(
+  project: string,
+  plug: PlugBoard,
+  changed: (what: string) => void,
+) {
+  return ownErrorsOf({
+    project,
+    signals: () => plug("signals"),
+    changed: () => {
+      changed("signals");
+    },
+  });
 }
 
 // What the team arranges, kept in the factory's files: the order of

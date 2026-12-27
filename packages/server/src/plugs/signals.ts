@@ -16,6 +16,20 @@ export type OpenTicket = {
   signals: string[];
 };
 
+// An error of Kobble itself, cleaned of everything that is not Kobble's
+// (own-errors.ts).
+export type CaughtError = {
+  // The same error and place give the same key, whatever the version.
+  key: string;
+  // What stopped working, in plain words.
+  title: string;
+  error: string;
+  // The Kobble it happened in, and the page it was on.
+  version: string;
+  page: string | null;
+  times: number;
+};
+
 export type SignalsPlug = {
   // Every signal, in the order of their ids.
   all: () => KobbleSignal[];
@@ -25,6 +39,11 @@ export type SignalsPlug = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // A signal changed (the persona it is from), as kept.
   change: (signal: KobbleSignal) => KobbleSignal;
+  // An error of Kobble itself: counted on the signal that holds it, or a
+  // new signal (the first time, or when it comes back after a fix). False
+  // when too many new ones came in and it was left out. Not there on the
+  // records' side of the plug alone (signals/offer.ts).
+  caught?: (error: CaughtError) => Promise<boolean>;
   // What waits for a person: the open tickets and the signals on none.
   waiting: () => number;
   // Sieve's open tickets.

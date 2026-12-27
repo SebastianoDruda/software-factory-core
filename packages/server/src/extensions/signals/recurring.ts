@@ -10,7 +10,7 @@ import type { SortGroup } from "./sorter-helpers.ts";
 const parts = (version: string): number[] =>
   (/\d+(\.\d+)*/.exec(version)?.[0] ?? "").split(".").map(Number);
 
-function atLeast(seen: string, fixed: string): boolean {
+export function atLeast(seen: string, fixed: string): boolean {
   const [a, b] = [parts(seen), parts(fixed)];
   for (let i = 0; i < Math.max(a.length, b.length); i++) {
     const difference = (a[i] ?? 0) - (b[i] ?? 0);
