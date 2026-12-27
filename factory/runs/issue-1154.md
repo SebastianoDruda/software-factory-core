@@ -60,3 +60,5 @@ The plain order list that had four paragraphs under it on main now has none:
   Needs a person who hasn't read the talk.
 
 The real AI answered in the demo shop. The board and the rest of the outside world there are made up.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Customers%20see%20their%20past%20orders%20in%20a%20simple%20list%20and%20tick%20the%20ones%20they%20want%20again%5C%22%2C%20real%20AI%22%7D -->
