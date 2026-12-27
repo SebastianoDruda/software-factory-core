@@ -13,6 +13,12 @@
 - [x] Bolt's build guide says a blueprint may have such parts, without asking to split anything
 - [x] The size limit, existing blueprints and a table left in `BLUEPRINT.md` work as before
 
+**The red test run, and its fix**
+
+The end of the failure list showed test files that could not get "copy places" (the port numbers each test file reserves). When I looked, up to 21 of the 24 sets were taken by other runs on this computer, and a file that found none failed at once. A test file now waits for a free set, for at most ten minutes. This is outside the card's own subject; no test was changed or skipped, and one new test covers the waiting.
+
+All 628 test files then passed, run in eight batches. The report also held one line, "all goroutines are asleep - deadlock!", that I did not see again and cannot explain. I did not measure coverage. With several cards testing at once, a full run now takes longer instead of failing.
+
 **Good to know**
 
 - Only pages that `BLUEPRINT.md` itself links to count, not pages those link to.
@@ -20,4 +26,3 @@
 - The library check's message now also mentions a table on a linked page.
 - The kits now use `remark` to read the links, the same library and version the knowledge base checks already use.
 - I hit this card's own problem: my paragraph in `docs/reference/factory-folder.md` made that long page grow, so the commit was refused. I left that page unchanged; the two feature pages about the checks and the list describe the change.
-- Checks run here: types, format, unused code, server borders, docs, the tests of the parts I changed, and the commit hooks. The full run took longer than this step allows, so the factory's own run is the first complete one.
