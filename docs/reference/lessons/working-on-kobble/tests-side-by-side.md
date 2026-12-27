@@ -69,3 +69,7 @@
   again (SIGABRT in `uv__epoll_ctl_flush`) with four and with nine at once.
   Keep: it is Node's, not the number at once; the factory runs that file again
   alone.
+- **The port blocks ran out with three full runs side by side**, with the old
+  setup too (some 300 failed tests each). Keep: a test process waits for a free
+  block instead of failing (`holdPlaces` in `scripts/test-ports.ts`)
+  ([decision 1163](../../../decisions/1163-tests-run-where-they-find-something.md)).

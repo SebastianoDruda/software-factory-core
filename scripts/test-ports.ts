@@ -85,17 +85,35 @@ export async function freePort(): Promise<number> {
 // port 20000, each place has a hundred. The tests take theirs from place 25
 // up, since a factory on this computer gives its copies the lowest ones.
 const FIRST_PLACE = 25;
-// Every test file running holds one share of them, four at once per run. The
-// shares are small, so that many test processes find places: this leaves 24
-// sets, for several cards' full runs side by side (with 8 each, 12 sets ran
-// out).
+// Every test file running holds one share of them. The shares are small, so
+// that many test processes find places: this leaves 24 sets, for several
+// cards' full runs side by side (with 8 each, 12 sets ran out).
 const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
+// How long a test process waits for places when every set is held: on a busy
+// computer the runs of several cards need more than there are, and a set is
+// free again as soon as one of their test files ends.
+const WAIT_MS = 10 * 60_000;
+const LOOK_AGAIN_MS = 500;
+
 // Gives this process a few places of its own in its places folder: every
 // other place is marked as held there.
-export async function holdPlaces(folder: string): Promise<void> {
+export async function holdPlaces(
+  folder: string,
+  waitMs = WAIT_MS,
+  take: (folder: string) => Promise<boolean> = holdOneSet,
+): Promise<void> {
+  const until = Date.now() + waitMs;
+  while (!(await take(folder))) {
+    if (Date.now() >= until)
+      throw new Error("No free copy places for this test process.");
+    await new Promise((done) => setTimeout(done, LOOK_AGAIN_MS));
+  }
+}
+
+async function holdOneSet(folder: string): Promise<boolean> {
   for (
     let first = FIRST_PLACE;
     first + PLACES_EACH - 1 <= LAST_PLACE;
@@ -110,7 +128,7 @@ export async function holdPlaces(folder: string): Promise<void> {
     for (let place = 1; place <= LAST_PLACE; place += 1)
       if (!mine.includes(place))
         writeFileSync(join(folder, String(place)), folder);
-    return;
+    return true;
   }
-  throw new Error("No free copy places for this test process.");
+  return false;
 }
