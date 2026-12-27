@@ -9,6 +9,7 @@ import { basename, join } from "node:path";
 import { after, test } from "node:test";
 
 import { KobbleStore } from "@software-factory/core";
+import { GIT } from "@software-factory/knowledge-base";
 
 import { caughtOf } from "../src/extensions/signals/caught.ts";
 import { signalsOffer } from "../src/extensions/signals/offer.ts";
@@ -159,7 +160,7 @@ test("cleaning keeps the property the code read, and drops other data", () => {
 test("a mistake that comes back in a version with its repair is a new signal and says so", async () => {
   const { project, store, say, close } = kobble();
   const git = (...args: string[]) =>
-    execFileSync("git", ["-C", project, ...args], { stdio: "ignore" });
+    execFileSync(GIT, ["-C", project, ...args], { stdio: "ignore" });
   git("init", "-q");
   const commit = (message: string) => {
     git(
