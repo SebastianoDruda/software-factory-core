@@ -82,7 +82,7 @@ const report=()=>{queued=0;watch.disconnect();
 b.style.zoom="1";b.style.width=W+"px";const need=over();b.style.width="";
 const wide=over(),scale=wide>b.clientWidth&&b.clientWidth>0?b.clientWidth/wide:1;b.style.zoom=String(scale);
 const height=Math.ceil(b.getBoundingClientRect().height);
-${notes};
+try{${notes}}catch(e){console.error("Doodle's notes could not be drawn",e)}
 const html=picture(),now=need+" "+height+" "+html;
 if(now!==was){was=now;send({type:"size",need,height});send({type:"picture",html})}
 observe()};

@@ -5,10 +5,12 @@
 // again; nothing but the team's press sends it.
 
 import {
+  CORE_VERSION,
   HTML_DRAWING_MAX,
   type KobbleStore,
   SENT_STATE_MAX,
   SENT_WORDS_MAX,
+  stoppedShown,
   type Thing,
 } from "@software-factory/core";
 import { z } from "zod";
@@ -42,8 +44,9 @@ export function cardBroke(
 ): void {
   const board = store.board(id);
   const thing = thingOf(board, card);
-  if (thing.kind !== "card" || thing.broke === thing.shown) return;
-  store.saveBoard(id, withThing(board, { ...thing, broke: thing.shown }));
+  if (thing.kind !== "card" || stoppedShown(thing)) return;
+  const stopped = { ...thing, broke: thing.shown, brokeBy: CORE_VERSION };
+  store.saveBoard(id, withThing(board, stopped));
   talks.personDid(
     id,
     `the card “${thing.title}” (${card}) stopped working, so repair it`,

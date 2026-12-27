@@ -42,7 +42,14 @@ its card says **Waiting for you**.
 It runs apart from everything
 ([decision 0110](../../../decisions/0110-each-question-once-and-controls-made-on-demand.md)).
 A script that fails or never ends stops the sketch: its last picture stays,
-with a line asking for the answer in words.
+with the same look, and a line asking for the answer in words.
+A stop counts only for the Kobble that saw it: after an update the card runs
+again, and is marked anew if it still stops.
+Doodle's notes failing to draw does not stop a card.
+
+Doodle's `look` gives a picture of the board and of one card, taken from the
+running page in a browser of its own that changes nothing
+(`board-look.ts`), so it sees a card that stopped, is cut off or has no look.
 
 ## Where it lives
 
