@@ -84,6 +84,7 @@ test("with no free spot the tag covers as little as it can, inside the page", ()
 test("a sketch has notes when it marks a part, asks an open spot or says something below", () => {
   assert.ok(hasNotes('<b data-new="Chip">x</b>'));
   assert.ok(hasNotes("<b data-open='When'>x</b>"));
+  assert.ok(hasNotes('<b data-here="Look here">x</b>'));
   assert.ok(hasNotes("<b>x</b>", "Why it is there"));
   assert.ok(!hasNotes('<b data-say="Yes" data-newer="1">x</b>'));
 });

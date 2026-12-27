@@ -1,5 +1,5 @@
 // Doodle's notes on a sketch: a hand-drawn orange line around each marked part
-// (data-new, data-open) and a small tag with Doodle's face, drawn over the
+// (data-new, data-here for one that is there already, data-open) and a small tag with Doodle's face, drawn over the
 // sketch, never part of it. The board draws them into its frame from the page
 // (the frame runs no code); the picture of a hand-off runs the same functions
 // inside its own document (notesScript). So each function here uses only its
@@ -35,8 +35,9 @@ export type NoteBox = {
 type Size = { width: number; height: number };
 
 export type NoteOptions = {
-  // What a tag says, with {label} for the mark's own words.
-  words: { new: string; open: string };
+  // What a tag says, with {label} for the mark's own words. A mark with no
+  // words of its own says what stands before the colon.
+  words: { new: string; here: string; open: string };
   // Milliseconds since this sketch's notes were first drawn: the line is
   // drawn once, and drawing them again only carries on where it was.
   elapsed: number;
@@ -82,7 +83,7 @@ export type NoteDocument = {
 
 // Whether a sketch has anything of Doodle's on it: a mark, or words below.
 export function hasNotes(html: string, note?: string): boolean {
-  return Boolean(note) || /\sdata-(?:new|open)(?=[\s=/>])/i.test(html);
+  return Boolean(note) || /\sdata-(?:new|here|open)(?=[\s=/>])/i.test(html);
 }
 
 // Numbers from 0 to 1 that are the same for the same words.
@@ -203,19 +204,27 @@ function wordBoxes(doc: NoteDocument): NoteBox[] {
   return boxes;
 }
 
-type Marked = { kind: "new" | "open"; label: string; boxes: NoteBox[] };
+type Marked = {
+  kind: "new" | "here" | "open";
+  label: string;
+  boxes: NoteBox[];
+};
 
 // The marked parts that show, with a line's room around each; those of the
 // same kind and words are one.
 function markedParts(doc: NoteDocument, page: Size): Marked[] {
   const found = new Map<string, Marked>();
-  for (const part of doc.querySelectorAll("[data-new],[data-open]")) {
+  for (const part of doc.querySelectorAll(
+    "[data-new],[data-here],[data-open]",
+  )) {
     const rect = part.getBoundingClientRect();
     if (rect.right <= rect.left || rect.bottom <= rect.top) continue;
     const fresh = part.getAttribute("data-new");
-    const kind = fresh === null ? "open" : "new";
+    const here = part.getAttribute("data-here");
+    let kind: Marked["kind"] = here === null ? "open" : "here";
+    if (fresh !== null) kind = "new";
     // Older sketches often wrote "New: " into the mark: the tag says it once.
-    const label = (fresh ?? part.getAttribute("data-open") ?? "")
+    const label = (fresh ?? here ?? part.getAttribute("data-open") ?? "")
       .replace(/^\s*new:/i, "")
       .trim();
     const one = found.get(`${kind} ${label}`) ?? { kind, label, boxes: [] };
@@ -244,6 +253,7 @@ function notesStyle(options: NoteOptions): string {
     `.tag{padding:1px 8px 1px 3px;background:#fff;color:#141824;border:1px solid ${color};border-radius:99px}`,
     ".tag{font:600 10px/14px var(--font,sans-serif);text-align:left;box-shadow:0 1px 4px rgb(20 24 36/.14)}",
     ".tag svg{width:15px;height:15px;flex:none;overflow:visible}",
+    ".tag.bare{padding:1px;gap:0}",
     "@keyframes line{from{stroke-dashoffset:1}}",
     "@keyframes tag{from{opacity:0;transform:translateY(3px)}}",
     moving,
@@ -251,7 +261,19 @@ function notesStyle(options: NoteOptions): string {
   return `<style>${rules.join("")}</style>`;
 }
 
-// One tag, put where it covers the fewest words.
+// What a tag says: the mark's own words in the team's, or only the team's
+// word when the mark has none of its own.
+function tagWords(note: Marked, template: string): string {
+  const alone = (template.split(":")[0] ?? "").trim();
+  const own = note.label.toLowerCase();
+  const none = ["", "new", "look here", alone.toLowerCase()].includes(own);
+  return none && note.kind !== "open"
+    ? alone
+    : template.replace("{label}", note.label);
+}
+
+// One tag, put where it covers no words: with no such place it is only
+// Doodle's face, and with none for that either, only the line is left.
 function addTag(
   doc: NoteDocument,
   root: NoteElement,
@@ -265,17 +287,28 @@ function addTag(
   tag.style.cssText = `left:0;top:0;max-width:${page.width - 4}px`;
   tag.innerHTML = options.face;
   const words = doc.createElement("span");
-  words.textContent = options.words[note.kind].replace("{label}", note.label);
+  words.textContent = tagWords(note, options.words[note.kind]);
   tag.append(words);
   root.append(tag);
-  const size = { width: tag.offsetWidth, height: tag.offsetHeight };
-  const spot = tagSpot(note.boxes, size, taken, page);
-  tag.style.cssText = `left:${spot.left}px;top:${spot.top}px;max-width:${page.width - 4}px`;
-  taken.push({
-    ...spot,
-    right: spot.left + size.width,
-    bottom: spot.top + size.height,
-  });
+  for (;;) {
+    const size = { width: tag.offsetWidth, height: tag.offsetHeight };
+    const { left, top } = tagSpot(note.boxes, size, taken, page);
+    const spot = {
+      left,
+      top,
+      right: left + size.width,
+      bottom: top + size.height,
+    };
+    if (taken.every((one) => shared(spot, one) === 0)) {
+      tag.style.cssText = `left:${left}px;top:${top}px;max-width:${page.width - 4}px`;
+      taken.push(spot);
+      return;
+    }
+    if (tag.className !== "tag") break;
+    tag.className = "tag bare";
+    words.textContent = "";
+  }
+  tag.remove();
 }
 
 // Draws the notes over the sketch, taking away those drawn before.
@@ -317,12 +350,17 @@ export function notesScript(
     wordBoxes,
     markedParts,
     notesStyle,
+    tagWords,
     addTag,
     drawNotes,
   ];
   // The picture is read by the builder and on the card, which speak English.
   const options: NoteOptions = {
-    words: frame?.words ?? { new: "New: {label}", open: "? {label}" },
+    words: frame?.words ?? {
+      new: "New: {label}",
+      here: "Look here: {label}",
+      open: "? {label}",
+    },
     hidden: frame?.hidden ?? false,
     elapsed: 0,
     still: true,

@@ -16,11 +16,13 @@ export function CardContent({
   exploration,
   tokens,
   onNeed,
+  notesHidden = false,
 }: Readonly<{
   card: Card;
   exploration: string;
   tokens: Record<string, string>;
   onNeed: (need: number) => void;
+  notesHidden?: boolean;
 }>) {
   const act = useBoardDo(exploration);
   return (
@@ -32,7 +34,7 @@ export function CardContent({
       sent={card.sent ?? null}
       starts={undefined}
       open={false}
-      notesHidden
+      notesHidden={notesHidden}
       atOnce
       onNeed={onNeed}
       onStopped={() => {

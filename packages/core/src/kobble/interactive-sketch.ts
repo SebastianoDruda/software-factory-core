@@ -29,7 +29,7 @@ export type SketchSettings = {
   // The state last sent, as the sketch gave it (JSON text), or none.
   state: string | null;
   // What Doodle's notes say, in the team's language, and whether they show.
-  notes: { new: string; open: string; hidden: boolean };
+  notes: { new: string; here: string; open: string; hidden: boolean };
   // Whether a spot with data-say says its words.
   says: boolean;
   // The width every sketch is first measured at, and its padding.
@@ -65,7 +65,11 @@ send({type:"beat"});setInterval(()=>send({type:"beat"}),${String(BEAT_MS)});
 // notes, and clicks on its spots.
 function after(settings: SketchSettings): string {
   const notes = notesScript({
-    words: { new: settings.notes.new, open: settings.notes.open },
+    words: {
+      new: settings.notes.new,
+      here: settings.notes.here,
+      open: settings.notes.open,
+    },
     hidden: settings.notes.hidden,
   });
   return `(()=>{

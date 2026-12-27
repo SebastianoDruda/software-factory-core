@@ -13,6 +13,17 @@ file by file, and an upgrade never touches it. `docs/our-way.md` in each is
 where a team says how it wants things ("Start with what happens behind the
 scenes.", "No Expert before I ask."), or tells Doodle.
 
+Doodle's instructions hold `SKILL.md`, `tools.md` and the pages of `docs/`
+whole. An example card in `cards/`, a team's own too, is only named there,
+with what its first comment says it is for; the files are written to
+`factory/scratch/guides/doodle/`, where Doodle opens one when it helps. Of
+each product they hold its packages and, from `BLUEPRINT.md` and the pages it
+links to, the opening words, **What must always work** and **Libraries**; its
+other parts are named with the file, to open when the talk needs one
+(`doodle-files.ts`). A drawing shows how it will be, with
+[one circle](sketch-notes.md) on what is new; what could go wrong is said in
+the talk.
+
 Doodle's tools: `card`, `arrange` (arrows, put away, bring back),
 `look`, `ask`, `write_plan`, `run_app`, `call_expert`, `park` (another idea
 as a signal), `send` and `drop`. It reads the product, searches
