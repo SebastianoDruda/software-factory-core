@@ -3,53 +3,48 @@
 **What is different**
 
 - Before the first version, Shipping is an empty page with **Start**, and **Go to the first version** under it.
-- After a press, Parcel reads the project for a way to deploy and asks **Yes** or **No** under the next version. It only reads.
-- **Yes** makes a card in To do that connects the script to `release.after`. **No** leaves everything as it is.
-- If there is nothing, one line says so, with **Copy a starting text**.
-- A project with `release.after`, or a workflow for a release or a pushed tag, is never asked.
-- Shipping itself (number, notes, GitHub release, Run again) works as before. No company has to do anything.
+- After a press, Parcel reads the project for a way to deploy and asks **Yes** or **No**. It only reads.
+- **Yes** makes a card in To do that connects the script to Ship. **No** leaves everything as it is.
+- A project that already runs something on a release is never asked.
+- No company has to do anything.
 
 Before:
 
 ![Shipping before this change](issue-1109-before.png)
 
-The empty page, the looking and the question:
+Now, before the first version:
 
 ![The empty page with Start](issue-1109-empty.png)
-![Parcel is looking](issue-1109-looking.png)
-![Parcel asks about the script it found](issue-1109-question.png)
 
-After Yes, after No, and when nothing is there:
+**Fixed while trying it:** after **Yes**, the new card did not show in To do for up to 5 minutes. It now shows at once. Its title also showed stray backticks.
 
-![The line that names the card](issue-1109-yes.png)
-![Connect a script under What happens when you ship](issue-1109-connect-button.png)
-![Nothing found, with a text to copy](issue-1109-nothing.png)
+**Tried** in the demo project with the real AI
 
-German and Italian on a phone:
+- [x] With nothing to deploy, one line says so, with a text to copy
+  Pressed Start twice in a hurry. The copied text arrived in the clipboard.
 
-![The question in German](issue-1109-question-de-phone.png)
-![Could not look, in Italian](issue-1109-failed.png)
+  ![Nothing found](issue-1109-nothing.png)
+- [x] With a deploy script that also runs after every merge, Parcel asks, and says what would change
 
-**Checked**
+  ![The question](issue-1109-question.png)
+- [x] Yes makes one card, which shows in To do at once
+  A double click also made only one card.
 
-- [x] With the real AI, three made-up projects, three runs each
-  It asked in 3 of 3 runs for the real deploy script, and in 0 of 6 for the look-alike script and the project with none.
-- [x] A trial deploy script, built from the Yes card by the real AI
-  With the place switched off it said it failed. Run again with the place on said done.
-  The place was a stand-in `ssh`, so nothing real was released. I ran the step that Ship runs after a release, at a local tag, not the Ship button. The card was built by a single AI run, not the factory's build line.
-- [x] Build, lint, types, format, unused code, copy-paste, borders and docs checks
-- [x] The 106 tests that touch this change
-- [x] The one test that failed in the whole run, fixed
-  It was Doodle's notes, not Shipping: with this computer's fallback font, a tag covered the line above a chip by a hair. The tag may now also sit beside the part, level with its bottom or top. The 57 drawing and sketch tests pass.
-- [ ] The whole test run again, after that fix
-  Kobble runs it next.
-- [ ] Pressing Ship on real GitHub with the connected script
+  ![The line that names the card](issue-1109-yes.png)
+  ![The card in To do](issue-1109-board.png)
+- [x] In German on a phone: the tab closed while Parcel looked, then No
+  The question was waiting when I came back. After No it was not asked again.
+
+  ![The question in German](issue-1109-question-de-phone.png)
+- [x] A project that already runs a command after a release sees no question
+- [ ] **Connect a script**, under **What happens when you ship**
+  It only shows when something is ready to ship, and I could not get the demo there. Automatic tests cover when it is offered. To see it: merge something in a project that said No, then open that section.
+- [ ] Pressing **Ship** on real GitHub with the connected script
+  I released nothing. While building, the script step was run on a made-up server: it said it failed with the server off, and Run again worked.
 
 **Worth knowing**
 
-- **Connect a script** sits under **What happens when you ship**, as planned, so it only shows while there is something to ship.
-- The answer is in the shared memory (`factory/memory/taste/ship-and-deploy.md`), so another computer does not ask again. What a look found stays on this computer.
-- **Nothing found** and **Could not look** go away after the next release.
-- The server's blueprint had no **What must always work** list. I drafted five journeys from the product; please check them.
-- One new library on the server, `yaml`, to read GitHub's workflow files.
-- In the demo project I pressed Yes once, which made its card #921.
+- If you say **Yes** and then delete the card, Shipping keeps saying that card connects it, and offers no way to look again. To undo it, delete `factory/memory/taste/ship-and-deploy.md`. This could be its own card.
+- After **No**, you can only ask Parcel again while something is ready to ship.
+- The answer is shared with your team's other computers.
+- The server's blueprint had no **What must always work** list. Five journeys were drafted for it; please check them.
