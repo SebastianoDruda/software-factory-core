@@ -42,7 +42,7 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 - What people look up about the product is still true.
 - Everything is committed, and the card's note says what changed and what you're unsure about.
 
-Kobble runs all tests next. After that, somebody who didn't build it tries it.
+Run the tests near your change (`npx software-factory verify --near`, or name them after it); all tests come right after you, so don't run them yourself (with a reason to: `npx software-factory verify --long`). After that, somebody who didn't build it tries it.
 
 A key or test account from outside: `docs/keys.md`.
 

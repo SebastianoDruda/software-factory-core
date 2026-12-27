@@ -47,6 +47,10 @@ ${said || "(no comments yet)"}`;
 const listed = (files: string[]) =>
   files.map((file) => `- \`${file}\``).join("\n");
 
+// What a session that mends code runs itself (decision 1163).
+export const NEAR_TESTS =
+  "Run the tests near your change (`npx software-factory verify --near`); all tests come right after you, so don't run them yourself.";
+
 // The latest main was merged into the branch and clashed: settled first.
 export function clashPrompt(files: string[]): string {
   return `## First: bringing main in
@@ -60,13 +64,17 @@ Settle them before anything else, keeping what both sides meant, then \`git comm
 
 export const TASKS = {
   clash: (files: string[]) => ({
-    says: `${clashPrompt(files)}\n\nThat is this step's whole work.`,
+    says: `${clashPrompt(files)}\n\nThat is this step's whole work. ${NEAR_TESTS}`,
   }),
   // Main moved while the card was built.
   newestMain: {
-    says: "The card is built, but main moved while you built it, and the two clash. Bring the newest main in, keeping what both sides meant. All tests run next.",
+    says:
+      "The card is built, but main moved while you built it, and the two clash. Bring the newest main in, keeping what both sides meant. " +
+      NEAR_TESTS,
   },
   redTests: {
-    says: "All tests ran before the pull request, and these failed. Every red check is yours to fix, also one that already failed before your change.",
+    says:
+      "All tests ran before the pull request, and these failed. Every red check is yours to fix, also one that already failed before your change. " +
+      NEAR_TESTS,
   },
 };

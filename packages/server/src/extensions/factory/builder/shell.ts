@@ -3,6 +3,7 @@
 
 import { spawn } from "node:child_process";
 
+import { sharedWorkers } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
 import type { Shell } from "./checks.ts";
@@ -35,6 +36,7 @@ export function shellWithin(limitMs: number): Shell {
         stdio: ["ignore", "pipe", "pipe"],
         env: {
           ...process.env,
+          ...workersShare(),
           ...env,
           FORCE_COLOR: "0",
           NO_COLOR: "1",
@@ -75,6 +77,14 @@ export function shellWithin(limitMs: number): Shell {
         done(code === 0);
       });
     });
+}
+
+// Vitest is told how many workers are this check's part while others run
+// (core: cores.ts), unless someone said already.
+function workersShare(): Record<string, string> {
+  if (process.env.VITEST_MAX_WORKERS !== undefined) return {};
+  const workers = sharedWorkers();
+  return workers === undefined ? {} : { VITEST_MAX_WORKERS: String(workers) };
 }
 
 // The command's whole process group killed outright, for what ignored

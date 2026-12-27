@@ -1,4 +1,4 @@
-// `npm run test:file -- <file>…`: the named test files, in one process, with
+// `npm run test:file -- <file>…`: the named test files, with
 // the limits and setup of the full run (test-flags.mjs). Node's runner
 // searches every folder when it gets no file, throwaway project copies in a
 // factory's scratch folder too, so this refuses to run without one, and a
@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { globSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
+import { coreSlots } from "../packages/core/src/products/cores.ts";
 import { TEST_FLAGS } from "./test-flags.mjs";
 
 const LEFT_OUT = [
@@ -48,9 +49,15 @@ if (files === 0) {
   process.exit(1);
 }
 
+// One file runs in this run's own process; several each in one of their own,
+// as in the full run, so they do not meet each other.
+const apart =
+  files === 1
+    ? ["--test-isolation=none"]
+    : [`--test-concurrency=${String(coreSlots())}`];
 const run = spawnSync(
   process.execPath,
-  [...TEST_FLAGS, "--test-isolation=none", "--test", ...args],
+  [...TEST_FLAGS, ...apart, "--test", ...args],
   {
     stdio: "inherit",
   },

@@ -26,6 +26,9 @@ Which products' checks run, and what a card says when none did:
 - Code that passed already is not tested again, only pushed.
 - A check command still running after an hour is stopped, and is red.
 
+While Bolt builds, it runs only
+[the tests near its change](near-tests-and-cores.md).
+
 ## Before the checks
 
 A product can name a `prepare` command among its commands,

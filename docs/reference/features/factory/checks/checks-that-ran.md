@@ -89,6 +89,7 @@ made from a starter have parts already.
 | The words when no check ran | `builder/no-checks.ts` (`uncheckedReason`, `builtWords`)                  |
 | The runner of parts         | `packages/core/src/products/verify-parts.ts`                              |
 | `software-factory verify`   | `packages/server/src/verify-command.ts`                                   |
+| `--near` and `--long`       | `verify-near.ts`, `verify-long.ts`, `packages/core/src/products/`         |
 | Kobble's parts              | `scripts/verify-all.mjs`                                                  |
 
 - One runner of parts serves the factory, `software-factory verify` and the
