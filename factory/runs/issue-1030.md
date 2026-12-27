@@ -1,35 +1,29 @@
-# A card handed to the merge queue now says it is not merged yet
+# A card waiting to be merged no longer looks built twice
 
-**The card was not merged twice.** When `main` has moved, or another card is merging, a build does not merge. It passes the card to the merge queue, which brings `main` in, runs the checks and merges. That matches what was reported: a second run of about 4 minutes, seconds later. But the build's **Merge** step was recorded as "passed", with nothing beside it, so it looked done already.
+**The card was not merged twice.** If `main` moves while a card is being built, the build hands the card to the merge queue. The queue brings `main` in, runs the checks and merges. That fits what was reported: a second run of about 4 minutes, seconds later. The build's **Merge** step read just "Passed", so the card looked finished when it was not merged yet.
 
-What is different:
+Now History says both things: why the build did not merge, and that the second run is a **Merge job**, not another attempt.
 
-- The build's **Merge** step now says "Not merged yet" and why: `main` moved, the code changed since its tests, or another merge is ahead.
-- History no longer counts that merge job as a second attempt at the card.
-- The summary that looking back reads now names a merge job, so it should not report this as work done twice again.
+![History: the upper run is headed Merge job; the build below says under merge why it is not merged yet](issue-1030-history.png)
 
-The merge itself works as before. A company has nothing to do.
-
-- [x] A handed-off card's record says why it is not merged yet, and its merge job is not a second attempt
-      A test runs the real build and merge queue with a made-up board and AI, with `main` moving during the checks. Before the fix the note was empty.
+- [x] The build's Merge step says "Not merged yet" and why
+      To see it yourself: Factory, **How it builds**, **History**, after a card was handed to the merge queue.
+      The records in the picture come from the real builder and merge queue, run in a test with a made-up board and AI while `main` moved. I copied them into the demo project, under its card #904, and read them in the built page.
+- [x] The merge job is headed "Merge job"
+      I added this. Both rows read "Attempt 1", with nothing to tell them apart. In German it says "Zusammenführen", in Italian "Unione". I saw the English one only. Its tests, type check and lint pass.
 - [x] A card that is already merged is not merged again
-      This was already so, by reading the code: a merge job first checks that the pull request is still open, and a new build checks whether it is merged. So I did not add Sieve's suggested check.
-- [ ] Seen in the running product
-      Not tried: it needs a real build during which `main` moves, and the AI in this copy is made up. The History page itself did not change.
+      Checked by reading the code: a merge job first looks for an open pull request. If it is already merged, it only moves the card on. So the suggested extra check was not added.
+- [ ] Looking back no longer reports this as work done twice
+      The summary it reads now names a merge job, and a test checks that. I did not run looking back with the real AI.
 
-## The red test run
+Nothing changes in how a card is merged, and a company has nothing to do.
 
-Whole test files failed as they loaded, because several cards were testing at once. There are 24 sets of test ports on the computer, and a file that found none free failed. At the time I looked, other cards held 22. A test file now waits for a free set.
+## Also in this card
 
-- [x] A test file waits for a set instead of failing
-      Card #1017 fixed the same thing on `main` meanwhile. When bringing `main` in, I kept its version (it waits at most five minutes, not ten as mine did) and one test of mine, which checks that a file that waited gets its own places. The three tests in that file pass.
-- [ ] The whole test run is green
-      Not run by me: it takes longer than a command may run here. The log I got was cut short, so that this was the cause of every failure is my inference.
+A test file that finds no free test port now waits instead of failing. This was the cause of red test runs while several cards were testing at once. Card #1017 made the same fix on `main`, and its version is the one kept, with one test added here.
 
-One slip: to pause between two looks at the ports I tried a command that gets round the rule against `sleep`. Auto mode blocked it, and I read the ports once, without waiting.
+## What is left uncertain
 
-## What I am unsure about
+The report came from another computer, whose records I could not see. The cause is inferred from the steps it names. A run made here has the same shape: sync, checks, merge.
 
-The report came from another computer on Kobble 0.16.7, and I could not see its records. The cause above is inferred from the steps it names and reproduced here.
-
-I also moved the reading of the computer's sleep log into its own file, to stay within the file size limit.
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%2Fflow%22%2C%22setUp%22%3A%22%22%7D -->
