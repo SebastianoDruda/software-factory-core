@@ -3,7 +3,8 @@
 // (open, draft, merged or closed) and whether an open one clashes with main;
 // with them, who builds the cards in In progress (who-builds.ts).
 
-import type { Cards } from "../../../cards/cards.ts";
+import { branchOf, type Card, type Cards } from "../../../cards/cards.ts";
+import type { PullRequest, PullRequests } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
 import { type BuiltBy, SeenBuilders } from "./who-builds.ts";
 
@@ -23,14 +24,41 @@ export class SeenPullRequests {
   ): void {
     this.builders.note(board, factory);
     for (const card of board) {
-      if (card.pullRequest) {
-        this.urls.set(card.number, card.pullRequest.url);
-        this.states.set(card.number, stateOf(card.pullRequest));
-      }
-      if (card.pullRequest?.state === "OPEN" && card.pullRequest.conflicting)
-        this.clashing.add(card.number);
+      if (card.pullRequest) this.keep(card.number, card.pullRequest);
       else this.clashing.delete(card.number);
     }
+  }
+
+  // The board does not read the pull request of a card that is done or
+  // closed, so one last seen open or draft (merged and moved to Done between
+  // two readings) is looked up here until it is neither. One that cannot be
+  // looked up now is tried with the next reading.
+  async settle(
+    listed: Card[],
+    pullRequests: Pick<PullRequests, "find">,
+  ): Promise<void> {
+    const left = listed.filter((card) => {
+      const state = this.states.get(card.number);
+      return (
+        (card.closed || card.stage === "done") &&
+        (state === "open" || state === "draft")
+      );
+    });
+    await Promise.all(
+      left.map(async ({ number }) => {
+        const found = await pullRequests
+          .find(branchOf(number))
+          .catch(() => null);
+        if (found) this.keep(number, found);
+      }),
+    );
+  }
+
+  private keep(number: number, pr: PullRequest): void {
+    this.urls.set(number, pr.url);
+    this.states.set(number, stateOf(pr));
+    if (pr.state === "OPEN" && pr.conflicting) this.clashing.add(number);
+    else this.clashing.delete(number);
   }
 
   of(number: number): {
