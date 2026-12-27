@@ -226,8 +226,9 @@ export class TestRuns {
           update: (change) => {
             this.update(id, change);
           },
-          noWayIn: () => {
-            unusable(this.options, of, "no-sign-in", null);
+          noWayIn: (why) => {
+            const state = why === "no-open" ? "broken" : "no-sign-in";
+            unusable(this.options, of, state, null);
           },
         },
         {

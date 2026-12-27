@@ -112,6 +112,10 @@ function accessOf(host: Host, products: () => Product[]): AccessCheck {
     busy: () => host.plug("work")?.busy() ?? false,
     card: async (title, body) =>
       (await host.cards().create(title, body, "todo")).number,
+    cardOver: async (number) => {
+      const card = await host.cards().show(number);
+      return card.closed || card.stage === "done";
+    },
     onChange: () => {
       host.changed("tests");
     },

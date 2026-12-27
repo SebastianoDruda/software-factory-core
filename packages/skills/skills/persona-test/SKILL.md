@@ -84,8 +84,11 @@ it is, what happens in it, and what you did on the days before.
 - **Stuck.** When you cannot go on as the person would (there is no way
   in, nothing you try works, you would give up and close the app), stop
   and set `"stuck": true`. The days after are then not lived: they would
-  only repeat it. When the reason is that the app did not open or you could
-  not sign in, set `"noWayIn": true` too.
+  only repeat it. Only when you never got in, say why too:
+  `"noWayIn": "no-open"` when the app did not open or showed only an error,
+  `"noWayIn": "no-sign-in"` when you could not sign in. Once you were in,
+  leave it out, also when what you found there is wrong or it asks you to
+  sign in again.
 
 End with the diary and nothing else, as JSON. `time` is the time of their
 day when it helps, `note` what they said in their own words, `shot` the

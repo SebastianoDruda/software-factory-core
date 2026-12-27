@@ -96,6 +96,7 @@ function check(more: Partial<AccessOptions> = {}) {
       cards.push(title);
       return Promise.resolve(40 + cards.length);
     },
+    cardOver: () => Promise.resolve(false),
     onChange: () => {},
     waitMs: 5,
     ...more,
@@ -206,6 +207,27 @@ test("an app that does not start is broken, and each gap gets one card", async (
   assert.deepEqual(cards, ["Add a made-up driver to sign in to Orders as"]);
   assert.equal(access.view()?.apps[1]?.card, 41);
   await assert.rejects(access.makeCard("nothing"), /Nothing is missing/);
+});
+
+test("two presses at once make one card; a finished card frees the row", async () => {
+  let over = false;
+  const { access, cards } = check({ cardOver: () => Promise.resolve(over) });
+  access.start();
+  await access.settled();
+  assert.deepEqual(
+    await Promise.all([access.makeCard("orders"), access.makeCard("orders")]),
+    [41, 41],
+  );
+  assert.equal(cards.length, 1);
+  access.start();
+  await access.settled();
+  assert.equal(access.view()?.apps[1]?.card, 41);
+  // Done, and it still cannot sign in: a new card can be made.
+  over = true;
+  access.start();
+  await access.settled();
+  assert.equal(access.view()?.apps[1]?.card, null);
+  assert.equal(await access.makeCard("orders"), 42);
 });
 
 test("while a card is being built it waits, and says so", async () => {

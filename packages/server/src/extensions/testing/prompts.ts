@@ -24,8 +24,8 @@ export const daySchema = z.object({
 });
 
 const diarySchema = z.object({
-  // Stuck because the app did not open or they could not sign in.
-  noWayIn: z.boolean().optional(),
+  // Never got in: the app did not open, or they could not sign in.
+  noWayIn: z.enum(["no-open", "no-sign-in"]).optional().catch(undefined),
   // The persona could not go on, as the person would (no way in, nothing
   // works): the days after this one are not lived.
   stuck: z.boolean().optional(),
@@ -56,11 +56,13 @@ const findingsSchema = z.object({
 
 // A day's diary as the test's steps: each picture by its file's name (also
 // when the diary gives its whole path), only when the browser saved it.
+export type NoWayIn = "no-open" | "no-sign-in";
+
 export function diaryOf(
   said: string,
   day: number,
   saved: (shot: string) => boolean,
-): { steps: TestStep[]; stuck: boolean; noWayIn: boolean } {
+): { steps: TestStep[]; stuck: boolean; noWayIn: NoWayIn | null } {
   const diary = answerOf(said, diarySchema, "diary");
   const steps = diary.steps.map((step) => {
     const shot = step.shot ? basename(step.shot) : null;
@@ -77,7 +79,7 @@ export function diaryOf(
   return {
     steps,
     stuck: diary.stuck === true,
-    noWayIn: diary.noWayIn === true,
+    noWayIn: diary.noWayIn ?? null,
   };
 }
 

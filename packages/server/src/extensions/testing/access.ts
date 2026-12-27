@@ -39,6 +39,8 @@ export type AccessOptions = {
   busy: () => boolean;
   // A card for Bolt, to do now; its number.
   card: (title: string, body: string) => Promise<number>;
+  // That card is finished: closed, or in Done.
+  cardOver: (card: number) => Promise<boolean>;
   onChange: () => void;
   // How often it looks whether the card is built.
   waitMs?: number;
@@ -71,6 +73,8 @@ export class AccessCheck {
   private going: Promise<void> | null = null;
   private waiting = false;
   private stopped = false;
+  // The card being made for an app, so a second press makes no second one.
+  private readonly making = new Map<string, Promise<number>>();
   private readonly options: AccessOptions;
 
   constructor(options: AccessOptions) {
@@ -155,9 +159,18 @@ export class AccessCheck {
     if (!app || (app.state !== "no-sign-in" && app.state !== "broken"))
       throw new Refused("Nothing is missing there.");
     if (app.card !== null) return app.card;
+    let making = this.making.get(id);
+    if (!making) {
+      making = this.newCard(app).finally(() => this.making.delete(id));
+      this.making.set(id, making);
+    }
+    return making;
+  }
+
+  private async newCard(app: AppAccess): Promise<number> {
     const { title, body } = cardFor(app);
     const card = await this.options.card(title, body);
-    this.change(id, { card });
+    this.change(app.id, { card });
     return card;
   }
 
@@ -200,14 +213,23 @@ export class AccessCheck {
       const found = await this.tryOne(app.id);
       this.change(app.id, {
         ...found,
-        // Got in: what a card was made for is there now.
-        ...(found.state === "signed-in" || found.state === "open"
-          ? { card: null }
-          : {}),
+        ...((await this.cardDone(app, found.state)) ? { card: null } : {}),
       });
     }
     if ((this.options.personas()?.all().length ?? 0) === 0)
       await this.suggest();
+  }
+
+  // Got in, or the card for it is finished and it still fails: the row is
+  // free for a new card.
+  private async cardDone(
+    app: AppAccess,
+    state: AppAccess["state"],
+  ): Promise<boolean> {
+    if (state === "signed-in" || state === "open") return true;
+    if (app.card === null) return false;
+    // Not readable just now: the card stays.
+    return this.options.cardOver(app.card).catch(() => false);
   }
 
   private async untilFree(): Promise<void> {
