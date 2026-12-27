@@ -1,0 +1,62 @@
+// A product's blueprint: its BLUEPRINT.md and the Markdown pages it links to
+// inside the product's folder, so a long one can move a subject to a page of
+// its own. Only the links on BLUEPRINT.md itself count.
+
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
+
+import { remark } from "remark";
+
+export type BlueprintPage = { file: string; text: string };
+
+// BLUEPRINT.md first, then the linked pages in the order it links them;
+// [] without a BLUEPRINT.md.
+export function blueprintPagesOf(folder: string): BlueprintPage[] {
+  const front = join(folder, "BLUEPRINT.md");
+  if (!existsSync(front)) return [];
+  const text = readFileSync(front, "utf8");
+  const files = new Set(
+    linksIn(text).flatMap((url) => pageAt(folder, url) ?? []),
+  );
+  files.delete(front);
+  return [
+    { file: front, text },
+    ...[...files].map((file) => ({ file, text: readFileSync(file, "utf8") })),
+  ];
+}
+
+type Node = { type: string; url?: string; children?: Node[] };
+
+// Where a Markdown text's links and link definitions lead.
+function linksIn(markdown: string): string[] {
+  const urls: string[] = [];
+  const visit = (node: Node): void => {
+    if (node.url && (node.type === "link" || node.type === "definition"))
+      urls.push(node.url);
+    node.children?.forEach(visit);
+  };
+  visit(remark().parse(markdown));
+  return urls;
+}
+
+// The Markdown file a link leads to, when it is a page inside the folder.
+function pageAt(folder: string, url: string): string | undefined {
+  const [path = ""] = url.split(/[?#]/);
+  if (!/\.md$/i.test(path) || /^([a-z][\w+.-]*:|\/)/i.test(path))
+    return undefined;
+  const file = resolve(folder, decoded(path));
+  if (!existsSync(file)) return undefined;
+  // Where the file really is: a link in the folder may lead out of it.
+  const inside = relative(realpathSync(folder), realpathSync(file));
+  const out =
+    inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside);
+  return out ? undefined : file;
+}
+
+function decoded(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}

@@ -149,6 +149,18 @@ describe("the first message, how the products are built", () => {
     assert.match(message, /### How a NestJS backend is built/);
   });
 
+  it("finds the list on a page BLUEPRINT.md links to, and names that page", () => {
+    const { copy, write } = project({ shop: "react-web-app" });
+    write("packages/shop/BLUEPRINT.md", "# Shop\n\n[Journeys](journeys.md)\n");
+    write(
+      "packages/shop/journeys.md",
+      "# Journeys\n\n## What must always work\n\n- A customer can order.\n",
+    );
+    const message = told(copy);
+    assert.match(message, /listed in `packages\/shop\/journeys\.md`/);
+    assert.doesNotMatch(message, /list yet/);
+  });
+
   it("says a product of a kind no kit knows has none", () => {
     const { copy } = project({ tool: "rust-tool" });
     const message = told(copy);
