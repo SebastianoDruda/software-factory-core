@@ -42,6 +42,26 @@ describe("the first message", () => {
     assert.match(told, /Real AI/);
   });
 
+  it("says the card is all there, so GitHub is not needed for it", () => {
+    assert.match(told, /all of card #7: its title, text and conversation/);
+    assert.match(told, /cannot connect to GitHub is no reason to stop/);
+  });
+
+  it("stops for another card it cannot read, unless that is background", () => {
+    assert.match(told, /end with `ask` and say which card you could not read/);
+    assert.match(told, /unless card #7 itself makes clear .* only background/);
+    assert.match(told, /When in doubt, end with `ask`/);
+    const tried = firstMessage({
+      step: "try",
+      card: { number: 7 },
+      copy,
+      guide: guideFiles(join(copy, "factory"), "try-it"),
+      cardText: "## The card: #7 A thing",
+      facts: [],
+    });
+    assert.match(tried, /When in doubt, end with `needs you`/);
+  });
+
   it("writes the pages where the session reads them, the team's own on top", () => {
     const folder = guideFolderOf(copy, "build");
     assert.ok(existsSync(join(folder, "docs", "screens.md")));
