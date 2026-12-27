@@ -2,23 +2,11 @@
   "name": "Expert",
   "hand": "Hat einen Gedanken zum Prototyp",
   "handPlain": "Hat einen Gedanken",
-  "look": "Ansehen",
-  "fixLabel": "Vorschlag",
   "stepsLabel": "Was passiert",
-  "whyHere": "Warum es hier wichtig ist:",
-  "ruleLabel": "Beruht auf:",
   "source": "Quelle",
   "reasonLabel": "Euer Grund",
   "leave": "So lassen",
-  "whyLine": "Warum",
   "whyKeep": "Warum so lassen? (optional)",
-  "state": {
-    "doing": "Arbeitet daran…",
-    "done": "Erledigt",
-    "fix": "Erledigt",
-    "kept": "So gelassen",
-    "undone": "Rückgängig gemacht"
-  },
   "thinking": "Expert denkt nach…",
   "question": {
     "because": "Ich frage, weil der Plan Folgendes annimmt: {{takes}}.",
@@ -61,10 +49,7 @@
   "youAsked": "Du hast gefragt:",
   "handAsked": "Hat eine Antwort",
   "doIt": "Mach das",
-  "changeLabel": "Das würde ich ändern",
   "undoneLine": "Du hast das rückgängig gemacht. Alles ist wie vorher.",
-  "changedLine_one": "hat {{count}} Sache auf dem Board geändert",
-  "changedLine_other": "hat {{count}} Dinge auf dem Board geändert",
   "show": "Zeigen",
   "label": {
     "added": "Vom Expert hinzugefügt",
@@ -108,5 +93,8 @@
     "choice": "Auswahl",
     "prototype": "Prototyp",
     "other": "Ding"
-  }
+  },
+  "whyAsk": "Warum?",
+  "less": "Weniger",
+  "leftLine": "So gelassen."
 }

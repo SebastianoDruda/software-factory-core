@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 import { ExpertLabel } from "./expert-label";
 import { Frame } from "./frame";
+import { HeardReport } from "./heard-report";
 import type { ThingNode } from "./nodes";
 import { Sticky } from "./sticky";
 
@@ -20,9 +21,8 @@ export function IdeaNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const { exploration, personas } = data.page;
   return (
-    <Frame data={data} tone="note">
-      <div className="grid gap-1 text-[13.5px] leading-[1.45]">
-        <span className="font-semibold">{exploration.title}</span>
+    <Frame data={data} title={exploration.title}>
+      <div className="text-[13.5px] leading-[1.45]">
         <Markdown text={exploration.idea || t("explore.board.ideaHere")} />
       </div>
       {personas.length > 0 && (
@@ -48,14 +48,12 @@ export function HeardNode({ data }: NodeProps<ThingNode>) {
       {data.page.heard.map((signal) => (
         <div
           key={signal.id}
-          className="flex gap-2 border-t border-border-soft pt-1.5 text-[12.5px] first-of-type:border-t-0 first-of-type:pt-0"
+          className="flex gap-2 border-t border-border-soft pt-1.5 text-[13.5px] leading-[1.45] first-of-type:border-t-0 first-of-type:pt-0"
         >
           {signal.personaFace && (
             <PersonaFace face={signal.personaFace} size={18} />
           )}
-          <span className="flex-1">
-            <Markdown text={signal.text} inline />
-          </span>
+          <HeardReport text={signal.text} />
         </div>
       ))}
     </Frame>

@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -36,10 +42,11 @@ async function toldDoodle(withMemory: boolean): Promise<string> {
   }
 }
 
-test("Doodle is told to say what it keeps, before any question box", async () => {
+test("Doodle is told Kobble shows what it keeps, and to ask only for a rule", async () => {
   const told = await toldDoodle(true);
-  assert.match(told, /“I'll remember that: …”/);
-  assert.match(told, /before you ask anything/);
+  assert.match(told, /Kobble shows them a small note/);
+  assert.match(told, /do not say it in your words/);
+  assert.match(told, /after the one that is open/);
 });
 
 test("Doodle is told to ask which is right before writing against a fact", async () => {
@@ -49,7 +56,7 @@ test("Doodle is told to ask which is right before writing against a fact", async
 });
 
 test("without a memory Doodle is told nothing about one", async () => {
-  assert.doesNotMatch(await toldDoodle(false), /remember that/);
+  assert.doesNotMatch(await toldDoodle(false), /shared memory/);
 });
 
 const ASK: [string, Record<string, unknown>] = [
@@ -61,22 +68,36 @@ const ASK: [string, Record<string, unknown>] = [
   },
 ];
 
-test("a question after something was kept waits until it is said", async () => {
+const KEPT = "Frames stay plain, because colour is for what needs doing.";
+
+test("what Doodle wrote is a note in the chat, and Forget it takes it back", async () => {
+  let file = "";
   const factory = await explorationsFactory([
     {
-      did: ["Writing factory/memory/taste/borders.md"],
-      calls: [ASK, ASK],
-      reply: "I'll remember that.",
+      calls: () => {
+        mkdirSync(join(file, ".."), { recursive: true });
+        writeFileSync(file, `# How frames look\n\n- ${KEPT}\n`);
+        return [ASK];
+      },
+      reply: "Two ways to go.",
     },
+    { calls: [], reply: "Ok." },
   ]);
   try {
+    file = join(factory.project, "factory/memory/taste/borders.md");
     await factory.press("/say", { id: "X-1", text: "No coloured borders." });
     await factory.settled("X-1");
-    assert.match(factory.answers[0]?.[0] ?? "", /“I'll remember that: …”/);
-    // Once: asked again it goes through, so a turn never gets stuck on it.
-    assert.doesNotMatch(factory.answers[0]?.[1] ?? "", /I'll remember that/);
-    const last = factory.store.conversation("X-1").messages.at(-1);
-    assert.match(last?.text ?? "", /step: ask -->\s+Which is right now/);
+    const note = factory.store.conversation("X-1").messages.at(-1)?.memory;
+    const path = "factory/memory/taste/borders.md";
+    assert.deepEqual(note, [{ kind: "remembered", path, line: `- ${KEPT}` }]);
+    await factory.press("/forget", { id: "X-1", path, line: `- ${KEPT}` });
+    assert.equal(existsSync(file), false);
+    const after = factory.store.conversation("X-1").messages.at(-1)?.memory;
+    assert.equal(after?.[0]?.kind, "remembered");
+    assert.ok("forgotten" in after[0] && after[0].forgotten);
+    await factory.press("/say", { id: "X-1", text: "Next." });
+    await factory.settled("X-1");
+    assert.match(factory.seen[1]?.prompt ?? "", /pressed Forget it/);
   } finally {
     await factory.close();
   }
@@ -177,20 +198,6 @@ test("a write of the memory or a design page is not the prototype's code", () =>
   );
   assert.match(talk.writing ?? "", /step: memory \| docs\/ui\/buttons\.md/);
   assert.match(talk.writing ?? "", /step: edit \| shop\/src\/app\.ts/);
-});
-
-test("what was kept counts as said once words came after it", () => {
-  const quiet = talking();
-  quiet.report("Writing factory/memory/taste/borders.md");
-  assert.equal(quiet.talk.keptUnsaid(), true);
-  const said = talking();
-  said.report("Writing factory/memory/taste/borders.md");
-  said.write("I'll remember that: no coloured borders.");
-  said.report("Using write plan (setup)");
-  assert.equal(said.talk.keptUnsaid(), false);
-  const nothing = talking();
-  nothing.report("Editing shop/src/app.ts");
-  assert.equal(nothing.talk.keptUnsaid(), false);
 });
 
 // A command that names the project is refused while Doodle works (its

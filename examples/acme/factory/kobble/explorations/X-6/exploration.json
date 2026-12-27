@@ -4,7 +4,32 @@
   "status": "exploring",
   "personas": [],
   "signals": [],
-  "heard": [],
+  "heard": [
+    {
+      "id": "S-9001",
+      "type": "bug",
+      "source": "app",
+      "persona": null,
+      "at": "2026-11-23T09:00:00.000Z",
+      "text": "When I open the page on the tram and add two loaves, the basket is empty again in the evening, although I did nothing but close the page. <sub>Sent from the app, build 41</sub> It has happened three times now, and the last time I gave up ordering altogether and bought my bread somewhere else."
+    },
+    {
+      "id": "S-9002",
+      "type": "request",
+      "source": "feedback",
+      "persona": null,
+      "at": "2026-11-23T09:00:00.000Z",
+      "text": "Keep what I picked until the shop closes. <!-- id 4 -->"
+    },
+    {
+      "id": "S-9003",
+      "type": "feedback",
+      "source": "feedback",
+      "persona": null,
+      "at": "2026-11-23T09:00:00.000Z",
+      "text": "averylongaddresswithoutasinglebreakanywhereinitwhatsoever-https://example.test/a/very/long/path"
+    }
+  ],
   "idea": "Every kind of board card in its hard states, in one place: long words, a trade-off table, several ways to answer, an open sketch, a plan with many lines. A change to the board is looked at here, on main and in the copy.",
   "created": "2026-11-24T09:00:00.000Z",
   "work": null

@@ -1,11 +1,12 @@
-// The card every thing on the board sits in: a soft outline (green on the
-// prototype agreed to build); a bar on top to drag it by, with its kind,
-// its title and what can be done with it (a prototype's Build this); a ring
+// The card every thing on the board sits in, all alike: white, the same edge
+// (green on the prototype agreed to build), corner, shadow and margin; on top,
+// its kind's tag, to drag it by, and what can be done with it (a prototype's
+// Build this); under it its title, and all on one left edge. A ring
 // while the kobold points at it or a person attached it. Drawn invisibly
 // until the board has laid it out.
 
 import { Handle, Position } from "@xyflow/react";
-import { GripVertical, X } from "lucide-react";
+import { X } from "lucide-react";
 import { type ReactNode, use } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -40,19 +41,6 @@ export function useBoardDo(exploration: string) {
   };
 }
 
-// A soft solid outline; green on the prototype agreed to build; blue for
-// what the team put there themselves.
-function outlineOf(
-  agreed: boolean,
-  tone: "card" | "note",
-  yours: boolean,
-): string {
-  const ground = tone === "note" ? "bg-[#fffbea]" : "bg-card";
-  if (agreed) return cn(ground, "border-[#12a594]");
-  if (yours) return "border-blue/45 bg-wash";
-  return cn(ground, tone === "note" ? "border-[#efe2a8]" : "border-line-soft");
-}
-
 // The person's own pictures and files can be taken off.
 function RemoveButton({ data }: Readonly<{ data: ThingData }>) {
   const t = useTranslation().t;
@@ -78,13 +66,12 @@ export function Frame({
   data,
   title,
   tag,
-  tone = "card",
   glow = false,
   action,
   width,
   kindAs,
+  badge,
   waiting,
-  bar,
   children,
 }: Readonly<{
   data: ThingData;
@@ -94,47 +81,46 @@ export function Frame({
   title?: string;
   // After the kind, in its badge: the prototype's letter.
   tag?: string;
-  tone?: "card" | "note";
   // Glows while the kobold works on it (a prototype being made).
   glow?: boolean;
   // On its bar, on the right: what can be done with it.
   action?: ReactNode;
   // Its kind in other words (a table is a comparison).
   kindAs?: string;
+  // Whose tag and colour it wears, when not its own (a card that runs the
+  // app reads as a prototype).
+  badge?: ThingData["thing"]["kind"];
   // It shows a question: waiting for the team, or answered.
   waiting?: Waiting;
-  // A bar of its own in place of the kind's (a card has no kind).
-  bar?: ReactNode;
   children: ReactNode;
 }>) {
   const t = useTranslation().t;
   const { thing, pointed, attached, placed } = data;
-  const kindName = kindAs ?? t(`explore.kinds.${thing.kind}`);
-  // A picture or a file the team put there themselves.
-  const yours = thing.by === "person" && droppedCard(thing);
+  const kindName = kindAs ?? t(`explore.kinds.${badge ?? thing.kind}`);
   const looked = useExpertLooksAt(thing.id, thing.kind);
   return (
     <article
       aria-label={title ? `${kindName}: ${title}` : kindName}
       style={width === undefined ? undefined : { width }}
       className={cn(
-        "group/thing relative grid gap-2 rounded-[14px] border p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
-        outlineOf(thing.kind === "prototype" && thing.agreed, tone, yours),
+        "group/thing relative grid gap-2 rounded-[14px] border bg-card p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
+        thing.kind === "prototype" && thing.agreed
+          ? "border-[#12a594]"
+          : "border-line-soft",
         marksOf({ pointed, attached, placed, glow, looked }),
         waiting === "waiting" && "border-blue/50 ring-4 ring-blue/15",
       )}
     >
       {looked && <ExpertReading />}
       <Handle type="target" position={Position.Left} className="opacity-0" />
-      {bar ?? (
-        <FrameBar
-          data={data}
-          tag={tag}
-          kindAs={kindAs}
-          action={action}
-          waiting={waiting}
-        />
-      )}
+      <FrameBar
+        data={data}
+        tag={tag}
+        kindAs={kindAs}
+        badge={badge}
+        action={action}
+        waiting={waiting}
+      />
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
       )}
@@ -188,30 +174,27 @@ function ExpertReading() {
   );
 }
 
-// The bar on top of a card, to drag it by: its kind, who put it there, and
-// its buttons.
+// The bar on top of a card, to drag it by: its kind's tag and its buttons.
 function FrameBar({
   data,
   tag,
   kindAs,
+  badge,
   action,
   waiting,
 }: Readonly<{
   data: ThingData;
   tag?: string;
   kindAs?: string;
+  badge?: ThingData["thing"]["kind"];
   action?: ReactNode;
   waiting?: Waiting;
 }>) {
   const t = useTranslation().t;
   const { thing } = data;
   return (
-    <header className="thing-handle flex min-w-0 cursor-grab items-center gap-1.5 text-[12px] text-muted-foreground active:cursor-grabbing">
-      <GripVertical
-        aria-hidden
-        className="-ml-1 size-3.5 flex-none text-faint opacity-0 transition-opacity group-hover/thing:opacity-100"
-      />
-      <KindBadge kind={thing.kind} tag={tag} name={kindAs} />
+    <header className="thing-handle flex min-h-7 min-w-0 cursor-grab items-center gap-1.5 text-[12px] text-muted-foreground active:cursor-grabbing">
+      <KindBadge kind={badge ?? thing.kind} tag={tag} name={kindAs} />
       <span className="ml-auto flex items-center gap-1">
         {waiting && (
           <b

@@ -48,8 +48,7 @@
     "toTry_one": "1 prototipo da provare",
     "toTry_other": "{{count}} prototipi da provare",
     "toTry_many": "{{count}} prototipi da provare",
-    "choosing": "Si sceglie una strada",
-    "understanding": "Si capisce l'idea"
+    "choosing": "Si sceglie una strada"
   },
   "kinds": {
     "idea": "La tua idea",
@@ -65,7 +64,7 @@
     "mark": "Segno",
     "concept": "Concetto",
     "drawing": "Schizzo",
-    "card": "Scheda"
+    "card": "Disegno"
   },
   "memory": {
     "title": "Memoria condivisa",
@@ -78,15 +77,15 @@
       "email": "un indirizzo email",
       "address": "un indirizzo di casa",
       "name": "il nome di una persona"
-    }
+    },
+    "remembered": "Ricordato: {{line}}",
+    "forget": "Dimenticalo",
+    "forgotten": "Dimenticato"
   },
   "talk": {
-    "role": "Ci ragiona con te e disegna sulla lavagna",
     "talk": "Parla con il kobold",
     "placeholder": "Parla con il kobold…",
     "yourIdea": "Qual è la tua idea?",
-    "yourExplorer": "il tuo esploratore",
-    "talking": "Sta parlando con te",
     "outLoud": "Parla a voce",
     "about": "Su: {{text}}",
     "takeOff": "Toglilo",
@@ -222,7 +221,9 @@
     },
     "waitingForYou": "Aspetta te",
     "answered": "Risposto",
-    "comparison": "Confronto"
+    "comparison": "Confronto",
+    "more": "Altro",
+    "less": "Meno"
   },
   "doing": {
     "start": "Ci sta pensando",

@@ -47,8 +47,7 @@
     "agreed": "Agreed: ready to hand off",
     "toTry_one": "1 prototype to try",
     "toTry_other": "{{count}} prototypes to try",
-    "choosing": "Choosing a way",
-    "understanding": "Understanding the idea"
+    "choosing": "Choosing a way"
   },
   "kinds": {
     "idea": "Your idea",
@@ -64,7 +63,7 @@
     "mark": "Mark",
     "concept": "Concept",
     "drawing": "Sketch",
-    "card": "Card"
+    "card": "Drawing"
   },
   "memory": {
     "title": "Shared memory",
@@ -77,15 +76,15 @@
       "email": "an email address",
       "address": "a street address",
       "name": "a person’s name"
-    }
+    },
+    "remembered": "Remembered: {{line}}",
+    "forget": "Forget it",
+    "forgotten": "Forgotten"
   },
   "talk": {
-    "role": "Thinks it through with you and draws on the board",
     "talk": "Talk to the kobold",
     "placeholder": "Talk to the kobold…",
     "yourIdea": "What's your idea?",
-    "yourExplorer": "your explorer",
-    "talking": "Talking with you",
     "outLoud": "Talk out loud",
     "about": "About: {{text}}",
     "takeOff": "Take it off",
@@ -219,7 +218,9 @@
     },
     "waitingForYou": "Waiting for you",
     "answered": "Answered",
-    "comparison": "Comparison"
+    "comparison": "Comparison",
+    "more": "More",
+    "less": "Less"
   },
   "doing": {
     "start": "Thinking it through",

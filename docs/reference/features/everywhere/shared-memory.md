@@ -36,7 +36,7 @@ Claude Code's own private memory is off for every session Kobble starts
 
 | Who                | What                                                                              |
 | ------------------ | --------------------------------------------------------------------------------- |
-| Doodle             | what people say while they explore; says so in passing, asks before a rule        |
+| Doodle             | what people say while they explore; asks before a rule, says nothing of the rest  |
 | Sieve              | what several signals or interviews say about people; how the team wants it sorted |
 | Sprocket           | what somebody tells it                                                            |
 | Bolt and Try it    | on the card's branch                                                              |
@@ -48,12 +48,12 @@ allowed to write `factory/memory/` and the design pages, and nothing else in
 the project (`writable` in `claude.ts`, held by `write-guard.ts`). A file
 such a session writes empty is removed.
 
-Right after a write the same hook tells the agent to say it (Claude Code only).
-Doodle also gets a short reminder with every message: ask when something goes
-against a line about people or the business, and say what it keeps before any
-question, since words after a quick question are not shown. `ask` is refused
-once while something kept has not been said. In the chat a write reads "Wrote
-in the shared memory".
+Right after a write the same hook tells the agent to say it (Claude Code only;
+not Doodle, whose writes Kobble shows itself). Doodle also gets a short
+reminder with every message: Kobble shows a small note for what it wrote, so it
+does not say it; only a rule for everybody is asked, after the open question,
+and something that goes against a line about people or the business. In the
+chat a write reads "Wrote in the shared memory".
 
 ## How it is shared
 
@@ -63,7 +63,7 @@ in the shared memory".
   pushed to the branch `factory/memory`, never to main, with `[skip ci]`.
 - Another computer's changes are folded in every two minutes. Changes in
   different places are both kept; in the same place the newer holds, and
-  the chat says so. Without internet it is pushed later.
+  Doodle's panel says so. Without internet it is pushed later.
 - A person's change on main counts as the newest. A version the memory had
   before (a card bringing it along) changes nothing.
 - A card's branch takes the memory when main is brought in, so it stands in
@@ -84,13 +84,14 @@ The chat says why, with Doodle's next answer.
 
 ## What Kobble says in the chat
 
-Two computers that changed the same place, a folder that stays here (asked
-whether it may be shared), a file with a name or a key, and what was carried
-over from private notes: Kobble puts each line into the chat itself, under
-Doodle's next answer, in the language of the page (`memory-lines.ts`,
-`memory-lines.tsx`). A line waits until such an answer is there. Doodle is told
-of it, to act on the reply, and not to say it. It is kept in
-`conversation.md` with that message.
+Each line Doodle wrote shows under its answer as one small note, "Remembered:
+…" (`added.ts`, `memory-lines.ts`, `memory-lines.tsx`). Pressed, it shows the
+line with its why and **Forget it**, which takes the line out and tells Doodle.
+A folder that stays here (asked whether it may be shared) and a file with a
+name or a key show there too. What was carried over from private notes, or
+changed on two computers, is only for information: it stands in Doodle's panel
+(`memory-panel.tsx`). A line waits until there is an answer to stand under.
+Doodle is told of it and not to say it. It is kept in `conversation.md`.
 
 ## Private notes from before
 
@@ -100,7 +101,7 @@ is out of date or written down already, and carries the rest into the memory
 or `docs/reference/lessons/` (`private-notes.ts`, `guides/private-notes.md`).
 The same agent rewrites the lines the upgrade carried over from Sieve's page
 into `taste/signals.md`, also when there is no private note.
-The notes are not changed. The chat says once what was carried over, in one
+The notes are not changed. Doodle's panel says once what was carried over, in one
 line the agent writes in the language Kobble shows.
 
 ## Where it shows

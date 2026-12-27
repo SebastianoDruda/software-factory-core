@@ -32,7 +32,7 @@ export function CardBigger({
             <Maximize2 aria-hidden className="size-3.5" />
           </button>
         </DialogTrigger>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-[900px]">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto bg-card sm:max-w-[900px]">
           <DialogTitle className="pr-8 text-[15px] leading-snug break-words">
             {title}
           </DialogTitle>

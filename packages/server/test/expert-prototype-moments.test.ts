@@ -13,21 +13,10 @@ const POINT = [
       point: {
         area: "screens",
         what: "Free and full slots differ only by colour.",
-        todo: "Write full on the full ones.",
-        change: "I'd write Full on the full slots.",
+        title: "Full looks like free",
+        todo: "I'd write Full on the full slots.",
         why: "About one in twelve men cannot tell red from green (WCAG 1.4.1).",
-        steps: [
-          "Tom opens the week view.",
-          "Monday has free and full slots side by side.",
-          "Only their colour differs, red or green.",
-        ],
-        rule: {
-          name: "WCAG 1.4.1",
-          says: "Colour and contrast are easy to see.",
-          link: "https://www.w3.org/TR/WCAG21/",
-        },
         on: "prototype-a",
-        source: "WCAG 1.4.1 Use of colour",
       },
     },
     null,
@@ -78,7 +67,7 @@ test("asked after a change, the Expert posts one point, the rest folded, and Doo
     const [point] = experts(messages);
     assert.equal(point?.text, "Free and full slots differ only by colour.");
     assert.equal(point.point?.area, "screens");
-    assert.equal(point.point.todo, "Write full on the full ones.");
+    assert.equal(point.point.todo, "I'd write Full on the full slots.");
     assert.equal(point.point.prototype, "A");
     assert.equal(point.point.on, "prototype-a");
     assert.equal(point.point.state, "open");
@@ -102,7 +91,7 @@ test("asked after a change, the Expert posts one point, the rest folded, and Doo
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /the Expert, asked "The app runs", posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it or Leave it, or answers in the talk.*explain that idea in a drawing/,
+      /the Expert, asked "The app runs", posted in the chat \(screens\): Full looks like free\. Free and full .* → I'd write Full on the full slots\..*Do it or Leave it, or answers in the talk.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
     assert.equal(

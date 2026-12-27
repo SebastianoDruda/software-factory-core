@@ -49,7 +49,7 @@ export type ExplorationRow = Pick<
   // The live picture of its prototype (card-picture.ts), instead of the
   // board's preview; none while there is no prototype picture.
   picture: CardPicture | null;
-  // What is next, in one line from the kobold; none when it has nothing.
+  // The question open in the talk; none when nothing is asked.
   line: string | null;
   // What the kobold is busy with here right now (making a prototype,
   // thinking), or null.
@@ -145,16 +145,18 @@ function tagsOf(personas: PersonasPlug | null, ids: string[]): PersonaTag[] {
   });
 }
 
-// The kobold's line: the agreed prototype can be handed off, or the last
-// question it asked.
-function lineOf(board: Board, talk: TalkView): string | null {
-  const agreed = board.things.find((one) => runsApp(one) && one.agreed);
-  if (agreed && runsApp(agreed))
-    return `${agreed.key} is agreed. You can hand it off.`;
-  const said = (
-    talk.messages.findLast((m) => m.from === "kobold")?.text ?? ""
-  ).replace(new RegExp(STEP_MARK, "g"), "");
-  const question = said
+// The question open in the talk: Doodle's quick question while it has no
+// answer, else the question its last message ends on while nobody replied;
+// null when nothing is asked.
+function openQuestion(talk: TalkView): string | null {
+  const at = talk.messages.findLastIndex((m) => m.from === "kobold");
+  const said = talk.messages[at];
+  if (!said) return null;
+  const { ask } = said;
+  if (ask && "question" in ask) return ask.answered ? null : ask.question;
+  if (talk.messages.slice(at + 1).some((m) => m.from === "you")) return null;
+  const question = said.text
+    .replace(new RegExp(STEP_MARK, "g"), "")
     .split(/(?<=[.!?])\s+/)
     .findLast((sentence) => sentence.trim().endsWith("?"));
   return question?.trim() ?? null;
@@ -190,7 +192,7 @@ export function explorationsView(
       picture: cardPicture(store.root, exploration.id, board),
       line:
         exploration.status === "exploring"
-          ? lineOf(board, talk(exploration.id))
+          ? openQuestion(talk(exploration.id))
           : null,
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
