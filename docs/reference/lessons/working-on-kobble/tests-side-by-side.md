@@ -36,11 +36,12 @@
   work to settle is the tests' one long limit
   ([card 1053](../../../../factory/runs/issue-1053-faster-merging.md)).
 - **Shares of a computer-wide thing run out when several cards are built at
-  once.** Each test file holds a few copy places; there were only twelve
-  shares for the whole computer, and a full run failed in whole files with "No
-  free copy places". Keep: a share is as small as the tests need, so the runs
-  of several cards fit side by side (`scripts/test-ports.ts`)
-  ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md)).
+  once.** Each test file holds a few copy places, and there are only so many
+  shares on the computer: a full run failed in whole files with "No free copy
+  places". Keep: a share is as small as the tests need, and a file waits for
+  one instead of failing (`scripts/test-ports.ts`)
+  ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md),
+  [card 1073](../../../../factory/runs/issue-1073.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's
   tests waited 400 × 25 ms for the work to settle, others 5 seconds: enough
   alone, but with other cards testing at once (load near 30 on 12 cores) many

@@ -93,24 +93,47 @@ const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
+// Every share is taken while several full runs go on, each file only for as
+// long as it runs: a process waits for one, and gives up only after this long,
+// when something is holding them for good.
+const WAIT_AT_MOST = 10 * 60_000;
+const LOOK_AGAIN = 500;
+
 // Gives this process a few places of its own in its places folder: every
-// other place is marked as held there.
-export async function holdPlaces(folder: string): Promise<void> {
-  for (
-    let first = FIRST_PLACE;
-    first + PLACES_EACH - 1 <= LAST_PLACE;
-    first += PLACES_EACH
-  ) {
+// other place is marked as held there. The range and the wait are the tests'
+// to set.
+export async function holdPlaces(
+  folder: string,
+  { from = FIRST_PLACE, to = LAST_PLACE, wait = WAIT_AT_MOST } = {},
+): Promise<void> {
+  const until = Date.now() + wait;
+  for (;;) {
+    const mine = await freeShare(from, to);
+    if (mine) {
+      for (let place = 1; place <= LAST_PLACE; place += 1)
+        if (!mine.includes(place))
+          writeFileSync(join(folder, String(place)), folder);
+      return;
+    }
+    if (Date.now() >= until)
+      throw new Error("No free copy places for this test process.");
+    await new Promise((done) => setTimeout(done, LOOK_AGAIN));
+  }
+}
+
+// The first share between two places that no process holds, now held by this
+// one.
+async function freeShare(
+  from: number,
+  to: number,
+): Promise<number[] | undefined> {
+  for (let first = from; first + PLACES_EACH - 1 <= to; first += PLACES_EACH) {
     const mine = Array.from({ length: PLACES_EACH }, (_, more) => first + more);
     const used = mine.flatMap((place) => [
       portOf(place) + 98,
       portOf(place) + 99,
     ]);
-    if (!(await hold(portOf(first), used))) continue;
-    for (let place = 1; place <= LAST_PLACE; place += 1)
-      if (!mine.includes(place))
-        writeFileSync(join(folder, String(place)), folder);
-    return;
+    if (await hold(portOf(first), used)) return mine;
   }
-  throw new Error("No free copy places for this test process.");
+  return undefined;
 }
