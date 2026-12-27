@@ -105,7 +105,7 @@ function removePackages(folder: string): void {
 // What a failed install says, for the card: npm's own reason first. npm
 // ends a refused \`npm ci\` with its whole usage text, so the end alone hid
 // why ("Missing: content-type@1.0.5 from lock file").
-export function installProblem(output: string): string {
+export function installProblem(output: string, longest = 2000): string {
   const lines = output.trim().split("\n");
   const usage = lines.findIndex((line) =>
     /^npm error (Usage:|Clean install)/.test(line),
@@ -113,7 +113,7 @@ export function installProblem(output: string): string {
   const reason = (usage > 0 ? lines.slice(0, usage) : lines).filter(
     (line) => !/^npm warn/.test(line),
   );
-  return reason.join("\n").slice(-2000);
+  return reason.join("\n").slice(-longest);
 }
 
 // A shell's words for a command it could not find (exit 127): a package

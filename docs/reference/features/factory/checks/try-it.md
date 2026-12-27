@@ -46,8 +46,10 @@ of Kobble itself shows "Trying card #…, version …" on every page.
 - If your browser blocks the tab, the card starts the copy and offers **Open it
   again**.
 - When it cannot start (the branch is not pushed, the disk is full, a product
-  does not answer), the tab and the card say why. A failed copy starts again at
-  the next press.
+  does not answer), the tab and the card say why in a sentence, with the log
+  behind **Show details**. A failed copy starts again at the next press.
+- A download that doesn't come through while the packages are installed is
+  tried again by itself, three times within about ten minutes.
 
 ## On your phone
 

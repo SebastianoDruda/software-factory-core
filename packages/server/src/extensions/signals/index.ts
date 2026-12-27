@@ -11,6 +11,8 @@ import { defineExtension } from "@software-factory/core";
 import { z } from "zod";
 
 import type { Route } from "../../http.ts";
+import type { IdeasPlug } from "../../plugs/ideas.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
 import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { field } from "../../asked.ts";
@@ -24,6 +26,7 @@ import { signalsOffer } from "./offer.ts";
 import { interviewsOf, sortingOf } from "./wiring.ts";
 import { changingOf } from "./changing.ts";
 import { tryOutRoutes } from "./try-out-routes.ts";
+import { caughtOf } from "./caught.ts";
 import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
 import { signalsPlug as supportPlug } from "./support.ts";
@@ -84,7 +87,7 @@ export function serve(host: Host): Served {
       ...tryOutRoutes(host, tries),
     },
     offers: {
-      signals: signalsOffer(host.store, ideas),
+      signals: signalsFor(host, ideas),
       home: { blocks: () => ({ signals: { new: newSignals(host) } }) },
     },
     support: () =>
@@ -106,6 +109,16 @@ export function serve(host: Host): Served {
       backlog.close();
       tickets.close();
     },
+  };
+}
+
+// Signals' plug, with where Kobble's own errors are kept (caught.ts).
+function signalsFor(host: Host, ideas: () => IdeasPlug | null): SignalsPlug {
+  const offer = signalsOffer(host.store, ideas);
+  const { project, store } = host;
+  return {
+    ...offer,
+    caught: caughtOf({ project, store, report: offer.report }),
   };
 }
 

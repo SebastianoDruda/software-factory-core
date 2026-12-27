@@ -7,6 +7,8 @@ export type Merging = {
   phase: MergePhase;
   // The files being settled.
   files?: number;
+  // Waiting to try a download again.
+  download?: boolean;
   // The card it waits for.
   after?: number;
   // The cards it is tested with now, and those it was red with: it goes alone.

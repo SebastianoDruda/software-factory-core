@@ -6,7 +6,7 @@
 // tab stays instead, with its code (phone-try.tsx).
 
 import { useQuery } from "@tanstack/react-query";
-import { FlaskConical, LoaderCircle } from "lucide-react";
+import { FlaskConical, LoaderCircle, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,7 +18,10 @@ import {
   tryItViewSchema,
 } from "@/api/schemas/factory";
 import { Markdown } from "@/components/markdown";
+import { Button } from "@/components/ui/button";
+import type { Halt } from "@/lib/halt-words";
 
+import { HaltBox } from "./halt-box";
 import { PhoneTry } from "./phone-try";
 import { type TryTab, tryTabOf } from "./try-tab";
 
@@ -61,6 +64,7 @@ export function TryPage({ number }: Readonly<{ number: number }>) {
 
 function Said({ tab }: Readonly<{ tab: Exclude<TryTab, { show: "phone" }> }>) {
   const t = useTranslation().t;
+  if (tab.show === "failed" && tab.halt) return <Halted halt={tab.halt} />;
   if (tab.show === "failed")
     return (
       <>
@@ -84,6 +88,31 @@ function Said({ tab }: Readonly<{ tab: Exclude<TryTab, { show: "phone" }> }>) {
           ? t("tryIt.tab.opening")
           : t(`tryIt.step.${tab.step ?? "copy"}`)}
       </p>
+    </div>
+  );
+}
+
+// Why it did not start, as the card says it. Loading the tab again presses
+// Try it again.
+function Halted({ halt }: Readonly<{ halt: Halt }>) {
+  const t = useTranslation().t;
+  return (
+    <div role="alert" className="w-full min-w-0 text-left">
+      <HaltBox
+        halt={halt}
+        action={
+          <Button
+            size="sm"
+            variant="ring"
+            onClick={() => {
+              window.location.reload();
+            }}
+          >
+            <RotateCcw aria-hidden />
+            {t("factory.halt.tryAgain")}
+          </Button>
+        }
+      />
     </div>
   );
 }

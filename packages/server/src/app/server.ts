@@ -20,6 +20,7 @@ import { answerAgentTools, isAgentTools } from "../agent-tools.ts";
 import { readBody, type Route, send } from "../http.ts";
 import { on, optionalText, record, text } from "../asked.ts";
 import type { ExtensionModule } from "../plugs/extension.ts";
+import { caughtByServer } from "../own-errors.ts";
 import { productKeyRoutes } from "../product-keys.ts";
 import { statusOf } from "../refused.ts";
 import type { Session } from "../session.ts";
@@ -235,6 +236,12 @@ async function answer(
   }
 }
 
+// A mistake in the code, which no route meant to answer with.
+const isMistake = (error: unknown): boolean =>
+  error instanceof TypeError ||
+  error instanceof ReferenceError ||
+  error instanceof RangeError;
+
 async function answerApi(
   incoming: IncomingMessage,
   response: ServerResponse,
@@ -261,6 +268,7 @@ async function answerApi(
     send(response, 200, (await route(body, url)) ?? {});
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    if (isMistake(error)) caughtByServer(error);
     send(response, statusOf(error), { error: message });
   }
 }

@@ -145,7 +145,8 @@
     "todo": "In To do, the builder picks it up",
     "planned": "Planned",
     "notPlanned": "Not planned yet",
-    "held": "Paused: resume it, or put it back in To do"
+    "held": "Paused: resume it, or put it back in To do",
+    "halted": "Stopped, nothing is asked of you"
   },
   "note": {
     "progress": "Session {{n}} of {{of}} done",
@@ -169,7 +170,8 @@
     "part": "What is still to do",
     "other": "Update",
     "held": "Paused",
-    "tried": "You tried it: it works"
+    "tried": "You tried it: it works",
+    "halted": "Not merged"
   },
   "change": {
     "title": "Ask for a change",
@@ -231,7 +233,8 @@
       "disk-full": "There is not enough room on the disk",
       "folder-busy": "A program still runs in the card's old folder",
       "try-again": "Something went wrong: Kobble tries again",
-      "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting"
+      "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting",
+      "download": "a download didn't come through"
     }
   },
   "sign": {
@@ -317,7 +320,8 @@
     "waitingResolve": "Waiting to resolve",
     "testsWith": "Running all tests, together with {{cards, list}}",
     "redWith": "Red together with {{cards, list}}, now tested alone",
-    "stop": "Stop"
+    "stop": "Stop",
+    "download": "A download didn't come through. Tries again by itself."
   },
   "review": {
     "title": "Mimic’s word",
@@ -334,5 +338,38 @@
     "openTitle": "Not tried",
     "provenTitle": "Tried",
     "page": "Mimic’s page"
+  },
+  "halt": {
+    "title": {
+      "merge": "Not merged yet: {{reason}}",
+      "resolve": "Not brought up to date: {{reason}}",
+      "build": "Stopped: {{reason}}",
+      "try": "Try it didn't start: {{reason}}"
+    },
+    "reason": {
+      "download": "a download didn't come through.",
+      "install": "the packages don't install.",
+      "push": "the settled code could not be pushed.",
+      "tests": "the tests are still red after Bolt's fix.",
+      "cant": "Bolt could not finish it.",
+      "moved": "main moved on every time.",
+      "error": "something went wrong.",
+      "start": "the app didn't start."
+    },
+    "download": "Nothing is wrong with the card. Kobble tried {{times}} times in {{minutes}} minutes; the server {{server}} did not answer.",
+    "downloadUnnamed": "Nothing is wrong with the card. Kobble tried {{times}} times in {{minutes}} minutes; a server did not answer.",
+    "next": {
+      "merge": "Merge again, or ask for a change.",
+      "resolve": "Resolve again, or ask for a change.",
+      "build": "Try again puts the card back in To do.",
+      "try": "Try it again."
+    },
+    "mergeAgain": "Merge again",
+    "resolveAgain": "Resolve again",
+    "tryAgain": "Try again",
+    "show": "Show details",
+    "hide": "Hide details",
+    "log": "What the programs said",
+    "answer": "Try again."
   }
 }

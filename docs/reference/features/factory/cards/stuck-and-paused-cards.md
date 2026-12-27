@@ -44,6 +44,7 @@ The card and its panel say why and until when.
 | git or the AI's app cannot be run             | every card | every 5 minutes                                               |
 | GitHub didn't answer in time                  | this card  | after 10 minutes                                              |
 | Claude could not be reached                   | this card  | after 10 minutes                                              |
+| A download didn't come through                | this card  | after 3 minutes, then 7                                       |
 | A program still runs in the card's old folder | this card  | every 10 minutes                                              |
 | Something went wrong: Kobble tries again      | this card  | after 1 minute, then 5                                        |
 
@@ -56,6 +57,10 @@ seconds, 2 minutes and 5 minutes within the same session, then pauses.
 
 A card that another computer's factory holds can be
 [taken over](taking-over-a-card.md).
+
+A download that still fails at the third try is no longer a pause: the card
+says that nothing is wrong with it and which server did not answer
+([when a merge stops](../merging.md#when-it-stops)).
 
 ## Something went wrong
 

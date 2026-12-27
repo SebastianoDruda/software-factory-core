@@ -1,4 +1,6 @@
 {
+  "caught_one": "Once, {{when}}, {{version}}",
+  "caught_other": "{{count}} times, last {{when}}, {{version}}",
   "cannotRead": "The signals cannot be read",
   "syncFailed": "The last sync with the live app did not work",
   "noneNew": "No new signals.",

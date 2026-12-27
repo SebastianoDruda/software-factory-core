@@ -19,6 +19,7 @@ export type BuildSign = {
     | "folder-busy"
     | "tool-missing"
     | "try-again"
+    | "download"
     | null;
   // Where it is built: this computer, or another (its name, when it said,
   // and the account it builds as).

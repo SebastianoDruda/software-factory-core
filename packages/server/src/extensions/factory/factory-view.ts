@@ -12,6 +12,7 @@ import type {
   StuckView,
   WorkView,
 } from "../../api.ts";
+import type { Halted } from "../../halt-view.ts";
 import type { Proven, TryWord } from "../../page-view.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
@@ -87,6 +88,8 @@ export type FactoryView = {
   columns: { id: Column; title: string; cards: FactoryCard[] }[];
   // The cards where the factory waits for the owner, oldest first.
   waiting: Asking[];
+  // The cards whose merge or Resolve stopped and asks nothing.
+  halted: Halted[];
   // The cards the builder got stuck on, waiting in Backlog for a hint,
   // longest stuck first.
   stuck: StuckView[];
@@ -193,6 +196,7 @@ export function factoryView(
     ...readingOf(work),
     merges,
     waiting: [...(work?.asking ?? [])].sort((a, b) => a.number - b.number),
+    halted: work?.halted ?? [],
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
       ...column,

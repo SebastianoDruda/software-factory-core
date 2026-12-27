@@ -30,6 +30,7 @@ import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
 import { MergesHere } from "./card-review";
 import { HowItBuilds } from "./flow-dialog";
+import { HaltedCards } from "./halted-cards";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
 import type { MoveCard } from "./card-order";
@@ -132,6 +133,11 @@ function RefreshNote({ failed }: Readonly<{ failed: boolean }>) {
   );
 }
 
+const ofCard = <T extends { number: number }>(
+  list: T[] | undefined,
+  number: number,
+): T | null => list?.find((one) => one.number === number) ?? null;
+
 // What the board knows of a card already: the card, its column, what the
 // builder did on it so far, the question it waits on, and whether an agent
 // works on it now.
@@ -143,7 +149,8 @@ function knownOf(view: FactoryView | null | undefined, number: number): Known {
     card: column?.cards.find((one) => one.number === number) ?? null,
     place: column?.id ?? null,
     trace: view?.builder.trace[number] ?? [],
-    waiting: view?.waiting.find((one) => one.number === number) ?? null,
+    waiting: ofCard(view?.waiting, number),
+    halted: ofCard(view?.halted, number),
     working: view ? number in view.builder.now : false,
   };
 }
@@ -213,6 +220,9 @@ function Board({
     <>
       <HoldLine hold={view.hold} />
       {view.connected && <WaitingCards waiting={view.waiting} />}
+      {view.connected && (
+        <HaltedCards halted={view.halted} columns={view.columns} />
+      )}
       <SetupList products={products} />
       {view.connected && <StuckBar stuck={view.stuck} />}
       <Columns view={view} {...order} />

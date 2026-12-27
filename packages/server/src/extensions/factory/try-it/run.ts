@@ -12,7 +12,9 @@ import {
 } from "@software-factory/core";
 import type { Part } from "@software-factory/core";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 
+import type { HaltView } from "../../../halt-view.ts";
 import { Refused } from "../../../refused.ts";
 import {
   copyParts,
@@ -20,10 +22,10 @@ import {
   type Started,
 } from "../builder/copy-servers.ts";
 import { isScreen } from "../builder/copy-ports.ts";
-import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { phoneSettings } from "./phone-settings.ts";
+import { whyNot } from "./why-not.ts";
 import { type Network, thisNetwork, type TryPhone } from "./phone.ts";
 import type { OnSimulator, SimulatorView } from "./simulator.ts";
 import { addSimulator, openPhone } from "./ways-in.ts";
@@ -37,8 +39,10 @@ const HOUR_MS = 60 * 60_000;
 const REAL_AI = /\breal AI\b/i;
 const SITUATION_MS = 3 * 60_000;
 
-// What it is doing while it starts: the page words each.
-export type TryStepKey = "copy" | "packages" | "start" | "situation";
+// What it is doing while it starts: the page words each. "download": one did
+// not come through, and it waits to try again.
+export type TryStepKey =
+  "copy" | "packages" | "download" | "start" | "situation";
 
 export type TryView = {
   // Whether the project has a product with a page the copy can run.
@@ -55,6 +59,7 @@ export type TryView = {
   commit: string | null;
   // Why it could not start, in plain words.
   problem: string | null;
+  halt: HaltView | null;
   // The situation could not be made: the copy runs, the page opens at its
   // start and says so.
   note: string | null;
@@ -65,7 +70,8 @@ export type TryView = {
 type Entry = {
   view: TryView;
   stop: (() => Promise<void>) | null;
-  cancelled: boolean;
+  // Aborted when it is stopped, which also ends a wait for a download.
+  stopping: AbortController;
   // The start under way, so stopping waits for it.
   working: Promise<void> | null;
   timer: NodeJS.Timeout | null;
@@ -81,6 +87,7 @@ const idle = (canRun: boolean): TryView => ({
   simulator: null,
   commit: null,
   problem: null,
+  halt: null,
   note: null,
   until: null,
 });
@@ -155,7 +162,7 @@ export class TryIts {
     const entry: Entry = {
       view: { ...idle(true), state: "starting", step: "copy" },
       stop: null,
-      cancelled: false,
+      stopping: new AbortController(),
       working: null,
       timer: null,
     };
@@ -179,7 +186,7 @@ export class TryIts {
     const entry = this.runs.get(number);
     if (!entry) return;
     this.runs.delete(number);
-    entry.cancelled = true;
+    entry.stopping.abort();
     if (entry.timer) clearTimeout(entry.timer);
     await entry.working;
     await entry.stop?.();
@@ -220,7 +227,7 @@ export class TryIts {
       entry.stop = null;
       entry.view.state = "failed";
       entry.view.step = null;
-      entry.view.problem = wordsOf(error);
+      Object.assign(entry.view, whyNot(error));
       await removeTryCopy(this.options.project, number).catch(() => "");
     }
     this.changed(number);
@@ -237,6 +244,7 @@ export class TryIts {
         this.step(number, entry, step);
       },
       onActivity: () => {},
+      wait: (ms) => sleep(ms, undefined, { signal: entry.stopping.signal }),
       ...(this.options.free ? { free: this.options.free } : {}),
     });
     if (isCancelled(entry)) return;
@@ -280,14 +288,7 @@ function switchAiOn(copy: string, number: number): void {
   if (REAL_AI.test(tryWithOf(copy, number)?.setUp ?? "")) setRealAi(copy, true);
 }
 
-const isCancelled = (entry: Entry): boolean => entry.cancelled;
-
-function wordsOf(error: unknown): string {
-  if (error instanceof Refused || error instanceof ScreensDidNotStart)
-    return error.message;
-  const said = error instanceof Error ? error.message : String(error);
-  return `It could not start: ${said}`;
-}
+const isCancelled = (entry: Entry): boolean => entry.stopping.signal.aborted;
 
 // The copy's products as the feature check starts them (its own ports, the
 // stand-ins on), and told whose version runs: FACTORY_TRY_CARD and

@@ -21,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Already } from "./already";
+import { CaughtLine } from "./caught-line";
 import { ReproOf } from "./repro";
 import { StepOf } from "./step";
 
@@ -98,6 +99,7 @@ export function SignalDetail({
         <Markdown text={signal.text} />
         <StepOf signal={signal} link />
         <ReproOf signal={signal} />
+        <CaughtLine signals={[signal]} />
       </div>
       <Already signal={signal} />
       <div className="flex flex-wrap gap-2.5">

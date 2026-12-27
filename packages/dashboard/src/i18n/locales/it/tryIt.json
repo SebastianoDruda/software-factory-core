@@ -15,7 +15,8 @@
     "copy": "Prendo la versione della scheda…",
     "packages": "Preparo i suoi pacchetti…",
     "start": "Avvio l'app con i dati della demo…",
-    "situation": "Preparo la situazione da provare…"
+    "situation": "Preparo la situazione da provare…",
+    "download": "Un download non è arrivato. Riprova da sola."
   },
   "running": "La versione della scheda è in funzione ({{commit}}) e si è aperta in una nuova scheda del browser.",
   "runningOpen": "La versione della scheda è in funzione ({{commit}}).",

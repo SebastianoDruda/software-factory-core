@@ -61,6 +61,16 @@
 - An answered card leaves the bar at once and says "Your answer is with Bolt:
   …" on the board.
 
+## A stop that asks nothing
+
+- One sentence: what did not happen and why ("Not merged yet: a download
+  didn't come through.").
+- Under it, in grey, whether anything is wrong with the card.
+- The button that helps (**Merge again**, **Resolve again**, **Try again**) and
+  **Show details**, which opens the program's own words in a fixed-width box
+  that keeps its lines.
+- No answer box: that is only for a real question.
+
 ## Paused and failed
 
 - Paused did not fail: calm grey, on the card in Building, one line on what it
@@ -70,4 +80,4 @@
 - A question to a person is shown whole, never cut to a line.
 
 **See:** `packages/dashboard/src/extensions/factory/stuck-bar.tsx`,
-`stuck-popup.tsx`
+`stuck-popup.tsx`, `halt-box.tsx`

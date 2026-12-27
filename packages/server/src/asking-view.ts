@@ -1,6 +1,8 @@
 // What the Factory page shows of a card the factory waits on, or the
 // builder got stuck on (api.ts's WorkView carries both).
 
+import type { HaltView } from "./halt-view.ts";
+
 // A card the factory waits on: its question, in the shape the Factory page
 // can answer when the agent wrote one (ask), else as text.
 export type Asking = {
@@ -33,6 +35,8 @@ export type StuckView = Omit<Asking, "text"> & {
   // How its last session ended, from the builder's typed finish; none for
   // a stop that came without one.
   finish?: Finish | null;
+  // Nothing is asked: why it stopped, said without an answer box.
+  halt?: HaltView | null;
 };
 
 // How a builder's session ended, by its typed finish (the builder's

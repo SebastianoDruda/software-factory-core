@@ -15,6 +15,7 @@ import { test } from "node:test";
 
 import { Refused } from "../src/refused.ts";
 import {
+  Halted,
   makeTryCopy,
   removeTryCopy,
   tryFolder,
@@ -262,4 +263,63 @@ test("what is left open is kept on the note, so it reaches the card's steps", ()
   );
   const seen = reviewedIn([{ body: note }]);
   assert.equal(seen?.page.lines.filter((one) => !one.ok).length, 2);
+});
+
+// A card's branch whose install says `words` and fails.
+function brokenInstall(words: string) {
+  const { project } = projectWithBranch();
+  git(project, "checkout", "-q", "factory/issue-9");
+  const scripts = {
+    preinstall: `node -e "console.error('${words}'); process.exit(1)"`,
+  };
+  writeFileSync(
+    join(project, "package.json"),
+    JSON.stringify({ name: "broken", version: "1.0.0", scripts }),
+  );
+  writeFileSync(
+    join(project, "package-lock.json"),
+    JSON.stringify({
+      name: "broken",
+      version: "1.0.0",
+      lockfileVersion: 3,
+      packages: { "": { name: "broken", version: "1.0.0" } },
+    }),
+  );
+  git(project, "add", ".");
+  git(project, "commit", "-q", "-m", "broken install");
+  git(project, "checkout", "-q", "main");
+  return project;
+}
+
+test("a download that did not come through is tried again, then said without a question", async () => {
+  const project = brokenInstall("connect ETIMEDOUT 203.0.113.9:443");
+  const waits: number[] = [];
+  const steps: string[] = [];
+  await assert.rejects(
+    makeTryCopy(project, 9, {
+      ...tools(),
+      step: (step) => steps.push(step),
+      wait: (ms) => {
+        waits.push(ms / 60_000);
+        return Promise.resolve();
+      },
+    }),
+    (error: unknown) =>
+      error instanceof Halted &&
+      error.halt.why === "download" &&
+      error.halt.detail.includes("ETIMEDOUT"),
+  );
+  assert.deepEqual(waits, [3, 7]);
+  assert.equal(steps.filter((step) => step === "download").length, 2);
+});
+
+test("any other install error is said at once, with no wait", async () => {
+  const project = brokenInstall("Missing: a from lock file");
+  await assert.rejects(
+    makeTryCopy(project, 9, {
+      ...tools(),
+      wait: () => assert.fail("it must not wait"),
+    }),
+    (error: unknown) => error instanceof Halted && error.halt.why === "install",
+  );
 });

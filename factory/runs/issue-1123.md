@@ -1,6 +1,6 @@
 # One row, one height
 
-Buttons and fields side by side now have the same height, a suggested answer is framed and marked **Suggested**, and the design guide says which part to take and how parts go together. All checks and tests pass.
+Buttons and fields side by side now have the same height, a suggested answer is framed and marked **Suggested**, and the design guide says which part to take and how parts go together.
 
 ## What is different
 
@@ -21,7 +21,14 @@ Buttons and fields side by side now have the same height, a suggested answer is 
 ![A stuck card's suggested answer](issue-1123-after-suggested-stuck.png)
 ![A suggested amount on a board](issue-1123-after-suggested-board-2.png)
 
-## Tried
+## The newest main is in
+
+- [x] One clash, on an open Signals ticket: it keeps the new "how often this error happened" line and the new buttons.
+- [x] The new stopped-card boxes from main used button sizes this card removed. They now use the small size, and "Show" has an icon.
+- [x] All tests, lint, types and format pass. The server's tests were run in three groups, because one full run took longer than 10 minutes on this busy computer. Coverage was not measured again.
+- [ ] The stopped-card boxes were not looked at in a browser after the merge.
+
+## Tried (before main came in)
 
 - [x] Main pages and every guide page at 1440 and 390px, in English, Italian and German: no uneven row. The only two are the guide's own "Not" examples.
 - [x] The open card, Needs setup and the stuck-card box in English.

@@ -145,7 +145,8 @@
     "todo": "In Zu erledigen, der Baumeister nimmt sie auf",
     "planned": "Geplant",
     "notPlanned": "Noch nicht geplant",
-    "held": "Pausiert: setze sie fort oder lege sie zurück in Zu erledigen"
+    "held": "Pausiert: setze sie fort oder lege sie zurück in Zu erledigen",
+    "halted": "Angehalten, von dir wird nichts gefragt"
   },
   "note": {
     "progress": "Sitzung {{n}} von {{of}} fertig",
@@ -169,7 +170,8 @@
     "part": "Was noch zu tun ist",
     "other": "Neuigkeit",
     "held": "Pausiert",
-    "tried": "Du hast es ausprobiert: es funktioniert"
+    "tried": "Du hast es ausprobiert: es funktioniert",
+    "halted": "Nicht zusammengeführt"
   },
   "change": {
     "title": "Eine Änderung erbitten",
@@ -231,7 +233,8 @@
       "disk-full": "Auf dem Laufwerk ist nicht genug Platz",
       "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm",
       "try-again": "Etwas ist schiefgegangen: Kobble versucht es erneut",
-      "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden"
+      "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden",
+      "download": "Ein Download kam nicht an"
     }
   },
   "sign": {
@@ -317,7 +320,8 @@
     "waitingResolve": "Wartet aufs Lösen",
     "testsWith": "Alle Tests laufen, zusammen mit {{cards, list}}",
     "redWith": "Rot zusammen mit {{cards, list}}, wird jetzt einzeln getestet",
-    "stop": "Anhalten"
+    "stop": "Anhalten",
+    "download": "Ein Download kam nicht an. Wird von selbst erneut versucht."
   },
   "review": {
     "title": "Mimics Urteil",
@@ -334,5 +338,38 @@
     "openTitle": "Nicht ausprobiert",
     "provenTitle": "Ausprobiert",
     "page": "Mimics Seite"
+  },
+  "halt": {
+    "title": {
+      "merge": "Noch nicht zusammengeführt: {{reason}}",
+      "resolve": "Nicht auf den neuesten Stand gebracht: {{reason}}",
+      "build": "Angehalten: {{reason}}",
+      "try": "Ausprobieren startete nicht: {{reason}}"
+    },
+    "reason": {
+      "download": "ein Download kam nicht an.",
+      "install": "die Pakete lassen sich nicht installieren.",
+      "push": "der geklärte Code ließ sich nicht hochladen.",
+      "tests": "die Tests schlagen nach Bolts Korrektur noch fehl.",
+      "cant": "Bolt konnte es nicht fertig machen.",
+      "moved": "main hat sich jedes Mal weiterbewegt.",
+      "error": "etwas ist schiefgegangen.",
+      "start": "die App startete nicht."
+    },
+    "download": "Mit der Karte ist alles in Ordnung. Kobble hat es {{times}}-mal in {{minutes}} Minuten versucht; der Server {{server}} hat nicht geantwortet.",
+    "downloadUnnamed": "Mit der Karte ist alles in Ordnung. Kobble hat es {{times}}-mal in {{minutes}} Minuten versucht; ein Server hat nicht geantwortet.",
+    "next": {
+      "merge": "Führe sie erneut zusammen oder bitte um eine Änderung.",
+      "resolve": "Löse den Konflikt erneut oder bitte um eine Änderung.",
+      "build": "Erneut versuchen schiebt die Karte zurück nach Zu erledigen.",
+      "try": "Probiere es erneut."
+    },
+    "mergeAgain": "Erneut zusammenführen",
+    "resolveAgain": "Erneut lösen",
+    "tryAgain": "Erneut versuchen",
+    "show": "Details anzeigen",
+    "hide": "Details ausblenden",
+    "log": "Was die Programme gemeldet haben",
+    "answer": "Versuche es erneut."
   }
 }
