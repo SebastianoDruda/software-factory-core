@@ -13,6 +13,7 @@ import { openCardsOf } from "@/lib/shell-view";
 
 import { FactoryPage } from "./factory-page";
 import { LookingBackSetting } from "./looking-back-setting";
+import { PhoneTestNeed } from "./phone-test-need";
 import { ProductKeys } from "./setup-keys";
 import { TryPage } from "./try-page";
 import { tryTabNumber } from "./try-tab";
@@ -49,6 +50,8 @@ export const factory: PageModule = {
       },
     },
   ],
+  // Phone apps are tested on a simulator: its row on the Testing page.
+  needs: { testing: PhoneTestNeed },
   blocks: ({ state, input, waiting }) => ({
     status: <StatusBlock state={state} />,
     waiting: <WaitingBlock waiting={waiting} />,

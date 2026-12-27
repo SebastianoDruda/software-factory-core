@@ -21,6 +21,16 @@ export type PageProps = Readonly<{
   state: FactoryState;
   open: string | null;
   sections: ComponentType<SectionProps>[];
+  // What other extensions need this computer to have for it.
+  needs: ComponentType<NeedProps>[];
+}>;
+
+// Something one extension needs on this computer for another's page (the
+// Factory's phone simulator, on Testing): it hands the page its row for a
+// list of steps and whether it is still missing, or nothing when the project
+// does not need it.
+export type NeedProps = Readonly<{
+  children: (need: { missing: boolean; row: ReactNode } | null) => ReactNode;
 }>;
 
 // What a page hands to a part another extension shows on it: the Testing
@@ -105,6 +115,8 @@ export type PageModule = {
   pages: ExtensionPage[];
   // Parts it shows on another extension's page, by that page's id.
   sections?: Partial<Record<Page, ComponentType<SectionProps>>>;
+  // What it needs on this computer, shown on another extension's page.
+  needs?: Partial<Record<Page, ComponentType<NeedProps>>>;
   blocks?: HomeBlocks;
   settings?: (words: TFunction) => SettingsSection[];
   // The field on the Docs page's design pages that starts a change to the

@@ -7,6 +7,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import type { z } from "zod";
 
 import { useRead } from "@/api/query";
 import { testsSchema } from "@/api/schemas/testing";
@@ -15,68 +16,82 @@ import { PersonaFace } from "@/components/kobold-face";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { CARD, Head } from "@/components/page-bits";
 import { useLocale } from "@/i18n/use-t";
-import type { SectionProps } from "@/lib/page-module";
+import type { NeedProps, SectionProps } from "@/lib/page-module";
 import { testingPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
+import { AccessBox } from "./access-box";
+import { CheckLine } from "./access-line";
 import { AskBox } from "./ask-box";
+import { TestingEmpty } from "./testing-empty";
+import { type Access, useAccess } from "./use-access";
 import { lineOf } from "./test-line";
 import { TestRun } from "./test-run";
 import { Counts, MomentBars, StatusIcon } from "./test-bits";
 import { usePlan } from "./use-plan";
 
 type Sections = React.ComponentType<SectionProps>[];
+type Needs = React.ComponentType<NeedProps>[];
+type Tests = z.infer<typeof testsSchema>;
 
 export function TestingPage({
   open,
   sections,
-}: Readonly<{ open: string | null; sections: Sections }>) {
+  needs = [],
+}: Readonly<{ open: string | null; sections: Sections; needs?: Needs }>) {
   const [first = "", second] = (open ?? "").split("/");
   if (first && first !== "persona")
     return <TestRun id={decodeURIComponent(first)} />;
-  return <Testing persona={second ?? null} sections={sections} />;
+  return <Testing persona={second ?? null} sections={sections} needs={needs} />;
 }
 
 function Testing({
   persona,
   sections,
-}: Readonly<{ persona: string | null; sections: Sections }>) {
+  needs,
+}: Readonly<{ persona: string | null; sections: Sections; needs: Needs }>) {
   const t = useTranslation().t;
   const go = useNavigate();
-  const [search, setSearch] = useSearchParams();
+  const [search] = useSearchParams();
   const { data, problem } = useRead("/api/kobble/testing", testsSchema);
   const planning = usePlan();
-  const input = useRef<HTMLInputElement>(null);
-  const [picked, setPicked] = useState<string | null>(null);
-  const who = picked ?? search.get("with");
-  const person = data?.personas.find((one) => one.id === who) ?? null;
-  const testWith = (id: string) => {
-    setPicked(id);
-    planning.cancel();
-    void go(testingPath());
-    requestAnimationFrame(() => input.current?.focus());
-  };
+  const access = useAccess();
+  // Past the empty page, without trying the apps first.
+  const [skipped, setSkipped] = useState(false);
+  const { input, person, testWith, nobody } = useWho(data, planning.cancel);
   const testsOf = (id: string) => (
     <TheirTests tests={data?.tests ?? []} persona={id} />
   );
+  // Never had a persona or a test, and never tried: the empty page.
+  const fresh = data !== null && neverUsed(data);
+  if (fresh && !skipped)
+    return (
+      <>
+        <Head title={t("shell.pages.testing")} />
+        <TestingEmpty
+          access={access}
+          onSkip={() => {
+            setSkipped(true);
+          }}
+        />
+      </>
+    );
   return (
     <>
       <Head title={t("shell.pages.testing")} />
       {problem && <ProblemBox title={t("testing.cannotRead")} text={problem} />}
       {data && (
         <>
+          <Readiness data={data} fresh={fresh} needs={needs} access={access} />
           <AskBox
             planning={planning}
             who={person}
-            onNobody={() => {
-              setPicked(null);
-              setSearch({});
-            }}
+            onNobody={nobody}
             none={data.personas.length === 0}
             asked={search.get("question") ?? ""}
             inputRef={input}
           />
-          {data.tests.length > 0 && <Tests tests={data.tests} />}
+          {data.tests.length > 0 && <TestList tests={data.tests} />}
           {sections.map((Section, at) => (
             <Section
               key={at}
@@ -94,7 +109,52 @@ function Testing({
   );
 }
 
-function Tests({ tests }: Readonly<{ tests: TestRow[] }>) {
+// The one persona picked to test with, on the page or in its address.
+function useWho(data: Tests | null, cancel: () => void) {
+  const go = useNavigate();
+  const [search, setSearch] = useSearchParams();
+  const input = useRef<HTMLInputElement>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const who = picked ?? search.get("with");
+  return {
+    input,
+    person: data?.personas.find((one) => one.id === who) ?? null,
+    testWith: (id: string) => {
+      setPicked(id);
+      cancel();
+      void go(testingPath());
+      requestAnimationFrame(() => input.current?.focus());
+    },
+    nobody: () => {
+      setPicked(null);
+      setSearch({});
+    },
+  };
+}
+
+const neverUsed = (data: Tests) =>
+  data.access === null && data.tests.length === 0 && data.personas.length === 0;
+
+// Above the field: the box of the last try, or the offer of one.
+function Readiness({
+  data,
+  fresh,
+  needs,
+  access,
+}: Readonly<{ data: Tests; fresh: boolean; needs: Needs; access: Access }>) {
+  if (data.access)
+    return (
+      <AccessBox
+        state={data.access}
+        personas={data.personas}
+        needs={needs}
+        access={access}
+      />
+    );
+  return fresh ? null : <CheckLine access={access} />;
+}
+
+function TestList({ tests }: Readonly<{ tests: TestRow[] }>) {
   const t = useTranslation().t;
   return (
     <>
