@@ -19,10 +19,10 @@ The merge itself works as before. A company has nothing to do.
 
 ## The red test run
 
-Whole test files failed as they loaded, because several cards were testing at once. There are 24 sets of test ports on the computer, and a file that found none free failed. At the time I looked, other cards held 22. A test file now waits for a free set, for at most ten minutes.
+Whole test files failed as they loaded, because several cards were testing at once. There are 24 sets of test ports on the computer, and a file that found none free failed. At the time I looked, other cards held 22. A test file now waits for a free set.
 
 - [x] A test file waits for a set instead of failing
-      Two new tests; the files at the end of the failed list pass when run by themselves.
+      Card #1017 fixed the same thing on `main` meanwhile. When bringing `main` in, I kept its version (it waits at most five minutes, not ten as mine did) and one test of mine, which checks that a file that waited gets its own places. The three tests in that file pass.
 - [ ] The whole test run is green
       Not run by me: it takes longer than a command may run here. The log I got was cut short, so that this was the cause of every failure is my inference.
 

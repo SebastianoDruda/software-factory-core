@@ -43,7 +43,8 @@
   ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md)).
   Five runs still needed more shares than there are: a file that finds none
   free now waits for one
-  ([card 1030](../../../../factory/runs/issue-1030.md)).
+  ([card 1030](../../../../factory/runs/issue-1030.md),
+  [card 1017](../../../../factory/runs/issue-1017.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's
   tests waited 400 × 25 ms for the work to settle, others 5 seconds: enough
   alone, but with other cards testing at once (load near 30 on 12 cores) many

@@ -93,27 +93,29 @@ const PLACES_EACH = 4;
 const LAST_PLACE = 120;
 export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
-// How long a test process waits for a set of places, and how often it looks
-// again. A set is free as soon as the test file that held it has ended.
-const PLACES_WAIT = { forMs: 10 * 60_000, everyMs: 1000 };
+// How long a test process waits for a set, and how often it looks. Another
+// test file ends every few seconds; the limit on time is each test's own
+// (test-flags.mjs), so waiting before the first one fails nothing.
+const WAIT_MS = 5 * 60_000;
+const LOOK_MS = 500;
 
-// Gives this process a few places of its own in its places folder: every
-// other place is marked as held there. When more runs go on than there are
-// sets, it waits for one.
-export async function holdPlaces(
-  folder: string,
-  { take = hold, wait = PLACES_WAIT } = {},
-): Promise<void> {
-  const until = Date.now() + wait.forMs;
-  while (!(await takePlaces(folder, take))) {
-    if (Date.now() >= until)
-      throw new Error("No free copy places for this test process.");
-    await new Promise((done) => setTimeout(done, wait.everyMs));
+// Tries until it works, for as long as `within`.
+export async function tryFor(
+  attempt: () => Promise<boolean>,
+  within: number,
+  every: number,
+): Promise<boolean> {
+  const until = Date.now() + within;
+  while (!(await attempt())) {
+    if (Date.now() >= until) return false;
+    await new Promise((done) => setTimeout(done, every));
   }
+  return true;
 }
 
-// Takes the first set nothing holds; false when every set is held.
-async function takePlaces(folder: string, take: typeof hold): Promise<boolean> {
+// Marks every place but those of one set nobody else holds as held in the
+// places folder, when there is such a set.
+async function holdSet(folder: string, take: typeof hold): Promise<boolean> {
   for (
     let first = FIRST_PLACE;
     first + PLACES_EACH - 1 <= LAST_PLACE;
@@ -131,4 +133,14 @@ async function takePlaces(folder: string, take: typeof hold): Promise<boolean> {
     return true;
   }
   return false;
+}
+
+// Gives this process a few places of its own in its places folder, waiting
+// while the test runs of other cards hold them all.
+export async function holdPlaces(
+  folder: string,
+  { take = hold } = {},
+): Promise<void> {
+  if (!(await tryFor(() => holdSet(folder, take), WAIT_MS, LOOK_MS)))
+    throw new Error("No free copy places for this test process.");
 }
