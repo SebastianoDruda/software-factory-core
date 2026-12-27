@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
+import { buildHistory } from "../src/extensions/factory/builder/run-history.ts";
 import { runDigest } from "../src/extensions/factory/looking-back/traces.ts";
 import type { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
 import { project, settled, setUp } from "./builder-stage.ts";
@@ -77,6 +78,11 @@ test("a handed-off card's runs say it was not merged yet, and are no second try"
   assert.match(handedOn.note ?? "", /^Not merged yet: main moved on/);
   assert.equal(merge?.merge, true);
   assert.equal(merge.retryOf, undefined);
+  const [shown] = buildHistory(
+    readRuns(stage.runs),
+    new URLSearchParams(),
+  ).runs;
+  assert.equal(shown?.merge, true);
   const digest = runDigest(merge, [], []);
   assert.match(digest, /A merge job .* not the card built again/);
 });
