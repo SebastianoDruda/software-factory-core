@@ -49,10 +49,8 @@
     "menu": {
       "dismiss": "Verwerfen"
     },
-    "handOff": "Übergeben",
-    "handingOff": "Wird übergeben…",
+    "handingOff": "Geht an Bolt …",
     "addTo": "Zu #{{number}} hinzufügen",
-    "explore": "Erkunden",
     "test": "Test von {{name}}",
     "dismissed": "Verworfen",
     "quoteNew": "neu",
@@ -93,9 +91,9 @@
       "appEvent": "App-Ereignis"
     },
     "tryOut": {
-      "tryIt": "Ausprobieren",
-      "tryAgain": "Nochmal versuchen",
-      "stop": "Stoppen",
+      "tryIt": "Sieve ausprobieren lassen",
+      "tryAgain": "Sieve nochmal ausprobieren lassen",
+      "stop": "Ausprobieren stoppen",
       "hint": {
         "waiting": "Wartet, bis es dran ist",
         "running": "Sieve probiert es aus",
@@ -135,28 +133,14 @@
       "notYet": "Noch nicht auf dem Board",
       "number": "Auf dem Board als #{{number}}"
     },
-    "yesDoIt": "Ja, mach es",
-    "next": "Als Nächstes",
-    "nextEmpty": "Nichts geplant. Zieh ein Ticket hierher.",
-    "handOffClear_one": "{{count}} klares übergeben",
-    "handOffClear_other": "{{count}} klare übergeben",
-    "doNext": "Als Nächstes machen",
-    "notNow": "Nicht jetzt",
-    "edit": "Bearbeiten",
-    "save": "Speichern",
-    "cancel": "Abbrechen",
-    "editTitle": "Titel",
-    "editText": "Text",
-    "editGroup": "Gruppe",
     "said": "Was gesagt wurde ({{count}})",
     "wordsElsewhere": "Die Worte liegen auf dem Computer, der sie gelesen hat.",
-    "finished": "Übergeben und erledigt",
+    "finished": "Weitergegeben und erledigt",
     "putBack": "Zurückholen",
     "putAwayMark": "Abgelegt",
     "stop": "Stopp",
     "progress": "{{done}} von {{of}}",
     "progressLabel": "Durchgegangene Signale",
-    "close": "Schließen",
     "wentWhere": "Was wohin ging",
     "resultAdded_one": "{{count}} zu einem vorhandenen Ticket hinzugefügt",
     "resultAdded_other": "{{count}} zu vorhandenen Tickets hinzugefügt",
@@ -179,22 +163,27 @@
       "last": "Letztes Mal"
     },
     "ready": {
-      "title_one": "{{count}} Fehler gesehen, bereit zum Beheben",
-      "title_other": "{{count}} Fehler gesehen, bereit zum Beheben",
-      "agreed": "Verstößt gegen das Vereinbarte in {{place}}"
+      "title_one": "{{count}} klarer Fehler, bereit zum Beheben",
+      "title_other": "{{count}} klare Fehler, bereit zum Beheben",
+      "agreed": "Verstößt gegen das Vereinbarte in {{place}}",
+      "fixAll_one": "Bolt alle {{count}} beheben lassen",
+      "fixAll_other": "Bolt alle {{count}} beheben lassen"
     },
     "takeBack": "Zurückholen",
-    "waits": {
-      "takenBack": "Zurückgeholt: wartet auf dich",
-      "about": "Daran wird schon etwas getan",
-      "notOnBoard": "Noch nicht auf dem Board",
-      "untried": "Bereit zur Übergabe, wenn das Ausprobieren den Fehler sieht",
-      "notSeen": "Wartet auf dich: Beim Ausprobieren nicht gesehen",
-      "notTried": "Noch nicht ausprobiert: Sieht das Ausprobieren den Fehler, ist er bereit zur Übergabe"
-    },
     "recurring_one": "Wiederkehrend: schon einmal behoben",
     "recurring_other": "Wiederkehrend: schon {{count}}-mal behoben",
-    "would": "Was ich tun würde:"
+    "would": "Was ich tun würde:",
+    "fixIt": "Bolt beheben lassen",
+    "buildIt": "Bolt bauen lassen",
+    "exploreWith": "Mit Doodle erkunden",
+    "exploreFirst": "Erst erkunden",
+    "short": {
+      "fix": "Beheben",
+      "build": "Bauen",
+      "explore": "Erkunden"
+    },
+    "boltHas": "Bolt hat es jetzt. Du findest es auf der <page>Factory-Seite</page>.",
+    "withBolt": "Bei Bolt"
   },
   "repro": {
     "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",

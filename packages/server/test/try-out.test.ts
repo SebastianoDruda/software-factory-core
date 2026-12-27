@@ -119,7 +119,6 @@ test("a wish or feedback is not tried; one already trying is not started again",
     groups: [group({ id: "G-2", type: "wish", kind: "explore" }), group()],
   });
   assert.throws(() => tries.start("G-2"), /Only a bug is tried out/);
-  tries.auto(["G-2"]);
   await tries.settled();
   assert.equal(thing("G-2")?.tryOut, null);
   assert.equal(runs.length, 0);

@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md)
 
-**Type:** Reference · Answers: what do Hand off, Add to, Explore and Dismiss do to the issues in a thing Sieve made of the Backlog's issues?
+**Type:** Reference · Answers: what do Let Bolt fix it, Add to, Explore and Dismiss do to the issues in a thing Sieve made of the Backlog's issues?
 
 A signal from the board's Backlog is an issue
 ([decision 0078](../../../decisions/0078-backlog-issues-are-signals.md)): its
@@ -10,7 +10,7 @@ row says "Backlog · #N" (a link to the issue), the issue's title as what
 was said and its text under it. A thing with issues in it acts on the
 issues themselves:
 
-- **Hand off** moves the issue to To do as it is, and makes no new card. With several issues in one thing, the oldest
+- **Let Bolt fix it** moves the issue to To do as it is, and makes no new card. With several issues in one thing, the oldest
   is the card; the others are closed with the comment "Moved into #N", and
   the thing's other signals go to the card as a comment.
 - **Add to #N** adds the signals to the open card as a comment and closes

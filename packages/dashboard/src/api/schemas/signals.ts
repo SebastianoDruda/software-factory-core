@@ -52,22 +52,12 @@ export const testNowSchema = z.object({
 const sortingViewSchema = z.object({
   sorting: z.boolean(),
   at: z.string().nullable(),
-  // A clear bug is ready to hand off or says what it waits for.
+  // A clear bug is ready to go to Bolt.
   groups: z.array(
     sortGroupSchema.extend({
       ready: z.literal(true).optional(),
       // Why its last hand-off did not work.
       failed: z.string().optional(),
-      waits: z
-        .enum([
-          "takenBack",
-          "about",
-          "notOnBoard",
-          "notTried",
-          "untried",
-          "notSeen",
-        ])
-        .optional(),
     }),
   ),
   // Missing from a factory that is not restarted yet.
@@ -86,6 +76,8 @@ const sortingViewSchema = z.object({
       auto: z.string().optional(),
       // A dismissed one that can be put back.
       back: z.boolean().default(false),
+      // A card Bolt has not started yet.
+      takeBack: z.boolean().default(false),
     }),
   ),
   unsorted: z.array(z.string()),
@@ -98,8 +90,7 @@ const sortingViewSchema = z.object({
     .default(null),
   // The texts it still has to take signals out of.
   texts: z.number().default(0),
-  // The tickets planned next, each group's icon and what was put away.
-  next: z.array(z.string()).default([]),
+  // Each group's icon and what was put away.
   icons: z.record(z.string(), z.string()).default({}),
   putAway: z
     .array(z.object({ id: z.string(), text: z.string(), why: z.string() }))

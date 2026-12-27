@@ -36,7 +36,7 @@ import {
   stillOpen,
 } from "./sorter-helpers.ts";
 import { arranged, doneView } from "./sorting-view.ts";
-import { type Waits, withReadiness } from "./ready.ts";
+import { withReadiness } from "./ready.ts";
 import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 
 // How many done things Done keeps, the last ones.
@@ -49,13 +49,19 @@ export type SortingView = {
   sorting: boolean;
   // When it last went through them; none before the first time.
   at: string | null;
-  // A clear bug is ready to hand off or says what it waits for; one whose
-  // hand-off did not work says why.
-  groups: (SortGroup & { ready?: true; waits?: Waits; failed?: string })[];
+  // A clear bug is ready to go to Bolt; one whose hand-off did not work says
+  // why.
+  groups: (SortGroup & { ready?: true; failed?: string })[];
   // The things being handed off or dismissed now (working.ts).
   working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
-  done: (Omit<Done, "group"> & { column: string | null; back: boolean })[];
+  done: (Omit<Done, "group" | "place"> & {
+    column: string | null;
+    // A dismissed one can be put back.
+    back: boolean;
+    // A card Bolt has not started yet can be taken back.
+    takeBack: boolean;
+  })[];
   // The new signals Sieve has not gone through yet.
   unsorted: string[];
   problem: string | null;
@@ -66,8 +72,7 @@ export type SortingView = {
   texts: number;
   // Where each signal of the last round went.
   last: NonNullable<Sorting["last"]>;
-  // The tickets planned next, and each group's icon.
-  next: string[];
+  // Each group's icon.
   icons: Record<string, string>;
   // The signals put away, with why.
   putAway: { id: string; text: string; why: string }[];
@@ -86,8 +91,6 @@ type SorterOptions = {
   explorations: () => Exploration[];
   cards: () => SieveCard[];
   test: (id: string) => PersonaTest | null;
-  // New things that came out of a run as bugs: Sieve tries them out.
-  tryOut?: (ids: string[]) => void;
   // Writes the things to the board (tickets.ts); without it they stay here.
   tickets?: Pick<Tickets, "sync">;
   // Something changed for the page.
@@ -298,24 +301,29 @@ export class Sorter {
 
   // The thing leaves, and the Done line says what became of it.
   private finish(group: SortGroup, did: Done["did"], to: string | null): Done {
-    // A thing dismissed keeps when, to know it when it is heard again.
+    // A thing dismissed keeps when, to know it when it is heard again; it and
+    // one that made a card are kept as they were, to come back.
     const done: Done = {
       did,
       id: to,
       title: group.title,
-      ...(did === "dismissed" ? { at: new Date().toISOString(), group } : {}),
+      ...(did === "dismissed" || did === "card"
+        ? { at: new Date().toISOString(), group }
+        : {}),
     };
     const store = this.records();
     const sorting = store.sorting();
+    if (did === "card")
+      done.place = sorting.groups.findIndex((one) => one.id === group.id);
     store.saveSorting({
       ...sorting,
       groups: sorting.groups.filter((one) => one.id !== group.id),
-      next: sorting.next?.filter((one) => one !== group.id),
       done: [...sorting.done, done].slice(-DONE_KEPT),
     });
     // The ticket as it was is only kept, not told.
     const told = { ...done };
     delete told.group;
+    delete told.place;
     return told;
   }
 
@@ -336,7 +344,6 @@ export class Sorter {
     if (round.empty) return;
     this.round = round;
     this.options.changed();
-    const before = new Set(store.sorting().groups.map((one) => one.id));
     try {
       await round.run(this.options.claude, {
         store,
@@ -358,11 +365,5 @@ export class Sorter {
     }
     // Written once, when the round is over, however it ended.
     await this.options.tickets?.sync();
-    this.options.tryOut?.(
-      store
-        .sorting()
-        .groups.map((one) => one.id)
-        .filter((id) => !before.has(id)),
-    );
   }
 }

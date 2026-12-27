@@ -24,10 +24,18 @@ export function useThingAct(
   // What the server says it is doing with it now, if anything.
   working: Doing | null,
   onSaid: (said: string) => void,
+  // Bolt has it: the row stays, so its press is over once it is taken back.
+  given = false,
 ) {
   const [pressed, setPressed] = useState<Doing | null>(null);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [wasGiven, setWasGiven] = useState(given);
+  if (given !== wasGiven) {
+    setWasGiven(given);
+    setPressed(null);
+    setBusy(false);
+  }
   const doing = working ?? pressed;
   const act = (route: string, body: Record<string, unknown> = {}) => {
     setBusy(true);

@@ -6,33 +6,30 @@
 
 ## What it does
 
-When Sieve writes a new ticket for a **bug**, it opens the product in a copy,
-does what the person did and writes down what it found, so the team reads a
-bug that has been seen, not a guess from the words and the code. How it goes
-about it is its own choice; the team decides about cards. The code is `packages/server/src/extensions/signals/try-out.ts`
-(the queue and the limits), `try-out-converse.ts` (Claude), `try-out-read.ts`
-(its answer read into a result), the guide `packages/skills/guides/try-out.md`
-and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
+When somebody presses **Let Sieve try it out** on a **bug**, Sieve opens the
+product in a copy, does what the person did and writes down what it found, so
+the team reads a bug that has been seen, not a guess from the words and the
+code. How it goes about it is its own choice; the team decides about cards. The
+code is `packages/server/src/extensions/signals/try-out.ts` (the queue and the
+limits), `try-out-converse.ts` (Claude), `try-out-read.ts` (its answer read
+into a result), the guide `packages/skills/guides/try-out.md` and, on the page,
+`packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 
 ## When it runs
 
-- **By itself**, after a run: every **clear** bug not tried yet, whoever said
-  it and however long it has been on the page, so it is ready to hand off once
-  seen ([Sieve](sieve.md)); the end of a try-out hands nothing off. Also another bug Sieve **made new in the run** from
-  people's own words: not one only from an interview, and not one Sieve itself
-  found on the way. Never a wish or feedback.
-- **On request**: any bug has **Try it out**, or **Try again** once it has a
-  result. A wish or feedback is refused.
-- **One at a time, in the background.** The rest wait their turn, and all
-  of them wait while the builder is at work on a card (`work` plug's `busy`),
-  so a build is never slowed. The team goes on with the signal meanwhile.
-- **Stop** takes a waiting one out of the line or ends the one at work; the
-  signal shows what it showed before.
+- **Only when a person asks**, never by itself after a round
+  ([decision 1132](../../../decisions/1132-a-ticket-is-simple.md)). A bug with
+  a result has **Let Sieve try it out again**. A wish or feedback is refused.
+- **One at a time, in the background.** The rest wait their turn, and all of
+  them wait while the builder is at work on a card (`work` plug's `busy`), so a
+  build is never slowed. The team goes on with the ticket meanwhile.
+- **Stop trying it out** takes a waiting one out of the line or ends the one at
+  work; the ticket shows what it showed before.
 - **One hour** (`TRY_OUT_LIMIT_MS`), which only catches a try-out that hangs.
   Sieve is then asked once, in the same conversation, to write what it has.
   Its guide does not mention it.
-- A try-out left waiting or running when the factory stopped reads as
-  "Could not try: the factory stopped".
+- A try-out left running when the factory stopped reads as "Could not try: the
+  factory stopped"; one still waiting shows nothing.
 
 ## Where it runs
 
@@ -67,17 +64,18 @@ with Stop.
 
 **Other bugs found on the way** are listed under the result as found by
 Sieve. One becomes a signal only when the team presses **Add as a signal**
-(a team note of type bug, marked `foundBy: "sieve"`, so Sieve never tries it
-out by itself); until then it is not a signal.
+(a team note of type bug, marked `foundBy: "sieve"`); until then it is not a
+signal.
 
-## Hand off
+## Giving it to Bolt
 
-The try-out gives no cause and no file: only what was seen and what should
-have happened. Only a person presses **Hand off**, which puts the steps, what happened and the pictures on
-the card (`try-out-card.ts`); the pictures are copied to
-`factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked as the
-board's card pages link pictures (they show once on the default branch). Bolt
-finds the cause when building
+The try-out gives no cause and no file: only what was seen and what should have
+happened. Only a person presses **Let Bolt fix it**, which puts the steps,
+what happened and the pictures on the card (`try-out-card.ts`); the pictures
+are copied to `factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and
+linked as the board's card pages link pictures (they show once on the default
+branch). Without a "seen" try-out the card says nobody has seen it, and Bolt
+looks first. Bolt finds the cause when building
 ([decision 0921](../../../decisions/0921-sieve-is-an-open-agent.md)).
 
 ## Checked and not checked

@@ -4,8 +4,8 @@ import { test } from "node:test";
 import { sortGroupSchema } from "../../core/src/kobble/sort-schemas.ts";
 import type { Cards } from "../src/cards/cards.ts";
 import {
+  isReady,
   takeBack,
-  waitsFor,
   withReadiness,
 } from "../src/extensions/signals/ready.ts";
 import { sortingOf } from "../src/extensions/signals/wiring.ts";
@@ -16,9 +16,8 @@ import { group, saveShots, SEEN } from "./try-out-fixture.ts";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-// A clear bug the try-out has seen is ready to hand off, and only a person
-// hands it off; with a condition missing it says which. One that went by
-// itself before can still be taken back.
+// A clear bug is ready for Bolt, tried out or not, and only a person sends
+// it. A card Bolt has not started can be taken back.
 
 const AT = "2026-12-20T10:00:00.000Z";
 
@@ -46,27 +45,30 @@ const clear = (over: Record<string, unknown> = {}) =>
     ...over,
   });
 
-test("what is ready, and what each missing condition says", () => {
-  assert.equal(waitsFor(clear()), null);
-  assert.equal(withReadiness([clear()])[0]?.ready, true);
-  for (const [over, why] of [
-    [{ tryOut: null }, "notTried"],
-    [{ tryOut: { state: "running", at: AT } }, "untried"],
-    [{ tryOut: { state: "not-seen", at: AT } }, "notSeen"],
-    [{ tryOut: { state: "could-not", at: AT } }, "notSeen"],
-    [{ card: 7 }, "about"],
-    [{ exploration: "X-1" }, "about"],
-    [{ takenBack: true }, "takenBack"],
-    [{ ticket: undefined }, "notOnBoard"],
-  ] as const) {
-    assert.equal(waitsFor(clear(over)), why, JSON.stringify(over));
+test("a clear bug is ready, whether or not anybody tried it", () => {
+  for (const tryOut of [
+    { state: "seen", at: AT },
+    { state: "could-not", at: AT },
+    null,
+  ])
+    assert.equal(isReady(clear({ tryOut })), true);
+  assert.equal(withReadiness([clear({ tryOut: null })])[0]?.ready, true);
+  // A person presses now, so an edit holds nothing back.
+  assert.equal(isReady(clear({ moved: true })), true);
+  for (const over of [
+    { tryOut: { state: "running", at: AT } },
+    { tryOut: { state: "not-seen", at: AT } },
+    { card: 7 },
+    { exploration: "X-1" },
+    { takenBack: true },
+    { ticket: undefined },
+    { way: "easy" },
+    { type: "wish" },
+    { agreed: undefined },
+  ]) {
+    assert.equal(isReady(clear(over)), false, JSON.stringify(over));
     assert.equal(withReadiness([clear(over)])[0]?.ready, undefined);
   }
-  // A person presses now, so an edit or a plan holds nothing back.
-  assert.equal(waitsFor(clear({ moved: true })), null);
-  // Not a clear bug: neither ready nor waiting for anything.
-  for (const over of [{ way: "easy" }, { type: "wish" }, { agreed: undefined }])
-    assert.equal(waitsFor(clear(over)), undefined);
 });
 
 test("a try-out that ends with seen moves no card and changes no label", async () => {
@@ -156,7 +158,7 @@ function wentByItself() {
   return store;
 }
 
-test("one that went by itself before is taken back, and is not ready again", async () => {
+test("a card Bolt has not started is taken back to where it stood, and is not ready again", async () => {
   const store = wentByItself();
   const { did, cards } = board("todo");
   await takeBack(AT, { store, cards });

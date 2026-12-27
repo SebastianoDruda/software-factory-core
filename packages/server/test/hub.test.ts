@@ -81,7 +81,8 @@ test("two projects keep their own signals; switching shows each one's own", asyn
   const badges = Object.fromEntries(
     listed.projects.map((one) => [one.name, one.signals]),
   );
-  assert.deepEqual(badges, { shop: 2, portal: 1 });
+  // Signals nobody has made tickets of yet don't count.
+  assert.deepEqual(badges, { shop: 0, portal: 0 });
   const read = async (id: string) =>
     (await asked(first.address, `/api/kobble/signals?project=${id}`)) as {
       signals?: { text: string }[];
