@@ -1,8 +1,8 @@
 // What a person does with the tickets on the page, beside handing off,
-// exploring and dismissing them: edit one, plan it next or not, drag it into
-// another group or order, move a signal to another ticket or back to
-// waiting, and put back what was put away or dismissed. A ticket a person
-// edited or planned next is theirs: Sieve only adds to it after that.
+// exploring and dismissing them: edit one, drag it into another group or
+// order, move a signal to another ticket or back to waiting, and put back
+// what was put away or dismissed. A ticket a person edited or moved is
+// theirs: Sieve only adds to it after that.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -18,8 +18,8 @@ function groupIn(sorting: Sorting, id: string): SortGroup {
   return group;
 }
 
-const without = (ids: string[] | undefined, id: string): string[] =>
-  (ids ?? []).filter((one) => one !== id);
+const without = (ids: string[], id: string): string[] =>
+  ids.filter((one) => one !== id);
 
 export type Edit = { title?: string; detail?: string; topic?: string | null };
 
@@ -63,10 +63,9 @@ export function editTicket(store: KobbleStore, id: string, edit: Edit): void {
   });
 }
 
-// Where a ticket is put: into Next or a group, before another one (none:
-// at the end).
+// Where a ticket is put: into a group, before another one (none: at the
+// end).
 export type Place = {
-  next: boolean;
   topic?: string | null;
   before: string | null;
 };
@@ -86,28 +85,12 @@ export function placeTicket(
 ): void {
   const sorting = store.sorting();
   const group = groupIn(sorting, id);
-  const rest = without(sorting.next, id);
-  const { nextWhy, ...kept } = group;
-  if (place.next) {
-    store.saveSorting({
-      ...sorting,
-      next: put(rest, id, place.before),
-      groups: sorting.groups.map((one) =>
-        one.id === id
-          ? { ...kept, ...(nextWhy ? { nextWhy } : {}), moved: true }
-          : one,
-      ),
-    });
-    return;
-  }
-  // Out of Next, or into another group or order: the person's choice.
   const topic = place.topic === undefined ? group.topic : place.topic;
-  const moved = { ...kept, topic, moved: true };
+  const moved = { ...group, topic, moved: true };
   const others = sorting.groups.filter((one) => one.id !== id);
   const before = others.find((one) => one.id === place.before);
   store.saveSorting({
     ...sorting,
-    next: rest,
     groups: put(others, moved, before ?? null),
   });
 }
@@ -190,7 +173,6 @@ export function moveSignal(
     sorted: target
       ? [...new Set([...sorting.sorted, signal])]
       : without(sorting.sorted, signal),
-    next: emptied ? without(sorting.next, emptied.id) : sorting.next,
     closing: closingAfter(sorting, emptied, target),
     last: toldNow(sorting.last, signal, target),
   });

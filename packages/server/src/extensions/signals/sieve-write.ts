@@ -50,8 +50,6 @@ export type Asked = {
   again?: string;
   // The group's icon, when the group is new.
   icon?: (typeof GROUP_ICONS)[number];
-  // Suggest it for Next, with why.
-  next?: string;
 };
 
 const WHY = {
@@ -235,21 +233,13 @@ function fresh(deps: SieveDeps, asked: Asked): SortGroup {
   };
 }
 
-// The icon of a new group, and its place in Next when Sieve suggests it
-// (the team's own order stays; its suggestion goes at the end).
-function arrange(deps: SieveDeps, next: SortGroup, asked: Asked): void {
+// The icon of a new group.
+function iconOf(deps: SieveDeps, next: SortGroup, asked: Asked): void {
+  if (!next.topic || !asked.icon) return;
   const sorting = deps.store.sorting();
   const icons = { ...sorting.icons };
-  if (next.topic && asked.icon) icons[next.topic] ??= asked.icon;
-  const planned = sorting.next ?? [];
-  deps.store.saveSorting({
-    ...sorting,
-    icons,
-    next:
-      asked.next && !planned.includes(next.id)
-        ? [...planned, next.id]
-        : planned,
-  });
+  icons[next.topic] ??= asked.icon;
+  deps.store.saveSorting({ ...sorting, icons });
 }
 
 export function writeTicket(deps: SieveDeps, asked: Asked): string {
@@ -283,8 +273,6 @@ export function writeTicket(deps: SieveDeps, asked: Asked): string {
   );
   const at = groups.findIndex((one) => one.id === before.id);
   others.splice(at === -1 ? others.length : at, 0, next);
-  const why = asked.next?.trim();
-  if (why) next.nextWhy = why;
   const how = asked.ticket ? "added" : "new";
   save(
     deps,
@@ -297,7 +285,7 @@ export function writeTicket(deps: SieveDeps, asked: Asked): string {
     })),
     join.closing,
   );
-  arrange(deps, next, asked);
+  iconOf(deps, next, asked);
   const suggested =
     next.proposals.length > before.proposals.length
       ? " Your change to it is only suggested: the team says Yes or No."

@@ -1,6 +1,6 @@
-// The tickets: Next first, the team's own plan, then the groups, each with
-// its icon, its name and its count (ticket-group.tsx), and under them what
-// was handed off and finished (finished.tsx).
+// The tickets in their groups, each with its icon, its name and its count
+// (ticket-group.tsx), and under them what was handed off and finished
+// (finished.tsx). One given to Bolt stays where it was (use-handed.ts).
 
 import { useTranslation } from "react-i18next";
 
@@ -8,20 +8,20 @@ import type { SignalRow } from "@/api/client";
 import type { SortGroup, SortingView } from "@/api/schemas/signals";
 
 import { Finished } from "./finished";
-import { GroupIcon, NextIcon } from "./group-icon";
+import { GroupIcon } from "./group-icon";
+import { withGone } from "./leaving";
 import { aroundOf } from "./row-around";
 import { LeavingRow, useLeaving } from "./thing-leaving";
 import { ThingRow } from "./thing-row";
 import { onlyFrom, topicsOf } from "./thing-groups";
 import { TicketGroup } from "./ticket-group";
 import { arrangeWith } from "./use-arrange";
-import { type HandingAll, NextAll } from "./hand-off-all";
-import { wayOf } from "./way-out";
+import { cardOf, type Handed } from "./use-handed";
 
 type Props = Readonly<{
   sorting: SortingView;
   byId: Map<string, SignalRow>;
-  handAll: HandingAll;
+  handed: readonly Handed[];
   // Only the tickets with a signal from this source, when one is picked.
   source: SignalRow["source"] | null;
   // The ticket asked for from the ready row, and that it is in view now.
@@ -30,71 +30,64 @@ type Props = Readonly<{
   onSaid: (said: string) => void;
 }>;
 
-// The tickets planned next, in the team's order, and the rest.
-function split(groups: SortGroup[], next: readonly string[]) {
-  const byId = new Map(groups.map((one) => [one.id, one]));
-  const planned = next.flatMap((id) => byId.get(id) ?? []);
-  const taken = new Set(planned.map((one) => one.id));
-  return { planned, rest: groups.filter((one) => !taken.has(one.id)) };
+// The open tickets, the ones sliding away and the ones Bolt has, in order.
+function useShown(sorting: SortingView, handed: readonly Handed[]) {
+  const stays = new Set(handed.map((one) => one.group.id));
+  const { shown, gone } = useLeaving(sorting.groups, sorting.done, stays);
+  return {
+    all: withGone(
+      shown,
+      handed.map((one) => ({ group: one.group, at: one.place })),
+    ),
+    gone,
+  };
 }
 
-// The planned ones "Hand off N clear ones" takes.
-const clearOf = (
-  planned: SortGroup[],
-  doing: (id: string) => unknown,
-): SortGroup[] =>
-  planned.filter((one) => wayOf(one) === "clear" && doing(one.id) === null);
-
 export function Things(props: Props) {
-  const { sorting, byId, handAll, source, asked, onShown, onSaid } = props;
+  const { sorting, byId, handed, source, asked, onShown, onSaid } = props;
   const t = useTranslation().t;
-  const { shown: all, gone } = useLeaving(sorting.groups, sorting.done);
-  const { planned, rest } = split(onlyFrom(all, byId, source), sorting.next);
+  const { all, gone } = useShown(sorting, handed);
+  const words = new Map([
+    ...handed.flatMap((one) =>
+      one.signals.map((signal) => [signal.id, signal] as const),
+    ),
+    ...byId,
+  ]);
+  const given = new Set(handed.map((one) => one.group.id));
   const arrange = arrangeWith(onSaid);
-  const topics = [...new Set(sorting.groups.flatMap((one) => one.topic ?? []))];
   const doing = (id: string) =>
-    sorting.working.find((one) => one.id === id)?.did ??
-    (handAll.going.includes(id) ? ("handoff" as const) : null);
-  const row = (group: SortGroup, list: SortGroup[], next: boolean) =>
+    sorting.working.find((one) => one.id === id)?.did ?? null;
+  const withBolt = (group: SortGroup) => {
+    if (!given.has(group.id)) return undefined;
+    const card = cardOf(sorting.done, group);
+    const at = card?.takeBack ? card.at : undefined;
+    return {
+      takeBack: at
+        ? () => {
+            void arrange.takeBack(at);
+          }
+        : null,
+    };
+  };
+  const row = (group: SortGroup, list: SortGroup[]) =>
     gone.has(group.id) ? (
       <LeavingRow key={group.id} group={group} />
     ) : (
       <ThingRow
         key={group.id}
         group={group}
-        signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
+        signals={group.signals.flatMap((id) => words.get(id) ?? [])}
         working={doing(group.id)}
-        around={aroundOf({ group, list, next, topics, arrange })}
+        around={aroundOf({ group, list, arrange })}
         asked={asked === group.id}
+        withBolt={withBolt(group)}
         onShown={onShown}
         onSaid={onSaid}
       />
     );
-  const clear = clearOf(planned, doing);
-  const nothing = sorting.groups.length === 0;
   return (
     <>
-      {!nothing && (
-        <TicketGroup
-          next
-          asked={planned.some((one) => one.id === asked)}
-          icon={<NextIcon />}
-          title={t("signals.sieve.next")}
-          count={planned.length}
-          action={<NextAll clear={clear} all={handAll} />}
-          onDrop={(ticket) => {
-            void arrange.place({ group: ticket, next: true, before: null });
-          }}
-        >
-          {planned.map((group) => row(group, planned, true))}
-          {planned.length === 0 && (
-            <p className="m-0 p-4 text-[13.5px] text-muted-foreground">
-              {t("signals.sieve.nextEmpty")}
-            </p>
-          )}
-        </TicketGroup>
-      )}
-      {topicsOf(rest).map((topic) => {
+      {topicsOf(onlyFrom(all, words, source)).map((topic) => {
         const name = topic.name ?? t("signals.sieve.notSorted");
         return (
           <TicketGroup
@@ -106,18 +99,17 @@ export function Things(props: Props) {
               />
             }
             title={name}
-            count={topic.groups.length}
+            count={topic.groups.filter((one) => !given.has(one.id)).length}
             asked={topic.groups.some((one) => one.id === asked)}
             onDrop={(ticket) => {
               void arrange.place({
                 group: ticket,
-                next: false,
                 topic: topic.name,
                 before: null,
               });
             }}
           >
-            {topic.groups.map((group) => row(group, topic.groups, false))}
+            {topic.groups.map((group) => row(group, topic.groups))}
           </TicketGroup>
         );
       })}

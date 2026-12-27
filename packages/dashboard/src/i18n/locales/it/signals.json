@@ -49,10 +49,8 @@
     "menu": {
       "dismiss": "Scarta"
     },
-    "handOff": "Affida",
-    "handingOff": "Passaggio in corso…",
+    "handingOff": "Lo passo a Bolt…",
     "addTo": "Aggiungi a #{{number}}",
-    "explore": "Esplora",
     "test": "Il test di {{name}}",
     "dismissed": "Scartato",
     "quoteNew": "nuovo",
@@ -96,9 +94,9 @@
       "appEvent": "Evento dell'app"
     },
     "tryOut": {
-      "tryIt": "Provalo",
-      "tryAgain": "Riprova",
-      "stop": "Ferma",
+      "tryIt": "Fallo provare a Sieve",
+      "tryAgain": "Fallo riprovare a Sieve",
+      "stop": "Ferma la prova",
       "hint": {
         "waiting": "In attesa del suo turno",
         "running": "Sieve lo sta provando",
@@ -140,20 +138,6 @@
       "notYet": "Non ancora sulla bacheca",
       "number": "Sulla bacheca come #{{number}}"
     },
-    "yesDoIt": "Sì, fallo",
-    "next": "Prossimi",
-    "nextEmpty": "Niente in programma. Trascina qui un ticket.",
-    "handOffClear_one": "Passa {{count}} chiaro",
-    "handOffClear_many": "Passa {{count}} chiari",
-    "handOffClear_other": "Passa {{count}} chiari",
-    "doNext": "Fallo per primo",
-    "notNow": "Non ora",
-    "edit": "Modifica",
-    "save": "Salva",
-    "cancel": "Annulla",
-    "editTitle": "Titolo",
-    "editText": "Testo",
-    "editGroup": "Gruppo",
     "said": "Cosa è stato detto ({{count}})",
     "wordsElsewhere": "Le parole sono sul computer che le ha lette.",
     "finished": "Passati e finiti",
@@ -162,7 +146,6 @@
     "stop": "Ferma",
     "progress": "{{done}} di {{of}}",
     "progressLabel": "Segnali esaminati",
-    "close": "Chiudi",
     "wentWhere": "Cosa è andato dove",
     "resultAdded_one": "{{count}} aggiunto a un ticket esistente",
     "resultAdded_many": "{{count}} aggiunti a ticket esistenti",
@@ -189,24 +172,30 @@
       "last": "L’ultima volta"
     },
     "ready": {
-      "title_one": "{{count}} bug visto, pronto da correggere",
-      "title_many": "{{count}} bug visti, pronti da correggere",
-      "title_other": "{{count}} bug visti, pronti da correggere",
-      "agreed": "Contraddice quanto concordato in {{place}}"
+      "title_one": "{{count}} bug chiaro, pronto da correggere",
+      "title_many": "{{count}} bug chiari, pronti da correggere",
+      "title_other": "{{count}} bug chiari, pronti da correggere",
+      "agreed": "Contraddice quanto concordato in {{place}}",
+      "fixAll_one": "Fai correggere tutti e {{count}} a Bolt",
+      "fixAll_other": "Fai correggere tutti e {{count}} a Bolt",
+      "fixAll_many": "Fai correggere tutti e {{count}} a Bolt"
     },
     "takeBack": "Riprendi",
-    "waits": {
-      "takenBack": "Ripreso: aspetta te",
-      "about": "Ci si sta già lavorando",
-      "notOnBoard": "Non è ancora sulla bacheca",
-      "untried": "Pronto da passare se la prova lo vede",
-      "notSeen": "Aspetta te: la prova non l’ha visto",
-      "notTried": "Non ancora provato: se la prova lo vede, è pronto da passare"
-    },
     "recurring_one": "Ricorrente: già corretto una volta",
     "recurring_many": "Ricorrente: già corretto {{count}} volte",
     "recurring_other": "Ricorrente: già corretto {{count}} volte",
-    "would": "Cosa farei:"
+    "would": "Cosa farei:",
+    "fixIt": "Fallo correggere a Bolt",
+    "buildIt": "Fallo costruire a Bolt",
+    "exploreWith": "Esplora con Doodle",
+    "exploreFirst": "Prima esplora",
+    "short": {
+      "fix": "Correggi",
+      "build": "Costruisci",
+      "explore": "Esplora"
+    },
+    "boltHas": "Ora ce l'ha Bolt. Lo trovi nella <page>pagina Factory</page>.",
+    "withBolt": "Con Bolt"
   },
   "repro": {
     "title": "Come riprodurlo ({{n}} momenti registrati)",

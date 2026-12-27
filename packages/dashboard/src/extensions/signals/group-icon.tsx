@@ -5,7 +5,6 @@
 import {
   Box,
   CreditCard,
-  Flag,
   Hammer,
   LayoutPanelLeft,
   type LucideIcon,
@@ -60,14 +59,6 @@ export function GroupIcon({
   return (
     <span aria-hidden className={cn(TILE, tone)}>
       <Glyph className="size-[17px]" strokeWidth={1.9} />
-    </span>
-  );
-}
-
-export function NextIcon() {
-  return (
-    <span aria-hidden className={cn(TILE, "bg-blue text-blue-foreground")}>
-      <Flag className="size-[17px]" strokeWidth={1.9} />
     </span>
   );
 }

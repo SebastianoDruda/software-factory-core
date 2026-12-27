@@ -136,6 +136,13 @@ function readRoutes(
           personas: personas(),
           tests: host.plug("tests")?.now() ?? [],
           column: (issue) => host.plug("work")?.column(issue) ?? null,
+          started: (issue) => {
+            const stage = host
+              .plug("work")
+              ?.view()
+              ?.cards.find((one) => `#${String(one.number)}` === issue)?.stage;
+            return stage === "doing" || stage === "done";
+          },
           sorting: sorter.view(),
           interviews: interviews.view(),
         });

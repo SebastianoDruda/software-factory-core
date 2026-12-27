@@ -11,7 +11,7 @@ import { TryOuts } from "./try-out.ts";
 import { whisperTranscriber } from "./transcribe.ts";
 
 // Sieve, given the other extensions' plugs and the Backlog read in first, and
-// what tries its bugs out (try-out.ts): a new bug it sorts is tried by itself.
+// what tries its bugs out when somebody asks (try-out.ts).
 export function sortingOf(
   host: Host,
   backlog: BacklogSync,
@@ -41,15 +41,11 @@ export function sortingOf(
       host.changed("signals");
     },
   });
-  const sorter: Sorter = sorterOf(host, backlog, { tries, tickets });
+  const sorter: Sorter = sorterOf(host, backlog, tickets);
   return { sorter, tries, tickets };
 }
 
-function sorterOf(
-  host: Host,
-  backlog: BacklogSync,
-  { tries, tickets }: { tries: TryOuts; tickets: Tickets },
-): Sorter {
+function sorterOf(host: Host, backlog: BacklogSync, tickets: Tickets): Sorter {
   return new Sorter({
     tickets,
     claude: host.claude,
@@ -74,9 +70,6 @@ function sorterOf(
     },
     prepare: () => backlog.run(),
     test: (id) => host.plug("tests")?.of([id])[0] ?? null,
-    tryOut: (ids) => {
-      tries.auto(ids);
-    },
     changed: () => {
       host.changed("signals");
     },

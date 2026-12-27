@@ -1,7 +1,7 @@
 // Signals with Sieve: the title with the Sieve and Add buttons, the source
-// chips, then what waits as one stack. While Sieve works it is one slim row,
-// afterwards one line with what came of it. Under it the tickets: Next first,
-// then the groups (sieve-things.tsx).
+// chips, then only what needs a press: the new signals as one stack, or one
+// slim row while Sieve works, and the clear bugs ready for Bolt. Then the
+// tickets in their groups (sieve-things.tsx).
 
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -19,15 +19,12 @@ import { KOBOLDS } from "@/lib/kobolds";
 import { AddButton } from "./add-button";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
-import { PutOnBoard } from "./put-on-board";
 import { ReadyRow } from "./ready-row";
-import { ResultRow } from "./result-row";
 import { PillButton } from "./sieve-bits";
 import { SievePanel } from "./sieve-panel";
 import { Things } from "./sieve-things";
 import { SourceChips } from "./source-chips";
-import { arrangeWith } from "./use-arrange";
-import { useHandOffAll } from "./use-hand-off-all";
+import type { Handed } from "./use-handed";
 import { WorkRow } from "./work-row";
 
 const sieve = KOBOLDS.find((kobold) => kobold.id === "sorter");
@@ -44,19 +41,15 @@ function SieveHead({ right }: Readonly<{ right: ReactNode }>) {
   );
 }
 
-// The stack, the working row or the line with what came of the last round.
+// The stack of what waits, or the working row.
 function Waiting({
   data,
-  byId,
   onSaid,
 }: Readonly<{
   data: SignalsView;
-  byId: Map<string, SignalRow>;
   onSaid: (said: string) => void;
 }>) {
   const { sorting } = data;
-  // The round this result line was closed for.
-  const [closed, setClosed] = useState<string | null>(null);
   if (sorting.sorting) return <WorkRow sorting={sorting} onSaid={onSaid} />;
   const waiting = new Set(sorting.unsorted);
   const news = data.signals.filter((one) => waiting.has(one.id));
@@ -65,34 +58,21 @@ function Waiting({
       onSaid(messageOf(error));
     });
   };
-  const result = sorting.last.length > 0 && closed !== sorting.at;
-  return (
-    <>
-      {result && (
-        <ResultRow
-          sorting={sorting}
-          byId={byId}
-          arrange={arrangeWith(onSaid)}
-          onClose={() => {
-            setClosed(sorting.at);
-          }}
-        />
-      )}
-      {(news.length > 0 || sorting.texts > 0) && (
-        <NewStack signals={news} texts={sorting.texts} onGo={go} />
-      )}
-    </>
-  );
+  if (news.length === 0 && sorting.texts === 0) return null;
+  return <NewStack signals={news} texts={sorting.texts} onGo={go} />;
 }
 
 export function SieveView({
   data,
+  handed,
   right,
   below,
   onAdd,
   onSaid,
 }: Readonly<{
   data: SignalsView;
+  // The tickets given to Bolt while the page is open.
+  handed: readonly Handed[];
   // The live app's sync line, when there is one.
   right?: ReactNode;
   // What the page says under it (before launch: the personas in a test).
@@ -106,7 +86,6 @@ export function SieveView({
   const [source, setSource] = useState<SignalRow["source"] | null>(null);
   const [panel, setPanel] = useState(false);
   const byId = new Map(data.signals.map((one) => [one.id, one]));
-  const handAll = useHandOffAll(onSaid);
   const [asked, setAsked] = useState<string | null>(null);
   const shown = () => {
     setAsked(null);
@@ -138,7 +117,7 @@ export function SieveView({
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
       <InterviewRows interviews={data.interviews} sorting={sorting.sorting} />
-      <Waiting data={data} byId={byId} onSaid={onSaid} />
+      <Waiting data={data} onSaid={onSaid} />
       <ReadyRow
         sorting={sorting}
         onOpen={(id) => {
@@ -148,18 +127,23 @@ export function SieveView({
         }}
         onSaid={onSaid}
       />
-      <PutOnBoard groups={sorting.groups} byId={byId} onSaid={onSaid} />
       <Things
         sorting={sorting}
         byId={byId}
-        handAll={handAll}
+        handed={handed}
         source={source}
         asked={asked}
         onShown={shown}
         onSaid={onSaid}
       />
       {below}
-      <SievePanel sorting={sorting} open={panel} onOpenChange={setPanel} />
+      <SievePanel
+        sorting={sorting}
+        byId={byId}
+        open={panel}
+        onOpenChange={setPanel}
+        onSaid={onSaid}
+      />
     </div>
   );
 }

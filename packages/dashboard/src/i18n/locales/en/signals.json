@@ -49,10 +49,8 @@
     "menu": {
       "dismiss": "Dismiss"
     },
-    "handOff": "Hand off",
-    "handingOff": "Handing off…",
+    "handingOff": "Giving it to Bolt…",
     "addTo": "Add to #{{number}}",
-    "explore": "Explore",
     "test": "{{name}}'s test",
     "dismissed": "Dismissed",
     "quoteNew": "new",
@@ -93,9 +91,9 @@
       "appEvent": "App event"
     },
     "tryOut": {
-      "tryIt": "Try it out",
-      "tryAgain": "Try again",
-      "stop": "Stop",
+      "tryIt": "Let Sieve try it out",
+      "tryAgain": "Let Sieve try it out again",
+      "stop": "Stop trying it out",
       "hint": {
         "waiting": "Waiting its turn",
         "running": "Sieve is trying it out",
@@ -135,28 +133,14 @@
       "notYet": "Not on the board yet",
       "number": "On the board as #{{number}}"
     },
-    "yesDoIt": "Yes, do it",
-    "next": "Next",
-    "nextEmpty": "Nothing planned. Drag a ticket here.",
-    "handOffClear_one": "Hand off {{count}} clear one",
-    "handOffClear_other": "Hand off {{count}} clear ones",
-    "doNext": "Do this next",
-    "notNow": "Not now",
-    "edit": "Edit",
-    "save": "Save",
-    "cancel": "Cancel",
-    "editTitle": "Title",
-    "editText": "Text",
-    "editGroup": "Group",
     "said": "What people said ({{count}})",
     "wordsElsewhere": "The words are on the computer that read them.",
-    "finished": "Handed off and finished",
+    "finished": "Passed on and finished",
     "putBack": "Put back",
     "putAwayMark": "Put away",
     "stop": "Stop",
     "progress": "{{done}} of {{of}}",
     "progressLabel": "Signals gone through",
-    "close": "Close",
     "wentWhere": "What went where",
     "resultAdded_one": "{{count}} added to a ticket that was there",
     "resultAdded_other": "{{count}} added to tickets that were there",
@@ -179,22 +163,27 @@
       "last": "Last time"
     },
     "ready": {
-      "title_one": "{{count}} bug seen, ready to fix",
-      "title_other": "{{count}} bugs seen, ready to fix",
-      "agreed": "Breaks what was agreed in {{place}}"
+      "title_one": "{{count}} clear bug, ready to fix",
+      "title_other": "{{count}} clear bugs, ready to fix",
+      "agreed": "Breaks what was agreed in {{place}}",
+      "fixAll_one": "Let Bolt fix all {{count}}",
+      "fixAll_other": "Let Bolt fix all {{count}}"
     },
     "takeBack": "Take back",
-    "waits": {
-      "takenBack": "Taken back: it waits for you",
-      "about": "Something is already being done about it",
-      "notOnBoard": "It is not on the board yet",
-      "untried": "Ready to hand off if the try-out sees it",
-      "notSeen": "Waits for you: the try-out did not see it",
-      "notTried": "Not tried out yet: if Try it out sees it, it is ready to hand off"
-    },
     "recurring_one": "Recurring: fixed once before",
     "recurring_other": "Recurring: fixed {{count}} times before",
-    "would": "What I’d do:"
+    "would": "What I’d do:",
+    "fixIt": "Let Bolt fix it",
+    "buildIt": "Let Bolt build it",
+    "exploreWith": "Explore with Doodle",
+    "exploreFirst": "Explore first",
+    "short": {
+      "fix": "Fix",
+      "build": "Build",
+      "explore": "Explore"
+    },
+    "boltHas": "Bolt has it now. You find it on the <page>Factory page</page>.",
+    "withBolt": "With Bolt"
   },
   "repro": {
     "title": "How to reproduce ({{n}} moments recorded)",

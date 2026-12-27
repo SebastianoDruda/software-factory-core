@@ -5,20 +5,21 @@ import type { KobbleStore } from "@software-factory/core";
 import type { SortingView } from "./sorter.ts";
 import type { Sorting } from "./sorter-helpers.ts";
 
-// What was done, as the page is told; dismissed ones can be put back.
+// What was done, as the page is told; dismissed ones can be put back, and a
+// card taken back.
 export const doneView = (sorting: Sorting | null): SortingView["done"] =>
-  (sorting?.done ?? []).map(({ group, ...one }) => ({
+  (sorting?.done ?? []).map(({ group, place: _place, ...one }) => ({
     ...one,
     column: null,
     back: group !== undefined && one.did === "dismissed",
+    takeBack: group !== undefined && one.did === "card" && !!one.at,
   }));
 
-// Next, the groups' icons and what was put away.
+// The groups' icons and what was put away.
 export const arranged = (
   store: KobbleStore | null,
   sorting: Sorting | null,
 ) => ({
-  next: sorting?.next ?? [],
   icons: sorting?.icons ?? {},
   putAway: (store?.all("signals") ?? []).flatMap((one) =>
     one.status === "dismissed" && one.putAway

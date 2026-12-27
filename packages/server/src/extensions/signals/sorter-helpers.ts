@@ -26,13 +26,10 @@ export function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
   });
 }
 
-// What waits for a person: Sieve's open tickets, and the new signals on none
-// of them. How many reports are behind a ticket stays on the ticket.
+// What waits for a person: Sieve's open tickets, and nothing else. Signals it
+// has not gone through yet are not tickets (the page says how many they are).
 export function waitingCount(store: KobbleStore): number {
-  const fresh = freshOf(store);
-  const open = stillOpen(store.sorting(), fresh);
-  const placed = new Set(open.flatMap((group) => group.signals));
-  return open.length + [...fresh].filter((id) => !placed.has(id)).length;
+  return stillOpen(store.sorting(), freshOf(store)).length;
 }
 
 // What the team dismissed before, the last first, with when.

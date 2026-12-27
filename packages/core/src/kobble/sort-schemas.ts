@@ -149,9 +149,10 @@ const sortDoneSchema = z.strictObject({
   at: time.optional(),
   // It went by itself: where what it breaks was agreed. It can be taken back.
   auto: text.optional(),
-  // A dismissed one, or one that went by itself, as it was, so it can come
-  // back.
+  // A dismissed one, or one that made a card, as it was, so it can come
+  // back, and where it stood among the tickets.
   group: sortGroupSchema.optional(),
+  place: z.number().int().nonnegative().optional(),
 });
 
 export const sortingSchema = z.strictObject({

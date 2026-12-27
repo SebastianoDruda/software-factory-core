@@ -22,7 +22,8 @@ test("before the live app is set up, sync is simply off", async () => {
       view.signals.map((s) => s.id),
       ["S-0011", "S-0010", "S-0007", "S-0005", "S-0004", "S-0003", "S-0002"],
     );
-    assert.deepEqual(view.counts, { waiting: 7 });
+    // No tickets yet, so nothing waits for a person.
+    assert.deepEqual(view.counts, { waiting: 0 });
     assert.deepEqual(view.sync, {
       connected: false,
       address: null,
@@ -60,7 +61,7 @@ test("a sync takes in the export once, newest first, with what exists already", 
       told += new TextDecoder().decode(value);
     }
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.counts.waiting, 15);
+    assert.equal(view.signals.length, 15);
     assert.deepEqual(
       view.signals
         // The export's, newest first (the example's own are newer).
@@ -118,7 +119,7 @@ test("the live app is asked from the cursor, with the token", async () => {
     const failed = await factory.press("/api/kobble/sync");
     assert.deepEqual(failed.body.added, 0);
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.counts.waiting, 15);
+    assert.equal(view.signals.length, 15);
     assert.match(view.sync.problem ?? "", /does not accept the token/);
     status = 500;
     await factory.press("/api/kobble/sync");
@@ -242,7 +243,7 @@ test("Fix, Explore, Add to and Dismiss change the signal and its exploration", a
 
     // Handled signals leave the list, and are not handled twice.
     const view = await factory.read<SignalsView>("/api/kobble/signals");
-    assert.equal(view.counts.waiting, 12);
+    assert.equal(view.signals.length, 12);
     const again = await factory.press("/api/kobble/signals/dismiss", {
       id: "S-0013",
     });
