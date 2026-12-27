@@ -23,10 +23,9 @@ import { Button } from "@/components/ui/button";
 import type { DockProps } from "@/lib/page-module";
 
 import { jumpsToCanvas, shownOnBoard } from "./dock-jump";
-import { BarLine, Faces, HandOffRow, isOpen } from "./dock-parts";
+import { BarLine, Faces, HandOffRow, isOpen, Strip } from "./dock-parts";
 import { BoardProblem } from "./board/board-problem";
 import { ExpertLookingProvider } from "./expert/expert-looking";
-import { handOffMissing } from "./hand-off-needs";
 import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { PlanView } from "./plan-view";
@@ -82,7 +81,7 @@ export function ExplorationDock({
               onCanvas={toCanvas}
               onClose={open ? undefined : onDone}
             />
-            {open && size === "window" && (
+            {size === "window" && (
               <Strip
                 page={data}
                 onCheck={() => {
@@ -227,30 +226,6 @@ function Head({
         </Button>
       )}
     </header>
-  );
-}
-
-// The plan as a strip under the top, in the window: its title and the way to
-// check it.
-function Strip({
-  page,
-  onCheck,
-}: Readonly<{ page: ExplorationPage; onCheck: () => void }>) {
-  const t = useTranslation().t;
-  const ready = handOffMissing(page.board.things, page.unmade) === null;
-  return (
-    <button
-      type="button"
-      onClick={onCheck}
-      className="flex w-full flex-none items-center gap-2.5 border-b border-line-soft bg-muted px-4 py-2 text-left text-[12.5px] motion-safe:animate-rise"
-    >
-      <span className="min-w-0 flex-1 font-semibold">
-        {page.exploration.title}
-      </span>
-      <span className="font-medium whitespace-nowrap text-blue">
-        {ready ? t("explore.dock.check") : t("explore.dock.plan")}
-      </span>
-    </button>
   );
 }
 

@@ -1,5 +1,6 @@
 // Parts of an exploration in Sprocket's window (dock.tsx): the line it
-// shows in the bar, and the estimate with Hand off under the plan.
+// shows in the bar, the strip under its top, and the estimate with Hand off
+// under the plan.
 
 import { Send, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -142,5 +143,44 @@ export function BarLine({
         <X aria-hidden className="size-4" />
       </Button>
     </div>
+  );
+}
+
+// The plan as a strip under the top, in the window: its title and the way to
+// check it. Once it is sent, where it is instead.
+export function Strip({
+  page,
+  onCheck,
+}: Readonly<{ page: ExplorationPage; onCheck: () => void }>) {
+  const t = useTranslation().t;
+  const { exploration } = page;
+  const { handOff, work, title } = exploration;
+  const look =
+    "flex w-full flex-none items-center gap-2.5 border-b border-line-soft bg-muted px-4 py-2 text-left text-[12.5px] motion-safe:animate-rise";
+  const name = <span className="min-w-0 flex-1 font-semibold">{title}</span>;
+  const label = "font-medium whitespace-nowrap text-blue";
+  const where = () => {
+    if (handOff?.state === "sending") return t("explore.onItsWay");
+    if (!isOpen(exploration.status) && work)
+      return t("explore.handedOffAs", { number: work });
+    return null;
+  };
+  const sent = where();
+  if (!sent && !isOpen(exploration.status)) return null;
+  if (sent)
+    return (
+      <div className={look}>
+        {name}
+        <span className={label}>{sent}</span>
+      </div>
+    );
+  const ready = handOffMissing(page.board.things, page.unmade) === null;
+  return (
+    <button type="button" onClick={onCheck} className={look}>
+      {name}
+      <span className={label}>
+        {ready ? t("explore.dock.check") : t("explore.dock.plan")}
+      </span>
+    </button>
   );
 }

@@ -33,7 +33,8 @@ shows as failed.
   Sent again, it says where it is.
 - While it runs, the label at the top says **On its way to Bolt**, in place of
   Drop and the Hand off button; then **Handed off as #N**. A hand-off is not
-  dropped while it runs, and Kobble does not restart itself during one.
+  dropped while it runs, and Kobble does not restart itself during one. In
+  Sprocket's window the strip under its top says the same (`dock-parts.tsx`).
 - Sprocket's window stays open with the card until the person closes it. With
   only the bar showing, a toast says **Handed off as card #N**, with **See the
   card** (shadcn's toast, Sonner, mounted once in `app/app.tsx`).
