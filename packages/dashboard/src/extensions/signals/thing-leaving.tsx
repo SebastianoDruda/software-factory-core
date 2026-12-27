@@ -11,15 +11,19 @@ import { TypeIcon } from "./thing-type";
 // As long as the two animations (motion.css).
 const LEAVE_MS = 250;
 
-export function useLeaving(groups: SortGroup[], done: SortDone[]) {
+export function useLeaving(
+  groups: SortGroup[],
+  done: SortDone[],
+  // Those that stay where they are instead (given to Bolt).
+  stays: ReadonlySet<string>,
+) {
   const [before, setBefore] = useState({ groups, done });
   const [gone, setGone] = useState<{ group: SortGroup; at: number }[]>([]);
   if (before.groups !== groups || before.done !== done) {
     setBefore({ groups, done });
-    const went = justGone(before, { groups, done }).map((group) => ({
-      group,
-      at: before.groups.indexOf(group),
-    }));
+    const went = justGone(before, { groups, done })
+      .filter((group) => !stays.has(group.id))
+      .map((group) => ({ group, at: before.groups.indexOf(group) }));
     if (went.length > 0) setGone([...gone, ...went]);
   }
   useEffect(() => {

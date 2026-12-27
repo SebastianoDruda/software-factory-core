@@ -23,6 +23,8 @@ export type Answer = {
   sentence?: string;
   // What of the card Build left unbuilt, when it did.
   left?: string;
+  // The built version's check failed, so Try it was not asked (try-turn.ts).
+  builtFailed?: true;
 };
 
 // One conversation for the whole job: the first turn starts it, every

@@ -29,6 +29,7 @@ import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
 import { say, useSaid } from "./said";
 import { useSignals } from "@/api/use-signals";
+import { type Handed, useHanded } from "./use-handed";
 import { signalPath } from "@/lib/routes";
 import { emptyOf, nextAfter, shownOf, syncLine } from "@/lib/signals-view";
 
@@ -91,21 +92,23 @@ function Body({
   const synced = data.sync.connected && (
     <Synced sync={data.sync} now={now} onSaid={onSaid} />
   );
+  const addNow = () => {
+    setAdding(true);
+  };
   const add = (
     <AddInterview open={adding} onOpenChange={setAdding} onSaid={onSaid} />
   );
-  const going = data.interviews.some((one) => one.state !== "read");
-  if (open === null && (data.signals.length > 0 || going))
+  const { handed, has } = useSortable(data);
+  if (open === null && has)
     return (
       <>
         {add}
         <Sorting
           data={data}
+          handed={handed}
           app={app}
           right={synced}
-          onAdd={() => {
-            setAdding(true);
-          }}
+          onAdd={addNow}
           onSaid={onSaid}
         />
       </>
@@ -119,9 +122,6 @@ function Body({
         }}
       />
     );
-  const addNow = () => {
-    setAdding(true);
-  };
   return (
     <>
       {add}
@@ -151,15 +151,29 @@ function Body({
   );
 }
 
+// Whether Sieve's view has anything to show: new signals, tickets (also
+// those just given to Bolt) or interviews being read.
+function useSortable(data: SignalsView) {
+  const handed = useHanded(data);
+  const has =
+    data.signals.length > 0 ||
+    data.sorting.groups.length > 0 ||
+    handed.length > 0 ||
+    data.interviews.some((one) => one.state !== "read");
+  return { handed, has };
+}
+
 // The new signals with Sieve, and under them the personas in a test.
 function Sorting({
   data,
+  handed,
   app,
   right,
   onAdd,
   onSaid,
 }: Readonly<{
   data: SignalsView;
+  handed: readonly Handed[];
   app: string;
   right: ReactNode;
   onAdd: () => void;
@@ -168,6 +182,7 @@ function Sorting({
   return (
     <SieveView
       data={data}
+      handed={handed}
       right={right}
       below={
         !data.sync.connected &&

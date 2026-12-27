@@ -6,13 +6,14 @@ import { test } from "node:test";
 import type { KobbleStore, TryOut } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
+import { takeBack } from "../src/extensions/signals/ready.ts";
 import { tryOutShots } from "@software-factory/core";
 import { sieving, writes } from "./pretend-sieve.ts";
 import { acme, SAID } from "./sort-fixture.ts";
 import { sorterOn } from "./sorter-fixture.ts";
 
-// What Sieve's run and the hand-off do with a try-out: a bug the run made is
-// tried out, a result stays when a run saves, the card uses it.
+// What Sieve's run and the hand-off do with a try-out: a run tries nothing
+// out by itself, and the card uses a result.
 
 const SEEN: TryOut = {
   state: "seen",
@@ -28,20 +29,15 @@ const SEEN: TryOut = {
 };
 
 function sorterOf(store: KobbleStore, factory: string) {
-  const tried: string[][] = [];
   const { claude } = sieving([writes(SAID)]);
-  const sorter = sorterOn(store, factory, claude, {
-    cards: () => [],
-    tryOut: (ids) => tried.push(ids),
-  });
-  return { sorter, tried };
+  const sorter = sorterOn(store, factory, claude, { cards: () => [] });
+  return { sorter };
 }
 
-test("a run tells which things it made, so its bugs are tried out; a wish is among them too, for the try-out to refuse", async () => {
+test("a run tries nothing out by itself", async () => {
   const { store, factory } = acme();
-  const { sorter, tried } = sorterOf(store, factory);
+  const { sorter } = sorterOf(store, factory);
   await sorter.sort();
-  assert.deepEqual(tried, [["G-1", "G-2"]]);
   assert.deepEqual(
     sorter.view().groups.map((one) => [one.id, one.type, one.tryOut]),
     [
@@ -84,4 +80,48 @@ test("Hand off on a seen bug: the card has the steps, what happened and the pict
   const path = link[1] ?? "";
   assert.match(path, /kobble\/tryouts\/G-1-\d{4}-\d{2}-\d{2}\/after\.png$/);
   assert.equal(readFileSync(join(factory, path), "utf8"), "picture");
+});
+
+test("an untried bug goes to Bolt saying so, and the card can be taken back to where the ticket stood", async () => {
+  const { store, factory } = acme();
+  const { sorter } = sorterOf(store, factory);
+  await sorter.sort();
+  const made: string[] = [];
+  const moved: [number, string][] = [];
+  let stage = "todo";
+  const cards = (): Cards =>
+    ({
+      create: (_title: string, body: string) => {
+        made.push(body);
+        return Promise.resolve({ number: 77 });
+      },
+      show: () => Promise.resolve({ stage }),
+      move: (number: number, to: string) => {
+        moved.push([number, to]);
+        return Promise.resolve();
+      },
+    }) as unknown as Cards;
+  await sorter.handOff("G-1", cards);
+  assert.match(made[0] ?? "", /Nobody has seen this one happen yet/);
+  const done = sorter.view().done.at(-1);
+  assert.ok(done?.takeBack);
+  stage = "doing";
+  await assert.rejects(
+    takeBack(done.at ?? "", { store, cards }),
+    /worked on already/,
+  );
+  stage = "todo";
+  await takeBack(done.at ?? "", { store, cards });
+  assert.deepEqual(moved, [[77, "backlog"]]);
+  const [first, second] = store.sorting().groups;
+  // Back first, as it stood, now with its card as its ticket.
+  assert.ok(first);
+  assert.deepEqual(
+    [first.id, first.ticket?.number, second?.id],
+    ["G-1", 77, "G-2"],
+  );
+  assert.ok(
+    first.signals.every((id) => store.get("signals", id)?.status === "new"),
+  );
+  assert.equal(sorter.view().done.length, 0);
 });

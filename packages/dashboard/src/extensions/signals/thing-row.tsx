@@ -1,8 +1,8 @@
 // A ticket in the list: the round icon of its type, its title, one line, one
-// button (Hand off, Yes, do it, or Explore) and dismiss. It opens in place
-// (thing-open.tsx). Dragged, it moves into Next, between groups and into
-// another order; without a mouse, Alt with the arrow keys moves it up or down
-// while its title has the focus.
+// slim button (Fix, Build or Explore) and dismiss. It opens in place
+// (thing-open.tsx). Dragged, it moves between groups and into another order;
+// without a mouse, Alt with the arrow keys moves it up or down while its
+// title has the focus. A ticket given to Bolt stays, saying so.
 
 import { X } from "lucide-react";
 import type { DragEvent, KeyboardEvent, Ref } from "react";
@@ -13,22 +13,23 @@ import type { SortGroup } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
 import { MainButton } from "./main-button";
-import { ThingOpen, type Around } from "./thing-open";
+import { KoboldFaceOf } from "./sieve-bits";
+import { ThingOpen, type Around, type WithBolt } from "./thing-open";
 import { TypeIcon } from "./thing-type";
 import { allowDrop, dragged, DRAGGED } from "./ticket-group";
 import { TryOutHintPill } from "./try-out-hint";
 import { useAskedOpen, useShownWhenAsked } from "./use-asked-open";
 import { type Doing, useThingAct } from "./use-thing-act";
+import { wouldOf } from "./way-out";
 
-// The one line under the title: why Sieve suggests it next, else what it says.
-const lineOf = (group: SortGroup, next: boolean): string =>
-  (next && group.nextWhy) || group.about || group.why;
+// The one line under the title: what Sieve would do, else what it says.
+const lineOf = (group: SortGroup): string =>
+  wouldOf(group) ?? (group.about || group.why);
 
 function ThingWords({
   group,
-  next,
   open,
-}: Readonly<{ group: SortGroup; next: boolean; open: boolean }>) {
+}: Readonly<{ group: SortGroup; open: boolean }>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
@@ -45,7 +46,7 @@ function ThingWords({
       </span>
       {!open && (
         <span className="line-clamp-1 text-[13px] break-words text-muted-foreground">
-          {lineOf(group, next)}
+          {lineOf(group)}
         </span>
       )}
       {group.again && (
@@ -62,11 +63,6 @@ function ThingWords({
       {group.recurs?.length && (
         <span className="block text-[12.5px] text-muted-foreground">
           {t("signals.sieve.recurring", { count: group.recurs.length })}
-        </span>
-      )}
-      {group.waits && group.waits !== "notOnBoard" && (
-        <span className="block text-[12.5px] text-muted-foreground">
-          {t(`signals.sieve.waits.${group.waits}`)}
         </span>
       )}
       {group.failed && (
@@ -111,10 +107,10 @@ function Dismiss({
 // What makes a row draggable, and a place to drop another one before it.
 const dragProps = (
   group: SortGroup,
-  open: boolean,
+  still: boolean,
   onPlaceBefore: (ticket: string) => void,
 ) => ({
-  draggable: !open,
+  draggable: !still,
   onDragStart: (event: DragEvent) => {
     event.dataTransfer.setData(DRAGGED, group.id);
     event.dataTransfer.effectAllowed = "move" as const;
@@ -158,8 +154,47 @@ function TitleButton({
       onKeyDown={onKeyDown}
       className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
     >
-      <ThingWords group={group} next={around.next} open={open} />
+      <ThingWords group={group} open={open} />
     </button>
+  );
+}
+
+// The button and the X, or that Bolt has it.
+function RowEnd({
+  group,
+  acting,
+  withBolt,
+}: Readonly<{
+  group: SortGroup;
+  acting: ReturnType<typeof useThingAct>;
+  withBolt: boolean;
+}>) {
+  const t = useTranslation().t;
+  const { busy, doing, leaving, act } = acting;
+  if (withBolt)
+    return (
+      <span className="inline-flex h-7 flex-none items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <KoboldFaceOf who="builder" size={18} />
+        <span className="max-sm:sr-only">{t("signals.sieve.withBolt")}</span>
+      </span>
+    );
+  return (
+    <>
+      <MainButton
+        group={group}
+        doing={doing}
+        disabled={busy || leaving}
+        quiet
+        act={act}
+      />
+      <Dismiss
+        doing={doing}
+        disabled={busy || leaving}
+        onClick={() => {
+          act("dismiss");
+        }}
+      />
+    </>
   );
 }
 
@@ -169,6 +204,7 @@ export function ThingRow({
   working,
   around,
   asked,
+  withBolt,
   onShown,
   onSaid,
 }: Readonly<{
@@ -179,26 +215,28 @@ export function ThingRow({
   around: Around;
   // Asked for from elsewhere on the page: it opens and comes into view.
   asked: boolean;
+  // Bolt has it: it stays where it was, saying so.
+  withBolt?: WithBolt;
   onShown: () => void;
   onSaid: (said: string) => void;
 }>) {
   const [open, setOpen] = useAskedOpen(false, asked);
   const title = useShownWhenAsked(asked, onShown);
-  const acting = useThingAct(group, working, onSaid);
-  const { busy, doing, leaving, act } = acting;
+  const acting = useThingAct(group, working, onSaid, withBolt !== undefined);
   const { onPlaceBefore } = around;
+  const still = open || withBolt !== undefined;
   return (
     <article
       aria-label={group.title}
-      {...dragProps(group, open, onPlaceBefore)}
+      {...dragProps(group, still, onPlaceBefore)}
       className={cn(
         "bg-panel",
-        !open && "cursor-grab",
-        leaving && "animate-thing-out",
+        !still && "cursor-grab",
+        acting.leaving && "animate-thing-out",
       )}
     >
-      <div className="flex items-center gap-3 py-[11px] pr-2.5 pl-3.5">
-        <span className="flex-none">
+      <div className="flex items-center gap-1 py-[11px] pr-2.5 pl-3.5">
+        <span className="mr-2 flex-none">
           <TypeIcon type={group.type} />
         </span>
         <TitleButton
@@ -211,22 +249,11 @@ export function ThingRow({
           }}
         />
         {!open && (
-          <>
-            <MainButton
-              group={group}
-              doing={doing}
-              disabled={busy || leaving}
-              tone="grey"
-              act={act}
-            />
-            <Dismiss
-              doing={doing}
-              disabled={busy || leaving}
-              onClick={() => {
-                act("dismiss");
-              }}
-            />
-          </>
+          <RowEnd
+            group={group}
+            acting={acting}
+            withBolt={withBolt !== undefined}
+          />
         )}
       </div>
       {open && (
@@ -234,7 +261,7 @@ export function ThingRow({
           group={group}
           signals={signals}
           acting={acting}
-          around={around}
+          withBolt={withBolt}
         />
       )}
     </article>

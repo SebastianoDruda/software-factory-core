@@ -53,7 +53,11 @@ const kit = defineKit({
 export const available = { kits: [kit], extensions: [] };
 
 // `commands`: what the product's own product.json says (its prepare, say).
-export async function project(commands: Record<string, string> = {}) {
+export async function project(
+  commands: Record<string, string> = {},
+  // More of the product's description.
+  more: Record<string, unknown> = {},
+) {
   const folder = mkdtempSync(join(tmpdir(), "builder-"));
   const source = join(folder, "project");
   await run("git", ["init", "--quiet", "--bare", join(folder, "origin.git")]);
@@ -83,6 +87,7 @@ export async function project(commands: Record<string, string> = {}) {
       kind: "web-app",
       about: "The app.",
       commands,
+      ...more,
     }),
   );
   write("app/README.md", "The app\n");

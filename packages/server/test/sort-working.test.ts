@@ -73,6 +73,7 @@ const shown = (sorter: Sorter, store: KobbleStore) =>
       personas: [],
       tests: [],
       column: () => null,
+      started: () => false,
       sorting: sorter.view(),
       interviews: [],
     },

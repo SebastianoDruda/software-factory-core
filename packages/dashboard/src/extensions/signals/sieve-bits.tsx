@@ -7,10 +7,19 @@ import { useTranslation } from "react-i18next";
 import type { SignalRow } from "@/api/client";
 import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
-import { KOBOLDS } from "@/lib/kobolds";
+import { KOBOLDS, type KoboldId, memberOf } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
 const sieve = KOBOLDS.find((kobold) => kobold.id === "sorter");
+
+// A kobold's face, small: who a button is about.
+export function KoboldFaceOf({
+  who,
+  size,
+}: Readonly<{ who: KoboldId; size: number }>) {
+  const kobold = memberOf(who);
+  return <KoboldHead size={size} hat={kobold.hat} color={kobold.color} />;
+}
 
 // Sieve in a round tile, 32px: only in the stack of new signals.
 export function SieveFace() {
@@ -46,9 +55,9 @@ export function BacklogFrom({
   );
 }
 
-// How a pill looks: soft grey for the one to press first (Hand off, Yes),
-// white with an outline for the other (Explore, No), and blue only for what
-// starts Sieve's work or adds something to the page.
+// How a pill looks: soft grey for the one to press first (Yes), white with an
+// outline for the other (No), and blue only for what starts Sieve's work or
+// adds something to the page.
 export type PillTone = "grey" | "outline" | "blue";
 
 export const PILL_TONE: Record<PillTone, string> = {

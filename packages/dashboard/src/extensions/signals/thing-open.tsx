@@ -1,71 +1,57 @@
-// A ticket opened in place: its text, "What people said (n)" with source and
-// version, what Sieve proposes (merge, split or rename, each with Yes and No:
-// nothing changes until the team says Yes), and the buttons: the way out, Do
-// this next or Not now, Edit and Dismiss. Without the signals on this
-// computer, the words are not there: only how many there are.
+// A ticket opened in place: its description, what Sieve would do, then one
+// button that says who does what and, quietly at the right, what is rarely
+// needed. What people said is folded under it. A ticket given to Bolt says
+// so instead, with Take back while Bolt has not started. Without the signals
+// on this computer, the words are not there: only how many there are.
 
-import { Check, Pencil, Play, Square, X } from "lucide-react";
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Check, Play, Square, Undo2, X } from "lucide-react";
+import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import type { SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
 import { Markdown } from "@/components/markdown";
 import { SourceIcon } from "@/components/page-bits";
+import { Button } from "@/components/ui/button";
 import { issueWords } from "@/lib/signals-view";
 
-import { BacklogFrom, PillButton } from "./sieve-bits";
+import { BacklogFrom, KoboldFaceOf, PillButton } from "./sieve-bits";
 import { MainButton } from "./main-button";
 import { Would } from "./would";
-import { TicketEdit } from "./ticket-edit";
 import { placeOf, voiceOf, whenOf } from "./thing-groups";
 import { TryOutResult } from "./try-out-result";
 import { tryOutButton } from "./try-out-words";
 import type { ThingActing } from "./use-thing-act";
+import { wayOf } from "./way-out";
 
 // What a row needs from the list it is in.
 export type Around = {
-  // It is in Next.
-  next: boolean;
-  topics: string[];
-  onNext: (into: boolean) => void;
   onPlaceBefore: (ticket: string) => void;
   onStep: (step: -1 | 1) => void;
-  onEdit: (title: string, detail: string, topic: string) => Promise<boolean>;
 };
+
+// A ticket Bolt has now: take back, while it is still possible.
+export type WithBolt = { takeBack: (() => void) | null };
 
 export function ThingOpen({
   group,
   signals,
   acting,
-  around,
+  withBolt,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
   // The row's own (use-thing-act.ts), so one press at a time.
   acting: ThingActing;
-  around: Around;
+  withBolt?: WithBolt;
 }>) {
   const t = useTranslation().t;
-  const [editing, setEditing] = useState(false);
-  if (editing)
-    return (
-      <div className="px-4 pb-4 sm:pl-[58px]">
-        <TicketEdit
-          group={group}
-          topics={around.topics}
-          onSave={around.onEdit}
-          onDone={() => {
-            setEditing(false);
-          }}
-        />
-      </div>
-    );
   return (
-    <div className="grid gap-2.5 px-4 pb-4 sm:pl-[58px]">
+    <div className="grid gap-3 px-4 pb-4 sm:pl-[58px]">
       <div className="text-[14px] leading-relaxed break-words">
         <Markdown text={group.detail || group.why} />
       </div>
+      <Would group={group} />
       {group.ticket?.number != null && group.ticket.url && (
         <a
           href={group.ticket.url}
@@ -76,23 +62,59 @@ export function ThingOpen({
           {t("signals.sieve.board.number", { number: group.ticket.number })}
         </a>
       )}
-      {group.card !== null && (
+      {group.card !== null && !withBolt && (
         <p className="m-0 text-[13px] text-muted-foreground">
           {t("signals.sieve.alreadyOn", { number: group.card })}
         </p>
       )}
+      {withBolt ? (
+        <Given withBolt={withBolt} />
+      ) : (
+        <>
+          {group.type === "bug" && (
+            <TryOutResult group={group} acting={acting} />
+          )}
+          <Proposals group={group} acting={acting} />
+          <Foot group={group} acting={acting} />
+        </>
+      )}
       <Said group={group} signals={signals} />
-      {group.type === "bug" && <TryOutResult group={group} acting={acting} />}
-      <Proposals group={group} acting={acting} />
-      <Would group={group} />
-      <Foot
-        group={group}
-        acting={acting}
-        around={around}
-        onEdit={() => {
-          setEditing(true);
-        }}
-      />
+    </div>
+  );
+}
+
+function Given({ withBolt }: Readonly<{ withBolt: WithBolt }>) {
+  const t = useTranslation().t;
+  return (
+    <div
+      role="status"
+      className="flex min-h-8 flex-wrap items-center gap-2 text-[13.5px]"
+    >
+      <KoboldFaceOf who="builder" size={22} />
+      <span>
+        <Trans
+          i18nKey="signals.sieve.boltHas"
+          components={{
+            page: (
+              <Link
+                to="/factory"
+                className="font-medium text-blue underline underline-offset-2"
+              />
+            ),
+          }}
+        />
+      </span>
+      {withBolt.takeBack && (
+        <Button
+          size="pill-sm"
+          variant="ghost"
+          className="text-muted-foreground"
+          onClick={withBolt.takeBack}
+        >
+          <Undo2 aria-hidden />
+          {t("signals.sieve.takeBack")}
+        </Button>
+      )}
     </div>
   );
 }
@@ -176,80 +198,63 @@ function Proposals({
   ));
 }
 
+// One main button, "Explore first" beside it, and at the right end what is
+// rarely needed. On a phone the right ones stand on a line of their own.
 function Foot({
   group,
   acting,
-  around,
-  onEdit,
-}: Readonly<{
-  group: SortGroup;
-  acting: ThingActing;
-  around: Around;
-  onEdit: () => void;
-}>) {
+}: Readonly<{ group: SortGroup; acting: ThingActing }>) {
   const t = useTranslation().t;
   const { busy, doing, act } = acting;
   const tryOut = tryOutButton(group);
   return (
-    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-      <MainButton
-        group={group}
-        doing={doing}
-        disabled={busy}
-        tone="blue"
-        act={act}
-      />
-      <PillButton
-        tone="outline"
-        disabled={busy}
-        onClick={() => {
-          around.onNext(!around.next);
-        }}
-      >
-        {around.next ? t("signals.sieve.notNow") : t("signals.sieve.doNext")}
-      </PillButton>
-      {group.way !== "open" && group.type === "bug" && (
-        <PillButton
-          tone="outline"
+    <div className="flex flex-wrap items-center gap-2">
+      <MainButton group={group} doing={doing} disabled={busy} act={act} />
+      {wayOf(group) !== "open" && (
+        <Button
+          size="pill-sm"
+          variant="ring"
           disabled={busy}
           onClick={() => {
             act("explore");
           }}
         >
-          {t("signals.sieve.explore")}
-        </PillButton>
+          <KoboldFaceOf who="explorer" size={18} />
+          {t("signals.sieve.exploreFirst")}
+        </Button>
       )}
-      {tryOut && (
-        <PillButton
-          tone="outline"
+      <span className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full">
+        {tryOut && (
+          <Button
+            size="pill-sm"
+            variant="ghost"
+            className="text-muted-foreground"
+            disabled={busy}
+            onClick={() => {
+              act(tryOut.route);
+            }}
+          >
+            {tryOut.words === "stop" ? (
+              <Square aria-hidden />
+            ) : (
+              <Play aria-hidden />
+            )}
+            {t(`signals.sieve.tryOut.${tryOut.words}`)}
+          </Button>
+        )}
+        <Button
+          size="pill-sm"
+          variant="secondary"
+          busy={doing === "dismiss"}
           disabled={busy}
           onClick={() => {
-            act(tryOut.route);
+            act("dismiss");
           }}
         >
-          {tryOut.words === "stop" ? (
-            <Square aria-hidden className="size-3" />
-          ) : (
-            <Play aria-hidden className="size-3" />
-          )}
-          {t(`signals.sieve.tryOut.${tryOut.words}`)}
-        </PillButton>
-      )}
-      <PillButton tone="outline" disabled={busy} onClick={onEdit}>
-        <Pencil aria-hidden className="size-3.5" />
-        {t("signals.sieve.edit")}
-      </PillButton>
-      <span className="flex-1" />
-      <PillButton
-        tone="outline"
-        busy={doing === "dismiss"}
-        disabled={busy}
-        onClick={() => {
-          act("dismiss");
-        }}
-      >
-        {t("signals.sieve.menu.dismiss")}
-      </PillButton>
+          <X aria-hidden />
+          {t("signals.sieve.menu.dismiss")}
+        </Button>
+      </span>
     </div>
   );
 }

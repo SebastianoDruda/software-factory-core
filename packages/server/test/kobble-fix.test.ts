@@ -128,6 +128,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
         personas: plugs.personas.all(),
         tests: plugs.tests.now(),
         column: (issue) => columnOf(issue, work),
+        started: () => false,
         interviews: [],
         sorting: {
           sorting: false,
@@ -141,6 +142,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
               title: "Basket",
               column: null,
               back: false,
+              takeBack: false,
             },
             {
               did: "added",
@@ -148,10 +150,10 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
               title: "Basket",
               column: null,
               back: false,
+              takeBack: false,
             },
           ],
           unsorted: [],
-          next: [],
           icons: {},
           putAway: [],
           doing: null,

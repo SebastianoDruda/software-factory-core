@@ -1,7 +1,6 @@
-// "Handed off and finished", folded at the end: each ticket with where it went
-// (a dismissed one can be put back, and one
-// that went by itself in the past taken back), and the signals Sieve put away, each
-// with why and a way back.
+// "Passed on and finished", folded at the end: each ticket with where it went
+// (a dismissed one can be put back, and a card Bolt has not started taken
+// back), and the signals Sieve put away, each with why and a way back.
 
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
@@ -51,7 +50,7 @@ function DoneRow({
     <li className="flex flex-wrap items-center gap-x-3 py-1.5">
       <span className="min-w-0 flex-1 break-words">{one.title}</span>
       <DoneWhere one={one} />
-      {one.auto && one.at && (
+      {one.takeBack && one.at && (
         <button
           type="button"
           className={LINK}

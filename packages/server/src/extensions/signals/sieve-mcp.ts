@@ -47,7 +47,6 @@ const TICKET = {
   exploration: z.string().optional().describe("X-1: the one about the same."),
   again: z.string().optional().describe("D-1: the dismissed one, heard again."),
   icon: z.enum(GROUP_ICONS).optional().describe("For a new group."),
-  next: z.string().optional().describe("Suggest it for Next: why, in a line."),
 };
 
 export function sieveServer(deps: SieveDeps): McpServer {

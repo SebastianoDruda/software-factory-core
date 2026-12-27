@@ -11,8 +11,8 @@ import {
 import { group } from "./try-out-fixture.ts";
 import { acme } from "./sort-fixture.ts";
 
-// What a person does with the tickets: edit, plan next, drag, move a signal
-// and put back.
+// What a person does with the tickets: edit, drag, move a signal and put
+// back.
 
 function setup() {
   const { store } = acme();
@@ -30,7 +30,7 @@ function setup() {
 
 const groups = (store: ReturnType<typeof setup>) => store.sorting().groups;
 
-test("an edit and Next make a ticket the person's; out of Next it takes its new group", () => {
+test("an edit and a move make a ticket the person's; it takes its new group and place", () => {
   const store = setup();
   editTicket(store, "G-1", { title: "Mine", detail: "First.\n\nSecond." });
   assert.partialDeepStrictEqual(groups(store)[0], {
@@ -41,16 +41,12 @@ test("an edit and Next make a ticket the person's; out of Next it takes its new 
   assert.throws(() => {
     editTicket(store, "G-1", { title: " " });
   }, /needs a title/);
-  placeTicket(store, "G-2", { next: true, before: null });
-  placeTicket(store, "G-1", { next: true, before: "G-2" });
-  assert.deepEqual(store.sorting().next, ["G-1", "G-2"]);
-  placeTicket(store, "G-2", { next: false, topic: "Basket", before: "G-1" });
-  assert.deepEqual(store.sorting().next, ["G-1"]);
+  placeTicket(store, "G-2", { topic: "Basket", before: "G-1" });
   assert.deepEqual(
-    groups(store).map((one) => [one.id, one.topic]),
+    groups(store).map((one) => [one.id, one.topic, one.moved]),
     [
-      ["G-2", "Basket"],
-      ["G-1", "Basket"],
+      ["G-2", "Basket", true],
+      ["G-1", "Basket", true],
     ],
   );
 });

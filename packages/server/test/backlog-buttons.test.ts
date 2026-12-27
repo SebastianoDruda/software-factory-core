@@ -71,7 +71,11 @@ test("Hand off moves the issue itself to To do, with no plan: no new card", asyn
       return Promise.reject(new Error("No new card."));
     },
   }));
-  assert.deepEqual(done, { did: "card", id: "#7", title: "Gloves" });
+  assert.partialDeepStrictEqual(done, {
+    did: "card",
+    id: "#7",
+    title: "Gloves",
+  });
   assert.deepEqual(made, []);
   assert.deepEqual(calls.plans, []);
   assert.deepEqual(calls.moved, [[7, "todo"]]);
@@ -87,7 +91,11 @@ test("with several issues in one thing, the oldest is the card and the others ar
     { extra: true },
   );
   const done = await sorter.handOff("G-1", () => cards);
-  assert.deepEqual(done, { did: "card", id: "#7", title: "Gloves" });
+  assert.partialDeepStrictEqual(done, {
+    did: "card",
+    id: "#7",
+    title: "Gloves",
+  });
   assert.deepEqual(calls.moved, [[7, "todo"]]);
   assert.deepEqual(calls.closed, [
     [9, "not-needed"],

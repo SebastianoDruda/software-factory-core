@@ -1,6 +1,5 @@
-// A folding group of tickets: its icon, name and count, an action at the
-// right end when there is one, and the rows in one box. A ticket dragged onto
-// the box goes to its end.
+// A folding group of tickets: its icon, name and count, and the rows in one
+// box. A ticket dragged onto the box goes to its end.
 
 import { ChevronDown } from "lucide-react";
 import { type DragEvent, type ReactNode, useId } from "react";
@@ -23,8 +22,6 @@ export function TicketGroup({
   icon,
   title,
   count,
-  action,
-  next = false,
   asked,
   onDrop,
   children,
@@ -32,9 +29,6 @@ export function TicketGroup({
   icon: ReactNode;
   title: string;
   count: number;
-  action?: ReactNode;
-  // The team's plan, set apart a little.
-  next?: boolean;
   // One of its tickets is asked for: it unfolds.
   asked: boolean;
   onDrop: (ticket: string) => void;
@@ -67,7 +61,6 @@ export function TicketGroup({
             )}
           />
         </button>
-        {action && <span className="ml-auto flex-none">{action}</span>}
       </div>
       <div
         id={id}
@@ -77,10 +70,7 @@ export function TicketGroup({
           const ticket = dragged(event);
           if (ticket) onDrop(ticket);
         }}
-        className={cn(
-          "divide-y divide-line-soft overflow-hidden rounded-[14px] border border-border bg-panel",
-          next && "border-[#c3cdf4] shadow-[0_8px_24px_-20px_var(--blue)]",
-        )}
+        className="divide-y divide-line-soft overflow-hidden rounded-[14px] border border-border bg-panel"
       >
         {children}
       </div>
