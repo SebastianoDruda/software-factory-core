@@ -25,6 +25,7 @@ its change and leaves the rest to All tests:
 
 Everything that tests on the computer shares them
 ([decision 1163](../../../../decisions/1163-tests-run-where-they-find-something.md)):
-a check alone gets most cores, several get their part, and some cores and
-memory always stay free. Kobble's test files each wait for a permit; Vitest is
+a check alone runs as many test files as the computer has cores, several get
+their part, and memory stays free. A test file mostly waits, so most cores
+stay free too. Kobble's test files each wait for a permit; Vitest is
 told its part (`VITEST_MAX_WORKERS`) when a check starts while others run.

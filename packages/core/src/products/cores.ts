@@ -2,9 +2,10 @@
 // 1163). A permit is a file naming the process that holds it, in one folder
 // for the whole computer: a test file takes one before it runs and gives it
 // back when it ends, so a check alone gets all of them and several get their
-// part, worked out again each time one begins or ends. Some cores and memory
-// are never given out, for the person at the computer and the agents'
-// browsers.
+// part, worked out again each time one begins or ends. As many as the computer
+// has cores: a test file mostly waits (git, servers) and uses about a third of
+// one, so most cores stay free for the person at the computer and the agents'
+// browsers, and memory is kept for them.
 
 import { randomUUID } from "node:crypto";
 import {
@@ -35,9 +36,8 @@ export function coreSlots(
   cores = availableParallelism(),
   memory = totalmem(),
 ): number {
-  const kept = Math.max(2, Math.ceil(cores / 4));
   const byMemory = Math.floor((memory - KEPT_MEMORY) / EACH_MEMORY);
-  return Math.max(1, Math.min(cores - kept, byMemory));
+  return Math.max(1, Math.min(cores, byMemory));
 }
 
 // A check that is running, until it is given back.

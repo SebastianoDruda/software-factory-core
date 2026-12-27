@@ -10,9 +10,9 @@ import { coreSlots, holdCheck, sharedWorkers, takeCore } from "../src/index.ts";
 
 const GB = 2 ** 30;
 
-test("some cores and memory stay free for the person", () => {
-  assert.equal(coreSlots(12, 32 * GB), 9);
-  assert.equal(coreSlots(32, 64 * GB), 24);
+test("as many test files as cores, with memory kept for the person", () => {
+  assert.equal(coreSlots(12, 32 * GB), 12);
+  assert.equal(coreSlots(32, 64 * GB), 32);
   assert.equal(coreSlots(32, 16 * GB), 8);
   assert.equal(coreSlots(2, 8 * GB), 1);
 });

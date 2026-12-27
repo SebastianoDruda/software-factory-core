@@ -29,8 +29,9 @@ and the docs following the code. The pre-push hook runs it; the pre-commit
 hook checks the format of what is staged.
 
 The full run (`npm test`, `npm run test:coverage`: `scripts/test.mjs`) runs
-the test files side by side, each in a process of its own: at most 4 at once,
-and never more than half the computer's cores. Test files therefore share
+the test files side by side, each in a process of its own, as many at once as
+the computer has [free cores](../features/factory/checks/near-tests-and-cores.md),
+shared with every other run on it. Test files therefore share
 nothing on the computer. A test that names a port beforehand takes it from
 `scripts/test-ports.ts`, which holds it for the test's process, so no other
 file and no second run gets it; each process also has copy places of its own.
