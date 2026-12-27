@@ -5,7 +5,7 @@
 // about it is asked in the talk.
 
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -28,8 +28,12 @@ export function Acts({
   const t = useTranslation().t;
   const [keeping, setKeeping] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const act = (what: "do" | "keep", more: object = {}) =>
-    post(`/api/kobble/explorations/expert/${what}`, {
+  // A double press sends once: the second one would only be refused.
+  const sent = useRef(false);
+  const act = (what: "do" | "keep", more: object = {}) => {
+    if (sent.current) return;
+    sent.current = true;
+    void post(`/api/kobble/explorations/expert/${what}`, {
       id,
       point: point.id,
       ...more,
@@ -38,9 +42,11 @@ export function Acts({
         setProblem(null);
       },
       (error: unknown) => {
+        sent.current = false;
         setProblem(messageOf(error));
       },
     );
+  };
   const open = point.state === "open";
   return (
     <div className="grid gap-1.5">
@@ -49,7 +55,7 @@ export function Acts({
           <Button
             size="pill-sm"
             onClick={() => {
-              void act("do");
+              act("do");
             }}
           >
             <Check aria-hidden />
@@ -81,7 +87,7 @@ export function Acts({
       {open && keeping && (
         <Keep
           onKeep={(reason) => {
-            void act("keep", reason ? { reason } : {});
+            act("keep", reason ? { reason } : {});
           }}
         />
       )}

@@ -58,6 +58,12 @@ function PointSaid({
   const decided = point.state !== "open" && !working;
   const title = useTitle(page, point);
   const line = useDecidedLine(point);
+  // Once it is decided the box folds to its one line, by itself.
+  const [was, setWas] = useState(point.state);
+  if (was !== point.state) {
+    setWas(point.state);
+    if (decided) setOpen(false);
+  }
   const toggle = () => {
     if (!open && thing) show(thing);
     setOpen((now) => !now);
@@ -134,7 +140,6 @@ function PointBody({
   const touched = point.work?.find((one) => one.thing)?.thing;
   return (
     <div className="grid gap-3 pt-1 pb-1 text-[13.5px] leading-relaxed text-foreground">
-      <AskedLine asked={point.asked} />
       <p>
         {hole} {point.change ?? point.todo}
       </p>
@@ -146,6 +151,7 @@ function PointBody({
       )}
       {why && (
         <div className="grid gap-2 border-t border-[#6d4ad8]/15 pt-3 text-[13px]">
+          <AskedLine asked={point.asked} />
           <Why text={[more, point.why].filter(Boolean).join(" ")} />
           {point.preview && <Preview preview={point.preview} />}
           <OldBasis point={point} />
@@ -155,6 +161,7 @@ function PointBody({
         </div>
       )}
       <Acts
+        key={point.state}
         id={page.exploration.id}
         point={point}
         why={why}
