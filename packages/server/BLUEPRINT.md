@@ -27,13 +27,21 @@
 
 ## What must always work
 
-- What comes into Signals is kept, sorted and handed off to the board
-  (`sieve`, `backlog-buttons` tests).
-- A card in To do is built and comes to Review (`builder` tests).
-- A reviewed card is merged into main (`merge-job` tests).
-- A new project gets through setup (`setup-coach` tests).
+What the page and the commands rely on, each with its test.
+
+- What comes into Signals is kept, sorted and handed off to the board, and so
+  is an exploration, never twice (`test/sieve.test.ts`,
+  `test/backlog-buttons.test.ts`, `test/hand-off-on-board.test.ts`).
+- A card in To do is built, checked and waits in Review
+  (`test/builder.test.ts`).
+- A reviewed card is merged into main (`test/merge-job.test.ts`).
+- A new project gets through setup (`test/setup-coach.test.ts`).
 - Another app reads and changes a project's work over the app API
-  (`app-api` tests).
+  (`test/app-api.test.ts`).
+- Shipping makes the release the page showed, with its notes, and runs the
+  project's release hook at its tag, which reports failure and can run again (`test/releases.test.ts`, `test/release-hook.test.ts`).
+- Buttons are pressed only by the factory's page or the owner
+  (`test/owner-token.test.ts`).
 
 ## Layout
 
@@ -66,8 +74,8 @@ Tests may import any of it.
 
 ## Plugs and records
 
-Which extension offers which plug, who uses it and which records sit behind
-it: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+Who offers and uses each plug and slot, and who owns each record collection: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+An extension alone reads and writes its own records.
 
 ## The TypeScript package kit's rules
 
@@ -93,6 +101,7 @@ it: [plugs and slots](../../docs/reference/plugs-and-slots.md).
 | A link's title and preview       | **open-graph-scraper** (`open-graph-scraper`)         | reads the page's Open Graph tags, refusing private nets  |
 | A theme's colours and its CSS    | **culori** (`culori`), **PostCSS** (`postcss`)        | reading colours and contrast, and parsing CSS            |
 | The core, kits and their checks  | the repository's own packages (`@software-factory/*`) | the factory's core, shared with every company            |
+| Reading GitHub's workflow files  | **yaml** (`yaml`)                                     | the widely used YAML parser                              |
 | A QR code for the page's address | **uqr** (`uqr`)                                       | small, no dependencies, draws the code as plain data     |
 | Pictures of a running page       | **Playwright** (`playwright-core`)                    | holds motion still; downloads no browser of its own      |
 

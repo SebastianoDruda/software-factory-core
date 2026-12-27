@@ -35,6 +35,6 @@
 - Tickets made before this get their line the next time Sieve goes through, which you start when new signals are there. Tickets that are doubled already stay as they are.
 - On a card that exists already, the suggestion arrives in a comment under your name, headed "Sieve's suggestion".
 - On Kobble's public board, a post with the same title gets a thumbs up instead of a second issue. GitHub counts one thumbs up per account, so repeat sightings from one computer don't raise it further; they are counted on the finding here.
-- Kobble's server had no "What must always work" list. Five journeys are drafted in `packages/server/BLUEPRINT.md`; please check they are the right ones. Its plugs table now lives only in `docs/reference/plugs-and-slots.md`, to keep the page within its size limit.
+- Kobble's server had no "What must always work" list. This card drafted one, and main drafted another meanwhile. `packages/server/BLUEPRINT.md` now holds seven journeys covering both; please check they are the right ones. Its plugs table now lives only in `docs/reference/plugs-and-slots.md`, to keep the page within its size limit.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
