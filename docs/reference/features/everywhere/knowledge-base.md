@@ -33,7 +33,9 @@ line with what it built before each pull request.
   to split it, and a page with a paragraph over 70 words gets one to say it
   shorter. A hint fails nothing.
 - **Page size:** a page that grows past 1200 words is refused at the commit
-  (`software-factory check-size`). The builder runs that check
+  (`software-factory check-size`). A longer page
+  may stay, or move to another folder, as long as it doesn't grow (the trail
+  of links at its top doesn't count then). The builder runs that check
   on what it commits, and puts a lesson whose page is full
   on a new topic page listed in the lessons index.
 - **Folders and overviews:** pages may sit in folders. An `index.md` with the
