@@ -29,7 +29,7 @@ import { planReading } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { hasMemory } from "../../memory/files.ts";
 import { productPicture } from "./product-picture.ts";
-import { namesALetter, type NamedRule, ruleOf } from "./expert-rules.ts";
+import { namesALetter } from "./expert-rules.ts";
 
 // What it is asked: by the team (@Expert), or by Doodle, on the team's word
 // or at a moment its own SKILL.md names.
@@ -184,24 +184,14 @@ const answerSchema = z.object({
   point: z
     .object({
       area,
+      title: words,
       what: words,
       todo: words,
-      change: words.nullish(),
-      preview: z.object({ title: words, diagram: words }).nullish(),
+      after: z.string().nullish(),
       why: words,
-      rule: z
-        .union([
-          z.string(),
-          z.object({
-            name: z.string().nullish(),
-            says: z.string().nullish(),
-            link: z.string().nullish(),
-          }),
-        ])
-        .nullish(),
-      steps: z.array(z.string()).nullish(),
       on: z.string().nullish(),
-      source: z.string().nullish(),
+      // Nothing for Do it to change: it only says so.
+      remark: z.boolean().nullish(),
     })
     .nullable(),
   options: z
@@ -223,45 +213,15 @@ export function readAnswer(text: string): ExpertAnswer | null {
   return parsed.success ? parsed.data : null;
 }
 
-// What to tell it when its point fits but breaks how a point is said: no
-// principle with a page to read it up, or a prototype named by its letter;
+// What to tell it when its point fits but names a prototype by its letter;
 // null when it is fine.
 export function pointProblem(text: string): string | null {
   const point = readAnswer(text)?.point;
   if (!point) return null;
-  const problems = unfounded(point);
-  return problems.length > 0
-    ? `Say the same point again, ending with the same JSON block, fixed: ${problems.join("; ")}.`
+  const said = [point.title, point.what, point.todo, point.after ?? ""];
+  return [...said, point.why].some(namesALetter)
+    ? 'Say the same point again, ending with the same JSON block, fixed: never name a prototype by its letter ("A", "prototype B"): say "the prototype", or what it shows.'
     : null;
-}
-
-type PointWords = {
-  what: string;
-  todo: string;
-  change?: string | null;
-  why: string;
-  steps?: string[] | null;
-  rule?: NamedRule | null;
-};
-
-function unfounded(point: PointWords): string[] {
-  const problems: string[] = [];
-  if (!ruleOf(point.rule))
-    problems.push(
-      "`rule` must name the established principle it rests on, with its `name`, what it `says` in plain words and a `link` (look it up online) where the team can read it up; without one, post no point",
-    );
-  const words = [
-    point.what,
-    point.todo,
-    point.change ?? "",
-    point.why,
-    ...(point.steps ?? []),
-  ];
-  if (words.some(namesALetter))
-    problems.push(
-      'never name a prototype by its letter ("A", "prototype B"): say "the prototype", or what it shows',
-    );
-  return problems;
 }
 
 // The JSON an agent ended its answer with: the last fenced block, or from

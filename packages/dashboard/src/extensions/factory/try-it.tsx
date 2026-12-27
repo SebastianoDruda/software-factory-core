@@ -2,25 +2,40 @@
 // (starting, running, why it could not start), under its button
 // (review-box.tsx).
 
-import { ExternalLink, LoaderCircle, Square } from "lucide-react";
+import { ExternalLink, LoaderCircle, RotateCcw, Square } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { TryItView } from "@/api/schemas/factory";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
+import { HaltBox } from "./halt-box";
 import type { TryIt } from "./use-try-it";
 
 // What the copy is doing, in words: while it starts the step it is on, once
 // it runs where, and when it could not start why.
 export function TryItStatus({ tryIt }: Readonly<{ tryIt: TryIt }>) {
+  const t = useTranslation().t;
   const { view, problem } = tryIt;
   const shown = problem ?? view?.problem ?? null;
   if (!shown && (view?.state ?? "idle") === "idle") return null;
   return (
     <div className="grid gap-2 text-[13px] break-words">
       <Progress tryIt={tryIt} view={view} />
-      <Trouble failed={view?.state === "failed"} text={shown} />
+      {view?.halt && !problem ? (
+        <HaltBox
+          halt={view.halt}
+          action={
+            <Button size="pill" variant="outline" onClick={tryIt.press}>
+              <RotateCcw aria-hidden />
+              {t("factory.halt.tryAgain")}
+            </Button>
+          }
+        />
+      ) : (
+        <Trouble failed={view?.state === "failed"} text={shown} />
+      )}
     </div>
   );
 }
@@ -33,7 +48,13 @@ function Progress({
   return (
     <>
       {view?.state === "starting" && (
-        <p role="status" className="flex items-center gap-2">
+        <p
+          role="status"
+          className={cn(
+            "flex items-center gap-2",
+            view.step === "download" && "text-muted-foreground",
+          )}
+        >
           <LoaderCircle aria-hidden className="size-4 flex-none animate-spin" />
           {t(`tryIt.step.${view.step ?? "copy"}`)}
         </p>

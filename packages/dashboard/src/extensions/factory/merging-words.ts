@@ -17,6 +17,7 @@ export function mergingWords(
       return t("factory.merging.settlingFiles", { count: files });
     return t(`factory.merging.${phase}`);
   }
+  if (merging.download) return t("factory.merging.download");
   if (after === undefined)
     return t(
       resolve

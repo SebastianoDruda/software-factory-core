@@ -6,6 +6,7 @@ import { run } from "@software-factory/core";
 
 import { readRuns } from "./build-runs.ts";
 import type { BoardCard } from "./decide.ts";
+import { halt, haltComment } from "./halt-note.ts";
 import { comparedWithChecked, keptPage } from "./merge-step.ts";
 import type { MergeParts } from "./merge-run.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
@@ -76,10 +77,7 @@ export async function noteLeft(
   if (card.stage === "doing") await options.cards.move(card.number, "review");
   await options.cards.comment(
     card.number,
-    markComment(
-      `Nothing was merged. ${why}. Press **Merge** to try again.`,
-      "failed",
-    ),
+    markComment(haltComment(halt("moved", "merge", why)), "halted"),
   );
 }
 

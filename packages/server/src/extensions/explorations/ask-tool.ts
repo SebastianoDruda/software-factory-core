@@ -62,7 +62,9 @@ export function addAskTool(server: McpServer, on: AskTool): void {
             }),
           )
           .optional()
-          .describe("answers: the taps, short enough to read at a glance."),
+          .describe(
+            "answers: the taps, each a name; a short line only when the name isn't enough.",
+          ),
         lines: z
           .array(z.string().min(1))
           .optional()

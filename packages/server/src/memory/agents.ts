@@ -45,9 +45,11 @@ const AFTER_WRITE =
 
 // An agent's rights with the memory and the design pages to write, for one
 // that only reads; as they were where there is no memory.
+// Kobble shows what `shown` agents write itself, so they are not told to say
+// it.
 export function writingMemory<
   T extends { tools?: string[]; writable?: string[]; afterWrite?: string },
->(project: string, rights: T): T {
+>(project: string, rights: T, shown = false): T {
   if (!hasMemory(project)) return rights;
   const places = [MEMORY_PATH, ...designPagesOf(project)].map((path) =>
     join(project, path),
@@ -56,14 +58,12 @@ export function writingMemory<
     ...rights,
     tools: [...new Set([...(rights.tools ?? []), "Edit", "Write"])],
     writable: [...(rights.writable ?? []), ...places],
-    afterWrite: AFTER_WRITE,
+    ...(shown ? {} : { afterWrite: AFTER_WRITE }),
   };
 }
 
 // Said with every message to an agent that keeps the memory as it talks: a
-// guide read at the start of a talk was not enough by itself. Words after a
-// quick question are not shown (coach/kept-steps.ts), so what was kept is
-// said first.
+// guide read at the start of a talk was not enough by itself.
 function memoryReminder(project: string): string[] {
   if (!hasMemory(project)) return [];
   return [
@@ -72,7 +72,8 @@ function memoryReminder(project: string): string[] {
     "- Before you write there or in a design page, open the files that could already say something about it, with your reading tools, never a command.",
     "- When their words go against a line about their people or business, ask which is right now in the question box, and leave that line until they answer. Then change it where it stands, the file's first line too.",
     "- Not liking something on a screen is worth keeping, also when they name the fix in the same message: keep what would help with the next one, then make the change.",
-    "- When something said is worth keeping, write it first and on its own, before any other tool that changes something, and say so at once, before you ask anything: “I'll remember that: …”. Words after a question box are not shown.",
+    "- When something said is worth keeping, write it first and on its own, before any other tool that changes something. Kobble shows them a small note with the line and a way to take it back: do not say it in your words.",
+    "- Only what needs a yes (a rule for everybody) is asked, as a question of its own, after the one that is open.",
     "- To take a whole file out, write it empty: it is then removed.)",
   ];
 }

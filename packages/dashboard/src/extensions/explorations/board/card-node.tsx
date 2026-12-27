@@ -1,5 +1,5 @@
-// A card with no type: its title, what is written on it, Bigger, the version
-// before when there is one, and, under the card taken, the ones put away. One
+// A card with no type: its tag and title, what is written on it, Bigger, the
+// version before when there is one, and, under the card taken, the ones put away. One
 // that runs the app shows it above what is written (card-app.tsx), with Full
 // screen in place of Bigger while it runs.
 
@@ -58,12 +58,12 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
   return (
     <Frame
       data={data}
-      width={
-        app
-          ? FRAMES[app.screen ?? "desktop"].shown.width + 30
-          : widthOf(thing.id)
+      width={widthFor(app, widthOf(thing.id))}
+      title={thing.title}
+      badge={app ? "prototype" : undefined}
+      action={
+        <Actions card={thing} page={page} closed={closed} content={content} />
       }
-      bar={<Bar card={thing} page={page} closed={closed} content={content} />}
     >
       <div className={cn(thing.away && "opacity-60")}>
         {app && !thing.away && <CardApp card={app} page={page} />}
@@ -75,8 +75,13 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
   );
 }
 
-// Its title, Bigger and the version before.
-function Bar({
+// As wide as the running app's frame, with the card's margins, else as wide
+// as the card's words need.
+const widthFor = (app: { screen?: keyof typeof FRAMES } | null, own: number) =>
+  app ? FRAMES[app.screen ?? "desktop"].shown.width + 30 : own;
+
+// Bigger (or Full screen while the app runs) and the version before.
+function Actions({
   card,
   page,
   closed,
@@ -90,8 +95,7 @@ function Bar({
   const act = useBoardDo(page.exploration.id);
   const app = isAppCard(card) ? card : null;
   return (
-    <Head
-      title={card.title}
+    <Versions
       shown={card.shown}
       // A finished board steps through no versions: that is a change too.
       versions={closed ? 0 : card.versions.length}
@@ -102,7 +106,7 @@ function Bar({
       {!app && <CardBigger title={card.title}>{content}</CardBigger>}
       {app && !closed && <OpenFullScreen app={app} page={page} />}
       {app && !closed && <AppVersionBefore card={app} page={page} />}
-    </Head>
+    </Versions>
   );
 }
 
@@ -133,14 +137,12 @@ function OpenFullScreen({
   );
 }
 
-function Head({
-  title,
+function Versions({
   shown,
   versions,
   show,
   children,
 }: Readonly<{
-  title: string;
   shown: number;
   versions: number;
   show: (shown: number) => void;
@@ -148,10 +150,7 @@ function Head({
 }>) {
   const t = useTranslation().t;
   return (
-    <header className="thing-handle flex min-w-0 cursor-grab items-start gap-1 active:cursor-grabbing">
-      <h3 className="m-0 min-w-0 flex-1 pt-1 text-[14px] leading-snug font-semibold break-words">
-        {title}
-      </h3>
+    <>
       {shown > 0 && versions > 0 && (
         <Step
           label={t("explore.card.versionBefore")}
@@ -173,12 +172,12 @@ function Head({
         </Step>
       )}
       {versions > 1 && (
-        <span className="pt-1.5 text-[11.5px] whitespace-nowrap text-muted-foreground">
+        <span className="text-[11.5px] whitespace-nowrap">
           {t("explore.card.version", { at: shown + 1, of: versions })}
         </span>
       )}
       {children}
-    </header>
+    </>
   );
 }
 

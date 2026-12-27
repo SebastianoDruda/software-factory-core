@@ -18,7 +18,7 @@ export function QuestionSaid({ said }: Readonly<{ said: Said }>) {
   if (!question) return null;
   return (
     <Member>
-      <div className="grid gap-1 rounded-xl rounded-tl-md bg-[#f7f4fe] px-3 py-2">
+      <div className="grid gap-1">
         <p className="font-medium text-foreground">{said.text}</p>
         <p className="text-[12px] text-muted-foreground">
           {t("expert.question.because", { takes: question.takes })}

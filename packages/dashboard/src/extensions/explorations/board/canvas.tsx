@@ -4,8 +4,7 @@
 // labels, pan and zoom on a dotted ground. A thing a person drags stays
 // where they put it. Clicking a thing attaches it to what they type next,
 // and clicking it again takes it off. The view fits the things when the
-// board opens and when one is added, and moves to a thing the kobold points
-// at. The toolbar at its foot adds the team's own things: pen, note,
+// board opens, moves to each new one, and to a thing the kobold points at. The toolbar at its foot adds the team's own things: pen, note,
 // picture and link (mine/); a picture or a web address pasted or dropped on
 // it goes on the board too, where the pointer is. What the team adds never
 // moves the view.
@@ -175,7 +174,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
     [frames, nodes],
   );
   // The view re-fits for what Doodle adds, not for what the person puts there.
-  const onMoveStart = useBoardView(
+  const view = useBoardView(
     nodes.filter((n) => !ownedByPerson(n)),
     arranged,
     pointed,
@@ -209,7 +208,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
           edgeTypes={EDGE_TYPES}
           {...thingHandlers(onNodesChange, act, onPick)}
           {...(closed ? READ_ONLY : {})}
-          onMoveStart={onMoveStart}
+          onMoveStart={view.moved}
           onPaneClick={adding.deselect}
           onDoubleClick={closed ? undefined : adding.onDoubleClick}
           zoomOnDoubleClick={false}
@@ -224,7 +223,12 @@ function Canvas({ page, attached, onPick }: BoardProps) {
           style={COLOURS}
         >
           <Background gap={16} />
-          <Tools nodes={nodes} adding={adding} pictures={pictures} />
+          <Tools
+            nodes={nodes}
+            adding={adding}
+            pictures={pictures}
+            onWhole={view.whole}
+          />
         </ReactFlow>
       </div>
     </UnfoldedContext>
@@ -237,7 +241,9 @@ function Tools({
   nodes,
   adding,
   pictures,
+  onWhole,
 }: Readonly<{
+  onWhole: () => void;
   nodes: ThingNode[];
   adding: ReturnType<typeof useAdding>;
   pictures: ReturnType<typeof usePictureDrop>;
@@ -257,7 +263,11 @@ function Tools({
         onDrawing={adding.setDrawing}
         onNoteAt={adding.writeAt}
       />
-      <Controls showInteractive={false} position="bottom-left" />
+      <Controls
+        showInteractive={false}
+        position="bottom-left"
+        onFitView={onWhole}
+      />
       {!closed && (
         <AddToolbar
           tool={adding.tool}

@@ -14,6 +14,7 @@ import {
   SKETCH_SANDBOX,
 } from "../../../../../core/src/kobble/interactive-sketch.ts";
 import { HtmlDrawing } from "./drawing-html";
+import { pressEscape } from "./press-escape";
 import { sketchBroke } from "./sketch-broke";
 import { type SketchMessage, sketchMessage } from "./sketch-messages";
 import type { SketchAnswer } from "./sketch-answer";
@@ -211,6 +212,9 @@ function Sketch({
       heard.current = Date.now();
     },
     failed: stop,
+    escape: () => {
+      pressEscape(frame.current);
+    },
     size: (size) => {
       setHeight(Math.ceil(size.height));
       onNeed(size.need);

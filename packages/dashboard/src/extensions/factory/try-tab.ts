@@ -16,7 +16,7 @@ export function tryTabNumber(open: string | null): number | null {
 
 export type TryTab =
   | { show: "starting"; step: TryItView["step"] }
-  | { show: "failed"; problem: string }
+  | { show: "failed"; problem: string; halt?: NonNullable<TryItView["halt"]> }
   | { show: "stopped" }
   | { show: "there"; url: string }
   // A phone app: the tab stays, with its code and the web versions.
@@ -38,7 +38,10 @@ function ofView(view: TryItView): TryTab {
   const { state, step, url, phone, simulator, problem } = view;
   if (state === "running" && phone !== null)
     return { show: "phone", phone, ...(simulator ? { simulator } : {}) };
-  if (state === "failed") return { show: "failed", problem: problem ?? "" };
+  if (state === "failed") {
+    const said = view.halt ? { halt: view.halt } : {};
+    return { show: "failed", problem: problem ?? "", ...said };
+  }
   if (state === "running" && url !== null) return { show: "there", url };
   if (state === "idle") return { show: "stopped" };
   return { show: "starting", step };

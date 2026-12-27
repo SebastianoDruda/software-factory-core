@@ -49,6 +49,7 @@ import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
 import { testPrototype } from "./test-prototype.ts";
 import { expertRoutes } from "./expert-routes.ts";
+import { panelNotes } from "../../memory/state.ts";
 import { versionRoutes } from "./version-routes.ts";
 import type { StartBrowser } from "./doodle-browser.ts";
 
@@ -161,6 +162,8 @@ const agentRoutes = (
     // The shared memory stands next to Doodle's files.
     doodle: [...doodleFiles(factory), ...memoryShown(project)],
     expert: guideFiles(factory, "expert"),
+    // What the memory has to say for information only.
+    memory: panelNotes(project),
   }),
 });
 

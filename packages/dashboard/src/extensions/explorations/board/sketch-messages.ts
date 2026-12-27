@@ -21,6 +21,8 @@ const messageSchema = z.discriminatedUnion("type", [
     error: z.string().max(500).optional(),
     ours: z.boolean().optional(),
   }),
+  // Escape pressed while the sketch had the focus.
+  z.object({ kobble: z.literal(1), type: z.literal("escape") }),
   z.object({
     kobble: z.literal(1),
     type: z.literal("size"),

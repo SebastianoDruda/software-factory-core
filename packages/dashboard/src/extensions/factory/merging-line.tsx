@@ -37,9 +37,14 @@ export function MergingLine({
     );
   };
   const Icon = waiting ? Clock : LoaderCircle;
+  // Paused for a download: calm grey, as every pause.
+  const paused = merging.download === true;
   return (
     <span
-      className="flex w-full flex-col gap-1.5 rounded-md bg-blue/10 px-2 py-1.5 text-xs leading-snug text-blue"
+      className={cn(
+        "flex w-full flex-col gap-1.5 rounded-md px-2 py-1.5 text-xs leading-snug",
+        paused ? "bg-ground text-muted-foreground" : "bg-blue/10 text-blue",
+      )}
       onClick={(event) => {
         event.stopPropagation();
       }}
@@ -66,7 +71,12 @@ export function MergingLine({
             type="button"
             disabled={stopping}
             onClick={stop}
-            className="inline-flex h-[22px] flex-none items-center gap-1 rounded-md border border-blue/30 bg-card px-2 font-medium text-blue hover:bg-blue/10 disabled:opacity-60"
+            className={cn(
+              "inline-flex h-[22px] flex-none items-center gap-1 rounded-md border bg-card px-2 font-medium disabled:opacity-60",
+              paused
+                ? "border-border hover:bg-ground"
+                : "border-blue/30 text-blue hover:bg-blue/10",
+            )}
           >
             <Square aria-hidden strokeWidth={2} className="size-3" />
             {t("factory.merging.stop")}

@@ -1,6 +1,5 @@
 // Explorations: what is being explored (a card each, with a small preview
-// of its canvas, its personas and one line from the kobold about what is
-// next), what waits (Start), what is kept for later (Build now, Keep
+// of its canvas, its personas and the question open in its talk), what waits (Start), what is kept for later (Build now, Keep
 // exploring), and one quiet line for what was handed off or
 // dropped, which opens. New exploration opens Sprocket's window at once, a chat
 // with the kobold where the team says its idea; the canvas comes when
@@ -198,7 +197,6 @@ function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
 function Exploring({ row }: Readonly<{ row: ExplorationRow }>) {
   const t = useTranslation().t;
   const where = whereItIs(row, t);
-  const { tint } = KINDS[where.kind];
   return (
     <Link
       to={explorationPath(row.id)}
@@ -210,14 +208,16 @@ function Exploring({ row }: Readonly<{ row: ExplorationRow }>) {
       <Preview row={row} />
       <span className="flex flex-wrap items-center gap-2 px-1">
         <span className="text-base font-semibold">{row.title}</span>
-        <span
-          className={cn(
-            "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium",
-            tint,
-          )}
-        >
-          {where.text}
-        </span>
+        {where && (
+          <span
+            className={cn(
+              "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium",
+              KINDS[where.kind].tint,
+            )}
+          >
+            {where.text}
+          </span>
+        )}
         <span className="ml-auto">
           <Faces personas={row.personas} size={26} />
         </span>

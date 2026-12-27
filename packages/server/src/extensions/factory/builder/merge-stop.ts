@@ -1,0 +1,49 @@
+// What a merge that did not get through says: the question, when there is a
+// real one, else why it stopped (halt-note.ts).
+
+import type { HaltView } from "../../../halt-view.ts";
+import { halt, haltComment } from "./halt-note.ts";
+import { INSTALL_REPORT } from "./install-stop.ts";
+import type { MergeJob } from "./merge-queue.ts";
+import { type Note, readAsk } from "./protocol.ts";
+import type { Walked } from "./walk.ts";
+
+type Stopped = Exclude<Walked, { kind: "done" | "end" | "left" }>;
+
+// The question a merge that did not get through asks; null when it asks
+// nothing.
+function question(walked: Stopped): string | null {
+  if (walked.kind !== "stop" || walked.halt) return null;
+  const asks = walked.note === "blocked" || walked.note === "question";
+  return asks && readAsk(walked.text)
+    ? `Nothing was merged. ${walked.text}\n\nAnswer here, then press **Merge** again.`
+    : null;
+}
+
+// Why it stopped, when nothing is asked.
+function haltOf(walked: Stopped, job: HaltView["job"]): HaltView {
+  if (walked.kind === "stop")
+    return walked.halt
+      ? { ...walked.halt, job }
+      : halt("cant", job, walked.text);
+  const { step, report } = walked;
+  if (report.startsWith(INSTALL_REPORT)) return halt("install", job, report);
+  return halt(step.id === "checks" ? "tests" : "cant", job, report);
+}
+
+export const jobOf = (job: MergeJob): HaltView["job"] =>
+  job.merge ? "merge" : "resolve";
+
+export function stopSaid(
+  walked: Stopped,
+  job: MergeJob,
+): { why: string; text: string; note: Note } {
+  const asked = question(walked);
+  return asked
+    ? { why: "the merge stopped on a question", text: asked, note: "blocked" }
+    : {
+        why: "the merge stopped",
+        text: haltComment(haltOf(walked, jobOf(job))),
+        note: "halted",
+      };
+}

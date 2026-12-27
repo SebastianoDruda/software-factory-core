@@ -1,8 +1,8 @@
 // Doodle's question box under its message (decisions 0029, 0044, 0110): the
 // question, then two or three short answers to tap (Choices), or what they'll
 // get (Confirmation, with Hand off and Change something, which puts the
-// cursor in the chat's box). Their own words are set apart and sent as a
-// message. A tap sends a normal message of the person's; the question then
+// cursor in the chat's box). Their own words are written in the chat's box;
+// "None of these" is sent as a message. A tap sends a normal message of the person's; the question then
 // stays readable with what was picked, which the last question lets them
 // change. A question only a sketch answers has no box here.
 
@@ -97,17 +97,17 @@ function AnswersAsk({
 }: Readonly<{ id: string; ask: Answers; working: boolean; last: boolean }>) {
   const t = useTranslation().t;
   const { sent, problem, answer, setSent } = useAnswer(id, ask);
-  const [writing, setWriting] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const heard = useHeardInCall();
   const labels = ask.chips.map((chip) => chip.label);
   const own = (text: string) => {
-    setWriting(null);
+    setFailed(null);
     setSent([]);
     post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
       (error: unknown) => {
         setSent(null);
-        setWriting(messageOf(error));
+        setFailed(messageOf(error));
       },
     );
   };
@@ -144,6 +144,7 @@ function AnswersAsk({
           answer(picked, pickedWords(ask, picked), changing);
         }}
         onOwnWords={own}
+        noOwnRow
       />
       {sent === null && (
         <AskHelps
@@ -158,9 +159,9 @@ function AnswersAsk({
       {sent !== null && !working && (
         <ChatStatus>{t("explore.doing.start")}</ChatStatus>
       )}
-      {(problem ?? writing) && (
+      {(problem ?? failed) && (
         <p role="alert" className="text-xs text-destructive">
-          {problem ?? writing}
+          {problem ?? failed}
         </p>
       )}
     </div>

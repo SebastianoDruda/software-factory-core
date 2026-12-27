@@ -241,12 +241,15 @@ export function completed(exploration: Exploration, board: Board): Board {
   const fresh = { agreed: false, place: null, by: "kobold" as const };
   if (!board.things.some((one) => one.kind === "idea"))
     fixed.push({ id: "idea", kind: "idea", ...fresh });
-  if (
+  const heard =
     exploration.heard.length > 0 &&
-    !board.things.some((one) => one.kind === "heard")
-  )
-    fixed.push({ id: "heard", kind: "heard", ...fresh });
-  return { ...board, things: [...fixed, ...board.things] };
+    !board.things.some((one) => one.kind === "heard");
+  if (heard) fixed.push({ id: "heard", kind: "heard", ...fresh });
+  const full = { ...board, things: [...fixed, ...board.things] };
+  // What was heard comes to the board joined to the idea.
+  const idea = full.things.find((one) => one.kind === "idea");
+  if (!heard || !idea) return full;
+  return linked(full, "heard", idea.id);
 }
 
 // Whose it is, when it is not the kobold's.

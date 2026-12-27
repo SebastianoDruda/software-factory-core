@@ -6,6 +6,7 @@ import { afterMerge, leftOf } from "../../../cards/part-left.ts";
 import type { BoardCard } from "./decide.ts";
 import { clashesWithMain, fetch } from "./group-copy.ts";
 import { Held } from "./holds.ts";
+import type { PauseReason } from "./protocol.ts";
 import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
 
 // One merged already is Done; `done` gets the cards that are through.
@@ -41,7 +42,7 @@ export async function settleClashes(
   parts: MergeParts,
   on: MergeWatch,
   { members, done }: { members: BoardCard[]; done: number[] },
-): Promise<{ members: BoardCard[] } | { retryAt: Date }> {
+): Promise<{ members: BoardCard[] } | { retryAt: Date; paused?: PauseReason }> {
   const last = members.at(-1);
   if (!last) return { members };
   const copy = await groupCopy(parts, last.number);
@@ -67,7 +68,11 @@ export async function settleClashes(
         on.phase(phase, files, card.number);
       },
     });
-    if (ran.retryAt) return { retryAt: ran.retryAt };
+    if (ran.retryAt)
+      return {
+        retryAt: ran.retryAt,
+        ...(ran.paused ? { paused: ran.paused } : {}),
+      };
     if (ran.resolved) ready.push(card);
     else done.push(card.number);
     stopIfAsked();

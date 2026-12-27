@@ -6,6 +6,7 @@ import type { Merging } from "./api-merging.ts";
 import type { BuildSign, StartedOn } from "./build-sign-view.ts";
 import type { Proven, TryWord } from "./page-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
+import type { Halted } from "./halt-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {
   Company,
@@ -140,6 +141,8 @@ export type WorkView = {
   coach: CoachInCardsView;
   // The cards where the factory waits for the owner's answer.
   asking?: Asking[];
+  // The cards whose merge or Resolve stopped and asks nothing.
+  halted?: Halted[];
   // The cards the builder got stuck on, oldest first.
   stuck?: StuckView[];
   // GitHub's signals as they happen; none before they are set up.
@@ -345,4 +348,5 @@ export type StagesView = {
 };
 export type { ShownPart, ShownView, SlotState } from "@software-factory/core";
 export type { Asking, Finish, StuckView } from "./asking-view.ts";
+export type { Halted } from "./halt-view.ts";
 export type { Board } from "./connect/board-file.ts";

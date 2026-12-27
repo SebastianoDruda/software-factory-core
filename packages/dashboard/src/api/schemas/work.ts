@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 
+import { haltSchema } from "./halt.ts";
 import { buildSignSchema } from "./build-sign.ts";
 import { STAGES } from "../../../../server/src/api.ts";
 import type {
@@ -36,6 +37,7 @@ export const boardSchema = z.record(
 export const mergingSchema = z.object({
   phase: z.enum(["waiting", "main", "settling", "tests", "fixing", "merging"]),
   files: z.number().optional(),
+  download: z.boolean().optional(),
   after: z.number().optional(),
   with: z.array(z.number()).optional(),
   redWith: z.array(z.number()).optional(),
@@ -121,6 +123,7 @@ export const askingSchema = z.object({
 export const stuckViewSchema = askingSchema.extend({
   note: z.string(),
   since: z.string(),
+  halt: haltSchema.nullish(),
 }) satisfies z.ZodType<ServedStuck>;
 
 export const workViewSchema = z.object({

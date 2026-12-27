@@ -26,16 +26,21 @@ works; only a person sends or drops.
 
 ## The Expert
 
-A member of the talk. Nothing in the code makes it look by itself: when it
-looks unasked is said in the description at the head of its `SKILL.md`
-(before the first sketch, after a way was picked, when the app runs), which
-Doodle reads with its `call_expert` tool; a team changes it there. The team
-asks it with "@Expert …". It posts **one point**, resting on an established
-principle it brings itself (its name, its words and a page to read it up), or
-nothing.
-The point shows what goes wrong, what it would change, and **Do it**,
-**Leave it**; Do it has the Expert change the board itself
+A member of the talk, in its violet box. Nothing in the code makes it look by
+itself: when it is called is said in the description at the head of its
+`SKILL.md` (a way that is hard to undo or could go wrong unnoticed, or when
+asked), which Doodle reads with its `call_expert` tool; a team changes it
+there. The team asks it with "@Expert …". It posts **one point** or nothing
+([decision 1125](../../../decisions/1125-an-exploration-is-a-short-talk.md)).
+
+Closed, a point is the Expert's name and a short title. Opened, it is two
+sentences (what happens, what it would do), then **Do it**, **Leave it** and
+**Why?**. The why is free text in its own words, with an example or a small
+drawing when that helps, and links: to a card (`card:card-3`, the board moves
+there), a ticket (`ticket:12`), a page of the docs or a web page it read. It is
+written with the point. Do it has the Expert do what the second sentence says
 ([the Expert does its point](expert-does.md)). Every Do it and Leave it is
 logged (`kobble/reviewers/decisions.json`) and may become a **house rule** the
 team confirms (Settings › AI models). Doodle takes no turn for a point; it
-hears of it with the team's next words.
+hears of it with the team's next words. Points from before, with a rule, steps
+or a preview, still open.

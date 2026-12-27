@@ -14,6 +14,7 @@ import { renameSync, writeFileSync } from "node:fs";
 import type { MergePhase, Merging } from "../../../api-merging.ts";
 import { Refused } from "../../../refused.ts";
 import { numbersOf, readJobs, setGroup, shown } from "./merge-jobs.ts";
+import type { PauseReason } from "./protocol.ts";
 
 export type MergeJob = {
   number: number;
@@ -34,7 +35,12 @@ export type MergeRun = {
   stopped: (number?: number) => boolean;
 };
 
-export type Ran = { retryAt?: Date; resolved?: boolean };
+export type Ran = {
+  retryAt?: Date;
+  resolved?: boolean;
+  // Why it waits.
+  paused?: PauseReason;
+};
 
 // How a group ended: the cards that are through (merged, or out of the line),
 // and the ones that go alone now, red together (`red`) or because no group
@@ -44,6 +50,7 @@ export type GroupRan = {
   alone?: number[];
   red?: boolean;
   retryAt?: Date;
+  paused?: PauseReason;
 };
 
 export type MergeQueueOptions = {
@@ -77,6 +84,7 @@ export class MergeQueue {
   private current: Current | null = null;
   private timer: NodeJS.Timeout | null = null;
   private retryAt: Date | null = null;
+  private paused: PauseReason | null = null;
   // The stopped jobs leaving their cards now.
   private readonly leaving = new Set<MergeJob>();
   // When one that could not may try again: never at once, or each reading of
@@ -176,8 +184,11 @@ export class MergeQueue {
     const job = this.live(number);
     if (!job) return null;
     const after = this.after(number);
+    const download =
+      this.timer !== null && this.paused === "download" && !after;
     return {
       phase: "waiting",
+      ...(download ? { download } : {}),
       resolve: !job.merge,
       ...(job.redWith ? { redWith: job.redWith } : {}),
       ...(after ? { after } : {}),
@@ -317,7 +328,7 @@ export class MergeQueue {
       if (!retryAt) setGroup(job, undefined);
     }
     this.keep();
-    if (retryAt) this.wait(current, retryAt);
+    if (retryAt) this.wait(current, retryAt, ran.paused);
     this.options.onChange();
     this.pump();
   }
@@ -331,7 +342,7 @@ export class MergeQueue {
     const { retryAt } = ran;
     this.current = null;
     if (retryAt && current.stopped) this.leave(job);
-    else if (retryAt) this.wait(current, retryAt);
+    else if (retryAt) this.wait(current, retryAt, ran.paused);
     // Merge pressed while its Resolve ran: it runs again, as a merge.
     else if (!(ran.resolved && job.merge && !asked.merge && !job.stopped))
       this.remove(job);
@@ -339,9 +350,10 @@ export class MergeQueue {
     this.pump();
   }
 
-  private wait(current: Current, retryAt: Date): void {
+  private wait(current: Current, retryAt: Date, why?: PauseReason): void {
     current.phase = "waiting";
     this.retryAt = retryAt;
+    this.paused = why ?? null;
     this.timer = setTimeout(
       () => {
         this.timer = null;

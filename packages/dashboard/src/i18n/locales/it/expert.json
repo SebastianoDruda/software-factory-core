@@ -2,23 +2,11 @@
   "name": "Expert",
   "hand": "Ha un'osservazione sul prototipo",
   "handPlain": "Ha un'osservazione",
-  "look": "Guarda",
-  "fixLabel": "Suggerimento",
   "stepsLabel": "Cosa succede",
-  "whyHere": "Perché conta qui:",
-  "ruleLabel": "Si basa su:",
   "source": "Fonte",
   "reasonLabel": "Il vostro motivo",
   "leave": "Lascia così",
-  "whyLine": "Perché",
   "whyKeep": "Perché lasciarlo così? (facoltativo)",
-  "state": {
-    "doing": "Ci sto lavorando…",
-    "done": "Fatto",
-    "fix": "Fatto",
-    "kept": "Lasciato così",
-    "undone": "Annullato"
-  },
   "thinking": "Expert sta pensando…",
   "question": {
     "because": "Lo chiedo perché il piano dà per scontato {{takes}}.",
@@ -62,11 +50,7 @@
   "youAsked": "Hai chiesto:",
   "handAsked": "Ha una risposta",
   "doIt": "Fallo",
-  "changeLabel": "Cosa cambierei",
   "undoneLine": "Hai annullato la modifica. Tutto è come prima.",
-  "changedLine_one": "ha cambiato {{count}} cosa sulla lavagna",
-  "changedLine_other": "ha cambiato {{count}} cose sulla lavagna",
-  "changedLine_many": "ha cambiato {{count}} cose sulla lavagna",
   "show": "Mostra",
   "label": {
     "added": "Aggiunto dall'Expert",
@@ -110,5 +94,8 @@
     "choice": "scelta",
     "prototype": "prototipo",
     "other": "elemento"
-  }
+  },
+  "whyAsk": "Perché?",
+  "less": "Meno",
+  "leftLine": "Lasciato com’è."
 }

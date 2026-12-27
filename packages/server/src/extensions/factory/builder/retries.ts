@@ -22,16 +22,15 @@ const ON_THE_WAY: readonly (Note | null)[] = [
 ];
 
 // How often the card has waited for this since anything else was said on it.
-function triesBefore(
+export function countPauses(
   thread: readonly { body: string }[],
-  what: string,
+  counts: (body: string) => boolean,
 ): number {
   let tries = 0;
   for (const message of thread.toReversed()) {
     const note = readNote(message.body);
     if (!ON_THE_WAY.includes(note)) break;
-    if (reasonOf(message.body) === "try-again" && message.body.includes(what))
-      tries += 1;
+    if (counts(message.body)) tries += 1;
   }
   return tries;
 }
@@ -43,7 +42,11 @@ export function tryAgain(
   now: Date,
 ): Paused | null {
   const what = whatFailed(why);
-  const wait = RETRY_WAITS_MS[triesBefore(thread, what)];
+  const before = countPauses(
+    thread,
+    (body) => reasonOf(body) === "try-again" && body.includes(what),
+  );
+  const wait = RETRY_WAITS_MS[before];
   if (wait === undefined) return null;
   const until = new Date(now.getTime() + wait);
   return new Paused(

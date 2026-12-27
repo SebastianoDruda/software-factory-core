@@ -717,6 +717,25 @@
         }
       ],
       "shown": 0
+    },
+    {
+      "id": "card-7",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "group": "Cards with no type",
+      "title": "Red is what goes wrong, green what works",
+      "versions": [
+        {
+          "title": "Red is what goes wrong, green what works",
+          "content": "<div class=\"stack\">\n<p>Today and with the change.</p>\n<div class=\"flow\"><b>Lea pays</b><i>→</i> <b>the till asks the bank</b><i>→</i> <b class=\"bad\">stops</b></div>\n<div class=\"flow\"><b>Lea pays</b><i>→</i> <b class=\"good\">the till notes it</b><i>→</i> <b class=\"good\">takes the money later</b></div>\n<p class=\"bad\">What goes wrong, as a whole line.</p>\n<p class=\"good\">What works, as a whole line.</p>\n</div>",
+          "format": "html",
+          "at": "2026-12-26T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0
     }
   ],
   "links": [
