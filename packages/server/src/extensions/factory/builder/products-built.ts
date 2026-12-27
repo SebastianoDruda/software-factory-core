@@ -14,6 +14,7 @@ import {
   type Kit,
   type Product,
 } from "@software-factory/core";
+import { blueprintPagesOf } from "@software-factory/kits";
 
 import type { GuideFile } from "../../../skill-folder.ts";
 
@@ -56,16 +57,14 @@ export function productsBuilt(
 }
 
 function productLine(copy: string, product: Product, kit?: Kit): string {
-  const file = join(product.folder, "BLUEPRINT.md");
-  const blueprint = `\`${relative(copy, file)}\``;
-  const listed =
-    existsSync(file) &&
-    readFileSync(file, "utf8")
-      .split("\n")
-      .some((line) => line.trim() === MUST_WORK);
-  const list = listed
-    ? `What must always work is listed in ${blueprint}.`
-    : `${blueprint} has no "What must always work" list yet.`;
+  const named = (file: string) => `\`${relative(copy, file)}\``;
+  // The list may sit on a page BLUEPRINT.md links to.
+  const page = blueprintPagesOf(product.folder).find(({ text }) =>
+    text.split("\n").some((line) => line.trim() === MUST_WORK),
+  );
+  const list = page
+    ? `What must always work is listed in ${named(page.file)}.`
+    : `${named(join(product.folder, "BLUEPRINT.md"))} has no "What must always work" list yet.`;
   const built = kit && kit.rules.length > 0 ? kit.name : "no kit";
   return `- **${product.name}** (\`${product.id}\`), ${built}. ${list}`;
 }

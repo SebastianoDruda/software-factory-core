@@ -17,6 +17,8 @@ type HistoryRun = {
   ended: string | null;
   cutOff: CardRun["cutOff"] | null;
   worker: string | null;
+  // A merge job's run, not a try at building the card.
+  merge: boolean;
   retryOf: string | null;
   resumedBy: CardRun["resumedBy"] | null;
   responded: CardRun["responded"] | null;
@@ -158,6 +160,7 @@ function historyRun(
     ended: run.ended,
     cutOff: run.cutOff ?? null,
     worker: run.worker ?? null,
+    merge: run.merge === true,
     retryOf: run.retryOf ?? null,
     resumedBy: run.resumedBy ?? null,
     responded: run.responded ?? null,

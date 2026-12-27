@@ -158,7 +158,10 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
     >
       <p className="flex flex-wrap gap-x-3 font-medium">
         <span>#{run.card}</span>
-        <span>{t("factory.history.attempt", { n: run.attempt })}</span>
+        {run.merge && <span>{t("factory.history.mergeJob")}</span>}
+        {(!run.merge || run.attempt > 1) && (
+          <span>{t("factory.history.attempt", { n: run.attempt })}</span>
+        )}
         <span className="font-normal text-muted-foreground">
           {dateOf(run.started)}
         </span>

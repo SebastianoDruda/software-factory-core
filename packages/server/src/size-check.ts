@@ -6,7 +6,8 @@
 // characters (but in JSON, whose strings can't be broken), a page at most
 // LONG_PAGE_WORDS words. A file already past a
 // limit is not blocked, but it may not grow past it further: the card that
-// touches it moves a part out first, so big files only shrink.
+// touches it moves a part out first, so big files only shrink. A file moved or
+// renamed is still that file: it is compared with what it was at its old path.
 //
 // The pre-commit hook gives it the staged files (lefthook.yml); it reads
 // what is staged and compares it with the last commit. A commit that finishes
@@ -31,11 +32,12 @@ export const CODE_LINES = 400;
 export const LINE_CHARACTERS = 300;
 
 // The versions of a file to compare: what the commit would hold, and what
-// the last commit held (undefined: a new file); in a merge, also what the
-// branch being merged in holds.
+// the last commit held (undefined: a new file), at its old path when the
+// commit moves it; in a merge, also what the branch being merged in holds.
 export type Versions = (file: string) => {
   now: string | undefined;
   before: string | undefined;
+  moved?: boolean;
   merged?: { theirs: string | undefined };
 };
 
@@ -117,6 +119,10 @@ const longLines = (text: string): number =>
 const wordCount = (text: string): number =>
   text.split(/\s+/).filter(Boolean).length;
 
+// The line of links at the top of a page that says where it sits. It gets
+// longer when the page moves deeper, so it doesn't count for a moved page.
+const TRAIL = /^\[[^\]]*\]\([^)]*\)( · \[[^\]]*\]\([^)]*\))*$/m;
+
 // Past the limit and more than before (a new file: anything past it).
 const grewPast = (
   now: number,
@@ -142,9 +148,12 @@ function pageProblem(
   file: string,
   now: string,
   before: string | undefined,
+  moved: boolean,
 ): string | undefined {
-  const words = wordCount(now);
-  const old = before === undefined ? undefined : wordCount(before);
+  const count = (text: string): number =>
+    wordCount(moved ? text.replace(TRAIL, "") : text);
+  const words = count(now);
+  const old = before === undefined ? undefined : count(before);
   if (!grewPast(words, old, LONG_PAGE_WORDS)) return undefined;
   const longer =
     old === undefined ? "" : `, and longer than before (${String(old)})`;
@@ -169,6 +178,7 @@ export function sizeProblems(
   file: string,
   now: string,
   before: string | undefined,
+  moved = false,
 ): string[] {
   const kind = kindOf(file);
   if (!kind) return [];
@@ -177,10 +187,33 @@ export function sizeProblems(
   const size =
     kind === "code"
       ? codeProblem(file, now, before)
-      : pageProblem(file, now, before);
+      : pageProblem(file, now, before, moved);
   return [size, lineProblem(file, now, before)].filter(
     (problem): problem is string => problem !== undefined,
   );
+}
+
+// The files the commit moves or renames: new path → old path.
+function stagedMoves(root: string): Map<string, string> {
+  const moves = new Map<string, string>();
+  let listed: string;
+  try {
+    listed = execFileSync(
+      GIT,
+      ["diff", "--cached", "--name-status", "-z", "--find-renames", "HEAD"],
+      { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+    );
+  } catch {
+    return moves; // No commit yet: nothing to have moved from.
+  }
+  // Status, path and, for a rename, the second path, each ended by a NUL.
+  const parts = listed.split("\0");
+  for (let i = 0; i < parts.length - 1; i += 2) {
+    if (!parts[i]?.startsWith("R")) continue;
+    moves.set(parts[i + 2] ?? "", parts[i + 1] ?? "");
+    i += 1;
+  }
+  return moves;
 }
 
 // What git stages and what the last commit holds; with nothing staged for a
@@ -199,16 +232,24 @@ function gitVersions(root: string): Versions {
     }
   };
   const merging = show("MERGE_HEAD") !== undefined;
+  const movedFrom = stagedMoves(root);
   return (file) => {
     const onDisk = resolve(root, file);
     const staged = show(`:${file}`);
-    const before = show(`HEAD:${file}`);
+    const old = movedFrom.get(file);
+    const before = show(`HEAD:${old ?? file}`);
+    const moved = old !== undefined;
     const asItIs = staged === undefined || staged === before;
     const now =
       asItIs && existsSync(onDisk) ? readFileSync(onDisk, "utf8") : staged;
     return merging
-      ? { now, before, merged: { theirs: show(`MERGE_HEAD:${file}`) } }
-      : { now, before };
+      ? {
+          now,
+          before,
+          moved,
+          merged: { theirs: show(`MERGE_HEAD:${file}`) },
+        }
+      : { now, before, moved };
   };
 }
 
@@ -228,9 +269,9 @@ export function checkSizeHere(
   const problems = files
     .map((file) => relative(root, resolve(from, file)).split("\\").join("/"))
     .flatMap((file) => {
-      const { now, before, merged } = read(file);
+      const { now, before, moved, merged } = read(file);
       if (now === undefined) return [];
-      const problems = sizeProblems(file, now, before);
+      const problems = sizeProblems(file, now, before, moved);
       if (problems.length === 0 || !merged) return problems;
       return sizeProblems(file, now, merged.theirs).length === 0
         ? []
@@ -240,7 +281,7 @@ export function checkSizeHere(
   out("Files stay small, so parallel pull requests don't collide:");
   for (const problem of problems) out(`  ✗ ${problem}`);
   out(
-    "A file already over a limit may stay as it is, but not grow: move a part out in the same commit.",
+    "A file already over a limit may stay as it is, but not grow (moving it with git mv is fine): move a part out in the same commit.",
   );
   return 1;
 }

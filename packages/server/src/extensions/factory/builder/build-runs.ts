@@ -181,7 +181,9 @@ export class BuildRun {
         ...(worker ? { worker } : {}),
         ...(kind ? { merge: true } : {}),
         ...(previous?.kept ? { kept: previous.kept } : {}),
-        ...(previous
+        // A merge job after a build takes the card on; it tries nothing
+        // again.
+        ...(previous && (!kind || previous.merge)
           ? {
               retryOf: runId(previous),
               resumedBy: previous.responded?.kind ?? "automatic",
@@ -326,8 +328,8 @@ export function runsView(
 export function recordedOf(
   outcome: Outcome,
 ): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
-  if (outcome.kind === "pass" || outcome.kind === "end")
-    return ["passed", null];
+  if (outcome.kind === "pass") return ["passed", null];
+  if (outcome.kind === "end") return ["passed", outcome.note ?? null];
   if (outcome.kind === "fail" && outcome.expected)
     return ["passed", outcome.report];
   if (outcome.kind === "fail")

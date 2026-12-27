@@ -31,7 +31,8 @@ These run too, whether or not a product's check does:
 | Mocks           | a prototype's mocks are still in the branch                             |
 
 A table names a package in its Library column: the kit's, or the one under `## Libraries` in
-the product's blueprint. A family such as `@scope/*` counts only
+the product's blueprint (in `BLUEPRINT.md`, or on a page of the product's
+folder it links to). A family such as `@scope/*` counts only
 in backticks.
 
 ## When no check ran

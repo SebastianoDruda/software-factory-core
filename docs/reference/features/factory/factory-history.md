@@ -37,6 +37,9 @@ Each run shows:
 A run Kobble ended in the middle of says **Cut off**, when and by what
 ([Kobble's log](../../kobble-log.md)); the card's panel says it too.
 
+A [merge job](merging.md) after a build is a run of its own, not another
+attempt: it is headed **Merge job**.
+
 Only a run that waited for your decision is labelled **Waiting for you**. The
 text of your answer is never kept.
 
