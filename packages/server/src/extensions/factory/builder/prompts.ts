@@ -57,7 +57,7 @@ The factory could not commit what you left. The hooks said:
 ${said.trim()}
 \`\`\`
 
-Fix the cause (never skip the hooks, never loosen a check), then call \`done\` again with your word. The products may have stopped by now: you need none of them for this.`;
+Fix the cause (never skip the hooks, never loosen a check), then call \`done\` again, with everything you gave it before. The products may have stopped by now: you need none of them for this.`;
 }
 
 // The latest main was merged into the branch and clashed: settled first.
