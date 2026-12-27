@@ -63,3 +63,13 @@
   24.24.0). The file passed when run again. Keep: look at the core dumps before
   looking for a bug in the test
   ([card 1053](../../../../factory/runs/issue-1053-faster-merging.md)).
+- **A smaller run before a merge saves next to nothing here.** Played over 28
+  recorded merges, the tests reaching a card's or main's changes were 69 to 86
+  of 100, and every merge changed something all tests stand on. Keep: run all
+  tests before a merge; look again only when the server's parts import each
+  other less
+  ([decision 1163](../../../decisions/1163-tests-run-where-they-find-something.md)).
+- **Node aborting in a test file happens with four tests at once too.** Seen
+  again (SIGABRT in `uv__epoll_ctl_flush`) with four and with nine at once.
+  Keep: it is Node's, not the number at once; the factory runs that file again
+  alone.

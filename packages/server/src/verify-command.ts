@@ -48,7 +48,7 @@ function checkEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-const realShell: Shell = (command, cwd) =>
+export const realShell: Shell = (command, cwd) =>
   spawnSync(command, { cwd, env: checkEnv(), shell: true, stdio: "inherit" })
     .status === 0;
 
