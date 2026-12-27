@@ -65,3 +65,5 @@ It does what the card asks. I used it with the real AI on the demo project's mad
 - [ ] "Put these on the board" in Sieve's panel
 
   Every ticket here was already on the board. To see it, open Sieve's panel in a project with tickets kept only on this computer.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
