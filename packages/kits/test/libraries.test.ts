@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -166,6 +172,55 @@ test("a package's exact name in the Library column counts without backticks too"
     "in-command",
     "part",
     "family-one",
+  ]);
+});
+
+test("a table on a page BLUEPRINT.md links to counts, one outside the folder doesn't", () => {
+  const root = mkdtempSync(join(tmpdir(), "linked-"));
+  const folder = join(root, "product");
+  mkdirSync(join(folder, "blueprint"), { recursive: true });
+  const [kit] = allKits.filter((one) => one.id === "react-web-app");
+  assert.ok(kit);
+  const table = (name: string) =>
+    `# Libraries\n\n## Libraries\n\n| Job | Library | Why |\n| --- | --- | --- |\n| A job | \`${name}\` | why |\n`;
+  writeFileSync(
+    join(folder, "package.json"),
+    JSON.stringify({
+      dependencies: {
+        "date-fns": "4",
+        "by-reference": "1",
+        outside: "1",
+        symlinked: "1",
+        unlinked: "1",
+      },
+    }),
+  );
+  mkdirSync(join(folder, "folder.md"));
+  writeFileSync(
+    join(folder, "blueprint", "my libraries.md"),
+    table("date-fns"),
+  );
+  writeFileSync(join(folder, "more.md"), table("by-reference"));
+  writeFileSync(join(folder, "unlinked.md"), table("unlinked"));
+  writeFileSync(join(root, "outside.md"), table("outside"));
+  writeFileSync(join(root, "target.md"), table("symlinked"));
+  symlinkSync(join(root, "target.md"), join(folder, "link.md"));
+  writeFileSync(
+    join(folder, "BLUEPRINT.md"),
+    [
+      "# Blueprint",
+      "",
+      "[Libraries](./blueprint/my%20libraries.md#libraries), [more][more],",
+      "[out](../outside.md), [link](link.md), [gone](gone.md),",
+      "[web](https://example.com/page.md), [a folder](folder.md).",
+      "",
+      "[more]: more.md",
+    ].join("\n"),
+  );
+  assert.deepEqual(unlistedPackagesOf(folder, kit.rules), [
+    "outside",
+    "symlinked",
+    "unlinked",
   ]);
 });
 

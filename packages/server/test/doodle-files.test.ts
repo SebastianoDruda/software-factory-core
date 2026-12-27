@@ -120,6 +120,21 @@ test("Doodle is given what each product already says it uses, read afresh", () =
     assert.match(text, /#### Sign-in\n\nStaff use Clerk\./);
     write("orders/BLUEPRINT.md", "# Orders\n\nStaff use Auth0.\n");
     assert.match(doodleInstructionFiles(factory), /Staff use Auth0\./);
+
+    // Pages the blueprint links to are shown with it; one limit for all of
+    // them, naming those left out.
+    write(
+      "orders/BLUEPRINT.md",
+      "# Orders\n\n[a](parts/a.md) [b](parts/b.md) [c](parts/c.md)\n",
+    );
+    write("orders/parts/a.md", "# A\n\nStaff use Clerk.\n");
+    write("orders/parts/b.md", `# B\n\n${"long ".repeat(3000)}`);
+    write("orders/parts/c.md", "# C\n\nNever shown.\n");
+    const linked = doodleInstructionFiles(factory);
+    assert.match(linked, /Its linked `orders\/parts\/a\.md`:\n\n### A/);
+    assert.match(linked, /Cut here: read `orders\/parts\/b\.md` for the rest/);
+    assert.match(linked, /Left out here.*`orders\/parts\/c\.md`/);
+    assert.doesNotMatch(linked, /Never shown/);
   } finally {
     rmSync(project, { recursive: true, force: true });
   }
