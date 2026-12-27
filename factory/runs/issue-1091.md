@@ -18,7 +18,7 @@ When the git hooks refuse to commit what Bolt or Mimic left, that same session n
 
 ## The red tests before the pull request
 
-Many test files failed at start with "No free copy places": other cards' full test runs held all the places at that moment. A test file now waits up to 90 seconds for a place instead of failing. This changes only the tests' setup, not what any test checks.
+Many test files failed at start with "No free copy places": other cards' full test runs held all the places at that moment. A test file now waits up to five minutes for a place (card #1017 brought the same wait to main, and both are now one) instead of failing. This changes only the tests' setup, not what any test checks.
 
 - [x] Every test file passes, run in batches because the whole suite takes longer than one command may run here. Lint, types, formatting and the other checks I ran pass too
 - [ ] The full run with its coverage limits in one go: left to the factory
