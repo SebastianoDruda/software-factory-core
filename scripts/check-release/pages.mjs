@@ -1,7 +1,7 @@
 // What the release check does in the browser. Each part says what it found
 // wrong, in a line that names it.
 
-import { EXPLORATION } from "./demo-board.mjs";
+import { BROKEN_CALL, EXPLORATION } from "./demo-board.mjs";
 
 const PAGES = [
   "/",
@@ -157,6 +157,15 @@ async function boardProblems(page, address, say, sent) {
   )
     say.problem("Doodle's notes are not drawn");
 
+  say.where = "the broken card";
+  if (await runs(page, "card-3")) say.problem("did not stop");
+  else {
+    const still = await node(page, "card-3")
+      .locator('iframe[sandbox="allow-same-origin"]')
+      .getAttribute("srcdoc", { timeout: WAIT_MS });
+    if (!still?.includes("--on-strong")) say.problem("has lost its look");
+  }
+
   say.where = "the prototype's frame";
   const app = node(page, "card-2")
     .frameLocator(`iframe[src$="${PRETEND_APP}"]`)
@@ -194,12 +203,15 @@ export async function checkPages({ browser, address }) {
       found.add(`${this.where}: ${what}`);
     },
   };
+  // The broken card's own error is meant.
+  const meant = (words) => words.includes(BROKEN_CALL);
   page.on("pageerror", (error) => {
-    say.problem(`script error: ${error.message}`);
+    if (!meant(error.message)) say.problem(`script error: ${error.message}`);
   });
   page.on("console", (message) => {
-    if (message.type() === "error" && CODE_ERRORS.test(message.text()))
-      say.problem(`script error: ${message.text()}`);
+    const words = message.text();
+    if (message.type() === "error" && CODE_ERRORS.test(words) && !meant(words))
+      say.problem(`script error: ${words}`);
   });
   for (const check of [
     () => pageProblems(page, address, say),

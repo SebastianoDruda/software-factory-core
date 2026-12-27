@@ -25,6 +25,14 @@
   with `npm run check:borders:server` (dependency-cruiser, its rules in
   `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.
 
+## What must always work
+
+- A person starts Kobble on a project and reads its page and records.
+- An exploration's board keeps what the team and Doodle put on it.
+- A card sent to be built is built on its own branch, and only work whose
+  checks pass is pushed.
+- An upgrade brings a project's factory to the new release.
+
 ## Layout
 
 | Part       | Where                                    | What                                                                                                                                                                                                                                                                                  |
@@ -56,22 +64,10 @@ Tests may import any of it.
 
 ## Plugs and records
 
-| Plug       | Offered by    | Used by                                                                    |
-| ---------- | ------------- | -------------------------------------------------------------------------- |
-| `ideas`    | Explorations  | Signals (Explore, the "already" check), setup, Testing, the Factory's page |
-| `signals`  | Signals       | Testing (a test's findings), the feedback board, the Factory's page        |
-| `personas` | Personas      | Explorations, Signals, Testing, the feedback board, setup                  |
-| `tests`    | Testing       | Explorations (a prototype's tests), Signals (tests going on)               |
-| `work`     | Factory       | the session's state, updates, Explorations, Signals                        |
-| `home`     | each with one | Home (`GET /api/home`)                                                     |
-| `support`  | each with one | Sprocket                                                                   |
-| `tasks`    | GitHub        | Factory, Signals (Fix), Explorations (hand-off), Releases                  |
-| `code`     | GitHub        | Factory (the builder, the card panel), Releases, updates (Kobble's notes)  |
-
-Each collection of records belongs to one extension, which alone reads and
-writes it: `signals` to Signals, `explorations` to Explorations, `personas`
-and `tests` to Personas. Everyone else goes through its plug and copes with
-`null` (not installed).
+Which plug each extension offers and uses, and whose each collection of
+records is: [plugs and slots](../../docs/reference/plugs-and-slots.md). A
+collection belongs to one extension, which alone reads and writes it;
+everyone else goes through its plug and copes with `null` (not installed).
 
 ## The TypeScript package kit's rules
 

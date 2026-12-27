@@ -1,6 +1,6 @@
 // The exploration the release check opens in its demo project: a drawn card
 // with buttons, a sketch with controls of its own, each with a mark for
-// Doodle's notes, and a card that runs the app (its run is pretended by the
+// Doodle's notes, a broken card, and a card that runs the app (its run is pretended by the
 // check: starting a real copy takes far longer than the check may).
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -10,12 +10,13 @@ export const EXPLORATION = "X-90";
 
 const AT = "2026-01-05T09:00:00.000Z";
 
-export const CARD_HTML = `<p data-new="The question">Where do you want it?</p>
-<button class="chip" onclick="kobble.answer('At home', { at: 'home' })">At home</button>
-<button class="chip" onclick="kobble.answer('At work', { at: 'work' })">At work</button>`;
+const CARD_HTML = `<p data-new="The question">Where do you want it?</p>
+<button class="button" onclick="kobble.answer('At home', { at: 'home' })">At home</button>
+<button class="button" onclick="kobble.answer('At work', { at: 'work' })">At work</button>`;
 
-// A card whose own script fails: the check's proof that it can tell.
-export const BROKEN_HTML = `<p>This one is broken on purpose.</p><script>nothingCalledThis()</script>`;
+// A card whose own script fails: it stops alone, and keeps its look.
+export const BROKEN_CALL = "nothingCalledThis";
+const BROKEN_HTML = `<p>This one is broken on purpose.</p><script>${BROKEN_CALL}()</script>`;
 
 const SKETCH_HTML = `<label data-open="Which days?">Days <input type="range" min="1" max="7" value="3"
 oninput="kobble.answer(this.value + ' days', { days: this.value })"></label>`;
@@ -52,11 +53,12 @@ const BOARD = {
       branch: "proto/X-90-b",
       tests: [],
     }),
+    card("card-3", "A broken card", BROKEN_HTML),
   ],
   links: [],
 };
 
-export function writeExploration(project, board = BOARD) {
+export function writeExploration(project) {
   const folder = join(
     project,
     "factory",
@@ -79,15 +81,5 @@ export function writeExploration(project, board = BOARD) {
     created: AT,
     work: null,
   });
-  write("board.json", board);
-}
-
-export function brokenBoard() {
-  return {
-    things: [
-      thing({ id: "idea", kind: "idea" }),
-      card("card-1", "A broken card", BROKEN_HTML),
-    ],
-    links: [],
-  };
+  write("board.json", BOARD);
 }

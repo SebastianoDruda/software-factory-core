@@ -4,11 +4,12 @@
 
 **Type:** Reference · Answers: how does a build session look at Kobble's own page in its copy, and which traps did that show?
 
-- **The copy's server serves the page it was last built with.** Kobble's
+- **The copy's server serves the built page.** Kobble's
   server (`packages/server/product.json`, port 4300, started by
-  `scripts/kobble-demo-server.mjs` on a fresh copy of `examples/acme`) serves
-  the dashboard's `dist/`, so run `npm run build` in `packages/dashboard`
-  before opening it, or the screen shows old code. The page's dev server is
+  `scripts/kobble-demo-server.mjs` on a fresh copy of `examples/acme`) builds
+  the dashboard's `dist/` at each start, as in a release; it is there about a
+  minute after. Take the last look at a card on the board there: what only
+  breaks in a built page never shows on the dev server. The page's dev server is
   `4301` (`packages/dashboard/vite.config.ts`), not 5173, and sends `/api` to 4300. The Doodle there is the real one
   ([trying the AI in a copy](trying-the-ai-in-a-copy.md)).
 - **A server started in the background does survive between commands.** A

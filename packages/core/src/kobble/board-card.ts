@@ -52,8 +52,8 @@ export function shownVersion(card: Versioned): CardVersion {
 // believed: the card runs again, and is marked anew if it still stops.
 export function stoppedShown(card: {
   shown: number;
-  broke?: number | undefined;
-  brokeBy?: string | undefined;
+  broke?: number;
+  brokeBy?: string;
 }): boolean {
   return card.broke === card.shown && card.brokeBy === CORE_VERSION;
 }

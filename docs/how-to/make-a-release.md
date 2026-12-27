@@ -51,8 +51,11 @@ factory releases like any other.
    JavaScript, its own packages bundled in it, the page built, and
    `release-notes.json` beside the README: the offline copy at the root
    joined with the GitHub releases' notes), commits it onto the `release`
-   branch in a detached copy of its own and tags it `release-<version>`,
-   then pushes both. It runs from any copy of the repository; by hand,
+   branch in a detached copy of its own, opens that built page in a real
+   browser (`scripts/check-release.mjs`: the main pages, cards on a board, the
+   microphone, about a minute) and tags it `release-<version>`, then pushes
+   both. A script error or a stopped card stops it before the tag, and says
+   which. It runs from any copy of the repository; by hand,
    without `--push` it stops before pushing.
 
 The build is `scripts/build-release.mjs`, the publishing

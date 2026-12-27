@@ -144,6 +144,8 @@ markDemo(folder, {
 function buildPage() {
   const dashboard = join(repo, "packages", "dashboard");
   const dist = join(dashboard, "dist");
+  // A tree without the page (a test's copy of the scripts) has none to build.
+  if (!existsSync(join(dashboard, "vite.config.ts"))) return null;
   const building = join(dashboard, "node_modules", ".page-build");
   rmSync(dist, { recursive: true, force: true });
   const build = spawn(
@@ -186,7 +188,7 @@ const server = spawn(
 );
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () => {
-    page.kill(signal);
+    page?.kill(signal);
     server.kill(signal);
   });
 server.on("exit", (code) => process.exit(code ?? 0));

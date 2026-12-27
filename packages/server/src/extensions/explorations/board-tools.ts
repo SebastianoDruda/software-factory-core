@@ -10,7 +10,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
 import { COACH_HEADER } from "../../coach/setup-tools.ts";
-import { answerMcp, toolAnswer } from "../../mcp.ts";
+import { answerMcp } from "../../mcp.ts";
 import type { Act } from "./board-acts.ts";
 import type { Seen } from "./board-look.ts";
 import { addPlanTool, type CardTools } from "./card-tools.ts";
