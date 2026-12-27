@@ -112,6 +112,7 @@ function useCardHeight() {
 }
 
 function Example({ name, html }: Readonly<{ name: string; html: string }>) {
+  const t = useTranslation().t;
   const document = interactiveDocument(
     html,
     {},
@@ -120,7 +121,12 @@ function Example({ name, html }: Readonly<{ name: string; html: string }>) {
       state: null,
       says: false,
       width: 480,
-      notes: { new: "", open: "", hidden: true },
+      notes: {
+        new: t("sketch.notes.new", { label: "{label}" }),
+        here: t("sketch.notes.here", { label: "{label}" }),
+        open: t("sketch.notes.open", { label: "{label}" }),
+        hidden: false,
+      },
     },
   );
   const { frame, height } = useCardHeight();

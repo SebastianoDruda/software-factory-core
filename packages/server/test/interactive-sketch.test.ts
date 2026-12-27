@@ -42,7 +42,12 @@ test("its frame runs scripts apart: no same origin, nothing loaded, no address t
       state: '{"n":"3"}',
       says: true,
       width: 454,
-      notes: { new: "New: {label}", open: "? {label}", hidden: false },
+      notes: {
+        new: "New: {label}",
+        here: "Look here: {label}",
+        open: "? {label}",
+        hidden: false,
+      },
     },
   );
   assert.match(doc, /sandbox="allow-scripts"/);

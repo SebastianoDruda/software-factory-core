@@ -84,7 +84,12 @@ const SIZE = `${String(HTML_FRAME_WIDTH)},1`;
 export const sketchWindow = `${String(HTML_FRAME_WIDTH)},4000`;
 
 // Doodle's notes on a sketch run for its picture, as on the other pictures.
-const NOTES = { new: "New: {label}", open: "? {label}", hidden: false };
+const NOTES = {
+  new: "New: {label}",
+  here: "Look here: {label}",
+  open: "? {label}",
+  hidden: false,
+};
 
 // What drawing one picture needs: where it is kept, the browser, and how long
 // the browser may take.
