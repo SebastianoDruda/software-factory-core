@@ -73,6 +73,7 @@ export function serve(host: Host): Served {
     },
   });
   return {
+    atWork: () => (runs.atWork() ? { cards: [] } : null),
     routes: {
       ...testingRoutes(host, runs, access, personas),
       ...accessRoutes(host, access),

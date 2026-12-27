@@ -189,3 +189,23 @@ test("the kobolds who talk think it through: high unless chosen, read again on e
     {},
   );
 });
+
+test("a turn under way says so, with either runner, so a restart waits for it", async () => {
+  // Without this no talk with a kobold held a new Kobble back.
+  let answer = () => {};
+  const claude: Claude = {
+    run: () =>
+      new Promise((resolve) => {
+        answer = () => {
+          resolve({ ok: true, text: "" });
+        };
+      }),
+  };
+  const chosen = withChosenModel(claude, () => null);
+  assert.equal(chosen.working(), false);
+  const turn = chosen.run(base);
+  assert.equal(chosen.working(), true);
+  answer();
+  await turn;
+  assert.equal(chosen.working(), false);
+});

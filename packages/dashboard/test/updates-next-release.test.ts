@@ -19,6 +19,7 @@ const quiet = {
   lastLookAt: null,
   lastUpdate: null,
   step: null,
+  restartWaits: null,
   release: {
     newest: null,
     pullRequest: null,
@@ -62,4 +63,20 @@ test("the line is said in Italian and German too", () => {
 test("there is no button for them and no row in the sidebar", () => {
   assert.equal(updatesSummary(merged(7)).canUpdate, false);
   assert.equal(updateRow(merged(7)), null);
+});
+
+test("while a new Kobble waits, the row says for which projects and cards", () => {
+  const waiting = {
+    ...merged(0),
+    updating: true,
+    restartWaits: [
+      { project: "Shop", cards: [12, 14] },
+      { project: "Portal", cards: [] },
+    ],
+  };
+  assert.deepEqual(updateRow(waiting), {
+    tone: "busy",
+    title: "The new Kobble starts when the kobolds are done",
+    text: "Waiting for Shop (#12 and #14) and Portal.",
+  });
 });

@@ -194,6 +194,22 @@ function talkingEffort(root: string | null): Effort {
   return EFFORTS.find((one) => one === value) ?? TALK_EFFORT_DEFAULT;
 }
 
+// The turns under way, of either runner: a restart waits for them.
+function turnCounter() {
+  let turns = 0;
+  return {
+    working: () => turns > 0,
+    counted: async <T>(turn: () => Promise<T>): Promise<T> => {
+      turns++;
+      try {
+        return await turn();
+      } finally {
+        turns--;
+      }
+    },
+  };
+}
+
 // Claude Code that adds the model and the thinking for talking to every run
 // that names none. The settings are read again on each run, so a change
 // applies to the next turn.
@@ -203,7 +219,9 @@ export function withChosenModel(
   codexRunner?: Claude,
 ) {
   const runnerBySession = new Map<string, Claude>();
+  const turns = turnCounter();
   return {
+    working: turns.working,
     run(options: RunOptions) {
       const folder = root();
       const agent = options.agent ?? "support";
@@ -225,7 +243,7 @@ export function withChosenModel(
         values,
         folder,
       );
-      const running = selected.run(selectedOptions);
+      const running = turns.counted(() => selected.run(selectedOptions));
       return sessionId
         ? running.finally(() => {
             if (runnerBySession.get(sessionId) === selected)

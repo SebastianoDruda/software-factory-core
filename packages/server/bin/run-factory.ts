@@ -15,6 +15,7 @@ import {
 } from "@software-factory/core";
 
 import { deviceAddress, lanKey } from "../src/app/reach.ts";
+import type { RestartReason } from "../src/updates/restarts.ts";
 import { startHub, type StartedHub } from "../src/app/hub/start.ts";
 import { startFactory, type StartedFactory } from "../src/app/start.ts";
 import { keepRunning } from "../src/keep-running.ts";
@@ -88,7 +89,8 @@ async function startAlone(): Promise<void> {
     headless,
     ...(only ? { only } : {}),
     resume: resumeOne,
-    restartFactory: (resume) => again({ [RESUME]: resume.join(",") }),
+    restartFactory: (resume, reason) =>
+      again(reason, { [RESUME]: resume.join(",") }),
   });
   if (!result.ok) {
     console.error(`The factory for ${folder} did not start:`);
@@ -124,7 +126,8 @@ async function startForAll(): Promise<void> {
     ...(only ? { factory: { only } } : {}),
     resume: JSON.parse(resumeEach) as Record<string, string[]>,
     resumeOpening: resumeOne,
-    restart: (resume) => again({ [RESUME_PROJECTS]: JSON.stringify(resume) }),
+    restart: (resume, reason) =>
+      again(reason, { [RESUME_PROJECTS]: JSON.stringify(resume) }),
     clearOld: async (listening) => {
       await stopOldKobbles(listening);
     },
@@ -192,8 +195,13 @@ function projectFrom([first, name]: string[], alone: boolean): string | null {
 // Kobble starting again on the version an update installed, in this same
 // window: this one lets go of its ports and its products, tells the
 // supervisor what the next one starts with (what ran is in `env`) and ends.
-// The supervisor starts the next, so nothing is left behind.
-async function again(env: Record<string, string>): Promise<void> {
+// The supervisor starts the next, so nothing is left behind. Only asked
+// with why (app/hub/restarts.ts has written it down).
+async function again(
+  { to }: RestartReason,
+  env: Record<string, string>,
+): Promise<void> {
+  console.log(`Ending, to start again on ${to}.`);
   await stopAll();
   await endForRestart(env);
   process.exit(0);

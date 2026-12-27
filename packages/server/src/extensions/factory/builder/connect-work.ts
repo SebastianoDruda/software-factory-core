@@ -53,6 +53,11 @@ export function settler(run: () => void, ms: number): Settler {
   };
 }
 
+// The cards a job or a merge is under way on.
+function cardsOn({ running, merges }: BoardWork): number[] {
+  return [...running.keys(), ...(merges.working() ? merges.numbers() : [])];
+}
+
 // The tracker the company file names, or none when it cannot be read.
 function trackerIn(root: string): string | null {
   const read = readCompany(join(root, "factory.json"));
@@ -75,6 +80,11 @@ export class ConnectedWork {
   private base: string | null = null;
   // The tracker and board it was connected to, to see when they change.
   private board = "";
+  // Earlier boards' builders: a job they were on goes on after the board
+  // was connected again.
+  private readonly left = new Set<BoardWork>();
+  // Why no builder takes a new card for now (a new Kobble waits).
+  private held: string | null = null;
   // The issues Kobble waits for "did it work?" about, once the records are
   // served (the board may connect before).
   private waiting: () => ReadonlySet<number> = () => new Set();
@@ -150,12 +160,15 @@ export class ConnectedWork {
   connect(root: string): void {
     const board = JSON.stringify([trackerIn(root), readBoard(root)]);
     if (board === this.board) return;
+    // The builder left behind finishes its jobs and takes no new one.
+    this.working?.work.hold("Another board is connected");
     this.stop();
     this.board = board;
     const made = workFor({ ...this.settings, root }) ?? { problem: null };
     this.working = "problem" in made ? null : made;
     this.problem = "problem" in made ? made.problem : null;
     this.working?.work.start();
+    if (this.held !== null) this.working?.work.hold(this.held);
     this.startSignals();
   }
 
@@ -170,9 +183,23 @@ export class ConnectedWork {
     this.signals?.stop();
     this.signals = null;
     this.working?.work.stop();
+    if (this.working) this.left.add(this.working.work);
     this.working = null;
     this.problem = null;
     this.board = "";
+  }
+
+  // No new card is taken while held (why, in words); null takes them again.
+  hold(why: string | null): void {
+    this.held = why;
+    this.working?.work.hold(why);
+  }
+
+  // The cards a job or a merge is on, on this board and earlier ones.
+  cardsAtWork(): number[] {
+    for (const work of this.left) if (!work.busy()) this.left.delete(work);
+    const boards = this.working ? [...this.left, this.working.work] : this.left;
+    return [...boards].flatMap(cardsOn);
   }
 
   // The merge queue, and how the owner's Merge takes a card for this

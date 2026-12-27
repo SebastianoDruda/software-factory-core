@@ -21,6 +21,8 @@ import {
 } from "@software-factory/core";
 import { join } from "node:path";
 
+import type { RestartWaits } from "./restarts.ts";
+import type { AtWork } from "../plugs/extension.ts";
 import type { Route } from "../http.ts";
 import { on } from "../asked.ts";
 import type { PullRequest } from "../code-host.ts";
@@ -35,6 +37,9 @@ import {
 } from "./project-updates.ts";
 
 export type UpdatesView = UpdatesState & {
+  // What the new Kobble waits for before it starts; null: it waits for
+  // nothing.
+  restartWaits: RestartWaits | null;
   // `unreleased`: the changes merged since the release this factory runs,
   // which a factory that runs a release takes only with the next one.
   release: ReleaseView & { unreleased: number };
@@ -46,30 +51,18 @@ export type UpdatesOptions = {
   restartRunning: () => Promise<void>;
   // npm install in the project.
   install: () => Promise<void>;
-  // True when the project's package.json pins another Kobble than the one
-  // this factory runs.
-  newKobble: () => boolean;
-  // True when the Kobble installed where this factory's code is, on disk,
-  // is another one than the one this process runs from memory: a factory
-  // left on it serves the new page with its old answers, which the page
-  // cannot read (running-kobble.ts). None: never.
-  oldKobble?: () => boolean;
+  // The version Kobble would start as, when the Kobble installed where its
+  // code is, on disk, is another one than the one this process runs from
+  // memory: a factory left on it serves the new page with its old answers,
+  // which the page cannot read (running-kobble.ts). None: never.
+  newVersion?: () => { from: string; to: string } | null;
   // How many changes are merged since the release this factory runs
   // (Kobble's own factory, whose folder follows main while it runs the
   // release); 0 where there is nothing to say.
   unreleased?: () => Promise<number>;
-  // The factory starting again on the Kobble now installed; none where the
-  // factory cannot.
-  restartFactory?: () => Promise<void>;
-  // True while a kobold is at work (an agent's turn, a card the builder is
-  // on): the factory starts again only once none is, so no work is cut off.
-  // None: it starts again at once.
-  working?: () => boolean;
-  // The builder takes no new card while a new Kobble waits (a reason), and
-  // takes cards again (null) if starting again fails.
-  hold?: (why: string | null) => void;
-  // How long to wait between two looks at whether the kobolds are done.
-  waitMs?: number;
+  // Asks for the factory to start again on that version, once no kobold is
+  // at work (app/hub/restarts.ts); none where the factory cannot.
+  askRestart?: (version: { from: string; to: string }) => Promise<void>;
   releases: KobbleNotesOptions & {
     tags: () => Promise<string[] | null>;
     // The pull request from a branch on the project's code host.
@@ -91,30 +84,18 @@ export type UpdatesOptions = {
 // The files whose change means npm install.
 const PACKAGE_FILES = /(^|\/)package(-lock)?\.json$/;
 
-// What the update row says while the new Kobble waits for the kobolds.
-export const WAITING_FOR_KOBOLDS =
-  "The new Kobble starts when the kobolds are done";
-
 type AfterOptions = Pick<
   UpdatesOptions,
-  | "install"
-  | "newKobble"
-  | "oldKobble"
-  | "restartFactory"
-  | "restartRunning"
-  | "working"
-  | "hold"
-  | "waitMs"
+  "install" | "newVersion" | "askRestart" | "restartRunning"
 >;
 
 export function afterUpdate(options: AfterOptions): AfterUpdate {
   return async (changed, say) => {
-    const packages = changed.some((file) => PACKAGE_FILES.test(file));
-    if (packages) {
+    if (changed.some((file) => PACKAGE_FILES.test(file))) {
       say("Installing what the changes need");
       await options.install();
     }
-    if (await startedAgain(options, packages, say)) return;
+    if (await startedAgain(options, say)) return;
     say("Starting the products again");
     await options.restartRunning();
   };
@@ -127,48 +108,22 @@ export function whenCurrent(
   options: AfterOptions,
 ): (say: (step: string) => void) => Promise<void> {
   return async (say) => {
-    await startedAgain(options, false, say);
+    await startedAgain(options, say);
   };
 }
 
-// The factory starting again on the Kobble now installed, when there is a
-// new one: pinned by the update's package files, or on disk.
+// The factory starting again on the Kobble now installed, when that is a
+// new version.
 async function startedAgain(
   options: AfterOptions,
-  packages: boolean,
   say: (step: string) => void,
 ): Promise<boolean> {
-  if (!options.restartFactory) return false;
-  const newer =
-    (packages && options.newKobble()) || options.oldKobble?.() === true;
-  if (!newer) return false;
-  await untilDone(options, say);
+  if (!options.askRestart) return false;
+  const version = options.newVersion?.();
+  if (!version) return false;
   say("Starting the factory again on the new Kobble");
-  try {
-    await options.restartFactory();
-  } catch (error) {
-    options.hold?.(null);
-    throw error;
-  }
+  await options.askRestart(version);
   return true;
-}
-
-// Starting again closes every agent's turn and the builder's card with it
-// (Coval, 8 Dec: two builds cut off and stuck). So while a kobold works the
-// builder takes no new card, and the factory waits until all are done.
-async function untilDone(
-  options: Pick<UpdatesOptions, "working" | "hold" | "waitMs">,
-  say: (step: string) => void,
-): Promise<void> {
-  const { working } = options;
-  options.hold?.(WAITING_FOR_KOBOLDS);
-  if (!working?.()) return;
-  say(WAITING_FOR_KOBOLDS);
-  const ms = options.waitMs ?? 10_000;
-  while (working())
-    await new Promise((done) => {
-      setTimeout(done, ms);
-    });
 }
 
 // The folder following GitHub's main, with the switch kept in the factory.
@@ -209,9 +164,27 @@ function unreleasedCount(options: UpdatesOptions, updates: ProjectUpdates) {
   };
 }
 
+// The install, and whether it runs now.
+function installs({ install }: UpdatesOptions) {
+  let running = false;
+  return {
+    running: () => running,
+    run: async () => {
+      running = true;
+      try {
+        await install();
+      } finally {
+        running = false;
+      }
+    },
+  };
+}
+
 export function servedUpdates(options: UpdatesOptions) {
   const factory = join(options.project, FACTORY_FOLDER);
-  const updates = projectUpdates(options, factory);
+  const install = installs(options);
+  const updates = projectUpdates({ ...options, install: install.run }, factory);
+  let waits: RestartWaits | null = null;
   const releases = new KobbleReleases({
     ...options.releases,
     // A newer Kobble comes by itself when the team's updates do.
@@ -228,6 +201,7 @@ export function servedUpdates(options: UpdatesOptions) {
   const notes = new KobbleNotes(options.releases);
   const view = (): UpdatesView => ({
     ...updates.state,
+    restartWaits: waits,
     release: { ...releases.view(), unreleased: unreleased.now() },
   });
   let stops: (() => void)[] = [];
@@ -252,6 +226,16 @@ export function servedUpdates(options: UpdatesOptions) {
   };
   return {
     routes,
+    // Kobble's own work here that a restart would cut off: an install, or
+    // its upgrade's pull request being made.
+    atWork: (): AtWork | null =>
+      install.running() || releases.view().upgrading ? { cards: [] } : null,
+    // What the new Kobble waits for, said on the page.
+    waits: (now: RestartWaits | null) => {
+      if (JSON.stringify(now) === JSON.stringify(waits)) return;
+      waits = now;
+      options.onChange();
+    },
     start: () => {
       if (!hasFactory(factory)) return;
       unreleased.count();

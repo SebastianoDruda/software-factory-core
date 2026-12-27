@@ -10,7 +10,7 @@ import { CORE_VERSION } from "@software-factory/core";
 import {
   isKobbleSource,
   kobbleAround,
-  runsAnOldKobble,
+  otherKobbleOnDisk,
   unreleasedChanges,
 } from "../src/updates/running-kobble.ts";
 
@@ -50,13 +50,13 @@ test("the Kobble on disk around the server's code is read from its package", () 
 });
 
 test("a factory whose Kobble on disk changed under it runs an old Kobble", () => {
-  assert.equal(runsAnOldKobble(installed("9.9.9")), true);
-  assert.equal(runsAnOldKobble(installed(CORE_VERSION)), false);
+  assert.equal(otherKobbleOnDisk(installed("9.9.9")), "9.9.9");
+  assert.equal(otherKobbleOnDisk(installed(CORE_VERSION)), null);
 });
 
 test("run from Kobble's own repository there is no Kobble package around it", () => {
   assert.equal(kobbleAround(import.meta.dirname), null);
-  assert.equal(runsAnOldKobble(), false);
+  assert.equal(otherKobbleOnDisk(), null);
 });
 
 function kobbleRepository(): string {

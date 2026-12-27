@@ -65,6 +65,11 @@
     "put": "Messo sulla scrivania: {{file}}",
     "button": "Metti un avvio sulla scrivania"
   },
+  "waits": {
+    "title": "Il nuovo Kobble parte quando i kobold hanno finito",
+    "for": "In attesa di {{projects}}.",
+    "cards": "{{project}} ({{cards}})"
+  },
   "steps": {
     "install": "Installo quello che serve alle modifiche",
     "factory": "Riavvio la fabbrica con il nuovo Kobble",

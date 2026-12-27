@@ -149,6 +149,11 @@ export class TestRuns {
         });
   }
 
+  // A test runs or waits its turn.
+  atWork(): boolean {
+    return this.going.size > 0 || this.waiting.length > 0;
+  }
+
   async settled(): Promise<void> {
     while (this.going.size > 0) await Promise.all(this.going);
   }

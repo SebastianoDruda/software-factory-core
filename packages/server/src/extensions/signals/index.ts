@@ -75,6 +75,8 @@ export function serve(host: Host): Served {
     },
   });
   return {
+    atWork: () =>
+      tries.atWork() || sorter.busy().size > 0 ? { cards: [] } : null,
     routes: {
       ...readRoutes(host, { sync, sorter, backlog, interviews }),
       "POST /api/kobble/interviews": (body) => ({

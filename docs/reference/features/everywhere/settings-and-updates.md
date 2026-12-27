@@ -45,14 +45,11 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   file git does not keep still stops the update, named
   ([what an update puts back and clears](what-an-update-clears.md)). After it,
   what the changes need is installed when
-  their package files changed; when that brings a new Kobble, the factory
-  starts again on it with the parts that ran, but only once no kobold is at
-  work: while an agent is in a turn or the builder is on a card, the
-  builder takes no new card, the update says "The new Kobble starts when
-  the kobolds are done", and the factory starts again when all are done
-  (`working` and `hold` in `packages/server/src/updates/served.ts`;
-  [decision 0060](../../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md));
-  otherwise the running products start again.
+  their package files changed; when that changes the version of the Kobble
+  that runs, Kobble starts again on it with the parts that ran, but only once
+  no kobold is at work in any project; otherwise the running products start
+  again ([after an update](after-an-update.md),
+  [decision 0060](../../../decisions/0060-a-new-kobble-waits-for-the-kobolds.md)).
 - **A newer Kobble** is upgraded by Kobble itself, as a pull request
   ([Kobble's upgrades](kobble-upgrades.md)).
 - **Kobble's own factory** runs the release its `package.json` pins while its

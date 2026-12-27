@@ -23,20 +23,19 @@ import {
 } from "../builder/copy-servers.ts";
 import { isScreen } from "../builder/copy-ports.ts";
 import { shellWithin } from "../builder/shell.ts";
-import { makeTryCopy, removeTryCopy } from "./copy.ts";
+import { makeTryCopy, removeTryCopy, switchAiOn } from "./copy.ts";
 import { phoneSettings } from "./phone-settings.ts";
+import { tryWithOf } from "../builder/page-file.ts";
 import { whyNot } from "./why-not.ts";
 import { type Network, thisNetwork, type TryPhone } from "./phone.ts";
 import type { OnSimulator, SimulatorView } from "./simulator.ts";
 import { addSimulator, openPhone } from "./ways-in.ts";
 import type { Platform } from "../phone/computer.ts";
 import type { Phones } from "../phone/phones.ts";
-import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
-import { closedEnv, setRealAi } from "../../../outside/closed-copy.ts";
+import { closedEnv } from "../../../outside/closed-copy.ts";
 
 const HOUR_MS = 60 * 60_000;
-const REAL_AI = /\breal AI\b/i;
 const SITUATION_MS = 3 * 60_000;
 
 // What it is doing while it starts: the page words each. "download": one did
@@ -124,6 +123,13 @@ export class TryIts {
 
   constructor(options: TryItOptions) {
     this.options = options;
+  }
+
+  // The cards whose version starts or runs: ending Kobble ends those.
+  cardsAtWork(): number[] {
+    return [...this.runs]
+      .filter(([, entry]) => entry.view.state !== "failed")
+      .map(([number]) => number);
   }
 
   // Whether the project has a product with a page the copy can run.
@@ -281,11 +287,6 @@ export class TryIts {
     entry.view.state = "running";
     entry.view.step = null;
   }
-}
-
-// The check says so when how the AI behaves is what is tried.
-function switchAiOn(copy: string, number: number): void {
-  if (REAL_AI.test(tryWithOf(copy, number)?.setUp ?? "")) setRealAi(copy, true);
 }
 
 const isCancelled = (entry: Entry): boolean => entry.stopping.signal.aborted;

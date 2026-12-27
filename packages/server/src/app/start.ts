@@ -8,7 +8,7 @@
 
 import { readFileSync } from "node:fs";
 import type { Server } from "node:http";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import {
   type Claude,
@@ -39,6 +39,11 @@ import { type ExtensionModule, setupsOf } from "../plugs/extension.ts";
 import { Refused } from "../refused.ts";
 import { Session } from "../session.ts";
 import type { TestsRunOn } from "./assemble.ts";
+import {
+  type RestartReason,
+  restartLog,
+  Restarts,
+} from "../updates/restarts.ts";
 import { addOnModules, KOBBLE_MODULES } from "./modules.ts";
 import { type Reach, THIS_COMPUTER } from "./reach.ts";
 import { startServer } from "./server.ts";
@@ -82,9 +87,9 @@ export type FactoryStart = {
   // The parts to start once it runs, by id (those that ran before the
   // factory started again on a new Kobble).
   resume?: string[];
-  // Starts the factory again on a new Kobble, with the parts that ran (the
-  // command gives it).
-  restartFactory?: (resume: string[]) => Promise<void>;
+  // Starts the factory again on a new Kobble, with the parts that ran and
+  // why (the command gives it).
+  restartFactory?: (resume: string[], reason: RestartReason) => Promise<void>;
 };
 
 export type StartedFactory = {
@@ -111,7 +116,14 @@ export type NotStarted = { ok: false; problems: string[] };
 type StandIns = { cli?: Cli; testsRunOn?: TestsRunOn };
 
 // And what the hub tells each project's factory: where its page is.
-type Inside = StandIns & { pageAt?: () => string };
+type Inside = StandIns & {
+  pageAt?: () => string;
+  // The restarts of the whole of Kobble, and the project's name in them.
+  restarts?: Restarts;
+  name?: string;
+  // The version on disk when it is not the running one (a test's stand-in).
+  onDisk?: () => string | null;
+};
 
 export function startFactory(
   options: FactoryStart,
@@ -138,8 +150,10 @@ export async function startWith(
   const opened = openSession(options, modules, claude, codex);
   if (!opened.ok) return opened;
   const { session } = opened;
+  const own = ownRestarts(options, standIns);
   const { server, changed } = startServer({
     ...serverOptions(options),
+    ...restartOf(options, standIns, own),
     session,
     modules,
     ...standIns,
@@ -147,6 +161,7 @@ export async function startWith(
   opened.follow(changed);
   const factory = join(options.project, FACTORY_FOLDER);
   const stop = stopper(session, [claude, codex], server, () => {
+    own?.close();
     forgetRunning(factory);
   });
   const failed = await listening(server);
@@ -172,6 +187,35 @@ export async function startWith(
   };
 }
 
+// An app's own factory alone decides about its restart; under the hub the
+// hub does, for all its projects.
+function ownRestarts(options: FactoryStart, standIns: Inside): Restarts | null {
+  const { restartFactory } = options;
+  if (standIns.restarts || !restartFactory) return null;
+  return new Restarts({
+    restart: ([reason], running) =>
+      restartFactory(running[0]?.parts ?? [], reason),
+    note: restartLog(kobbleHome()),
+  });
+}
+
+// The factory's place in Kobble's restarts, where it can start again.
+function restartOf(
+  { project }: FactoryStart,
+  { name, onDisk, restarts: shared }: Inside,
+  own: Restarts | null,
+) {
+  const restarts = shared ?? own;
+  if (!restarts) return {};
+  return {
+    restart: {
+      restarts,
+      name: name ?? basename(project),
+      ...(onDisk ? { onDisk } : {}),
+    },
+  };
+}
+
 // What keeps the factory from starting at all, said before anything does:
 // headless with no factory to use, or a Kobble that serves the project
 // already (a second builder would work the same cards in the same copies).
@@ -190,15 +234,12 @@ function unknownSettingsOf(session: Session): string[] {
 }
 
 // What the server takes from the start: its page (none headless), its
-// port, who may reach it, and how it starts again on a new Kobble.
+// port and who may reach it.
 function serverOptions(options: FactoryStart) {
   return {
     page: options.headless ? null : PAGE,
     port: options.port ?? 4300,
     reach: options.reach ?? THIS_COMPUTER,
-    ...(options.restartFactory
-      ? { restartFactory: options.restartFactory }
-      : {}),
   };
 }
 

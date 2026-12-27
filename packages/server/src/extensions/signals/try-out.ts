@@ -174,6 +174,11 @@ export class TryOuts {
     });
   }
 
+  // A bug is being tried out, or waits its turn.
+  atWork(): boolean {
+    return this.draining !== null;
+  }
+
   // Waits for every try-out asked so far (for the tests).
   async settled(): Promise<void> {
     while (this.draining) await this.draining;

@@ -18,7 +18,7 @@ import { teamWordsOf } from "../../feedback/team-words.ts";
 import { type Route, send } from "../../http.ts";
 import { kept } from "../../kobble/records.ts";
 import { LIVE_PATH } from "../../code-host.ts";
-import type { Host, Served } from "../../plugs/extension.ts";
+import type { AtWork, Host, Served } from "../../plugs/extension.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
 import { orderCard } from "../../cards/order.ts";
@@ -106,6 +106,7 @@ export function serve(host: Host): Served {
   const offer = workOffer(work, new PastBuilds(host.cards), host);
   const following = followed(host, work);
   return {
+    atWork: () => atWorkOf(work, tries),
     routes: {
       ...boardRoute(host, work),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
@@ -161,6 +162,12 @@ export function serve(host: Host): Served {
   };
 }
 
+// The cards a restart would cut off: built, merged or tried.
+function atWorkOf(work: ConnectedWork, tries: TryIts): AtWork | null {
+  const cards = [...work.cardsAtWork(), ...tries.cardsAtWork()];
+  return cards.length > 0 ? { cards } : null;
+}
+
 // The board, as the Factory page shows it.
 function boardRoute(host: Host, work: ConnectedWork): Record<string, Route> {
   return {
@@ -204,7 +211,7 @@ function workOffer(
     column: (issue) => columnOf(issue, work.view()),
     pastBuilds: () => past.list(),
     hold: (why) => {
-      work.builder()?.hold(why);
+      work.hold(why);
     },
     busy: () => work.builder()?.busy() ?? false,
     // The copy Sieve tries a bug out in: a folder of its own beside the

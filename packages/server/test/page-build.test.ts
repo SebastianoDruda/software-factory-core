@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import { CORE_VERSION } from "@software-factory/core";
 
-import { announcingIn, cacheOf, PageFiles } from "../src/app/page-build.ts";
+import { cacheOf, PageFiles } from "../src/app/page-build.ts";
 import { stage } from "./stage.ts";
 
 // After a factory update the browser never keeps the old page: index.html
@@ -142,26 +142,6 @@ test("every answer of the API says which Kobble the server runs", async () => {
     staged.session.close();
     staged.server.close();
   }
-});
-
-test("every open page hears that the factory starts again, before it does", async () => {
-  const said: string[] = [];
-  const options = announcingIn(
-    {
-      restartFactory: (resume: string[]) => {
-        said.push(`restart ${resume.join(",")}`);
-        return Promise.resolve();
-      },
-    },
-    (event) => said.push(event),
-  );
-  await options.restartFactory(["web"]);
-  assert.deepEqual(said, ["event: updating\ndata: now\n\n", "restart web"]);
-  // No way to start again (the tests): nothing to announce.
-  assert.deepEqual(
-    announcingIn({}, () => {}),
-    {},
-  );
 });
 
 test("a factory with no built page still says so when the stream connects", async () => {

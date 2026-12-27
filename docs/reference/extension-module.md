@@ -54,6 +54,7 @@ described as views, and fewer rights: see
 | `support`       | its plug into Sprocket, made again each time                                                                                                                              |
 | `listen`        | told the server's address, for its kobolds' tools and webhooks                                                                                                            |
 | `start`, `stop` | its background work: the live sync, tests to pick up, the builder's board work                                                                                            |
+| `atWork`        | what it is doing that Kobble starting again would cut off (`{ cards }`), or null; a restart waits for it ([after an update](features/everywhere/after-an-update.md))      |
 
 Beside `serve`, an add-on that fills a slot gives `codeHost` (for `code`)
 or `tasks` (for `tasks`). A tracker add-on may also give `setup` (the

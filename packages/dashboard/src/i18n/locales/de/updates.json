@@ -62,6 +62,11 @@
     "put": "Auf den Schreibtisch gelegt: {{file}}",
     "button": "Einen Start auf den Schreibtisch legen"
   },
+  "waits": {
+    "title": "Das neue Kobble startet, wenn die Kobolde fertig sind",
+    "for": "Gewartet wird auf {{projects}}.",
+    "cards": "{{project}} ({{cards}})"
+  },
   "steps": {
     "install": "Installiere, was die Änderungen brauchen",
     "factory": "Starte die Fabrik mit dem neuen Kobble neu",

@@ -52,8 +52,15 @@ function whatToSay(
   saying: Saying,
 ): Omit<UpdatesSummary, "changes" | "files" | "nextRelease"> {
   const { m } = saying;
-  const { waiting, blocked } = updates;
+  const { waiting, blocked, restartWaits } = updates;
   const changes = m("updates.changes", { count: waiting.count });
+  if (restartWaits)
+    return {
+      tone: "new",
+      title: m("updates.waits.title"),
+      text: waitsText(restartWaits, saying),
+      canUpdate: false,
+    };
   if (updates.updating)
     return {
       tone: "new",
@@ -113,11 +120,45 @@ const JUST = 10 * 60_000;
 export function updateRow(
   updates: UpdatesState,
   now = Date.now(),
-  m: Words = ENGLISH,
+  saying: Saying = ENGLISH_SAYING,
 ): UpdateRow | null {
+  const { m } = saying;
   return (
-    changesRow(updates, m) ?? releaseRow(updates, m) ?? doneRow(updates, now, m)
+    waitsRow(updates, saying) ??
+    changesRow(updates, m) ??
+    releaseRow(updates, m) ??
+    doneRow(updates, now, m)
   );
+}
+
+// A new Kobble waits: for which projects, and their cards.
+function waitsRow(updates: UpdatesState, saying: Saying): UpdateRow | null {
+  if (!updates.restartWaits) return null;
+  return {
+    tone: "busy",
+    title: saying.m("updates.waits.title"),
+    text: waitsText(updates.restartWaits, saying),
+  };
+}
+
+// "Waiting for Shop (#12 and #13) and Kobble."
+function waitsText(
+  waits: NonNullable<UpdatesState["restartWaits"]>,
+  { m, locale }: Saying,
+): string {
+  const list = new Intl.ListFormat(locale, {
+    style: "long",
+    type: "conjunction",
+  });
+  const names = waits.map(({ project, cards }) =>
+    cards.length === 0
+      ? project
+      : m("updates.waits.cards", {
+          project,
+          cards: list.format(cards.map((number) => `#${String(number)}`)),
+        }),
+  );
+  return m("updates.waits.for", { projects: list.format(names) });
 }
 
 function changesRow(updates: UpdatesState, m: Words): UpdateRow | null {

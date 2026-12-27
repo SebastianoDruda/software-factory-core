@@ -45,7 +45,22 @@ export type ExtensionModule = {
   serve?: (host: Host) => Served;
 };
 
+// What an extension is doing that Kobble starting again would cut off: the
+// cards it is on, by number; none for work without a card.
+export type AtWork = { cards: number[] };
+
+// Several pieces of work as one; null when there is none.
+export function together(found: (AtWork | null)[]): AtWork | null {
+  const at = found.filter((one) => one !== null);
+  if (at.length === 0) return null;
+  return {
+    cards: [...new Set(at.flatMap((one) => one.cards))].sort((a, b) => a - b),
+  };
+}
+
 export type Served = {
+  // What it is doing now that a restart would cut off; null: nothing.
+  atWork?: () => AtWork | null;
   // Its routes, by "METHOD /path"; a POST only from the factory's page.
   routes?: Record<string, Route>;
   // Requests it answers itself, before the routes: its kobolds' tools (each

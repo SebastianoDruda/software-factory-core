@@ -7,11 +7,13 @@
 
 import type { Route } from "../http.ts";
 import type { SupportPlug } from "../kobble/support-plug.ts";
-import type {
-  Answer,
-  ExtensionModule,
-  Host,
-  Served,
+import {
+  type Answer,
+  type AtWork,
+  type ExtensionModule,
+  type Host,
+  type Served,
+  together,
 } from "../plugs/extension.ts";
 import type { PlugBoard, PlugName, Plugs } from "../plugs/index.ts";
 import { Refused } from "../refused.ts";
@@ -56,6 +58,10 @@ export function servePlugged(
   return {
     plug,
     reconcile,
+    // What any extension is doing that a restart would cut off, also one
+    // switched off meanwhile: its job runs on.
+    atWork: (): AtWork | null =>
+      together(plugged.map((one) => one.served.atWork?.() ?? null)),
     // Every extension's routes, each answered only while it is installed.
     routes: () => gated(plugged, isOn),
     // The installed extensions' own answers.
