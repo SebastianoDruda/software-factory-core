@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
+import { buildHistory } from "../src/extensions/factory/builder/run-history.ts";
+import { runDigest } from "../src/extensions/factory/looking-back/traces.ts";
 import type { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
 import { project, settled, setUp } from "./builder-stage.ts";
 import { lastOf, notesOf } from "./merge-job-stage.ts";
@@ -59,6 +62,29 @@ test("main moved under a build that merges by itself: merged by a merge job", as
   assert.deepEqual(added, [2]);
   assert.equal(stage.kept.get(2)?.stage, "done");
   assert.ok(await onMain(stage.folder, "app/HELLO-2.md"));
+});
+
+// Its merge step passed without merging: read later (History, looking back),
+// the merge job must not look like the card done twice.
+test("a handed-off card's runs say it was not merged yet, and are no second try", async () => {
+  const stage = await handedOff();
+  stage.work.switch("build", true);
+  await settled(stage.work);
+
+  const [build, merge, ...more] = readRuns(stage.runs);
+  assert.equal(more.length, 0);
+  const handedOn = build?.steps.at(-1);
+  assert.equal(handedOn?.step, "merge");
+  assert.match(handedOn.note ?? "", /^Not merged yet: main moved on/);
+  assert.equal(merge?.merge, true);
+  assert.equal(merge.retryOf, undefined);
+  const [shown] = buildHistory(
+    readRuns(stage.runs),
+    new URLSearchParams(),
+  ).runs;
+  assert.equal(shown?.merge, true);
+  const digest = runDigest(merge, [], []);
+  assert.match(digest, /A merge job .* not the card built again/);
 });
 
 // What the card says and where it is once a handed-off merge was stopped.

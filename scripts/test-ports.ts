@@ -115,7 +115,7 @@ export async function tryFor(
 
 // Marks every place but those of one set nobody else holds as held in the
 // places folder, when there is such a set.
-async function holdSet(folder: string): Promise<boolean> {
+async function holdSet(folder: string, take: typeof hold): Promise<boolean> {
   for (
     let first = FIRST_PLACE;
     first + PLACES_EACH - 1 <= LAST_PLACE;
@@ -126,7 +126,7 @@ async function holdSet(folder: string): Promise<boolean> {
       portOf(place) + 98,
       portOf(place) + 99,
     ]);
-    if (!(await hold(portOf(first), used))) continue;
+    if (!(await take(portOf(first), used))) continue;
     for (let place = 1; place <= LAST_PLACE; place += 1)
       if (!mine.includes(place))
         writeFileSync(join(folder, String(place)), folder);
@@ -137,7 +137,10 @@ async function holdSet(folder: string): Promise<boolean> {
 
 // Gives this process a few places of its own in its places folder, waiting
 // while the test runs of other cards hold them all.
-export async function holdPlaces(folder: string): Promise<void> {
-  if (!(await tryFor(() => holdSet(folder), WAIT_MS, LOOK_MS)))
+export async function holdPlaces(
+  folder: string,
+  { take = hold } = {},
+): Promise<void> {
+  if (!(await tryFor(() => holdSet(folder, take), WAIT_MS, LOOK_MS)))
     throw new Error("No free copy places for this test process.");
 }
