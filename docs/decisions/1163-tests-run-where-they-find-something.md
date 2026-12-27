@@ -44,7 +44,9 @@ as before.
   1086 s with 4 files at once, 454 to 586 s with 9, 475 s with 12 and 592 s
   with 18. Three runs side by side took about 1685 s with 4 each and about
   2000 s with 3 each (9 permits), so the permits are the 12 cores: three
-  runs get the 4 each they had before.
+  runs get the 4 each they had before. Timed again that way they took about
+  2145 s, with more going on beside them (load 40 instead of 30), so these
+  side-by-side times cannot be compared.
 - **Before a merge, still all tests.** The smaller run was written and played
   over the 28 recorded runs before a merge (25 to 27 December 2026) and saved
   nothing:
