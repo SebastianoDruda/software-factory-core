@@ -81,3 +81,39 @@ test("a card in Review shows what is not proven on the board even while the buil
     [5, null],
   ]);
 });
+
+// Merged and moved to Done between two readings, a card is not read for its
+// pull request any more: the one last seen open is looked up again.
+test("a card in Done does not keep its pull request as open", async () => {
+  const { copy } = await project();
+  const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
+  const card: Kept = {
+    title: "Show the data",
+    stage: "review",
+    body: "",
+    comments: [],
+  };
+  const { work, prs } = setUp(new Map([[4, card]]), claude, copy, []);
+  const pr = await prs.pullRequests.open({
+    branch: "factory/issue-4",
+    base: "main",
+    title: "Show the data",
+    body: "",
+    draft: false,
+  });
+  const shown = () => work.view().cards.map((c) => c.pullRequestState);
+  // Worked, so the pull requests are read; then switched off again, which
+  // must make no difference to a card in Done.
+  work.switch("chat", true);
+  await work.refresh();
+  assert.deepEqual(shown(), ["open"]);
+  work.switch("chat", false);
+  Object.assign(card, { stage: "done", closed: true });
+  // Not told yet that it was merged: it is asked again the next time.
+  await work.refresh();
+  assert.deepEqual(shown(), ["open"]);
+  Object.assign(pr, { state: "MERGED" });
+  await work.refresh();
+  work.stop();
+  assert.deepEqual(shown(), ["merged"]);
+});

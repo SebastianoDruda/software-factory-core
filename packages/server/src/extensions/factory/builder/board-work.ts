@@ -264,6 +264,7 @@ export class BoardWork {
           this.asking,
         );
       await this.says.readDone(listed, this.kept, this.options);
+      await this.seen.settle(listed, this.options.pullRequests);
       this.show(this.justPlaced.with(listed, reading));
       // Out of reach now, it is tried again with the next reading.
       await this.options.settle?.(listed, this.taken()).catch(() => undefined);
