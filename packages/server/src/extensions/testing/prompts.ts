@@ -24,6 +24,8 @@ export const daySchema = z.object({
 });
 
 const diarySchema = z.object({
+  // Never got in: the app did not open, or they could not sign in.
+  noWayIn: z.enum(["no-open", "no-sign-in"]).optional().catch(undefined),
   // The persona could not go on, as the person would (no way in, nothing
   // works): the days after this one are not lived.
   stuck: z.boolean().optional(),
@@ -54,11 +56,13 @@ const findingsSchema = z.object({
 
 // A day's diary as the test's steps: each picture by its file's name (also
 // when the diary gives its whole path), only when the browser saved it.
+export type NoWayIn = "no-open" | "no-sign-in";
+
 export function diaryOf(
   said: string,
   day: number,
   saved: (shot: string) => boolean,
-): { steps: TestStep[]; stuck: boolean } {
+): { steps: TestStep[]; stuck: boolean; noWayIn: NoWayIn | null } {
   const diary = answerOf(said, diarySchema, "diary");
   const steps = diary.steps.map((step) => {
     const shot = step.shot ? basename(step.shot) : null;
@@ -72,7 +76,11 @@ export function diaryOf(
       shot: shot && saved(shot) ? shot : null,
     };
   });
-  return { steps, stuck: diary.stuck === true };
+  return {
+    steps,
+    stuck: diary.stuck === true,
+    noWayIn: diary.noWayIn ?? null,
+  };
 }
 
 // The line the persona agent writes before each moment: "Step 3: …".
@@ -88,6 +96,8 @@ export function dayPrompt(today: {
   of: number;
   persona: KobblePersona;
   app: string;
+  // The product's made-up sign-in, when it has one.
+  signIn: { user: string; password: string } | undefined;
   // The folder the screenshots go to, as a whole path: the browser saves
   // a bare name beside the agent's own folder, not there.
   shots: string;
@@ -97,7 +107,7 @@ export function dayPrompt(today: {
   day: TestDay;
   before: TestStep[];
 }): string {
-  const { story, of, persona, app, shots, number, day, before } = today;
+  const { story, of, persona, app, signIn, shots, number, day, before } = today;
   const own = today.person > 0 ? `p${String(today.person + 1)}-` : "";
   const name = `${own}d${String(number)}`;
   const where = join(shots, `${name}-<step>.png`);
@@ -112,6 +122,11 @@ export function dayPrompt(today: {
       ? `What you did on the days before:\n${lines(done)}`
       : "This is your first day with the app.",
     `The app runs at ${app}. Open it in the browser. After every step, call browser_take_screenshot with filename ${where} (${name}-1.png, ${name}-2.png …, always in that folder), and put the file's name (${name}-1.png) in the step's shot.`,
+    ...(signIn
+      ? [
+          `If it asks you to sign in, your sign-in (made up) is user ${signIn.user}, password ${signIn.password}.`,
+        ]
+      : []),
   ].join("\n\n");
 }
 
@@ -182,6 +197,15 @@ export function findingsOf(
     };
   });
   return { signals, answer: of.test.question ? read.answer || null : null };
+}
+
+// What Mimic reads before a first test: whether it can get in, and who could
+// use the app.
+export function gettingInGuide(): string {
+  return readFileSync(
+    join(skillsFolder, "persona-test", "getting-in.md"),
+    "utf8",
+  );
 }
 
 // The persona-test skill, as the agents read it, with the page about using

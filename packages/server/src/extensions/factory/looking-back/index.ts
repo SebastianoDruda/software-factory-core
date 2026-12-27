@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { CORE_VERSION } from "@software-factory/core";
 
 import { FeedbackBoard } from "../../../feedback/board.ts";
+import { similarPost } from "../../../feedback/report.ts";
 import { teamWordsOf } from "../../../feedback/team-words.ts";
 import type { Host } from "../../../plugs/extension.ts";
 import { LookingBack } from "./looking-back.ts";
@@ -38,7 +39,15 @@ export function lookingBackOf(host: Host) {
     claude: host.claude,
     cwd: host.project,
     signals: () => host.plug("signals"),
-    kobble: { send: (title, body) => board.send("bug", title, body) },
+    // A post that says the same already there is counted with a 👍.
+    kobble: {
+      send: async (title, body) => {
+        const same = similarPost(await board.posts(), title);
+        if (!same) return board.send("bug", title, body);
+        await board.thumb(same.number);
+        return same;
+      },
+    },
     teamWords: () => teamWordsOf(host.project, host.factory),
     version: CORE_VERSION,
     changed: () => {

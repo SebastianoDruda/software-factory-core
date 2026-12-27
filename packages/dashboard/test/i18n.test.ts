@@ -83,11 +83,17 @@ test("every language makes a word with the same names as English", () => {
 
 test("a word is made from its names and counts, in each language", () => {
   const it = messagesIn("it");
-  assert.equal(it("home.newSignals", { count: 1 }), "1 nuovo segnale");
-  assert.equal(it("home.newSignals", { count: 3 }), "3 nuovi segnali");
   assert.equal(
-    it("home.newSignals", { count: 1_000_000 }),
-    "1000000 nuovi segnali",
+    it("home.signalsWaiting", { count: 1 }),
+    "1 in attesa in Segnali",
+  );
+  assert.equal(
+    it("home.signalsWaiting", { count: 3 }),
+    "3 in attesa in Segnali",
+  );
+  assert.equal(
+    it("home.signalsWaiting", { count: 1_000_000 }),
+    "1000000 in attesa in Segnali",
   );
   const en = messagesIn("en");
   assert.equal(

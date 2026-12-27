@@ -27,19 +27,22 @@
 
 ## What must always work
 
-What the page and the commands rely on; each has a test that fails when it
-breaks.
-
-- A card in To do is built, checked and waits in Review
+- Signals are kept, sorted and handed to the board, and so are explorations,
+  never twice (`test/sieve.test.ts`, `test/backlog-buttons.test.ts`,
+  `test/hand-off-on-board.test.ts`).
+- Exploration boards keep what people and Doodle add (`test/explorations.test.ts`), and a To
+  do card is built on its branch, checked and waits in Review
   (`test/builder.test.ts`).
-- An exploration handed off becomes cards on the board, never twice
-  (`test/hand-off-on-board.test.ts`).
-- Shipping makes the release the page showed, with its notes
-  (`test/releases.test.ts`).
-- Buttons are pressed only by the factory's page or the owner
+- A reviewed card is merged into main (`test/merge-job.test.ts`).
+- A new project gets through setup, and upgrades work (`test/setup-coach.test.ts`,
+  `test/upgrade.test.ts`).
+- Kobble serves a project's page and records, also to other apps over the app
+  API (`test/hub.test.ts`, `test/app-api.test.ts`).
+- Shipping releases what the page showed, with its notes, and runs the release
+  hook at its tag; a failed hook says so and can run again
+  (`test/releases.test.ts`, `test/release-hook.test.ts`).
+- Only the factory's page or the owner press buttons
   (`test/owner-token.test.ts`).
-- A project's own release hook runs at the release's tag, says when it
-  failed and can run again (`test/release-hook.test.ts`).
 
 ## Layout
 
@@ -72,8 +75,7 @@ Tests may import any of it.
 
 ## Plugs and records
 
-Who offers and uses each plug and slot, and which extension owns each
-collection of records: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+Who offers and uses each plug and slot, and who owns each record collection: [plugs and slots](../../docs/reference/plugs-and-slots.md).
 An extension alone reads and writes its own records.
 
 ## The TypeScript package kit's rules

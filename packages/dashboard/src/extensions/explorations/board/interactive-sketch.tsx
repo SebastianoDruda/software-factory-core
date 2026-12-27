@@ -223,7 +223,7 @@ function Sketch({
   });
   const held = useWatch(stopped, built, { frame, heard, picture }, stop);
 
-  const drawing = { sketch, tokens, notesHidden, onNeed };
+  const drawing = { sketch, tokens, styles, notesHidden, onNeed };
   if (stopped) return <Stopped {...drawing} html={stopped.picture ?? html} />;
   // Held for a moment while the one at fault is found: its last picture.
   if (held) return <HtmlDrawing {...drawing} html={held.picture ?? html} />;
@@ -259,7 +259,10 @@ const withPicture = (answer: SketchAnswer, html?: string): SentAnswer => ({
 
 // Stopped: its last picture, still, and a way to answer in words.
 function Stopped(
-  drawing: Pick<Props, "sketch" | "html" | "tokens" | "notesHidden" | "onNeed">,
+  drawing: Pick<
+    Props,
+    "sketch" | "html" | "tokens" | "styles" | "notesHidden" | "onNeed"
+  >,
 ) {
   const t = useTranslation().t;
   return (

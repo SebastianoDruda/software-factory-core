@@ -193,7 +193,8 @@
       "notTried": "Noch nicht ausprobiert: Sieht das Ausprobieren den Fehler, ist er bereit zur Übergabe"
     },
     "recurring_one": "Wiederkehrend: schon einmal behoben",
-    "recurring_other": "Wiederkehrend: schon {{count}}-mal behoben"
+    "recurring_other": "Wiederkehrend: schon {{count}}-mal behoben",
+    "would": "Was ich tun würde:"
   },
   "repro": {
     "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",

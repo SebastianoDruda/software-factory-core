@@ -14,7 +14,7 @@ What else is in [the sidebar](sidebar.md) has its own page.
 
 Under the project's name the page shows the open project (a colour tile and
 its name). It opens a list of every project with small numbers (cards the
-builder is working on, new signals), a **Start** for a project that is
+builder is working on, what waits in Signals), a **Start** for a project that is
 stopped, and **Add project** at the end. The list opens softly; choosing a
 project opens its Home, with its own signals, explorations, board, personas
 and runner. Each tab keeps its own open project (so two tabs can show two

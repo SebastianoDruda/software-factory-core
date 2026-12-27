@@ -122,6 +122,7 @@ test("the same problem seen again is counted on its finding, not sent again, and
         title: "Title slow-test",
         what: "What slow-test",
         sent: { to: "signals", ref: "S-0001", url: null },
+        noted: false,
       },
     ]);
   assert.deepEqual(w.lookingBack.view(9).findings, []);
@@ -216,4 +217,65 @@ test("a finding that names something of the team's is never sent to Kobble: it b
     ["The verify step has no time limit"],
   );
   assert.equal(w.reported.length, 5);
+});
+
+test("the same trouble in other words is counted on the finding that is there", async () => {
+  const w = world({
+    replies: [
+      answer(finding("slow-test", "app")),
+      answer({ ...finding("tests-take-long", "app", 8), same: "R-0001" }),
+    ],
+  });
+  w.runs.push(run(7, 0));
+  await w.lookingBack.lookBack();
+  w.runs.push(run(8, 20));
+  assert.equal(await w.lookingBack.lookBack(), 0);
+  assert.match(
+    w.asked[1]?.prompt ?? "",
+    /findings of the last weeks:\nR-0001: Title slow-test \(What slow-test\)/,
+  );
+  assert.equal(w.reported.length, 1);
+  assert.equal(w.kept()[0]?.times, 2);
+  assert.deepEqual(w.kept()[0]?.alsoOn, [8]);
+});
+
+test("a trouble that has an open ticket is counted there, once for each card", async () => {
+  const tickets = [
+    { id: "G-1", title: "Checks are slow", about: "Too long.", signals: [] },
+  ];
+  const same = (card: number) => ({
+    ...finding("slow-checks", "app", card),
+    same: "G-1",
+  });
+  const w = world({ tickets, replies: [answer(same(7))] });
+  w.runs.push(run(7, 0));
+  assert.equal(await w.lookingBack.lookBack(), 0);
+  assert.match(w.asked[0]?.prompt ?? "", /G-1: Checks are slow \(Too long\.\)/);
+  assert.equal(w.reported.length, 0);
+  assert.equal(w.added.length, 1);
+  assert.match(w.added[0]?.text ?? "", /^Seen again on card #7/);
+  assert.deepEqual(w.lookingBack.view(7).findings[0]?.sent, {
+    to: "signals",
+    ref: "S-91",
+    url: null,
+  });
+});
+
+test("a small thing is only noted on its card, and reported once it comes again", async () => {
+  const small = (card: number, report: boolean, same?: string) => ({
+    ...finding("hiccup", "app", card),
+    report,
+    ...(same ? { same } : {}),
+  });
+  const w = world({
+    replies: [answer(small(7, false)), answer(small(8, true, "R-0001"))],
+  });
+  w.runs.push(run(7, 0));
+  assert.equal(await w.lookingBack.lookBack(), 0);
+  assert.equal(w.reported.length, 0);
+  assert.equal(w.lookingBack.view(7).findings[0]?.noted, true);
+  w.runs.push(run(8, 20));
+  await w.lookingBack.lookBack();
+  assert.equal(w.reported.length, 1);
+  assert.equal(w.lookingBack.view(8).findings[0]?.noted, false);
 });

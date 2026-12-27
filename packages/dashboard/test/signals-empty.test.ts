@@ -68,7 +68,7 @@ afterEach(cleanup);
 
 const view = (over: object = {}, connected = false) => ({
   signals: [],
-  counts: { new: 0 },
+  counts: { waiting: 0 },
   heard: false,
   sync: {
     connected,

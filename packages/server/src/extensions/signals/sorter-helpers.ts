@@ -26,6 +26,15 @@ export function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
   });
 }
 
+// What waits for a person: Sieve's open tickets, and the new signals on none
+// of them. How many reports are behind a ticket stays on the ticket.
+export function waitingCount(store: KobbleStore): number {
+  const fresh = freshOf(store);
+  const open = stillOpen(store.sorting(), fresh);
+  const placed = new Set(open.flatMap((group) => group.signals));
+  return open.length + [...fresh].filter((id) => !placed.has(id)).length;
+}
+
 // What the team dismissed before, the last first, with when.
 export function dismissedOf(sorting: Sorting): { title: string; at: string }[] {
   return sorting.done

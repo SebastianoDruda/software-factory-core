@@ -125,7 +125,7 @@ test("Hand off all: every one says so until the run ends, then they leave togeth
   assert.equal(sorter.view().groups.length, 2);
   assert.deepEqual(sorter.view().done, []);
   assert.equal(shown(sorter, store).signals.length, 2);
-  assert.equal(shown(sorter, store).counts.new, 1);
+  assert.equal(shown(sorter, store).counts.waiting, 1);
   board.waiting[1]?.make();
   const done = await handing;
   assert.deepEqual(

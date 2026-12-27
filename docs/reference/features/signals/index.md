@@ -10,6 +10,8 @@
   what can the team do with one?
 - [Sieve](sieve.md): how does Sieve go through what waits, what does it make of
   it, and what can the team do with a ticket?
+- [Sieve's ways out](sieve-ways-out.md): how does a ticket leave Signals, what
+  does Sieve say it would do, and when is a bug ready to hand off?
 - [Sieve's tickets on the board](sieve-board.md): how are Sieve's tickets
   written to the team's board, and what happens to issues that were there
   already?

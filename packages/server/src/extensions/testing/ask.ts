@@ -11,6 +11,8 @@ export type TestPromptOptions = {
   onText?: (text: string) => void;
   timeLimitMs?: number;
   Problem?: new (message: string) => Error;
+  // What it reads, when not the persona-test skill.
+  guide?: string;
 };
 
 export async function askForTest(
@@ -19,7 +21,7 @@ export async function askForTest(
   prompt: string,
   more: TestPromptOptions = {},
 ): Promise<string> {
-  const { timeLimitMs, Problem = TestProblem, ...rest } = more;
+  const { timeLimitMs, Problem = TestProblem, guide, ...rest } = more;
   const result = await claude.run({
     agent: "tester",
     cwd,
@@ -27,7 +29,7 @@ export async function askForTest(
     readOnly: true,
     tools: [],
     ...rest,
-    instructions: inLanguage(personaTestSkill()),
+    instructions: inLanguage(guide ?? personaTestSkill()),
     session: { id: randomUUID(), resume: false },
     once: true,
     timeLimitMs: timeLimitMs ?? 20 * 60_000,

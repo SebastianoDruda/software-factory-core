@@ -13,8 +13,8 @@ import type { PageModule, PageProps } from "@/lib/page-module";
 
 import { TestingPage } from "./testing-page";
 
-function Page({ open, sections }: PageProps) {
-  return <TestingPage open={open} sections={sections} />;
+function Page({ open, sections, needs }: PageProps) {
+  return <TestingPage open={open} sections={sections} needs={needs} />;
 }
 
 // Mimic: at work while a test waits or runs.

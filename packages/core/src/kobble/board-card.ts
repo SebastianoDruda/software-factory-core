@@ -5,6 +5,8 @@
 
 import { z } from "zod";
 
+import { CORE_VERSION } from "../version.ts";
+
 import { HTML_DRAWING_MAX } from "./drawing.ts";
 
 export const CARD_FORMATS = ["html", "md"] as const;
@@ -27,9 +29,11 @@ export const cardThingFields = {
   // Put away; `awayFor` is the card taken instead, under which it is listed.
   away: z.boolean().optional(),
   awayFor: z.string().optional(),
-  // What was tapped or set on it, as last said (kobble.answer).
-  // The version its frame stopped (a script error, or gone silent).
+  // The version its frame stopped (a script error, or gone silent), and the
+  // Kobble that saw it stop (stoppedShown).
   broke: z.number().int().min(0).optional(),
+  brokeBy: z.string().max(40).optional(),
+  // What was tapped or set on it, as last said (kobble.answer).
   sent: z
     .strictObject({ words: z.string().max(500), state: z.string().max(5000) })
     .optional(),
@@ -41,6 +45,17 @@ export function shownVersion(card: Versioned): CardVersion {
   const version = card.versions[card.shown] ?? card.versions.at(-1);
   if (!version) throw new Error("A card has at least one version.");
   return version;
+}
+
+// Whether the version shown stopped working in this Kobble. A stop an older
+// Kobble saw may have been its own fault, so after an update it is not
+// believed: the card runs again, and is marked anew if it still stops.
+export function stoppedShown(card: {
+  shown: number;
+  broke?: number;
+  brokeBy?: string;
+}): boolean {
+  return card.broke === card.shown && card.brokeBy === CORE_VERSION;
 }
 
 // Another version shown; one that is not there changes nothing.

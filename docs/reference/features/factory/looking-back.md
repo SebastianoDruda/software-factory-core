@@ -28,6 +28,21 @@ flowchart TD
 On an opened card, **Looking back** lists what was found while it was built,
 each with a link to the signal or the post.
 
+## The same trouble is reported once
+
+Sieve is shown the open tickets and the findings of the last four weeks. The
+same trouble in other words, also in another language, belongs to the one that
+is there; when in doubt it is a new one. It is counted on that finding with the
+card it was seen on. When the trouble has an open ticket, the ticket gets one
+more report for each new card; it does not add to what waits.
+
+Only what cost real time or will come again is reported. A small thing that
+happened once and passed is noted on the card under **Looking back** ("Noted
+here, not reported"); seen again, it can be reported.
+
+A post for Kobble's board that says the same as one already there gets a 👍
+instead of a second post.
+
 ## Where a finding goes
 
 | The finding                                         | Goes to                                                              |
@@ -77,8 +92,8 @@ Sieve reads only a short summary of each run, and has no tools.
 - It looks every ten minutes, one look at a time.
 - A look covers at most the three newest runs waiting. Older ones are passed
   over.
-- The same problem seen again is counted on its finding and shows on both
-  cards. It is never sent twice.
+- A trouble seen again is counted on its finding or its ticket and shows on
+  both cards. It is never sent twice.
 - A look that got no answer is tried again the next time.
 
 ## For agents

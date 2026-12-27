@@ -18,6 +18,7 @@ import {
   type ExtensionPage,
   type HomeBlocks,
   installedModules,
+  type NeedProps,
   type PageModule,
   type SectionProps,
 } from "@/lib/page-module";
@@ -45,6 +46,13 @@ export const sectionsOf = (
   page: Page,
 ): ComponentType<SectionProps>[] =>
   installedOf(state).flatMap((module) => module.sections?.[page] ?? []);
+
+// What the installed extensions need for a page of another.
+export const needsOf = (
+  state: FactoryState,
+  page: Page,
+): ComponentType<NeedProps>[] =>
+  installedOf(state).flatMap((module) => module.needs?.[page] ?? []);
 
 // The field an installed extension puts on the design pages.
 export const docsAskOf = (state: FactoryState) =>
