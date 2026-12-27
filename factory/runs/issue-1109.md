@@ -39,8 +39,10 @@ German and Italian on a phone:
   The place was a stand-in `ssh`, so nothing real was released. I ran the step that Ship runs after a release, at a local tag, not the Ship button. The card was built by a single AI run, not the factory's build line.
 - [x] Build, lint, types, format, unused code, copy-paste, borders and docs checks
 - [x] The 106 tests that touch this change
-- [ ] The whole test run with coverage
-  It takes longer than my command limit here. Kobble runs it next.
+- [x] The one test that failed in the whole run, fixed
+  It was Doodle's notes, not Shipping: with this computer's fallback font, a tag covered the line above a chip by a hair. The tag may now also sit beside the part, level with its bottom or top. The 57 drawing and sketch tests pass.
+- [ ] The whole test run again, after that fix
+  Kobble runs it next.
 - [ ] Pressing Ship on real GitHub with the connected script
 
 **Worth knowing**

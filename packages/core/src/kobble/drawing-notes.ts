@@ -130,7 +130,9 @@ function shared(a: NoteBox, b: NoteBox): number {
 }
 
 // The places a tag may take at one box: on its top or bottom line, just
-// above or below it, or beside it.
+// above or below it, or beside it, centred or else level with its bottom or
+// top: a tag a little taller than the box then still misses the words next to
+// the other edge.
 function spotsAround(box: NoteBox, size: Size): [number, number][] {
   const { width, height } = size;
   const across = [
@@ -145,10 +147,13 @@ function spotsAround(box: NoteBox, size: Size): [number, number][] {
     box.bottom - 1,
   ];
   const middle = (box.top + box.bottom - height) / 2;
+  const beside = [middle, box.bottom - height, box.top];
   return [
     ...down.flatMap((y) => across.map((x): [number, number] => [x, y])),
-    [box.right - 1, middle],
-    [box.left - width + 1, middle],
+    ...beside.flatMap((y): [number, number][] => [
+      [box.right - 1, y],
+      [box.left - width + 1, y],
+    ]),
   ];
 }
 
