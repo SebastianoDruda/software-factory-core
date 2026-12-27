@@ -1,41 +1,48 @@
-# Lint: faster in Kobble, unchanged in the kits
+# Lint on two threads: faster, but only just by a quarter
 
-**What is different:** `npm run lint` in Kobble now uses two processor threads and takes about 40 % less time (about 1¾ minutes instead of about 3). It checks the same files by the same rules. Nothing new on any page, and **All tests** is not expected to finish sooner. Products built with the kits stay as they are, with no upgrade step.
+**What is different:** `npm run lint` in Kobble, the check of the code style rules, now uses two processor threads instead of one. It checks the same files by the same rules. Nothing new on any page, so there are no pictures. The kits, and the products built with them, are unchanged.
 
-## Kobble
+**For you to decide: is this gain enough to keep it?** The agreed plan keeps the change only if lint takes at least a quarter less time. I measured about 23 % on average and 25 % in the middle value, not the 40 % reported after building. It also needs about 3 GB more memory.
 
-- [x] Lint runs on several cores, with no cache
-- [x] A fault put in on purpose still fails: a promise that another file returns and nobody waits for
-- [x] At least a quarter faster, on this 12-core computer while other work ran
+- **Merge** if about a quarter is good enough.
+- **Send it back to be undone** if the quarter has to be clear.
 
-  | ESLint | time | peak memory |
-  |---|---|---|
-  | one thread (before) | 152, 166, 205, 229 s | 3.7 GB |
-  | **two threads** | 100, 104, 115 s | 6.3 to 6.8 GB |
-  | four threads | 96 s | 11.6 GB |
+I would merge only on a computer with memory to spare. This one had already filled 6 of its 7 GB of swap (memory moved to disk) while I tested.
 
-  Load went from about 7 to 32 during these runs. Two threads, not four: four was little faster and needed almost twice the memory.
+## Timings
 
-## The kits: not changed
+I ran one and two threads alternately on this 12-core computer, with a load of 21 to 35 (other work was running the whole time).
 
-- [x] Each starter grown to about 450 to 550 files (every source file copied nine times), timed with and without `--concurrency auto`, three runs each, load 19 to 26
+| `npm run lint`'s check | times, seconds | average | peak memory |
+|---|---|---|---|
+| one thread (before) | 147, 142, 141, 125, 143 | 140 | 3.8 to 4.1 GB |
+| two threads (now) | 143, 116, 109, 91, 85, 104 | 108 | 6.8 to 7.2 GB |
 
-  | Starter | before | with `auto` | peak memory before → with `auto` |
-  |---|---|---|---|
-  | React web app | 24, 22, 23 s | 24, 21, 16 s | 1.6 → 5.2 GB |
-  | NestJS backend | 16, 18, 15 s | 18, 21, 12 s | 1.3 → 4.4 GB |
-  | Expo app | 26, 32, 21 s | 24, 28, 20 s | 2.0 → 6.5 GB |
+Single runs gained anywhere from 3 % to 40 %. The earlier "40 %" compared runs made under very different loads. I corrected the figure in the code's comment. The first commit's message still says 40 %.
 
-  None got a quarter faster, so by the plan's rule no kit changes and there is no migration.
+## What I tried
 
-## Not tried
+- [x] Lint still finds a fault put in on purpose
 
-- [ ] Timing beside exactly two test runs. Auto mode blocked my command that wrote a script to start two test runs and stop them again, so I did not start any. The times above were taken while other work kept the computer busy, mostly more than two test runs would.
-- [ ] Timing on a quiet computer. It was never idle; the kits in particular might gain more with nothing else running.
+  I added two throwaway files where one calls the other's `async` function without waiting for it. `npm run lint` failed with exactly that one error. I removed the files afterwards.
+- [x] The same files and rules are checked, with no cache
 
-## What I'm unsure about
+  Only `--concurrency 2` was added to the command.
+- [ ] At least a quarter faster
 
-- **Kits with a fixed two threads** instead of `auto`: on the grown starters this gained roughly 20 to 35 %, but the fresh, small starters were sometimes slower. The plan asks for `auto`, so I did not change them.
-- **Card #1163 is not in main yet.** Kobble's lint therefore does not ask for a share of the cores; it always uses two threads, one more than before.
-- **A smaller computer:** lint now needs about 3 GB more memory.
-- **The problem this card was first about** (the same checks running twice in one step) is not part of the agreed plan; card #1163 covers it.
+  Borderline, see the table. To check it yourself, run `npm run lint`, then `npx eslint --max-warnings 0 packages *.mjs`, a few times each in turn.
+- [ ] At least a quarter faster beside exactly two test runs
+
+  I did not start test runs of my own. The load above came from other work, and I don't know how many test runs were in it.
+- [ ] Faster on a quiet computer
+
+  It was never quiet.
+- [ ] No kit gains a quarter
+
+  I did not repeat these timings. The builder's three runs per starter, each grown to about 500 files, gave: React web app 23 s before and 20 s after, NestJS backend 16 and 17 s, Expo app 26 and 24 s (averages).
+
+## Also worth knowing
+
+- **All tests** runs lint beside the tests. I did not time whether the tests now take longer; lint takes one more core and 3 GB more while they run.
+- The plan says lint shares cores the way card #1163 shares them for tests. #1163 is not in main yet, so lint always uses two.
+- The problem in the card's title (the same checks running twice) is not part of the agreed plan. #1163 covers it.
