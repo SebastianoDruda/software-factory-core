@@ -11,6 +11,11 @@ import {
   testStepSchema,
 } from "../../../../core/src/kobble/persona-tests.ts";
 import { kobblePersonaSchema } from "../../../../core/src/kobble/schemas.ts";
+import {
+  appAccessSchema,
+  suggestedPersonSchema,
+} from "../../../../core/src/kobble/testing-access-schema.ts";
+import type { AccessCheck } from "../../../../server/src/extensions/testing/access.ts";
 import type { TestPlan as ServedPlan } from "../../../../server/src/extensions/testing/plan.ts";
 import type {
   TestPage as ServedPage,
@@ -48,10 +53,23 @@ const testRowSchema = z.object({
   counts: z.object({ bug: z.number(), idea: z.number(), question: z.number() }),
 }) satisfies z.ZodType<ServedRow>;
 
+const accessSchema = z.object({
+  running: z.boolean(),
+  waiting: z.boolean(),
+  apps: z.array(appAccessSchema),
+  people: z
+    .array(z.object({ ...suggestedPersonSchema.shape, face: faceSchema }))
+    .nullable(),
+  peopleProblem: z.string().nullable(),
+}) satisfies z.ZodType<NonNullable<ReturnType<AccessCheck["view"]>>>;
+
 export const testsSchema = z.object({
   tests: z.array(testRowSchema),
   personas: z.array(testPersonaSchema),
-}) satisfies z.ZodType<ReturnType<typeof testsView>>;
+  access: accessSchema.nullable(),
+}) satisfies z.ZodType<
+  ReturnType<typeof testsView> & { access: ReturnType<AccessCheck["view"]> }
+>;
 
 export const testPageSchema = z.object({
   test: z.object({
@@ -113,3 +131,4 @@ export type TestPersona = z.infer<typeof testPersonaSchema>;
 export type TestPage = z.infer<typeof testPageSchema>;
 export type TestMoment = TestPage["moments"][number];
 export type TestPlan = z.infer<typeof planSchema>;
+export type Access = z.infer<typeof accessSchema>;

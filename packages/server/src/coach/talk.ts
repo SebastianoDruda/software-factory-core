@@ -70,7 +70,7 @@ export class Talk {
   private ownerChanged = false;
   // The owner stopped the last answer: the coach hears of it next turn.
   private wasStopped = false;
-  private toolsUrl = "";
+  toolsUrl = "";
   private claude: Claude;
   private cwd: string;
   private changed: () => void;

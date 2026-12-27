@@ -20,7 +20,10 @@ export function useProjects(): {
     refetchInterval: EVERY,
     retry: false,
   });
-  return { data: query.data ?? null, loading: query.isPending };
+  // Loading only until the first answer: without a list every read again
+  // is "pending" once more, and a page that waited for it would take itself
+  // down and start over, for ever.
+  return { data: query.data ?? null, loading: !query.isFetched };
 }
 
 // After a button changed the list.

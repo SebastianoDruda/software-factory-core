@@ -36,7 +36,7 @@ import {
 } from "@/lib/routes";
 import { screenOf } from "@/lib/screens";
 
-import { blocksOf, pagesOf, sectionsOf } from "./extensions";
+import { blocksOf, needsOf, pagesOf, sectionsOf } from "./extensions";
 import { SettingsPage } from "./settings-page";
 import { UsageNotice } from "./usage-notice";
 import { FactoryShell } from "./factory-shell";
@@ -111,6 +111,7 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
                     state={state}
                     open={open}
                     sections={sectionsOf(state, page.id)}
+                    needs={needsOf(state, page.id)}
                   />
                 )}
               />

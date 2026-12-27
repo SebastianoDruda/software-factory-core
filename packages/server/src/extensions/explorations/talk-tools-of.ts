@@ -11,6 +11,7 @@ import { renameExploration } from "./actions.ts";
 import { appKey, runAppTool } from "./run-app-acts.ts";
 import { parkIdea } from "./parking.ts";
 import type { Act } from "./board-acts.ts";
+import { type LookAtBoard, lookAtBoard, picturesOf } from "./board-look.ts";
 import type { BoardTools } from "./board-tools.ts";
 import type { Asking } from "./asks.ts";
 import { lookTokens } from "./design-words.ts";
@@ -31,6 +32,7 @@ export type ToolsOn = {
     root?: string;
     store: () => KobbleStore;
     worlds: ExplorationWorlds;
+    lookAtBoard?: LookAtBoard;
     onChange: () => void;
   } & CardSources;
   talk: Talk;
@@ -44,6 +46,16 @@ export type ToolsOn = {
   look: () => string;
   point: (thing: string) => void;
 };
+
+// `look`'s pictures: Kobble's page answers where its tools do.
+const seeing =
+  ({ options, talk }: ToolsOn, exploration: string) =>
+  (card?: string) =>
+    picturesOf(options.lookAtBoard ?? lookAtBoard, {
+      page: talk.toolsUrl ? new URL(talk.toolsUrl).origin : "",
+      exploration,
+      ...(card ? { thing: card } : {}),
+    });
 
 export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
   const { options, asking, expert } = on;
@@ -65,6 +77,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       return on.act(drawnLikeTheProduct(act, look)).said;
     },
     look: on.look,
+    see: seeing(on, id),
     point: (thing) => {
       onTheBoard(options.store(), id, thing);
       on.point(thing);
