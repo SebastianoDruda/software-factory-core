@@ -20,6 +20,10 @@ Nothing changes on Kobble's page, so there are no pictures. For a company there 
 - **The near tests missed some.** Changing the file that picks them did not pick its own tests, because it is passed on through a file that also has code. Fixed, with a test.
 - **The docs said most cores stay free.** In a full run with other work going on, the 12 cores were 95% busy (median; about 35–75% just before) and the load was about 29. Free memory fell to 3.8 GB at the lowest. The wording is corrected.
 
+## Since the latest main came in
+
+The newer work from main fits with this card. The tests where the two meet pass together (25 of 25), and `verify --near` is still green on this branch (16 test files, types and lint). I did not repeat the full run or the measurements.
+
 ## Checks
 
 - [x] `verify --near` picks and runs the tests near a change
@@ -27,7 +31,7 @@ Nothing changes on Kobble's page, so there are no pictures. For a company there 
 - [x] `verify --long` gives the result, red or green, also when the first call was cut off
       Tried on the made-up project.
 - [x] All tests pass in one full run
-      2957 tests, 0 failed, 6 skipped, 527 s while other work was going on.
+      Before the latest main: 2957 tests, 0 failed, 6 skipped, 527 s while other work was going on.
 - [x] All tests alone take about half the time
       Build measured 880–1086 s before and 475 s after. My 527 s fits that. I did not time the old way.
 - [x] A project with one plain `verify` command works as before
