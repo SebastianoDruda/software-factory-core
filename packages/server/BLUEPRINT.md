@@ -25,6 +25,16 @@
   with `npm run check:borders:server` (dependency-cruiser, its rules in
   `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.
 
+## What must always work
+
+- What comes into Signals is kept, sorted and handed off to the board
+  (`sieve`, `backlog-buttons` tests).
+- A card in To do is built and comes to Review (`builder` tests).
+- A reviewed card is merged into main (`merge-job` tests).
+- A new project gets through setup (`setup-coach` tests).
+- Another app reads and changes a project's work over the app API
+  (`app-api` tests).
+
 ## Layout
 
 | Part       | Where                                    | What                                                                                                                                                                                                                                                                                  |
@@ -56,22 +66,8 @@ Tests may import any of it.
 
 ## Plugs and records
 
-| Plug       | Offered by    | Used by                                                                    |
-| ---------- | ------------- | -------------------------------------------------------------------------- |
-| `ideas`    | Explorations  | Signals (Explore, the "already" check), setup, Testing, the Factory's page |
-| `signals`  | Signals       | Testing (a test's findings), the feedback board, the Factory's page        |
-| `personas` | Personas      | Explorations, Signals, Testing, the feedback board, setup                  |
-| `tests`    | Testing       | Explorations (a prototype's tests), Signals (tests going on)               |
-| `work`     | Factory       | the session's state, updates, Explorations, Signals                        |
-| `home`     | each with one | Home (`GET /api/home`)                                                     |
-| `support`  | each with one | Sprocket                                                                   |
-| `tasks`    | GitHub        | Factory, Signals (Fix), Explorations (hand-off), Releases                  |
-| `code`     | GitHub        | Factory (the builder, the card panel), Releases, updates (Kobble's notes)  |
-
-Each collection of records belongs to one extension, which alone reads and
-writes it: `signals` to Signals, `explorations` to Explorations, `personas`
-and `tests` to Personas. Everyone else goes through its plug and copes with
-`null` (not installed).
+Which extension offers which plug, who uses it and which records sit behind
+it: [plugs and slots](../../docs/reference/plugs-and-slots.md).
 
 ## The TypeScript package kit's rules
 
