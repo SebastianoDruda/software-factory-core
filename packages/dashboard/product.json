@@ -12,5 +12,20 @@
   "dependsOn": ["server"],
   "copyEnv": {
     "KOBBLE_API_PORT": "{port:server}"
+  },
+  "tryBuilt": {
+    "when": [
+      "packages/dashboard",
+      "packages/core",
+      "package.json",
+      "package-lock.json",
+      "scripts/check-built-page.mjs",
+      "scripts/check-built-page"
+    ],
+    "env": {
+      "KOBBLE_BUILT_PAGE": "1"
+    },
+    "check": "node ../../scripts/check-built-page.mjs",
+    "about": "This card changes the page, so its address serves it built, as in a release, not from the sources. After you change the page, restart `server` (not `dashboard`): it builds the page again, ready about a minute after."
   }
 }

@@ -5,10 +5,11 @@
 
 import { join } from "node:path";
 
-import { FACTORY_FOLDER } from "@software-factory/core";
+import { FACTORY_FOLDER, type Product } from "@software-factory/core";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
+import { changedFiles } from "./checks.ts";
 import { productsSection } from "./copy-products.ts";
 import { withSimulatorSettings } from "../phone/settings.ts";
 import { phoneAppOf } from "../phone/step.ts";
@@ -22,6 +23,7 @@ import { ScreensDidNotStart } from "./screens-failed.ts";
 import { stepMessage } from "./step-message.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import type { StepKind } from "./step-tools.ts";
+import { builtSection, builtToTry, checkBuilt } from "./try-built.ts";
 
 export type OwnTurn = {
   step: StepKind;
@@ -29,6 +31,8 @@ export type OwnTurn = {
   report: string | null;
   // What this turn is told besides.
   facts: string[];
+  // The built version's check runs first: a round's first turn.
+  check?: boolean;
 };
 
 const notStarted = (output: string) =>
@@ -80,6 +84,34 @@ const taker =
     );
   };
 
+// The products whose built version Try it tries for this card.
+async function builtOf(
+  { codeHost, available }: LineTools,
+  { step }: OwnTurn,
+  copy: string,
+): Promise<Product[]> {
+  if (step !== "try") return [];
+  return await builtToTry(copy, available, async () =>
+    changedFiles(copy, await codeHost.baseBranch()),
+  );
+}
+
+// The built version's check, when this turn starts with it: its failure is
+// the turn's answer, and nobody is asked to look.
+async function builtFailure(
+  { shell, onActivity }: LineTools,
+  { check }: OwnTurn,
+  copy: string,
+  built: Product[],
+  started: boolean,
+): Promise<Answer | null> {
+  if (!check) return null;
+  const report = await checkBuilt(copy, built, { started, shell, onActivity });
+  return report === null
+    ? null
+    : { status: "back", text: report, builtFailed: true };
+}
+
 export async function ownTurn(
   tools: LineTools,
   own: OwnTurn,
@@ -87,6 +119,7 @@ export async function ownTurn(
 ): Promise<Answer> {
   const copy = (await tools.at.build()).path;
   const take = taker(tools, own, copy, conversation);
+  const built = await builtOf(tools, own, copy);
   const products = { started: false };
   try {
     const run = () =>
@@ -96,6 +129,8 @@ export async function ownTurn(
         tools.onActivity,
         async (open) => {
           products.started = true;
+          const failed = await builtFailure(tools, own, copy, built, true);
+          if (failed) return failed;
           const phone = phoneNeed(tools, own, copy, open.started);
           return await withCheckControl(open, async (control) =>
             take(
@@ -106,6 +141,7 @@ export async function ownTurn(
                   open.started,
                   own.step === "try",
                 ),
+                builtSection(built),
                 control?.guide ?? "",
               ],
               {
@@ -116,10 +152,14 @@ export async function ownTurn(
             ),
           );
         },
+        built,
       );
     return await withSettingsOf(own, copy, tools.available, run);
   } catch (error) {
     if (products.started || !(error instanceof ScreensDidNotStart)) throw error;
+    // A build that fails keeps the product from starting: the check says so.
+    const failed = await builtFailure(tools, own, copy, built, false);
+    if (failed) return failed;
     tools.onActivity("The copy's products did not start; trying goes on");
     return await take([notStarted(error.output)], { browser: false });
   }

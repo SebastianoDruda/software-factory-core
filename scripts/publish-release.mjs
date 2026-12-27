@@ -3,8 +3,7 @@
 //
 // Builds it (build-release.mjs) into a working copy detached at the release
 // branch (.release/, made for the run and removed after), commits it as
-// "Release <version>", opens its page in a real browser (check-release.mjs)
-// and tags it release-<version>; with --push, pushes it
+// "Release <version>" and tags it release-<version>; with --push, pushes it
 // to the branch and pushes the tag. Kobble's own factory runs it as its
 // release.after hook (factory/factory.json) once Release is pressed, with
 // FACTORY_VERSION the GitHub release's number, which the code's CORE_VERSION
@@ -99,12 +98,6 @@ try {
   // The bundled packages are in node_modules on purpose.
   git(["add", "-A", "-f", "."], copy);
   git(["commit", "--quiet", "-m", `Release ${version}`], copy);
-  // The exact files just committed are opened in a real browser; a script
-  // error or a stopped card stops here, before anything is tagged or pushed.
-  execFileSync("node", [join(here, "scripts", "check-release.mjs"), copy], {
-    cwd: here,
-    stdio: "inherit",
-  });
   git(["tag", "-a", tag, "-m", `Release ${version}`], copy);
   // By their full names: a branch called like the tag (the pull request that
   // raised the version, say) would make a short name ambiguous.

@@ -7,10 +7,8 @@ import { test } from "node:test";
 import type { Part } from "@software-factory/core";
 
 import { onOwnPorts } from "../src/extensions/factory/builder/copy-ports.ts";
-import {
-  withCopyEnv,
-  withScreens,
-} from "../src/extensions/factory/builder/copy-servers.ts";
+import { withScreens } from "../src/extensions/factory/builder/copy-servers.ts";
+import { withCopyEnv } from "../src/extensions/factory/builder/copy-part-env.ts";
 import {
   ScreensDidNotStart,
   shortened,
