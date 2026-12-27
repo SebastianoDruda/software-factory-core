@@ -82,3 +82,5 @@ It does what you asked. With the real AI, a vague wish got one question and thre
 - Explorations from before don't get the new line from What we heard to the idea.
 
 The AI was the real one. The demo project now has an exploration called "Calmer busy Saturdays" from this try.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Make%20ordering%20on%20a%20busy%20Saturday%20nicer%5C%22%2C%20real%20AI%22%7D -->
