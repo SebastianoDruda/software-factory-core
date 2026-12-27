@@ -48,3 +48,5 @@ Now, before the first version:
 - After **No**, you can only ask Parcel again while something is ready to ship.
 - The answer is shared with your team's other computers.
 - The server's blueprint had no **What must always work** list. Five journeys were drafted for it; please check them.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fshipping%22%2C%22setUp%22%3A%22%22%7D -->
