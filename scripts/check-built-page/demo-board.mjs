@@ -1,4 +1,4 @@
-// The exploration the release check opens in its demo project: a drawn card
+// The exploration the built page's check opens in its demo project: a drawn card
 // with buttons, a sketch with controls of its own, each with a mark for
 // Doodle's notes, a broken card, and a card that runs the app (its run is pretended by the
 // check: starting a real copy takes far longer than the check may).
@@ -72,12 +72,12 @@ export function writeExploration(project) {
   };
   write("exploration.json", {
     id: EXPLORATION,
-    title: "Release check",
+    title: "Built page check",
     status: "exploring",
     personas: [],
     signals: [],
     heard: [],
-    idea: "What the release check opens.",
+    idea: "What the built page's check opens.",
     created: AT,
     work: null,
   });

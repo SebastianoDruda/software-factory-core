@@ -69,5 +69,46 @@
     "changed": "Changed: “{{said}}”",
     "change": "Change something, such as “only on the phone”",
     "changeIt": "Change the plan"
+  },
+  "empty": {
+    "title": "See your app through other people’s eyes",
+    "text": "Mimic lives a few ordinary days in it and tells you what went wrong. First it looks whether it can get in, and suggests who could use it.",
+    "start": "Start",
+    "skip": "Plan a run right away"
+  },
+  "access": {
+    "looking": "Can I get in?",
+    "missing_one": "One thing is missing",
+    "missing_other": "{{count}} things are missing",
+    "madeUp": "Mimic opens each app with made-up data, never the live one.",
+    "waiting": "Mimic waits until the card being built is done.",
+    "failed": "That did not work",
+    "again": "Check again",
+    "never": "Mimic has not tried yet whether it can get into your apps.",
+    "ready": "Mimic can use {{apps}}, as {{people}}",
+    "noApp": "There is no app with a web address to open",
+    "notTried": "Not tried yet",
+    "signedIn": "Signed in as a made-up {{who}}",
+    "signedInPerson": "Signed in as a made-up person",
+    "open": "Opens without signing in",
+    "noSignIn": "There is no made-up {{who}} to sign in as",
+    "noSignInPerson": "There is no made-up person to sign in as",
+    "broken": "Does not open",
+    "untried": "Started. Signing in waits for the AI.",
+    "card": "Card #{{n}} is there for Bolt",
+    "addOne": "Add one",
+    "fix": "Let Bolt fix it",
+    "people": "People",
+    "onePerKind": "One for each kind of user the project names",
+    "noPeople": "Suggestions wait for the AI",
+    "leaveOut": "Leave {{name}} out",
+    "add_one": "Add {{count}} person",
+    "add_other": "Add {{count}} people",
+    "sign": {
+      "todo": "Not yet",
+      "running": "Working",
+      "done": "Done",
+      "yours": "Needs you"
+    }
   }
 }

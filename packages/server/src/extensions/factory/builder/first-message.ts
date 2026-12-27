@@ -74,6 +74,23 @@ function cantKnow({ card, copy }: FirstMessage): string {
 - A fault you notice beside this card and leave gets its own card, unless \`npx software-factory card list\` has it: \`card new <title> --body-file <file> --found-while ${String(card.number)}\`. Three at most; no wishes or taste.`;
 }
 
+// The card above is all of it, so no step stands or falls with reading it
+// again. Another card may hold part of the work: then a person is asked
+// (Mimic says it with its word).
+function readingCards({ step, card }: FirstMessage): string {
+  const number = String(card.number);
+  const stop = step === "try" ? "needs you" : "ask";
+  return `## Reading cards
+
+What stands above is all of card #${number}: its title, text and conversation, as the factory read them for you.
+Don't read it again with \`npx software-factory card show\`.
+A read of it that cannot connect to GitHub is no reason to stop.
+Another card is read with \`npx software-factory card show <number>\`. When that cannot connect to GitHub, end with \`${stop}\` and say which card you could not read,
+unless card #${number} itself makes clear that the other one is only background:
+then carry on, and say on the card's page what you could not read.
+When in doubt, end with \`${stop}\`.`;
+}
+
 function endSection({ step }: FirstMessage): string {
   const words = WORDS[step].map((one) => "`" + one + "`").join(", ");
   return `## Your answer
@@ -89,6 +106,7 @@ export function firstMessage(message: FirstMessage): string {
     task ? `## This time\n\n${task.says}` : "",
     report ? `## What came back to this step\n\n${report}` : "",
     cardText,
+    readingCards(message),
     cantKnow(message),
     ...facts,
     endSection(message),

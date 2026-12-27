@@ -10,7 +10,6 @@
 // not work is tried once more (#620).
 
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -25,6 +24,7 @@ import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { closedParts } from "../../../outside/closed-copy.ts";
 import { placeOf } from "./copy-env.ts";
+import { withCopyEnv, withEnv, withStandIns } from "./copy-part-env.ts";
 import { withTrialValues } from "./copy-trying.ts";
 import { isScreen, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
@@ -45,18 +45,28 @@ export type Started = {
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `written`, on the ports the project's files
 // name instead. With `standIns`, the settings that switch each
-// product's stand-ins on are added (the products started for Implement and the feature check).
+// product's stand-ins on are added (the products started for Implement and
+// the feature check); with `built`, those products' settings for trying their
+// built version too (try-built.ts).
 export function copyParts(
   copy: string,
   available: Available,
-  options: { standIns?: boolean; written?: boolean } = {},
+  options: {
+    standIns?: boolean;
+    written?: boolean;
+    built?: Pick<Product, "id" | "tryBuilt">[];
+  } = {},
 ): Part[] {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
   if (options.written) return loaded.parts;
   const place = placeOf(copy);
   const moved = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
-  const parts = withCopyEnv(moved, loaded.products, copy);
+  const parts = withEnv(
+    withCopyEnv(moved, loaded.products, copy),
+    copy,
+    (id) => options.built?.find((one) => one.id === id)?.tryBuilt?.env,
+  );
   return options.standIns
     ? withTrialValues(
         closedParts(withStandIns(parts, loaded.products, copy), copy),
@@ -131,62 +141,6 @@ export function tryItOf(
   );
 }
 
-// The products' stand-in settings added to their parts' own ("{copy}" is
-// the copy's folder).
-export function withStandIns(
-  parts: Part[],
-  products: Pick<Product, "id" | "standIns">[],
-  copy: string,
-): Part[] {
-  return withEnv(
-    parts,
-    copy,
-    (id) => products.find((one) => one.id === id)?.standIns?.env,
-  );
-}
-
-// The products' copy settings (`copyEnv`) added to their parts' own, as
-// a working copy runs them: "{port:<id>}" (the launcher fills it in with
-// that product's port in the copy) points one product at another's, so
-// a copy's page talks to its own server, not to one on the usual port.
-export function withCopyEnv(
-  parts: Part[],
-  products: Pick<Product, "id" | "copyEnv">[],
-  copy: string,
-): Part[] {
-  return withEnv(
-    parts,
-    copy,
-    (id) => products.find((one) => one.id === id)?.copyEnv,
-  );
-}
-
-function withEnv(
-  parts: Part[],
-  copy: string,
-  envOf: (id: string) => Record<string, string> | undefined,
-): Part[] {
-  return parts.map((part) => {
-    const env = envOf(part.id);
-    if (!env || Object.keys(env).length === 0) return part;
-    // A product makes its own folders inside "{data}", not the folder
-    // itself (Coval's database could not start, 14 Dec): made here.
-    if (Object.values(env).some((value) => value.includes("{data}")))
-      mkdirSync(dataOf(copy), { recursive: true });
-    const filled = Object.fromEntries(
-      Object.entries(env).map(([key, value]) => [
-        key,
-        value.replaceAll("{copy}", copy).replaceAll("{data}", dataOf(copy)),
-      ]),
-    );
-    return { ...part, env: { ...part.env, ...filled } };
-  });
-}
-
-// The copy's own data ("{data}": a product's database files), beside the
-// copy rather than in it, so its data is never committed with the work.
-const dataOf = (copy: string) => `${copy}-data`;
-
 // The work, with the copy's screens running (what they need started
 // first), stopped after it whatever happens.
 export async function withCopyProducts<T>(
@@ -205,14 +159,16 @@ export async function withRestartableCopyProducts<T>(
   available: Available,
   onActivity: (line: string) => void,
   work: (open: OpenScreens) => Promise<T>,
+  built: Product[] = [],
 ): Promise<T> {
   const root = join(copy, FACTORY_FOLDER);
   // A restart uses the same fixture, while a later check starts fresh.
   const fixture = randomUUID();
-  const parts = copyParts(copy, available, { standIns: true }).map((part) =>
-    movable(part)
-      ? { ...part, env: { ...part.env, FACTORY_CHECK_FIXTURE: fixture } }
-      : part,
+  const parts = copyParts(copy, available, { standIns: true, built }).map(
+    (part) =>
+      movable(part)
+        ? { ...part, env: { ...part.env, FACTORY_CHECK_FIXTURE: fixture } }
+        : part,
   );
   await stopLeftoversIn(copy, onActivity);
   const open = await openOwnedScreens(root, parts, onActivity);

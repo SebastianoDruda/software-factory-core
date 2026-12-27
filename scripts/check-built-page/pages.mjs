@@ -1,4 +1,4 @@
-// What the release check does in the browser. Each part says what it found
+// What the built page's check does in the browser. Each part says what it found
 // wrong, in a line that names it.
 
 import { BROKEN_CALL, EXPLORATION } from "./demo-board.mjs";
@@ -200,7 +200,8 @@ export async function checkPages({ browser, address }) {
   const say = {
     where: "",
     problem(what) {
-      found.add(`${this.where}: ${what}`);
+      // Its first line: the stack of a built page says nothing.
+      found.add(`${this.where}: ${what.split("\n")[0]}`);
     },
   };
   // The broken card's own error is meant.
