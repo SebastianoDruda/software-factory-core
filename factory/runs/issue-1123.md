@@ -22,8 +22,11 @@ Buttons and fields side by side now have the same height, a suggested answer is 
   ![The Switch guide page after](issue-1123-after-guide-switch.png)
   ![The Button guide page](issue-1123-after-guide-button.png)
 
+- [x] **The new hand-off card follows too.** It came in with main: **Open** and **Try again** are now small white buttons with an icon, and the guide lists the card.
+
 ## Tried, with main already in
 
+- [x] All checks and tests pass, with the hand-off card put right.
 - [x] The main pages at 1440 and 390px, in English: no uneven row and no sideways scrolling.
 - [x] Every page of the guide at 1440 and 390px, in English, with the examples drawn. The only uneven rows are the two "Not" examples, which are meant to be.
 - [x] The stopped-card boxes: on the Factory page and in the popup.
@@ -47,6 +50,10 @@ On the AI model tiles, **Sonnet** keeps its blue frame while **Provider default*
 
 ## Not seen
 
+- [ ] The hand-off card in a chat, after its buttons changed.
+
+  Hand something to Bolt from Sprocket or an exploration: **Open** should be a small white button.
+
 - [ ] The rows of tickets on Signals.
 
   The made-up AI never finished sorting, so no rows appeared. Open Signals with real tickets: everything on a row should be 28px.
@@ -62,7 +69,6 @@ On the AI model tiles, **Sonnet** keeps its blue frame while **Provider default*
 - To see the guide, I put it into the throwaway demo and let the demo draw its examples, then removed both.
 - I switched the demo's builder on to see the stuck cards, then off. One made-up stuck card (#914) got an answer from my press.
 - Stand-ins were on: the board, the outside world and the AI were made up.
-- Tests were not all run again after my small fix; lint, types and the tests about stopped cards and the guide pass.
 - Your copy has no `packages/dashboard/.env` or `packages/server/.env`, and there is no example file. One for each would help.
 - On a German phone the Marketplace page scrolls sideways a little. This card didn't change those tabs; it is card #1161.
 
