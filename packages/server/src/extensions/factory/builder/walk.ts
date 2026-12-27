@@ -30,8 +30,9 @@ export type Outcome =
       // Nothing is asked: said as a sentence with the log folded (halt.ts).
       halt?: HaltView;
     }
-  // The step ended the card: it is in Review or Done now.
-  | { kind: "end"; to: FlowEnd }
+  // The step ended the card: it is in Review or Done now, or the merge queue
+  // has it. `note`: what the run keeps about it.
+  | { kind: "end"; to: FlowEnd; note?: string }
   // Nothing more for the builder: a person works on it by hand.
   | { kind: "left" };
 

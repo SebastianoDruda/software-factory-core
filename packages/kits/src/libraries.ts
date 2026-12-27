@@ -5,7 +5,8 @@
 //
 // The libraries a kit names for each job are the tables under "## The
 // libraries" and "## What many products need later" in its page, which a
-// product's blueprint extends with its own "## Libraries" table. A package is
+// product's blueprint (blueprint.ts: BLUEPRINT.md and the pages it links
+// to) extends with its own "## Libraries" table. A package is
 // named in a table's second column, best in backticks; without them only its
 // exact name, as a word of its own, counts. `@scope/*` and `name-*` stand for
 // every package that matches, and only in backticks. A product whose
@@ -14,6 +15,8 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+
+import { blueprintPagesOf } from "./blueprint.ts";
 
 const RULES = join(import.meta.dirname, "..", "rules");
 const LATER = "## What many products need later";
@@ -83,9 +86,12 @@ export function unlistedPackagesOf(
   folder: string,
   rules: readonly string[],
 ): string[] {
-  const tables = [...rules, join(folder, "BLUEPRINT.md")]
-    .filter((file) => existsSync(file))
-    .map((file) => readFileSync(file, "utf8"));
+  const tables = [
+    ...rules
+      .filter((file) => existsSync(file))
+      .map((file) => readFileSync(file, "utf8")),
+    ...blueprintPagesOf(folder).map((page) => page.text),
+  ];
   const names = tables.flatMap(librariesIn);
   if (names.length === 0) return [];
   return unlisted(dependenciesOf(folder), [

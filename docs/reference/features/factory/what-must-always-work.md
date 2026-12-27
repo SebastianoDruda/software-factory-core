@@ -27,6 +27,9 @@ in the copy:
 - its kit's page, in full, once per kit;
 - where its blueprint's list is, or that there is none yet.
 
+A blueprint is `BLUEPRINT.md` and the pages of the product's folder it links
+to: its list, or its libraries table, may sit on one of them.
+
 The kit's known traps and the page every kit shares are there to open when
 needed.
 
@@ -69,7 +72,7 @@ only when a plan needs it.
   `verify` runs its browser tests, fetching Chromium's headless shell when it is
   missing. An upgrade does not change an existing product's `verify`.
 - **Doodle** reads a kit's `## What many products need later` table, and each
-  blueprint up to 12,000 characters. Left to look for itself, it named a kit's
+  blueprint, with its linked pages, up to 12,000 characters. Left to look for itself, it named a kit's
   tool without reading the product.
 - **The upgrade** takes "How every product is built" out of a project's
   `AGENTS.md`, where its lines are still word for word the template's, and names
