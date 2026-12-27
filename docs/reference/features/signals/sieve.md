@@ -12,7 +12,7 @@ kobold, turns what waits into tickets when somebody presses **Go through
 them**, never on its own, except that an interview just read is gone through
 at once ([decision 0052](../../../decisions/0052-sieve-goes-through-them-when-asked.md)).
 A ticket says what should be true and why, never how to build it. Beside
-that, one that can be handed off says **what Sieve would do**
+that, one that can go to Bolt says **what Sieve would do**
 ([decision 1131](../../../decisions/1131-sieve-says-what-it-would-do.md)).
 
 Sieve is an open agent: a goal and tools, no fixed steps
@@ -42,7 +42,7 @@ There is no tool to hand off, explore or dismiss.
 - No signal is lost: it is on one ticket, put away with a reason, or still
   waiting.
 - A ticket only Sieve wrote may be rewritten, renamed, joined, split or
-  moved. Once a person has edited it or put it in Next, Sieve only adds
+  moved. Once a person has edited or moved it, Sieve only adds
   signals and offers other changes as a **Yes / No** suggestion.
 - Nothing is put away without a reason, and it can be brought back.
 - A clear way out names where it was agreed, or is refused.
@@ -54,12 +54,12 @@ minutes.
 
 ## The number beside Signals
 
-It is what waits for a person: the open tickets, and the new signals on no
-ticket (before Sieve ever ran, the signals). The sidebar, Home and the project
-picker show the same one (`waitingCount` in `sorter-helpers.ts`). How many
-reports are behind a ticket is on the ticket.
+It is what waits for a person: the open tickets, and nothing else. Signals
+Sieve has not gone through do not count; the page shows them as "4 new
+signals". The sidebar, Home and the project picker show the same one
+(`waitingCount` in `sorter-helpers.ts`).
 
-## Handing off
+## Giving a ticket to Bolt
 
 How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
 [Sieve's ways out](sieve-ways-out.md).
@@ -67,22 +67,22 @@ How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
 ## The page
 
 - Head: the title, **Sieve** and **Add**; below it the source chips.
-- What waits is one stack ("7 new signals and 1 interview") with **Go
-  through them**. While Sieve works it is one slim row: what it does now,
-  "3 of 8", **Stop**, a thin line. Afterwards one line says what came of it,
-  with **What went where**, where each line can be moved to another ticket
-  or back to waiting.
-- Then the ready row (see above).
-- **Next** is the team's own plan, at the top, with **Hand off N clear ones**
-  when it holds more than one. Then the groups, each with a name, an icon in
-  its own colour and a count.
-- A ticket is one row: its kind, title, one line, one button and dismiss. It
-  opens in place: the text, **What people said** with source and version,
-  and the buttons with **Do this next** or **Not now**. It can be edited
-  (title, text, group) and dragged into Next, between groups and into
-  another order; without a mouse, **Alt** with the arrow keys reorders.
-- **Handed off and finished** is folded at the end, with **Put back** where
-  that is still possible.
+- Only what needs a press: the new signals as one stack ("7 new signals and 1
+  interview") with **Go through them**, while Sieve works one slim row (what
+  it does now, "3 of 8", **Stop**), and the ready row. Then the tickets, in
+  groups, each with a name, an icon in its own colour and a count.
+- A ticket is one row: its kind, title, one line (what Sieve would do, else
+  what it says), a slim button with a kobold's face (**Fix**, **Build** or
+  **Explore**) and dismiss. It opens in place: the description, **What I'd
+  do**, the buttons and **What people said**, folded, with source and version.
+- A ticket is dragged between groups and into another order; without a mouse,
+  **Alt** with the arrow keys reorders.
+- The **Sieve** button's panel also has what came of the last round, with
+  **What went where** folded (each signal can be moved to another ticket or
+  back to waiting), and **Put these on the board** for things that are only on
+  this computer.
+- **Handed off and finished** is folded at the end, with **Put back** and
+  **Take back** where they are still possible.
 
 ## Tickets on the board
 
@@ -91,15 +91,21 @@ A ticket is an issue on the team's board: see
 
 ## Buttons
 
-- **Hand off** / **Yes, do it** move the ticket to To do with its text; no
-  plan is made. Bolt plans when building starts
+- **Let Bolt fix it** (a wish: **Let Bolt build it**) moves the ticket to To
+  do with its text; no plan is made. Bolt plans when building starts
   ([decision 0921](../../../decisions/0921-sieve-is-an-open-agent.md)).
   **Add to #N** adds the signals to an open card as a comment.
-- **Explore** starts an exploration from it.
+- **Explore first** starts an exploration; a ticket with two good ways has
+  **Explore with Doodle** as its only button.
+- **Let Sieve try it out** (bugs only): see [the try-out](sieve-try-out.md).
 - **Dismiss** closes the ticket with the reason. Heard again later, it comes
   back saying when it was dismissed.
+- A ticket given to Bolt stays where it was while the page is open, saying
+  Bolt has it, with **Take back** until Bolt starts on the card.
 
-A new bug is [tried out](sieve-try-out.md) in a copy.
+A ticket is not edited on the page; one edited before keeps its words, and
+Sieve still does not rewrite it
+([decision 1132](../../../decisions/1132-a-ticket-is-simple.md)).
 
 ## Issues from the Backlog
 

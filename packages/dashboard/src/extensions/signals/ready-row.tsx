@@ -1,26 +1,30 @@
-// "3 bugs seen, ready to fix", with one Hand off for all of them; to open:
-// each with what it breaks, where that was agreed, and its own Hand off. A tap
-// on a bug opens its ticket in the list, which stays in its group. Only there
-// when at least one is ready.
+// "3 clear bugs, ready to fix", with one "Let Bolt fix all 3"; to open: each
+// with what it breaks, where that was agreed, and its own "Let Bolt fix it". A
+// tap on a bug opens its ticket in the list, which stays in its group. Only
+// there when at least two are ready: one is its own row's button.
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SortGroup, SortingView } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
-import { PillButton } from "./sieve-bits";
+import { Button } from "@/components/ui/button";
+
+import { KoboldFaceOf } from "./sieve-bits";
 import { useHandOffAll } from "./use-hand-off-all";
 import { useThingAct } from "./use-thing-act";
 import { Would } from "./would";
 
-function HandOff({
+function ForBolt({
+  words,
   busy,
   disabled,
   describedBy,
   onClick,
 }: Readonly<{
+  words: string;
   busy: boolean;
   disabled: boolean;
   describedBy: string;
@@ -28,16 +32,17 @@ function HandOff({
 }>) {
   const t = useTranslation().t;
   return (
-    <PillButton
-      tone="blue"
+    <Button
+      size="pill-sm"
+      variant="ring"
       busy={busy}
       disabled={disabled}
-      describedBy={describedBy}
+      aria-describedby={describedBy}
       onClick={onClick}
     >
-      <ArrowRight aria-hidden className="size-3.5" />
-      {busy ? t("signals.sieve.handingOff") : t("signals.sieve.handOff")}
-    </PillButton>
+      <KoboldFaceOf who="builder" size={18} />
+      {busy ? t("signals.sieve.handingOff") : words}
+    </Button>
   );
 }
 
@@ -76,7 +81,8 @@ function ReadyLine({
           </span>
         )}
       </button>
-      <HandOff
+      <ForBolt
+        words={t("signals.sieve.fixIt")}
         busy={doing === "handoff"}
         disabled={busy}
         describedBy={id}
@@ -106,7 +112,7 @@ export function ReadyRow({
     onSaid(said);
   });
   const ready = sorting.groups.filter((one) => one.ready);
-  if (ready.length === 0) return null;
+  if (ready.length < 2 && !all.busy) return null;
   const workingOf = (group: SortGroup) =>
     sorting.working.find((one) => one.id === group.id)?.did ??
     (all.going.includes(group.id) ? ("handoff" as const) : null);
@@ -134,7 +140,8 @@ export function ReadyRow({
             {t("signals.sieve.ready.title", { count: ready.length })}
           </span>
         </button>
-        <HandOff
+        <ForBolt
+          words={t("signals.sieve.ready.fixAll", { count: ready.length })}
           busy={handing}
           disabled={handing}
           describedBy={id}

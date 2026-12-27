@@ -3,8 +3,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { KobbleSignal } from "@software-factory/core";
-
 import { group, setup, tryOutOf } from "./try-out-fixture.ts";
 
 test("Stop takes a waiting one out of the line and ends one at work, each showing what it showed before", async () => {
@@ -70,41 +68,8 @@ test("at the time limit, Sieve is asked once for what it has", async () => {
   assert.deepEqual(thing()?.tryOut?.tried, ["Went round twice"]);
 });
 
-test("only new bugs from people's own words are tried by itself", async () => {
-  const { tries, store, runs, thing } = setup({
-    groups: [
-      group(),
-      group({ id: "G-2", signals: ["S-0003"] }),
-      group({ id: "G-3", signals: ["S-0003"] }),
-      group({ id: "G-4", tryOut: tryOutOf("not-seen") }),
-    ],
-  });
-  const quote = (id: string) => store.get("signals", id) as KobbleSignal;
-  store.put("signals", { ...quote("S-0003"), source: "interview" });
-  tries.auto(["G-1", "G-2", "G-4"]);
-  await tries.settled();
-  // G-1 is tried; G-2 is only from an interview; G-3 was not new in the
-  // run; G-4 was tried before.
-  assert.deepEqual(
-    ["G-1", "G-2", "G-3", "G-4"].map((id) => thing(id)?.tryOut?.state ?? null),
-    ["seen", null, null, "not-seen"],
-  );
-  assert.equal(runs.length, 1);
-});
-
-test("a clear bug is tried whoever said it, also one that was there before", async () => {
-  const { tries, store, thing } = setup({
-    groups: [group({ id: "G-2", signals: ["S-0003"], way: "clear" })],
-  });
-  const said = store.get("signals", "S-0003") as KobbleSignal;
-  store.put("signals", { ...said, source: "interview" });
-  tries.auto([]);
-  await tries.settled();
-  assert.equal(thing("G-2")?.tryOut?.state, "seen");
-});
-
-test("a bug found on the way becomes a signal only when the team adds it, and is not tried by itself", async () => {
-  const { tries, store, reported, thing } = setup();
+test("a bug found on the way becomes a signal only when the team adds it", async () => {
+  const { tries, reported, thing } = setup();
   tries.start("G-1");
   await tries.settled();
   assert.equal(reported.length, 0);
@@ -117,13 +82,14 @@ test("a bug found on the way becomes a signal only when the team adds it, and is
   assert.equal(thing()?.tryOut?.others[0]?.added, true);
   assert.throws(() => tries.add("G-1", "O-1"), /added already/);
   assert.throws(() => tries.add("G-1", "O-7"), /no such bug/);
-  // It is among the signals Sieve will sort, but it is not tried by itself.
-  store.saveSorting({
-    ...store.sorting(),
-    groups: [group({ id: "G-5", signals: [signal.id] })],
+});
+
+test("a try-out left waiting when the factory stopped shows nothing", () => {
+  const { tries, thing } = setup({
+    groups: [group({ tryOut: { ...tryOutOf("not-seen"), state: "waiting" } })],
   });
-  tries.auto(["G-5"]);
-  assert.equal(store.sorting().groups[0]?.tryOut, null);
+  tries.recover();
+  assert.equal(thing()?.tryOut, null);
 });
 
 test("a try-out left running when the factory stopped says so", () => {

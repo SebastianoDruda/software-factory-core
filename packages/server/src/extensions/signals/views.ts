@@ -40,6 +40,8 @@ export type Around = {
   tests: TestNow[];
   // The column of an issue ("#41") on the board, in words.
   column: (issue: string) => string | null;
+  // Whether a card is past To do, so it can no longer be taken back.
+  started: (issue: string) => boolean;
   sorting: SortingView;
   interviews: InterviewView[];
 };
@@ -74,6 +76,7 @@ export function signalsView(
         ...one,
         column:
           one.did === "card" && one.id !== null ? around.column(one.id) : null,
+        takeBack: one.takeBack && !(one.id !== null && around.started(one.id)),
       })),
     },
   };

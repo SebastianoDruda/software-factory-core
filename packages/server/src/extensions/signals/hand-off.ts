@@ -28,6 +28,14 @@ const wouldLine = ({ way, would }: SortGroup): string =>
     ? `**Sieve's suggestion** (one way, not part of the goal: Bolt plans the details, may choose a better way and then says so): ${would}`
     : "";
 
+// A bug nobody has seen happen: Bolt looks for itself before fixing.
+const untriedLine = ({ type, tryOut }: SortGroup): string => {
+  if (type !== "bug" || tryOut?.state === "seen") return "";
+  return tryOut?.state === "not-seen"
+    ? "Sieve tried this one out and did not see it happen. Look for it in the running product yourself before you fix it."
+    : "Nobody has seen this one happen yet. Look for it in the running product yourself before you fix it.";
+};
+
 async function sendGroup(
   group: SortGroup,
   on: { store: KobbleStore; project: string; cards: () => Cards },
@@ -35,6 +43,7 @@ async function sendGroup(
   const { store, cards } = on;
   const more = [
     wouldLine(group),
+    untriedLine(group),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
   ]

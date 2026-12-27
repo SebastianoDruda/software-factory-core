@@ -21,9 +21,9 @@ const TICKET = {
 };
 const WOULD = "Keep the basket until it is ordered or emptied.";
 
-test("what waits is the open tickets and the signals on none", () => {
+test("what waits is the open tickets, not the signals Sieve has not sorted", () => {
   const { deps, store } = setup();
-  assert.equal(waitingCount(store), 2);
+  assert.equal(waitingCount(store), 0);
   writeTicket(deps, {
     ...TICKET,
     would: WOULD,
@@ -32,10 +32,10 @@ test("what waits is the open tickets and the signals on none", () => {
   assert.equal(waitingCount(store), 1);
 });
 
-test("a signal put away waits no more", () => {
+test("a signal put away is no ticket", () => {
   const { deps, store } = setup();
   putAway(deps, ["S-0003"], "Fixed already.");
-  assert.equal(waitingCount(store), 1);
+  assert.equal(waitingCount(store), 0);
 });
 
 test("a ticket that can be handed off says what Sieve would do", () => {

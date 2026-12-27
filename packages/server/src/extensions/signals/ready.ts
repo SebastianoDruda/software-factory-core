@@ -1,56 +1,48 @@
-// Which clear bugs are ready to hand off: seen by the try-out, so one press
-// of a person sends them. Nothing is sent by itself. The rule is code, so a
-// project's own files for Sieve cannot loosen it, and Sieve has no tool to
-// hand off. Also: taking back one that went by itself before that.
+// Which clear bugs are ready to go to Bolt, so one press of a person sends
+// them all. Nothing is sent by itself. The rule is code, so a project's own
+// files for Sieve cannot loosen it, and Sieve has no tool to hand off. A
+// try-out is not needed; one that did not see the bug, or is still going,
+// keeps it for its own button. Also: taking back a card Bolt has not started.
 
 import type { KobbleStore } from "@software-factory/core";
 
 import { AUTO_FIX_LABEL, type Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
+import { issuesOf } from "./issue-acts.ts";
 import type { Sorting, SortGroup } from "./sorter-helpers.ts";
 
-// Why a clear bug is not ready, as the page says it.
-export type Waits =
-  "takenBack" | "about" | "notOnBoard" | "notTried" | "untried" | "notSeen";
-
-// What a ticket still waits for: null when it is ready, undefined when it is
-// no clear bug.
-export function waitsFor(group: SortGroup): Waits | null | undefined {
-  if (group.type !== "bug" || group.way !== "clear" || !group.agreed)
-    return undefined;
+export function isReady(group: SortGroup): boolean {
   const tried = group.tryOut?.state;
-  const reasons: [Waits, boolean][] = [
-    ["takenBack", group.takenBack === true],
-    ["about", group.card !== null || group.exploration !== null],
-    ["notOnBoard", !group.ticket?.number],
-    ["notTried", tried === undefined],
-    ["untried", tried === "waiting" || tried === "running"],
-    ["notSeen", tried !== "seen"],
-  ];
-  return reasons.find(([, holds]) => holds)?.[0] ?? null;
+  return (
+    group.type === "bug" &&
+    group.way === "clear" &&
+    group.agreed !== undefined &&
+    !group.takenBack &&
+    group.card === null &&
+    group.exploration === null &&
+    !!group.ticket?.number &&
+    (tried === undefined || tried === "seen" || tried === "could-not")
+  );
 }
 
-// Each ticket as the page is told it: ready, or what a clear one waits for.
+// Each ticket as the page is told it.
 export const withReadiness = <Group extends SortGroup>(
   groups: readonly Group[],
-): (Group & { ready?: true; waits?: Waits })[] =>
-  groups.map((one) => {
-    const waits = waitsFor(one);
-    if (waits === undefined) return one;
-    return waits ? { ...one, waits } : { ...one, ready: true };
-  });
+): (Group & { ready?: true })[] =>
+  groups.map((one) => (isReady(one) ? { ...one, ready: true } : one));
 
 const numberOf = (id: string | null): number => Number(id?.slice(1));
 
-// One that went by itself goes back to Signals, while no one has started on
-// its card. It is then a normal ticket, never counted as ready again.
+// A card goes back to Signals while nobody has started on it: it moves to the
+// Backlog as its ticket, and the issues that were closed into it open again.
+// It is never counted as ready again.
 export async function takeBack(
   at: string,
   on: { store: KobbleStore; cards: () => Cards },
 ): Promise<void> {
   const entry = on.store
     .sorting()
-    .done.find((one) => one.at === at && one.auto && one.group);
+    .done.find((one) => one.at === at && one.did === "card");
   if (!entry?.group) throw new Refused("There is nothing to take back.");
   const number = numberOf(entry.id);
   const cards = on.cards();
@@ -61,22 +53,52 @@ export async function takeBack(
     );
   await cards.move(number, "backlog");
   await cards.removeLabels?.(number, [AUTO_FIX_LABEL]);
-  restore(on.store, entry.group, entry);
+  await reopenMoved(on.store, entry.group, number, cards);
+  restore(on.store, entry.group, number, entry);
+}
+
+async function reopenMoved(
+  store: KobbleStore,
+  group: SortGroup,
+  number: number,
+  cards: Cards,
+): Promise<void> {
+  if (!cards.reopen) return;
+  const signals = group.signals.flatMap((id) => store.get("signals", id) ?? []);
+  for (const { issue } of issuesOf(signals))
+    if (issue.number !== number) await cards.reopen(issue.number);
 }
 
 function restore(
   store: KobbleStore,
   group: SortGroup,
+  number: number,
   entry: Sorting["done"][number],
 ): void {
   for (const id of group.signals) {
     const signal = store.get("signals", id);
     if (signal) store.put("signals", { ...signal, status: "new", to: null });
   }
+  // A ticket that was on this computer only is the card from now on.
+  const ticket = group.ticket?.number
+    ? group.ticket
+    : {
+        number,
+        url: null,
+        borrowed: false,
+        wrote: null,
+        theirs: true,
+      };
   const now = store.sorting();
+  const groups = [...now.groups];
+  groups.splice(entry.place ?? groups.length, 0, {
+    ...group,
+    ticket,
+    takenBack: true,
+  });
   store.saveSorting({
     ...now,
-    groups: [...now.groups, { ...group, takenBack: true }],
+    groups,
     done: now.done.filter((one) => one !== entry && one.at !== entry.at),
   });
 }

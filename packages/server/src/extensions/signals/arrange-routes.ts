@@ -21,7 +21,6 @@ const editSchema = z.object({
 });
 const placeSchema = z.object({
   group: id,
-  next: z.boolean(),
   topic: z.string().max(60).nullable().optional(),
   before: id.nullable().default(null),
 });

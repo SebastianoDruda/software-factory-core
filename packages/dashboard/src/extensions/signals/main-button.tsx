@@ -1,51 +1,74 @@
-// The one button of a ticket, by the way it leaves (way-out.ts).
+// The one button of a ticket, by the way it leaves (way-out.ts): who does what
+// with it, with their face. In the list it is slim, the face and one word;
+// opened, it says it whole.
 
-import { ArrowRight, FlaskConical } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SortGroup } from "@/api/schemas/signals";
+import { Button } from "@/components/ui/button";
 
-import { PillButton } from "./sieve-bits";
+import { KoboldFaceOf } from "./sieve-bits";
 import type { Doing } from "./use-thing-act";
 import { wayOf } from "./way-out";
+
+function useMainWords(group: SortGroup, doing: Doing | null) {
+  const t = useTranslation().t;
+  if (wayOf(group) === "open")
+    return {
+      route: "explore",
+      who: "explorer" as const,
+      words: t("signals.sieve.exploreWith"),
+      short: t("signals.sieve.short.explore"),
+    };
+  const bug = group.type === "bug";
+  let words = bug ? t("signals.sieve.fixIt") : t("signals.sieve.buildIt");
+  if (group.card !== null)
+    words = t("signals.sieve.addTo", { number: group.card });
+  if (doing === "handoff") words = t("signals.sieve.handingOff");
+  return {
+    route: "handoff",
+    who: "builder" as const,
+    words,
+    short: bug ? t("signals.sieve.short.fix") : t("signals.sieve.short.build"),
+  };
+}
 
 export function MainButton({
   group,
   doing,
   disabled,
-  tone,
+  quiet = false,
   act,
 }: Readonly<{
   group: SortGroup;
   doing: Doing | null;
   disabled: boolean;
-  tone: "grey" | "blue";
+  // In a row of the list.
+  quiet?: boolean;
   act: (route: string) => void;
 }>) {
-  const t = useTranslation().t;
-  const way = wayOf(group);
-  const explore = way === "open";
-  const handed = () => {
-    if (doing === "handoff") return t("signals.sieve.handingOff");
-    if (group.card !== null)
-      return t("signals.sieve.addTo", { number: group.card });
-    return way === "easy"
-      ? t("signals.sieve.yesDoIt")
-      : t("signals.sieve.handOff");
-  };
-  const label = explore ? t("signals.sieve.explore") : handed();
-  const Glyph = explore ? FlaskConical : ArrowRight;
+  const { route, who, words, short } = useMainWords(group, doing);
   return (
-    <PillButton
-      tone={tone}
+    <Button
+      size="pill-sm"
+      variant={quiet ? "ghost" : "default"}
       busy={doing === "handoff"}
       disabled={disabled}
+      aria-label={quiet ? words : undefined}
+      title={quiet ? words : undefined}
+      className={
+        quiet
+          ? "flex-none px-2 text-muted-foreground hover:text-foreground"
+          : "flex-none"
+      }
       onClick={() => {
-        act(explore ? "explore" : "handoff");
+        act(route);
       }}
     >
-      <Glyph aria-hidden className="size-3.5" />
-      <span className="max-sm:sr-only">{label}</span>
-    </PillButton>
+      <KoboldFaceOf who={who} size={18} />
+      <span className={quiet ? "max-sm:sr-only" : undefined}>
+        {quiet ? short : words}
+      </span>
+    </Button>
   );
 }
