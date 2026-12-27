@@ -353,7 +353,7 @@
       "merge": "Non ancora unita: {{reason}}",
       "resolve": "Non aggiornata: {{reason}}",
       "build": "Fermo: {{reason}}",
-      "try": "Provala non è partita: {{reason}}"
+      "try": "La prova non è partita: {{reason}}"
     },
     "reason": {
       "download": "un download non è arrivato.",
