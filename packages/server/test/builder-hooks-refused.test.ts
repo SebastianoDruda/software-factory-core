@@ -71,9 +71,9 @@ for (const step of ["Build", "Try it"]) {
       return "Done.\nSTATUS: done";
     });
     const { work, prs } = setUp(kept, claude, copy, []);
-    work.switch("build", true);
+    work.switch("build", true, "by the test");
     await settled(work);
-    work.switch("build", false);
+    work.switch("build", false, "by the test");
     assert.deepEqual(
       told.map((one) => one.session),
       [wroteIn],
