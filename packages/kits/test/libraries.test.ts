@@ -195,6 +195,7 @@ test("a table on a page BLUEPRINT.md links to counts, one outside the folder doe
       },
     }),
   );
+  mkdirSync(join(folder, "folder.md"));
   writeFileSync(
     join(folder, "blueprint", "my libraries.md"),
     table("date-fns"),
@@ -211,7 +212,7 @@ test("a table on a page BLUEPRINT.md links to counts, one outside the folder doe
       "",
       "[Libraries](./blueprint/my%20libraries.md#libraries), [more][more],",
       "[out](../outside.md), [link](link.md), [gone](gone.md),",
-      "[web](https://example.com/page.md).",
+      "[web](https://example.com/page.md), [a folder](folder.md).",
       "",
       "[more]: more.md",
     ].join("\n"),

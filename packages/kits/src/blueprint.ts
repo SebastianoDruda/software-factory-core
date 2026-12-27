@@ -2,8 +2,8 @@
 // inside the product's folder, so a long one can move a subject to a page of
 // its own. Only the links on BLUEPRINT.md itself count.
 
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, relative, resolve, sep } from "node:path";
 
 import { remark } from "remark";
 
@@ -12,7 +12,7 @@ export type BlueprintPage = { file: string; text: string };
 // BLUEPRINT.md first, then the linked pages in the order it links them;
 // [] without a BLUEPRINT.md.
 export function blueprintPagesOf(folder: string): BlueprintPage[] {
-  const front = join(folder, "BLUEPRINT.md");
+  const front = resolve(folder, "BLUEPRINT.md");
   if (!existsSync(front)) return [];
   const text = readFileSync(front, "utf8");
   const files = new Set(
@@ -45,7 +45,7 @@ function pageAt(folder: string, url: string): string | undefined {
   if (!/\.md$/i.test(path) || /^([a-z][\w+.-]*:|\/)/i.test(path))
     return undefined;
   const file = resolve(folder, decoded(path));
-  if (!existsSync(file)) return undefined;
+  if (!existsSync(file) || !statSync(file).isFile()) return undefined;
   // Where the file really is: a link in the folder may lead out of it.
   const inside = relative(realpathSync(folder), realpathSync(file));
   const out =
