@@ -95,3 +95,4 @@ one choice each, with the options considered and the reasons.
 - [1068: The design guide's examples are Markdown, built into Kobble](1068-docs-page-examples.md)
 - [1106: The pages a change concerns are those that name its files](1106-pages-that-name-what-changed.md)
 - [1131: Sieve says what it would do on a ticket that can be handed off](1131-sieve-says-what-it-would-do.md)
+- [1133: What breaks only in a built page is found on the card, not before the release](1133-try-it-tries-the-built-page.md)

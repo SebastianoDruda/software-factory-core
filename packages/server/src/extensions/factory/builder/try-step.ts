@@ -106,12 +106,13 @@ export class OwnSteps {
           `## Left for later\n\nBuild left part of the card unbuilt: ${left}\n\nThe card stays open after the merge: never ask for a new card for that part.`,
         ]
       : [];
-    const turn = (report: string | null, from: Conversation) =>
+    const turn = (report: string | null, from: Conversation, check = false) =>
       ownTurn(
         this.tools,
         {
           step: "try",
           report,
+          check,
           facts: [
             ...stays,
             ...(before
@@ -129,7 +130,13 @@ export class OwnSteps {
       !page() ||
       writtenAt(pageFileOf(copy, number)) === written ||
       (page() === before && JSON.stringify(tryWithOf(copy, number)) !== mark);
-    let answer = await turn(await this.lookAgain(input), conversation);
+    let answer = await turn(await this.lookAgain(input), conversation, true);
+    if (answer.builtFailed) {
+      // Nobody was asked: the conversation is as it was, the card broken.
+      this.own.set("check-feature", conversation);
+      this.keeping.set({ word: "broken", sentence: undefined });
+      return answer;
+    }
     // A page not written is asked for once; then the card goes on without:
     // what was there before is not Try it's, so its ticks prove nothing.
     if (answer.word && missing()) {
