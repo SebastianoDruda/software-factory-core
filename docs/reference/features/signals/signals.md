@@ -52,6 +52,9 @@ Signals come from:
   keeps its title, and the card **Fix** makes of it is named after it, unless
   an agreed plan has a title of its own.
 
+- **Kobble's own errors**, only in the project that is Kobble's repository
+  ([its page](kobbles-errors.md)).
+
 While nothing ever came in, Signals shows its
 [empty page](../../ui/patterns/empty.md): **Add** (audio, video, a document,
 text), and under it **Send Mimic in** (to Testing) and **Connect the live
