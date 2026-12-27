@@ -63,6 +63,9 @@ export type ExplorationRow = Pick<
   } | null;
   // Whether anything is written in its plan.
   planned: boolean;
+  // A hand-off that stopped part-way: how many cards it made, and whether it
+  // is being finished now. None otherwise.
+  handOff: { parts: number; running: boolean } | null;
 };
 
 export type ExplorationsView = {
@@ -167,6 +170,7 @@ export function explorationsView(
   talk: (id: string) => TalkView,
   runs: (id: string) => VersionRun[] = () => [],
   personas: PersonasPlug | null = null,
+  handingOff: (id: string) => boolean = () => false,
 ): ExplorationsView {
   const rows = store.all("explorations").map((exploration) => {
     const board = completed(exploration, store.board(exploration.id));
@@ -197,12 +201,24 @@ export function explorationsView(
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
       planned: planNow(store, exploration.id) !== "",
+      handOff: handOffOf(exploration, handingOff(exploration.id)),
     };
   });
   return {
     exploring: rows.filter((row) => row.status === "exploring"),
     done: rows.filter((row) => ["handed-off", "dropped"].includes(row.status)),
   };
+}
+
+// A hand-off is unfinished while the exploration is not done with and
+// remembers cards it made; `running` says one goes on now.
+function handOffOf(
+  exploration: Exploration,
+  running: boolean,
+): ExplorationRow["handOff"] {
+  const parts = exploration.partCards?.length ?? 0;
+  const open = !["handed-off", "dropped"].includes(exploration.status);
+  return open && parts > 0 ? { parts, running } : null;
 }
 
 export function explorationPage(

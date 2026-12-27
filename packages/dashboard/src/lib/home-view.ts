@@ -1,252 +1,249 @@
-// What Home shows, worked out from what the server sends: what waits for
-// the owner (a pull request to review, a question on a card, a card the
-// builder got stuck on, an exploration
-// with a next step, new signals to sort), and the loop from what came in to
-// what is done, each stage with its count and its latest two. Kept apart
-// from the page so it is checked on its own.
+// What Home shows of what waits for the team (Needs you) and of the open
+// explorations, worked out from what the server sends. Kept apart from the
+// page so it is checked on its own.
 
 import type { TFunction } from "i18next";
-import type { WorkView } from "../api/client.ts";
+import type {
+  ExplorationRow,
+  ProductView,
+  SignalRow,
+  WorkView,
+} from "../api/client.ts";
+import type { SortGroup } from "../api/schemas/signals.ts";
+import { agoOf } from "./signals-view.ts";
 import { reasonOf } from "./stuck-view.ts";
 import { ENGLISH } from "../i18n/messages.ts";
 
 type Words = TFunction;
 
-export type WaitingItem = {
-  id: string;
-  kind: "Review" | "Answer" | "Continue" | "Sort";
-  title: string;
-  about: string;
-  // The card's number ("#55"), when it is one.
-  number: string | null;
-  href: string;
-  // A pull request on GitHub, opened in a new tab.
-  outside: boolean;
-};
-
-type Row = {
-  id: string;
-  title: string;
-  line: string | null;
-  busy: string | null;
-};
-
 export type HomeInput = {
   work: WorkView | null;
-  signals: { text: string }[];
+  // The new signals, newest first.
+  signals: SignalRow[];
+  // Sieve's tickets.
+  groups: SortGroup[];
   // What waits for a person in Signals.
   waiting: number;
-  exploring: Row[];
+  // The explorations not handed off yet.
+  exploring: ExplorationRow[];
+  products: ProductView[];
 };
 
-// The most there is in the list; the rest wait on their pages.
-const MOST = 6;
+// The kinds of rows in Needs you, in their order.
+export const WAITING_KINDS = [
+  "off",
+  "decide",
+  "question",
+  "review",
+  "handoff",
+  "key",
+  "sort",
+] as const;
+export type WaitingKind = (typeof WAITING_KINDS)[number];
+
+export type WaitingItem = {
+  id: string;
+  kind: WaitingKind;
+  title: string;
+  about: string;
+  // The card, exploration or product it is about, for what its button does.
+  number: number | null;
+  exploration: string | null;
+  key: { product: string; key: string } | null;
+};
+
+const item = (
+  kind: WaitingKind,
+  id: string,
+  title: string,
+  about: string,
+  more: Partial<WaitingItem> = {},
+): WaitingItem => ({
+  id: `${kind}-${id}`,
+  kind,
+  title,
+  about,
+  number: null,
+  exploration: null,
+  key: null,
+  ...more,
+});
+
+// How many open explorations Home shows as tiles.
+const TILES = 2;
+
+// The latest open explorations, newest first (X-12 before X-9).
+export const tilesOf = (exploring: ExplorationRow[]): ExplorationRow[] =>
+  [...exploring]
+    .sort((a, b) => b.id.localeCompare(a.id, undefined, { numeric: true }))
+    .slice(0, TILES);
+
+export type Waits = {
+  // The Open explorations widget is on Home, so its tiles say what they wait
+  // for.
+  tiles: boolean;
+  now?: Date;
+};
 
 export function waitingOf(
   input: HomeInput,
+  { tiles, now = new Date() }: Waits,
   m: Words = ENGLISH,
-  why: TFunction = ENGLISH,
 ): WaitingItem[] {
-  const { work } = input;
-  const cards = (work?.cards ?? []).filter((card) => !card.closed);
-  const review: WaitingItem[] = cards
-    .filter((card) => card.stage === "review")
-    .map((card) => ({
-      id: `review-${String(card.number)}`,
-      kind: "Review",
-      title: card.title,
-      about: card.pullRequest ? m("home.review.built") : m("home.review.waits"),
-      number: `#${String(card.number)}`,
-      href: card.pullRequest ?? card.url,
-      outside: true,
-    }));
-  const go: WaitingItem[] = input.exploring
-    .filter((row) => row.line && !row.busy)
-    .map((row) => ({
-      id: `explore-${row.id}`,
-      kind: "Continue",
-      title: row.title,
-      about: row.line ?? "",
-      number: null,
-      href: `/planning/${encodeURIComponent(row.id)}`,
-      outside: false,
-    }));
-  const sort: WaitingItem[] =
-    input.waiting > 0
-      ? [
-          {
-            id: "sort",
-            kind: "Sort",
-            title: m("home.signalsWaiting", { count: input.waiting }),
-            about: input.signals[0]?.text ?? "",
-            number: null,
-            href: "/signals",
-            outside: false,
-          },
-        ]
-      : [];
-  return [...answersOf(work, m, why), ...review, ...go, ...sort].slice(0, MOST);
-}
-
-// The builder's questions, then the cards it got stuck on (they wait for a
-// hint), each answered on the Factory page.
-function answersOf(
-  work: WorkView | null,
-  m: Words,
-  why: TFunction,
-): WaitingItem[] {
-  const item = (number: number, title: string, about: string) => ({
-    id: `answer-${String(number)}`,
-    kind: "Answer" as const,
-    title,
-    about,
-    number: `#${String(number)}`,
-    href: "/factory",
-    outside: false,
-  });
   return [
-    ...(work?.asking ?? []).map((asking) =>
-      item(asking.number, asking.title, asking.ask?.question ?? m("home.asks")),
-    ),
-    ...(work?.stuck ?? []).map((one) =>
-      item(one.number, one.title, reasonOf(one, why)),
-    ),
+    ...offRows(input.work, m),
+    ...decideRows(input.work, now, m),
+    ...questionRows(input.exploring, tiles, m),
+    ...reviewRows(input.work, m),
+    ...handOffRows(input.exploring, m),
+    ...keyRows(input.products, m),
+    ...sortRows(input, m),
   ];
 }
 
-export type Stage = {
-  id: string;
-  name: string;
-  // Null for a stage of a team's own extension that holds no work yet: it
-  // only shows where it sits.
-  count: number | null;
-  // What the count is ("new", "being explored", "to build, 10 to review").
-  says: string;
-  // The latest two.
-  items: string[];
-  href: string;
-};
+const openCards = (work: WorkView | null) =>
+  (work?.cards ?? []).filter((card) => !card.closed);
 
-// A stage in the order of work, with the name of the extension that brings it
-// and whether that one is Kobble's own.
-export type Placed = {
-  id: string;
-  name: string;
-  by: string;
-  own: boolean;
-};
-
-// The loop: the stages in the order the team has them. The stages Kobble
-// counts (signals, exploring, building, done) show while their extension is
-// installed; a team's own stage shows where it sits, without a count.
-export function loopOf(
-  input: HomeInput,
-  m: Words = ENGLISH,
-  pages: TFunction = ENGLISH,
-  order: Placed[] | null = null,
-): Stage[] {
-  const counted = countedStages(input, m, pages);
-  if (!order) return counted;
-  // A card is a piece of work; a team's stage holds the open ones it is
-  // labelled with (Kobble counts its own stages from the board's columns).
-  const piecesIn = (stage: string) =>
-    (input.work?.cards ?? []).filter(
-      (card) => !card.closed && card.stage !== "done" && card.held === stage,
-    ).length;
-  return order.flatMap((place): Stage[] => {
-    const known = counted.find((stage) => stage.id === place.id);
-    if (known) return [known];
-    const pieces = piecesIn(place.id);
-    return place.own
-      ? []
-      : [
-          {
-            id: place.id,
-            name: place.name,
-            count: pieces > 0 ? pieces : null,
-            says:
-              pieces > 0
-                ? m("home.stages.pieces", { count: pieces })
-                : place.by,
-            items: [],
-            href: "/marketplace",
-          },
-        ];
-  });
+// Bolt is off while cards wait to be built.
+function offRows(work: WorkView | null, m: Words): WaitingItem[] {
+  if (!work || work.builder.on) return [];
+  const count = openCards(work).filter(
+    (card) => card.stage === "todo" && !card.planned,
+  ).length;
+  return count > 0
+    ? [
+        item(
+          "off",
+          "bolt",
+          m("home.needs.off"),
+          m("home.needs.cardsWait", { count }),
+        ),
+      ]
+    : [];
 }
 
-function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
-  const cards = input.work?.cards ?? [];
-  const open = cards.filter((card) => !card.closed);
-  const building = open.filter(
-    (card) => card.stage === "todo" || card.stage === "doing",
+// The builder's questions, then the cards it got stuck on.
+function decideRows(work: WorkView | null, now: Date, m: Words): WaitingItem[] {
+  const since = new Map(
+    openCards(work).map((card) => [card.number, card.sign?.since ?? null]),
   );
-  const review = open.filter((card) => card.stage === "review");
-  const done = cards.filter((card) => card.closed || card.stage === "done");
-  const two = (titles: string[]) => titles.slice(0, 2);
+  const row = (
+    number: number,
+    title: string,
+    about: string,
+    at: string | null,
+  ) =>
+    item(
+      "decide",
+      String(number),
+      title,
+      at ? m("home.needs.since", { about, ago: agoOf(at, now, m) }) : about,
+      { number },
+    );
+  const asked = new Set((work?.asking ?? []).map((one) => one.number));
   return [
-    {
-      id: "signals",
-      name: pages("shell.pages.signals"),
-      count: input.waiting,
-      says: m("home.stages.signalsWaiting"),
-      items: two(input.signals.map((signal) => signal.text)),
-      href: "/signals",
-    },
-    {
-      id: "explore",
-      name: pages("shell.pages.explore"),
-      count: input.exploring.length,
-      says: m("home.stages.exploring"),
-      items: two(input.exploring.map((row) => row.title)),
-      href: "/planning",
-    },
-    {
-      id: "build",
-      name: pages("shell.pages.build"),
-      count: building.length,
-      says:
-        review.length > 0
-          ? m("home.stages.toBuildAndReview", { review: review.length })
-          : m("home.stages.toBuild"),
-      items: two([...review, ...building].map((card) => card.title)),
-      href: "/factory",
-    },
-    {
-      id: "done",
-      name: m("home.stages.done"),
-      count: done.length,
-      says: m("home.stages.merged"),
-      items: two(done.map((card) => card.title)),
-      href: "/factory",
-    },
+    ...(work?.asking ?? []).map((one) =>
+      row(
+        one.number,
+        one.title,
+        m("home.needs.decision"),
+        since.get(one.number) ?? null,
+      ),
+    ),
+    ...(work?.stuck ?? [])
+      .filter((one) => !asked.has(one.number))
+      .map((one) =>
+        row(
+          one.number,
+          one.title,
+          one.ask ? m("home.needs.decision") : reasonOf(one, m),
+          one.since,
+        ),
+      ),
   ];
 }
 
-// How the product is doing, in a line: the light of its parts and what
-// the builder works on.
-export function statusLine(
-  product: { light: string; running: number; shown: number },
-  building: string | null,
-  m: Words = ENGLISH,
-): string {
-  const work = building
-    ? m("home.line.building", { card: building })
-    : m("home.line.resting");
-  return `${productLine(product, m)}. ${work}`;
+// An exploration waiting for an answer whose tile Home does not show.
+function questionRows(
+  exploring: ExplorationRow[],
+  tiles: boolean,
+  m: Words,
+): WaitingItem[] {
+  const shown = new Set(tiles ? tilesOf(exploring).map((row) => row.id) : []);
+  return exploring
+    .filter((row) => row.line && !row.busy && !shown.has(row.id))
+    .map((row) =>
+      item("question", row.id, row.title, m("home.needs.question"), {
+        exploration: row.id,
+      }),
+    );
 }
 
-function productLine(
-  product: { light: string; running: number; shown: number },
-  line: Words,
-): string {
-  if (product.shown === 0) return line("home.line.none");
-  if (product.light === "problem") return line("home.line.problem");
-  if (product.light === "starting") return line("home.line.starting");
-  if (product.running === product.shown) return line("home.line.running");
-  if (product.running === 0) return line("home.line.stopped");
-  return line("home.line.some", {
-    running: product.running,
-    shown: product.shown,
-  });
+// A card in Review that waits for a person: nothing merges or settles it.
+function reviewRows(work: WorkView | null, m: Words): WaitingItem[] {
+  const asked = new Set(
+    [...(work?.asking ?? []), ...(work?.stuck ?? [])].map((one) => one.number),
+  );
+  return openCards(work)
+    .filter(
+      (card) =>
+        card.stage === "review" && !card.merging && !asked.has(card.number),
+    )
+    .map((card) =>
+      item(
+        "review",
+        String(card.number),
+        card.title,
+        m(card.conflict ? "home.needs.clash" : "home.needs.look"),
+        { number: card.number },
+      ),
+    );
+}
+
+function handOffRows(exploring: ExplorationRow[], m: Words): WaitingItem[] {
+  return exploring.flatMap((row) =>
+    row.handOff
+      ? [
+          item(
+            "handoff",
+            row.id,
+            row.title,
+            row.handOff.running
+              ? m("home.needs.finishing")
+              : m("home.needs.unfinished", { count: row.handOff.parts }),
+            { exploration: row.id },
+          ),
+        ]
+      : [],
+  );
+}
+
+// A key or a test account a product still needs from the owner.
+function keyRows(products: ProductView[], m: Words): WaitingItem[] {
+  return products.flatMap((product) =>
+    product.setup
+      .filter((need) => !need.set && !need.hidden)
+      .map((need) =>
+        item(
+          "key",
+          `${product.id}-${need.key}`,
+          need.name,
+          m("home.needs.key", { product: product.name }),
+          { key: { product: product.id, key: need.key } },
+        ),
+      ),
+  );
+}
+
+function sortRows(input: HomeInput, m: Words): WaitingItem[] {
+  return input.waiting > 0
+    ? [
+        item(
+          "sort",
+          "signals",
+          m("home.signalsWaiting", { count: input.waiting }),
+          input.signals[0]?.text ?? "",
+        ),
+      ]
+    : [];
 }

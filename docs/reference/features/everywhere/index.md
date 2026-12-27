@@ -6,7 +6,7 @@
 
 <!-- Written from the pages by `npx software-factory check-docs --write`: the order is kept, a new page goes last. -->
 
-- [Home](home.md): what does Home show, where do its blocks come from, and how
+- [Home](home.md): what does Home show, where do its widgets come from, and how
   does the team arrange it?
 - [System](system.md): what does the System page show, and how are a product's
   parts started and stopped?

@@ -10,11 +10,13 @@ import { useExplorations } from "@/api/use-explorations";
 import { type Layout, layoutFrom } from "@/lib/home-layout";
 import { type HomeInput } from "@/lib/home-view";
 import { useRead } from "@/api/query";
-import { homeLayoutSchema } from "@/api/schemas/home";
+import { homeLayoutSchema, type KeptLayout } from "@/api/schemas/home";
 import { useSignals } from "@/api/use-signals";
 
-const keyOf = (layout: Layout | null): string =>
-  layout ? `${layout.order.join(",")}|${layout.hidden.join(",")}` : "";
+const keyOf = (layout: KeptLayout | null): string =>
+  layout
+    ? JSON.stringify([layout.order, layout.hidden, layout.half ?? null])
+    : "";
 
 export function useHomeLayout(addOns: AddOnView[]) {
   const { data, problem } = useRead("/api/home-layout", homeLayoutSchema);
@@ -50,7 +52,7 @@ export function useHomeLayout(addOns: AddOnView[]) {
   };
 }
 
-// What the blocks show beyond the factory's own state: the ideas being
+// What the widgets show beyond the factory's own state: the ideas being
 // explored and the signals; `read` once both have been read (or failed).
 export function useHomeInput(state: FactoryState) {
   const { data: explorations, problem: exploringProblem } = useExplorations();
@@ -58,8 +60,10 @@ export function useHomeInput(state: FactoryState) {
   const input: HomeInput = {
     work: state.work,
     signals: signals?.signals ?? [],
+    groups: signals?.sorting.groups ?? [],
     waiting: signals?.counts.waiting ?? 0,
     exploring: explorations?.exploring ?? [],
+    products: state.products,
   };
   const read =
     (explorations !== null || exploringProblem !== null) &&

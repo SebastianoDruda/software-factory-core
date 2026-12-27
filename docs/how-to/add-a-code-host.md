@@ -19,7 +19,9 @@ code host.
    say the base branch work goes into (`baseBranch`), find, open and update
    a pull request, comment on one, check that the copy pushes there, link a
    file on a branch, and its `releases`: list the tags and the releases, the
-   pull requests merged since a tag, make a release. Optional: who is
+   pull requests merged since a tag, make a release. Optional: the merges
+   since a day and the releases' dates (`releases.mergedFrom` and
+   `releaseDates`; without the first, Home shows no numbers), who is
    signed in (`signedIn`), its issues (`issues`), its live events (`live`)
    and its links (`cloneUrl`, `compareLink`); a host without them is read
    on a timer and shows no such link. Where no code host is at

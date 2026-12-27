@@ -76,12 +76,19 @@
     "release": "Release"
   },
   "blocks": {
-    "status": "Product status",
-    "waiting": "Waiting for you",
-    "loop": "The loop",
-    "reviews": "Open reviews",
-    "exploring": "Being explored",
-    "signals": "New signals"
+    "waiting": "Needs you",
+    "exploring": "Open explorations",
+    "factory": "Factory",
+    "signals": "Last signals",
+    "building": "Being built",
+    "todo": "Next in To do",
+    "per-day": "Merged per day",
+    "merged": "Recently merged",
+    "version": "Next version",
+    "untried": "Not tried yet",
+    "reported": "Most reported",
+    "system": "System",
+    "loop": "The loop"
   },
   "slots": {
     "code": "Your code",

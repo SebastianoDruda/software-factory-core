@@ -1,6 +1,6 @@
 // The Factory on the page: its board (/build) with the count of agreed
-// work not done yet in the sidebar, and its blocks on Home: the product in
-// a line, what waits, the loop and the reviews; in Settings › Connections,
+// work not done yet in the sidebar, and its widgets on Home: Needs you, the
+// week's numbers and the cards; in Settings › Connections,
 // the keys the products need; and the page of the tab "Try it" opens. Factory is always
 // installed, but it is mounted like any other extension.
 
@@ -17,12 +17,9 @@ import { PhoneTestNeed } from "./phone-test-need";
 import { ProductKeys } from "./setup-keys";
 import { TryPage } from "./try-page";
 import { tryTabNumber } from "./try-tab";
-import {
-  LoopBlock,
-  ReviewsBlock,
-  StatusBlock,
-  WaitingBlock,
-} from "./home-blocks";
+import { BuildingWidget, LoopWidget, NextWidget } from "./home-cards";
+import { factoryWaits, NeedsYou } from "./home-needs";
+import { FactoryWidget, MergedWidget, PerDayWidget } from "./home-numbers";
 
 function Page({ state, open }: PageProps) {
   const trying = tryTabNumber(open);
@@ -52,12 +49,16 @@ export const factory: PageModule = {
   ],
   // Phone apps are tested on a simulator: its row on the Testing page.
   needs: { testing: PhoneTestNeed },
-  blocks: ({ state, input, waiting }) => ({
-    status: <StatusBlock state={state} />,
-    waiting: <WaitingBlock waiting={waiting} />,
-    loop: <LoopBlock input={input} state={state} />,
-    reviews: <ReviewsBlock waiting={waiting} addOns={state.addOns} />,
+  blocks: ({ state, input, waiting, rows }) => ({
+    waiting: <NeedsYou waiting={waiting} rows={rows} />,
+    factory: <FactoryWidget state={state} />,
+    loop: <LoopWidget input={input} state={state} />,
+    building: <BuildingWidget state={state} />,
+    todo: <NextWidget state={state} />,
+    "per-day": <PerDayWidget state={state} />,
+    merged: <MergedWidget state={state} />,
   }),
+  waits: factoryWaits,
   settings: (t) => [
     {
       name: t("lookingBack.title"),

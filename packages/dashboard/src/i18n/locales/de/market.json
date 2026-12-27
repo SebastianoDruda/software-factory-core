@@ -76,12 +76,19 @@
     "release": "Release"
   },
   "blocks": {
-    "status": "Produktstatus",
-    "waiting": "Wartet auf dich",
-    "loop": "Der Kreislauf",
-    "reviews": "Offene Reviews",
-    "exploring": "In Erkundung",
-    "signals": "Neue Signale"
+    "waiting": "Braucht dich",
+    "exploring": "Offene Erkundungen",
+    "factory": "Fabrik",
+    "signals": "Letzte Signale",
+    "building": "Wird gebaut",
+    "todo": "Als Nächstes",
+    "per-day": "Gemergt pro Tag",
+    "merged": "Kürzlich gemergt",
+    "version": "Nächste Version",
+    "untried": "Noch nicht ausprobiert",
+    "reported": "Meistgemeldet",
+    "system": "System",
+    "loop": "Der Kreislauf"
   },
   "slots": {
     "code": "Dein Code",
