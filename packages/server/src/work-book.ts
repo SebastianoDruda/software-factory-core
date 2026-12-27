@@ -28,7 +28,8 @@ import {
 } from "@software-factory/core";
 
 import type { Route } from "./http.ts";
-import type { CardDetail, Cards } from "./cards/cards.ts";
+import { type CardDetail, type Cards } from "./cards/cards.ts";
+import { shownNow } from "./cards/shown-now.ts";
 import { Refused } from "./refused.ts";
 
 const text = (value: unknown, what: string): string => {
@@ -142,7 +143,7 @@ async function checked(host: Host, number: number, check: string) {
 async function moved(host: Host, number: number, to: string, by: string) {
   const cards = host.cards();
   const stages = courseOfCards(host);
-  const detail = await cards.show(number);
+  const detail = await shownNow(cards, number);
   if (detail.closed)
     throw new Refused(`#${String(number)} is closed: open it again first.`);
   const before = pieceOfCard(detail, stages);

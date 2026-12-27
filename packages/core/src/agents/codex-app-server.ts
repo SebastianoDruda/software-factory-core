@@ -3,7 +3,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import type { Mcp, RunOptions } from "./claude.ts";
+import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
 import { usesRestrictedPermissions } from "./codex-limits.ts";
 
 export type Wire = {
@@ -148,6 +148,7 @@ function mcpConfig(server: Mcp): string {
     `url = ${toml(server.url)}`,
     `http_headers = { ${headers} }`,
     "enabled = true",
+    `tool_timeout_sec = ${String(MCP_TOOL_TIMEOUT_MS / 1000)}`,
     'default_tools_approval_mode = "approve"',
   ];
   // The name stays bare: Codex splits the key at dots and keeps any quotes.

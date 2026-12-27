@@ -135,6 +135,8 @@ export function stopWords(
 // on the board after waiting, github/on-board.ts). Anything else stays as
 // the server wrote it.
 export function handOffProblem(problem: string, t: TFunction): string {
+  if (problem === "Kobble was restarted before it was done.")
+    return t("explore.handOffInterrupted");
   const found = /^Issue #(\d+) was made, but it is not on the board/.exec(
     problem,
   );

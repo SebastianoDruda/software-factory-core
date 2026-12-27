@@ -22,5 +22,21 @@
     "open": "Apri"
   },
   "carryOn": "Continua con quello che mi stavi dicendo",
-  "askAnything": "Chiedi qualcosa"
+  "askAnything": "Chiedi qualcosa",
+  "handOffCard": {
+    "sendingTitle": "In viaggio verso Bolt",
+    "sending": "Puoi chiudere. Ci vogliono un minuto o due.",
+    "doneTitle": "Passato a Bolt",
+    "done": "#{{number}} è in Da fare.",
+    "doneParts_one": "{{count}} scheda da #{{number}} in poi è in Da fare.",
+    "doneParts_other": "{{count}} schede da #{{number}} in poi sono in Da fare.",
+    "building": "#{{number}} è già in costruzione, quindi è rimasta com'è.",
+    "questionTitle": "Prima Bolt ha bisogno di una risposta",
+    "planned": "#{{number}} è pianificata: aspetta che tu la faccia entrare.",
+    "failedTitle": "Non consegnato",
+    "planSafe": "Il tuo piano è al sicuro.",
+    "signalSafe": "Il tuo segnale è al sicuro.",
+    "open": "Apri",
+    "tryAgain": "Riprova"
+  }
 }

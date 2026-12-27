@@ -7,7 +7,8 @@ import { z } from "zod";
 import { drawingThingFields } from "./drawing.ts";
 import { cardThingFields } from "./board-card.ts";
 import { expertLabelSchema } from "./expert-label.ts";
-import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
+import { handOffStateSchema } from "./hand-off-state.ts";
+import { kobblePersonaSchema } from "./persona-schema.ts";
 import {
   choicePlanFields,
   estimateSchema,
@@ -21,22 +22,16 @@ import {
   prototypeFields,
   prototypeKey,
 } from "./prototype-fields.ts";
+import { fileId, text } from "./record-fields.ts";
 import { reproSchema } from "./repro.ts";
 import {
   EXPLORATION_STATUSES,
   goalQuestionSchema,
 } from "./exploration-parts.ts";
 
-export { EXPLORATION_STATUSES };
+export { EXPLORATION_STATUSES, fileId, kobblePersonaSchema, text };
+export { PERSONA_ORIGINS } from "./persona-schema.ts";
 
-// An id that is also a file or folder name: letters, digits and dashes.
-export const fileId = z
-  .string()
-  .regex(
-    /^[A-Za-z0-9][A-Za-z0-9-]*$/,
-    "only letters, digits and dashes, starting with a letter or digit",
-  );
-export const text = z.string().trim().min(1);
 export const time = z.iso.datetime({ offset: true });
 
 // From the live app: bug, request or feedback. From a test (a persona
@@ -176,6 +171,8 @@ export const explorationSchema = z.strictObject({
   // retry carries on with them (hand-off-cards.ts). Set on an exploration
   // not handed off yet, a hand-off did not finish.
   partCards: z.array(z.number().int().positive()).optional(),
+  // The latest hand-off (hand-off-state.ts).
+  handOff: handOffStateSchema.optional(),
   // Kept for later (status "later"): the spec written at hand-off, its
   // estimate, what was agreed on the board then, and since when it waits;
   // and, only when the team asked to split it, the smaller parts, each a
@@ -359,31 +356,6 @@ export const linkSchema = z.strictObject({
 export const boardSchema = z.strictObject({
   things: z.array(thingSchema),
   links: z.array(linkSchema),
-});
-
-export const PERSONA_ORIGINS = ["developer", "usage"] as const;
-
-// A made-up person who stands for some of the app's customers.
-export const kobblePersonaSchema = z.strictObject({
-  id: fileId.regex(/^[a-z0-9-]+$/, "a persona's id is in small letters"),
-  name: text,
-  place: z.string(),
-  about: z.string(),
-  // Added by a person on the team, or found in how the app is used.
-  origin: z.enum(PERSONA_ORIGINS),
-  // The anonymous customer ids it stands for.
-  customers: z.array(text),
-  // The made-up world's situation it lives in (kobble/situations.ts): its
-  // tests and its prototypes start the world from there.
-  situation: fileId.optional(),
-  // Its kobold's hat and colour; worked out from the id when not given
-  // (face.ts).
-  face: z
-    .strictObject({
-      hat: z.enum(PERSONA_HATS),
-      color: z.enum(PERSONA_COLORS),
-    })
-    .optional(),
 });
 
 export type KobbleSignal = z.infer<typeof kobbleSignalSchema>;

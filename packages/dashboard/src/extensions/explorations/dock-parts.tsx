@@ -94,7 +94,11 @@ export function BarLine({
   const open = isOpen(exploration.status);
   const ready = handOffMissing(page.board.things, page.unmade) === null;
   let line = t("explore.dock.waiting");
-  if (!open && exploration.work)
+  const state = exploration.handOff?.state;
+  if (state === "sending") line = t("explore.onItsWay");
+  else if (state === "failed") line = t("support.handOffCard.failedTitle");
+  else if (state === "question") line = t("support.handOffCard.questionTitle");
+  else if (!open && exploration.work)
     line = t("explore.dock.handed", { number: exploration.work });
   else if (talk.writing !== null) line = t("explore.dock.thinking");
   else if (ready) line = t("explore.dock.ready");

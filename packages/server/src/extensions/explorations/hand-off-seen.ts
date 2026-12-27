@@ -79,6 +79,10 @@ export async function settleOnBoard(
     ...withoutLater(now),
     status: "handed-off",
     work: first.number,
+    // The card in the chat says it too, whatever it said before.
+    ...(now.handOff
+      ? { handOff: { state: "done" as const, card: first.number } }
+      : {}),
   });
   return found;
 }

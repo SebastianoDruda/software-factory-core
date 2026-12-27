@@ -7,6 +7,7 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import { AUTO_FIX_LABEL, type Cards } from "../../cards/cards.ts";
+import { shownNow } from "../../cards/shown-now.ts";
 import { Refused } from "../../refused.ts";
 import { issuesOf } from "./issue-acts.ts";
 import type { Sorting, SortGroup } from "./sorter-helpers.ts";
@@ -46,7 +47,7 @@ export async function takeBack(
   if (!entry?.group) throw new Refused("There is nothing to take back.");
   const number = numberOf(entry.id);
   const cards = on.cards();
-  const { stage } = await cards.show(number);
+  const { stage } = await shownNow(cards, number);
   if (stage !== "todo" && stage !== "backlog")
     throw new Refused(
       `#${String(number)} is being worked on already: stop it on the Factory page first.`,

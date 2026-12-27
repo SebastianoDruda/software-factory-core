@@ -2,16 +2,15 @@
 // running app, as the routes give it (makers.ts): made, its addresses set
 // and looked at, its data written, and the hand-off.
 
-import {
-  askOverMinutes,
-  type KobbleStore,
-  runsApp,
-} from "@software-factory/core";
+import { type KobbleStore, runsApp } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { addressSet } from "./address.ts";
 import { dropExploration, explorationOf } from "./actions.ts";
-import { type HandedOff, handOffAnswer } from "./hand-off-result.ts";
+import type { HandOffs } from "./handing-off.ts";
+import type { HandedOff } from "./hand-off-result.ts";
+import { sending } from "./send-off.ts";
+import { unmadeIn } from "./unmade.ts";
 import { notStartingIn, type PrototypeKeeper } from "./keeper.ts";
 import type { Makers } from "./makers.ts";
 import { withAddresses } from "./addresses.ts";
@@ -27,16 +26,24 @@ export type HandOffNow = (
 // What the kobold who talks with the team can have done: the copy to build
 // in, what is done when its turn is over, and handing the exploration off.
 export function makersFor(
-  options: { root: string; store: () => KobbleStore; onChange: () => void },
+  options: {
+    project: string;
+    store: () => KobbleStore;
+    onChange: () => void;
+  },
   handOffNow: HandOffNow,
   on: {
+    handOffs: HandOffs;
     prototypes: ExplorationPrototypes;
     worlds: ExplorationWorlds;
     keeper: PrototypeKeeper;
   },
 ): Makers {
   const { store } = options;
-  const { prototypes, ...situations } = on;
+  const { handOffs, prototypes, ...situations } = on;
+  const send = sending(store, handOffs, handOffNow, (board) =>
+    unmadeIn(options.project, board),
+  );
   const explorationIn = (id: string) => explorationOf(store(), id);
   const done = <T>(made: T): T => {
     options.onChange();
@@ -57,17 +64,16 @@ export function makersFor(
     },
     // Handed off by the kobold, on the team's yes: as the button does; not
     // while it builds a prototype (its copy goes with the hand-off).
+    handOffSaid: send.said,
     handOff: async (id, split) => {
       if (prototypes.beingMade(id).length > 0)
         throw new Refused(
           "A prototype is being built: hand off once your answer is done.",
         );
-      return handOffAnswer(
-        await handOffNow(id, { split: split === true }),
-        askOverMinutes(options.root),
-      );
+      return send.off(id, split === true);
     },
     drop: async (id) => {
+      handOffs.refuseWhileSending(id);
       const kept = await dropExploration(store(), id, prototypes);
       options.onChange();
       return kept;

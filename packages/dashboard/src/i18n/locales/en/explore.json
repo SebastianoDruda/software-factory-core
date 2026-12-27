@@ -365,5 +365,7 @@
     "send": "Draw it",
     "fromPage": "From the docs page {{path}} ({{title}}).",
     "fromDesign": "From the design guide in Docs."
-  }
+  },
+  "onItsWay": "On its way to Bolt",
+  "handOffInterrupted": "Kobble was restarted before it was done."
 }

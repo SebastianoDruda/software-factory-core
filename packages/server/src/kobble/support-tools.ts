@@ -16,7 +16,8 @@ import { type Button, button, type Press } from "./support-buttons.ts";
 import { healthOf } from "./support-health.ts";
 import { sendToKobble } from "./support-kobble.ts";
 import { pagePath, placeIn, SHOWN_PAGES } from "./support-places.ts";
-import { plugInto, type SupportPlug } from "./support-plug.ts";
+import { plugInto, READS, type SupportPlug } from "./support-plug.ts";
+import type { HandingOver } from "./support-hand-offs.ts";
 import type { Shown } from "./support-shown.ts";
 
 export type SupportTools = {
@@ -32,6 +33,8 @@ export type SupportTools = {
   press: Press;
   // Something worth a card under its answer was done (support-shown.ts).
   shown: (shown: Shown) => void;
+  // Begins work handed to Bolt, followed by a card (support-hand-offs.ts).
+  hand: (run: HandingOver) => string;
 };
 
 function serverFor(on: SupportTools): McpServer {
@@ -59,7 +62,9 @@ function serverFor(on: SupportTools): McpServer {
     "factory_health",
     {
       description:
-        "How the factory is doing: the Kobble it runs against the one installed, its parts and their problems, the board, the builder, stuck cards, questions waiting, updates. Read only: call it first when something seems stuck or broken.",
+        "How the factory is doing: the Kobble it runs against the one installed, its parts and their problems, the board, each card in To do and Building with what it does or waits for (paused ones too), how many are built at once, " +
+        "the builder, stuck cards, questions waiting, updates. Read only: call it first when something seems stuck or broken, or to learn why a card is not being built.",
+      annotations: READS,
     },
     () => toolAnswer(() => healthOf(on.press)),
   );

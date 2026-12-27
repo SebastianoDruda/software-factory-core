@@ -20,3 +20,4 @@ export {
   versionShown,
 } from "./board-card.ts";
 export { CARD_STYLES } from "./card-styles.ts";
+export type { HandOffState } from "./hand-off-state.ts";

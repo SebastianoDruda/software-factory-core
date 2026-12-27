@@ -203,6 +203,9 @@ function workOffer(
     ideas: () => boardIdeas(work.view()),
     column: (issue) => columnOf(issue, work.view()),
     pastBuilds: () => past.list(),
+    placed: (cards) => {
+      work.builder()?.placed(cards);
+    },
     hold: (why) => {
       work.builder()?.hold(why);
     },

@@ -22,5 +22,21 @@
     "open": "Open"
   },
   "carryOn": "Carry on with what you were telling me",
-  "askAnything": "Ask anything"
+  "askAnything": "Ask anything",
+  "handOffCard": {
+    "sendingTitle": "On its way to Bolt",
+    "sending": "You can close this. It takes a minute or two.",
+    "doneTitle": "Handed off to Bolt",
+    "done": "#{{number}} is in To do.",
+    "doneParts_one": "{{count}} card from #{{number}} on is in To do.",
+    "doneParts_other": "{{count}} cards from #{{number}} on are in To do.",
+    "building": "#{{number}} is already being built, so it was left as it is.",
+    "questionTitle": "Bolt needs an answer first",
+    "planned": "#{{number}} is Planned: it waits until you let it in.",
+    "failedTitle": "Not handed off",
+    "planSafe": "Your plan is safe.",
+    "signalSafe": "Your signal is safe.",
+    "open": "Open",
+    "tryAgain": "Try again"
+  }
 }

@@ -51,6 +51,12 @@ export const extension = defineExtension({
   ],
 });
 
+// A card just made, on the Factory page at once.
+async function placedOn(host: Host, number: number): Promise<void> {
+  const work = host.plug("work");
+  if (work) work.placed([await host.cards().show(number)]);
+}
+
 export function serve(host: Host): Served {
   const ideas = () => host.plug("ideas");
   const backlog = new BacklogSync({
@@ -94,6 +100,7 @@ export function serve(host: Host): Served {
         isOn: host.isOn,
         ideas,
         changed: host.changed,
+        placed: (number) => placedOn(host, number),
       }),
     start: () => {
       tries.recover();

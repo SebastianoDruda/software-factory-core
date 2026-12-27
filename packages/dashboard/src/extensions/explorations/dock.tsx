@@ -4,12 +4,13 @@
 // strip for the plan; wide, the chat beside the plan, the estimate and Hand
 // off. Something to see or compare (a prototype, choices) opens the canvas,
 // the same exploration on its own page. Handed off, quietly (no progress
-// screen), the window closes and a toast says where the card is; dropped,
-// the window is Sprocket's again. One a page started (New exploration,
+// screen), the window stays with the hand-off's card until the person closes
+// it; kept in the bar, a toast says where the card is. Dropped, the window is
+// Sprocket's again. One a page started (New exploration,
 // Explore on a signal) is the same window with only the chat, the canvas
 // hidden: it opens by itself when something is first drawn, chosen or built.
 
-import { ArrowUpRight, Minus } from "lucide-react";
+import { ArrowUpRight, Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -46,7 +47,7 @@ export function ExplorationDock({
   );
   const navigate = useNavigate();
   const [problem, setProblem] = useState<string | null>(null);
-  useGone(data?.exploration, onDone);
+  useGone(data?.exploration, size, onSize, onDone);
   const toCanvas = () => {
     onDone();
     void navigate(`/planning/${encodeURIComponent(id)}`);
@@ -54,12 +55,12 @@ export function ExplorationDock({
   useChatFirst(id, chatFirst, data?.board.things, toCanvas);
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);
-  if (size === "bar" || !open)
+  if (size === "bar")
     return (
       <BarLine
         page={data}
         onOpen={() => {
-          onSize(open ? "window" : "bar");
+          onSize("window");
         }}
         onDone={onDone}
       />
@@ -79,8 +80,9 @@ export function ExplorationDock({
                 onSize("bar");
               }}
               onCanvas={toCanvas}
+              onClose={open ? undefined : onDone}
             />
-            {size === "window" && (
+            {open && size === "window" && (
               <Strip
                 page={data}
                 onCheck={() => {
@@ -101,8 +103,10 @@ export function ExplorationDock({
               </p>
             )}
             <div className="flex min-h-0 flex-1">
-              <Talk page={data} />
-              {size === "wide" && <Plan page={data} onProblem={setProblem} />}
+              <Talk page={data} open={open} />
+              {open && size === "wide" && (
+                <Plan page={data} onProblem={setProblem} />
+              )}
             </div>
           </PlanShown>
         </ExpertLookingProvider>
@@ -141,10 +145,13 @@ function useChatFirst(
   });
 }
 
-// Dropped or handed off while in the window (by Doodle too): the window is
-// Sprocket's again; a hand-off says where its card is.
+// Dropped while in the window (by Doodle too): the window is Sprocket's
+// again. Handed off: the window keeps the talk and the card, no wider than it
+// needs; with only the bar showing, a toast says where the card is.
 function useGone(
   exploration: ExplorationPage["exploration"] | undefined,
+  size: DockProps["size"],
+  onSize: DockProps["onSize"],
   onDone: () => void,
 ) {
   const t = useTranslation().t;
@@ -153,11 +160,14 @@ function useGone(
   const was = useRef(status);
   useEffect(() => {
     if (was.current && isOpen(was.current)) {
-      if (status === "handed-off" && work) toastHandedOff(work, t);
-      if (status === "dropped" || status === "handed-off") onDone();
+      if (status === "handed-off") {
+        if (size === "bar" && work) toastHandedOff(work, t);
+        if (size === "wide") onSize("window");
+      }
+      if (status === "dropped") onDone();
     }
     was.current = status;
-  }, [status, work, onDone, t]);
+  }, [status, work, size, onSize, onDone, t]);
 }
 
 // The window's top: who is in it, Open the canvas (wide), and back to the
@@ -166,10 +176,13 @@ function Head({
   size,
   onShrink,
   onCanvas,
+  onClose,
 }: Readonly<{
   size: DockProps["size"];
   onShrink: () => void;
   onCanvas: () => void;
+  // Once it is handed off: the person closes the window when they are done.
+  onClose?: () => void;
 }>) {
   const t = useTranslation().t;
   return (
@@ -202,6 +215,17 @@ function Head({
       >
         <Minus aria-hidden className="size-4" />
       </Button>
+      {onClose && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t("explore.dock.done")}
+          title={t("explore.dock.done")}
+          onClick={onClose}
+        >
+          <X aria-hidden className="size-4" />
+        </Button>
+      )}
     </header>
   );
 }
@@ -255,14 +279,17 @@ function OnBoard({
 }
 
 // Doodle's chat, the same as on the canvas.
-function Talk({ page }: Readonly<{ page: ExplorationPage }>) {
+function Talk({
+  page,
+  open,
+}: Readonly<{ page: ExplorationPage; open: boolean }>) {
   const [refused, setRefused] = useState<string | null>(null);
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ChatTab
         page={page}
         refused={refused}
-        open
+        open={open}
         attached={[]}
         onSent={() => undefined}
         onDetach={() => undefined}
