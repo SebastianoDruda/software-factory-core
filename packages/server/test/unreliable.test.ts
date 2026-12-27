@@ -117,6 +117,8 @@ const vitest = (file: string) =>
   ].join("\n");
 const jest = [
   "FAIL test/app.e2e-spec.ts (5.1 s)",
+  "  ● Console",
+  "    console.log",
   "  ● App (e2e) › / (GET)",
   "  ● App (e2e) › /health (GET)",
   "Test Suites: 1 failed, 1 total",

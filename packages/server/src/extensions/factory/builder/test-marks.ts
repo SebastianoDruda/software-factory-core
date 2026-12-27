@@ -16,7 +16,8 @@ const NODE_NAME = /^\s*[✖✘×] (.+?)(?: \([\d.]+m?s\))?$/;
 const FAIL = new RegExp(
   String.raw`^\s*FAIL\s+(?:\|[^|]*\|\s*)?(${TEST_FILE})(?:\s+>\s+(.+?)|\s+\([\d.]+ ?m?s\))?\s*$`,
 );
-const JEST_NAME = /^\s*● (.*\S)/;
+// "● Console" heads what a test logged.
+const JEST_NAME = /^\s*● (?!Console\s*$)(.*\S)/;
 // Playwright: "✘ 3 [project] › <file>:<line>:<column> › <name>", or "1) …".
 const PLAYWRIGHT = new RegExp(
   String.raw`^\s*(?:✘\s+\d+|\d+\))\s+(.*?(${TEST_FILE}):\d+:\d+ › (.+?))(?: \(retry #\d+\))?(?: \([\d.]+(?:ms|s|m)\))?[\s─]*$`,

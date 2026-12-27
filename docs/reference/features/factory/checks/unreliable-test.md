@@ -35,6 +35,9 @@ outside the tests or missed coverage.
 
 - Lines with a prefix, as `concurrently` writes (`[unit] FAIL …`), are not
   read, so such a check stays red.
+- Some failures are counted differently from how they are listed, and stay
+  red: a failing subtest of Node's runner (`t.test`), a failed `before` hook
+  of Node's runner, and two Vitest tests of one file with the same name.
 - A failure of any other tool, run side by side with the tests in one
   command and printing without a prefix, cannot be seen. Name
   [parts](checks-that-ran.md#a-check-of-parts) instead: each has its own
