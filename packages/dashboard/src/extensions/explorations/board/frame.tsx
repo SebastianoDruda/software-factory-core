@@ -196,7 +196,7 @@ function FrameBar({
   const t = useTranslation().t;
   const { thing } = data;
   return (
-    <header className="thing-handle flex min-h-7 min-w-0 cursor-grab items-center gap-1.5 text-[12px] text-muted-foreground active:cursor-grabbing">
+    <header className="thing-handle flex min-h-7 min-w-0 flex-wrap cursor-grab items-center gap-1.5 text-[12px] text-muted-foreground active:cursor-grabbing">
       <KindBadge kind={badge ?? thing.kind} tag={tag} name={kindAs} />
       <span className="ml-auto flex items-center gap-1">
         {waiting && (
@@ -217,8 +217,7 @@ function FrameBar({
   );
 }
 
-// The Expert's face on every card, with its other quiet buttons: always on
-// the newest drawing, on the others when the mouse is over them.
+// "Ask the Expert" on every card, always in sight.
 function AskOnCard({
   data,
   name,
@@ -228,11 +227,9 @@ function AskOnCard({
   const closed = use(BoardClosed);
   const say = use(BoardProblem);
   if (closed || page.exploration.status !== "exploring") return null;
-  const newest = page.board.things.findLast((one) => one.kind === "drawing");
   const title = name || t(`explore.kinds.${thing.kind}`);
   return (
     <AskExpertButton
-      calm={newest?.id !== thing.id}
       onClick={() => {
         say(null);
         askExpert(page.exploration.id, {

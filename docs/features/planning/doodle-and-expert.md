@@ -60,8 +60,9 @@ It looks:
   the background; it speaks only when something would really go wrong;
 - **once over the whole plan**, before what the team will get is first shown
   ([sending it to be built](hand-off.md));
-- **when asked**: **What does the Expert think?** under **Not sure?**, its face
-  on a card of the board or at a part of the plan, or "@Expert …" in words
+- **when asked**: **What does the Expert think?** under **Not sure?**,
+  **Ask the Expert** on every card of the board (always in sight), its face at
+  a part of the plan, or "@Expert …" in words
   (Doodle's `call_expert`). A press adds no message in the person's name, and
   while it looks its face moves beside **The Expert is looking** (on a card,
   the card glows).
