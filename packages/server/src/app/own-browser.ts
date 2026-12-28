@@ -1,0 +1,157 @@
+// Whether a request on this computer comes from the owner's own browser, so
+// it may press without being let in first (decision 1268). What a request says proves nothing, so the computer is asked which
+// program holds the other end of its connection: an installed browser, that
+// neither Kobble (its agents and what they start) nor a tool started to steer
+// it. When the computer cannot say, the answer is no, and the browser is let
+// in by hand.
+
+import { execFile } from "node:child_process";
+import { existsSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
+
+export type Program = { pid: number; parent: number; command: string };
+
+// Where browsers are installed: folders an agent's own copy is never in.
+const PLACES =
+  process.platform === "darwin"
+    ? ["/Applications/", "/System/"]
+    : ["/usr/", "/opt/", "/snap/", "/app/"];
+// Their names: on a Mac the app's, or the program that asks for Safari and
+// for the browser inside another app; elsewhere the program's.
+const APPS =
+  /^(Arc|Brave|Chromium|Comet|DuckDuckGo|Firefox|Google Chrome|Microsoft Edge|Opera|Orion|Safari|Vivaldi|Zen)\b/;
+const WEBKIT = new Set(["com.apple.WebKit.Networking", "WebKitNetworkProcess"]);
+const PROGRAMS =
+  /^(brave|chrome|chromium|chromium-browser|firefox|firefox-bin|msedge|opera|vivaldi-bin|zen|zen-bin)$/;
+
+function isInstalled(path: string): boolean {
+  if (!PLACES.some((place) => path.startsWith(place))) return false;
+  const parts = path.split("/");
+  const program = parts.at(-1) ?? "";
+  if (WEBKIT.has(program)) return !path.startsWith("/Applications/");
+  return process.platform === "darwin"
+    ? parts[1] === "Applications" && APPS.test(parts[2] ?? "")
+    : PROGRAMS.test(program);
+}
+
+// A browser something else steers, or with a profile made for it.
+const STEERED =
+  /\s--?(headless|remote-debugging|remote-allow|enable-automation|marionette|user-data-dir|profile[\s=])/;
+
+// Decides from what the computer said: `path` is the program's file, `all`
+// every program running, `kobble` this one.
+export function isOwn(
+  pid: number,
+  path: string,
+  all: readonly Program[],
+  kobble: number,
+): boolean {
+  if (!isInstalled(path)) return false;
+  const byPid = new Map(all.map((one) => [one.pid, one]));
+  const seen = new Set<number>();
+  for (let at = byPid.get(pid); at && !seen.has(at.pid);) {
+    if (at.pid === kobble || STEERED.test(at.command)) return false;
+    seen.add(at.pid);
+    at = byPid.get(at.parent);
+  }
+  return seen.size > 0;
+}
+
+export async function isOwnBrowser(port: number | undefined): Promise<boolean> {
+  if (!port || !["darwin", "linux"].includes(process.platform)) return false;
+  const pid = await holderOf(port);
+  if (pid === null) return false;
+  const [path, all] = await Promise.all([fileOf(pid), programs()]);
+  return isOwn(pid, path, all, process.pid);
+}
+
+// The program whose end of a connection on this computer has this port.
+async function holderOf(port: number): Promise<number | null> {
+  if (process.platform === "linux") return holderInProc(port);
+  const said = await output("/usr/sbin/lsof", [
+    ...["-nP", "-w", "-a", "-F", "pn"],
+    ...[`-iTCP:${String(port)}`, "-sTCP:ESTABLISHED"],
+  ]);
+  return holderIn(said, port);
+}
+
+// From lsof's field output (`p<pid>`, then `n<from>-><to>` lines): the one
+// that connects from this port, not the one it is connected to.
+export function holderIn(lsofOutput: string, port: number): number | null {
+  let pid = 0;
+  for (const line of lsofOutput.split("\n")) {
+    if (line.startsWith("p")) pid = Number(line.slice(1)) || 0;
+    else if (pid && line.split("->")[0]?.endsWith(`:${String(port)}`))
+      return pid;
+  }
+  return null;
+}
+
+function holderInProc(port: number): number | null {
+  const wanted = `:${port.toString(16).toUpperCase().padStart(4, "0")}`;
+  const sockets = new Set(
+    ["/proc/net/tcp", "/proc/net/tcp6"].filter(existsSync).flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split("\n")
+        .map((line) => line.trim().split(/\s+/))
+        .filter(([, from]) => from?.endsWith(wanted))
+        .map((fields) => `socket:[${fields[9] ?? ""}]`),
+    ),
+  );
+  const pids = readdirSync("/proc").map(Number).filter(Number.isInteger);
+  return pids.find((pid) => holds(pid, sockets)) ?? null;
+}
+
+function holds(pid: number, sockets: ReadonlySet<string>): boolean {
+  const folder = `/proc/${String(pid)}/fd`;
+  try {
+    return readdirSync(folder).some((one) =>
+      sockets.has(linkOf(`${folder}/${one}`)),
+    );
+  } catch {
+    // Another user's, or it ended just now.
+    return false;
+  }
+}
+
+function linkOf(path: string): string {
+  try {
+    return readlinkSync(path);
+  } catch {
+    return "";
+  }
+}
+
+const fileOf = async (pid: number): Promise<string> =>
+  process.platform === "linux"
+    ? linkOf(`/proc/${String(pid)}/exe`)
+    : (await output("/bin/ps", ["-o", "comm=", "-p", String(pid)])).trim();
+
+async function programs(): Promise<Program[]> {
+  const said = await output("/bin/ps", ["-axww", "-o", "pid=,ppid=,command="]);
+  return said.split("\n").flatMap((line) => {
+    const [pid, parent, ...command] = line.trim().split(" ").filter(Boolean);
+    return command.length === 0
+      ? []
+      : [
+          {
+            pid: Number(pid),
+            parent: Number(parent),
+            command: command.join(" "),
+          },
+        ];
+  });
+}
+
+// Nothing when it fails: then nobody is known.
+function output(program: string, args: string[]): Promise<string> {
+  return new Promise((resolve) => {
+    execFile(
+      program,
+      args,
+      { timeout: 10_000, maxBuffer: 32 * 1024 * 1024 },
+      (_error, stdout) => {
+        resolve(stdout);
+      },
+    );
+  });
+}
