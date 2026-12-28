@@ -13,12 +13,12 @@ import { productsSection } from "../src/extensions/factory/builder/copy-products
 import { available } from "./copy-with-shop.ts";
 
 // Kobble's own factory, the card touches Doodle: #671's check was never told
-// "The real AI is there", because the server that holds it has no page of its
+// how to try the AI, because the server that holds it has no page of its
 // own, and only products with a page were told (#686).
 
 const REPO = join(import.meta.dirname, "..", "..", "..");
 
-test("a card that touches Doodle: the check is told the server's real AI and stand-ins, though only the page is opened", () => {
+test("a card that touches Doodle: the check is told the server's AI and stand-ins, though only the page is opened", () => {
   const parts = copyParts(REPO, available, { standIns: true });
   const screens = parts.filter(isScreen);
   assert.deepEqual(
@@ -38,8 +38,7 @@ test("a card that touches Doodle: the check is told the server's real AI and sta
     ],
   );
   const told = productsSection(REPO, available, started, true);
-  assert.match(told, /The AI is made up in your copy/);
-  assert.match(told, /factory\/scratch\/real-ai/);
+  assert.match(told, /How to try the AI in these products/);
   assert.match(told, /Doodle, the Expert and the builder answer for real/);
   assert.match(told, /Stand-ins are switched on/);
   assert.match(told, /Kobble's server/);
@@ -69,6 +68,6 @@ test("a server that is not running is not told as running", () => {
   );
   assert.doesNotMatch(
     productsSection(REPO, available, started),
-    /AI is made up/,
+    /How to try the AI/,
   );
 });

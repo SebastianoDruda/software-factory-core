@@ -5,11 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import {
-  closedEnv,
-  prototypeEnv,
-  setRealAi,
-} from "../src/outside/closed-copy.ts";
+import { closedEnv, prototypeEnv } from "../src/outside/closed-copy.ts";
 
 // A prototype and a trial copy reach only this computer: what a program in
 // them calls is refused before anything leaves, whatever library it uses.
@@ -69,43 +65,28 @@ test("only this computer is reached, and the refusal names the service and the t
   assert.equal(out.name, "here");
 });
 
+// Looked up to a reserved number, so nothing leaves: what is asked here is
+// only whether the guard lets the name through.
 const AI = `
-const why = (error) => String(error.cause?.message ?? error.message);
-const ai = await fetch("http://api.anthropic.com.invalid-host.example/").catch(why);
-console.log(JSON.stringify({ on: process.env.FACTORY_REAL_AI ?? null, at: process.env.ANTHROPIC_BASE_URL ?? null, ai }));
+import net from "node:net";
+const lookup = (_, options, done) =>
+  options.all ? done(null, [{ address: "192.0.2.9", family: 4 }]) : done(null, "192.0.2.9", 4);
+const ask = (host) => new Promise((done) => {
+  const socket = net.connect({ host, port: 443, lookup });
+  const end = (said) => { socket.destroy(); done(said); };
+  socket.on("error", (error) => end(error.message.startsWith("Refused: ") ? "refused" : "let through"));
+  setTimeout(() => end("let through"), 200);
+});
+console.log(JSON.stringify({
+  ai: await ask("api.anthropic.com"),
+  other: await ask("api.example.invalid"),
+  at: process.env.ANTHROPIC_BASE_URL ?? null,
+}));
 `;
 
-test("the AI is made up unless the copy switches the real one on", () => {
-  const copy = copyFolder();
-  const off = JSON.parse(runIn(closedEnv(copy, {}), AI)) as { at: string };
-  assert.equal(off.at, "http://127.0.0.1:9");
-
-  assert.equal(setRealAi(copy, true), true);
-  assert.equal(setRealAi(copy, true), false);
-  const on = JSON.parse(
-    runIn({ ...closedEnv(copy, {}), ANTHROPIC_BASE_URL: off.at }, AI),
-  ) as { on: string; at: string | null };
-  assert.equal(on.on, "1");
-  assert.equal(on.at, null);
-
-  // A card the copy's own Kobble builds: its session is told another copy.
-  const card = copyFolder();
-  const inCard = JSON.parse(
-    runIn(
-      { ...closedEnv(copy, {}), FACTORY_REAL_AI: "1", FACTORY_COPY: card },
-      AI,
-    ),
-  ) as { on: string; at: string | null };
-  assert.equal(inCard.on, "1");
-  assert.equal(inCard.at, null);
-  const startedThere = JSON.parse(
-    runIn(closedEnv(card, { FACTORY_REAL_AI: "1" }), AI),
-  ) as { at: string };
-  assert.equal(startedThere.at, "http://127.0.0.1:9");
-
-  assert.equal(setRealAi(copy, false), true);
-  const again = JSON.parse(runIn(closedEnv(copy, {}), AI)) as { on: null };
-  assert.equal(again.on, null);
+test("the AI is reached with nothing switched on, and no other service", () => {
+  const said = JSON.parse(runIn(closedEnv(copyFolder(), {}), AI)) as object;
+  assert.deepEqual(said, { ai: "let through", other: "refused", at: null });
 });
 
 test("the package manager still installs, its programs do not reach out", () => {
@@ -120,7 +101,7 @@ console.log(net.Socket.prototype.connect.toString().includes("sentence(to)") ? "
   assert.equal(asked.trim(), "open");
 });
 
-test("a prototype gets what it needs, never the owner's keys or sign-ins", () => {
+test("a prototype gets what it needs and the AI's settings, no other keys or sign-ins", () => {
   const copy = copyFolder();
   const computer = {
     PATH: "/bin",
@@ -139,15 +120,10 @@ test("a prototype gets what it needs, never the owner's keys or sign-ins", () =>
   assert.equal(env.FACTORY_IDEA, "X-1");
   assert.equal(env.FACTORY_OUTSIDE, "made-up");
   assert.match(env.NODE_OPTIONS ?? "", /guard\.ts$/);
+  assert.equal(env.ANTHROPIC_API_KEY, "sk-ant");
+  const given = ["PATH", "HOME", "ANTHROPIC_API_KEY"];
   for (const name of Object.keys(computer))
-    if (!["PATH", "HOME"].includes(name)) assert.equal(env[name], undefined);
-
-  setRealAi(copy, true);
-  assert.equal(
-    prototypeEnv(computer, copy, {}).ANTHROPIC_API_KEY,
-    "sk-ant",
-    "the real AI, switched on, is reached as on this computer",
-  );
+    if (!given.includes(name)) assert.equal(env[name], undefined);
 });
 
 test("the guard is added once, after what was asked of Node already", () => {

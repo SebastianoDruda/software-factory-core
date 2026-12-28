@@ -1,6 +1,6 @@
 // What a step is told its copy has where the owner's keys and accounts are
 // missing: the stand-ins the factory switched on (and the
-// made-up sign-in some offer), and the real AI (#649, #608).
+// made-up sign-in some offer), and how to try their AI (#649, #608).
 
 import { join } from "node:path";
 
@@ -10,8 +10,6 @@ import {
   loadFactory,
   Situations,
 } from "@software-factory/core";
-
-import { realAiFile } from "../../../outside/closed-copy.ts";
 
 import type { Started } from "./copy-servers.ts";
 
@@ -43,9 +41,9 @@ function standInsOf(
   );
 }
 
-// The products that say their copy reaches the real AI, with what it is and
-// how to bring it into a situation that shows a feature (`realAi`).
-function realAiOf(
+// The products that say how their AI is brought into a situation that shows
+// a feature (`realAi`).
+function aiOf(
   copy: string,
   available: Available,
 ): { id: string; name: string; about: string; how: string }[] {
@@ -120,15 +118,14 @@ function signInLine(signIn?: { user: string; password: string }): string {
   ].join("\n  ");
 }
 
-// The real AI of the products that can have it: made up in a copy unless it
-// is what is tried (decision 0993); "{copy}" in what a product says is the
-// copy's folder. "" when the step has none running.
-export function realAiSection(
+// How to try the AI of the products that say so; "{copy}" in what a product
+// says is the copy's folder. "" when the step has none running.
+export function aiSection(
   copy: string,
   available: Available,
   started: Started[],
 ): string {
-  const running = startedOnly(realAiOf(copy, available), started);
+  const running = startedOnly(aiOf(copy, available), started);
   if (running.length === 0) return "";
   const filled = (text: string) => text.replaceAll("{copy}", copy);
   const lines = running.map(
@@ -136,7 +133,7 @@ export function realAiSection(
       `- **${one.name}** (\`${one.id}\`): ${filled(one.about)}\n  Bring it into a situation: ${filled(one.how)}`,
   );
   return `
-The AI is made up in your copy too. Only when how the AI behaves is what the card is about, switch the real one on for this copy: create \`${realAiFile(copy)}\`, then restart the product. A made-up answer proves nothing about the real AI. It can be had in:
+How to try the AI in these products:
 
 ${lines.join("\n")}
 `;
@@ -168,7 +165,7 @@ export function tryItSection(
   );
   return `
 The owner can press Try it on the card: the factory starts the card's version in a copy and makes a situation there.
-You may give \`done\` an \`open\` (a page's path) and a \`set_up\` (the situation, in these words; add \`real AI\` when how the AI behaves is what is tried):
+You may give \`done\` an \`open\` (a page's path) and a \`set_up\` (the situation, in these words):
 
 ${lines.join("\n")}
 `;

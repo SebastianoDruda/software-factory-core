@@ -2,11 +2,10 @@
 
 [Knowledge base](../../../index.md) · [Features](../../index.md) · [Prototypes](../../planning/prototypes/prototypes.md) · [Try it](../checks/try-it.md)
 
-**Type:** Reference · Answers: what can a prototype or a trial copy reach, which settings does it get, when is the AI real, and how is a made-up situation loaded?
+**Type:** Reference · Answers: what can a prototype or a trial copy reach, which settings does it get, and how is a made-up situation loaded?
 
 A prototype, and a copy whose products the factory starts to try them, reaches
-only this computer. Outside services are made up there, and so is the AI, unless
-the AI is what is being tried.
+only this computer and the AI. Other outside services are made up there.
 
 Such a copy is called a **closed copy**: a prototype, or the products started for
 Build, for Mimic tries it, for Sieve's try-out and for your **Try it**.
@@ -17,7 +16,7 @@ Build, for Mimic tries it, for Sieve's try-out and for your **Try it**.
 | ----------------------------------------------------- | -------------------------- |
 | This computer                                         | Yes                        |
 | The service of a [key for trying](../factory-keys.md) | Yes, in a trial copy       |
-| The AI's services, with the real AI switched on       | Yes                        |
+| The AI's services                                     | Yes                        |
 | Package managers and install scripts                  | Yes, so a copy can install |
 | Anything else from a Node program                     | No                         |
 
@@ -31,27 +30,13 @@ instead.
 
 ## Settings
 
-- **A prototype** gets only what a program needs to run, not your keys or
-  sign-ins. With the real AI switched on, the AI's settings pass too. The
+- **A prototype** gets only what a program needs to run and the AI's settings,
+  no other keys or sign-ins. The
   [mock server](../../planning/prototypes/mocks.md) beside it is closed the same
   way.
 - **A trial copy's** settings files are never yours
   ([copy settings](copy-settings.md)).
 - **Files in your home folder** stay readable.
-
-## The AI
-
-It is made up unless how it behaves is what is tried. Who switches the real one
-on:
-
-| Who             | When                                                |
-| --------------- | --------------------------------------------------- |
-| Bolt and Mimic  | When the card is about how the AI behaves           |
-| Your **Try it** | When the card's situation asks for "real AI"        |
-| Doodle          | When it runs a prototype with the real AI asked for |
-
-A program reads the switch as it starts, so a running product has to start
-again after it.
 
 ## Situations
 
@@ -80,13 +65,6 @@ refuses it. What would have been sent is on `/api/outside`.
   keys for trying are in `FACTORY_REACH`.
 - **A product is told** `FACTORY_OUTSIDE=made-up` and `FACTORY_COPY`. The
   backend starter picks its made-up twins only when both are there.
-- **The AI switch** is the file `factory/scratch/real-ai` in the copy, read when
-  a program starts. Switched off, `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL`
-  point nowhere (an address on this computer stays), which also stops an AI
-  program that is not Node. What the start starts keeps the real AI, also a
-  card the copy's own Kobble builds in a copy of its own (`FACTORY_REAL_AI`;
-  every new closed start begins without it). Removing the copy removes the
-  switch.
 - **Situations** are in `prototype-world/<key>.json`. The first message to Build
   and to Mimic says "You can start with: …" when a product has them.
 

@@ -4,9 +4,6 @@
 // twins. A prototype also gets only the settings it needs, never the
 // owner's keys and sign-ins.
 
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-
 // The source's own TypeScript, or the JavaScript an installed Kobble has.
 const GUARD = new URL(
   `guard${import.meta.url.endsWith(".ts") ? ".ts" : ".js"}`,
@@ -29,9 +26,6 @@ export function closedEnv(copy: string, env: Env): Record<string, string> {
     // The hosts it may reach besides this computer: none, unless a trial copy
     // is given an entry for trying afterwards (guard.ts).
     FACTORY_REACH: "",
-    // The real AI is this copy's own switch, never taken over from the
-    // program that starts it (guard.ts).
-    FACTORY_REAL_AI: "",
     NODE_OPTIONS: given.includes(load) ? given : `${given} ${load}`.trim(),
     // Expo asks its own servers while it starts.
     EXPO_OFFLINE: "1",
@@ -68,22 +62,8 @@ const NEEDED = new Set(
   ].flatMap((line) => line.split(" ")),
 );
 const OWN = /^(FACTORY_|SOFTWARE_FACTORY_|KOBBLE_|LC_|XDG_|NVM_|FNM_|VOLTA_)/;
-// How the real AI is reached, where it was switched on.
+// How the AI is reached: a prototype's AI features answer as for a user.
 const AI = /^(ANTHROPIC_|CLAUDE_|OPENAI_)/;
-
-export const realAiFile = (copy: string) =>
-  join(copy, "factory", "scratch", "real-ai");
-
-// The real AI switched on or off for one copy; true when that changed.
-export function setRealAi(copy: string, on: boolean): boolean {
-  const file = realAiFile(copy);
-  if (existsSync(file) === on) return false;
-  if (on) {
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, "The real AI is what is being tried in this copy.\n");
-  } else rmSync(file);
-  return true;
-}
 
 // A prototype's whole environment: what it needs of this computer's, what it
 // is told of itself (`own`), closed.
@@ -92,7 +72,6 @@ export function prototypeEnv(
   copy: string,
   own: Record<string, string>,
 ): Record<string, string> {
-  const ai = existsSync(realAiFile(copy));
   const trying = new Set([
     TRIAL_KEYS,
     ...(computer[TRIAL_KEYS] ?? "").split(","),
@@ -100,8 +79,9 @@ export function prototypeEnv(
   const needed = Object.entries(computer).flatMap(
     ([name, value]): [string, string][] => {
       const upper = name.toUpperCase();
-      const keep = !trying.has(name) && (NEEDED.has(upper) || OWN.test(upper));
-      return value !== undefined && (keep || (ai && AI.test(upper)))
+      const keep = NEEDED.has(upper) || OWN.test(upper);
+      return value !== undefined &&
+        (AI.test(upper) || (keep && !trying.has(name)))
         ? [[name, value]]
         : [];
     },

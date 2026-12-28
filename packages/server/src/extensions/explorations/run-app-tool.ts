@@ -90,12 +90,6 @@ const input = {
     .describe(
       "start: one short line on how it is once you are done, shown when you are: Late orders are first now.",
     ),
-  realAi: z
-    .boolean()
-    .optional()
-    .describe(
-      "start: the real AI in this copy, only when how the AI behaves is what is being tried; say so in the talk. Made up otherwise, as email and payments are.",
-    ),
   addresses: z
     .array(
       z.object({
@@ -151,7 +145,6 @@ export function startOf(args: Args): StartAsked {
     ...(args.change ? { change: args.change } : {}),
     ...(args.doing ? { doing: args.doing } : {}),
     ...(args.done ? { done: args.done } : {}),
-    ...(args.realAi === undefined ? {} : { realAi: args.realAi }),
   };
 }
 
