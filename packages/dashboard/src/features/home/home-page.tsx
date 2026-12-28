@@ -1,22 +1,23 @@
-// Home, the first page, built from blocks the extensions bring: how the
-// product is doing in a line (System has the rest), what waits for the owner,
-// the loop from what came in to what is done, and more the team adds. The
-// team arranges it (Arrange Home); one Home for everybody.
+// Home, the first page: an overview of widgets the extensions bring (Needs
+// you, the open explorations, the factory's week, the last signals and more
+// the team adds). The team arranges it; one Home for everybody.
 
-import { Plus, RotateCcw } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { Check, LayoutGrid, Plus, RotateCcw } from "lucide-react";
+import type { TFunction } from "i18next";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { PageHead } from "@/components/layout/page-head";
-import { Button } from "@/components/ui/button";
-import { Confirm } from "@/components/confirm";
-
-import { offeredOf, START } from "@/lib/home-layout";
-import { waitingOf } from "@/lib/home-view";
-import type { HomeBlocks as ExtensionBlocks } from "@/lib/page-module";
-
 import type { FactoryState } from "@/api/client";
-import { ArrangeButton, HomeBlocks } from "./home-blocks";
+import { Confirm } from "@/components/confirm";
+import { PageHead } from "@/components/layout/page-head";
+import { ProblemBox } from "@/components/layout/problem-box";
+import { Button } from "@/components/ui/button";
+import { type Layout, offeredOf, shownOf, START } from "@/lib/home-layout";
+import { type HomeInput, waitingOf } from "@/lib/home-view";
+import type { HomeRead } from "@/lib/page-module";
+
+import { Arranged } from "./arranged";
+import { SystemWidget } from "./system-block";
 import { TeamBlock } from "./team-block";
 import { useHomeInput, useHomeLayout } from "./use-home-layout";
 
@@ -26,7 +27,13 @@ import { useHomeInput, useHomeLayout } from "./use-home-layout";
 export function HomePage({
   state,
   featureBlocks,
-}: Readonly<{ state: FactoryState; featureBlocks: ExtensionBlocks }>) {
+  actions,
+}: Readonly<{
+  state: FactoryState;
+  featureBlocks: (read: Omit<HomeRead, "rows">) => Record<string, ReactNode>;
+  // The buttons the extensions put beside the title.
+  actions: ComponentType[];
+}>) {
   const t = useTranslation().t;
   const { layout, change, loaded, problemKeeping } = useHomeLayout(
     state.addOns,
@@ -36,69 +43,61 @@ export function HomePage({
   const [adding, setAdding] = useState(false);
   const [resetting, setResetting] = useState(false);
   useEscapeEnds(arranging && !adding && !resetting, setArranging);
-  // Blocks are shown once what they show is read, so none of them grows or
+  // Widgets are shown once what they show is read, so none of them grows or
   // moves after it appears.
   const ready = loaded && read;
-  const waiting = waitingOf(input, t);
-  const { addOns } = state;
-  const blocks: Record<string, ReactNode> = {
-    ...featureBlocks({ state, input, waiting }),
-    // The blocks the team's own extensions describe.
-    ...Object.fromEntries(
-      addOns
-        .flatMap((addOn) => addOn.screens.blocks)
-        .map((view) => [
-          view.id,
-          <TeamBlock key={view.id} view={view} addOns={addOns} />,
-        ]),
-    ),
-  };
-  // The blocks of installed extensions that this page can draw.
-  const offered = new Set([...offeredOf(addOns)].filter((id) => id in blocks));
+  const { blocks, drawn } = widgetsOf(state, input, layout, featureBlocks, t);
   return (
     <>
       <PageHead
         title={t("shell.pages.home")}
-        about={t("home.about")}
         actions={
-          <ArrangeActions
+          <Actions
             arranging={arranging}
-            onReset={() => {
-              setResetting(true);
-            }}
+            actions={actions}
+            onArrange={setArranging}
             onAdd={() => {
               setAdding(true);
             }}
-            onToggle={() => {
-              setArranging(!arranging);
-              setAdding(false);
-              setResetting(false);
+            onReset={() => {
+              setResetting(true);
             }}
           />
         }
       />
+      {state.work?.problem && (
+        <ProblemBox title={t("home.boardProblem")} text={state.work.problem} />
+      )}
       {problemKeeping && (
         <p role="alert" className="text-[13px] text-destructive">
           {t("home.arrange.notKept")}
         </p>
       )}
       {ready && (
-        <HomeBlocks
+        <Arranged
           blocks={blocks}
           layout={layout}
           onChange={change}
-          addOns={addOns}
-          offered={offered}
+          addOns={state.addOns}
+          offered={drawn}
           editing={arranging}
           adding={adding}
           onAdding={setAdding}
         />
       )}
-      <ResetHome
-        open={resetting && arranging}
-        onReset={() => {
-          change(START);
-        }}
+      <Confirm
+        question={
+          resetting && arranging
+            ? {
+                title: t("home.arrange.resetTitle"),
+                lines: [t("home.arrange.resetText")],
+                yes: t("home.arrange.resetYes"),
+                onYes: () => {
+                  change(START);
+                },
+              }
+            : null
+        }
         onClose={() => {
           setResetting(false);
         }}
@@ -107,64 +106,89 @@ export function HomePage({
   );
 }
 
-// On the title line: Arrange Home; while arranging, Reset layout and Add a
-// block come before Done.
-function ArrangeActions({
+// What each widget shows, by its block's id, and the ones that can be drawn:
+// the extensions', the core's System and the team's own.
+function widgetsOf(
+  state: FactoryState,
+  input: HomeInput,
+  layout: Layout,
+  featureBlocks: (read: Omit<HomeRead, "rows">) => Record<string, ReactNode>,
+  t: TFunction,
+) {
+  const offered = offeredOf(state.addOns);
+  const tiles = shownOf(layout, offered).includes("exploring");
+  const waiting = waitingOf(input, { tiles }, t);
+  const blocks: Record<string, ReactNode> = {
+    ...featureBlocks({ state, input, waiting }),
+    system: <SystemWidget state={state} />,
+    // The widgets the team's own extensions describe.
+    ...Object.fromEntries(
+      state.addOns
+        .flatMap((addOn) => addOn.screens.blocks)
+        .map((view) => [view.id, <TeamBlock key={view.id} view={view} />]),
+    ),
+  };
+  const drawn = new Set([...offered].filter((id) => id in blocks));
+  return { blocks, drawn };
+}
+
+// On the title line: Arrange quietly beside what the extensions put there;
+// while arranging, Reset layout and Add a widget come before Done.
+function Actions({
   arranging,
-  onReset,
+  actions,
+  onArrange,
   onAdd,
-  onToggle,
+  onReset,
 }: Readonly<{
   arranging: boolean;
-  onReset: () => void;
+  actions: ComponentType[];
+  onArrange: (arranging: boolean) => void;
   onAdd: () => void;
-  onToggle: () => void;
+  onReset: () => void;
 }>) {
   const t = useTranslation().t;
-  return (
-    <>
-      {arranging && (
+  if (!arranging)
+    return (
+      <>
         <Button
           variant="ghost"
           className="text-muted-foreground"
-          onClick={onReset}
+          onClick={() => {
+            onArrange(true);
+          }}
         >
-          <RotateCcw aria-hidden />
-          {t("home.arrange.reset")}
+          <LayoutGrid aria-hidden />
+          {t("home.arrange.arrange")}
         </Button>
-      )}
-      {arranging && (
-        <Button variant="ring" onClick={onAdd}>
-          <Plus aria-hidden />
-          {t("home.arrange.add")}
-        </Button>
-      )}
-      <ArrangeButton editing={arranging} onClick={onToggle} />
-    </>
-  );
-}
-
-// Reset layout asks first: the arrangement is lost for the whole team.
-function ResetHome({
-  open,
-  onReset,
-  onClose,
-}: Readonly<{ open: boolean; onReset: () => void; onClose: () => void }>) {
-  const t = useTranslation().t;
+        {actions.map((Action, at) => (
+          <Action key={at} />
+        ))}
+      </>
+    );
   return (
-    <Confirm
-      question={
-        open
-          ? {
-              title: t("home.arrange.resetTitle"),
-              lines: [t("home.arrange.resetText")],
-              yes: t("home.arrange.resetYes"),
-              onYes: onReset,
-            }
-          : null
-      }
-      onClose={onClose}
-    />
+    <>
+      <Button
+        variant="ghost"
+        className="text-muted-foreground"
+        onClick={onReset}
+      >
+        <RotateCcw aria-hidden />
+        {t("home.arrange.reset")}
+      </Button>
+      <Button variant="ring" onClick={onAdd}>
+        <Plus aria-hidden />
+        {t("home.arrange.add")}
+      </Button>
+      <Button
+        onClick={() => {
+          onArrange(false);
+        }}
+      >
+        <Check aria-hidden />
+        {t("home.arrange.done")}
+      </Button>
+    </>
   );
 }
 

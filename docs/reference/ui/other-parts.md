@@ -63,21 +63,24 @@ that have neither.
 
 ## Small pieces
 
-| Part                                                      | What it is                                                     |
-| --------------------------------------------------------- | -------------------------------------------------------------- |
-| `packages/dashboard/src/components/page-bits.tsx`         | a source's icon, a type's pill, a persona's face and a chevron |
-| `packages/dashboard/src/components/block-card.tsx`        | a block on Home                                                |
-| `packages/dashboard/src/components/card-type.tsx`         | a card's type as a chip                                        |
-| `packages/dashboard/src/components/persona-tile.tsx`      | what a persona's card shows                                    |
-| `packages/dashboard/src/components/status-light.tsx`      | the light of a product's part                                  |
-| `packages/dashboard/src/components/work-dot.tsx`          | the still green dot of someone at work                         |
-| `packages/dashboard/src/components/copy-button.tsx`       | a button that copies a text                                    |
-| `packages/dashboard/src/components/markdown.tsx`          | text written in Markdown                                       |
-| `packages/dashboard/src/components/markdown-pictures.tsx` | the pictures and diagrams in that text                         |
-| `packages/dashboard/src/components/qr-code.tsx`           | an address for a phone's camera                                |
-| `packages/dashboard/src/components/arrow.tsx`             | the arrow between products                                     |
-| `packages/dashboard/src/components/add-on-looks.tsx`      | how an add-on looks in the Marketplace                         |
-| `packages/dashboard/src/components/connected-board.tsx`   | the board work is tracked on                                   |
-| `packages/dashboard/src/components/screen-view.tsx`       | a page a team's own extension describes                        |
-| `packages/dashboard/src/components/ui/input-group.tsx`    | a field with things inside its frame, as in a chat box         |
-| `packages/dashboard/src/components/ui/sonner.tsx`         | where toasts show                                              |
+| Part                                                       | What it is                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------- |
+| `packages/dashboard/src/components/page-bits.tsx`          | a source's icon, a type's pill, a persona's face and a chevron |
+| `packages/dashboard/src/components/home/box.tsx`           | a widget on Home: its frame and face                           |
+| `packages/dashboard/src/components/home/needs-row.tsx`     | one row of Home's Needs you                                    |
+| `packages/dashboard/src/components/home/day-bars.tsx`      | the days as small bars, on Home                                |
+| `packages/dashboard/src/components/home/lazy-day-bars.tsx` | those bars, the chart read when needed                         |
+| `packages/dashboard/src/components/card-type.tsx`          | a card's type as a chip                                        |
+| `packages/dashboard/src/components/persona-tile.tsx`       | what a persona's card shows                                    |
+| `packages/dashboard/src/components/status-light.tsx`       | the light of a product's part                                  |
+| `packages/dashboard/src/components/work-dot.tsx`           | the still green dot of someone at work                         |
+| `packages/dashboard/src/components/copy-button.tsx`        | a button that copies a text                                    |
+| `packages/dashboard/src/components/markdown.tsx`           | text written in Markdown                                       |
+| `packages/dashboard/src/components/markdown-pictures.tsx`  | the pictures and diagrams in that text                         |
+| `packages/dashboard/src/components/qr-code.tsx`            | an address for a phone's camera                                |
+| `packages/dashboard/src/components/arrow.tsx`              | the arrow between products                                     |
+| `packages/dashboard/src/components/add-on-looks.tsx`       | how an add-on looks in the Marketplace                         |
+| `packages/dashboard/src/components/connected-board.tsx`    | the board work is tracked on                                   |
+| `packages/dashboard/src/components/screen-view.tsx`        | a page a team's own extension describes                        |
+| `packages/dashboard/src/components/ui/input-group.tsx`     | a field with things inside its frame, as in a chat box         |
+| `packages/dashboard/src/components/ui/sonner.tsx`          | where toasts show                                              |

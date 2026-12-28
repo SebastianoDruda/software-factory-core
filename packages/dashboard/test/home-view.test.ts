@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { CardView, WorkView } from "../src/api/client.ts";
-import { loopOf, statusLine, waitingOf } from "../src/lib/home-view.ts";
+import { type HomeInput, tilesOf, waitingOf } from "../src/lib/home-view.ts";
+import { loopOf } from "../src/lib/home-loop.ts";
 import { updateRow } from "../src/features/updates/updates-model.ts";
 import type { UpdatesView } from "../src/api/schemas/updates.ts";
 
@@ -24,13 +25,17 @@ function card(
   };
 }
 
-function work(cards: CardView[], asking: WorkView["asking"] = []): WorkView {
+function work(
+  cards: CardView[],
+  asking: WorkView["asking"] = [],
+  on = true,
+): WorkView {
   return {
     cards,
     problem: null,
     read: "2026-11-19T10:00:00Z",
     builder: {
-      on: true,
+      on,
       working: null,
       also: [],
       activity: null,
@@ -42,78 +47,136 @@ function work(cards: CardView[], asking: WorkView["asking"] = []): WorkView {
   };
 }
 
-const row = (id: string, line: string | null, busy: string | null = null) => ({
-  id,
-  title: `Exploration ${id}`,
-  line,
-  busy,
+const row = (
+  id: string,
+  line: string | null,
+  more: Partial<HomeInput["exploring"][number]> = {},
+) =>
+  ({
+    id,
+    title: `Exploration ${id}`,
+    line,
+    busy: null,
+    handOff: null,
+    ...more,
+  }) as HomeInput["exploring"][number];
+
+const signal = (text: string) => ({ text }) as HomeInput["signals"][number];
+
+const input = (more: Partial<HomeInput> = {}): HomeInput => ({
+  work: null,
+  signals: [],
+  groups: [],
+  waiting: 0,
+  exploring: [],
+  products: [],
+  ...more,
 });
 
-test("what waits: questions first, then pull requests to review, explorations with a next step, new signals", () => {
-  const waiting = waitingOf({
-    work: work(
-      [
-        card(55, "review", {
-          pullRequest: "https://github.com/acme/shop/pull/61",
-        }),
-        card(56, "doing"),
-        card(57, "review", { closed: true }),
+const need = (key: string, more: object = {}) => ({
+  key,
+  name: `Key ${key}`,
+  set: false,
+  ...more,
+});
+
+const products = [
+  {
+    id: "shop",
+    name: "Shop",
+    setup: [
+      need("GOOGLE"),
+      need("SET", { set: true }),
+      need("LATER", { hidden: true }),
+    ],
+  },
+] as unknown as HomeInput["products"];
+
+test("Needs you lists every kind of thing, in their order", () => {
+  const waiting = waitingOf(
+    input({
+      work: work(
+        [
+          card(54, "todo"),
+          card(55, "review"),
+          card(56, "review", { merging: { phase: "tests", resolve: false } }),
+          card(57, "review", { closed: true }),
+          card(58, "doing"),
+        ],
+        [{ number: 58, title: "Export", url: "", text: "", ask: null }],
+        false,
+      ),
+      signals: [signal("Export button missing on iPad")],
+      waiting: 3,
+      exploring: [
+        row("X-1", "Which way?"),
+        row("X-2", null, { handOff: { parts: 3, running: false } }),
+        row("X-9", "Shown as a tile"),
+        row("X-10", "Also a tile"),
       ],
-      [{ number: 58, title: "Export", url: "", text: "", ask: null }],
-    ),
-    signals: [{ text: "Export button missing on iPad" }],
-    waiting: 3,
-    exploring: [
-      row("X-1", "Try the prototype"),
-      row("X-2", "Busy", "Making a prototype"),
-      row("X-3", null),
-    ],
-  });
+      products,
+    }),
+    { tiles: true },
+  );
   assert.deepEqual(
-    waiting.map((item) => [item.kind, item.title, item.href]),
+    waiting.map((item) => [item.kind, item.title, item.about]),
     [
-      ["Answer", "Export", "/factory"],
-      ["Review", "Card 55", "https://github.com/acme/shop/pull/61"],
-      ["Continue", "Exploration X-1", "/planning/X-1"],
-      ["Sort", "3 waiting in Signals", "/signals"],
+      ["off", "Bolt is off", "1 card waits"],
+      ["decide", "Export", "Your decision"],
+      ["question", "Exploration X-1", "Doodle has a question"],
+      ["review", "Card 55", "Ready for you to look"],
+      ["handoff", "Exploration X-2", "Hand-off not finished, 3 parts"],
+      ["key", "Key GOOGLE", "For Shop"],
+      ["sort", "3 waiting in Signals", "Export button missing on iPad"],
     ],
   );
-  assert.equal(waiting[1]?.outside, true);
-  assert.equal(waiting[3]?.about, "Export button missing on iPad");
 });
 
-test("nothing waits without work, and a review without a pull request leads to its card", () => {
+test("a question is said once: as a tile, or as a row when no tile shows it", () => {
+  const exploring = [row("X-9", "Which way?"), row("X-10", "Which colour?")];
+  const questions = (tiles: boolean, more = exploring) =>
+    waitingOf(input({ exploring: more }), { tiles }).map((one) => one.title);
+  assert.deepEqual(questions(true), []);
+  assert.deepEqual(questions(false), ["Exploration X-9", "Exploration X-10"]);
+  assert.deepEqual(questions(true, [...exploring, row("X-11", null)]), [
+    "Exploration X-9",
+  ]);
   assert.deepEqual(
-    waitingOf({ work: null, signals: [], waiting: 0, exploring: [] }),
-    [],
+    tilesOf([...exploring, row("X-11", null)]).map((one) => one.id),
+    ["X-11", "X-10"],
+    "the two latest",
   );
-  const [only] = waitingOf({
-    work: work([card(9, "review")]),
-    signals: [],
-    waiting: 0,
-    exploring: [],
-  });
-  assert.deepEqual(
-    [only?.href, only?.about],
-    ["https://github.com/acme/shop/issues/9", "Waits for your review"],
-  );
-  const one = waitingOf({ work: null, signals: [], waiting: 1, exploring: [] });
+});
+
+test("nothing waits on an empty factory, and Bolt off without a waiting card says nothing", () => {
+  assert.deepEqual(waitingOf(input(), { tiles: true }), []);
+  const off = work([card(1, "todo", { planned: true })], [], false);
+  assert.deepEqual(waitingOf(input({ work: off }), { tiles: true }), []);
+  const one = waitingOf(input({ waiting: 1 }), { tiles: true });
   assert.equal(one[0]?.title, "1 waiting in Signals");
 });
 
+test("every row is listed, however many there are", () => {
+  const cards = Array.from({ length: 9 }, (_, at) => card(at + 1, "review"));
+  const waiting = waitingOf(input({ work: work(cards) }), { tiles: true });
+  assert.equal(waiting.length, 9);
+});
+
 test("the loop counts each stage and shows its latest two", () => {
-  const loop = loopOf({
-    work: work([
-      card(1, "todo"),
-      card(2, "doing"),
-      card(3, "review"),
-      card(4, "done"),
-      card(5, null, { closed: true }),
-    ]),
-    signals: [{ text: "a" }, { text: "b" }, { text: "c" }],
-    waiting: 3,
-    exploring: [row("X-1", null)],
-  });
+  const loop = loopOf(
+    input({
+      work: work([
+        card(1, "todo"),
+        card(2, "doing"),
+        card(3, "review"),
+        card(4, "done"),
+        card(5, null, { closed: true }),
+      ]),
+      signals: [signal("a"), signal("b"), signal("c")],
+      waiting: 3,
+      exploring: [row("X-1", null)],
+    }),
+  );
   assert.deepEqual(
     loop.map((stage) => [stage.id, stage.count, stage.says, stage.items]),
     [
@@ -123,19 +186,19 @@ test("the loop counts each stage and shows its latest two", () => {
       ["done", 2, "merged", ["Card 4", "Card 5"]],
     ],
   );
-  const empty = loopOf({ work: null, signals: [], waiting: 0, exploring: [] });
+  const empty = loopOf(input());
   assert.equal(empty[2]?.says, "to build");
 });
 
 test("the loop follows the order of work: stages of removed extensions leave, a team's own shows without a count", () => {
-  const input = { work: null, signals: [], waiting: 0, exploring: [] };
+  const empty = input();
   const place = (id: string, own: boolean, by = "Factory") => ({
     id,
     name: id.toUpperCase(),
     by,
     own,
   });
-  const loop = loopOf(input, undefined, undefined, [
+  const loop = loopOf(empty, undefined, undefined, [
     place("signals", true),
     place("build", true),
     place("check", false, "Checks"),
@@ -161,8 +224,8 @@ test("a team's stage shows how many cards it holds: the open ones labelled with 
     own: false,
   };
   const says = (cards: CardView[]) => {
-    const input = { work: work(cards), signals: [], waiting: 0, exploring: [] };
-    const [stage] = loopOf(input, undefined, undefined, [place]);
+    const held = input({ work: work(cards) });
+    const [stage] = loopOf(held, undefined, undefined, [place]);
     return [stage?.count, stage?.says];
   };
   assert.deepEqual(says([]), [null, "Checks"]);
@@ -181,34 +244,6 @@ test("a team's stage shows how many cards it holds: the open ones labelled with 
       card(6, "todo"),
     ]),
     [2, "pieces of work"],
-  );
-});
-
-test("the status line says how the product is and what the builder does", () => {
-  const all = { light: "running", running: 2, shown: 2 };
-  assert.equal(
-    statusLine(all, "#5 Export"),
-    "The product is running. Bolt is building #5 Export",
-  );
-  assert.equal(
-    statusLine({ light: "none", running: 0, shown: 0 }, null),
-    "No product to run yet. Bolt is resting",
-  );
-  assert.match(
-    statusLine({ ...all, light: "problem" }, null),
-    /^Something needs you on System/,
-  );
-  assert.match(
-    statusLine({ ...all, light: "starting" }, null),
-    /^Starting the product/,
-  );
-  assert.match(
-    statusLine({ light: "stopped", running: 0, shown: 2 }, null),
-    /^The product is stopped/,
-  );
-  assert.match(
-    statusLine({ light: "stopped", running: 1, shown: 2 }, null),
-    /^1 of 2 parts are running/,
   );
 });
 

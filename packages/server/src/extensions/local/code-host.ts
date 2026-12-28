@@ -24,6 +24,7 @@ import {
   clashes,
   homeBranch,
   homeProblem,
+  mergeDates,
   mergeBranch,
   revertMerge,
   tagsOf,
@@ -51,7 +52,7 @@ export function localCodeHost(
   const requests = localPullRequests(home, store);
   return {
     ...requests,
-    releases: localReleases(home),
+    releases: { ...localReleases(home), mergedFrom: localMerged(home, store) },
     name: "This computer",
     // Its code is on this computer: nobody else reads it.
     isPublic: () => Promise.resolve(false),
@@ -217,6 +218,36 @@ function localReleases(home: string): CodeReleases {
     list: () => Promise.resolve([]),
     mergedSince: () => Promise.resolve([]),
     create: () => Promise.reject(new Refused(NO_RELEASES)),
+  };
+}
+
+// The merge requests merged since a day, each with its merge commit's time
+// and the card its branch was built for.
+function localMerged(
+  home: string,
+  store: () => KobbleStore,
+): NonNullable<CodeReleases["mergedFrom"]> {
+  return async (day) => {
+    const dates = await mergeDates(home, day);
+    return store()
+      .all("requests")
+      .flatMap((request) => {
+        const mergedAt = request.merge ? dates.get(request.merge) : undefined;
+        if (request.state !== "MERGED" || !mergedAt) return [];
+        const number = cardOfBranch(request.branch);
+        const card =
+          number === null ? null : store().get("cards", String(number));
+        return [
+          {
+            title: request.title,
+            url: requestUrl(request.number),
+            branch: request.branch,
+            mergedAt,
+            labels: card?.labels ?? [],
+            card: card ? { number: card.number, createdAt: card.at } : null,
+          },
+        ];
+      });
   };
 }
 

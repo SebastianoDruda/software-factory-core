@@ -33,7 +33,11 @@ export const extension = defineExtension({
   about: "Personas live a few days in the app.",
   core: true,
   needs: ["personas", "signals"],
-  brings: { pages: ["testing"], kobolds: ["tester"] },
+  brings: {
+    pages: ["testing"],
+    blocks: ["untried"],
+    kobolds: ["tester"],
+  },
 });
 
 const SHOT_TYPES: Record<string, string> = {
