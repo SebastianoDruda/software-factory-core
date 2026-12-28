@@ -148,15 +148,16 @@ function tagsOf(personas: PersonasPlug | null, ids: string[]): PersonaTag[] {
   });
 }
 
-// The question open in the talk: Doodle's quick question while it has no
+// The question open in the talk: Doodle's newest quick question without an
 // answer, else the question its last message ends on while nobody replied;
 // null when nothing is asked.
 function openQuestion(talk: TalkView): string | null {
+  const open = talk.messages.findLast((m) => m.ask && !m.ask.answered)?.ask;
+  if (open && "question" in open) return open.question;
   const at = talk.messages.findLastIndex((m) => m.from === "kobold");
   const said = talk.messages[at];
   if (!said) return null;
-  const { ask } = said;
-  if (ask && "question" in ask) return ask.answered ? null : ask.question;
+  if (said.ask && "question" in said.ask) return null;
   if (talk.messages.slice(at + 1).some((m) => m.from === "you")) return null;
   const question = said.text
     .replace(new RegExp(STEP_MARK, "g"), "")
