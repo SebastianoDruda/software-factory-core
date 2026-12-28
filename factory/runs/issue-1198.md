@@ -1,6 +1,6 @@
 # Doodle works in its copy like any coding agent
 
-Doodle now runs any command, installs, writes scripts, starts servers, waits for long work and uses the internet, on Claude Code and on Codex. Nothing is judged or refused by how it is written. Its guide tells it to find out by trying before it asks, and to show what it found.
+On Linux, Doodle now runs any command, installs, writes scripts, starts servers, waits for long work and uses the internet, on Claude Code and on Codex. Nothing is judged or refused by how it is written. Its guide tells it to find out by trying before it asks, and to show what it found.
 
 **Fixed since the last try:** Doodle could switch its own protections off by rewriting a script in `/tmp`. Its shell now only reads the computer, and writes its own places, with a `/tmp` and caches of its own. The sockets to your system manager, keyring, SSH agent and Docker are gone.
 
@@ -16,11 +16,12 @@ A question a sentence answers got a sentence and no card (this picture is from b
 
 - [x] Claude Code: a pipe with a chain, a heredoc, `cd`, a background server, a two-minute wait, a public page, installing with `npm` and `pip`, `npx`
 - [x] Codex: the same kinds of work, run inside Codex's own sandbox
-    Codex's usage limit was reached, so the model itself did not run again after the fix. Before the fix it did all of this, with a web search.
+- [ ] Codex's own model, since the last fix
+    Its usage limit was still reached. Before the fix it did all of this, with a web search.
 - [x] Refused on both, from inside a script: changing the project, its branches or history; rewriting or moving what holds the limits; writing to your home folder; reading `.env`, test keys and tokens; pushing; `gh`; the SSH agent; `systemctl`; Docker; the app reaching outside
 - [x] Doodle in the app with the real AI (Claude): the slow command and the one-sentence question
-- [x] Lint, types, format, unused code, the docs checks and the tests near the change (340 pass, 4 skipped)
-- [ ] The full test run: it takes longer than one command may here
+- [x] After bringing in the latest main: lint, types, format, unused code, the check that docs follow the code, and the tests near the change (99 pass)
+- [ ] The full test run: the factory runs it next
 - [ ] macOS
 
 ## What still gets through
@@ -33,8 +34,8 @@ A question a sentence answers got a sentence and no card (this picture is from b
 
 ## Please check
 
-- **Only Linux gets the freedom.** On macOS, Windows, and Linux without `bubblewrap`, Doodle works as before. The macOS sandbox I wrote last time was never run and had no answer to ways out of it, so I took it out. It needs a Mac to build and try.
+- **Only Linux gets the freedom.** On macOS, Windows, and Linux without `bubblewrap`, Doodle works as before. A macOS sandbox written earlier was never run and had no answer to ways out of it, so it was taken out. It needs a Mac to build and try.
 - Doodle can no longer use Docker, open windows on your desktop, or install programs for the whole computer.
 - Git can print `Unable to create … packed-refs.lock` after a commit in a copy. The commit is made all the same.
-- While testing last time, one probe listed the name of a file in the real test-keys folder, not its contents. That gap is closed.
-- The demo project was rebuilt on restart. I added the slow script to it again and switched the real AI off.
+- While testing earlier, one probe listed the name of a file in the real test-keys folder, not its contents. That gap is closed.
+- The demo project was rebuilt on restart. The slow script was added to it again and the real AI switched off.
