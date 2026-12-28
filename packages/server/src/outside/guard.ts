@@ -107,7 +107,11 @@ function sentence({ host: called, port }: { host: string; port: unknown }) {
   const twin = existsSync(join(process.cwd(), "src", "outside", "email.ts"))
     ? "src/outside/email.ts"
     : "src/outside/email.ts of the NestJS kit's starter";
-  return `Refused: a prototype or a trial copy reaches only this computer, not ${host}:${String(port)}; this service needs a made-up twin beside the real one, as in ${twin}.`;
+  // An agent's own shell: its scripts are not the app.
+  const own = env.FACTORY_OWN_SHELL
+    ? " A script of your own, not the app: start it with NODE_OPTIONS= in front."
+    : "";
+  return `Refused: a prototype or a trial copy reaches only this computer, not ${host}:${String(port)}; this service needs a made-up twin beside the real one, as in ${twin}.${own}`;
 }
 
 function guard() {

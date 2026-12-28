@@ -4,7 +4,8 @@
 // hook would be skipped in silence. A Codex that cannot do this works on
 // without it, and the run's activity says so.
 
-import { pictureHook, type RunOptions } from "./claude.ts";
+import type { RunOptions } from "./claude.ts";
+import { pictureHook } from "./claude-settings.ts";
 import type { CodexAppServer } from "./codex-app-server.ts";
 
 type Listed = {

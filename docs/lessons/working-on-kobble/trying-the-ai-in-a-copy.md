@@ -16,6 +16,10 @@
   Codex, one at a time, with `gpt-6.2-sol` named (`eval:agents` takes
   `--model`). One last talk on Codex's own default is worth it only when the
   wording itself is what changed, since that is what Doodle runs on there.
+- **The demo's model choice is in its home folder.** Written into the demo
+  project's `factory/settings/factory.env` it is not read, and Claude answers.
+  Keep: write it to `<copy>-demo-home/general/settings/factory.env`, and look
+  which AI answered ([card 1198](../../../factory/runs/issue-1198.md)).
 - **The demo's Doodle is the real one.** The copy's server uses the computer's
   own signed-in `claude` (`WarmClaude`, started with `CLAUDE_PATH` or `claude`;
   the launcher passes the environment on), so a message gets a real answer

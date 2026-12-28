@@ -118,6 +118,12 @@ process.env.KOBBLE_COPY_PLACES = process.env.KOBBLE_TEST_PLACES;
 // of the room rule gives its own figure.
 process.env.KOBBLE_FREE_BYTES = String(100 * 1024 ** 3);
 
+// No newer Kobble is out for a Kobble a test starts, whatever GitHub has: right
+// after a release it found that one and began to upgrade itself in the test's
+// factory, and tests of any older branch failed. A test of releases gives its
+// own tags, a space between them.
+process.env.KOBBLE_RELEASE_TAGS = "";
+
 // What main said to a check (builder/main-result.ts) is kept in a folder of
 // this run's own too, so a test never reads or leaves an answer in the
 // computer's.
