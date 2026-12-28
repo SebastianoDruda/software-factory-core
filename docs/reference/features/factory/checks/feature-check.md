@@ -94,7 +94,8 @@ or given only for trying:
   broken card then waits for you in Review.
 - Pauses over 10 seconds are refused to every Claude Code agent of the
   factory ([what an agent may run](../agent-permissions.md)): slow work is
-  waited for with `wait_for`.
+  waited for with `wait_for`, which can also pause for up to 30 seconds. What
+  an app the factory started last wrote is read with `app_log`.
 - The saved cases that test this step's agent are in
   [repeatable agent evals](agent-evals.md).
 
