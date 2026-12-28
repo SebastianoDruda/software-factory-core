@@ -198,6 +198,30 @@ test("asked under Not sure?, it only says what it thinks, with the question", as
   }
 });
 
+test("asked again while it looks, it looks once", async () => {
+  let finish = () => {};
+  const held = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const factory = await explorationsFactory([], undefined, async () => {
+    await held;
+    return found(undefined, { title: "Fine", what: "That works." });
+  });
+  try {
+    const press = { id: "X-1", words: "Does it work?", title: "The plan" };
+    await factory.press("/expert/ask", press);
+    await factory.press("/expert/ask", press);
+    finish();
+    await until(
+      () => said(factory),
+      (now) => experts(now).length === 1,
+    );
+    assert.equal(factory.looks.length, 1);
+  } finally {
+    await factory.close();
+  }
+});
+
 test("@Expert with nothing to decide: its box, no buttons, Doodle takes no turn", async () => {
   const factory = await explorationsFactory([], undefined, () =>
     found(undefined, { title: "Fine", what: "That works outside too." }),

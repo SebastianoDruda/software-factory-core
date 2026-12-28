@@ -11,10 +11,8 @@
 
 import {
   type Claude,
-  type ExpertNote,
   type ExpertFinding,
   type KobbleStore,
-  noteOf,
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
@@ -29,6 +27,14 @@ import {
   saveExpertState,
   setFinding,
 } from "./expert-state.ts";
+import {
+  type AskedBy,
+  forDoodle,
+  type Looking,
+  type Found,
+  lookingFor,
+  thoughtOf,
+} from "./expert-words.ts";
 
 export type ExpertOn = {
   claude: Claude;
@@ -40,25 +46,6 @@ export type ExpertOn = {
   // Words for Doodle now: into the answer it is writing, or as a short turn
   // of their own; never over a question that waits.
   deliver: (id: string, words: string) => void;
-};
-
-// What the page shows while it looks because somebody asked, or before what
-// they'll get. Looking along shows nothing.
-export type Looking = {
-  kind: "plan" | "talk" | "card" | "question";
-  title?: string;
-  thing?: string;
-  ask?: string;
-};
-
-// Where a person asked it from.
-export type AskedBy = {
-  words: string;
-  // Under Doodle's question: it only says what it thinks.
-  ask?: string;
-  // On a card of the board, or at a part of the plan: its title.
-  thing?: string;
-  title?: string;
 };
 
 // How long a tool of Doodle's may wait for a look (it has 11 minutes).
@@ -77,6 +64,8 @@ export class ExpertInChat {
   // What is new and not looked at along, by exploration; a key is there
   // while a look along runs.
   private readonly along = new Map<string, string[]>();
+  // What people are asking right now, so a second press starts nothing.
+  private readonly asking = new Set<string>();
   // The one read of the whole plan, while it runs: whether it could look.
   private readonly reads = new Map<string, Promise<boolean>>();
 
@@ -88,7 +77,9 @@ export class ExpertInChat {
     return this.looking(id) !== null;
   }
 
+  // Nothing is shown of a look once it is being sent: a yes is final.
   looking(id: string): Looking | null {
+    if (!this.exploring(id)) return null;
     return this.looks.get(id)?.at(-1) ?? null;
   }
 
@@ -126,6 +117,18 @@ export class ExpertInChat {
   // card, the plan or in words it brings a question when there is something
   // to decide, and its box alone otherwise.
   async ask(id: string, asked: AskedBy): Promise<void> {
+    // Pressed twice: one look answers both.
+    const press = JSON.stringify([id, asked]);
+    if (this.asking.has(press)) return;
+    this.asking.add(press);
+    try {
+      await this.answerAsked(id, asked);
+    } finally {
+      this.asking.delete(press);
+    }
+  }
+
+  private async answerAsked(id: string, asked: AskedBy): Promise<void> {
     const moment: Moment = {
       kind: "asked",
       by: "person",
@@ -145,7 +148,7 @@ export class ExpertInChat {
 
   // What it thinks of Doodle's question, kept with it; Doodle hears it with
   // the answer.
-  private note(id: string, ask: string, found: Kept): void {
+  private note(id: string, ask: string, found: Found): void {
     const note = thoughtOf(found);
     this.on.talk(id).rewrite(
       (one) => one.ask?.id === ask,
@@ -162,7 +165,7 @@ export class ExpertInChat {
     this.on.onChange();
   }
 
-  private say(id: string, asked: AskedBy, found: Kept): void {
+  private say(id: string, asked: AskedBy, found: Found): void {
     const note = thoughtOf(found);
     this.on.talk(id).post({ from: "expert", text: note.what, note });
     const about = asked.title ? ` about “${asked.title}”` : "";
@@ -259,7 +262,7 @@ export class ExpertInChat {
     id: string,
     moment: Moment,
     state: "found" | "said" = "found",
-  ): Promise<Kept> {
+  ): Promise<Found> {
     if (!this.exploring(id)) return null;
     let found: Review;
     try {
@@ -331,43 +334,4 @@ export class ExpertInChat {
       ends.delete(end);
     }
   }
-}
-
-type Kept = {
-  findings: ExpertFinding[];
-  say: NonNullable<Review>["say"];
-} | null;
-
-// The box's words when it says something: nothing in it when it could not
-// look, which the page words itself.
-function thoughtOf(found: Kept): ExpertNote {
-  const finding = found?.findings[0];
-  if (finding) return noteOf(finding);
-  return found?.say ?? { title: "", what: "", why: "" };
-}
-
-function lookingFor(asked: AskedBy): Looking {
-  if (asked.ask) return { kind: "question", ask: asked.ask };
-  if (asked.thing)
-    return {
-      kind: "card",
-      thing: asked.thing,
-      ...(asked.title ? { title: asked.title } : {}),
-    };
-  return asked.title ? { kind: "card", title: asked.title } : { kind: "talk" };
-}
-
-// What Doodle is told of what was found.
-export function forDoodle(findings: ExpertFinding[]): string {
-  return [
-    "A real choice: ask it with `ask`, naming its `finding`, in a short question: the box already shows what it noticed. One clear answer: fix it, say so in a line, and name it in `ready`'s `settled`. No longer fits: leave it.",
-    ...findings.map((one) =>
-      [
-        `${one.id} (${one.kind}) ${one.title}.`,
-        `What it noticed: ${one.what}`,
-        ...(one.todo ? [`What it would do: ${one.todo}`] : []),
-        ...(one.on ? [`On the board: ${one.on}`] : []),
-      ].join(" "),
-    ),
-  ].join("\n");
 }

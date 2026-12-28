@@ -19,7 +19,7 @@ import {
 } from "@software-factory/core";
 
 import { houseRulesOf } from "./expert-files.ts";
-import type { Looking } from "./expert.ts";
+import type { Looking } from "./expert-words.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";

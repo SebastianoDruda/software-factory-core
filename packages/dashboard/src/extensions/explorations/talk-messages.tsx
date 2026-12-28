@@ -180,6 +180,15 @@ function Message({
 }
 
 // Doodle's words, with the quick question and what it remembered under them.
+function besideItsBox({
+  text,
+  ask,
+}: Readonly<ExplorationPage["talk"]["messages"][number]>): string {
+  if (ask?.kind === "answers") return withoutQuestion(text, ask.question);
+  if (ask?.kind === "ready") return withoutQuestion(text, ask.lines.join("\n"));
+  return text;
+}
+
 function Doodle({
   message,
   named,
@@ -191,10 +200,7 @@ function Doodle({
   page: ExplorationPage;
   onOwnWords: () => void;
 }>) {
-  const text =
-    message.ask?.kind === "answers"
-      ? withoutQuestion(message.text, message.ask.question)
-      : message.text;
+  const text = besideItsBox(message);
   // Over the Expert's box, Doodle's name stands only when Doodle says
   // something of its own first.
   const experts = message.ask?.kind === "answers" && message.ask.expert;

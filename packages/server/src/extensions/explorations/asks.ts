@@ -30,6 +30,7 @@ import {
   sketchAnswered,
   questionShowing,
 } from "./answering.ts";
+import { askWords, withWords } from "./ask-words.ts";
 
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 
@@ -173,20 +174,6 @@ function sameAsk(one: Ask, other: Ask): boolean {
   );
 }
 
-// The words Doodle's message carries when it said nothing beside the
-// question.
-export function askWords(ask: Ask): string {
-  if (ask.kind === "ready") return ask.lines.join("\n");
-  if (ask.kind === "result") return ask.result.join("\n");
-  return ask.kind === "confirm" ? ask.statement : ask.question;
-}
-
-// An answer that said nothing but the steps it took says the question.
-function withWords(text: string, ask: Ask): string {
-  const words = text.replaceAll(/<!-- step: [^>]*? -->/g, "").trim();
-  return words ? text : `${text}\n\n${askWords(ask)}`.trim();
-}
-
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
 // a message of its own when the answer said nothing), and the person's
@@ -296,12 +283,19 @@ export class Asking {
       (how) =>
         `<!-- step: settled | ${how.replaceAll("-->", "").replaceAll("|", "/")} -->`,
     );
+    // Before the question's own words, which the page leaves out under its
+    // box.
     const marked = (text: string) => [text, ...steps].join("\n\n").trim();
-    if (at < 0) talk.post({ from: "coach", text: marked(askWords(ask)), ask });
+    if (at < 0)
+      talk.post({
+        from: "coach",
+        text: [...steps, askWords(ask)].join("\n\n"),
+        ask,
+      });
     else
       talk.rewrite(
         (one) => one === talk.messages[at],
-        (one) => ({ ...one, text: marked(withWords(one.text, ask)), ask }),
+        (one) => ({ ...one, text: withWords(marked(one.text), ask), ask }),
       );
     const shown = isQuestion(ask) ? ask.shows?.[0] : undefined;
     if (shown) this.on.point(id, shown);
