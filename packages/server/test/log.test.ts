@@ -167,7 +167,7 @@ test("a day of five builds is small and quick to write", (t) => {
   const home = newHome();
   openLog({ home });
   t.after(closeLog);
-  const started = performance.now();
+  const before = process.cpuUsage();
   // Far more than five builds: each has some 40 lines.
   for (let i = 0; i < 1000; i++)
     logEvent({
@@ -178,7 +178,9 @@ test("a day of five builds is small and quick to write", (t) => {
       step: "check-feature",
       outcome: "passed",
     });
-  assert.ok(performance.now() - started < 5000);
+  // Its own time, not what else the computer was doing.
+  const { user, system } = process.cpuUsage(before);
+  assert.ok(user + system < 5_000_000);
   const [file] = readdirSync(logFolderIn(home));
   const size = readFileSync(join(logFolderIn(home), file ?? "")).length;
   assert.ok(size < 250_000, `${String(size)} bytes for 1000 lines`);

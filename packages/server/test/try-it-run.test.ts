@@ -16,7 +16,7 @@ import {
   tryItRoutes,
 } from "../src/extensions/factory/try-it/routes.ts";
 import { available } from "./copy-with-shop.ts";
-import { waitTime } from "./waiting.ts";
+import { waitTime, until } from "./waiting.ts";
 
 // "Try it" on a card in Review (#686): what it does while it starts, runs and
 // stops, and the buttons that decide the card.
@@ -109,7 +109,7 @@ test("a copy nobody uses for an hour stops by itself; using it starts the hour a
     project: "/nowhere/project",
     factory: REPO + "/factory",
     available,
-    after: 1000,
+    after: 3000,
     using: {
       copy: () =>
         Promise.resolve({ folder: "/nowhere/p/try-1", commit: "abc" }),
@@ -132,16 +132,14 @@ test("a copy nobody uses for an hour stops by itself; using it starts the hour a
   });
   tries.start(9);
   await settledState(tries, 9);
-  const until = tries.view(9).until;
-  assert.ok(until);
-  // Past the first hour only when both waits are added up, with room for a
-  // busy computer to be late on each.
-  await new Promise((done) => setTimeout(done, 600));
+  const first = Date.parse(tries.view(9).until ?? "");
+  await new Promise((done) => setTimeout(done, 100));
   tries.touch(9);
-  await new Promise((done) => setTimeout(done, 600));
-  assert.equal(tries.view(9).state, "running");
-  await new Promise((done) => setTimeout(done, 1200));
-  assert.equal(tries.view(9).state, "idle");
+  const again = Date.parse(tries.view(9).until ?? "");
+  assert.ok(again > first, "using it moves the end");
+  await until(() => tries.view(9).state === "idle");
+  // A timer may end a moment early.
+  assert.ok(Date.now() >= again - 20, "not at the first end");
   assert.deepEqual(log, ["stopped"]);
 });
 

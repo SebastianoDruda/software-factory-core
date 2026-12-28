@@ -18,6 +18,7 @@ import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
 import { changesIn, removeCopy } from "../../../copy-changes.ts";
+import { inCopyTurn } from "../../../copy-turns.ts";
 import { runningIn } from "../../../running-in.ts";
 
 export const SWEEP_EVERY_MS = 60 * 60_000;
@@ -67,20 +68,33 @@ export async function sweepCopies(settings: SweepSettings): Promise<Swept> {
       swept.kept.push({ path, why: "a program is running in it" });
       continue;
     }
-    if (await changesIn(path)) {
-      swept.kept.push({ path, why: "it has changes not committed" });
-      continue;
-    }
-    try {
-      // Git itself refuses a copy that has changes (packages apart).
-      await removeCopy(settings.source, path);
-      swept.removed.push(path);
-    } catch (error) {
-      swept.kept.push({ path, why: messageOf(error) });
-    }
+    const why = await inCopyTurn(path, () =>
+      takenAway(settings.source, path, branch),
+    );
+    if (why === null) swept.removed.push(path);
+    else swept.kept.push({ path, why });
   }
   await run("git", ["-C", settings.source, "worktree", "prune"]);
   return swept;
+}
+
+// Why the copy stays; null once it is gone.
+async function takenAway(
+  source: string,
+  path: string,
+  branch: string,
+): Promise<string | null> {
+  try {
+    // Something may have taken it up since the look: the next upgrade does.
+    const now = await run("git", ["-C", path, "branch", "--show-current"]);
+    if (now.trim() !== branch) return "it is used for another branch now";
+    if (await changesIn(path)) return "it has changes not committed";
+    // Git itself refuses a copy that has changes (packages apart).
+    await removeCopy(source, path);
+    return null;
+  } catch (error) {
+    return messageOf(error);
+  }
 }
 
 export async function listed(source: string): Promise<Listed[]> {

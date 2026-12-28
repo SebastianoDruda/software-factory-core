@@ -16,7 +16,7 @@ import { aHome, aProject, hub } from "./hub-helpers.ts";
 
 const TICKET = /#let-in=(.+)$/;
 
-async function started(opens = true) {
+async function started(opens = true, knows?: () => Promise<boolean>) {
   const home = aHome();
   const shop = aProject("shop", ["Add a gift wrap option"]);
   const opened: string[] = [];
@@ -25,6 +25,7 @@ async function started(opens = true) {
       opened.push(address);
       return Promise.resolve(opens);
     },
+    ...(knows ? { knows } : {}),
   });
   const kobble = await hub({
     home,
@@ -95,6 +96,19 @@ test("without the ticket, or from another web page, nobody gets the key", async 
   assert.deepEqual((await ask("/api/page/open", page, {})).said, {
     opened: false,
   });
+});
+
+test("the owner's own browser gets the key without a ticket", async () => {
+  const { ask, door, opened } = await started(true, () =>
+    Promise.resolve(true),
+  );
+  const page = { [PAGE_HEADER]: "1" };
+  assert.deepEqual((await ask("/api/page/let-in", page, {})).said, {
+    key: door.key(),
+  });
+  assert.deepEqual(opened, []);
+  // Another web page in that browser cannot send the header.
+  assert.equal((await ask("/api/page/let-in", {}, {})).status, 403);
 });
 
 // fetch does not let a test choose its Host; any other program can.

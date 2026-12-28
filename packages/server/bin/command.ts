@@ -10,7 +10,7 @@ import {
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
-import { cardCommand } from "../src/cards/command.ts";
+import { cardCommand, cardsHere } from "../src/cards/command.ts";
 import { kobbleCommand } from "../src/owner/command.ts";
 import { prototypeCommand } from "../src/prototypes/command.ts";
 import { topCommand } from "../src/top-commands.ts";
@@ -47,7 +47,12 @@ if (process.argv[2] === "prototype")
 
 // Help, the knowledge base's checks, and words that are no command: answered
 // here, then done (never taken for a folder to start the factory in).
-const answered = await topCommand(process.argv.slice(2));
+const answered = await topCommand(
+  process.argv.slice(2),
+  process.cwd(),
+  toWindow,
+  (from) => cardsHere(from, modules).cards,
+);
 if (answered !== null) process.exit(answered);
 
 // The project's factory, brought to this core's version: done, then exit.
