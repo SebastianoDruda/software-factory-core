@@ -16,9 +16,9 @@ Mimic is also told at the start which products the card changes, and whether eac
 - [x] The card's page names a changed product that was never started
 - [ ] A real Mimic reads the message and asks for the product
 
-  Not tried with the real AI: the factory running this card still has the old code. You will see it on the first card, after this is released, that changes only a service.
+  I did not try this with the real AI. It can be tried on the demo project, with a card that changes only a service.
 
 **Good to know**
 - If the pages themselves do not start, Mimic cannot ask for anything else in that round, as before. It is still told what the card changes.
-- The new tests, those for the code around them, lint, types, unused code, copy-paste and the docs-follow check pass. The full suite runs longer than a command may here, so I did not finish it.
+- After bringing in the latest main, the tests around starting products and trying cards (155), lint, types, format, unused code, copy-paste and the server's borders check pass. I did not run the full suite; Kobble runs it next.
 - Nothing for a company to do when upgrading.
