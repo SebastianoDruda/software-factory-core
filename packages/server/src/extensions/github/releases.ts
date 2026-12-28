@@ -11,6 +11,7 @@ import type {
 } from "../../code-host.ts";
 import { branchOf } from "../../cards/cards.ts";
 import { answer, type Cli } from "../../github-cli.ts";
+import { mergedFrom } from "./merged.ts";
 import { githubRuns } from "./release-runs.ts";
 
 type Json = <T>(args: string[]) => Promise<T>;
@@ -38,6 +39,12 @@ export function githubReleases(
       return lines(refs).map((ref) => ref.replace(/^refs\/tags\//, ""));
     },
     list: () => listed(json, repository),
+    releaseDates: async () =>
+      (await listed(json, repository))
+        .filter((one) => !one.draft && /^v\d+\.\d+\.\d+$/.test(one.tag))
+        .map((one) => one.date),
+    mergedFrom: async (day) =>
+      mergedFrom(json, repository, await baseBranch(), day),
     ...githubRuns(cli, repository, baseBranch),
     mergedSince: async (tag) =>
       mergedSince(gh, json, repository, await baseBranch(), tag),

@@ -280,3 +280,24 @@ export function fileOnBranch(
     TYPES[extname(path).toLowerCase()] ?? "text/plain; charset=utf-8";
   return { file, type };
 }
+
+// When each commit of the home's branches since a day was made, by its full
+// id (ISO times): a merge request's merge commit says when it was merged.
+export async function mergeDates(
+  home: string,
+  day: string,
+): Promise<Map<string, string>> {
+  const said = await answers(
+    home,
+    "log",
+    "--all",
+    `--since=${day}T00:00:00`,
+    "--format=%H %cI",
+  );
+  return new Map(
+    said
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => line.split(" ", 2) as [string, string]),
+  );
+}

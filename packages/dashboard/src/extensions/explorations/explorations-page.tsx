@@ -132,6 +132,7 @@ function exampleOf(e: TFunction): ExplorationRow {
     busy: null,
     making: null,
     planned: true,
+    handOff: null,
   };
 }
 

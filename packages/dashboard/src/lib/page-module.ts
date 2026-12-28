@@ -10,7 +10,7 @@ import type { TFunction } from "i18next";
 import type { ComponentType, ReactNode } from "react";
 
 import type { FactoryState } from "../api/client.ts";
-import type { HomeInput, WaitingItem } from "./home-view.ts";
+import type { HomeInput, WaitingItem, WaitingKind } from "./home-view.ts";
 import type { Page } from "./routes.ts";
 import type { SettingsTabName } from "./settings-tabs.ts";
 
@@ -91,11 +91,19 @@ export type ExtensionPage = {
   Dock?: ComponentType<DockProps>;
 };
 
+// What draws a row of Needs you, by the kind of thing that waits: each
+// extension brings the rows of its own kinds, with what their button does.
+export type WaitingRows = Partial<
+  Record<WaitingKind, ComponentType<Readonly<{ item: WaitingItem }>>>
+>;
+
 // What Home has read, for the blocks to draw from.
 export type HomeRead = {
   state: FactoryState;
   input: HomeInput;
+  // What Needs you lists, and the rows the installed extensions draw it with.
   waiting: WaitingItem[];
+  rows: WaitingRows;
 };
 
 // The blocks an extension brings to Home, each by its id.
@@ -118,6 +126,9 @@ export type PageModule = {
   // What it needs on this computer, shown on another extension's page.
   needs?: Partial<Record<Page, ComponentType<NeedProps>>>;
   blocks?: HomeBlocks;
+  waits?: WaitingRows;
+  // A button beside Home's title.
+  homeAction?: ComponentType;
   settings?: (words: TFunction) => SettingsSection[];
   // The field on the Docs page's design pages that starts a change to the
   // look or behaviour shown there.

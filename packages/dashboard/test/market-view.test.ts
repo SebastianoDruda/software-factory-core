@@ -44,7 +44,7 @@ const factory = addOn("factory", {
   slots: ["code", "tasks"],
   brings: {
     pages: ["build"],
-    blocks: ["status", "reviews"],
+    blocks: ["waiting", "factory"],
     kobolds: ["builder"],
     stages: ["build"],
   },
@@ -170,7 +170,7 @@ test("what an extension brings and needs, by name", () => {
   const thing = extensionThing(words, shell, all, factory);
   assert.deepEqual(thing.brings, [
     { label: "Page", names: ["Factory"] },
-    { label: "Home blocks", names: ["Product status", "Open reviews"] },
+    { label: "Home blocks", names: ["Needs you", "Factory"] },
     { label: "Stage", names: ["Factory"] },
     { label: "Kobold", names: ["Bolt"] },
   ]);

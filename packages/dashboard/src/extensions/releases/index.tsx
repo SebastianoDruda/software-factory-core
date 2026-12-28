@@ -9,6 +9,7 @@ import { releasesViewSchema } from "@/api/schemas/releases";
 import { useReport } from "@/lib/meet";
 import type { PageModule } from "@/lib/page-module";
 
+import { NextVersionWidget } from "./home-block";
 import { ReleasesPage } from "./releases-page";
 
 // Parcel: at work while it packs or looks.
@@ -39,4 +40,5 @@ export const releases: PageModule = {
       Watch,
     },
   ],
+  blocks: () => ({ version: <NextVersionWidget /> }),
 };
