@@ -112,11 +112,9 @@ export class WarmClaude {
       options.deny,
       options.allow,
       options.env,
-      options.shell,
+      // Its script too, written again here: what is secret may be new.
+      options.shell && [options.shell, shellScript(options.shell)],
     ]);
-    // A session kept open runs its commands through the same script, written
-    // again with what is secret and whose worktrees there are now.
-    if (options.shell) shellScript(options.shell);
     let open = this.open.get(id);
     if (open && (open.closed || open.key !== key || open.turn)) {
       this.close(id, "Another turn asked for other settings");

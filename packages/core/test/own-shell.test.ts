@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { GIT } from "@software-factory/knowledge-base";
+
 import { claudeArgs } from "../src/agents/claude.ts";
 import { restrictedProfile } from "../src/agents/codex-limits.ts";
 import {
@@ -32,7 +34,7 @@ const project = join(at, "shop");
 const allCopies = join(at, "shop-prototypes");
 const copies = join(allCopies, "X-1");
 const git = (folder: string, ...args: string[]) =>
-  execFileSync("git", ["-C", folder, ...args], { encoding: "utf8" });
+  execFileSync(GIT, ["-C", folder, ...args], { encoding: "utf8" });
 
 mkdirSync(project);
 mkdirSync(copies, { recursive: true });
@@ -71,7 +73,7 @@ test("the project and other copies are read, its own copy and branches written, 
   assert.equal(env.GH_TOKEN, "kobble-may-not");
   assert.equal(env.FACTORY_OUTSIDE, "made-up");
   assert.ok(seatbelt(limits).includes(`(subpath ${JSON.stringify(project)})`));
-  assert.equal(bubblewrap(limits)[0], "bwrap");
+  assert.match(bubblewrap(limits)[0] ?? "", /bwrap$/);
 });
 
 test("Claude Code gets every command through the script, unjudged, and may wait; Codex gets the same limits with the network", () => {

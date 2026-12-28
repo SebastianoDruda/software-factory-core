@@ -19,7 +19,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { join, resolve, sep } from "node:path";
+
+import { GIT } from "@software-factory/knowledge-base";
 
 import { kobbleHome } from "../projects/home.ts";
 
@@ -46,16 +48,23 @@ export type ShellLimits = {
   hidden: string[];
 };
 
+const SEATBELT = "/usr/bin/sandbox-exec";
+// Where a distribution installs bubblewrap.
+const BUBBLEWRAP = [
+  "/usr/bin/bwrap",
+  "/bin/bwrap",
+  "/usr/local/bin/bwrap",
+].find((file) => existsSync(file));
+
 let held: boolean | undefined;
 
 // Whether this computer can hold those limits.
 export function shellHolds(): boolean {
   if (held === undefined) {
-    if (process.platform === "darwin")
-      held = existsSync("/usr/bin/sandbox-exec");
-    else if (process.platform === "linux")
+    if (process.platform === "darwin") held = existsSync(SEATBELT);
+    else if (process.platform === "linux" && BUBBLEWRAP)
       held =
-        spawnSync("bwrap", ["--bind", "/", "/", "true"], { timeout: 10_000 })
+        spawnSync(BUBBLEWRAP, ["--bind", "/", "/", "true"], { timeout: 10_000 })
           .status === 0;
     else held = false;
   }
@@ -71,7 +80,7 @@ const within = (path: string, folder: string) =>
 // The repository's own folder, also for a project that is itself a worktree.
 function gitFolder(project: string): string | null {
   const asked = spawnSync(
-    "git",
+    GIT,
     ["-C", project, "rev-parse", "--git-common-dir"],
     { encoding: "utf8" },
   );
@@ -87,11 +96,7 @@ function gitPlaces(shell: OwnShell, git: string) {
     join(git, "refs", "heads", shell.branches),
     join(git, "logs", "refs", "heads", shell.branches),
   ];
-  const writable = [
-    join(git, "objects"),
-    join(git, "worktrees"),
-    ...branches,
-  ];
+  const writable = [join(git, "objects"), join(git, "worktrees"), ...branches];
   for (const folder of writable) mkdirSync(folder, { recursive: true });
   const worktrees = join(git, "worktrees");
   const copies = real(shell.copies);
@@ -111,14 +116,24 @@ function gitPlaces(shell: OwnShell, git: string) {
 // everybody with the code has them).
 function envFiles(folder: string): string[] {
   const listed = spawnSync(
-    "git",
-    ["-C", folder, "ls-files", "-z", "--others", "--", ":(glob)**/.env*"],
+    GIT,
+    [
+      "-C",
+      folder,
+      "ls-files",
+      "-z",
+      "--others",
+      // Installed packages are not walked: it would take seconds each turn.
+      "--exclude=node_modules/",
+      "--",
+      ":(glob)**/.env*",
+    ],
     { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   );
   if (listed.status !== 0) return [];
   return listed.stdout
     .split("\0")
-    .filter((file) => file && !file.split("/").includes("node_modules"))
+    .filter(Boolean)
     .map((file) => join(folder, file));
 }
 
@@ -199,7 +214,7 @@ export function bubblewrap(limits: ShellLimits): string[] {
   const bind = (kind: string, paths: string[]) =>
     paths.flatMap((path) => [kind, path, path]);
   return [
-    "bwrap",
+    BUBBLEWRAP ?? "bwrap",
     "--bind",
     "/",
     "/",
@@ -220,12 +235,11 @@ export function bubblewrap(limits: ShellLimits): string[] {
 
 // macOS's sandbox: the last rule that fits wins.
 export function seatbelt(limits: ShellLimits): string {
-  const rule = (verb: string, what: string, paths: string[]) =>
-    paths.length === 0
-      ? []
-      : [
-          `(${verb} ${what} ${paths.map((path) => `(subpath ${JSON.stringify(path)})`).join(" ")})`,
-        ];
+  const rule = (verb: string, what: string, paths: string[]) => {
+    if (paths.length === 0) return [];
+    const where = paths.map((path) => `(subpath ${JSON.stringify(path)})`);
+    return [`(${verb} ${what} ${where.join(" ")})`];
+  };
   return [
     "(version 1)",
     "(allow default)",
@@ -250,7 +264,7 @@ export function shellScript(shell: OwnShell): string {
   const file = join(folder, `${key}.sh`);
   const inside =
     process.platform === "darwin"
-      ? ["/usr/bin/sandbox-exec", "-p", seatbelt(limits)]
+      ? [SEATBELT, "-p", seatbelt(limits)]
       : bubblewrap(limits);
   const script = [
     "#!/bin/bash",
@@ -265,4 +279,3 @@ export function shellScript(shell: OwnShell): string {
   renameSync(temp, file);
   return file;
 }
-
