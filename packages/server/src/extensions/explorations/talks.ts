@@ -289,6 +289,7 @@ export class ExplorationTalks {
         situations: situationsNote(this.options.worlds.situationsOf(id)),
         ourWay: [...ownPagesNow(this.options.root ?? ""), ...memory.words],
         ...(spokenIn ? { spokenIn } : {}),
+        first: !talk.messages.some((one) => one.from === "coach"),
       },
     );
     const answered = await talk.answer(prompt, spokenIn, {

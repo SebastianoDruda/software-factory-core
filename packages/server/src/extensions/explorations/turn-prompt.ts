@@ -39,9 +39,11 @@ export function turnPrompt(
     situations: string;
     ourWay: string[];
     spokenIn?: string;
+    // Doodle has not answered in this exploration yet.
+    first?: boolean;
   },
 ): string {
-  const { making, notStarting, situations, ourWay, spokenIn } = now;
+  const { making, notStarting, situations, ourWay, spokenIn, first } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, expert } = since;
@@ -58,12 +60,23 @@ export function turnPrompt(
     boardText(exploration, store.board(id)),
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
+    ...(first ? foundCard(exploration.foundCard) : []),
     `(${planReading(store, id)})`,
     ...ourWay,
     "",
     "(Think it through as your guide says, update the board and the plan, then answer in one or two short sentences, always in words and after the work; a question goes in the question box, last.)",
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
+}
+
+// The card Sieve found about the same, when the exploration came from
+// Signals: Sieve can be wrong, and the card may be done by now.
+function foundCard(number: number | undefined): string[] {
+  return number
+    ? [
+        `(Sieve found a card about the same: #${String(number)}. Read it with team_cards, and name it in this answer if it still holds.)`,
+      ]
+    : [];
 }
 
 function sinceLines(words: string[], who: string): string[] {

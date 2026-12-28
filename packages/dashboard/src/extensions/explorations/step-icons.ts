@@ -24,6 +24,7 @@ const ICONS: Record<string, LucideIcon> = {
   look: Eye,
   look_at_prototype: Eye,
   point_at: Eye,
+  team_cards: StickyNote,
   draw: PenLine,
   redraw: PenLine,
   draw_failed: PenLine,
