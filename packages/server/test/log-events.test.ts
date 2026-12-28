@@ -108,7 +108,7 @@ async function merges(run: () => Promise<Record<string, never>>) {
   await setImmediate();
 }
 
-// An upgrade whose checks met a test file that aborts Node once.
+// An upgrade whose checks met a test file whose Node dies once.
 async function upgradePastCrash() {
   const where = crashProject({
     tests: (marker) => ({ "a.test.js": aborting(marker("a"), 1) }),

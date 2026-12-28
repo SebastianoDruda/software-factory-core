@@ -49,7 +49,7 @@ const crashing = (times: number): CrashProject["tests"] => {
   });
 };
 
-test("a test file that aborts Node once: it passes alone and the pull request opens", async () => {
+test("a test file that kills Node once: it passes alone and the pull request opens", async () => {
   const where = project({ tests: crashing(1) });
   assert.equal(await upgrade(where), null);
   assert.deepEqual(where.opened, ["kobble/upgrade-0.12.0"]);

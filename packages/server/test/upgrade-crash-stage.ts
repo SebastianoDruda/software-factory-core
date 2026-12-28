@@ -17,16 +17,16 @@ const LEFTHOOK = resolve(
   import.meta.dirname,
   "../../../node_modules/.bin/lefthook",
 );
-// A test run inside a test run would answer to the outer one; and the
-// deliberate abort leaves no core dump on this computer.
-const NODE_TEST =
-  "ulimit -c 0; env -u NODE_TEST_CONTEXT node --test --test-reporter=spec";
+// A test run inside a test run would answer to the outer one.
+const NODE_TEST = "env -u NODE_TEST_CONTEXT node --test --test-reporter=spec";
 
-// A test file that aborts Node the first `times` times it runs.
+// A test file whose Node dies the first `times` times it runs, as in an
+// abort; killed outright, so no run of the tests adds a crash to the
+// computer's list of core dumps.
 export function aborting(marker: string, times: number): string {
   return `const { appendFileSync, readFileSync } = require("node:fs");
 appendFileSync(${JSON.stringify(marker)}, "x");
-if (readFileSync(${JSON.stringify(marker)}, "utf8").length <= ${String(times)}) process.abort();
+if (readFileSync(${JSON.stringify(marker)}, "utf8").length <= ${String(times)}) process.kill(process.pid, "SIGKILL");
 require("node:test").test("waits", () => {});
 `;
 }
