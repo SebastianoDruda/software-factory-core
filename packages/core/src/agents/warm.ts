@@ -14,7 +14,7 @@ import { describeEvent } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
-import { shellScript } from "./own-shell.ts";
+import { shellNow } from "./own-shell.ts";
 import { begun, ended, failedWhy, userLine } from "./warm-lines.ts";
 import {
   addsText,
@@ -113,7 +113,7 @@ export class WarmClaude {
       options.allow,
       options.env,
       // Its script too, written again here: what is secret may be new.
-      options.shell && [options.shell, shellScript(options.shell)],
+      options.shell && shellNow(options.shell),
     ]);
     let open = this.open.get(id);
     if (open && (open.closed || open.key !== key || open.turn)) {

@@ -149,7 +149,9 @@ function gitPlaces(shell: OwnShell, git: string) {
         !within(resolve(folder, readFileSync(file, "utf8").trim()), copies)
       );
     });
-  return { writable, kept };
+  // A commit writes new objects only: the packed history stays as it is.
+  const packed = [join(git, "objects", "pack"), join(git, "objects", "info")];
+  return { writable, kept: [...kept, ...packed.filter(existsSync)] };
 }
 
 // The `.env` files git does not keep (the ones it keeps hold no secret:
@@ -331,3 +333,10 @@ export function shellScript(shell: OwnShell): string {
   renameSync(temp, file);
   return file;
 }
+
+// What a session was started with: it starts again when that changed.
+export const shellNow = (shell: OwnShell) => [
+  shell,
+  shellScript(shell),
+  shellLimits(shell).hidden,
+];

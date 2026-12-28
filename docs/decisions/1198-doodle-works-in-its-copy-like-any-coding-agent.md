@@ -57,6 +57,8 @@ Everything else is free, waiting with `sleep` too.
   Doodle keeps the old list of commands; a macOS sandbox is added once it can
   be tried on a Mac.
 - Bad: Doodle cannot use Docker, the desktop session or a global install.
+- Bad: a commit needs the project's object store, so a script could delete the
+  commits not yet packed. The packed history is only read.
 - Bad: the network is shared, so it reaches what listens on this computer,
   Kobble's own buttons among it, and sockets without a file.
 - Bad: code it writes in its copy is run outside when Kobble starts or commits

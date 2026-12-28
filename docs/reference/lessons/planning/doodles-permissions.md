@@ -23,7 +23,12 @@
   editing the project also refuses `cd <copy> && echo >> file`, as Claude Code
   reads the redirect from the project's folder: with a shell of its own, the
   `write-guard` hook keeps Edit and Write to their places instead.
-- **Git in a worktree writes into the project's repository.** Objects, the
+- **The reading tools run outside the shell.** What the shell hides, Claude
+  Code's Read and Grep still read: a `PreToolUse` `allow` had them return the
+  factory's tokens. Keep: every hidden path is also a `Read` deny rule
+  (`claude.ts`).
+- **Git in a worktree writes into the project's repository.** Objects (never
+  the packed history, so recent commits are all a script could delete), the
   copy's branch and `.git/worktrees/` are writable; the rest is read. Git then
   prints that it cannot lock `packed-refs` after some commits; the commit is
   made all the same.

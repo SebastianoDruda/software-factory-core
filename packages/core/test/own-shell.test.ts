@@ -70,8 +70,12 @@ test("the project and other copies are read, its own copy and branches written, 
   );
   assert.ok(!limits.writable.includes(join(project, ".git")));
   assert.ok(limits.readOnly.includes(limits.folders.all));
-  // The other worktree stays as it is; its own does not.
-  assert.deepEqual(limits.kept, [join(project, ".git/worktrees/X-2")]);
+  // The other worktree and the packed history stay; its own worktree does not.
+  assert.deepEqual(limits.kept, [
+    join(project, ".git/worktrees/X-2"),
+    join(project, ".git/objects/pack"),
+    join(project, ".git/objects/info"),
+  ]);
   assert.ok(limits.hidden.includes(join(project, ".env")));
   const env = shellEnv(shell, "/tmp");
   assert.equal(env.GH_TOKEN, "kobble-may-not");
@@ -80,6 +84,7 @@ test("the project and other copies are read, its own copy and branches written, 
 });
 
 test("Claude Code gets every command through the script, unjudged, and may wait; Codex gets the same limits with the network", () => {
+  mkdirSync(join(at, "home", "trying"), { recursive: true });
   const run = {
     cwd: project,
     prompt: "",
@@ -98,6 +103,9 @@ test("Claude Code gets every command through the script, unjudged, and may wait;
   assert.ok(!refused.includes("Bash(sleep *)"));
   assert.ok(!refused.some((rule) => rule.startsWith(`Edit(/${project}`)));
   assert.ok(claudeArgs(run).includes("Bash(sleep *)"));
+  // The reading tools run outside the shell: they are refused what it hides.
+  assert.ok(refused.includes(`Read(/${join(project, ".env")})`));
+  assert.ok(refused.includes(`Read(/${join(at, "home", "trying")}/**)`));
 
   const codex = restrictedProfile("codex", { ...run, shell });
   const profile = codex?.config.permissions["factory-restricted"];
@@ -129,6 +137,7 @@ test(
       `node -e "require('fs').writeFileSync('a.txt','x')"`,
       "sh -c 'rm a.txt'",
       "git branch evil",
+      "touch .git/objects/pack/x",
       "git commit --allow-empty -m evil",
       `git -C ${copies}/a push https://example.invalid/x.git HEAD`,
       "test -s .env",

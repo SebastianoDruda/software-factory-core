@@ -1,11 +1,17 @@
 // How the factory runs Claude Code unattended in a working copy: the
 // settings of one run (one turn of a conversation) for any agent.
 
+import { statSync } from "node:fs";
 import { extname, join } from "node:path";
 
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
-import { type OwnShell, shellFolders, shellScript } from "./own-shell.ts";
+import {
+  type OwnShell,
+  shellFolders,
+  shellLimits,
+  shellScript,
+} from "./own-shell.ts";
 
 // What no agent may do. The factory's programs own every GitHub write, so it
 // may not push or use gh.
@@ -235,13 +241,21 @@ function mcpArgs(servers: Mcp[]) {
 function disallowedFor(options: RunOptions): string[] {
   const deny = [
     ...DISALLOWED,
-    ...(options.shell ? [] : NO_SLEEPING),
+    ...(options.shell ? hiddenRules(options.shell) : NO_SLEEPING),
     ...(options.deny ?? []),
   ];
   if (!options.readOnly) return deny;
   if (guards(options)) return [...deny, "NotebookEdit"];
   if (!options.editFolder) return [...deny, ...READ_ONLY];
   return [...deny, "NotebookEdit", `Edit(/${options.cwd}/**)`];
+}
+
+// What a shell of its own does not have, Claude Code's reading tools (which
+// run outside it) do not read either.
+function hiddenRules(shell: OwnShell): string[] {
+  return shellLimits(shell).hidden.map(
+    (path) => `Read(/${path}${statSync(path).isDirectory() ? "/**" : ""})`,
+  );
 }
 
 // An agent that only reads, but writes some places in its copy. With a shell
