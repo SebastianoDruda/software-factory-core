@@ -10,6 +10,7 @@ import {
   type Product,
 } from "@software-factory/core";
 
+import { passedOver } from "../../../log/passed-over.ts";
 import { changedFiles, changedSince } from "./checks.ts";
 import { isStartable } from "./copy-ports.ts";
 import { copyParts, type Started } from "./copy-servers.ts";
@@ -44,7 +45,13 @@ export async function changeOf(
   let judged = changed;
   // Looked at again: what was seen before and not changed since still holds.
   if (tried?.stale) {
-    const since = await changedSince(copy, tried.at).catch(() => null);
+    const since = await changedSince(copy, tried.at).catch((error: unknown) => {
+      // Without it, every changed product is judged again.
+      passedOver("What changed since the last try could not be read", {
+        card: card.number,
+      })(error);
+      return null;
+    });
     if (since) {
       const again = among(since);
       const before = untriedOn(pageText(copy, card.number));
