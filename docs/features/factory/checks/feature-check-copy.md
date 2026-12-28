@@ -2,12 +2,11 @@
 
 [Knowledge base](../../../index.md) · [Features](../../index.md) · [Mimic tries it, the step](feature-check.md)
 
-**Type:** Reference · Answers: what does Mimic's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the real AI), and when is the AI real?
+**Type:** Reference · Answers: what does Mimic's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the AI)?
 
 Mimic's copy does not get your settings files, and reaches no outside service
 with your keys. What needs a key or an outside
-account is made up (a stand-in), unless you set up an entry only for trying. The
-AI is made up too, until how it behaves is what is tried.
+account is made up (a stand-in), unless you set up an entry only for trying.
 
 ## Stand-ins
 
@@ -33,18 +32,15 @@ the login and signs in on the product's real sign-in page.
 When the card's feature sits behind sign-in and the product has no made-up login,
 Bolt adds one in the same card and pull request.
 
-## The real AI
+## The AI
 
-A pretend AI answers what it was told to, so it can never show what the real one
-does. When how the AI behaves is what a card promises, Mimic switches the real
-one on for that one copy ([the switch](../copies/closed-copies.md#the-ai)) and
-restarts the product.
+An AI feature answers for real, as for a user
+([closed copies](../copies/closed-copies.md)).
 
 - A product says which AI its copy can reach without a key of its own, and how
   to bring it into a situation that shows a feature.
 - Mimic is told this for every product the factory started, a server behind a
   page too.
-- No AI run for a card that does not touch the AI.
 - A usage limit or an unreachable Claude pauses the card as for any run.
 
 Kobble's own server declares it for its demo project
@@ -79,14 +75,14 @@ A product may also say how a situation is made for the **Try it** button
 
 ## For agents
 
-| What                                            | Where                                                            |
-| ----------------------------------------------- | ---------------------------------------------------------------- |
-| Starting a copy's products with stand-ins       | `packages/server/src/extensions/factory/builder/copy-servers.ts` |
-| What the prompt says about them and the real AI | `builder/copy-stand-ins.ts`                                      |
-| Entries only for trying                         | `builder/copy-trying.ts`                                         |
-| The built version and its check                 | `builder/try-built.ts`                                           |
-| Closing the copy, the AI's switch               | `packages/server/src/outside/closed-copy.ts`                     |
-| A product's own stand-ins (backend starter)     | `packages/kits/starters/nestjs-backend/src/outside/`             |
+| What                                        | Where                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| Starting a copy's products with stand-ins   | `packages/server/src/extensions/factory/builder/copy-servers.ts` |
+| What the prompt says about them and the AI  | `builder/copy-stand-ins.ts`                                      |
+| Entries only for trying                     | `builder/copy-trying.ts`                                         |
+| The built version and its check             | `builder/try-built.ts`                                           |
+| Closing the copy                            | `packages/server/src/outside/closed-copy.ts`                     |
+| A product's own stand-ins (backend starter) | `packages/kits/starters/nestjs-backend/src/outside/`             |
 
 - The fields are in a product's `product.json`: `standIns` (`about`, `env` with
   `{copy}` filled in, `signIn` with `user` and `password`), `realAi` (`about`,

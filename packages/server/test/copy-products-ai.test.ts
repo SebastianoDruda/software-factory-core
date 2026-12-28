@@ -8,7 +8,7 @@ import { productsSection } from "../src/extensions/factory/builder/copy-products
 import { available, copyWithShop } from "./copy-with-shop.ts";
 
 // What the feature check is told its copy has where the owner's keys are
-// missing: stand-ins for the outside world, and the real AI (#649).
+// missing: stand-ins for the outside world, and how to try its AI (#649).
 
 // A product declares how its stand-ins are switched on; the factory turns
 // them on for the feature check's copy only.
@@ -92,7 +92,7 @@ test("the check is given the stand-in sign-in to use, and never to make an accou
   assert.doesNotMatch(productsSection(copy, available, started), /sign-in/i);
 });
 
-test("the check is told when a product's copy has the real AI, and how to bring it into a situation", () => {
+test("the check is told how to bring a product's AI into a situation", () => {
   const copy = copyWithShop();
   writeFileSync(
     join(copy, "shop", "product.json"),
@@ -112,22 +112,24 @@ test("the check is told when a product's copy has the real AI, and how to bring 
     { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
   ];
   const running = productsSection(copy, available, started);
-  assert.match(running, /The AI is made up in your copy/);
-  assert.ok(running.includes(join(copy, "factory", "scratch", "real-ai")));
+  assert.match(running, /How to try the AI in these products/);
   assert.match(running, /The assistant is the computer's own claude\./);
   assert.ok(
     running.includes(
       `Open an exploration and write a first message; the project is ${copy}-demo.`,
     ),
   );
-  // The stand-in beside it is still told, and the AI is no longer one of them.
+  // The stand-in beside it is still told.
   assert.match(running, /The code host is a fake board\./);
   // Not for a product the factory did not start, nor for one that says nothing.
-  assert.doesNotMatch(productsSection(copy, available), /real AI/);
-  assert.doesNotMatch(productsSection(copy, available, []), /real AI/);
+  assert.doesNotMatch(productsSection(copy, available), /How to try the AI/);
+  assert.doesNotMatch(
+    productsSection(copy, available, []),
+    /How to try the AI/,
+  );
   assert.doesNotMatch(
     productsSection(copyWithShop(), available, started),
-    /real AI/,
+    /How to try the AI/,
   );
 });
 

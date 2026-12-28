@@ -8,7 +8,7 @@
   proven for it, while the demo project reaches the computer's signed-in
   `claude`. Keep: before saying something cannot be reached, try it in the
   copy; a product that can says so in `realAi`
-  ([the real AI](../../features/factory/checks/feature-check-copy.md#the-real-ai),
+  ([the AI](../../features/factory/checks/feature-check-copy.md#the-ai),
   [card 649](../../../factory/runs/issue-649-feature-check-real-ai.md)).
 - **Never make an account.** An account made in a copy is data no one asked for
   and may be a real one. Keep: the line stays open and says how a person can

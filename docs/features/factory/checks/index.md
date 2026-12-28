@@ -19,7 +19,7 @@
   from, and what happens to Mimic when there is none?
 - [What Mimic's copy has instead of keys](feature-check-copy.md): what does
   Mimic's copy have where the owner's keys and accounts are missing (stand-ins
-  for the outside world, the real AI), and when is the AI real?
+  for the outside world, the AI)?
 - [Try it: a card in Review, tried with one press](try-it.md): how does the
   owner try a card's version before merging, also on their phone, what does the
   factory make for them, and when does it stop?

@@ -1,7 +1,7 @@
 // "Try it" on a card in Review: the card's own branch started in a copy of
-// its own, with the demo's data, the stand-ins and the real AI, the way the
-// feature check starts its copy (copy-servers.ts: no second way to start a
-// product), and kept running until the owner decides or an hour passes unused.
+// its own, with the demo's data and the stand-ins, the way the feature check
+// starts its copy (copy-servers.ts: no second way to start a product), and
+// kept running until the owner decides or an hour passes unused.
 // Pressed again, it opens the same one. The owner's own app, projects and
 // data are never touched: the copy has its own folder, ports and home folder.
 
@@ -23,7 +23,7 @@ import {
 } from "../builder/copy-servers.ts";
 import { isScreen } from "../builder/copy-ports.ts";
 import { shellWithin } from "../../../checks/shell.ts";
-import { makeTryCopy, removeTryCopy, switchAiOn } from "./copy.ts";
+import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { phoneSettings } from "./phone-settings.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { whyNot } from "./why-not.ts";
@@ -256,7 +256,6 @@ export class TryIts {
     if (isCancelled(entry)) return;
     entry.view.commit = copy.commit;
     this.step(number, entry, "start");
-    switchAiOn(copy.folder, number);
     const network = (this.options.network ?? thisNetwork)();
     const parts = phoneSettings(
       copy.folder,
