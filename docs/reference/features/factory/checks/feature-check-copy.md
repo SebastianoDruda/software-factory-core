@@ -75,14 +75,14 @@ A product may also say how a situation is made for the **Try it** button
 
 ## For agents
 
-| What                                            | Where                                                            |
-| ----------------------------------------------- | ---------------------------------------------------------------- |
-| Starting a copy's products with stand-ins       | `packages/server/src/extensions/factory/builder/copy-servers.ts` |
-| What the prompt says about them and the AI      | `builder/copy-stand-ins.ts`                                      |
-| Entries only for trying                         | `builder/copy-trying.ts`                                         |
-| The built version and its check                 | `builder/try-built.ts`                                           |
-| Closing the copy                                | `packages/server/src/outside/closed-copy.ts`                     |
-| A product's own stand-ins (backend starter)     | `packages/kits/starters/nestjs-backend/src/outside/`             |
+| What                                        | Where                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------- |
+| Starting a copy's products with stand-ins   | `packages/server/src/extensions/factory/builder/copy-servers.ts` |
+| What the prompt says about them and the AI  | `builder/copy-stand-ins.ts`                                      |
+| Entries only for trying                     | `builder/copy-trying.ts`                                         |
+| The built version and its check             | `builder/try-built.ts`                                           |
+| Closing the copy                            | `packages/server/src/outside/closed-copy.ts`                     |
+| A product's own stand-ins (backend starter) | `packages/kits/starters/nestjs-backend/src/outside/`             |
 
 - The fields are in a product's `product.json`: `standIns` (`about`, `env` with
   `{copy}` filled in, `signIn` with `user` and `password`), `realAi` (`about`,
