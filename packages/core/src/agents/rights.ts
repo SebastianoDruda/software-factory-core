@@ -1,0 +1,68 @@
+// What an agent may do and what is protected, written once and turned into
+// the settings of each program: Claude Code's permission rules (claude.ts)
+// and Codex's sandbox, switches and hook (codex-limits.ts,
+// codex-command-guard.ts). A rule added here reaches both.
+
+import type { RunOptions } from "./claude.ts";
+
+// The commands no agent runs. The factory's programs own every GitHub write.
+const REFUSED_COMMANDS = [
+  "gh *",
+  "gh",
+  "git push *",
+  "git push",
+  // Also with the folder named first (`git -C <folder> push`).
+  "git -C * push *",
+  "git -C * push",
+];
+
+// What no agent may do, as Claude Code's rules. The test accounts' keys the
+// owner set up for trying (the server's trial-values.ts) are read by the
+// products, by no agent.
+export const DISALLOWED = [
+  ...REFUSED_COMMANDS.map((command) => `Bash(${command})`),
+  "PowerShell(gh *)",
+  "PowerShell(git push *)",
+  "Read(~/.software-factory/trying/**)",
+];
+
+// The tools that change files.
+export const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
+
+// The commands this run refuses, as the words of a rule ("git commit:*").
+export function refusedCommandRules(options: RunOptions): string[] {
+  return [...DISALLOWED, ...(options.deny ?? [])].flatMap((rule) => {
+    const command = /^Bash\((.*)\)$/s.exec(rule)?.[1];
+    return command === undefined ? [] : [command];
+  });
+}
+
+// Whether the run is kept from `.env` files.
+export const keptFromEnv = (options: RunOptions): boolean =>
+  Boolean(options.deny?.some((rule) => /^Read\(.*\.env/.test(rule)));
+
+export type Access = {
+  // It runs commands.
+  shell: boolean;
+  // It opens and searches files.
+  reads: boolean;
+  // It changes files with its editing tools.
+  writes: boolean;
+  // It searches the web and reads pages.
+  web: boolean;
+  // Nothing is left out: helpers of its own too.
+  everything: boolean;
+};
+
+// An agent has only the tools it is given; one given no list has them all.
+export function accessOf({ tools }: Pick<RunOptions, "tools">): Access {
+  const has = (...names: string[]) =>
+    !tools || names.some((name) => tools.includes(name));
+  return {
+    shell: has("Bash", "PowerShell"),
+    reads: has("Read", "Grep", "Glob"),
+    writes: has(...READ_ONLY),
+    web: has("WebSearch", "WebFetch"),
+    everything: !tools,
+  };
+}

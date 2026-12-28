@@ -1,0 +1,133 @@
+// The card commands of a Codex builder. Its sandbox hides what signs in to
+// GitHub, so `software-factory card …` run there cannot reach the board: it
+// asks here instead, and Kobble, outside the sandbox, runs it. Only what a
+// builder's guide asks of it: reading cards and filing one.
+
+import { randomUUID } from "node:crypto";
+import { existsSync, realpathSync } from "node:fs";
+import { createServer, type IncomingMessage } from "node:http";
+import type { AddressInfo } from "node:net";
+import { resolve, sep } from "node:path";
+
+import { type Claude, logEvent, whereOf } from "@software-factory/core";
+
+export const CARD_DOOR = "FACTORY_CARD_DOOR";
+
+const VERBS = new Set(["list", "show", "new"]);
+
+export type CardRun = (
+  args: string[],
+  cwd: string,
+  out: (line: string) => void,
+) => Promise<number>;
+
+// Why the command is not run for it; null when it is. A file it names must
+// be in its own copy: Kobble reads it, and would read what the agent cannot.
+export function doorRefuses(args: string[], cwd: string): string | null {
+  if (!VERBS.has(args[0] ?? ""))
+    return "Only `card list`, `card show` and `card new` can be run here: Kobble moves and changes cards itself.";
+  const at = args.findIndex((arg) => /^--(body|plan)-file(=|$)/.test(arg));
+  if (at < 0) return null;
+  const named = args[at] ?? "";
+  const file = named.includes("=")
+    ? named.slice(named.indexOf("=") + 1)
+    : (args[at + 1] ?? "");
+  const path = resolve(cwd, file);
+  const inside =
+    existsSync(path) &&
+    realpathSync(path).startsWith(realpathSync(cwd) + sep) &&
+    !/(^|[\\/])\.env/.test(realpathSync(path));
+  return inside ? null : "The file of a card's words must be in your own copy.";
+}
+
+async function bodyOf(request: IncomingMessage): Promise<string> {
+  let body = "";
+  for await (const part of request) body += String(part);
+  return body;
+}
+
+async function openDoor(run: CardRun, cwd: string) {
+  const token = randomUUID();
+  const server = createServer((request, response) => {
+    void (async () => {
+      if (request.headers.authorization !== `Bearer ${token}`) {
+        response.writeHead(403).end();
+        return;
+      }
+      const lines: string[] = [];
+      const out = (line: string) => lines.push(line);
+      const { args } = JSON.parse(await bodyOf(request)) as { args: string[] };
+      const refused = doorRefuses(args, cwd);
+      if (refused) out(refused);
+      const code = refused ? 1 : await run(args, cwd, out);
+      response
+        .writeHead(200, { "content-type": "application/json" })
+        .end(JSON.stringify({ code, lines }));
+    })().catch((error: unknown) => {
+      logEvent({
+        what: "agent.card-failed",
+        why: `A builder's card command failed: ${String(error)}`,
+        ...whereOf(cwd),
+      });
+      response.writeHead(500).end();
+    });
+  });
+  await new Promise<void>((ready) => server.listen(0, "127.0.0.1", ready));
+  const { port } = server.address() as AddressInfo;
+  return {
+    env: { [CARD_DOOR]: `http://127.0.0.1:${String(port)}/${token}` },
+    close: () => {
+      server.close();
+      server.closeAllConnections();
+    },
+  };
+}
+
+// Codex with the door open while a builder's turn runs.
+export function withCardDoor<T extends Claude>(codex: T, run: CardRun): T {
+  return new Proxy(codex, {
+    get(target, key) {
+      if (key === "run")
+        return async (options: Parameters<Claude["run"]>[0]) => {
+          if (!options.codexFullAccess) return target.run(options);
+          const door = await openDoor(run, options.cwd);
+          try {
+            return await target.run({
+              ...options,
+              env: { ...options.env, ...door.env },
+            });
+          } finally {
+            door.close();
+          }
+        };
+      const value: unknown = Reflect.get(target, key);
+      return typeof value === "function"
+        ? (value.bind(target) as unknown)
+        : value;
+    },
+  });
+}
+
+// The command's side: asks the door, prints what it says.
+export async function askDoor(
+  door: string,
+  args: string[],
+  out: (line: string) => void,
+): Promise<number> {
+  const at = door.lastIndexOf("/");
+  const response = await fetch(door.slice(0, at), {
+    method: "POST",
+    headers: { authorization: `Bearer ${door.slice(at + 1)}` },
+    body: JSON.stringify({ args }),
+  });
+  if (!response.ok) {
+    out("Kobble could not run the card command: its log says why.");
+    return 1;
+  }
+  const { code, lines } = (await response.json()) as {
+    code: number;
+    lines: string[];
+  };
+  for (const line of lines) out(line);
+  return code;
+}

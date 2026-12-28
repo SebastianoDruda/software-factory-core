@@ -18,7 +18,7 @@ export function guards(options: RunOptions): boolean {
 
 // The command of a hook that is one of these files (compiled to .js in a
 // release).
-function hookCommand(script: string, words: string[]): string {
+export function hookCommand(script: string, words: string[]): string {
   const file = join(
     import.meta.dirname,
     `${script}${extname(import.meta.filename)}`,

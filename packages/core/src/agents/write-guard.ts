@@ -6,15 +6,10 @@
 // file outside them. After it (`--after <words>`): a file in them was
 // written, and the agent is told the words.
 
-import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-// The path with every link on it followed, also for a file not there yet.
-function real(path: string): string {
-  if (existsSync(path)) return realpathSync(path);
-  const parent = dirname(path);
-  return parent === path ? path : join(real(parent), basename(path));
-}
+import { within, writtenInPlaces } from "./written-places.ts";
 
 // The file the tool's call names, when it is in one of the places.
 function inside(places: string[]): string | null {
@@ -24,12 +19,8 @@ function inside(places: string[]): string | null {
   };
   const asked = call.tool_input?.file_path ?? call.tool_input?.notebook_path;
   if (!asked) return null;
-  const file = real(resolve(call.cwd ?? process.cwd(), asked));
-  const within = places.some((place) => {
-    const at = real(resolve(place));
-    return file === at || file.startsWith(at + sep);
-  });
-  return within ? file : null;
+  const file = resolve(call.cwd ?? process.cwd(), asked);
+  return within(places, file) ? file : null;
 }
 
 function guard(places: string[]): void {
@@ -51,8 +42,7 @@ function guard(places: string[]): void {
 function after([words = "", ...places]: string[]): void {
   const file = inside(places);
   if (file === null) return;
-  if (existsSync(file) && readFileSync(file, "utf8").trim() === "")
-    rmSync(file);
+  writtenInPlaces([file]);
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {

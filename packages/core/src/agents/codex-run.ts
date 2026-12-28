@@ -13,15 +13,15 @@ import { dirname, join } from "node:path";
 
 import { generalRoot, kobbleHome } from "../projects/home.ts";
 
-import type { ClaudeResult } from "./events.ts";
+import type { ClaudeResult, Refusal } from "./events.ts";
 import { CodexAppServer, type Wire } from "./codex-app-server.ts";
-import {
-  RESTRICTED_PROFILE,
-  restrictedProfile,
-  usesRestrictedPermissions,
-} from "./codex-limits.ts";
+import { checkSettings } from "./codex-check.ts";
+import { changedFiles, refusalOf, stepsOf } from "./codex-events.ts";
+import { type CodexLimits, codexLimits, PROFILE } from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
-import { pictureHookTrust } from "./codex-picture-hook.ts";
+import { hookTrust } from "./codex-hooks.ts";
+import { REFUSED_NOTE } from "./own-folder.ts";
+import { within, writtenInPlaces } from "./written-places.ts";
 
 export type ActiveCodex = {
   server: CodexAppServer;
@@ -38,15 +38,17 @@ export async function runCodex(
   let server: CodexAppServer | undefined;
   const sessionKey = options.session?.id;
   try {
+    const limits = codexLimits(executable, options);
+    await checkSettings(executable, options, limits);
     server = await CodexAppServer.start(executable, options);
-    const threadId = await threadFor(server, executable, options, threads);
+    const threadId = await threadFor(server, limits, options, threads);
     if (sessionKey) {
       threads.set(sessionKey, threadId);
       storeThread(sessionKey, threadId, options.env);
     }
     const active: ActiveCodex = { server, threadId, turnId: null };
     if (sessionKey) activeTurns.set(sessionKey, active);
-    return await turnWith(server, threadId, active, options);
+    return await turnWith(server, active, limits, options);
   } catch (error) {
     return failure(error);
   } finally {
@@ -57,7 +59,7 @@ export async function runCodex(
 
 async function threadFor(
   server: CodexAppServer,
-  executable: string,
+  limits: CodexLimits,
   options: RunOptions,
   threads: Map<string, string>,
 ): Promise<string> {
@@ -65,10 +67,18 @@ async function threadFor(
   const remembered = session?.resume
     ? (threads.get(session.id) ?? storedThread(session.id, options.env))
     : undefined;
-  const own = await ownSettings(server, executable, options);
-  let sandbox = "workspace-write";
-  if (options.readOnly) sandbox = "read-only";
-  if (options.codexFullAccess) sandbox = "danger-full-access";
+  // What a thread gets besides Codex's own: its limits, and the trust in the
+  // factory's hooks.
+  const own = {
+    ...(limits.profile
+      ? { permissions: PROFILE }
+      : { sandbox: "danger-full-access" }),
+    config: { ...limits.config, ...(await hookTrust(server, options)) },
+  };
+  let ignored = "";
+  const unlisten = server.onMessage((message) => {
+    ignored ||= ignoredBy(message);
+  });
   const response = remembered
     ? await server.request("thread/resume", {
         threadId: remembered,
@@ -79,39 +89,33 @@ async function threadFor(
         cwd: options.cwd,
         ...(options.model ? { model: options.model } : {}),
         approvalPolicy: "never",
-        ...("permissions" in own ? {} : { sandbox }),
         ...own,
       });
+  unlisten();
+  if (ignored)
+    throw new Error(
+      `This Codex leaves out a limit Kobble needs, so nothing is started: update Codex. (${ignored})`,
+    );
   const thread = response.result?.thread as { id?: string } | undefined;
   if (!thread?.id) throw new Error("Codex did not return a thread id.");
   return thread.id;
 }
 
-// What a thread gets besides Codex's own: the limits of a restricted session,
-// and the trust in the factory's picture hook.
-async function ownSettings(
-  server: CodexAppServer,
-  executable: string,
-  options: RunOptions,
-) {
-  const profile = restrictedProfile(executable, options);
-  const config = {
-    ...profile?.config,
-    ...(await pictureHookTrust(server, options)),
-  };
-  return {
-    ...(profile ? { permissions: profile.permissions } : {}),
-    ...(Object.keys(config).length > 0 ? { config } : {}),
-  };
+// A warning that says a path of the profile is not understood.
+function ignoredBy(message: Wire): string {
+  const said = JSON.stringify(message.params ?? {});
+  return /filesystem path .* will be ignored/i.test(said) ? said : "";
 }
 
 function turnWith(
   server: CodexAppServer,
-  threadId: string,
   active: ActiveCodex,
+  limits: CodexLimits,
   options: RunOptions,
 ): Promise<ClaudeResult> {
+  const { threadId } = active;
   const output = { text: "" };
+  const refused: Refusal[] = [];
   let completed = false;
   let timer: NodeJS.Timeout | undefined;
   let finish!: (result: ClaudeResult) => void;
@@ -123,25 +127,60 @@ function turnWith(
     };
   });
   const unlisten = server.onMessage((message) => {
+    if (message.method === "hook/completed") {
+      const one = refusalOf(message.params?.run);
+      if (one) refused.push(one);
+    }
+    if (message.method === "item/completed")
+      written(server, active, options, message.params?.item);
     output.text = hear(message, output.text, active, options, finish);
   });
-  const started = beginTurn(server, threadId, options).then((turnId) => {
-    active.turnId = turnId;
-    if (!completed && options.timeLimitMs && options.timeLimitMs > 0)
-      timer = timeLimit(server, active, options, output, finish);
-  });
+  const started = beginTurn(server, threadId, limits, options).then(
+    (turnId) => {
+      active.turnId = turnId;
+      if (!completed && options.timeLimitMs && options.timeLimitMs > 0)
+        timer = timeLimit(server, active, options, output, finish);
+    },
+  );
   void started.catch((error: unknown) => {
     finish(failure(error));
   });
-  return result.finally(() => {
-    unlisten();
-    if (timer) clearTimeout(timer);
-  });
+  return result
+    .then((answer) =>
+      refused.length > 0 ? { ...answer, refused: [...refused] } : answer,
+    )
+    .finally(() => {
+      unlisten();
+      if (timer) clearTimeout(timer);
+    });
+}
+
+// Told right after it wrote one of the places it is given, as Claude Code's
+// hook does (write-guard.ts); a file emptied to take it out goes.
+function written(
+  server: CodexAppServer,
+  active: ActiveCodex,
+  options: RunOptions,
+  item: unknown,
+): void {
+  const places = options.writable ?? [];
+  const files = changedFiles(item).filter((file) => within(places, file));
+  if (files.length === 0) return;
+  writtenInPlaces(files);
+  if (!options.afterWrite || !active.turnId) return;
+  void server
+    .request("turn/steer", {
+      threadId: active.threadId,
+      expectedTurnId: active.turnId,
+      input: [{ type: "text", text: options.afterWrite }],
+    })
+    .catch(() => undefined);
 }
 
 async function beginTurn(
   server: CodexAppServer,
   threadId: string,
+  limits: CodexLimits,
   options: RunOptions,
 ): Promise<string | null> {
   const response = await server.request("turn/start", {
@@ -151,9 +190,9 @@ async function beginTurn(
     ...(options.model ? { model: options.model } : {}),
     ...(options.effort ? { effort: options.effort } : {}),
     approvalPolicy: "never",
-    ...(usesRestrictedPermissions(options)
-      ? { permissions: RESTRICTED_PROFILE }
-      : { sandboxPolicy: sandboxFor(options) }),
+    ...(limits.profile
+      ? { permissions: PROFILE }
+      : { sandboxPolicy: { type: "dangerFullAccess" } }),
   });
   const turn = response.result?.turn as { id?: string } | undefined;
   return turn?.id ?? null;
@@ -173,7 +212,9 @@ function hear(
   }
   if (message.method === "item/agentMessage/delta")
     writing = streamText(params.delta, writing, options.onText);
-  if (message.method === "item/started") streamActivity(params.item, options);
+  if (message.method === "item/started")
+    for (const line of stepsOf(params.item, options.cwd))
+      options.onActivity(line);
   if (message.method === "turn/completed")
     finish(turnResult(params.turn, writing, active.threadId));
   return writing;
@@ -188,23 +229,6 @@ function streamText(
   const next = writing + delta;
   onText?.(next);
   return next;
-}
-
-function streamActivity(item: unknown, options: RunOptions): void {
-  if (!item || typeof item !== "object") return;
-  const activity = item as { type?: string };
-  // Its own words are no action: "Writing …" would read as a changed file.
-  if (activity.type === "agentMessage") return;
-  const labels: Record<string, string> = {
-    reasoning: "Thinking through the next step",
-    commandExecution: "Running a command",
-    fileChange: "Updating files",
-    mcpToolCall: "Using a connected tool",
-    webSearch: "Searching the web",
-    imageView: "Reviewing an image",
-    plan: "Planning next steps",
-  };
-  options.onActivity(labels[activity.type ?? ""] ?? "Working");
 }
 
 function turnResult(
@@ -250,32 +274,10 @@ function timeLimit(
   return timer;
 }
 
-function sandboxFor(options: RunOptions): Record<string, unknown> {
-  if (options.codexFullAccess) return { type: "dangerFullAccess" };
-  if (options.readOnly)
-    return { type: "readOnly", access: { type: "fullAccess" } };
-  return {
-    type: "workspaceWrite",
-    writableRoots: [
-      options.cwd,
-      ...(options.editFolder ? [options.editFolder] : []),
-    ],
-    networkAccess: false,
-  };
-}
-
 function promptFor(options: RunOptions): string {
   const rules = [
     options.instructions,
-    options.deny?.length
-      ? `Do not use these tools or access these paths: ${options.deny.join(", ")}.`
-      : undefined,
-    options.allow?.length
-      ? `The factory allows these commands without confirmation: ${options.allow.join(", ")}.`
-      : undefined,
-    options.tools
-      ? `Use only these tool categories: ${options.tools.join(", ")}.`
-      : undefined,
+    options.ownFolder ? REFUSED_NOTE : undefined,
   ].filter(Boolean);
   return rules.length
     ? `${rules.join("\n\n")}\n\n${options.prompt}`

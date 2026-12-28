@@ -16,7 +16,7 @@ import { test } from "node:test";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { claudeArgs } from "../src/agents/claude.ts";
-import { restrictedProfile } from "../src/agents/codex-limits.ts";
+import { codexLimits } from "../src/agents/codex-limits.ts";
 import {
   bubblewrap,
   type OwnShell,
@@ -124,9 +124,7 @@ test("what presses Kobble's buttons is hidden, and what other projects keep secr
   };
   const token = join(settings, "owner-token");
   assert.ok(claudeArgs(run).includes(`Read(/${token})`));
-  const profile = restrictedProfile("codex", run);
-  const files = profile?.config.permissions["factory-restricted"]
-    ?.filesystem as Record<string, string>;
+  const files = codexLimits("codex", run).profile?.filesystem ?? {};
   assert.equal(files[token], "none");
 });
 
@@ -158,14 +156,13 @@ test("Claude Code gets every command through the script, unjudged, and may wait;
   assert.ok(refused.includes(`Read(/${join(at, "home", "trying")}/**)`));
   assert.ok(refused.includes("Read(//proc/*/**)"));
 
-  const codex = restrictedProfile("codex", { ...run, shell });
-  const profile = codex?.config.permissions["factory-restricted"];
-  const filesystem = profile?.filesystem as Record<string, string>;
+  const codex = codexLimits("codex", { ...run, shell });
+  const filesystem = codex.profile?.filesystem ?? {};
   assert.equal(filesystem[project], "read");
   assert.equal(filesystem[copies], "write");
   assert.equal(filesystem[join(project, ".env")], "none");
-  assert.deepEqual(profile?.network, { enabled: true });
-  assert.equal(codex?.config.web_search, "live");
+  assert.deepEqual(codex.profile?.network, { enabled: true });
+  assert.equal(codex.config.web_search, "live");
 });
 
 test(
