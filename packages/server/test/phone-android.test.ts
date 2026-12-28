@@ -6,7 +6,6 @@ import { freePort } from "../../../scripts/test-ports.ts";
 import { startAndroid } from "../src/extensions/factory/phone/android.ts";
 import { openOutDoor } from "../src/extensions/factory/phone/door.ts";
 import { iphoneOf } from "../src/extensions/factory/phone/ios.ts";
-import { macAvailable } from "../src/extensions/factory/phone/memory.ts";
 import { computerWith } from "./phone-fixtures.ts";
 import { madeUpPhone, QUICK, type Shows } from "./phone-screen.ts";
 
@@ -138,10 +137,4 @@ test("takes the newest iOS's iPhone", () => {
   );
   assert.equal(found?.udid, "iPhone new");
   assert.equal(iphoneOf("not a list"), null);
-});
-
-test("counts what macOS gives back as free memory", () => {
-  const stat =
-    "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free: 10.\nPages inactive: 20.\nPages speculative: 2.\n";
-  assert.equal(macAvailable(stat), 32 * 16384);
 });

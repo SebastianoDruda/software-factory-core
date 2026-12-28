@@ -4,7 +4,7 @@
 
 import { join } from "node:path";
 
-import { kobbleHome } from "@software-factory/core";
+import { availableMemory, kobbleHome } from "@software-factory/core";
 
 import { claimed } from "../builder/job-claims.ts";
 import { startAndroid } from "./android.ts";
@@ -18,7 +18,7 @@ import {
 } from "./computer.ts";
 import { type App, type Device, PhoneProblem } from "./device.ts";
 import { startIos } from "./ios.ts";
-import { availableMemory, NEEDED } from "./memory.ts";
+import { NEEDED } from "./memory.ts";
 import { takeTurn, type Turn } from "./turn.ts";
 import { keep, keepVerdict, readKept, type Why } from "./verdict.ts";
 
