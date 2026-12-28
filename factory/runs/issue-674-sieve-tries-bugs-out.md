@@ -57,7 +57,7 @@ done (session 1)
   `work` plug's `inCopy`, the guide `try-out.md`, `fix-plan.md` line.
 - Page: the try-out button, row hint, result, other bugs (by a helper agent;
   screenshots `factory/runs/issue-674-*.png`).
-- Docs: `docs/reference/features/signals/sieve-try-out.md`, a lesson page.
+- Docs: `docs/features/signals/sieve-try-out.md`, a lesson page.
 - Tests: core 4, server 19 + 4 + 3 (queue, states, stop, limit, card text,
   copy), page 8 logic tests.
 
@@ -230,9 +230,9 @@ The owner wrote: "Yes, the tests are enough. The 15-minute limit is covered by t
 
 ### Knowledge base (record learnings)
 
-Added three lessons to `docs/reference/lessons/testing/a-kobold-that-uses-the-product.md`
+Added three lessons to `docs/lessons/testing/a-kobold-that-uses-the-product.md`
 (shared ports, a slow Stop, what "Seen" must mean). The feature page
-`docs/reference/features/signals/sieve-try-out.md` and the `try-out` guide were written
+`docs/features/signals/sieve-try-out.md` and the `try-out` guide were written
 in the build and still match the code after main was brought in.
 
 Suggestion for the factory core: a copy used for a check and a copy used for a

@@ -14,7 +14,7 @@ itself on `factory/memory` and reaches main with the next card; a public
 project holds back facts and added folders until somebody says yes; no names,
 addresses or keys; no private memory, and old private notes are looked
 through once per computer. The full feature, as built:
-[shared memory](../../docs/reference/features/everywhere/shared-memory.md), and why:
+[shared memory](../../docs/features/everywhere/shared-memory.md), and why:
 [decision 1028](../../docs/decisions/1028-one-shared-memory.md).
 
 ## Built
@@ -60,7 +60,7 @@ to the made-up project's remote (README, rules, taste).
 ## Traps
 
 - Claude Code permission rules have no negation
-  ([lesson](../../docs/reference/lessons/planning/doodles-permissions.md)).
+  ([lesson](../../docs/lessons/planning/doodles-permissions.md)).
 - The sync state is written while the sync runs (notes from other places), so
   a save writes only the fields it owns.
 - A card's branch must merge from the memory commit it last took, not from

@@ -44,7 +44,7 @@ const GHOSTS = [
 const READS = ["bug", "request", "feedback"] as const;
 
 // The guide in the core's repository, at this core's release.
-const HOW = `https://github.com/${RELEASE_SOURCE.replace(/^github:/, "")}/blob/release-${CORE_VERSION}/docs/reference/live-export.md`;
+const HOW = `https://github.com/${RELEASE_SOURCE.replace(/^github:/, "")}/blob/release-${CORE_VERSION}/docs/built/live-export.md`;
 
 function Field({
   label,

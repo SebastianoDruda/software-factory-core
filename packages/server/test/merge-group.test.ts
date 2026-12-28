@@ -28,7 +28,8 @@ async function waiting(options: StageOptions = {}) {
   const held = stage.gates.close("tests");
   stage.work.merges.add(2, true);
   await held;
-  for (const number of [3, 4, 5]) stage.work.merges.add(number, true);
+  for (const number of options.cards?.slice(1) ?? [3, 4, 5])
+    stage.work.merges.add(number, true);
   return stage;
 }
 
@@ -84,10 +85,11 @@ test("a group is shown on each card, with the others", async () => {
   await settled(stage.work);
 });
 
-test("one of three red: the others are merged alone, it is not", async () => {
-  const stage = await waiting({
-    redIn: (cwd) => existsSync(join(cwd, "HELLO-4.md")),
-  });
+const redWith = (n: number) => (cwd: string) =>
+  existsSync(join(cwd, `HELLO-${String(n)}.md`));
+
+test("one of three red: the others are merged, it is not", async () => {
+  const stage = await waiting({ redIn: redWith(4) });
   await through(stage);
 
   assert.equal(stage.kept.get(3)?.stage, "done");
@@ -97,6 +99,40 @@ test("one of three red: the others are merged alone, it is not", async () => {
   assert.ok(await has(stage.folder, 5));
   const merged = await mainTree(stage.folder);
   assert.ok(stage.trees.includes(merged), "main holds tested code");
+});
+
+test("a red card lets the others go first, then Bolt fixes it", async () => {
+  const stage = await waiting({ redIn: redWith(4) });
+  let othersDone = false;
+  const fixing = stage.gates.close("fix").then(() => {
+    othersDone = [3, 5].every((n) => stage.kept.get(n)?.stage === "done");
+    stage.gates.open("fix");
+  });
+  await through(stage);
+  await fixing;
+  assert.ok(othersDone, "Bolt starts when no other card waits");
+});
+
+test("the fault in the second half: the first is merged together, the second not tested again as one", async () => {
+  const stage = await waiting({ cards: [2, 3, 4, 5, 6], redIn: redWith(6) });
+  await through(stage);
+
+  for (const n of [3, 4, 5]) assert.equal(stage.kept.get(n)?.stage, "done");
+  assert.equal(stage.kept.get(6)?.stage, "review");
+  assert.match(lastOf(stage.kept.get(3)), /Tested together with #4/);
+  assert.doesNotMatch(lastOf(stage.kept.get(5)), /Tested together/);
+  // Card 2, the four, the first two, card 5, then card 6: first with the
+  // others gone ahead of it, and again after each of Bolt's three fixes.
+  assert.ok(stage.trees.length <= 8, String(stage.trees.length));
+});
+
+test("the fault in the first half: the second is tested together and merged", async () => {
+  const stage = await waiting({ cards: [2, 3, 4, 5, 6], redIn: redWith(3) });
+  await through(stage);
+
+  for (const n of [4, 5, 6]) assert.equal(stage.kept.get(n)?.stage, "done");
+  assert.equal(stage.kept.get(3)?.stage, "review");
+  assert.match(lastOf(stage.kept.get(5)), /Tested together with #6/);
 });
 
 // Another commit on a card's pushed branch.

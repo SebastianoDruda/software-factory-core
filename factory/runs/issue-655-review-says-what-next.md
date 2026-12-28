@@ -45,7 +45,7 @@ Reviewed the diff against its callers: the answer's one place for each rule (`re
 
 ## Knowledge base
 
-Written in the build: `docs/reference/features/review-answer.md` (new, listed in the features index), `merging.md`, `feature-check-proof.md`, and the lesson in `prove-every-promise.md` ("the same mark can mean three different things"). Nothing more: the design page is over its size limit and may not grow, so the answer box and the green chip are described in `review-answer.md`. `check-docs` holds.
+Written in the build: `docs/features/review-answer.md` (new, listed in the features index), `merging.md`, `feature-check-proof.md`, and the lesson in `prove-every-promise.md` ("the same mark can mean three different things"). Nothing more: the design page is over its size limit and may not grow, so the answer box and the green chip are described in `review-answer.md`. `check-docs` holds.
 
 ## Result
 

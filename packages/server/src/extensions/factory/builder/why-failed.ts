@@ -14,7 +14,9 @@ export function whyFailed(walked: { step: PlacedStep; report: string }): {
   report: string | null;
 } {
   const { step, report } = walked;
-  const checks = step.fixes?.step === "checks" || step.id === "checks";
+  const checks = [step.id, step.fixes?.step].some(
+    (one) => one === "checks" || one === "quick-check",
+  );
   if (step.id === "sync")
     return {
       text: `Bringing main in still clashes after the rounds of settling it (main kept moving, or the clash needs a person):\n\n${report}`,

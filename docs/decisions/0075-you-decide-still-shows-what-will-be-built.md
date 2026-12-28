@@ -58,5 +58,5 @@ for any owner decision. The owner's assistant that writes a card from chat
 
 ## More Information
 
-[The hand-off](../reference/features/planning/hand-off.md#the-hand-off) says how it
+[The hand-off](../features/planning/hand-off.md#the-hand-off) says how it
 works and where it lives.

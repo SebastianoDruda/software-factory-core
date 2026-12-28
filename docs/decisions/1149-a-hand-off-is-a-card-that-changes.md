@@ -24,7 +24,7 @@ showed at all.
 
 ## Decision Outcome
 
-Chosen: one card, with no steps ([quiet hand-off](../reference/features/planning/quiet-hand-off.md)).
+Chosen: one card, with no steps ([quiet hand-off](../features/planning/quiet-hand-off.md)).
 `send` answers at once and the hand-off runs on; the card, not Doodle, says
 whether it worked. In Sprocket's window the card stays until the person closes
 it, which changes [decision 0062](0062-a-change-is-planned-in-sprockets-window.md)

@@ -6,9 +6,9 @@ Card: https://github.com/danielplan/software-factory-core/issues/1069 (the agree
 
 - [x] `check-docs` hints at a paragraph over 70 words
       (`packages/knowledge-base/test/paragraphs.test.ts`).
-- [x] How a page is written: `docs/how-to/maintain-the-knowledge-base.md` and
+- [x] How a page is written: `docs/guides/maintain-the-knowledge-base.md` and
       the template.
-- [x] All pages in `docs/reference/features/factory/` rewritten, each read a
+- [x] All pages in `docs/features/factory/` rewritten, each read a
       second time against the old page and the code.
 - [x] Twelve questions, written from the code: old pages 8 full and 4 partial,
       new pages 12 full. One reader each (Sonnet), graded by the builder.

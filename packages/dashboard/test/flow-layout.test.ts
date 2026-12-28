@@ -227,3 +227,20 @@ test("with Auto-merge off, every card goes to Review but the owner's Merge", () 
   assert.equal(of("proven", "merge"), "only your Merge");
   assert.equal(of("proven", TO_REVIEW), "every other card");
 });
+
+test("a fixer between Review and a step that ends there: Review is below it", () => {
+  const review = { when: "no", to: "review" as const };
+  const line = [
+    step("proven", { ends: [review] }),
+    step("checks"),
+    step("merge", { ends: [review, { when: "merged", to: "done" }] }),
+  ];
+  const heights = (view: FlowView) =>
+    ["fix", TO_REVIEW].map(
+      (id) => flowLayout(view).spots.find((spot) => spot.id === id)?.y ?? 0,
+    );
+  const [fix = 0, below = 0] = heights({ ...VIEW, line });
+  assert.ok(below > fix);
+  const [, beside] = heights({ ...VIEW, line, fixers: [] });
+  assert.equal(beside, fix);
+});

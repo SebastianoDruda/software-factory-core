@@ -41,5 +41,5 @@ Proof itself.
 
 ## More Information
 
-[How a step ends](../reference/features/factory/cards/stuck-cards.md#how-a-step-ends),
-[the card's page](../reference/features/factory/cards/card-page.md).
+[How a step ends](../features/factory/cards/stuck-cards.md#how-a-step-ends),
+[the card's page](../features/factory/cards/card-page.md).

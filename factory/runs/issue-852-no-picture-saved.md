@@ -21,7 +21,7 @@ also sees the answer of a call stopped at the time limit.
 1. `server/test/shot-names.test.ts`: the answer's note (plain and stream), and the real browser
    with a full path, a short name, no name, a failure and a failure over an earlier picture.
 2. `kobble/shot-names.ts`: after the answer, look whether the file was written by this call.
-3. `docs/reference/features/factory/checks/feature-check-browser.md` and the lesson.
+3. `docs/features/factory/checks/feature-check-browser.md` and the lesson.
 
 ## Refactor review
 

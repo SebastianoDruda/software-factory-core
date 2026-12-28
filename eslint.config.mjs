@@ -90,6 +90,10 @@ export default tseslint.config(
       // The factory's scratch folder: throwaway files, project copies too.
       "**/factory/scratch/**",
       "coverage/**",
+      // As `npm run lint`, which looks at packages and the files up here:
+      // `lint:files` broke down on these, which have no types.
+      "scripts/**/*.mjs",
+      "examples/**/*.mjs",
       "packages/dashboard/dist/**",
       // The kits' starters are whole products with their own checks
       // (each starter's npm run verify).

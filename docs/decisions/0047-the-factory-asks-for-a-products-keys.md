@@ -67,5 +67,5 @@ Chosen: the factory asks, after the build, in a popup.
 
 ## More Information
 
-[The Factory](../reference/features/factory/factory.md#keys-a-product-needs),
-[the factory folder](../reference/factory-folder.md).
+[The Factory](../features/factory/factory.md#keys-a-product-needs),
+[the factory folder](../built/factory-folder.md).

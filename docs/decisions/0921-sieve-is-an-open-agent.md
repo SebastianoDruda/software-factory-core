@@ -93,7 +93,7 @@ _No longer:_ a person hands off every bug
 ### Confirmation
 
 The tools' refusals are tested with a stand-in that tries to break them
-(`sieve*.test.ts`). See [the explanation](../explanation/agents-as-a-core-and-texts.md).
+(`sieve*.test.ts`). See [the explanation](../built/agents-as-a-core-and-texts.md).
 
 `tickets.test.ts` and `ticket-text.test.ts`, with a pretend board.
 

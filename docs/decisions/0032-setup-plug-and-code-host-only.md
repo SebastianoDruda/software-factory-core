@@ -68,7 +68,7 @@ Chosen: the setup as a plug, the rest on the code host.
 
 ## More Information
 
-[The setup](../reference/features/everywhere/setup.md),
-[plugs and slots](../reference/plugs-and-slots.md#slots),
-[add a code host](../how-to/add-a-code-host.md),
+[The setup](../features/everywhere/setup.md),
+[plugs and slots](../built/plugs-and-slots.md#slots),
+[add a code host](../guides/add-a-code-host.md),
 [decision 0009](0009-code-host-from-the-code-slot.md).

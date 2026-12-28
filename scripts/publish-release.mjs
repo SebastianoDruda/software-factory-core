@@ -47,7 +47,7 @@ const missing = notesProblems(
 );
 if (missing.length > 0)
   throw new Error(
-    `The notes of ${version} are not ready (docs/how-to/make-a-release.md):\n${missing.join("\n")}`,
+    `The notes of ${version} are not ready (docs/guides/make-a-release.md):\n${missing.join("\n")}`,
   );
 
 const git = (args, cwd = here) =>
@@ -63,7 +63,7 @@ const has = (args) => {
 
 if (has(["rev-parse", "--verify", "--quiet", `refs/tags/${tag}`]))
   throw new Error(
-    `${tag} is there already, so ${version} was published before. Raise CORE_VERSION in a pull request and make the release on the commit that has it (docs/how-to/make-a-release.md).`,
+    `${tag} is there already, so ${version} was published before. Raise CORE_VERSION in a pull request and make the release on the commit that has it (docs/guides/make-a-release.md).`,
   );
 
 // A working copy of its own, detached at the release branch as origin has

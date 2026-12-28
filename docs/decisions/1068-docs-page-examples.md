@@ -35,4 +35,4 @@ code; one the running Kobble does not know shows as code.
 
 ## More Information
 
-[The Docs page](../reference/features/everywhere/docs.md).
+[The Docs page](../features/everywhere/docs.md).

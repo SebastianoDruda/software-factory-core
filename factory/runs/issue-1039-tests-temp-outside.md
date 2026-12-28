@@ -27,7 +27,7 @@ test process, so `test-file.mjs` too). No product code, no page.
 - When every usual folder is inside a project too, the run stops and says to
   set `TMPDIR`, instead of starting anything.
 - Tests in `packages/server/test/test-temp-folder.test.ts`; the rule in
-  `docs/reference/conventions/repository.md`.
+  `docs/built/conventions/repository.md`.
 
 ## Checked (Linux)
 

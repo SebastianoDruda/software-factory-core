@@ -14,11 +14,11 @@ Checks: unit tests in `packages/server/test/doodle-refusals.test.ts`; the guide'
 
 - `fileRefusals(signals, project)` skips refusals `isExpected` names (a Bash command naming the product's folder, a `.env` file for any tool, `git push`); `routes.ts` passes `options.project`. Tests in `packages/server/test/doodle-refusals.test.ts`.
 - Guide `exploration-prototype.md` says to look at the product with Glob, Grep and Read, never a command; it stays under its 480-word cap (`exploration-guide.test.ts`).
-- `docs/reference/kobolds.md` follows (that page is at its size limit: it may not grow).
+- `docs/built/kobolds.md` follows (that page is at its size limit: it may not grow).
 
 Not checked: a real replay of a prototype build in an exploration (needs the owner's AI key; not in this copy). The refusal list is read from the permission result, whose command is cut at 200 characters: a command that names the folder only after that is still filed (the safe side).
 
-Knowledge base: nothing more to change, because the one page that describes this (`docs/reference/kobolds.md`) was updated in the same commit and no new pattern or decision came out of it.
+Knowledge base: nothing more to change, because the one page that describes this (`docs/built/kobolds.md`) was updated in the same commit and no new pattern or decision came out of it.
 
 ## Later
 

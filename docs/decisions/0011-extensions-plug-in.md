@@ -46,5 +46,5 @@ in, and nothing else breaks.
 
 ## More Information
 
-[Extensions and plugs](../explanation/extensions-and-plugs.md),
-[plugs and slots](../reference/plugs-and-slots.md).
+[Extensions and plugs](../built/extensions-and-plugs.md),
+[plugs and slots](../built/plugs-and-slots.md).

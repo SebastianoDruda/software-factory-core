@@ -31,4 +31,4 @@ stop and its fields from the finish itself, never from words in a comment.
 
 ## More Information
 
-[Stuck cards](../reference/features/factory/cards/stuck-cards.md#how-a-step-ends).
+[Stuck cards](../features/factory/cards/stuck-cards.md#how-a-step-ends).

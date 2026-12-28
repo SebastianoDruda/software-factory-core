@@ -25,13 +25,13 @@ const noBuild = (prompts: string[]) => {
   );
 };
 
-test("main unchanged: merged with no tests and no agent", async () => {
+test("main unchanged: all tests once, merged, no agent", async () => {
   const stage = await inReview();
   stage.work.merges.add(2, true);
   await settled(stage.work);
 
   assert.equal(stage.kept.get(2)?.stage, "done");
-  assert.deepEqual(stage.trees, []);
+  assert.deepEqual(stage.trees, [await mainTree(stage.folder)]);
   assert.deepEqual(stage.prompts, []);
   assert.ok(await onMain(stage.folder, "app/HELLO-2.md"));
 });
@@ -99,7 +99,7 @@ test("tests red once: fixed in one round, then merged", async () => {
   noBuild(stage.prompts);
 });
 
-test("tests red twice: Review with one question, nothing merged", async () => {
+test("tests red after every fix: Review with one question, nothing merged", async () => {
   const stage = await inReview({ red: () => true });
   await mainMoves(stage.folder);
   const before = await mainTree(stage.folder);
@@ -112,7 +112,7 @@ test("tests red twice: Review with one question, nothing merged", async () => {
     /Not merged yet: the tests are still red after Bolt.s fix\./,
   );
   assert.equal(await mainTree(stage.folder), before);
-  assert.equal(stage.prompts.length, 1);
+  assert.equal(stage.prompts.length, 3);
 });
 
 test("main moving during the tests: it starts again from there, three times at most", async () => {

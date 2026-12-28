@@ -43,6 +43,6 @@ holds itself to the TypeScript package kit's rules where they apply.
 
 ## More Information
 
-[One layout for both halves](../explanation/one-layout-for-both-halves.md);
+[One layout for both halves](../built/one-layout-for-both-halves.md);
 the [server's](../../packages/server/BLUEPRINT.md) and the
 [page's](../../packages/dashboard/BLUEPRINT.md) blueprints.

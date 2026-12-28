@@ -75,7 +75,7 @@ Tests may import any of it.
 
 ## Plugs and records
 
-Who offers and uses each plug and slot, and who owns each record collection: [plugs and slots](../../docs/reference/plugs-and-slots.md).
+Who offers and uses each plug and slot, and who owns each record collection: [plugs and slots](../../docs/built/plugs-and-slots.md).
 An extension alone reads and writes its own records.
 
 ## The TypeScript package kit's rules
@@ -93,7 +93,7 @@ An extension alone reads and writes its own records.
 - **One way in** does not apply: no other package imports the server,
   except the page's types (below).
 
-[Test databases: Docker](../../docs/reference/features/factory/agent-permissions.md).
+[Test databases: Docker](../../docs/features/factory/agent-permissions.md).
 
 ## Libraries
 
