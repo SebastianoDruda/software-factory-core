@@ -36,3 +36,5 @@ The pasted message became "People know when their order is ready to collect":
 - A product whose AI key sits only in its own `.env` still has no AI in a copy, because copies never get that file. An AI from a provider Kobble does not list is still refused. Both are as before with the switch on.
 
 The reason is written down as decision 1172, which changes 0993. Stand-ins used here: the demo's made-up board.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
