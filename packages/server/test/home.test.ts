@@ -17,8 +17,8 @@ test("Home has the data of the installed extensions' blocks", async () => {
     // explored, and no board connected yet.
     assert.deepEqual(blocks.signals, { new: 7 });
     assert.deepEqual(blocks.exploring, { count: 4 });
-    assert.equal(blocks.status?.connected, false);
-    assert.deepEqual(blocks.reviews, { count: 0 });
+    // No board connected: the Factory has no code host to count from.
+    assert.deepEqual(blocks.factory, { state: "none" });
   } finally {
     factory.close();
   }

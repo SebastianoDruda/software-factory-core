@@ -16,7 +16,9 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 import type { Route } from "./http.ts";
 import { Refused } from "./refused.ts";
 
-type Layout = { order: string[]; hidden: string[] };
+// `half`: the blocks shown half width; a file without it (one kept before
+// blocks had a width) leaves each at its usual width.
+type Layout = { order: string[]; hidden: string[]; half?: string[] };
 
 const ID = /^[a-z][a-z0-9-]*$/;
 // More blocks than any factory has: a guard against a file that is not one.
@@ -38,7 +40,9 @@ function layoutIn(file: string): Layout | null {
     >;
     const order = idsOf(read.order);
     const hidden = idsOf(read.hidden);
-    return order && hidden ? { order, hidden } : null;
+    if (!order || !hidden) return null;
+    const half = idsOf(read.half);
+    return { order, hidden, ...(half ? { half } : {}) };
   } catch {
     // A file edited by hand into something unreadable: Home starts again.
     return null;
@@ -56,14 +60,22 @@ export function homeLayoutRoutes(
   return {
     "GET /api/home-layout": () => ({ layout: layoutIn(file) }),
     "POST /api/home-layout": (body) => {
-      const { order, hidden } = (body ?? {}) as Record<string, unknown>;
-      const asked = { order: idsOf(order), hidden: idsOf(hidden) };
-      if (!asked.order || !asked.hidden)
+      const { order, hidden, half } = (body ?? {}) as Record<string, unknown>;
+      const asked = {
+        order: idsOf(order),
+        hidden: idsOf(hidden),
+        half: half === undefined ? undefined : idsOf(half),
+      };
+      if (!asked.order || !asked.hidden || asked.half === null)
         throw new Refused("That is not an arrangement of Home.");
       const exists = new Set(known?.());
       const kept = (ids: string[]) =>
         known ? ids.filter((one) => exists.has(one)) : ids;
-      const layout = { order: kept(asked.order), hidden: kept(asked.hidden) };
+      const layout = {
+        order: kept(asked.order),
+        hidden: kept(asked.hidden),
+        ...(asked.half ? { half: kept(asked.half) } : {}),
+      };
       mkdirSync(folder, { recursive: true });
       writeFileSync(file, `${JSON.stringify(layout, null, 2)}\n`);
       changed("home");

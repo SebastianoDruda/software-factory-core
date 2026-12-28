@@ -22,6 +22,7 @@ import { codeOf } from "./kept.ts";
 import { uncheckedReason } from "./no-checks.ts";
 import { pageText } from "./page-file.ts";
 import { linkRepositoryFiles, type Note } from "./protocol.ts";
+import { type During, notKept } from "./step-parts.ts";
 import { openOrUpdate } from "./pull-requests.ts";
 import { builtFiles, runsFolderOf } from "./run-folder.ts";
 import type { Outcome } from "./walk.ts";
@@ -35,6 +36,7 @@ export type HandOverTools = {
   at: { build: () => Promise<{ path: string }> };
   say: (text: string, note: Note) => Promise<void>;
   onActivity: (line: string) => void;
+  during?: During;
   // The code all tests passed on (kept.ts).
   tested: () => string | undefined;
   // What of the card is still to do; "" when nothing is.
@@ -123,7 +125,10 @@ export async function openPullRequest(
   // in the merge line when the card merges by itself, else here before it
   // is pushed, so a card in Review is always a tested one. The page and
   // pictures are pushed as they are.
-  await commitTurn(copy, card, tools.onActivity);
+  const during = tools.during ?? notKept;
+  await during("push", undefined, () =>
+    commitTurn(copy, card, tools.onActivity),
+  );
   const untested = (await codeOf(copy)) !== tools.tested();
   if (untested) {
     if (!(await tools.testedInLine?.()))
@@ -131,7 +136,9 @@ export async function openPullRequest(
     tools.onActivity(TESTED_IN_LINE);
   }
   await tools.stillOurs?.();
-  const refused = await publishBranch(copy, card, call);
+  const refused = await during("push", undefined, () =>
+    publishBranch(copy, card, call),
+  );
   if (refused !== null) return { kind: "fail", report: refused };
   const page = await linkedPage(copy, card.number, codeHost);
   // A card says "every check passes" only when checks ran.

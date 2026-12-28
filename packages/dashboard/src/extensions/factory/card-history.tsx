@@ -17,6 +17,7 @@ import {
   MessageSquareReply,
   Play,
   SquareTerminal,
+  Timer,
   TriangleAlert,
   Undo2,
   UserRound,
@@ -24,6 +25,7 @@ import {
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { useActivity } from "@/api/activity";
 import { AgentTrace } from "@/components/agent-trace";
@@ -100,6 +102,18 @@ export function History({
     <section className="grid gap-3">
       <div className="flex items-baseline justify-between gap-3">
         <Heading icon={Clock}>{t("factory.panel.history")}</Heading>
+        {said.some((one) => one.note === "started") && (
+          <Link
+            to={`/factory/flow?card=${String(number)}&show=history`}
+            className={cn(
+              SMALL,
+              "mr-auto inline-flex items-center gap-1 hover:text-foreground hover:underline",
+            )}
+          >
+            <Timer aria-hidden className="size-3 flex-none" />
+            {t("factory.panel.stepTimes")}
+          </Link>
+        )}
         {trace.length > 0 && (
           <button
             type="button"

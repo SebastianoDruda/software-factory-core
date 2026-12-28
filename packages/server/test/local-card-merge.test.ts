@@ -74,6 +74,14 @@ test("where Kobble merges itself, the card's panel offers Merge and it merges", 
   await host.update(1, null, false);
   assert.equal((await panel()).pullRequest?.canMerge, true);
   assert.deepEqual(await merge({ number: 1 }), { merged: 1 });
+  // Home counts it: the merge's time and the card it built.
+  assert.deepEqual(
+    (await host.releases.mergedFrom?.("2000-01-01"))?.map((one) => [
+      one.branch,
+      one.card?.number,
+    ]),
+    [["factory/issue-1", 1]],
+  );
   assert.deepEqual((await panel()).pullRequest, {
     url: requestUrl(1),
     state: "MERGED",
@@ -164,6 +172,9 @@ test("cards tested together: main goes to the tested commit, each request merged
       ...one,
       commit: commits[i] ?? "",
     })),
+    // Nothing to wait for: main is moved on this computer.
+    check: () => Promise.resolve(),
+    waiting: () => {},
   });
 
   assert.equal(git(home, "rev-parse", "main"), commits.at(-1));

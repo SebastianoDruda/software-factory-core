@@ -36,7 +36,13 @@ import {
 } from "@/lib/routes";
 import { screenOf } from "@/lib/screens";
 
-import { blocksOf, needsOf, pagesOf, sectionsOf } from "./extensions";
+import {
+  blocksOf,
+  homeActionsOf,
+  needsOf,
+  pagesOf,
+  sectionsOf,
+} from "./extensions";
 import { SettingsPage } from "./settings-page";
 import { UsageNotice } from "./usage-notice";
 import { FactoryShell } from "./factory-shell";
@@ -55,7 +61,13 @@ export function Dashboard({ state }: Readonly<{ state: State }>) {
 
 function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
   const pages = pagesOf(state);
-  const home = <HomePage state={state} featureBlocks={blocksOf(state)} />;
+  const home = (
+    <HomePage
+      state={state}
+      featureBlocks={blocksOf(state)}
+      actions={homeActionsOf(state)}
+    />
+  );
   const connect = <ConnectPage trackers={trackersOf(state.addOns)} />;
   // Just set up, connecting where work is tracked comes first.
   if (state.onboarding)

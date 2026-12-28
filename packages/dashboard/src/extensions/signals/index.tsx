@@ -1,5 +1,5 @@
 // Signals on the page: its page (/signals) with the count of what waits
-// in the sidebar, its block on Home, and the live app's card in Settings.
+// in the sidebar, its widgets on Home, and the live app's card in Settings.
 // The app mounts it only while Signals is installed.
 
 import { Inbox } from "lucide-react";
@@ -11,7 +11,7 @@ import { useReport } from "@/lib/meet";
 import { sorterLast, sorterNow } from "@/lib/meet-view";
 import type { PageModule, PageProps } from "@/lib/page-module";
 
-import { SignalsBlock } from "./home-block";
+import { ReportedWidget, signalWaits, SignalsWidget } from "./home-block";
 import { LiveAppCard } from "./live-app-card";
 import { SignalsPage } from "./signals-page";
 
@@ -53,9 +53,11 @@ export const signals: PageModule = {
       Watch,
     },
   ],
-  blocks: ({ state, input }) => ({
-    signals: <SignalsBlock input={input} addOns={state.addOns} />,
+  blocks: ({ input }) => ({
+    signals: <SignalsWidget input={input} />,
+    reported: <ReportedWidget input={input} />,
   }),
+  waits: signalWaits,
   settings: (t) => [
     {
       name: t("settings.sections.liveApp"),

@@ -5,7 +5,7 @@
 // label does, so a new label never leaves a page showing what is no longer so.
 
 export const READS_OF_LABEL: Readonly<Record<string, readonly string[]>> = {
-  home: ["/api/home-layout"],
+  home: ["/api/home"],
   work: ["/api/kobble/factory"],
   "try-it": ["/api/kobble/factory/try-it"],
   updates: ["/api/updates"],

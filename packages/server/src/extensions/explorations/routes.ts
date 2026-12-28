@@ -211,6 +211,7 @@ function readRoutes(
         (one) => talks.view(one),
         (one) => prototypes.runs(one),
         options.personas(),
+        (one) => handOffs.has(one),
       );
     },
     "GET /api/kobble/exploration": async (_body, url) => {

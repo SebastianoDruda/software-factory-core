@@ -30,7 +30,7 @@
   answers late, with an error page, or not at all, and what does a card that
   pauses on it keep?
 - [Stuck cards and run history](factory-history.md): how can I see why a card
-  stopped, and what the runs before did?
+  stopped, what the runs before did, and where their time went?
 - [Keys a product needs](factory-keys.md): what happens when a product needs a
   key or a test account only its owner can get, where the owner sets it, and who
   gets it?

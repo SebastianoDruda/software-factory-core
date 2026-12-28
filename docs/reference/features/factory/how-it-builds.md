@@ -45,7 +45,8 @@ choose which to see: **Every card** or one of them.
 | **History**                | Runs you can filter ([factory history](factory-history.md)).    |
 
 **Run of #N** is there when you come from a card, by **See where it is on the
-line**.
+line**. A card's **Step times** opens **History**, with how long
+each step took.
 
 ## For agents
 

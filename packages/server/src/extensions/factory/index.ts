@@ -11,7 +11,6 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 
 import { on, text } from "../../asked.ts";
-import type { WorkView } from "../../api.ts";
 import { FeedbackBoard } from "../../feedback/board.ts";
 import { kobbleSender } from "../../feedback/sender.ts";
 import { teamWordsOf } from "../../feedback/team-words.ts";
@@ -38,6 +37,7 @@ import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
 import { lookingBackOf } from "./looking-back/index.ts";
 import { factoryPlug } from "./support.ts";
+import { weekPlug } from "./week-kept.ts";
 import { historyRoutes } from "./history-routes.ts";
 import { thisComputersPhones } from "./phone/phones.ts";
 import { TryIts } from "./try-it/run.ts";
@@ -52,7 +52,15 @@ export const extension = defineExtension({
   slots: ["code", "tasks"],
   brings: {
     pages: ["build"],
-    blocks: ["status", "waiting", "loop", "reviews"],
+    blocks: [
+      "waiting",
+      "factory",
+      "loop",
+      "building",
+      "todo",
+      "per-day",
+      "merged",
+    ],
     kobolds: ["builder"],
   },
   stages: [
@@ -134,7 +142,7 @@ export function serve(host: Host): Served {
         answer: (incoming, response) => answerSignal(incoming, response, work),
       },
     ],
-    offers: { work: offer, home: { blocks: () => homeBlocks(work.view()) } },
+    offers: { work: offer, home: weekPlug(host, work) },
     support: () =>
       factoryPlug(
         supportCards({
@@ -263,18 +271,6 @@ function followed(host: Host, work: ConnectedWork) {
       unwatch?.();
       unwatch = null;
       work.stop();
-    },
-  };
-}
-
-// The data of the Factory's Home blocks.
-function homeBlocks(view: WorkView | null): Record<string, unknown> {
-  return {
-    status: { connected: view !== null, problem: view?.problem ?? null },
-    waiting: { count: view?.asking?.length ?? 0 },
-    reviews: {
-      count: (view?.cards ?? []).filter((card) => card.stage === "review")
-        .length,
     },
   };
 }

@@ -87,6 +87,11 @@ const explorationRowSchema = z.object({
     })
     .nullable(),
   planned: z.boolean(),
+  // Missing from a factory that is not restarted yet.
+  handOff: z
+    .object({ parts: z.number(), running: z.boolean() })
+    .nullable()
+    .default(null),
 }) satisfies z.ZodType<ServedRow>;
 
 export const explorationsViewSchema = z.object({

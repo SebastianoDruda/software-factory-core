@@ -4,7 +4,7 @@
 // runs, the live screen shows instead. Motion only when the computer
 // allows it.
 
-import { type CSSProperties, useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 
 import { KoboldHead } from "@/components/kobold-face";
 import { Face } from "@/components/meet/face";
@@ -42,19 +42,6 @@ export function clockOf(since: string | null, now: number): string | null {
   const seconds = Math.max(0, Math.floor((now - Date.parse(since)) / 1000));
   const minutes = Math.floor(seconds / 60);
   return `${String(minutes)}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
-export function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(Date.now());
-    }, 1000);
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  return now;
 }
 
 function Page() {
