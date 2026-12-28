@@ -186,8 +186,20 @@ test("Hand off makes one card labelled a bug, with no plan, Add to #N comments o
   };
   await second.sorter.sort();
   const ideas = plugsOf(other.store).ideas;
+  const sorting = other.store.sorting();
+  other.store.saveSorting({
+    ...sorting,
+    groups: sorting.groups.map((one) =>
+      one.id === "G-2" ? { ...one, card: 41 } : one,
+    ),
+  });
   const explored = second.sorter.explore("G-2", ideas);
   assert.equal(explored.did, "exploration");
+  // The open card Sieve had found goes with it, for Doodle to name.
+  assert.equal(
+    other.store.get("explorations", String(explored.id))?.foundCard,
+    41,
+  );
   assert.equal(other.store.get("signals", "S-0003")?.to, explored.id);
   assert.deepEqual(withoutTime(await second.sorter.dismiss("G-1")), {
     did: "dismissed",

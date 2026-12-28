@@ -11,6 +11,14 @@
   without the hint it was 6,749 words in about 4 minutes on an M-series Mac).
   Keep: `transcribe.ts` runs whisper-cli with `-mc 0`, and a unit test checks
   the flag ([run](../../../factory/runs/issue-611-whisper-loops-and-sieve-reading.md)).
+- **A fixed time limit cuts off a run that is getting on.** On a busy computer
+  without a graphics card one minute of sound took 1 min 40 s, so the old hour
+  would have ended a 47-minute recording. Keep: stop only what has gone silent,
+  and read how far Whisper is from the stretches it prints with their times
+  (`--print-progress` alone speaks only every 5%).
+- **`-nt` loses words.** On a 32-minute recording made by the computer's voice,
+  whisper.cpp with `-nt` wrote 5,528 words and without it 6,159, in the same
+  time. Keep: no `-nt`.
 - **A transcript is not an interview of one customer.** The old guide assumed
   one customer and an interviewer, and so left out a team walking through its
   own product. Keep: the guide (now `packages/skills/sieve/docs/interviews.md`) expects a raw transcript (no speaker

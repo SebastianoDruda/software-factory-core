@@ -93,7 +93,7 @@ export async function demoAt(project: string): Promise<Demo> {
       `${project} is not a demo project, so nothing was changed. A case is made only in a demo, such as the one \`npm run acme\` starts.`,
     );
   if (!mark) throw refuse();
-  const home = join(project, ".git", "kobble-home.git");
+  const home = join(realpathSync(join(project, ".git")), "kobble-home.git");
   const board = readBoard(join(project, "factory")).local as
     LocalBoard | undefined;
   const origin = await run("git", [

@@ -44,6 +44,7 @@ async function inTalks(
         reads: false,
       }),
     } as never,
+    cards: () => ({}) as never,
     onChange: () => undefined,
   });
   talks.makeWith({

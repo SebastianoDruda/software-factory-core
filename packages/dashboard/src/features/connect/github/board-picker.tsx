@@ -82,7 +82,8 @@ export function BoardPicker({
       )}
       <Button
         className="justify-self-start"
-        disabled={!repository || !board || checking}
+        disabled={!repository || !board}
+        busy={checking}
         onClick={() => connect()}
       >
         <Plug aria-hidden />

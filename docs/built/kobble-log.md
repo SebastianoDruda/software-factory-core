@@ -47,6 +47,7 @@ Every kind of event and its words are in
 - updates: found, taken, installed, waiting (and for what), failed;
 - a card: a step begun and ended, waiting, paused, picked up again, tried
   again, given up, cut off;
+- a program or download that hung and was stopped;
 - an agent's session begun and ended, with its exit code;
 - merges and releases, with their steps;
 - a test database started for an agent, removed (and why), or none possible;

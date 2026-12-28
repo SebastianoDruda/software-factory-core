@@ -222,10 +222,37 @@
     "go": "Aggiungi e lascia leggere a Sieve"
   },
   "interview": {
-    "waiting": "Aspetta il suo turno…",
-    "transcribing": "Si trascrive su questo computer…",
-    "reading": "Sieve la sta leggendo…",
-    "failed": "Non si è riusciti a leggerla."
+    "waiting": "In attesa del suo turno…",
+    "opening": "Apro il file",
+    "sound": "Estraggo l'audio",
+    "downloading": "Scarico il modello Whisper",
+    "downloaded": "Scarico il modello Whisper, {{done}} di {{of}} GB",
+    "transcribing": "Trascrivo",
+    "transcribed_one": "Trascrivo, {{done}} di {{count}} minuto",
+    "transcribed_many": "Trascrivo, {{done}} di {{count}} minuti",
+    "transcribed_other": "Trascrivo, {{done}} di {{count}} minuti",
+    "reading": "Sieve lo sta leggendo",
+    "far": "A che punto è",
+    "soFar": "da {{time}}",
+    "failed": "Non è stato possibile leggerlo.",
+    "why": {
+      "no-ffmpeg": {
+        "mac": "Manca ffmpeg, che serve a Whisper per leggere l'audio. Installalo con: brew install ffmpeg. Poi aggiungi di nuovo la registrazione.",
+        "windows": "Manca ffmpeg, che serve a Whisper per leggere l'audio. Installalo con: winget install Gyan.FFmpeg. Poi aggiungi di nuovo la registrazione.",
+        "linux": "Manca ffmpeg, che serve a Whisper per leggere l'audio. Installalo con il gestore di pacchetti del tuo sistema. Poi aggiungi di nuovo la registrazione."
+      },
+      "no-whisper": {
+        "mac": "Whisper non è installato su questo computer. Installalo con: brew install whisper-cpp. Poi aggiungi di nuovo la registrazione.",
+        "windows": "Whisper non è installato su questo computer. Installa whisper.cpp da github.com/ggml-org/whisper.cpp e metti whisper-cli nel PATH di Kobble. Poi aggiungi di nuovo la registrazione.",
+        "linux": "Whisper non è installato su questo computer. Compila whisper.cpp da github.com/ggml-org/whisper.cpp e metti whisper-cli nel PATH di Kobble (il pacchetto whisper-cpp di Fedora contiene solo librerie, senza il programma). Poi aggiungi di nuovo la registrazione."
+      },
+      "stalled": "Per molto tempo non è andato avanti nulla, quindi Kobble l'ha fermato. Aggiungi di nuovo la registrazione.",
+      "no-download": "Non è stato possibile scaricare il modello Whisper. Aggiungi di nuovo la registrazione più tardi.",
+      "no-sound": "Da questo file non si è potuto leggere l'audio. Forse è danneggiato o non ha audio. Aggiungi un'altra copia della registrazione.",
+      "no-words": "Whisper si è fermato con un errore mentre la trascriveva. Aggiungi di nuovo la registrazione.",
+      "nothing-said": "Non c'era niente di detto da leggere.",
+      "restarted": "Kobble è ripartito mentre ci stava lavorando. Aggiungi di nuovo la registrazione."
+    }
   },
   "empty": {
     "title": "Ascolta cosa serve alle persone",
