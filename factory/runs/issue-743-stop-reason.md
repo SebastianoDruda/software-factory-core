@@ -150,5 +150,5 @@ Needs sign-in (GitHub).
 
 ## Learnings
 
-A new lessons page, `docs/reference/lessons/factory/an-agents-answer.md`, listed in the
+A new lessons page, `docs/lessons/factory/an-agents-answer.md`, listed in the
 lessons index.

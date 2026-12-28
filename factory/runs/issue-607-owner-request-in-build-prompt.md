@@ -81,6 +81,6 @@ after the factory's "built" note. In the tests:
 
 ## Knowledge base
 
-Lesson added to `docs/reference/lessons/factory/reading-the-board.md`: a card in To do
+Lesson added to `docs/lessons/factory/reading-the-board.md`: a card in To do
 is given its pull request only if it was built before and the pull request is
 open; prompts take the owner's words from `reviewTimeline`.

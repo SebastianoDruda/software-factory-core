@@ -89,6 +89,6 @@ it. Factory setup makes it, the factory keeps it.
 - Code: `packages/server/src/environment/` (`make.ts`, `open.ts`,
   `check.ts`), tests `packages/server/test/environment*.test.ts`, the helper
   `environment.ts`, recordings in `packages/server/test/recorded/`.
-- The page of the feature: [the real environment](../reference/features/factory/copies/environment.md).
+- The page of the feature: [the real environment](../features/factory/copies/environment.md).
 - No company has to do anything: the skills and guides arrive with the
   upgrade; a factory's own environment is its prototype setup's demo.

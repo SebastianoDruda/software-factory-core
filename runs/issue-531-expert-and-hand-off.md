@@ -30,7 +30,7 @@ shows "Expert is thinking…".
 ## Later
 
 - Nothing for the factory core beyond the lesson written in
-  [steering a kobold](../docs/reference/lessons/everywhere/steering-a-kobold.md).
+  [steering a kobold](../docs/lessons/everywhere/steering-a-kobold.md).
 
 Knowledge base: the lesson above; the guide and decision 0025 were corrected
 with the code.

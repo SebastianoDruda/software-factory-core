@@ -196,7 +196,7 @@ The catalogue has the situation words in English, Italian and German; no "Tinker
 
 ## Learnings recorded (last step)
 
-- New lessons page `docs/reference/lessons/working-on-kobble/trying-kobble-in-a-copy.md` (listed in the lessons index): the copy's server serves the last built dashboard (`npm run build` first), the page's dev server is 4301, a server started detached survives between commands (stop it by its process id), the demo's Doodle is a stand-in and its project has no app.
+- New lessons page `docs/lessons/working-on-kobble/trying-kobble-in-a-copy.md` (listed in the lessons index): the copy's server serves the last built dashboard (`npm run build` first), the page's dev server is 4301, a server started detached survives between commands (stop it by its process id), the demo's Doodle is a stand-in and its project has no app.
 - Decision 0078, the feature pages and the guide were written in session 2; nothing else to change.
 - Later, a suggestion for the factory core: the check prompts could name the server's address (4300) and say to build the dashboard first, so a check never ends "could not test" for lack of an address.
 
@@ -235,5 +235,5 @@ No failed requests. The console holds only the two known errors (see Noticed), n
   superseded by 0080; 0079 now says so at its top, as 0030 does.
 - Correction: the `by: "tinker"` start marker is still written by
   `start-setup.ts`; only `from: "tinker"` chat messages are no longer written.
-  `docs/reference/features/planning/prototypes/prototypes.md` already says so.
+  `docs/features/planning/prototypes/prototypes.md` already says so.
 - Nothing else new: the lesson on trying Kobble in a copy was written before.

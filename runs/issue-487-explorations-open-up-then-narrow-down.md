@@ -164,7 +164,7 @@ text was read against the plan and matches it.
 
 ## Record learnings
 
-New lessons page `docs/reference/lessons/planning/ways-on-the-board.md` (the board
+New lessons page `docs/lessons/planning/ways-on-the-board.md` (the board
 places the ways; a picked way is skipped by every count of ways; old boards are
 still read; the guide's length and pinned phrases) and one lesson on
 `trying-kobble-in-a-copy.md` (row or column by the window's width; the
@@ -185,5 +185,5 @@ sentence. The guide's test and the related server and dashboard tests pass.
 
 ### Later
 
-- `docs/reference/lessons/planning/doodles-guide-and-tools.md` is now 1,202 words (main's
+- `docs/lessons/planning/doodles-guide-and-tools.md` is now 1,202 words (main's
   lessons plus this card's): a candidate to split by topic.

@@ -235,7 +235,7 @@ Tests near the change pass (`hand-off-check`, `ready-journeys`,
 
 ## Record learnings
 
-Knowledge base: one lesson added (`docs/reference/lessons/planning/doodles-guide-and-tools.md`:
+Knowledge base: one lesson added (`docs/lessons/planning/doodles-guide-and-tools.md`:
 a guide sentence about a button is true only if the button reaches Doodle).
 Decision 0093, `what-you-will-get.md`, `quiet-hand-off.md` and `explorations.md`
 were brought in line in the build step. The lesson holds for any company's

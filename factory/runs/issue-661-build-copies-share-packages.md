@@ -125,5 +125,5 @@ Not tried: a whole build line on a real card a day later (the pieces were run fo
 
 ## Learnings
 
-- Written to `docs/reference/lessons/build-copies-and-packages.md` (traps of lending packages and emptying copies); the feature page `docs/reference/features/factory/copies/build-copies.md` and decision 0099 already hold the rules.
+- Written to `docs/lessons/build-copies-and-packages.md` (traps of lending packages and emptying copies); the feature page `docs/features/factory/copies/build-copies.md` and decision 0099 already hold the rules.
 - Seen, not from this card: `packages/core/test/no-company.test.ts` fails on main's own files (`driver` in two run files and a lessons page, `admin` in another); this branch touches none of them.

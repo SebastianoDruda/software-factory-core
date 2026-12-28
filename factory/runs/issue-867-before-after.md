@@ -179,7 +179,7 @@ No GitHub in this copy.
 ## Later
 
 - What a pull request says is described in
-  `docs/reference/features/feature-check-proof.md`, because the features index
+  `docs/features/feature-check-proof.md`, because the features index
   is at its page limit; a page of its own needs the index split first.
 - An Implement that runs again after a restart writes the kept pictures anew:
   it relies on the builder giving every picture, as its `finish` asks.

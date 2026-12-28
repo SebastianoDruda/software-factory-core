@@ -152,7 +152,7 @@ What holds up:
 
 ## Knowledge base
 
-New lessons page `docs/reference/lessons/factory/reading-the-board.md` (comments
+New lessons page `docs/lessons/factory/reading-the-board.md` (comments
 that are not notes, the cache and edited comments, one status per builder),
 a lint-limits lesson in `working-on-the-core.md`; the feature page and
 decision 0076 came with the build.

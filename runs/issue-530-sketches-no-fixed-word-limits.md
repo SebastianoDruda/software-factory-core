@@ -135,7 +135,7 @@ no key, so no live Doodle turn: its answers were not tried).
 
 ## What this run taught
 
-Written in `docs/reference/lessons/`: `ways-on-the-board.md` (a limit taken off
+Written in `docs/lessons/`: `ways-on-the-board.md` (a limit taken off
 the tool must also come off the board's folding; where new guide lines go),
 `size-limits.md` (a refused commit hidden by cut output), and
 `trying-kobble-in-a-copy.md` (the demo project started by hand on an own port).

@@ -1,7 +1,7 @@
 # Acme, an example company
 
 A made-up company's project with its factory, as the core makes one, and
-Kobble's own **real environment** ([the feature](../../docs/reference/features/factory/copies/environment.md),
+Kobble's own **real environment** ([the feature](../../docs/features/factory/copies/environment.md),
 [decision 0083](../../docs/decisions/0083-every-factory-tests-in-a-real-environment-it-keeps-working.md)):
 the demo of its prototype setup, which the tests that cross parts run in.
 
@@ -22,7 +22,7 @@ the demo of its prototype setup, which the tests that cross parts run in.
   read on `/api/outside`, and `POST /api/situation/sold-out` sells everything.
 - `prototype-start.mjs` starts the Shop's live prototype.
 - `live-export.json` is a made-up export of the live shop, to try the Signals
-  page without a live app (see [the live export](../../docs/reference/live-export.md)).
+  page without a live app (see [the live export](../../docs/built/live-export.md)).
 
 Start Kobble on it with one command, at the top of the core's repository:
 

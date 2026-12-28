@@ -206,8 +206,8 @@ read the diff and ran the tests above instead.
 
 ## Knowledge base (round 2)
 
-Decision 0074 and `docs/reference/features/planning/expert-does.md` already say the
+Decision 0074 and `docs/features/planning/expert-does.md` already say the
 behaviour (failed step, restart recovery). Two lessons added to
-`docs/reference/lessons/working-on-kobble/working-on-the-core.md`: a saved "working" state
+`docs/lessons/working-on-kobble/working-on-the-core.md`: a saved "working" state
 outlives the work (settle it at start), and `check-size` reads staged files.
 Suggestion for the factory core (it is the core: nothing to carry over).

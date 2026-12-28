@@ -1,6 +1,6 @@
 // A stop that asks nothing: one sentence, the button that helps, and what
 // the programs said behind Show details, its lines kept
-// (docs/reference/ui/patterns/stuck.md). No answer box: nothing is asked.
+// (docs/design/patterns/stuck.md). No answer box: nothing is asked.
 
 import { ChevronDown, CircleHelp } from "lucide-react";
 import { type ReactNode, useState } from "react";

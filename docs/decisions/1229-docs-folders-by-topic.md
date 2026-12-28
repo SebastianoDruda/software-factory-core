@@ -44,5 +44,5 @@ place. The upgrade moves a project's docs by itself and sets the links.
 
 ## More Information
 
-[The knowledge base](../reference/features/everywhere/knowledge-base.md),
+[The knowledge base](../features/everywhere/knowledge-base.md),
 [docs in folders by area](1067-docs-in-folders.md).

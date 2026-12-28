@@ -27,7 +27,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/729
   `factory/runs/` and `runs/`; the factory's `-feature-check.md` is not it.
 - `prompts.ts`, `build-line.ts`: the prompt follows what the copy holds.
 - Tests: `builder-run-file.test.ts`; `builder.test.ts` checks it through the line.
-- Docs: `docs/reference/features/factory/copies/build-copies.md`. No migration: nothing a
+- Docs: `docs/features/factory/copies/build-copies.md`. No migration: nothing a
   company writes changes (the skill's guide comes with the upgrade).
 
 ## Checked

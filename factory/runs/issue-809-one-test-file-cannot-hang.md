@@ -19,8 +19,8 @@ leaves a server open; the full run (`npm test`) has both.
 
 ## Reach
 
-The documented command: `AGENTS.md`, `docs/reference/conventions/repository.md` and
-`docs/tutorials/first-change-to-kobble.md`. No screen.
+The documented command: `AGENTS.md`, `docs/built/conventions/repository.md` and
+`docs/guides/first-change-to-kobble.md`. No screen.
 
 ## Done
 
@@ -92,7 +92,7 @@ terminal shows.
 
 ### Fixed while checking
 
-- `docs/reference/lessons/everywhere/several-projects.md` still said a failed hub test hangs the run and to put
+- `docs/lessons/everywhere/several-projects.md` still said a failed hub test hangs the run and to put
   `timeout 240` in front. It now names `npm run test:file`.
 
 ### Next step

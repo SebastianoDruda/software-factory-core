@@ -55,7 +55,7 @@ done
 
 ## Result
 
-Server and page changed as above; docs in `docs/reference/features/planning/explorations.md`
+Server and page changed as above; docs in `docs/features/planning/explorations.md`
 and `languages.md`.
 
 ## Later

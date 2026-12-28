@@ -17,7 +17,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/603
    x.y.z"). A failure is refused in plain words, nothing tagged.
 4. `scripts/publish-release.mjs`: the tag's CORE_VERSION must equal the GitHub
    release's number; the message says which step to fix.
-5. Docs: `docs/how-to/make-a-release.md` steps 2-3; words in en/it/de.
+5. Docs: `docs/guides/make-a-release.md` steps 2-3; words in en/it/de.
 
 Tests: `release-numbers.test.ts`, `releases.test.ts`, a publish-release test.
 

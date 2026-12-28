@@ -42,5 +42,5 @@ is corrected by commenting there.
 Rules are now written while people talk, not from a line on the plan
 ([decision 1028](1028-one-shared-memory.md)).
 
-[The knowledge base](../reference/features/everywhere/knowledge-base.md#design-rules-that-learn-from-the-team),
+[The knowledge base](../features/everywhere/knowledge-base.md#design-rules-that-learn-from-the-team),
 card [850](../../factory/runs/issue-850-kobble-learns-design-rules.md).

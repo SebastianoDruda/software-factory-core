@@ -95,7 +95,7 @@ It works as intended: all 7 promises proven.
 
 ## Learnings
 
-Knowledge base: written in the build step and checked again here (`check-docs` holds): the lesson "A sign-in the agent may not make is a sign-in the product declares" (`docs/reference/lessons/factory/what-the-check-cannot-try.md`), the new section "A stand-in sign-in" in `docs/reference/features/factory/checks/feature-check-copy.md`, and lines in `limited-feature-check.md`, `factory-folder.md` and the three kits' lessons. No decision record (the decisions index is at its size limit, as the run for #649 noted).
+Knowledge base: written in the build step and checked again here (`check-docs` holds): the lesson "A sign-in the agent may not make is a sign-in the product declares" (`docs/lessons/factory/what-the-check-cannot-try.md`), the new section "A stand-in sign-in" in `docs/features/factory/checks/feature-check-copy.md`, and lines in `limited-feature-check.md`, `factory-folder.md` and the three kits' lessons. No decision record (the decisions index is at its size limit, as the run for #649 noted).
 
 ## Later
 

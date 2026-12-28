@@ -22,7 +22,7 @@ done
   is tried out first …" in the two places the card names.
 - This repository's own installed copies (`.claude/skills`, `.agents/skills`)
   refreshed with `installSkills`.
-- Docs: new page `docs/reference/skills.md` lists the skills (the size check would not let `kobolds.md` or the factory skill grow); `kobolds.md` links it.
+- Docs: new page `docs/built/skills.md` lists the skills (the size check would not let `kobolds.md` or the factory skill grow); `kobolds.md` links it.
 - No migration: `installSkills` copies every skill folder at each upgrade.
 
 ## Not proven here
@@ -35,7 +35,7 @@ run by this build; the skills test checks the text only.
 
 ### What was built
 
-The `try-out` skill (`packages/skills/skills/try-out/SKILL.md`, installed in `.claude/skills` and `.agents/skills`), two lines in the `kobble` skill, and `docs/reference/skills.md` naming the skills.
+The `try-out` skill (`packages/skills/skills/try-out/SKILL.md`, installed in `.claude/skills` and `.agents/skills`), two lines in the `kobble` skill, and `docs/built/skills.md` naming the skills.
 
 ### How to try it
 
@@ -78,7 +78,7 @@ It works as intended: all 7 promises proven.
    - **Saw:** "First name what is unclear …" opens "Move the chat into an exploration when it needs one"; "A bug the owner reports is tried out first (the `try-out` skill) …" opens "Hand it to the builder"; installed copies identical.
    - **Verdict:** Proven: both lines are in place.
 7. **Promise:** The docs page that lists the skills names it.
-   - **Did:** Read `docs/reference/skills.md`, its links from `index.md` and `kobolds.md`; ran `npm run check:docs-follow`.
+   - **Did:** Read `docs/built/skills.md`, its links from `index.md` and `kobolds.md`; ran `npm run check:docs-follow`.
    - **Saw:** `try-out` is listed with what it does, that Sieve stops before the card, and that it does not replace `check-feature`; the docs check passes.
    - **Verdict:** Proven: the page names it.
 
@@ -105,7 +105,7 @@ skills; skills and upgrade tests pass.
 
 ## Learnings
 
-Written in `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md`: what a new
+Written in `docs/lessons/working-on-kobble/the-skills-outside-the-line.md`: what a new
 skill touches (two tests, the 300-character line limit, pages that may not
 grow), and that no migration or route is needed.
 

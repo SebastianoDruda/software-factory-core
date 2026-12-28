@@ -67,7 +67,7 @@ your code, finds your products and sets up the factory with you. Everything
 it keeps lives in your project, in `factory/`.
 
 One Kobble serves every project on this computer, with a picker
-([projects](docs/reference/features/everywhere/projects.md)).
+([projects](docs/features/everywhere/projects.md)).
 
 Your iPad or phone on the same network can open it too: **Open on your
 iPad** at the bottom of the sidebar shows a QR code . Open it there once and the device stays let in; devices
@@ -75,13 +75,13 @@ without its key are turned away. `--local` keeps it on this computer only.
 
 Other commands (`npx software-factory help` lists them all, with their
 options; `--version` prints the core's version;
-[the command](docs/reference/the-command.md)):
+[the command](docs/built/the-command.md)):
 
 - `npx software-factory upgrade` brings the factory to the release you pinned.
 - `npx software-factory --headless` starts the factory without its page, for
   another app that uses its API; such an app can also start it itself, with
   kits and extensions of its own
-  ([embed the factory in another app](docs/how-to/embed-the-factory-in-another-app.md)).
+  ([embed the factory in another app](docs/guides/embed-the-factory-in-another-app.md)).
 - `npx software-factory new <name>` starts a new project for a new idea. A
   Every project gets the factory's checks at its top: scripts in
   `package.json` (`npm run verify`) and git hooks (`lefthook.yml`), written
@@ -89,7 +89,7 @@ options; `--version` prints the core's version;
 - `npx software-factory verify` runs every product's `verify` command.
 - `npx software-factory app-token` prints the token another program on this
   computer uses to put cards on the board, report signals and hear what
-  happens: see [the app API](docs/reference/app-api.md).
+  happens: see [the app API](docs/built/app-api.md).
 
 ![System: the product's parts and how they connect, with Start and Open](docs/images/system.png)
 
@@ -116,12 +116,12 @@ stay in your repository.
 
 More detail is in Kobble's [knowledge base](docs/index.md):
 
-- [What Kobble is](docs/explanation/what-kobble-is.md): how work flows from
+- [What Kobble is](docs/built/what-kobble-is.md): how work flows from
   signals to releases.
-- [How Kobble is built](docs/explanation/how-kobble-is-built.md): the core,
+- [How Kobble is built](docs/built/how-kobble-is-built.md): the core,
   extensions, add-ons and kits.
-- [Features](docs/reference/features/index.md): one page per area of Kobble.
-- [UI](docs/reference/ui/index.md): how the page looks.
+- [Features](docs/features/index.md): one page per area of Kobble.
+- [UI](docs/design/index.md): how the page looks.
 
 ## Versions
 
@@ -130,8 +130,8 @@ Kobble is at `0.x`. A release you can take without doing anything is a patch
 something from you, such as a migration or a new setting, is a minor
 (`0.14.0`), and `npx software-factory upgrade` says what to do. What each
 version brought is in the commits between its `v<version>` tag and the one
-before; [versions](docs/reference/versions.md) has the rule, and
-[make a release](docs/how-to/make-a-release.md) says how a version is made.
+before; [versions](docs/built/versions.md) has the rule, and
+[make a release](docs/guides/make-a-release.md) says how a version is made.
 
 ## Working on Kobble
 
@@ -149,12 +149,12 @@ npx software-factory . --port 4330
 That starts the release this repository pins; a merge never changes it
 ([decision 0097](docs/decisions/0097-kobbles-own-factory-runs-the-release-it-pins.md)).
 `npx software-factory-source . --port 4330` runs the source. To try a working
-copy in another project, see [versions](docs/reference/versions.md#in-a-project).
+copy in another project, see [versions](docs/built/versions.md#in-a-project).
 
 Before you push, `npm run verify` runs every check (build, format, lint,
 types, dead code, duplicates, tests with coverage, the docs). The git hooks
 run it for you. [AGENTS.md](AGENTS.md) has the conventions, and
-[your first change to Kobble](docs/tutorials/first-change-to-kobble.md)
+[your first change to Kobble](docs/guides/first-change-to-kobble.md)
 walks through one.
 
 | Folder                     | What is in it                                                                                                        |

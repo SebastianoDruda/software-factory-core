@@ -61,7 +61,7 @@ All seven slices, in `packages/dashboard/src/extensions/factory/`:
 6. Suggested answers send at once: `stuck-picks.tsx`, `waiting-card.tsx` (`Answers`).
 7. Words in en/it/de (`factory.chip.*`, `factory.panel.tabs.*` and others; the unused
    `means`, `card.fix`, `card.fromShort`, `card.building` are gone). Docs: new page
-   `docs/reference/features/factory/cards/factory-cards.md`, and the status sign, merging, kobolds,
+   `docs/features/factory/cards/factory-cards.md`, and the status sign, merging, kobolds,
    stuck-and-paused and factory pages follow.
 
 Tests: `card-chip.test.ts`, `held-switch.test.ts`, `panel-tab.test.ts`; the whole
@@ -144,7 +144,7 @@ Console: two errors on every page, both from the Sprocket dock at the foot ("a b
 
 ## Learnings
 
-Written to `docs/reference/lessons/working-on-kobble/building-the-page.md` (a switch on the board's
+Written to `docs/lessons/working-on-kobble/building-the-page.md` (a switch on the board's
 reading, lint's shape of a hook, splitting a panel, mocking the board for hard
 states, the Board gallery is the explorations board, a full index, prettier on a
 whole package, the shell can look at the page) and its index entry.
