@@ -27,10 +27,10 @@ Claude Code's Remote Control shows a session of the computer on a phone. The
 talk, the board and the card are the same, since everything runs on the
 computer, which has to stay on.
 
-- **Pictures** go on one private claude.ai page (an artifact) that changes
-  during the talk, because a file or address on the computer does not open on
-  the phone. It needs a session signed in with a claude.ai account. Without
-  it the page is a file, seen only at the computer, and the chat says so.
+- **Pictures** are one HTML file in `factory/scratch/` that changes during the
+  talk and opens in the browser at the computer. Nothing goes on the web unless
+  the person asks. A phone on the same Wi-Fi can open it while the agent serves
+  that one folder; anywhere else the chat shows small text sketches.
 - **A running prototype** can be clicked only at the computer; the page shows
   pictures of it.
 - **Start in plain words** ("Plan with me: …"). `/plan` may start Claude

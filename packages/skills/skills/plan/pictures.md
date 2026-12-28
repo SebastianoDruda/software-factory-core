@@ -4,10 +4,15 @@ Read this before the first picture of a talk. [Back to the skill](SKILL.md).
 
 ## Where they go
 
-The owner may be at the computer or on a phone, through Remote Control, and may change between the two during the talk. A file or an address on the computer (`localhost`, `127.0.0.1`) does not open on the phone.
+One HTML file for the whole talk, `factory/scratch/plan-<topic>/index.html`: everything in it, nothing loaded from outside.
+Open it in their browser with the first picture (`open`, `xdg-open` or `start`) and change that same file afterwards; say when to reload.
+Put nothing on the web, a claude.ai artifact included, unless they ask for it.
 
-- **One private web page for the whole talk**, when you have a tool that makes one (an artifact on claude.ai). Give its link with the first picture and change that same page afterwards, so the link they have open stays right. It is private to them; never share it.
-- **Without such a tool, or when it fails:** one HTML page in `factory/scratch/`. Open it in their browser, and say that it can only be seen at the computer. If they are on the phone, put the picture into words, or into a small text sketch no wider than 36 characters.
+**On a phone** (Remote Control) a file or a `localhost` address of the computer does not open. Ask once, with the first picture, how they want to see it:
+
+- **On the same Wi-Fi:** serve only that folder to the network (`python3 -m http.server <a free port> --directory factory/scratch/plan-<topic>`) and give the link with the computer's address in the network, not `localhost`.
+  Everybody on that Wi-Fi can open it while it runs, so say so, and stop it when the talk ends.
+- **Anywhere else:** a small text sketch in the chat, no wider than 36 characters. The file is there for when they are back at the computer.
 
 Every picture also has its point said in the chat: nothing is decided only on the page.
 

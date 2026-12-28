@@ -155,11 +155,13 @@ test("plan is one talk in the plan's three parts, and only a yes makes the card"
   assert.match(words("use-factory", "SKILL.md"), /\(\.\.\/plan\/SKILL\.md\)/);
 });
 
-test("a picture reaches a phone, stays private and never decides alone", () => {
+test("a picture is a file of its own, stays off the web and never decides alone", () => {
   const pictures = words("plan", "pictures.md");
-  assert.match(pictures, /does not open on the phone/);
-  assert.match(pictures, /change that same page afterwards/);
-  assert.match(pictures, /never share it/);
+  assert.match(pictures, /One HTML file for the whole talk/);
+  assert.match(pictures, /change that same file afterwards/);
+  assert.match(pictures, /Put nothing on the web/);
+  assert.match(pictures, /serve only that folder/);
+  assert.match(pictures, /stop it when the talk ends/);
   assert.match(pictures, /nothing is decided only on the page/);
   assert.match(pictures, /Made-up data only/);
 });
