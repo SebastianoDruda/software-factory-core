@@ -11,6 +11,8 @@ then says what the product wrote.
 It starts the products that have a screen (and what those need) for **Build**,
 **Mimic tries it**, Sieve's try-out and your **Try it**. It stops them
 afterwards; **Try it** keeps running until you decide or an hour passes unused.
+Bolt and Mimic can ask for another product of the copy to be
+[started](../checks/step-products.md).
 
 ## Ports of each copy's own
 
