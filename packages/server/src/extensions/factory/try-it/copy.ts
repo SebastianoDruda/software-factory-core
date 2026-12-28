@@ -22,7 +22,6 @@ import { tidyUnusedCopies } from "../../../prototypes/upkeep.ts";
 import { Refused } from "../../../refused.ts";
 import type { HaltView } from "../../../halt-view.ts";
 import { downloadFailed } from "../builder/halt.ts";
-import { tryWithOf } from "../builder/page-file.ts";
 import {
   DOWNLOAD_WAITS_MS,
   downloadHalt,
