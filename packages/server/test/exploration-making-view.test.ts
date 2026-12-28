@@ -66,3 +66,37 @@ test("the list says which version Doodle makes in an exploration, for the sideba
     await factory.close();
   }
 });
+
+test("the list says which hand-off stopped part-way, and whether it runs now", async () => {
+  const factory = await explorationsFactory();
+  try {
+    const store = factory.store;
+    for (const id of ["X-1", "X-2"]) {
+      const found = store.get("explorations", id);
+      assert.ok(found);
+      store.put("explorations", { ...found, partCards: [41, 42] });
+    }
+    const view = explorationsView(
+      store,
+      () => ({
+        messages: [],
+        writing: null,
+        after: [],
+        activity: null,
+        doing: null,
+        step: 0,
+        problem: null,
+        pointed: null,
+      }),
+      () => [],
+      null,
+      (id) => id === "X-2",
+    );
+    assert.deepEqual(
+      view.exploring.slice(0, 3).map((one) => one.handOff),
+      [{ parts: 2, running: false }, { parts: 2, running: true }, null],
+    );
+  } finally {
+    await factory.close();
+  }
+});

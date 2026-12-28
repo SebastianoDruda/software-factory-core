@@ -42,7 +42,7 @@ export const extension = defineExtension({
   slots: ["tasks"],
   brings: {
     pages: ["signals"],
-    blocks: ["signals"],
+    blocks: ["signals", "reported"],
     kobolds: ["sorter"],
   },
   stages: [

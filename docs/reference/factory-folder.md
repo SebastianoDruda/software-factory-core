@@ -18,7 +18,7 @@ acme/                    the project, one repository
    ├─ board.json         the connected board: label, a column per stage
    ├─ setup.json         the setup conversation and its map
    ├─ team.env           the team's settings, in git
-   ├─ home.json          how the team arranged Home (when it did)
+   ├─ home.json          how the team arranged Home: order, hidden, half width (when it did)
    ├─ stages.json        the order of stages the team chose (when it did)
    ├─ lines.json         the team's own build lines (when it has some)
    ├─ theme.css          the look of the company's app (when it has one)

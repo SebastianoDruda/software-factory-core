@@ -77,6 +77,19 @@ export const cardViewSchema = z.object({
   held: z.string().nullable().optional(),
   hint: z.boolean().optional(),
   waitsForHold: z.boolean().optional(),
+  // Waiting in To do to be let in.
+  planned: z.boolean().optional(),
+  proven: z
+    .object({ total: z.number(), open: z.array(z.string()) })
+    .nullable()
+    .optional(),
+  verdict: z
+    .object({
+      word: z.enum(["works", "broken", "needs you"]),
+      say: z.string(),
+    })
+    .nullable()
+    .optional(),
   merging: mergingSchema.nullable().optional(),
 }) satisfies z.ZodType<ServedCard>;
 

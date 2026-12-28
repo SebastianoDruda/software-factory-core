@@ -111,6 +111,18 @@ export type MergedRequest = {
   labels: string[];
 };
 
+// A pull request merged into the main branch, with when, and the card it
+// built (none when its branch names none).
+export type DatedMerge = {
+  title: string;
+  url: string;
+  branch: string;
+  mergedAt: string;
+  // Its own labels, then its card's.
+  labels: string[];
+  card: { number: number; createdAt: string } | null;
+};
+
 // One run of the project's own CI that a release started, which rolls it
 // out.
 export type ReleaseRun = {
@@ -144,6 +156,12 @@ export type CodeReleases = {
   // The pull requests merged into the main branch after this tag, oldest
   // first; all of them without a tag.
   mergedSince: (tag: string | null) => Promise<MergedRequest[]>;
+  // The pull requests merged into the main branch on this day or later
+  // (YYYY-MM-DD), for Home's numbers. A host without it gives none.
+  mergedFrom?: (day: string) => Promise<DatedMerge[]>;
+  // When each release was made (ISO times). A host that makes no releases
+  // has none, so Home leaves the number out instead of saying 0.
+  releaseDates?: () => Promise<string[]>;
   // A file's text on the main branch; null when it is not there or cannot
   // be read. A host without it gives no version from the code, and the
   // next number follows the tags alone.
