@@ -6,8 +6,6 @@
 // clashes with main is settled first, as alone; one that clashes with another
 // card of the group goes in a later round.
 
-import { branchOf } from "../../../cards/cards.ts";
-import type { Together } from "../../../code-host.ts";
 import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
@@ -23,26 +21,22 @@ import {
 } from "./group-copy.ts";
 import { Held } from "./holds.ts";
 import { cardClaim, claimAll } from "./job-claims.ts";
-import { noteLeft, noteMerged, noteStopped } from "./group-notes.ts";
+import { noteLeft, noteMerged, noteStopped, others } from "./group-notes.ts";
 import { GroupRecords } from "./group-records.ts";
 import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
-import { groupCopy, openOnly, settleClashes } from "./group-members.ts";
+import {
+  groupCopy,
+  openOnly,
+  openRequests,
+  settleClashes,
+} from "./group-members.ts";
 import { TakenOver } from "./owned.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 
 // The group's own end for a card whose turn came out otherwise than planned.
 type Round = GroupRan | "moved";
-
-const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
-
-const others = (cards: BoardCard[], card: BoardCard) =>
-  listed.format(
-    cards
-      .filter((one) => one.number !== card.number)
-      .map((one) => `#${String(one.number)}`),
-  );
 
 export async function runGroup(
   parts: MergeParts,
@@ -260,15 +254,9 @@ class Group {
     const together = codeHost.together;
     const tested = combined.members.map((one) => one.card);
     if (!together) return this.alone(tested);
-    const requests: Together["requests"] = [];
-    const urls = new Map<number, string>();
-    for (const { card, commit } of combined.members) {
-      const branch = branchOf(card.number);
-      const pr = await codeHost.find(branch);
-      if (pr?.state !== "OPEN") return this.movedOn();
-      requests.push({ number: pr.number, branch, commit });
-      urls.set(card.number, pr.url);
-    }
+    const open = await openRequests(codeHost, combined);
+    if (!open) return this.movedOn();
+    const { requests, urls } = open;
     this.stopIfAsked();
     this.on.phase("merging");
     // Each card's run says who it shared the tests with.
