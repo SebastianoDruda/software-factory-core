@@ -8,6 +8,7 @@ import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
 import { Refused } from "../refused.ts";
 import { SHOWN, toolOf } from "./kept-steps.ts";
 import { move, removeCard, writeCard } from "./map.ts";
+import { COACH_HEADER } from "./setup-tools.ts";
 
 // The coach's own tools, in plain words for the owner.
 const TOOL_LINES: Record<string, string> = {
@@ -33,7 +34,9 @@ export function problemOf(error: string, who = "The coach"): string {
     return "Claude Code is not on this computer. Install it from claude.com/code and sign in, then try again.";
   if (/log ?in|auth|credential/i.test(error))
     return "Claude Code is not signed in. Run claude once in a terminal to sign in, then try again.";
-  return `${who} stopped: ${error || "no reason given"}. Try again.`;
+  // The reason may end its own sentence already.
+  const why = error.trim().replace(/\.$/, "") || "no reason given";
+  return `${who} stopped: ${why}. Try again.`;
 }
 
 // A message no longer waiting to be taken in.
@@ -88,4 +91,39 @@ export async function ran(
   } catch (error) {
     return { ok: false, text: "", error: String(error) };
   }
+}
+
+// The turn's prompt: the words, and beside them what the coach cannot see.
+export function withNotes(
+  text: string,
+  since: {
+    stopped: boolean;
+    ownerChanged: boolean;
+    spokenIn: string | undefined;
+  },
+): string {
+  const notes = [
+    ...(since.stopped
+      ? ["I stopped your last answer partway; it ends where you were cut off."]
+      : []),
+    ...(since.ownerChanged ? ["I changed the canvas myself; look at it."] : []),
+    ...(since.spokenIn
+      ? [
+          `Said out loud, in ${since.spokenIn}: answer in ${since.spokenIn}, for being read aloud.`,
+        ]
+      : []),
+  ];
+  return notes.length > 0 ? `${text}\n\n(${notes.join(" ")})` : text;
+}
+
+// Where the coach's own tools answer. A talk without tools of its own (the
+// support kobold) has no server.
+export function toolServer(
+  url: string,
+  token: string,
+): Pick<RunOptions, "mcp"> {
+  if (!url) return {};
+  return {
+    mcp: { name: "setup", url, headers: { [COACH_HEADER]: token } },
+  };
 }
