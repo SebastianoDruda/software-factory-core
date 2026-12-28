@@ -234,6 +234,8 @@
       },
       "stalled": "Lange ging nichts voran, deshalb hat Kobble es beendet. Füge die Aufnahme erneut hinzu.",
       "no-download": "Das Whisper-Modell konnte nicht heruntergeladen werden. Füge die Aufnahme später erneut hinzu.",
+      "no-sound": "Aus dieser Datei ließ sich kein Ton lesen. Vielleicht ist sie beschädigt oder hat keinen Ton. Füge eine andere Kopie der Aufnahme hinzu.",
+      "no-words": "Whisper hat beim Aufschreiben mit einem Fehler abgebrochen. Füge die Aufnahme noch einmal hinzu.",
       "nothing-said": "Darin wurde nichts gesagt, das sich lesen lässt.",
       "restarted": "Kobble wurde während der Arbeit daran neu gestartet. Füge die Aufnahme erneut hinzu."
     }

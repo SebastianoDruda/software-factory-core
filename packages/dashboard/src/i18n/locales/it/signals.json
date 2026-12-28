@@ -248,6 +248,8 @@
       },
       "stalled": "Per molto tempo non è andato avanti nulla, quindi Kobble l'ha fermato. Aggiungi di nuovo la registrazione.",
       "no-download": "Non è stato possibile scaricare il modello Whisper. Aggiungi di nuovo la registrazione più tardi.",
+      "no-sound": "Da questo file non si è potuto leggere l'audio. Forse è danneggiato o non ha audio. Aggiungi un'altra copia della registrazione.",
+      "no-words": "Whisper si è fermato con un errore mentre la trascriveva. Aggiungi di nuovo la registrazione.",
       "nothing-said": "Non c'era niente di detto da leggere.",
       "restarted": "Kobble è ripartito mentre ci stava lavorando. Aggiungi di nuovo la registrazione."
     }

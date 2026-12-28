@@ -234,6 +234,8 @@
       },
       "stalled": "Nothing had moved on for a long time, so Kobble stopped it. Add the recording again.",
       "no-download": "The Whisper model could not be downloaded. Add the recording again later.",
+      "no-sound": "No sound could be read from this file. It may be damaged, or have no sound in it. Add another copy of the recording.",
+      "no-words": "Whisper stopped with an error while writing it down. Add the recording again.",
       "nothing-said": "There was nothing said in it to read.",
       "restarted": "Kobble started again while it was working on it. Add the recording again."
     }

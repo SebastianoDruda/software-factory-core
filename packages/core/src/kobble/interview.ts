@@ -30,6 +30,8 @@ export const INTERVIEW_WHY = [
   "no-whisper",
   "stalled",
   "no-download",
+  "no-sound",
+  "no-words",
   "nothing-said",
   "restarted",
 ] as const;

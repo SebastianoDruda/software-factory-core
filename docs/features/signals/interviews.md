@@ -44,7 +44,9 @@ said nothing for 30 minutes (`watched-run.ts`), never for how long they take.
 
 An interview that could not be read says why, in the page's language (for
 example that Whisper is not installed, with how to get it on this computer's
-system). One that was being worked on when Kobble stopped says so; it is not
+system). A damaged recording, one with no sound, or a failing Whisper says so
+in words; what the program complained is kept on the interview, not shown.
+One that was being worked on when Kobble stopped says so; it is not
 picked up again. When Sieve found nothing about the product, the interview
 says so.
 

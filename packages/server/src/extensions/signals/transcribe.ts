@@ -60,6 +60,17 @@ export class Why extends Refused {
   }
 }
 
+// A program that failed: the page says it in its own words, and what the
+// program complained stays on the interview.
+async function failingAs<T>(why: InterviewWhy, work: Promise<T>): Promise<T> {
+  try {
+    return await work;
+  } catch (error) {
+    if (error instanceof Why) throw error;
+    throw new Why(why, String(error));
+  }
+}
+
 export type Transcriber = (
   file: string,
   // What is going on, for the interview's row.
@@ -127,7 +138,8 @@ export async function fetchModel(
     );
     renameSync(part, to);
   } catch (error) {
-    if (!watch.stalled()) throw error;
+    if (error instanceof Why) throw error;
+    if (!watch.stalled()) throw new Why("no-download", String(error));
     logStopped("The download of the Whisper model", quietMs);
     throw new Why("stalled", STALLED);
   } finally {
@@ -288,8 +300,11 @@ export function whisperTranscriber(tools: Tools = realTools()): Transcriber {
     const work = await mkdtemp(join(tmpdir(), "interview-"));
     try {
       const sound = join(work, "sound.wav");
-      await pullSound(tools, file, sound);
-      return await writeDown(tools, { whisper, model, sound }, say);
+      await failingAs("no-sound", pullSound(tools, file, sound));
+      return await failingAs(
+        "no-words",
+        writeDown(tools, { whisper, model, sound }, say),
+      );
     } finally {
       await rm(work, { recursive: true, force: true });
     }

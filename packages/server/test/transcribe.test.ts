@@ -187,3 +187,27 @@ test("recordings added while the model comes wait for the one download, and each
   assert.equal(downloads, 1);
   assert.deepEqual(heard, [5, 5]);
 });
+
+test("a program that fails is said in the page's words, and what it complained is kept", async () => {
+  const models = folder();
+  writeFileSync(join(models, MODEL_FILE), "model");
+  for (const [failing, why] of [
+    ["ffmpeg", "no-sound"],
+    ["whisper-cli", "no-words"],
+  ]) {
+    const transcribe = whisperTranscriber({
+      models,
+      has: () => Promise.resolve(true),
+      run: (program) =>
+        program === failing
+          ? Promise.reject(new Error("Invalid data found"))
+          : Promise.resolve(),
+      download: () => Promise.resolve(),
+    });
+    await assert.rejects(
+      transcribe(join(models, "a.mp3"), () => {}),
+      (error: Error & { why?: string }) =>
+        error.why === why && /Invalid data found/.test(error.message),
+    );
+  }
+});
