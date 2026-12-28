@@ -12,3 +12,5 @@
 - [The browser's tools for an agent](browser-tools-for-agents.md): what must an
   agent know before its first call to the browser, and what do we keep doing so
   that it does, and what does it do without one?
+- [Lessons on tests that fail by chance](tests-that-fail-by-chance.md): how is a
+  test written so that it also passes on a busy computer?

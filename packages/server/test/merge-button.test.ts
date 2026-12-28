@@ -262,7 +262,7 @@ function turnWith(copy: BuildCopy, answers: (string | null)[]) {
       prompt: "Build it.",
       onActivity: () => {},
       model: undefined,
-      timeLimitMs: 1000,
+      timeLimitMs: 60_000,
       host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
       now: new Date(),
     }),

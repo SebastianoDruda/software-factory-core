@@ -15,6 +15,7 @@ import { after, test } from "node:test";
 import { chooseUpdatesByItself, updatesByItself } from "@software-factory/core";
 
 import { ProjectUpdates } from "../src/updates/project-updates.ts";
+import { until } from "./waiting.ts";
 
 const made: string[] = [];
 after(() => {
@@ -282,10 +283,8 @@ test("Update by itself is on unless switched off, is kept as a setting, and swit
     new ProjectUpdates({ root: folder, choice }).state.byItself,
     true,
   );
-  await new Promise((resolve) => setTimeout(resolve, 50));
-  while (updates.state.updating)
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.equal(existsSync(join(folder, "notes.md")), true);
+  await until(() => existsSync(join(folder, "notes.md")));
+  await until(() => !updates.state.updating);
 });
 
 test("following looks again and again, and updates only with the switch on", async () => {

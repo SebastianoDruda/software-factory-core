@@ -52,5 +52,7 @@ a release reaches every factory with nobody doing anything
 (`packages/server/src/updates/self-upgrade.ts`,
 `packages/server/src/updates/kobble-release.ts`;
 [decision 0021](../../decisions/0021-kobble-upgrades-itself.md)).
+The copy is made ready and taken away one at a time (`copy-turns.ts`), so
+tidying up the last upgrade never removes the folder of the next.
 
 Updates of the team's folder: [settings and updates](settings-and-updates.md#updates).

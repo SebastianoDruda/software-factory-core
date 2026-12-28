@@ -110,3 +110,4 @@ one choice each, with the options considered and the reasons.
 - [1229: The docs' folders are the Docs page's parts](1229-docs-folders-by-topic.md)
 - [1251: All tests run once, in the merge line](1251-all-tests-run-once-in-the-merge-line.md)
 - [1266: Kobble finds what a product reads, and checks it when that changes](1266-kobble-finds-what-a-product-reads.md)
+- [1268: The owner's own browser needs no letting in](1268-the-owners-own-browser-needs-no-letting-in.md)

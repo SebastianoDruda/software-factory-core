@@ -4,11 +4,20 @@
 
 **Type:** Reference · Answers: which browsers may press the page's buttons, and how is one let in?
 
-Everything on the page can be read in any browser on this computer. Its
-buttons work only in a browser the owner let in, once. Why:
-[decision 1221](../../decisions/1221-only-a-browser-let-in-presses.md).
+Everything on the page can be read by any program on this computer. Its
+buttons work at once in the owner's own browser, and in no other program. Why:
+[decision 1221](../../decisions/1221-only-a-browser-let-in-presses.md) and
+[decision 1268](../../decisions/1268-the-owners-own-browser-needs-no-letting-in.md).
 
-## Letting a browser in
+## The owner's own browser
+
+The first time a browser opens the page, Kobble asks the computer which program
+is connected. An installed browser (Chrome, Safari, Firefox, Brave, Edge and the
+like, or the one inside another Mac app) is let in by itself. Not one that an
+agent started, or that another program steers. On Windows, for a Flatpak or Snap on Linux, and where the
+computer cannot say, the browser is let in by hand.
+
+## Letting another browser in
 
 - **Starting Kobble** opens the owner's browser, which is let in with it
   (not with `--no-open`).
@@ -44,11 +53,12 @@ every page press.
 ## Where it is
 
 `packages/server/src/app/page-door.ts` (the key and the tickets),
-`presser.ts` (who may press) and `hub/door-routes.ts` (`/api/page/…`); in the
+`own-browser.ts` (whether the owner's own browser asks), `presser.ts` (who may press) and `hub/door-routes.ts` (`/api/page/…`); in the
 page `packages/dashboard/src/api/page-key.ts` and `src/app/connect-notice.tsx`.
 
 ## Checked
 
-`packages/server/test/page-door.test.ts` (the header alone presses nothing, a
+`packages/server/test/own-browser.test.ts` (which programs are the owner's
+browser), `packages/server/test/page-door.test.ts` (the header alone presses nothing, a
 ticket works once, the browser is only opened at Kobble's own port) and
 `packages/dashboard/test/page-key.test.ts`.

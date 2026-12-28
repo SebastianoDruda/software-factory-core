@@ -9,6 +9,7 @@ import { type TestContext, test } from "node:test";
 
 import { claudeArgs } from "../../core/src/agents/claude.ts";
 import { picturesHeld, type Waits } from "../src/kobble/picture-wait.ts";
+import { until } from "./waiting.ts";
 
 // A picture an agent opens waits until its browser is done.
 
@@ -62,7 +63,10 @@ async function slowBrowser(t: TestContext, waits: Waits = { arrivingMs: 20 }) {
       }).then((done) => done.text()),
     answer: (save: boolean) => {
       answer?.(save);
+      answer = undefined;
     },
+    // The browser has got the call, and holds its answer.
+    asked: () => until(() => answer !== undefined),
   };
 }
 
@@ -103,8 +107,8 @@ function opening(
 const soon = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 test("opening a picture waits for the browser, also for a call not yet arrived", async (t) => {
-  const { root, browser, take, answer } = await slowBrowser(t, {
-    arrivingMs: 1500,
+  const { root, browser, take, answer, asked } = await slowBrowser(t, {
+    arrivingMs: 5000,
   });
   let opened: string | undefined;
   const open = opening(browser.pictureHold, root, { file_path: "a.png" }).then(
@@ -113,7 +117,8 @@ test("opening a picture waits for the browser, also for a call not yet arrived",
   // Asked for before the browser got the call.
   await soon(500);
   const taken = take("a.png");
-  await soon(1500);
+  await asked();
+  await soon(1000);
   assert.equal(opened, undefined);
   answer(true);
   await taken;
@@ -121,7 +126,7 @@ test("opening a picture waits for the browser, also for a call not yet arrived",
 });
 
 test("a retake that saved nothing refuses the older picture, until one is saved", async (t) => {
-  const { root, browser, take, answer } = await slowBrowser(t);
+  const { root, browser, take, answer, asked } = await slowBrowser(t);
   const file = join(root, "a.png");
   writeFileSync(file, "old");
   utimesSync(file, new Date(0), new Date(0));
@@ -129,41 +134,41 @@ test("a retake that saved nothing refuses the older picture, until one is saved"
     opening(browser.pictureHold, root, { path: "a.png" }).then(String);
   const failed = take("a.png");
   const during = open();
-  await soon(100);
+  await asked();
   answer(false);
   await failed;
   assert.match(await during, /"permissionDecision":"deny".*no new picture/i);
   assert.match(await open(), /no new picture/i);
   const again = take("a.png");
-  await soon(100);
+  await asked();
   answer(true);
   await again;
   assert.equal(await open(), "");
 });
 
 test("a picture that was never saved, and any other file, are not held back", async (t) => {
-  const { root, browser, take, answer } = await slowBrowser(t);
+  const { root, browser, take, answer, asked } = await slowBrowser(t);
   const failed = take("a.png");
-  await soon(100);
+  await asked();
   answer(false);
   await failed;
   const open = (path: string) =>
     opening(browser.pictureHold, root, { file_path: path });
   assert.equal(await open("a.png"), "");
   const pending = take("b.png");
-  await soon(100);
+  await asked();
   assert.equal(await open("notes.md"), "");
   answer(true);
   await pending;
 });
 
 test("a browser that does not answer does not hold a picture for ever", async (t) => {
-  const { root, browser, take, answer } = await slowBrowser(t, {
+  const { root, browser, take, answer, asked } = await slowBrowser(t, {
     arrivingMs: 20,
     limitMs: 300,
   });
   const taken = take("a.png");
-  await soon(100);
+  await asked();
   const said = await opening(browser.pictureHold, root, { path: "a.png" });
   assert.match(said, /has not answered/);
   answer(false);

@@ -9,6 +9,7 @@ import {
   programsIn,
   stopLeftovers,
 } from "../src/extensions/factory/builder/leftovers.ts";
+import { alive, until } from "./waiting.ts";
 
 // What a turn left running in its copy is stopped by the factory; another
 // copy's servers are never touched. The agent had only a kill by program
@@ -46,15 +47,6 @@ test("the demo factories a copy makes beside it are its own, another copy's are 
   assert.deepEqual(programsIn(programs, "/copies/build"), [1, 2, 3, 4]);
 });
 
-const running = (pid: number) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 test(
   "a server left in the copy is stopped, one in another copy keeps running",
   { skip: process.platform === "win32" },
@@ -76,19 +68,14 @@ test(
     const demo = start(beside);
     const neighbour = start(other);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 300));
       assert.equal(await stopLeftovers(mine), 2);
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      assert.equal(running(left.pid ?? 0), false);
-      assert.equal(running(demo.pid ?? 0), false);
-      assert.equal(running(neighbour.pid ?? 0), true);
+      await until(() => !alive(left.pid ?? 0) && !alive(demo.pid ?? 0));
+      assert.equal(alive(neighbour.pid ?? 0), true);
       // The copy is gone, its demo's server is not: found all the same.
       const orphan = start(beside);
       rmSync(mine, { recursive: true });
-      await new Promise((resolve) => setTimeout(resolve, 300));
       assert.equal(await stopLeftovers(mine), 1);
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      assert.equal(running(orphan.pid ?? 0), false);
+      await until(() => !alive(orphan.pid ?? 0));
     } finally {
       left.kill("SIGKILL");
       demo.kill("SIGKILL");

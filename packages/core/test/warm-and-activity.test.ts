@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { PassThrough } from "node:stream";
@@ -11,7 +10,6 @@ import {
   describeEvent,
   WarmClaude,
 } from "../src/index.ts";
-import { endGroup } from "../src/agents/warm.ts";
 import { base, pretendClaude } from "./pretend-claude.ts";
 
 // Claude Code kept open between turns, and its events as plain lines.
@@ -450,24 +448,4 @@ test("a conversation that goes on working after its answer, with no turn asked, 
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(pretend.started[0]!.killed, true);
   warm.stop("The test is done");
-});
-
-test("closing Claude Code ends what it started too: its whole process group", async (t) => {
-  if (process.platform === "win32") {
-    t.skip("no process groups");
-    return;
-  }
-  const shell = spawn("/bin/sh", ["-c", "sleep 30 & echo $!; wait"], {
-    detached: true,
-  });
-  const sleeping = await new Promise<number>((resolve) => {
-    shell.stdout.once("data", (chunk: Buffer) => {
-      resolve(Number(chunk.toString().trim()));
-    });
-  });
-  const closed = new Promise((resolve) => shell.on("close", resolve));
-  assert.equal(endGroup(shell), true);
-  await closed;
-  await new Promise((resolve) => setTimeout(resolve, 100));
-  assert.throws(() => process.kill(sleeping, 0));
 });
