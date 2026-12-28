@@ -8,18 +8,27 @@
 
 There is no screen to look at: these are tools only the agents use. A company has nothing to do.
 
-- [x] A pause asked for 45 seconds ended after 30, through the real tool server
-- [x] A wait on an address with nothing there ended after 60 seconds, with the app's lines
-- [x] A wait on this copy's running page answered at once
-- [x] An app that cuts the connection is not reported as missing (test)
-- [x] What a started product wrote can be read, also after it stopped (test)
-- [x] Nearby tests, types and lint pass
-- [ ] No real agent session used the new tools yet
-  The factory running this step is the older one. In the real-time run the app's lines were made up.
+**What I tried**
+
+I called the tools the way an agent does, with a small app of my own that the real launcher started. It printed 25 lines and began to answer after 4 seconds.
+
+- [x] A short pause works, and one asked for 45 seconds ends after 30
+- [x] A wait on the starting app came back as soon as it answered (3 seconds)
+- [x] With the app stopped, a wait asked for 300 seconds ended after 60
+
+  It said "Nothing is running there yet, it may still be starting", with the app's last lines.
+
+- [x] The app's lines can be read while it runs and after it stopped
+- [x] A pause mixed with half a request (a card without its column) is refused
+- [x] An app that cuts the connection is not reported as missing (automated test)
+- [x] The tests for the step tools, the copy's apps and restarting pass
+- [ ] A real agent session picks up and uses the new tools
+
+  I made a small card in the demo project (#921, "Add a line under the shop's heading") and let its builder take it. Claude could not be reached from this copy, and the card was still waiting after 8 minutes, so I switched the builder off. You can see it on the next card after the merge: when the agent changes something in a running app, it should pause with `wait_for` and have no refused command.
 
 **To know**
 
-- An app that writes more than 15 lines is shown shortened (the first 5 and the last 10 of the 40 the factory keeps), as when a start fails.
+- An app that wrote more than 15 lines is shown shortened: 5 lines, a "…", then the last 10, all from the last 40 the factory keeps. The first 5 are not the app's start-up once it has written more than 40.
 - A restarted app shows only what it wrote since the restart.
 - Apps the factory did not start have no lines.
 - This copy has no `packages/server/.env` or `packages/dashboard/.env`; nothing needed them. An example settings file for each product would help.
