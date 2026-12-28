@@ -20,6 +20,7 @@ import type { KobbleEnd } from "../../../log/life.ts";
 import type { Kept } from "./kept.ts";
 import { runDiagnostic } from "./run-diagnostic.ts";
 import { withRunsLock } from "./run-lock.ts";
+import { keptPart, type PartKind, type StepPart } from "./run-parts.ts";
 import type { Outcome } from "./walk.ts";
 
 export type StepOutcome = "now" | "passed" | "failed" | "stopped";
@@ -48,6 +49,7 @@ export type StepRun = {
   // What it found (a failure's report, why it stopped), short.
   note: string | null;
   reason?: RunReason;
+  parts?: StepPart[];
 };
 
 // What a run that stopped at opening the pull request (GitHub did not
@@ -220,6 +222,21 @@ export class BuildRun {
     if (reason) last.reason = reason;
     this.save();
   }
+
+  // Runs `work`, kept as a part of the step that is on (run-parts.ts);
+  // without one, only runs it.
+  readonly during = async <T>(
+    what: PartKind,
+    name: string | undefined,
+    work: () => Promise<T>,
+  ): Promise<T> => {
+    const step = this.run.steps.at(-1);
+    if (step?.outcome !== "now") return await work();
+    const save = () => {
+      this.save();
+    };
+    return await keptPart({ step, save, now: this.now }, what, name, work);
+  };
 
   keep(kept: Kept): void {
     this.run.kept = kept;

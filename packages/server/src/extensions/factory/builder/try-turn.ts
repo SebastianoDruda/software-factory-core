@@ -20,6 +20,7 @@ import {
   withRestartableCopyProducts,
 } from "./copy-servers.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
+import { notKept, untilGoing } from "./step-parts.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
 import { stepMessage } from "./step-message.ts";
 import type { StepNeeds } from "./step-needs.ts";
@@ -169,19 +170,22 @@ export async function ownTurn(
   const products = { started: false };
   try {
     const run = () =>
-      withRestartableCopyProducts(
-        copy,
-        tools.available,
-        tools.onActivity,
-        async (open) => {
-          products.started = true;
-          const failed = await builtFailure(tools, own, copy, built, true);
-          return (
-            failed ??
-            (await withProducts({ tools, own, copy }, open, built, take))
-          );
-        },
-        built,
+      untilGoing(tools.during ?? notKept, "products", (going) =>
+        withRestartableCopyProducts(
+          copy,
+          tools.available,
+          tools.onActivity,
+          async (open) => {
+            going();
+            products.started = true;
+            const failed = await builtFailure(tools, own, copy, built, true);
+            return (
+              failed ??
+              (await withProducts({ tools, own, copy }, open, built, take))
+            );
+          },
+          built,
+        ),
       );
     return await withSettingsOf(own, copy, tools.available, run);
   } catch (error) {

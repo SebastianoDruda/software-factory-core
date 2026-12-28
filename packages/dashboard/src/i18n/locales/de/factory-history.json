@@ -49,5 +49,23 @@
     "pause-ended": "Fortgesetzt, als die Pause endete.",
     "capability-recovered": "Fortgesetzt, als das fehlende Werkzeug wieder funktionierte.",
     "automatic-retry": "Mit einer automatischen Wiederholung fortgesetzt."
+  },
+  "duration": {
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} Min.",
+    "hours": "{{hours}} Std. {{minutes}} Min."
+  },
+  "soFar": "bisher {{time}}",
+  "between": "{{time}} zwischen den Schritten",
+  "after": "Blieb nach dem letzten Schritt {{time}} offen",
+  "unexplained": "{{time}} lang nichts festgehalten",
+  "part": {
+    "build": "Bolt arbeitet",
+    "try": "Mimic arbeitet",
+    "command": "Führt {{command}} aus",
+    "push": "Commit und Push, mit den Git-Hooks",
+    "github": "Wartet auf GitHub",
+    "merge-turn": "Wartet, bis sie mit dem Merge an der Reihe ist",
+    "products": "Startet die Produkte der Kopie"
   }
 }

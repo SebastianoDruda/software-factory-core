@@ -75,4 +75,6 @@ function closeCut(
   last.outcome = "stopped";
   last.reason = "interrupted";
   last.ended = end.at;
+  // What it was at ended with it.
+  for (const part of last.parts ?? []) part.ended ??= end.at;
 }

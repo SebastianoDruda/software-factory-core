@@ -51,5 +51,23 @@
     "pause-ended": "Ripreso alla fine della pausa.",
     "capability-recovered": "Ripreso quando lo strumento mancante ha funzionato di nuovo.",
     "automatic-retry": "Ripreso con un nuovo tentativo automatico."
+  },
+  "duration": {
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}} min"
+  },
+  "soFar": "{{time}} finora",
+  "between": "{{time}} tra un passo e l'altro",
+  "after": "Rimasta aperta {{time}} dopo l'ultimo passo",
+  "unexplained": "Niente di registrato per {{time}}",
+  "part": {
+    "build": "Bolt al lavoro",
+    "try": "Mimic al lavoro",
+    "command": "Esegue {{command}}",
+    "push": "Commit e push, con gli hook di git",
+    "github": "In attesa di GitHub",
+    "merge-turn": "In attesa del suo turno per il merge",
+    "products": "Avvia i prodotti della copia"
   }
 }

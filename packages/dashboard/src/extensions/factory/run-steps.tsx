@@ -1,0 +1,127 @@
+// A run's steps in the history: each with how long it took, what it was at
+// (an agent's session, a command, a wait), and the time nothing explains.
+
+import type { TFunction } from "i18next";
+import { useTranslation } from "react-i18next";
+
+import { useNow } from "@/hooks/use-now";
+
+import type { HistoryRun } from "./run-history-schema";
+import {
+  afterMs,
+  beforeMs,
+  GAP_WORTH_SAYING_MS,
+  goingOn,
+  type HistoryStep,
+  tookMs,
+  unexplainedMs,
+} from "./run-times";
+import { stepName } from "./step-names";
+
+export function durationWords(ms: number, t: TFunction): string {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return t("factory.history.duration.seconds", { seconds });
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return t("factory.history.duration.minutes", { minutes });
+  return t("factory.history.duration.hours", {
+    hours: Math.floor(minutes / 60),
+    minutes: minutes % 60,
+  });
+}
+
+function timeWords(ms: number, going: boolean, t: TFunction): string {
+  const time = durationWords(ms, t);
+  return going ? t("factory.history.soFar", { time }) : time;
+}
+
+export function RunSteps({ run }: Readonly<{ run: HistoryRun }>) {
+  const t = useTranslation().t;
+  const now = useNow(10_000);
+  const after = afterMs(run);
+  return (
+    <ul className="text-xs">
+      {run.steps.map((step, index) => {
+        const before = beforeMs(run.steps[index - 1], step);
+        return (
+          <li key={step.step + "-" + String(index)} className="py-1">
+            {before >= GAP_WORTH_SAYING_MS && (
+              <p className="pb-2 text-muted-foreground">
+                {t("factory.history.between", {
+                  time: durationWords(before, t),
+                })}
+              </p>
+            )}
+            <Step run={run} step={step} now={now} />
+          </li>
+        );
+      })}
+      {after >= GAP_WORTH_SAYING_MS && (
+        <li className="py-1 text-muted-foreground">
+          {t("factory.history.after", { time: durationWords(after, t) })}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+function Step({
+  run,
+  step,
+  now,
+}: Readonly<{ run: HistoryRun; step: HistoryStep; now: number }>) {
+  const t = useTranslation().t;
+  const going = goingOn(run, step);
+  const took = tookMs(step, going, now);
+  const unexplained = unexplainedMs(step, going, now);
+  return (
+    <>
+      <span className="mr-2 font-medium">
+        {stepName({ id: step.step, name: step.step }, t)}
+      </span>
+      {t(`factory.history.outcome.${step.outcome}`)}
+      {step.reason && <>, {t(`factory.history.reason.${step.reason}`)}</>}
+      {took !== null && (
+        <span className="ml-2 text-muted-foreground tabular-nums">
+          {timeWords(took, going, t)}
+        </span>
+      )}
+      <ul className="pl-3 text-muted-foreground">
+        {step.parts?.map((part, at) => {
+          const open = going && !part.ended;
+          const ms = tookMs(part, open, now);
+          return (
+            <li key={at} className="flex gap-2">
+              <span className="min-w-0 break-words">{partWords(part, t)}</span>
+              {ms !== null && (
+                <span className="flex-none tabular-nums">
+                  {timeWords(ms, open, t)}
+                </span>
+              )}
+            </li>
+          );
+        })}
+        {unexplained >= GAP_WORTH_SAYING_MS && (
+          <li>
+            {t("factory.history.unexplained", {
+              time: durationWords(unexplained, t),
+            })}
+          </li>
+        )}
+      </ul>
+      {step.note && (
+        <p className="break-words text-muted-foreground">{step.note}</p>
+      )}
+    </>
+  );
+}
+
+function partWords(
+  { what, name }: NonNullable<HistoryStep["parts"]>[number],
+  t: TFunction,
+): string {
+  if (what === "agent")
+    return t(`factory.history.part.${name === "try" ? "try" : "build"}`);
+  if (what === "command")
+    return t("factory.history.part.command", { command: name ?? "" });
+  return t(`factory.history.part.${what}`);
+}

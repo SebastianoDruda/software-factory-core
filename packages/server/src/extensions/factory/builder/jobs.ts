@@ -19,6 +19,7 @@ import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 import { BuildLine } from "./build-line.ts";
 import { cardLog } from "./card-log.ts";
 import type { LineTools } from "./line-tools.ts";
+import { recordedIn } from "./step-parts.ts";
 import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
@@ -242,6 +243,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
+      ...recordedIn(record),
       agent: this.agentFor(card, at, onActivity),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
@@ -255,11 +257,9 @@ export class Jobs {
       inMergeTurn: (work) => this.merges.run("main", work),
       ...this.handingOff(card.number),
       kept: earlier.kept,
-      onKeep: (kept) => record?.keep(kept),
       ...passedOn(this.options),
       catchUp: catchesUp(card),
       handingOnly: earlier.opening !== null,
-      onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
       const walked = await this.walk(card, line, record, {
