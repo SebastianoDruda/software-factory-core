@@ -32,13 +32,22 @@ const SHELLS = new Set(["sh", "bash", "zsh", "dash", "pwsh", "powershell"]);
 const nameOf = (word: string) =>
   (word.split(/[\\/]/).at(-1) ?? "").replace(/\.exe$/i, "").toLowerCase();
 
-// The words from the program on: past settings (`A=1`), wrappers and
-// `timeout <time>`.
+// Past `xargs`'s options; these ones take the next word as their value.
+function pastOptions(words: string[], from: number): number {
+  let at = from;
+  while (words[at]?.startsWith("-"))
+    at += /^-[adEILnPs]$/.test(words[at] ?? "") ? 2 : 1;
+  return at;
+}
+
+// The words from the program on: past settings (`A=1`), wrappers, `xargs`
+// with its options and `timeout <time>`.
 function program(words: string[]): string[] {
   let at = 0;
   while (at < words.length) {
     const word = words[at] ?? "";
     if (/^\w+=/.test(word) || WRAPPERS.has(nameOf(word))) at += 1;
+    else if (nameOf(word) === "xargs") at = pastOptions(words, at + 1);
     else if (nameOf(word) === "timeout") {
       at += 1;
       while (words[at]?.startsWith("-")) at += 1;

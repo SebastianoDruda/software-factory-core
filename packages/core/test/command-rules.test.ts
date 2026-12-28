@@ -62,6 +62,9 @@ test("database containers are Kobble's to start and remove", () => {
   for (const command of [
     "docker run -d postgres:17",
     "docker rm -f shop-db",
+    "docker ps -q | xargs docker rm",
+    "docker ps -aq | xargs -r -n 1 docker rm -f",
+    "docker ps -q | xargs -I {} docker stop {}",
     "docker volume prune -f",
     "docker compose up -d --wait",
     "docker-compose down -v",
@@ -71,6 +74,7 @@ test("database containers are Kobble's to start and remove", () => {
     stays(command);
   for (const command of [
     "docker ps",
+    "git ls-files | xargs -n 1 wc -l",
     "docker build -t shop .",
     "docker run --rm node:24 node -v",
     "docker logs db",
