@@ -636,3 +636,5 @@ The shop is on. Invoices and Reports are off, so anyone opening either gets a â€
 Iâ€™d use that existing list. If an address isn't listed, nothing starts.
 
 </details>
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22When%20somebody%20orders%20for%20pickup%2C%20the%20kitchen%20should%20hear%20about%20it%20without%20anyone%20having%20to%20watch%20a%20screen.%5C%22%2C%20real%20AI%22%7D -->
