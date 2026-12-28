@@ -30,6 +30,7 @@
 - Doodle's guide did not get longer. A new decision record (1202) says why, and replaces the part of 0098 that dropped words after a question.
 - The talks below ran on a small made-up project with no screen to take pictures of, which is why Doodle often says it could not check its drawing.
 - Lint, types, format and docs checks pass. The tests pass in four batches; the full run is longer than one command may take here.
+- The check of the built page failed once ("the sketch with a control: stopped"). This card changes nothing on the board, and the check then passed 7 of 7 times on the same code, on a very busy computer. The likely cause is that busyness, not proven; it has its own card, #1228.
 - To try it in the app, a new exploration (X-7, about a kitchen screen) was made in the demo project.
 - Neither product has an example settings file (`packages/dashboard/.env`, `packages/server/.env`); please add one if they need settings.
 - In the first answer in the app, Doodle once said it had used the wrong tool names before asking. It did not happen in the 21 talks.
