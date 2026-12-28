@@ -4,6 +4,7 @@
 
 import type { TFunction } from "i18next";
 
+import { CLAUDE_UNREACHABLE } from "../../../../core/src/agents/activity.ts";
 import type { FactoryCard } from "../../api/schemas/factory.ts";
 import { whereBuilt } from "./sign-look.ts";
 
@@ -14,6 +15,18 @@ export function buildsHere(card: FactoryCard, job: string | null): boolean {
   if (job === null) return false;
   const sign = card.sign;
   return !sign || (sign.here && sign.state === "building");
+}
+
+// What Bolt says on the card: the newest line. The stream's comes first, since
+// the board is not read again for each line; the board's own until it sends.
+export function boltWords(
+  live: string | null | undefined,
+  read: string | null,
+  t: TFunction,
+): string {
+  const line = live ?? read ?? "";
+  if (line === CLAUDE_UNREACHABLE) return t("factory.where.unreachable");
+  return line || t("factory.where.gettingStarted");
 }
 
 // The card's line: "On fedora" while in Building, "Started on fedora" back in

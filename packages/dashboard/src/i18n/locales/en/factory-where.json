@@ -9,5 +9,6 @@
     "computer": "Started on {{computer}}",
     "elsewhere": "Started on another computer"
   },
-  "gettingStarted": "Getting started"
+  "gettingStarted": "Getting started",
+  "unreachable": "Claude could not be reached: trying again"
 }

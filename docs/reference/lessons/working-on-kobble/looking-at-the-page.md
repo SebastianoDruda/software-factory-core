@@ -18,3 +18,8 @@
   demo server and Vite (`nohup`, the copy's own ports) and waits with `curl
 --retry` leaves them up for the browser tools; see
   [trying Kobble in a copy](trying-kobble-in-a-copy.md).
+- **A newer Chrome can hide a frame from Playwright.** With Chrome 159 the
+  built page's check timed out on a button inside a drawn card, plainly on
+  screen: a sandboxed frame ran in a process of its own and the frame inside it
+  was not seen. Keep: `--disable-features=IsolateSandboxedIframes` in a check's
+  browser ([card 1186](../../../../factory/runs/issue-1186.md)).
