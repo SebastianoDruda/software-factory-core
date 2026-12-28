@@ -72,3 +72,5 @@ Tried on the made-up example company, with a made-up board and made-up AI.
 ## What was changed in the example
 
 One card was answered, one exploration was handed off, and Bolt was switched on for a while and is off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
