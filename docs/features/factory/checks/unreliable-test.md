@@ -60,7 +60,8 @@ A push from any computer goes by the same rule (`software-factory verify
 --pushed`, in the git hook). The files the branch did not change are told from
 the remote's main branch; when that cannot be read, the check stays red. The
 push goes on, says which test ran again, and files the same Backlog card. With
-no board connected it only says so.
+no board connected it only says so. In Kobble's own upgrade the check leaves this
+to the upgrade, so no test runs a third time.
 
 ## In Kobble's upgrade
 

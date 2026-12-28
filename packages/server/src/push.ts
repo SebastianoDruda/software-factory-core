@@ -4,7 +4,7 @@
 import { run } from "@software-factory/core";
 
 import { gitHiccup, Slow } from "./refused.ts";
-import { CHECKED_COMMIT } from "./verify-command.ts";
+import { CHECKED_COMMIT, RUNS_ALONE_ITSELF } from "./verify-command.ts";
 
 // The commit the copy is on: a session that moved it did some work.
 export async function headOf(folder: string): Promise<string> {
@@ -75,7 +75,10 @@ export async function checkBeforePush(
         `alias.kobble-pre-push=${PRE_PUSH}`,
         "kobble-pre-push",
       ],
-      { input: pushing, env: { [CHECKED_COMMIT]: "" } },
+      {
+        input: pushing,
+        env: { [CHECKED_COMMIT]: "", [RUNS_ALONE_ITSELF]: "1" },
+      },
     ),
   );
   return { checked, failed };

@@ -39,6 +39,10 @@ export type KeepingShell = (
   cwd: string,
 ) => Promise<{ ok: boolean; output: string }>;
 
+// Set by who runs a failed test file again itself: Kobble's own upgrade
+// (updates/upgrade-checks.ts), which also tells it in its log.
+export const RUNS_ALONE_ITSELF = "SOFTWARE_FACTORY_RUNS_ALONE_ITSELF";
+
 // Git tells a hook which repository it runs for (GIT_DIR and friends); a
 // product's check that makes its own scratch repository would inherit them
 // and change this one instead, so the checks start without them.
@@ -50,6 +54,8 @@ const GIT_HOOK_VARIABLES = [
   "GIT_PREFIX",
   "GIT_OBJECT_DIRECTORY",
   "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  // Said to this check alone, not to what its tests start.
+  RUNS_ALONE_ITSELF,
 ];
 
 function checkEnv(): NodeJS.ProcessEnv {
@@ -172,7 +178,9 @@ export async function verifyPushed(
   if (files.length === 0) return 0;
   const failed = await failedVerify(from, files, kits, out, shell);
   const root = findFactory(resolve(from));
-  if (!root || !failed || failed.length === 0) return ended(from, out, failed);
+  const theirs = process.env[RUNS_ALONE_ITSELF] === "1";
+  if (!root || !failed || failed.length === 0 || theirs)
+    return ended(from, out, failed);
   const excuse = {
     project: dirname(root),
     shas,
