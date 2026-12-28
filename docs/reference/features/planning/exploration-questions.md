@@ -27,6 +27,11 @@ is answered only in an interactive sketch.
   ([decision 0044](../../../decisions/0044-one-set-of-chat-parts.md)). A
   question longer or with more answers than that is refused, so Doodle says
   it again.
+- **The Expert's question** is the same, one box with what it noticed above
+  the question and a quiet **Let Bolt decide** below
+  ([Doodle and the Expert](doodle-and-expert.md#the-expert)). **Not sure?**
+  also offers **What does the Expert think?**, which only says what it thinks,
+  under the answers.
 - **It talks first**: the person asks, Doodle answers in words, then goes on.
   Words it writes after asking stay, above the box; when it wrote none, the box
   stands alone, and the chat draws no line saying Doodle asked (the step `ask`,

@@ -14,7 +14,7 @@ which is the core's. Their names, hats and colours are in
 | -------- | ------------------------------------------------------------------- | ---------- | ------------ | --------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Sprocket | the guide, at the bottom of every page                              | `support`  | the core     | blue floppy cap | `packages/skills/sprocket/`        | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                                        |
 | Doodle   | the explorer, on an exploration's whiteboard, who also runs the app | `explorer` | Explorations | beret           | `packages/skills/doodle/`          | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`), `team_cards`, `run_app` and a browser to try it |
-| Expert   | asks before the drawing, speaks up when it matters                  | —          | Explorations | round glasses   | `packages/skills/guides/expert.md` | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`)              |
+| Expert   | reads along and the plan, asks what would go wrong                  | —          | Explorations | round glasses   | `packages/skills/guides/expert.md` | none: it only reads (`expert.ts`); Doodle asks what it finds                                                                      |
 | Bolt     | the builder, who builds the cards in To do                          | `builder`  | Factory      | trucker cap     | the `build` pages                  | the project's own, in a copy of its own                                                                                           |
 | Mimic    | the tester: tries what Bolt built, and lives days as a persona      | `tester`   | Testing      | cap             | `try-it`, `persona-test`           | a browser (Playwright's MCP server)                                                                                               |
 | Parcel   | packs releases                                                      | `releaser` | Releases     | courier cap     | `judge.ts`                         | none                                                                                                                              |
@@ -82,9 +82,11 @@ place in the sidebar: it lives only in the chat, its face drawn there
   Content the product makes comes from made-up data, setup or AI, never
   fixed text. It thinks first and draws one living picture
   ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).
-- **The Expert** reads and changes nothing: it looks read-only and asks where
-  content comes from, and posts at most one point per moment; the team decides
-  what happens to it. Teaching stays with Doodle
+- **The Expert** reads and changes nothing: it looks read-only and keeps what
+  it finds; Doodle asks a real choice in its name, one at a time, and the team
+  decides
+  ([decision 1177](../decisions/1177-the-expert-asks-one-question-at-a-time.md)).
+  Teaching stays with Doodle
   ([decision 0025](../decisions/0025-one-expert-in-the-group-chat.md)).
 - **Bolt** works in its own copies (`<project>-factory-copies/`), on the
   card's branch, and pushes only work whose checks pass

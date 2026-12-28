@@ -3,11 +3,8 @@ import { test } from "node:test";
 
 import type { Board } from "@software-factory/core";
 
-import {
-  askOf,
-  READY_SHOWN,
-  readyOf,
-} from "../src/extensions/explorations/asks.ts";
+import { askOf, readyOf } from "../src/extensions/explorations/ask-of.ts";
+import { READY_SHOWN } from "../src/extensions/explorations/asks.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's question box in the chat (decision 0029): a question with two or

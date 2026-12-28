@@ -15,6 +15,11 @@
   Claude Code's matching, so it is not proof that the installed version reads
   the rules the same way (uncertain until seen in a live exploration)
   ([card 495](../../../../runs/issue-495-doodle-gets-things-done.md)).
+- **A rule cannot add up pauses or tell containers apart, so a hook does.**
+  Long pauses and database containers are refused by
+  `command-guard.ts`, not by a deny rule; its refusals are in
+  `permission_denials` like a rule's, and `isExpected` asks the same function
+  ([what an agent may run](../../features/factory/agent-permissions.md)).
 - **A rule cannot say "everything but these files".** Claude Code's permission
   rules have no "not this path", so a session that only reads but may write a
   few places gets the edit tools and a hook that refuses every other file
