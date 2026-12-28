@@ -320,6 +320,7 @@
     "tests": "Running all tests",
     "fixing": "Fixing the tests",
     "merging": "Merging",
+    "host": "Waiting for GitHub",
     "mergesAfter": "Merges after #{{card}}",
     "resolvesAfter": "Resolves after #{{card}}",
     "waitingMerge": "Waiting to merge",

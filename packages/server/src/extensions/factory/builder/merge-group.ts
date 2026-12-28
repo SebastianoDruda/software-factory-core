@@ -238,7 +238,7 @@ class Group {
   private movedOn(): "moved" {
     this.records.endAll(
       "passed",
-      "Main moved on while the tests ran: again from the newest main.",
+      "Main moved on before they were merged: again from the newest main.",
     );
     return "moved";
   }
@@ -275,8 +275,17 @@ class Group {
         base,
         head: combined.head,
         requests,
+        check: async () => {
+          this.stopIfAsked();
+          if (await movedOn(copy, base, combined))
+            throw new Error("Main or a card's branch moved on");
+        },
+        waiting: (waits) => {
+          this.on.phase(waits ? "host" : "merging");
+        },
       });
     } catch (error) {
+      if (error instanceof Held) throw error;
       if (await movedOn(copy, base, combined)) return this.movedOn();
       const why = error instanceof Error ? error.message : String(error);
       this.on.onActivity(`${codeHost.name} did not merge them (${why})`);

@@ -320,6 +320,7 @@
     "tests": "Alle Tests laufen",
     "fixing": "Die Tests werden repariert",
     "merging": "Wird zusammengeführt",
+    "host": "Warten auf GitHub",
     "mergesAfter": "Wird nach #{{card}} zusammengeführt",
     "resolvesAfter": "Konflikt wird nach #{{card}} gelöst",
     "waitingMerge": "Wartet aufs Zusammenführen",

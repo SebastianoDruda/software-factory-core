@@ -35,7 +35,7 @@ export const boardSchema = z.record(
 
 // A merge or Resolve on a card: where it is, or which one it waits for.
 export const mergingSchema = z.object({
-  phase: z.enum(["waiting", "main", "settling", "tests", "fixing", "merging"]),
+  phase: z.enum(["waiting", "main", "settling", "tests", "fixing", "host", "merging"]),
   files: z.number().optional(),
   download: z.boolean().optional(),
   after: z.number().optional(),
