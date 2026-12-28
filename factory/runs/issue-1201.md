@@ -36,3 +36,5 @@ A branch rule on GitHub (for example "needs a review") is refused by GitHub's co
 - [ ] Two pull requests are merged together five times in a row on real GitHub
 
   Not done, for the same reason. The next time two cards wait to be merged will show it. If it still fails, they go one by one, as before.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
