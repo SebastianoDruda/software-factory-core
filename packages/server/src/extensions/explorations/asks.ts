@@ -3,8 +3,10 @@
 // question-board.ts), a question only a sketch answers, or what the team will
 // get (ready), shown under its message. A tap sends a normal message of the person's, so the chat, its
 // conversation.md and Doodle's memory stay plain words; the question then
-// folds to what was picked. When the person writes something else
-// instead, it folds as answered in their own words. Never answered twice.
+// folds to what was picked. A question stays open while the person asks or
+// says something else, until it is tapped, Doodle asks another, or Doodle
+// says their words answered it; what they'll get folds with their words, so
+// an outdated Hand off never stays. Never answered twice.
 // Each one shown and answered is in the usage log, for the study.
 
 import { randomUUID } from "node:crypto";
@@ -54,7 +56,8 @@ export function readyOf(lines: string[]): Ask {
 
 // What Doodle gives the `ask` tool.
 export type Asked = {
-  kind: "answers" | "sketch" | "ready";
+  // `answered`: no new question, the team's words answered the open one.
+  kind: "answers" | "sketch" | "ready" | "answered";
   question?: string;
   // The board's things that show the question too, and the answer
   // recommended (its label).
@@ -143,41 +146,51 @@ function chipsRefused(chips: Chip[]): Record<string, string> {
   return refused;
 }
 
-// What the `ask` tool tells Doodle: the question is shown, and what a
-// "no visible output" nudge after it means.
+// What the `ask` tool tells Doodle. The nudge: a turn that ends right after
+// a tool with no words may be told it had no visible output, and Doodle then
+// took the question for lost, apologised and asked again.
 export const ASK_SHOWN =
-  "It shows under your answer, to tap. Do not list the answers in your words; end your answer now and wait for theirs. If you are then told your response had no visible output: your words and this question were shown; end with one short line, without asking again or saying it may not have shown.";
+  "It shows under your message, to tap: don't list the answers in your words. If you are told your response had no visible output, the question was shown.";
 export const READY_SHOWN =
-  "What they'll get shows under your answer, with Hand off and Change something. Do not list it again in your words; end your answer now and wait for the team.";
+  "What they'll get shows under your message, with Hand off and Change something. Don't list it again.";
 export const ASKED_ALREADY =
-  "You asked this already in this answer: it is shown under your message, and the team saw your words. Do not ask again or apologise; end with one short line.";
-export const ONE_PER_ANSWER =
-  "One question per answer, and it is asked last: it is shown already. End your answer now.";
+  "It is shown already, under your message. Don't ask it again.";
+export const ONE_PER_ANSWER = "One question at a time: one is shown already.";
+export const ASK_FOLDED = "The open question is marked as answered.";
+
+const plain = (words: string) => words.trim().toLowerCase();
+
+const labelsOf = (ask: Ask) =>
+  ask.kind === "answers" ? ask.chips.map((chip) => chip.label).join("\n") : "";
 
 // The same question, asked twice in one turn.
 function sameAsk(one: Ask, other: Ask): boolean {
-  const plain = (words: string) => words.trim().toLowerCase();
   return (
     plain(askWords(one)) === plain(askWords(other)) ||
-    (one.kind === "answers" &&
-      other.kind === "answers" &&
-      one.chips.map((chip) => chip.label).join("\n") ===
-        other.chips.map((chip) => chip.label).join("\n"))
+    (labelsOf(one) !== "" && labelsOf(one) === labelsOf(other))
   );
 }
 
-// The words Doodle's message carries when it said nothing beside the
-// question.
+// The very question that is still open, its answers too: shown again it
+// would stand in the talk twice. With other answers it is a changed one.
+function unchanged(one: Ask, other: Ask): boolean {
+  return (
+    plain(askWords(one)) === plain(askWords(other)) &&
+    labelsOf(one) === labelsOf(other)
+  );
+}
+
+// A question's words, without its answers.
 export function askWords(ask: Ask): string {
   if (ask.kind === "ready") return ask.lines.join("\n");
   if (ask.kind === "result") return ask.result.join("\n");
   return ask.kind === "confirm" ? ask.statement : ask.question;
 }
 
-// An answer that said nothing but the steps it took says the question.
-function withWords(text: string, ask: Ask): string {
-  const words = text.replaceAll(/<!-- step: [^>]*? -->/g, "").trim();
-  return words ? text : `${text}\n\n${askWords(ask)}`.trim();
+// What Doodle is told of a question still open when its turn starts, which
+// it cannot know by itself.
+export function stillOpen(ask: Ask): string {
+  return `(Still open under your earlier message: “${askWords(ask)}”. Don't ask it again in the same words. If their words answered it and you ask nothing new, say so with ask, kind answered.)`;
 }
 
 // Doodle's questions in each exploration's chat: the one asked in the
@@ -204,6 +217,7 @@ export class Asking {
   // Doodle then took it for a lost message, apologised and asked again (X-2
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
+    if (asked.kind === "answered") return this.foldAnswered(id);
     const board = this.on.store().board(id);
     const ask = askOf(asked, board);
     this.refuseWhileWaiting(id);
@@ -212,27 +226,45 @@ export class Asking {
       if (sameAsk(kept.ask, ask)) return ASKED_ALREADY;
       throw new Refused(ONE_PER_ANSWER);
     }
+    const open = this.open(id);
+    if (open && unchanged(open, ask)) return ASKED_ALREADY;
     this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
     return ask.kind === "ready" ? READY_SHOWN : ASK_SHOWN;
   }
 
-  // One question at a time: none waits in the chat. What boards of before
-  // hold is only read, so nothing on them waits.
+  // The open question the team has not said anything about since it was
+  // asked: the one thing that waits for them.
+  private unheard(id: string): Ask | undefined {
+    const talk = this.on.talk(id);
+    const messages = [...talk.messages, ...talk.after];
+    const at = messages.findLastIndex((one) => one.ask && !one.ask.answered);
+    const said = messages.slice(at + 1).some((one) => one.from === "owner");
+    return at < 0 || said ? undefined : messages[at]?.ask;
+  }
+
+  // The newest question still open in the chat.
+  open(id: string): Ask | undefined {
+    return openQuestion(this.on.talk(id));
+  }
+
+  // Doodle says the team's words answered the open question.
+  private foldAnswered(id: string): string {
+    if (this.unheard(id))
+      throw new Refused("They have said nothing since you asked it.");
+    answeredInOwnWords(this.at(id));
+    this.on.onChange();
+    return ASK_FOLDED;
+  }
+
+  // One question at a time: none waits in the chat for the team's first
+  // word on it. What boards of before hold is only read, so nothing on them
+  // waits.
   private refuseWhileWaiting(id: string): void {
-    const earlier = openQuestion(this.on.talk(id));
+    const earlier = this.unheard(id);
     if (!earlier || !isQuestion(earlier)) return;
     throw new Refused(
       `“${earlier.question}” is still waiting for the team. One question at a time: ask nothing more until it is answered.`,
     );
-  }
-
-  // The question comes last: what Doodle does to the board or the plan
-  // after it, in the same answer, is refused with why.
-  notAfterAsk(id: string): void {
-    if (this.asked.has(id))
-      throw new Refused(
-        "You asked already, and the question comes last: make your changes first. Do this in your next answer.",
-      );
   }
 
   // A turn is over: its question goes under its answer; with no answer kept
@@ -246,20 +278,23 @@ export class Asking {
       (one, index) => index >= kept.from && one.from === "coach",
     );
     const { ask } = kept;
-    if (at < 0) talk.post({ from: "coach", text: askWords(ask), ask });
+    // The new question takes the place of one still open. With no words
+    // beside it, the box stands alone.
+    answeredInOwnWords(this.at(id));
+    if (at < 0) talk.post({ from: "coach", text: "", ask });
     else
       talk.rewrite(
         (one) => one === talk.messages[at],
-        (one) => ({ ...one, text: withWords(one.text, ask), ask }),
+        (one) => ({ ...one, ask }),
       );
     const shown = isQuestion(ask) ? ask.shows?.[0] : undefined;
     if (shown) this.on.point(id, shown);
   }
 
-  // The person typed or said something in the chat: an open quick
-  // question folds as answered in their own words.
+  // The person typed or said something in the chat: what they'll get folds
+  // (a question stays open).
   personSaid(id: string): void {
-    answeredInOwnWords(this.at(id));
+    answeredInOwnWords(this.at(id), (ask) => !isQuestion(ask));
   }
 
   // A tap: checked, folded to what was picked, shown on the board, and any
@@ -285,23 +320,22 @@ export class Asking {
     return questionShowing(this.on.talk(id), thing);
   }
 
-  // Hand-off waits for the open question.
+  // Hand-off waits for the team's first word on the open question; after
+  // that, handing off leaves it behind.
   refuseOpenQuestion(id: string): void {
-    const open = openQuestion(this.on.talk(id));
+    const open = this.unheard(id);
     if (open && isQuestion(open))
       throw new Refused(
         `“${open.question}” is still waiting for the team's answer.`,
       );
+    answeredInOwnWords(this.at(id));
   }
 
   // One question waits for the team at a time: a quick question in the
-  // chat (asked in this turn, or still open) or a choice on the board.
+  // chat (asked in this turn, or one they have said nothing about yet) or a
+  // choice on the board.
   waiting(id: string): boolean {
-    if (this.asked.has(id)) return true;
-    const talk = this.on.talk(id);
-    return [...talk.messages, ...talk.after].some(
-      (one) => one.ask !== undefined && !one.ask.answered,
-    );
+    return this.asked.has(id) || this.unheard(id) !== undefined;
   }
 
   // A new choice on the board, refused while a question waits in the chat.
