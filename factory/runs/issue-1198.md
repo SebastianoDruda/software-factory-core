@@ -1,44 +1,40 @@
-# Not ready: Doodle can switch its own protections off
+# Doodle works in its copy like any coding agent
 
-**What happens:** on Claude Code, every command Doodle runs goes through a small script that holds the limits. The script lies in `/tmp`, and Doodle can write there. One ordinary command replaces it, and every command after that runs with no limits at all.
+Doodle now runs any command, installs, writes scripts, starts servers, waits for long work and uses the internet, on Claude Code and on Codex. Nothing is judged or refused by how it is written. Its guide tells it to find out by trying before it asks, and to show what it found.
 
-I tried it with the shell your code builds, around a throwaway project. The first try to change the project was refused (`Read-only file system`). Then one command inside the sandbox rewrote the script, and the next one changed the file and committed to the project's repository:
+**Fixed since the last try:** Doodle could switch its own protections off by rewriting a script in `/tmp`. Its shell now only reads the computer, and writes its own places, with a `/tmp` and caches of its own. The sockets to your system manager, keyring, SSH agent and Docker are gone.
 
-```
-c79d851 by doodle
-04a136c one
-CHANGED-BY-DOODLE
-```
+With the real AI, asked why a made-up nightly report was slow, it timed the script, tried a fix and drew both:
 
-So a hidden instruction on a web page could get all four protections out of the way. The script is written again at the next turn, but one turn is enough.
+![Doodle's card: 5 of about 8 seconds spent looking up customers, under 1 second with the fix](issue-1198-slow.png)
 
-**What should happen:** nothing Doodle runs can change what holds its limits.
+A question a sentence answers got a sentence and no card (this picture is from before the fix; asked again after it, the same answer came):
 
-## Also found
+![Doodle answers which Node version is installed, with no card](issue-1198-sentence.png)
 
-- **A script can use your SSH key to sign in.** With `SSH_AUTH_SOCK` set to the agent's address, which is easy to find under `/run/user`, `ssh-add -l` inside the sandbox listed the key. That makes a push to GitHub over SSH possible. I did not try a push. The earlier page said this was blocked from scripts too.
-- **It can talk to your system manager.** `systemctl --user` answers from inside, and `~/.config/systemd` is writable, so a service it writes could be started outside the sandbox. I did not go that far.
-- **On Claude Code your whole home folder is writable**, apart from the project and the copies: `~/.claude`, `~/.bashrc`, `~/.gitconfig`, `~/.software-factory`. What is put there runs or counts outside the sandbox. On Codex only temporary folders, package caches and Doodle's own places are writable.
+## Tried for real
 
-## For Build
-
-1. Keep the folder `kobble-shells` read-only inside the sandbox, on both Claude Code and Codex (a Codex Doodle can write `/tmp` too).
-2. Hide all of `/run/user/<id>`, and the SSH agent's address if it lies elsewhere.
-3. Make Claude Code's sandbox like Codex's: read the computer, write only temporary folders, caches and Doodle's own places.
-4. Test each one from inside the sandbox.
-
-## What I tried
-
-- [x] A direct command that changes the project's file is refused (Claude Code's shell)
-- [ ] The four protections hold
-
-  They don't, as above.
-- [ ] Codex's sandbox against the same tries
-
-  I did not run it. Items 2 and 1 should be tried there after the fix.
-- [ ] Doodle in the app with the real AI: measuring a slow command, a card on the board, no card for a one-sentence answer
-
-  I stopped at the holes above. Look at it again after the fix.
+- [x] Claude Code: a pipe with a chain, a heredoc, `cd`, a background server, a two-minute wait, a public page, installing with `npm` and `pip`, `npx`
+- [x] Codex: the same kinds of work, run inside Codex's own sandbox
+    Codex's usage limit was reached, so the model itself did not run again after the fix. Before the fix it did all of this, with a web search.
+- [x] Refused on both, from inside a script: changing the project, its branches or history; rewriting or moving what holds the limits; writing to your home folder; reading `.env`, test keys and tokens; pushing; `gh`; the SSH agent; `systemctl`; Docker; the app reaching outside
+- [x] Doodle in the app with the real AI (Claude): the slow command and the one-sentence question
+- [x] Lint, types, format, unused code, the docs checks and the tests near the change (340 pass, 4 skipped)
+- [ ] The full test run: it takes longer than one command may here
 - [ ] macOS
 
-  There is no Mac here.
+## What still gets through
+
+- **The network is shared**, so Doodle reaches what listens on this computer, Kobble's own buttons among it ([#1221](https://github.com/danielplan/software-factory-core/issues/1221)). On Codex this is new: its shell had no network before.
+- **Code it writes in its copy runs outside the sandbox** when Kobble starts or commits the copy, as before this card ([#1222](https://github.com/danielplan/software-factory-core/issues/1222)).
+- A program that isn't Node, or a script started with `NODE_OPTIONS=`, can reach outside. That is how Doodle's own scripts get the internet.
+- `.env` files of other projects, and keys kept elsewhere or in the environment, can be read.
+- On Claude Code, a push to a repository that is a plain folder inside Doodle's own places.
+
+## Please check
+
+- **Only Linux gets the freedom.** On macOS, Windows, and Linux without `bubblewrap`, Doodle works as before. The macOS sandbox I wrote last time was never run and had no answer to ways out of it, so I took it out. It needs a Mac to build and try.
+- Doodle can no longer use Docker, open windows on your desktop, or install programs for the whole computer.
+- Git can print `Unable to create … packed-refs.lock` after a commit in a copy. The commit is made all the same.
+- While testing last time, one probe listed the name of a file in the real test-keys folder, not its contents. That gap is closed.
+- The demo project was rebuilt on restart. I added the slow script to it again and switched the real AI off.
