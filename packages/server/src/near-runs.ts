@@ -1,16 +1,16 @@
-// The checks near a change: the test files that import what the branch changed
-// (core: near-tests.ts), or the ones named, through each product's `testFile`
+// The checks near a change: the test files that import or name what the branch
+// changed (core: near-tests.ts), or the ones named, through each product's `testFile`
 // command; the types of the products changed; and lint and format of the
 // changed files alone, as a whole project's lint takes minutes. Used by
 // `software-factory verify --near` (verify-near.ts) and by the build line's
 // Quick check (builder/quick-checks.ts).
 
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
-import { nearTests, type Product, type Tree } from "@software-factory/core";
-import { GIT } from "@software-factory/knowledge-base";
+import { nearTests, type Product } from "@software-factory/core";
+
+import { treeOf } from "./project-tree.ts";
 
 type Run = { command: string; cwd: string };
 export type NearRun = Run & {
@@ -48,26 +48,6 @@ export function nearRuns(
     unrun,
     runs: [...runs, ...typesAndLint(project, products, changed)],
   };
-}
-
-function treeOf(project: string): Tree {
-  const files = execFileSync(
-    GIT,
-    [
-      "-C",
-      project,
-      "ls-files",
-      "-z",
-      "--cached",
-      "--others",
-      "--exclude-standard",
-    ],
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  )
-    .split("\0")
-    .filter(Boolean)
-    .filter((file) => existsSync(join(project, file)));
-  return { files, read: (file) => readFileSync(join(project, file), "utf8") };
 }
 
 // Each product's tests in one command: its `testFile` with them in place of
