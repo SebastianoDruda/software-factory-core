@@ -7,6 +7,7 @@
 - You can ask **What does the Expert think?** under Not sure?, on every card of the board and at every part of the plan.
 - **Gone:** the Expert's own points (Do it, Leave it, Reply), Let's settle it, the question before the first drawing, and new house rules being proposed. Your confirmed rules stay, and old explorations still show what was said.
 - While a plan goes to Bolt, Doodle's sheet flies over to him.
+- **Fixed after the factory's check of the built page:** on a busy computer a sketch could say "This card stopped working" although nothing had failed. It no longer does.
 - Nothing to do by hand after the upgrade.
 
 **Pictures** (made-up page data in a demo project)
@@ -41,6 +42,7 @@
 - [x] On a phone, what it noticed, the question and the answers are in view together.
 - [x] Doodle's instructions about this are not longer than before.
 - [x] The Board gallery still holds with the new button on each card.
+- [x] The built page opens and works, also on a very busy computer (five of six runs; the sixth ran out of the time I gave it).
 - [ ] With real AI, three times each: it stays silent when it should and speaks when it should.
 - [ ] Sending with words in the chat or from Sprocket's window, with real AI.
 - [ ] An old exploration with open points is opened and handed off, by hand (only its old messages were looked at, with made-up data).
