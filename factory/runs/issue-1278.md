@@ -74,3 +74,5 @@ I tried it with the real Doodle in the made-up shop, to which I added a button p
 
 - When Doodle rewrites two sentences at once, **Forget it** removes the new one and relies on Doodle to put the old words back at its next answer. If the talk is left right there, check the design page in the pull request.
 - A team's own `factory/doodle/SKILL.md` replaces Kobble's, so it does not say the two new pages always hold.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22People%20should%20be%20able%20to%20stop%20their%20weekly%20box%20without%20phoning%20us%5C%22%20real%20AI%22%7D -->
