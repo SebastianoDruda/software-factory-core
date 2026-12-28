@@ -25,3 +25,5 @@ I tried the built page, as it would be released, with the demo project.
 - [x] The white marker stays on the chosen tab: after pressing twice, going back, turning the phone and in both rows
 - [x] The details window of an extension, a connection and a kit also fits a 390px German phone
 - [x] From 640px wide the tabs have their icons as before
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fmarketplace%22%2C%22setUp%22%3A%22%22%7D -->
