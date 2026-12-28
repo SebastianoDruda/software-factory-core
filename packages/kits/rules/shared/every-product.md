@@ -1,7 +1,7 @@
 # What every product shares
 
 A product's own `BLUEPRINT.md`, and the team's conventions in
-`docs/reference/conventions/`, win over this page and over its kit.
+`docs/built/conventions/`, win over this page and over its kit.
 
 ## Shape
 

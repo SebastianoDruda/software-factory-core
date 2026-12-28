@@ -16,7 +16,7 @@ End with one JSON block. The team sees it closed, with your title only; opened, 
   Markdown, in your own words, as long or short as the case needs:
   an example from their day, steps, one sentence, or a small drawing (a `mermaid` code block, narrow).
   You can link what you talk about:
-  a ticket `[ticket 12](ticket:12)`, a card on the board `[the price list](card:card-3)` (the id from the board), a page of the docs `[how orders work](docs/explanation/orders.md)`, or a web page you really read `[the rule](https://…)`.
+  a ticket `[ticket 12](ticket:12)`, a card on the board `[the price list](card:card-3)` (the id from the board), a page of the docs `[how orders work](docs/features/orders.md)`, or a web page you really read `[the rule](https://…)`.
   Name a source only when you really used one;
 - `on`: the id of the thing on the board it is about, or null;
 - `remark`: true only when there is nothing to do on the board (they asked, and nothing would hurt): then there is no **Do it**;

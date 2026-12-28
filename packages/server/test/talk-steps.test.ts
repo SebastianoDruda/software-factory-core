@@ -347,7 +347,7 @@ test("what the explorer does is sorted into a kind, drawing included, and never 
   const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });
   const turn = talk.answer("Hello", undefined, RIGHTS);
   assert.equal(talk.doing, "start", "it opens on a step");
-  held.report("Reading docs/reference/design-system.md");
+  held.report("Reading docs/design/design-system.md");
   assert.equal(talk.doing, "read-design");
   assert.equal(talk.step, 1);
   held.report("Searching for “card”");
