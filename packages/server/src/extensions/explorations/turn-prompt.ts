@@ -8,6 +8,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  type Ask,
   type KobbleStore,
   makerEffort,
   makerModel,
@@ -18,6 +19,7 @@ import { writingMemory } from "../../memory/agents.ts";
 import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
+import { stillOpen } from "./asks.ts";
 import { boardText } from "./board-things.ts";
 import { doodleInstructionFiles } from "./doodle-files.ts";
 import { planReading } from "./card.ts";
@@ -29,24 +31,22 @@ export function turnPrompt(
   store: KobbleStore,
   id: string,
   said: string,
-  since: { did: string[]; expert: string[] },
+  since: { did: string[]; expert: string[]; open?: Ask },
   // The prototypes Doodle builds now, those that do not start, whether the
-  // product has situations (situationsNote), the question still open in the
-  // chat (stillOpen), and the language the message was spoken in, when it was
-  // said out loud.
+  // product has situations (situationsNote), and the language the message
+  // was spoken in, when it was said out loud.
   now: {
     making: string[];
     notStarting: string[];
     situations: string;
     ourWay: string[];
-    open?: string;
     spokenIn?: string;
   },
 ): string {
-  const { making, notStarting, situations, ourWay, open, spokenIn } = now;
+  const { making, notStarting, situations, ourWay, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
-  const { did, expert } = since;
+  const { did, expert, open } = since;
   return [
     said,
     ...sinceLines(did, "they "),
@@ -61,7 +61,7 @@ export function turnPrompt(
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
     `(${planReading(store, id)})`,
-    ...(open ? [open] : []),
+    ...(open ? [stillOpen(open)] : []),
     ...ourWay,
     "",
     KEEP_UP,

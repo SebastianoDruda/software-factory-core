@@ -32,7 +32,7 @@ import { situationsNote } from "./making-words.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf } from "./actions.ts";
-import { Asking, stillOpen } from "./asks.ts";
+import { Asking } from "./asks.ts";
 import { asksTheTeam, boardActed } from "./talk-things.ts";
 import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
@@ -278,18 +278,16 @@ export class ExplorationTalks {
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
     const memory = memoryInTurn(this.options.project, talk);
-    const open = this.asking.open(id);
     const prompt = turnPrompt(
       store,
       id,
       said,
-      { did: news.words, expert },
+      { did: news.words, expert, open: this.asking.open(id) },
       {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],
         situations: situationsNote(this.options.worlds.situationsOf(id)),
         ourWay: [...ownPagesNow(this.options.root ?? ""), ...memory.words],
-        ...(open ? { open: stillOpen(open) } : {}),
         ...(spokenIn ? { spokenIn } : {}),
       },
     );
