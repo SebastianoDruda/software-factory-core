@@ -166,7 +166,7 @@ export function refusedCommand(
     return `Kobble refuses pauses longer than ${String(LONGEST_PAUSE_S)} seconds, and ${long}. Instead: run the command you wait for and let it finish, use the factory's \`wait_for\` where you have it, or pause once for at most ${String(LONGEST_PAUSE_S)} seconds and look again.`;
   }
   return all(command).some(({ words }) => touchesContainers(words))
-    ? "Kobble refuses starting, stopping or removing database containers, so no database anyone works with is lost. ? +
-      ?Instead: ask Kobble's `test_database` tool for a throwaway one (it removes it itself); without that tool, or when it cannot start one, test another way and say that the database was not tested."
+    ? "Kobble refuses starting, stopping or removing database containers, so no database anyone works with is lost. " +
+        "Instead: ask Kobble's `test_database` tool for a throwaway one (it removes it itself); without that tool, or when it cannot start one, test another way and say that the database was not tested."
     : null;
 }
