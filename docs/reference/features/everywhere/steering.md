@@ -23,8 +23,8 @@ The words steer the answer being written, and the chat shows where:
 
 A turn that is still getting ready (Doodle's waits for its browser) already
 counts as answering: words said then are part of that turn, so they never start
-a second one, and **Stop** ends it before it starts. A second press of Send on
-the same words, before they arrived, is ignored in an exploration's chat.
+a second one, and **Stop** ends it before it starts. In an exploration's chat, a
+second press of Send before the words have arrived is ignored.
 
 The Expert has no turn of its own to steer: words in an exploration's chat go
 to Doodle, which the Expert's points follow as ever.
