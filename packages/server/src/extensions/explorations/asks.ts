@@ -14,15 +14,18 @@ import {
   type Board,
   isQuestion,
   type KobbleStore,
+  noteOf,
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
 import { Refused, refuseAny } from "../../refused.ts";
+import { findingOf, setFinding } from "./expert-state.ts";
 import { waitingSketches } from "./drawings.ts";
 import { boardAnswers, sketchShown } from "./question-board.ts";
 import {
   answerAsk,
   answeredInOwnWords,
+  leftToBolt,
   openQuestion,
   sketchAnswered,
   questionShowing,
@@ -64,6 +67,10 @@ export type Asked = {
   chips?: Chip[];
   several?: boolean;
   lines?: string[];
+  // answers: the finding of the Expert's it asks about; ready: what Doodle
+  // settled itself.
+  finding?: string;
+  settled?: { finding: string; how: string }[];
 };
 
 // The question as kept under Doodle's message, from what it gave; refused
@@ -185,13 +192,25 @@ function withWords(text: string, ask: Ask): string {
 // a message of its own when the answer said nothing), and the person's
 // taps and words.
 export class Asking {
-  private readonly asked = new Map<string, { ask: Ask; from: number }>();
+  private readonly asked = new Map<
+    string,
+    { ask: Ask; from: number; settled?: string[] }
+  >();
+  // The Expert's questions that the person's latest words folded.
+  private readonly folded = new Map<string, string[]>();
   private readonly on: {
     store: () => KobbleStore;
     talk: (id: string) => Talk;
     onChange: () => void;
     // The board moves to what shows the question.
     point: (id: string, thing: string) => void;
+    // One was answered: something new to look at.
+    decided?: (id: string, about: string) => void;
+    // How many points the Expert's read leaves to the builder.
+    ready?: (
+      id: string,
+      settled: { finding: string; how: string }[],
+    ) => { left: number } | undefined;
   };
 
   constructor(on: Asking["on"]) {
@@ -204,16 +223,41 @@ export class Asking {
   // Doodle then took it for a lost message, apologised and asked again (X-2
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
-    const board = this.on.store().board(id);
-    const ask = askOf(asked, board);
-    this.refuseWhileWaiting(id);
+    const built = this.check(id, asked);
     const kept = this.asked.get(id);
     if (kept) {
-      if (sameAsk(kept.ask, ask)) return ASKED_ALREADY;
+      if (sameAsk(kept.ask, built)) return ASKED_ALREADY;
       throw new Refused(ONE_PER_ANSWER);
     }
-    this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
+    let ask = built;
+    const settled = asked.settled ?? [];
+    if (ask.kind === "ready") {
+      const read = this.on.ready?.(id, settled);
+      if (read) ask = { ...ask, read };
+    }
+    this.asked.set(id, {
+      ask,
+      from: this.on.talk(id).messages.length,
+      ...(ask.kind === "ready" && settled.length > 0
+        ? { settled: settled.map((one) => one.how) }
+        : {}),
+    });
     return ask.kind === "ready" ? READY_SHOWN : ASK_SHOWN;
+  }
+
+  // The question as it would be kept, refused with why when it cannot be
+  // asked; before anything slow (the Expert's read).
+  check(id: string, asked: Asked): Ask {
+    const store = this.on.store();
+    const ask = askOf(asked, store.board(id));
+    this.refuseWhileWaiting(id);
+    if (!asked.finding || ask.kind !== "answers") return ask;
+    const found = findingOf(store, id, asked.finding);
+    if (!found || found.state === "settled" || found.state === "dropped")
+      throw new Refused(
+        `There is no finding “${asked.finding}” still to be asked.`,
+      );
+    return { ...ask, expert: noteOf(found) };
   }
 
   // One question at a time: none waits in the chat. What boards of before
@@ -245,12 +289,19 @@ export class Asking {
     const at = talk.messages.findLastIndex(
       (one, index) => index >= kept.from && one.from === "coach",
     );
-    const { ask } = kept;
-    if (at < 0) talk.post({ from: "coach", text: askWords(ask), ask });
+    const { ask, settled = [] } = kept;
+    if (ask.kind === "answers" && ask.expert?.finding)
+      setFinding(this.on.store(), id, ask.expert.finding, { state: "asked" });
+    const steps = settled.map(
+      (how) =>
+        `<!-- step: settled | ${how.replaceAll("-->", "").replaceAll("|", "/")} -->`,
+    );
+    const marked = (text: string) => [text, ...steps].join("\n\n").trim();
+    if (at < 0) talk.post({ from: "coach", text: marked(askWords(ask)), ask });
     else
       talk.rewrite(
         (one) => one === talk.messages[at],
-        (one) => ({ ...one, text: withWords(one.text, ask), ask }),
+        (one) => ({ ...one, text: marked(withWords(one.text, ask)), ask }),
       );
     const shown = isQuestion(ask) ? ask.shows?.[0] : undefined;
     if (shown) this.on.point(id, shown);
@@ -259,15 +310,43 @@ export class Asking {
   // The person typed or said something in the chat: an open quick
   // question folds as answered in their own words.
   personSaid(id: string): void {
+    const open = openQuestion(this.on.talk(id));
+    const finding = open?.kind === "answers" ? open.expert?.finding : undefined;
+    this.folded.set(id, finding ? [finding] : []);
     answeredInOwnWords(this.at(id));
+    if (open && isQuestion(open))
+      this.on.decided?.(
+        id,
+        `they answered “${open.question}” in their own words`,
+      );
+  }
+
+  // It is being sent: a question of the Expert's that only the words to send
+  // it folded was never settled.
+  sending(id: string): void {
+    for (const finding of this.folded.get(id) ?? [])
+      setFinding(this.on.store(), id, finding, { state: "left" });
+    this.folded.delete(id);
+  }
+
+  // Let Bolt decide, under the Expert's question.
+  bolt(id: string, ask: string): void {
+    leftToBolt(this.at(id), ask);
+    this.on.onChange();
   }
 
   // A tap: checked, folded to what was picked, shown on the board, and any
   // other open question folds as answered in their own words.
   tapped(id: string, ask: string, picked: string[], change = false): void {
+    const question = openQuestion(this.on.talk(id));
     answerAsk(this.at(id), ask, picked, change);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
+    if (question && isQuestion(question))
+      this.on.decided?.(
+        id,
+        `they answered “${question.question}” with “${picked.join(", ")}”`,
+      );
   }
 
   // Send on a sketch; whether it answered a question.
@@ -276,6 +355,7 @@ export class Asking {
     if (asked) {
       answeredInOwnWords(this.at(id));
       this.on.onChange();
+      this.on.decided?.(id, `they sent the sketch ${thing}: “${words}”`);
     }
     return asked;
   }

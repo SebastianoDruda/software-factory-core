@@ -249,6 +249,7 @@ export * from "./kobble/ignored.ts";
 export * from "./kobble/ask.ts";
 export * from "./kobble/interactive-sketch.ts";
 export * from "./kobble/conversation.ts";
+export * from "./kobble/expert-findings.ts";
 export * from "./kobble/memory-note.ts";
 export {
   heardOf,

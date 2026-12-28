@@ -54,6 +54,19 @@ export function placed(
   return [...messages.slice(0, at), ...added, ...messages.slice(at)];
 }
 
+// What a turn's answer was, to keep: nothing when it failed; stopped, what
+// it wrote so far.
+export function replyOf(
+  result: ClaudeResult,
+  stopped: boolean,
+  soFar: string,
+  kept: { answer: (latest: string) => string | null } | null,
+): string {
+  if (!result.ok && !stopped) return "";
+  const latest = result.latest ?? result.text;
+  return (stopped ? soFar : (kept?.answer(latest) ?? latest)).trim();
+}
+
 // The map after the owner's own change.
 export function changedMap(map: Draft, change: ChangeDraft): Draft {
   if ("move" in change) return move(map, change.move);

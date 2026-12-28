@@ -19,6 +19,7 @@ import {
 } from "@software-factory/core";
 
 import { houseRulesOf } from "./expert-files.ts";
+import type { Looking } from "./expert.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -125,10 +126,10 @@ export type ExplorationPage = {
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
-  // The Expert in the chat: whether it jumps in by itself, and whether it
-  // is looking now; the team's house rules; and whether a persona can be
-  // sent to try a prototype (Testing installed, and a persona to send).
-  expert: { thinking: boolean };
+  // What the Expert is looking at now, because somebody asked or before what
+  // they'll get (nothing while it reads along); the team's house rules; and
+  // whether a persona can be sent to try a prototype (Testing installed, and a persona to send).
+  expert: { looking: Looking | null };
   rules: HouseRule[];
   canTest: boolean;
   // The theme tokens of the product the sketches are drawn in (product-
@@ -219,8 +220,7 @@ export function explorationPage(
     // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;
     testing: TestsPlug | null;
-    // Whether the Expert is looking now.
-    expertThinking: boolean;
+    expertLooking: Looking | null;
     look: Record<string, string>;
   },
 ): ExplorationPage {
@@ -256,9 +256,7 @@ export function explorationPage(
       planNow(store, exploration.id),
       board,
     ),
-    expert: {
-      thinking: more.expertThinking,
-    },
+    expert: { looking: more.expertLooking },
     rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
     look: more.look,

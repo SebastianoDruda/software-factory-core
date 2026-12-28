@@ -28,6 +28,11 @@ is answered only in an interactive sketch.
   ([decision 0044](../../../decisions/0044-one-set-of-chat-parts.md)). A
   question longer or with more answers than that is refused, so Doodle says
   it again.
+- **The Expert's question** is the same, one box with what it noticed above
+  the question and a quiet **Let Bolt decide** below
+  ([Doodle and the Expert](doodle-and-expert.md#the-expert)). **Not sure?**
+  also offers **What does the Expert think?**, which only says what it thinks,
+  under the answers.
 - **The question stands alone**: it is the last thing in the chat. What
   needs explaining comes before it; the chat draws no line saying Doodle asked
   (the step `ask`, which `said-pieces.ts` leaves out, also in older
