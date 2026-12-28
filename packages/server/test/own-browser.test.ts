@@ -3,7 +3,12 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 
-import { holderIn, isOwn, isOwnBrowser } from "../src/app/own-browser.ts";
+import {
+  holderIn,
+  isOwn,
+  isOwnBrowser,
+  sameView,
+} from "../src/app/own-browser.ts";
 
 // The owner's own browser presses without being let in; what an agent runs
 // does not, whatever it says of itself.
@@ -84,4 +89,21 @@ test("a program that asks is really looked up, and refused", async () => {
   server.close();
   server.closeAllConnections();
   assert.equal(await isOwnBrowser(undefined), false);
+});
+
+test("on Linux a browser from an agent's closed shell is not the owner's, also detached", () => {
+  const known = new Map([
+    [process.pid, "mnt:[1]"],
+    [7, "mnt:[1]"],
+    [8, "mnt:[2]"],
+  ]);
+  const views = (pid: number) => known.get(pid) ?? "";
+  assert.equal(sameView(7, views, "linux"), true);
+  assert.equal(sameView(8, views, "linux"), false);
+  // Its view cannot be read, or not even Kobble's own.
+  assert.equal(sameView(9, views, "linux"), false);
+  assert.equal(
+    sameView(7, () => "", "linux"),
+    false,
+  );
 });

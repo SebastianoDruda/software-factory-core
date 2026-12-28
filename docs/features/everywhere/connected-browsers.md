@@ -14,7 +14,7 @@ buttons work at once in the owner's own browser, and in no other program. Why:
 The first time a browser opens the page, Kobble asks the computer which program
 is connected. An installed browser (Chrome, Safari, Firefox, Brave, Edge and the
 like, or the one inside another Mac app) is let in by itself. Not one that an
-agent started, or that another program steers. On Windows, and where the
+agent started, or that another program steers. On Windows, for a Flatpak or Snap on Linux, and where the
 computer cannot say, the browser is let in by hand.
 
 ## Letting another browser in

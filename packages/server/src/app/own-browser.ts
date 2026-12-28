@@ -14,7 +14,7 @@ export type Program = { pid: number; parent: number; command: string };
 const PLACES =
   process.platform === "darwin"
     ? ["/Applications/", "/System/"]
-    : ["/usr/", "/opt/", "/snap/", "/app/"];
+    : ["/usr/", "/opt/"];
 // Their names: on a Mac the app's, or the program that asks for Safari and
 // for the browser inside another app; elsewhere the program's.
 const APPS =
@@ -59,9 +59,24 @@ export function isOwn(
 export async function isOwnBrowser(port: number | undefined): Promise<boolean> {
   if (!port || !["darwin", "linux"].includes(process.platform)) return false;
   const pid = await holderOf(port);
-  if (pid === null) return false;
+  if (pid === null || !sameView(pid)) return false;
   const [path, all] = await Promise.all([fileOf(pid), programs()]);
   return isOwn(pid, path, all, process.pid);
+}
+
+// On Linux an agent's shell (bubblewrap) has a view of the disk of its own.
+// What it starts stays in it, also a browser that let go of its parents, so
+// only a browser with Kobble's own view counts. One installed as a Flatpak or
+// a Snap has its own too, and is let in by hand.
+export function sameView(
+  pid: number,
+  viewOf: (pid: number) => string = (one) =>
+    linkOf(`/proc/${String(one)}/ns/mnt`),
+  system: string = process.platform,
+): boolean {
+  if (system !== "linux") return true;
+  const own = viewOf(process.pid);
+  return own !== "" && viewOf(pid) === own;
 }
 
 // The program whose end of a connection on this computer has this port.

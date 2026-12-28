@@ -26,14 +26,16 @@ Kobble on localhost straight away. How, without an agent pressing Merge?
 
 Chosen: the last. An installed browser gets the page key by itself, unless
 Kobble or anything it started opened it, or it runs steered (headless, remote
-debugging, a profile made for it). The key and the tickets of decision 1221
+debugging, a profile made for it), or on Linux it has another view of the disk
+than Kobble, as everything from an agent's closed shell has. The key and the tickets of decision 1221
 stay, for every browser Kobble does not know.
 
 ### Consequences
 
 - Good: the owner sees no bar on their own computer, in any usual browser.
 - Good: a script, and the browsers agents test with, still press nothing.
-- Bad: a browser that is not on the list still shows the bar.
+- Bad: a browser that is not on the list still shows the bar, and on Linux one
+  installed as a Flatpak or a Snap.
 - Bad: a program that steers the owner's own open browser presses as the owner.
   It could before too, once that browser was let in.
 
