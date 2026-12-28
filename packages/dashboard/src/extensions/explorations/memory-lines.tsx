@@ -44,7 +44,7 @@ export function WillRemember({
   const { t } = useTranslation();
   if (notes.length === 0) return null;
   return (
-    <div className="grid basis-full gap-1">
+    <div className="grid basis-full gap-1 pt-1.5">
       <p className="text-xs font-medium text-muted-foreground">
         {t("explore.memory.will")}
       </p>

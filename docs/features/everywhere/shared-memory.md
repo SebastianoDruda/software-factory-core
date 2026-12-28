@@ -93,7 +93,7 @@ The chat says why, with Doodle's next answer.
 
 ## What Kobble says in the chat
 
-Each line Doodle wrote shows under its answer as one small note, "Remembered:
+Each sentence or list item Doodle wrote shows under its answer as one small note, "Remembered:
 …" (`added.ts`, `memory-lines.ts`, `memory-lines.tsx`). Pressed, it shows the
 line with its why and **Forget it**, which takes the line out and tells Doodle.
 With what they'll get, the remembered lines of the talk stand together in its
