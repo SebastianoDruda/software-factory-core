@@ -138,6 +138,37 @@ test("the use-factory skill names what is unclear before an exploration, and tri
   assert.match(skill, /the card is written from what you saw/);
 });
 
+// Planning in a chat is one talk, which also works from a phone.
+
+test("plan is Doodle's talk in a chat, in the plan's three parts, and only a yes makes the card", () => {
+  const plan = words("plan", "SKILL.md");
+  assert.match(plan, /You work by Doodle's own guide/);
+  assert.match(plan, /`doodle\/guide\.md`/);
+  assert.match(plan, /`factory\/doodle\/`/);
+  assert.match(
+    plan,
+    /\*\*what it does\*\*, \*\*what people see\*\*, \*\*behind the scenes\*\*/,
+  );
+  assert.match(plan, /the Expert +\| not here/);
+  assert.match(plan, /make it on their yes/);
+  assert.match(plan, /Only on their yes to that question/);
+  assert.match(plan, /"You decide" or "whatever you think" is not that yes/);
+  assert.match(plan, /The builder sees neither the chat nor the pictures/);
+  for (const page of ["pictures.md", "complete-spec.md", "with-prototypes.md"])
+    assert.ok(plan.includes(`(${page})`), `links ${page}`);
+  assert.match(words("use-factory", "SKILL.md"), /\(\.\.\/plan\/SKILL\.md\)/);
+});
+
+test("a picture is a file of its own, stays off the web and never decides alone", () => {
+  const pictures = words("plan", "pictures.md");
+  assert.match(pictures, /One HTML file for the whole talk/);
+  assert.match(pictures, /change that same file afterwards/);
+  assert.match(pictures, /Put nothing on the web/);
+  assert.match(pictures, /serve only that folder/);
+  assert.match(pictures, /stop it when the talk ends/);
+  assert.match(pictures, /nothing is decided only on the page/);
+});
+
 // Card #678: the kobble skill became use-factory, with what the owner's own
 // assistant learned in use.
 

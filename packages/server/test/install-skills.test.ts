@@ -11,6 +11,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { doodleFolder } from "@software-factory/skills";
+
 import { installSkills } from "../src/install-skills.ts";
 
 // The skills, where the coding agents in the project find them.
@@ -120,5 +122,21 @@ test("an upgrade takes the old kobble skill away and brings use-factory, in both
         join(project, folder, "skills", "use-factory", "on-the-board.md"),
       ),
     );
+  }
+});
+
+test("planning in a chat gets Doodle's own guide and cards, as pages and not as a skill", () => {
+  const project = mkdtempSync(join(tmpdir(), "project-"));
+  installSkills(project);
+  for (const folder of [".claude", ".agents"]) {
+    const doodle = join(project, folder, "skills", "plan", "doodle");
+    assert.equal(
+      read(doodle, "guide.md"),
+      readFileSync(join(doodleFolder, "SKILL.md"), "utf8"),
+    );
+    assert.ok(existsSync(join(doodle, "docs", "in-kobble.md")));
+    assert.ok(existsSync(join(doodle, "cards", "yoga.html")));
+    assert.ok(!existsSync(join(doodle, "SKILL.md")));
+    assert.ok(!existsSync(join(doodle, "tools.md")));
   }
 });

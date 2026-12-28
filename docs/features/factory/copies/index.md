@@ -10,8 +10,8 @@
   on a card, what happens to the work when it stops, and how does a copy get its
   installed packages without filling the disk?
 - [Closed copies: nothing made up reaches the outside](closed-copies.md): what
-  can a prototype or a trial copy reach, which settings does it get, when is the
-  AI real, and how is a made-up situation loaded?
+  can a prototype or a trial copy reach, which settings does it get, and how is
+  a made-up situation loaded?
 - [A copy's own settings](copy-settings.md): which settings does Bolt's session
   in a working copy have, where does a copy's settings file come from, and what
   is Bolt told when a product has none?

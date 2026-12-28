@@ -6,7 +6,6 @@ import { freePort } from "../../../scripts/test-ports.ts";
 import { startAndroid } from "../src/extensions/factory/phone/android.ts";
 import { openOutDoor } from "../src/extensions/factory/phone/door.ts";
 import { iphoneOf } from "../src/extensions/factory/phone/ios.ts";
-import { macAvailable } from "../src/extensions/factory/phone/memory.ts";
 import { computerWith } from "./phone-fixtures.ts";
 import { madeUpPhone, QUICK, type Shows } from "./phone-screen.ts";
 
@@ -49,7 +48,9 @@ test("opens the app at the copy's ports, read-only and closed outside", async ()
 test("waits until the old app is gone before it opens it", async () => {
   const made = madeUp(true, ["app"]);
   made.lingers(3);
-  const device = await start(made);
+  // Long enough for all the looks, also on a busy computer.
+  const using = { ...made.using, awayMs: 10_000 };
+  const device = await start({ ...made, using });
   const said = made.asked;
   const stop = said.findIndex((one) => one.includes("force-stop"));
   const open = said.findIndex((one) => one.includes("am start"));
@@ -138,10 +139,4 @@ test("takes the newest iOS's iPhone", () => {
   );
   assert.equal(found?.udid, "iPhone new");
   assert.equal(iphoneOf("not a list"), null);
-});
-
-test("counts what macOS gives back as free memory", () => {
-  const stat =
-    "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free: 10.\nPages inactive: 20.\nPages speculative: 2.\n";
-  assert.equal(macAvailable(stat), 32 * 16384);
 });

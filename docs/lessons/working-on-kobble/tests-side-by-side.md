@@ -96,6 +96,12 @@
   Kobble and four cards' work (28 December 2026). Keep: lint uses one thread
   and takes turns when memory is short (`scripts/lint.mjs`). On Linux, a service
   with `OOMPolicy=continue` loses only the program that was ended.
+- **On a Mac, Node's free memory is not what a program can get.**
+  `os.freemem()` leaves out what macOS gives back on demand: it said 1.1 GB
+  while 65% of 24 GB was free. Below 1.5 GB test files run one at a time, so
+  four runs shared one core and each took up to an hour, the computer half idle
+  (28 December 2026). Keep: ask `availableMemory` (`free-memory.ts` in the
+  core), never `freemem`.
 - **Time is not power.** A test file that took 97 s in a busy run took 6 s for
   each of its tests alone: it had waited for a core. Keep: measure the
   processor time of the file with all it starts (its cgroup's `cpu.stat`), not

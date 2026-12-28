@@ -1,7 +1,8 @@
 // The key this browser presses the page's buttons with (the server's
-// app/page-door.ts). The owner lets a browser in once: Kobble opens it at an
-// address with a ticket after the #, the page trades that for the key and
-// keeps it here. Without the key everything can be read and nothing pressed;
+// app/page-door.ts). The owner's own browser on this computer gets it by
+// itself; one Kobble does not know is let in once: Kobble opens it at an
+// address with a ticket after the #, the page trades that for the key. It is
+// kept here. Without the key everything can be read and nothing pressed;
 // the page then says so, with a button that lets this browser in
 // (app/connect-notice.tsx).
 
@@ -9,11 +10,10 @@ export const PAGE_HEADER = "x-software-factory";
 
 const KEPT = "kobble-page-key";
 const TICKET = "#let-in=";
-const HERE = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 type Browser = {
   storage: Pick<Storage, "getItem" | "setItem">;
-  location: Pick<Location, "hash" | "hostname" | "pathname" | "search">;
+  location: Pick<Location, "hash" | "pathname" | "search">;
   // The address without its ticket.
   replace: (address: string) => void;
   fetch: typeof fetch;
@@ -83,9 +83,10 @@ async function letIn(browser: Browser, ticket?: string): Promise<void> {
 }
 
 // Asks whether this browser may press, after using the ticket it was opened
-// with. The owner's phone or iPad is let in by the network's key already.
+// with. The owner's own browser on this computer, and their phone or iPad (let
+// in by the network's key already), then get the key by themselves.
 export async function knock(browser = thisBrowser()): Promise<void> {
-  const { hash, pathname, search, hostname } = browser.location;
+  const { hash, pathname, search } = browser.location;
   if (hash.startsWith(TICKET)) {
     browser.replace(`${pathname}${search}`);
     await letIn(browser, hash.slice(TICKET.length));
@@ -93,7 +94,7 @@ export async function knock(browser = thisBrowser()): Promise<void> {
   const ask = async () =>
     (await said<{ may: boolean }>(browser, "pressing"))?.may ?? null;
   let answer = await ask();
-  if (answer === false && !HERE.has(hostname)) {
+  if (answer === false) {
     await letIn(browser);
     answer = await ask();
   }

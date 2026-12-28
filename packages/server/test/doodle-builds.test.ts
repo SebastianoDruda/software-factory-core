@@ -20,8 +20,10 @@ import { rightsFor } from "../src/extensions/explorations/turn-prompt.ts";
 
 const project = join(mkdtempSync(join(tmpdir(), "doodle-")), "shop");
 
+// Where the computer cannot hold a shell's limits (own-shell.test.ts tries
+// the ones it can).
 function rights() {
-  return rightsFor({ root: project, project, exploration: "X-1" });
+  return rightsFor({ root: project, project, exploration: "X-1" }, false);
 }
 
 test("Doodle's session edits and runs commands only in the idea's copies, never in the product's folder or in .env files", () => {
@@ -100,6 +102,40 @@ test("words sent while Doodle builds reach the running turn, and Stop ends it", 
       ["Make the button green", undefined],
     ],
   );
+});
+
+test("where the computer can hold the limits, Doodle gets a shell of its own, with no list of commands and no refusal by their form", () => {
+  const given = rightsFor({ root: project, project, exploration: "X-1" }, true);
+  assert.deepEqual(
+    {
+      project: given.shell?.project,
+      copies: given.shell?.copies,
+      allCopies: given.shell?.allCopies,
+      branches: given.shell?.branches,
+      outside: given.shell?.env.FACTORY_OUTSIDE,
+    },
+    {
+      project,
+      copies: `${project}-prototypes/X-1`,
+      allCopies: `${project}-prototypes`,
+      branches: "factory/X-1",
+      outside: "made-up",
+    },
+  );
+  assert.match(given.shell?.env.NODE_OPTIONS ?? "", /outside\/guard\./);
+  assert.equal(given.allow, undefined);
+  assert.ok(given.deny?.every((rule) => rule.includes(".env")));
+  const args = claudeArgs({
+    ...given,
+    cwd: project,
+    prompt: "",
+    readOnly: true,
+    onActivity: () => undefined,
+  });
+  const refused = args.slice(args.indexOf("--disallowedTools") + 1);
+  assert.ok(!refused.includes("Bash(sleep *)"));
+  assert.ok(refused.includes("Bash(git push *)"));
+  assert.ok(refused.includes("Bash(gh *)"));
 });
 
 // Doodle's rights, judged the way Claude Code judges them: a rule of the

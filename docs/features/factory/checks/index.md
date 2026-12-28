@@ -11,15 +11,15 @@
 - [Which checks run for a change, and what a card says when none
   did](checks-that-ran.md): which products' checks does a change run, how do
   shared folders count, and what does a card say when no check ran?
-- [An unreliable test](unreliable-test.md): what happens to a card, or to
-  Kobble's own upgrade, when a test fails in a file it did not change?
+- [An unreliable test](unreliable-test.md): what happens to a card, a push or
+  Kobble's own upgrade when a test fails in a file it did not change?
 - [Mimic tries it, the step](feature-check.md): who tries a built card, how does
   it end, what happens when it cannot look, and what does its copy have?
 - [Mimic's browser](feature-check-browser.md): where does a turn's browser come
   from, and what happens to Mimic when there is none?
 - [What Mimic's copy has instead of keys](feature-check-copy.md): what does
   Mimic's copy have where the owner's keys and accounts are missing (stand-ins
-  for the outside world, the real AI), and when is the AI real?
+  for the outside world, the AI)?
 - [Try it: a card in Review, tried with one press](try-it.md): how does the
   owner try a card's version before merging, also on their phone, what does the
   factory make for them, and when does it stop?

@@ -5,18 +5,28 @@
 **Type:** Reference · Answers: which products' checks does a change run, how do shared folders count, and what does a card say when no check ran?
 
 [All tests](factory-checks.md) runs the `verify` command of every product that
-has a changed file in its folder, or in a folder it also checks. When no
+has a changed file in its folder, or in a file or folder it reads. When no
 command matches, the card says that no checks ran, never that they passed.
 
 ## Which products are checked
 
-A product can name more in its `alsoChecks` setting: folders or
-single files, from the project's top, whose change its `verify` checks too.
-Shared packages it builds on are the usual case. `"."` means all of the
-project. Without `alsoChecks`, only the product's own folder counts.
+A product is also checked when a file it reads in another folder changes: a
+backend's list of error codes a phone app's test compares its translations
+with, say.
 
-The hook before a push (`software-factory verify --pushed`) reads the same
-setting.
+Kobble finds these itself, in the product's code, tests and
+settings: imports, shared packages, and paths that go up, such as
+`../../backend/error-codes.json`.
+
+The card says why: "Checking app too, as
+test/words.test.ts reads backend/error-codes.json, which changed". A folder that
+holds a whole product, such as `../backend`, does not count.
+
+What the files don't say, such as a path put together while it runs, a
+product names in its `alsoChecks` setting: folders or single files, from the
+project's top. `"."` means all of the project.
+
+The hook before a push (`software-factory verify --pushed`) does the same.
 
 ## The factory's own checks
 
@@ -85,6 +95,7 @@ made from a starter have parts already.
 | --------------------------- | ------------------------------------------------------------------------- |
 | Which checks a change runs  | `checksFor` in `packages/server/src/extensions/factory/builder/checks.ts` |
 | What counts as a change     | `builder/touches.ts`                                                      |
+| What a product reads        | `packages/core/src/products/product-reads.ts`                             |
 | The factory's own checks    | `builder/check-reports.ts`, `builder/record-named.ts`                     |
 | Library tables              | `packages/kits/src/libraries.ts`                                          |
 | The words when no check ran | `builder/no-checks.ts` (`uncheckedReason`, `builtWords`)                  |
@@ -103,10 +114,11 @@ made from a starter have parts already.
 - Tests: `no-checks.test.ts`, `no-checks-said.test.ts`,
   `verify-also-checks.test.ts`, `check-parts.test.ts`, `library-check.test.ts`
   and `record-named.test.ts` in `packages/server/test/`, and
-  `verify-parts.test.ts` in `packages/core/test/`.
+  `verify-parts.test.ts` and `product-reads.test.ts` in `packages/core/test/`.
 
 A product's settings, such as `verify` and `alsoChecks`, are in its
 `product.json`; its blueprint is `BLUEPRINT.md`.
 
-**Why:** [a card says every check passes only when checks ran](../../../decisions/0111-a-card-says-every-check-passes-only-when-checks-ran.md),
+**Why:** [Kobble finds what a product reads](../../../decisions/1266-kobble-finds-what-a-product-reads.md),
+[a card says every check passes only when checks ran](../../../decisions/0111-a-card-says-every-check-passes-only-when-checks-ran.md),
 [checks side by side](../../../decisions/1053-merging-does-not-hold-up-the-factory.md).

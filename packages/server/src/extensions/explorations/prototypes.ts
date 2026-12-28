@@ -27,7 +27,6 @@ import { keepAllOf } from "./keeping.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
 import type { StartAsked, Started } from "./makers.ts";
-import { setRealAi } from "../../outside/closed-copy.ts";
 import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
@@ -182,7 +181,7 @@ export class ExplorationPrototypes {
     fresh: boolean,
     asked: StartAsked,
   ): Promise<Started> {
-    const { realAi, doing, done } = asked;
+    const { doing, done } = asked;
     const { project, store } = this.options;
     const made = prototypeOf(store().board(exploration.id), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
@@ -209,9 +208,6 @@ export class ExplorationPrototypes {
       said: { ...(doing ? { doing } : {}), ...(done ? { done } : {}) },
     });
     await versionWorkspace(project, copy);
-    // Switched: what runs starts again, to be told.
-    if (realAi !== undefined && setRealAi(copy.folder, realAi))
-      await this.mode.stop(exploration.id, key);
     keepScreenFor(this.options, exploration, made, change);
     void this.open(exploration.id, key).catch(() => undefined);
     const address = await addressWhenUp(

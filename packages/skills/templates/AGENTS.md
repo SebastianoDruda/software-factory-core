@@ -8,6 +8,11 @@ When you are asked to build or change something, use the factory skills to plan,
 
 ## Rules
 
+- **In a chat, a wish is planned first, never built straight away.**
+  When somebody asks for something new or changed, in any words ("I want to add …"), load the `plan` skill before you read the code, and follow it.
+  Their answers to your questions are not a go-ahead to build: the plan ends as a card, which the factory's builder builds.
+  Change the code in the chat only when they say so in words ("build it here").
+  When the factory started you, your card is the plan and this is not for you.
 - Ask before you build or change something that could affect the product scope, user experience, data ownership, or another decision that is not yours.
 - Use simple, clear and consistent language in the code, comments, and documentation.
 - Your users are not developers, but are curious and capable. Explain the trade-offs and the decisions you make, explain them in a way that is understandable to a non-technical person, and provide options when appropriate.

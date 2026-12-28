@@ -15,6 +15,7 @@ import { homedir } from "node:os";
 
 import { keptKey, same } from "./kept-key.ts";
 import { openInBrowser } from "./open-browser.ts";
+import { isOwnBrowser } from "./own-browser.ts";
 
 export type PageDoor = {
   // Whether this is the page key.
@@ -27,6 +28,8 @@ export type PageDoor = {
   key: () => string;
   // Opens an address in the owner's own browser; whether it could.
   open: (address: string) => Promise<boolean>;
+  // Whether the owner's own browser asks from this port of this computer.
+  knows: (port: number | undefined) => Promise<boolean>;
 };
 
 // A slow computer may take a while to open its browser.
@@ -34,7 +37,11 @@ const TICKET_MS = 2 * 60_000;
 
 export function pageDoor(
   home = homedir(),
-  { now = Date.now, open = (address: string) => openInBrowser(address) } = {},
+  {
+    now = Date.now,
+    open = (address: string) => openInBrowser(address),
+    knows = isOwnBrowser,
+  } = {},
 ): PageDoor {
   const key = keptKey("page-key", home);
   const tickets = new Map<string, number>();
@@ -54,6 +61,7 @@ export function pageDoor(
     },
     key: () => key,
     open,
+    knows,
   };
 }
 

@@ -5,7 +5,7 @@
 
 import { join } from "node:path";
 
-import type { Claude, RunOptions } from "@software-factory/core";
+import type { Claude, OwnShell, RunOptions } from "@software-factory/core";
 
 import { memoryBlock } from "./block.ts";
 import { designPagesOf, hasMemory, MEMORY_PATH } from "./files.ts";
@@ -48,7 +48,12 @@ const AFTER_WRITE =
 // Kobble shows what `shown` agents write itself, so they are not told to say
 // it.
 export function writingMemory<
-  T extends { tools?: string[]; writable?: string[]; afterWrite?: string },
+  T extends {
+    tools?: string[];
+    writable?: string[];
+    afterWrite?: string;
+    shell?: OwnShell;
+  },
 >(project: string, rights: T, shown = false): T {
   if (!hasMemory(project)) return rights;
   const places = [MEMORY_PATH, ...designPagesOf(project)].map((path) =>
@@ -58,6 +63,8 @@ export function writingMemory<
     ...rights,
     tools: [...new Set([...(rights.tools ?? []), "Edit", "Write"])],
     writable: [...(rights.writable ?? []), ...places],
+    // Its hooks run in the shell too, and take an emptied file out.
+    ...(rights.shell ? { shell: { ...rights.shell, memory: places } } : {}),
     ...(shown ? {} : { afterWrite: AFTER_WRITE }),
   };
 }

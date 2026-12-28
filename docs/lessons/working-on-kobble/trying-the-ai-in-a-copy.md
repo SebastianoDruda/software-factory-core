@@ -2,10 +2,8 @@
 
 [Knowledge base](../../index.md) · [Lessons](../index.md)
 
-**Type:** Reference · Answers: can a copy's Kobble use the real AI, and what did trying Doodle and the builder there show?
+**Type:** Reference · Answers: what did trying Doodle and the builder with a copy's Kobble show?
 
-- **Switch the AI on first** ([closed copies](../../features/factory/copies/closed-copies.md#the-ai)):
-  create `factory/scratch/real-ai` in the copy and restart the server.
 - **A change to the guard is not what the copy's products load.** They load
   the guard of the Kobble that starts them (`NODE_OPTIONS`), the installed
   one, not the copy's. To try a changed `guard.ts`, run the chain of programs
@@ -18,7 +16,11 @@
   Codex, one at a time, with `gpt-6.2-sol` named (`eval:agents` takes
   `--model`). One last talk on Codex's own default is worth it only when the
   wording itself is what changed, since that is what Doodle runs on there.
-- **The demo's Doodle is then the real one.** The copy's server uses the computer's
+- **The demo's model choice is in its home folder.** Written into the demo
+  project's `factory/settings/factory.env` it is not read, and Claude answers.
+  Keep: write it to `<copy>-demo-home/general/settings/factory.env`, and look
+  which AI answered ([card 1198](../../../factory/runs/issue-1198.md)).
+- **The demo's Doodle is the real one.** The copy's server uses the computer's
   own signed-in `claude` (`WarmClaude`, started with `CLAUDE_PATH` or `claude`;
   the launcher passes the environment on), so a message gets a real answer
   within a couple of minutes, and every run counts against the owner's Claude

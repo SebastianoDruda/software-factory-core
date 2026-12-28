@@ -190,7 +190,6 @@ async function stopFor(why: string): Promise<void> {
 }
 
 function waitForEnd(): void {
-  toWindow("Keep this window open. Closing it stops what the factory started.");
   // Closing the window (SIGHUP) stops it the same way as Ctrl+C.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
     process.on(signal, () => {
@@ -200,6 +199,8 @@ function waitForEnd(): void {
     });
   // The supervisor went away without stopping this one: stop too.
   endWithSupervisor(() => stopFor("The process it runs under went away"));
+  // Said last: who reads it may stop Kobble at once.
+  toWindow("Keep this window open. Closing it stops what the factory started.");
 }
 
 // The project to open: a new folder for `new <name>`; otherwise the one

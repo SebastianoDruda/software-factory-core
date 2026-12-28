@@ -4,12 +4,8 @@ import { logEvent, whereOf } from "../log/log.ts";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import {
-  type Mcp,
-  MCP_TOOL_TIMEOUT_MS,
-  pictureHook,
-  type RunOptions,
-} from "./claude.ts";
+import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
+import { pictureHook } from "./claude-settings.ts";
 import { usesRestrictedPermissions } from "./codex-limits.ts";
 import { runBehind } from "../run-behind.ts";
 

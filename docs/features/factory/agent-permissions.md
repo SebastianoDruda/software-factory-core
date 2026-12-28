@@ -33,6 +33,18 @@ not start, and these two, which a hook judges before the command runs
 The hook reads what agents write; it is not a wall against a command made to
 get round it (a script file that sleeps, say).
 
+## Doodle's own shell
+
+On Linux with `bubblewrap`, Doodle's commands are not judged at all: any
+command runs, pauses too, and the computer holds what must not happen
+([decision 1198](../../decisions/1198-doodle-works-in-its-copy-like-any-coding-agent.md)).
+It writes only its copies, its branches, the shared memory, and a `/tmp` and
+caches of its own. Not there for it: `.env` files, tokens and test keys of
+every project Kobble serves, `~/.kobble`, the browsers' folders, what signs in
+to GitHub or over SSH, Docker, and other programs. What it leaves running
+ends with Kobble. Elsewhere Doodle works under the rules
+above.
+
 ## Test databases
 
 In Build and Mimic's try, the agent has a `test_database` tool. Kobble reads
@@ -54,6 +66,7 @@ line off. Codex sessions get the tool too, without the hook.
 | What                 | Where                                                  |
 | -------------------- | ------------------------------------------------------ |
 | Settings and rules   | `packages/core/src/agents/`                            |
+| Doodle's own shell   | `packages/core/src/agents/own-shell.ts`                |
 | The databases        | `builder/test-database.ts`, `builder/database-kind.ts` |
 | The line on the page | `builder/page-file.ts`                                 |
 | Refusals not filed   | `extensions/explorations/refusals.ts`                  |

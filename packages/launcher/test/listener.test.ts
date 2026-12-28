@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -26,6 +27,9 @@ exit 1
 `,
     );
     chmodSync(join(bin, "lsof"), 0o755);
+    // macOS checks a new program the first time it runs: on a busy Mac that
+    // alone can take longer than lsof is waited for.
+    spawnSync(join(bin, "lsof"));
     const path = process.env.PATH;
     process.env.PATH = `${bin}${delimiter}${String(path)}`;
     t.after(() => {

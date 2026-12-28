@@ -7,7 +7,7 @@ import type { Cards } from "../../../cards/cards.ts";
 import { gigabytes } from "../../../disk-room.ts";
 import type { CheckCosts, CostRun, Heavier, Heavy } from "./check-costs.ts";
 import type { CheckResult } from "./checks.ts";
-import { fileOnce } from "./file-once.ts";
+import { fileOnce } from "../../../cards/file-once.ts";
 
 const MINUTE = 60_000;
 

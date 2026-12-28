@@ -11,14 +11,14 @@ import {
 } from "../src/api/page-key.ts";
 
 // A browser at an address, and a Kobble that knows one key and one ticket.
-function browser(address: string, phone = false) {
+function browser(address: string, known = false) {
   const kept = new Map<string, string>();
   const shown: string[] = [];
   const url = new URL(address);
   const answer = (path: string, key: string, body: { ticket?: string }) => {
     if (path === "/api/page/pressing") return { may: key === "the-key" };
     if (path === "/api/page/open") return { opened: true };
-    return phone || body.ticket === "good" ? { key: "the-key" } : null;
+    return known || body.ticket === "good" ? { key: "the-key" } : null;
   };
   return {
     kept,
@@ -69,6 +69,13 @@ test("opened with a ticket it keeps the key, and the ticket leaves the address",
 test("a used ticket does not let it in", async () => {
   await knock(browser("http://localhost:4300/#let-in=used"));
   assert.equal(mayPressNow(), false);
+});
+
+test("the owner's own browser on this computer gets the key by itself", async () => {
+  const one = browser("http://localhost:4300/factory", true);
+  await knock(one);
+  assert.equal(mayPressNow(), true);
+  assert.deepEqual(pageHeader(one.storage), { [PAGE_HEADER]: "the-key" });
 });
 
 test("the owner's phone, let in by the network's key, gets the key by itself", async () => {
