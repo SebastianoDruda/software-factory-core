@@ -2,12 +2,6 @@
 
 On Linux, Doodle now runs any command, installs, writes scripts, starts servers, waits and uses the internet, on Claude Code and on Codex. It tries things out before it asks, and shows what it found.
 
-## Decide before merging
-
-**Doodle can press Kobble's own buttons from its shell, merging a card among them** ([#1221](https://github.com/danielplan/software-factory-core/issues/1221)). I checked that its shell reaches Kobble. The page's one fixed header is all that is asked for.
-
-A hidden instruction on a web page or in a customer's message could use this to write to GitHub, which the plan says must never happen. On Codex this is new, since its shell had no network before. You can merge now, or fix #1221 first.
-
 ## What it does now
 
 Asked "why is the evening totals thing so slow?", it timed the script and a fix without being told to, and drew both:
@@ -22,6 +16,8 @@ While it works, the talk shows what it is doing:
 
 - **Its file reader still opened the secrets** that its shell hid: the factory's token and the test keys. The same went for SSH keys and the GitHub sign-in. Those reads are now refused, also through a link.
 - **A script could delete the project's packed history.** That part is now read-only.
+- **It could press Kobble's own buttons**, merging a card among them. Kobble now asks for a key ([#1221](https://github.com/danielplan/software-factory-core/issues/1221)), and the shell sees neither the key nor the browsers that keep it.
+- **It could get that key another way.** Any program may ask Kobble to open your browser, and the one-time ticket for it stood in the browser's command line, which the shell could read. It no longer sees other programs.
 
 ## Tried
 
@@ -32,10 +28,10 @@ While it works, the talk shows what it is doing:
 - [x] A one-sentence question got a sentence and no card
     "Node v24.24.0 is installed here."
 - [x] An ordinary idea ("guests should be able to add a note to their order") was read and drawn, with nothing timed
-- [ ] Codex's own model, since the sandbox was tightened
-    Its usage limit was still reached (until 2:55 PM). Ask Doodle on Codex to run a few commands and search the web.
-- [ ] The full test run
-    The factory runs it. Lint, types, format, unused code, the docs checks and the tests near the change pass.
+- [x] Codex with its own model (`gpt-6.2-sol`): one talk with a pipe, the log, a 12-second wait, `curl` and a web search. All ran, and writing into the project was refused
+- [x] Kobble's buttons: from the shell, the key is not there on Claude Code or Codex, and a press on the running Kobble gets 403
+- [x] Other programs: their command lines are not seen, and a server started in one command is stopped in a later one
+- [x] The full check, with the latest main
 - [ ] macOS and Windows
     They keep the old behaviour. The sandbox needs a Mac to be built and tried.
 
@@ -44,13 +40,13 @@ While it works, the talk shows what it is doing:
 - A script can delete commits that are not yet packed, because Doodle needs that store to commit.
 - Code it writes in its copy runs outside the sandbox when Kobble starts or commits the copy, as before ([#1222](https://github.com/danielplan/software-factory-core/issues/1222)).
 - A program that isn't Node, or a script started with `NODE_OPTIONS=`, can reach outside.
-- `.env` files of other projects, and keys kept elsewhere or in the environment, can be read.
+- Keys kept elsewhere or in the environment can be read, and `.env` files of folders Kobble doesn't serve.
 - On Claude Code, a push to a repository that is a plain folder inside Doodle's own places.
 
 ## Also worth knowing
 
 - Doodle can no longer use Docker, open windows on your desktop, or install programs for the whole computer.
-- A server started in the background stays running after the session ends. It did so without this change too ([#1232](https://github.com/danielplan/software-factory-core/issues/1232)).
+- A server Doodle leaves running goes on after its session, and ends when Kobble stops ([#1232](https://github.com/danielplan/software-factory-core/issues/1232)). It can stop one it started earlier.
 - The demo project now has a made-up slow script, `till/scripts/evening-totals.mjs`, and two or three new explorations.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Which%20part%20of%20starting%20the%20shop%20takes%20longest%3F%5C%22%20real%20AI%22%7D -->
