@@ -6,6 +6,7 @@
 import type { Cards } from "../../../cards/cards.ts";
 import { gigabytes } from "../../../disk-room.ts";
 import type { CheckCosts, CostRun, Heavier, Heavy } from "./check-costs.ts";
+import type { CheckResult } from "./checks.ts";
 import { fileOnce } from "./file-once.ts";
 
 const MINUTE = 60_000;
@@ -71,4 +72,19 @@ export async function fileHeavy(
     const title = `Heavy check: ${check}`.slice(0, 200);
     await fileOnce(cards, { title, text, stage: "todo" }, onActivity);
   }
+}
+
+// In the merge line nobody waits for a check to be made lighter: whatever made
+// it heavier, it gets a card of its own.
+export async function weighToCard(
+  costs: CheckCosts,
+  results: CheckResult[],
+  cards: Cards,
+  onActivity: (line: string) => void,
+): Promise<void> {
+  const { heavier, heavy } = costs.weigh(results);
+  const own = heavier.filter(
+    (one) => !heavy.some((other) => other.check === one.check),
+  );
+  await fileHeavy(cards, [...heavy, ...own], onActivity);
 }

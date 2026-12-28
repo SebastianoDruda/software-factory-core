@@ -2,23 +2,27 @@
 
 [Knowledge base](../../../index.md) · [Reference](../../index.md) · [Features](../index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: which steps does a card go through from To do to Review or Done, when are the tests run and the feature tried, and what can a team change?
+**Type:** Reference · Answers: which steps does a card go through from To do to Review or Done, and when are the tests run and the feature tried?
 
-A card goes through **Build**, **All tests**, **Mimic tries it** and **Merge**,
-and ends in Done, or in Review for you. A team can add shorter lines of its own.
+A card goes through **Build**, a **Quick check**, **Mimic tries it**,
+**All tests** and **Merge**, and ends in Done, or in Review for you.
+A team can add [shorter lines of its own](team-lines.md).
 
 ```mermaid
 flowchart TD
   take["Take the card, sync with main"] --> build["Build"]
-  build --> tests["All tests"]
-  tests --> mimic["Mimic tries it"]
+  build --> quick["Quick check"]
+  quick --> mimic["Mimic tries it"]
   mimic -- broken --> build
   mimic --> pr["Open the pull request, Can it be merged?"]
-  pr --> end1["Merge to Done, or wait in Review"]
+  pr -- no --> review["Wait in Review for Merge"]
+  pr -- yes --> tests["All tests, in the merge line"]
+  review --> tests
+  tests --> merge["Merge to Done"]
 ```
 
-What a machine can settle comes first, so an agent, and then you, see only what
-is left.
+What a machine finds in a minute comes before Mimic. All tests take longer and
+run once, on the code that is merged.
 
 ## Take the card and sync with main
 
@@ -48,24 +52,43 @@ way, with [each product's kit and journeys](what-must-always-work.md).
 - The card's text is the plan. A card with a prototype starts from the
   prototype's code and look.
 - While building, Bolt runs only [the tests near the change](checks/near-tests-and-cores.md);
-  All tests comes right after.
+  the quick check runs the same right after.
 - A session that ends unfinished is followed by the next, up to five in a row.
 - Two sessions in a row that add no commit stop the card.
 
-## All tests
+## Quick check
 
-Every card runs them. Kobble merges main again if it moved, runs the
-[checks](checks/factory-checks.md) on what the card changed, with
-[the factory's own](checks/checks-that-ran.md#the-factorys-own-checks), and
-pushes through the repository's git hooks. Red goes to **Fix the checks**, up
-to three rounds. Only work that passes is pushed, and there are no draft pull
-requests.
+Kobble merges main again if it moved and runs the tests near the change, the
+types, and lint and format of the changed files, with
+[the factory's own checks](checks/checks-that-ran.md#the-factorys-own-checks).
+Then it pushes the branch. Red goes to **Fix the quick check**, up to three
+rounds.
+
+All tests run here already when the quick check could not say enough:
+
+- code changed that no test imports, or a test that no product can run alone;
+- a code host that cannot merge, as such a card has no merge line;
+- ESLint broke down on one of the files, which is no fault in the change.
+
+They are not run again in the merge line unless main moved.
 
 ## Mimic tries it
 
 Mimic, who did not build the card, uses it in a conversation of its own and
 writes [the card's page](checks/feature-check.md). **Broken** goes back to
 Build, twice at most, then the card asks you.
+
+## All tests
+
+Every card that is merged runs them, in [the merge line](merging.md#the-merge-line),
+with the cards that wait there too. Kobble merges main again if it moved, runs the
+[checks](checks/factory-checks.md) on what the card changed, with
+[the factory's own](checks/checks-that-ran.md#the-factorys-own-checks), and
+pushes through the repository's git hooks. Red goes to **Fix the checks**, up
+to three rounds. Only work that passes reaches main.
+
+A card in Review has been tried, but not fully tested: it says "all tests run
+when you press Merge". Merged on the code host's own page, it skips them.
 
 ## Merge
 
@@ -87,48 +110,18 @@ are asked. A card that stops short of Review waits in Backlog, stuck, with why.
 Kobble keeps a fingerprint of the code that passed. Run files, pictures and the
 shared memory are not code, so changing them calls for no new tests.
 
-| When                                                        | What happens                                                |
-| ----------------------------------------------------------- | ----------------------------------------------------------- |
-| Code changed since its tests, and the card waits for you    | Back to **All tests** before it is pushed.                  |
-| Code changed since its tests, and the card merges by itself | It is pushed, and [the merge line](merging.md) tests it.    |
-| Main moved before **Merge**                                 | The card joins [the merge line](merging.md#the-merge-line). |
-| The card only goes back for the tests                       | Mimic does not try it again.                                |
-| Fixing red tests or a clash changed the product             | Mimic looks again at what that change touches.              |
+| When                                                  | What happens                                             |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| Mimic changed the code, and the card waits for you    | Back to **Quick check** before it is pushed.             |
+| Mimic changed the code, and the card merges by itself | It is pushed, and [the merge line](merging.md) tests it. |
+| The card only goes back for the check                 | Mimic does not try it again.                             |
+| Fixing the quick check or a clash changed the product | Mimic looks again at what that change touches.           |
 
-Going back to the tests is a normal step, not a failure. After three times the
+Going back to the check is a normal step, not a failure. After three times the
 card waits for you. A card says "every check passes" only when checks ran on it.
 
 **Merge** and **Resolve** never make Mimic try the card again. After a restart,
 a finished Build is not run again.
-
-## The team's own lines
-
-A team keeps lines of its own beside the default one:
-
-```json
-{
-  "lines": [
-    {
-      "id": "short",
-      "name": "Short line",
-      "about": "Small changes, built and merged quickly.",
-      "leaveOut": ["check-feature"]
-    }
-  ]
-}
-```
-
-A card labelled `line: short` walks that line. An opened card names its line,
-and [How it builds](how-it-builds.md) shows each one.
-
-- Only agents' steps can be left out. Every card is still tested and goes
-  through a pull request.
-- A step that a kept step goes back to stays: Mimic goes back to Build.
-- A fixer goes with the step it fixes.
-- A card labelled `type: bug` is always tried by Mimic.
-- A line that breaks these rules is ignored, and the factory's problems say so.
-
-A line that leaves out Mimic, like the example, ends its cards in Review.
 
 ## For agents
 
@@ -138,9 +131,9 @@ A line that leaves out Mimic, like the example, ends its cards in Review.
 | Walking the line            | `extensions/factory/builder/walk.ts`                         |
 | What each step does         | `extensions/factory/builder/build-line.ts`                   |
 | Before a card is taken      | `extensions/factory/builder/take-guards.ts`                  |
+| The quick check             | `extensions/factory/builder/quick-checks.ts`                 |
 | What passed, kept for later | `extensions/factory/builder/kept.ts`, `only-pull-request.ts` |
 | Clashes Kobble settles      | `packages/core/src/copies/main-merge.ts`                     |
-| Team lines                  | `lines.ts` here, and `packages/core/src/extensions/lines.ts` |
 
 - A card built already, with nothing new asked since it was handed over, walks
   only the runner's steps and their fixers, and Mimic for a changed product
@@ -149,16 +142,12 @@ A line that leaves out Mimic, like the example, ends its cards in Review.
   the copy's `node_modules` folders and installs once more.
 - An upgrade card from an earlier Kobble ("Upgrade Kobble to 0.15.0") whose
   release main already pins, or a newer one, goes to Done without a session.
-- A line that still names Refactor or Record learnings loads without them. A
-  card from before 0.16.6 stopped at Mimic's step is tested first.
+- A card an older Kobble stopped at its tests goes on at the quick check.
 - A job cut off while Bolt changed the product makes Mimic look again.
 
-Tests: `four-steps.test.ts`, `unreliable.test.ts`, `flow-drawing.test.ts` and
-`builder-lines.test.ts` in `packages/server/test/`.
+Tests: `four-steps.test.ts`, `unreliable.test.ts` and `flow-drawing.test.ts` in `packages/server/test/`.
 
-The team's own lines are in `factory/lines.json`.
-
-**Why:** [Build, All tests, Mimic tries it, Merge](../../../decisions/0115-build-all-tests-try-it-merge.md),
+**Why:** [all tests run once, in the merge line](../../../decisions/1248-all-tests-run-once-in-the-merge-line.md),
 [the card is the plan](../../../decisions/0004-hand-off-card-is-the-plan.md),
 [build from the agreed prototype](../../../decisions/0003-build-from-the-agreed-prototype.md),
 [push only passing work](../../../decisions/0007-push-only-passing-work.md).

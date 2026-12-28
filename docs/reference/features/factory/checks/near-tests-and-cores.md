@@ -7,7 +7,8 @@
 ## While Bolt builds
 
 Bolt, also when it mends red tests or settles a clash, runs only the tests near
-its change and leaves the rest to All tests:
+its change and leaves the rest to All tests. Kobble runs the same once more
+right after, as the [quick check](../build-line.md#quick-check):
 
 - `software-factory verify --near` picks the test files that import a changed
   file (also through a file that passes it on, for what they use), else those one import

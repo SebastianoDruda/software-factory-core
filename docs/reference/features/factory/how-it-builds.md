@@ -24,7 +24,7 @@ over.
 A card ends in Review or Done. With **Auto-merge** off, the drawing shows that
 only your **Merge** takes a card to Done.
 
-When the team has [lines of its own](build-line.md#the-teams-own-lines), you
+When the team has [lines of its own](team-lines.md), you
 choose which to see: **Every card** or one of them.
 
 ## When you tap a step

@@ -11,7 +11,7 @@ factories can watch one board: each card is built by only one of them.
 ```mermaid
 flowchart TD
   A[To do] --> B[Build]
-  B --> C[All tests]
+  B --> C[Quick check]
   C --> D[Mimic tries it]
   D --> E[Review]
   D --> F[Done]

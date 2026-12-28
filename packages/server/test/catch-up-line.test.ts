@@ -33,11 +33,19 @@ test("the catch-up line keeps the runner's steps and their fixers", () => {
   const flow = catchUpFlow(orderFlow([factory]));
   assert.deepEqual(
     flow.line.map((step) => step.id),
-    ["take", "sync", "checks", "pull-request", "proven", "merge"],
+    [
+      "take",
+      "sync",
+      "quick-check",
+      "pull-request",
+      "proven",
+      "checks",
+      "merge",
+    ],
   );
   assert.deepEqual(
     flow.fixers.map((step) => step.id),
-    ["resolve-conflicts", "fix-checks"],
+    ["resolve-conflicts", "fix-quick-check", "fix-checks"],
   );
 });
 
@@ -152,7 +160,7 @@ test("Resolve on a card in Review: main brought in, the checks, the same pull re
     [
       "take",
       "sync",
-      "checks",
+      "quick-check",
       // Walked, and passed by: the product was not changed.
       "check-feature",
       "pull-request",

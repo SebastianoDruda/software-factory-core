@@ -22,10 +22,11 @@ test("Factory's line goes from taking the card to the pull request", () => {
       "take",
       "sync",
       "implement",
-      "checks",
+      "quick-check",
       "check-feature",
       "pull-request",
       "proven",
+      "checks",
       "merge",
     ],
   );
@@ -33,6 +34,7 @@ test("Factory's line goes from taking the card to the pull request", () => {
     view.fixers.map((step) => [step.id, step.fixes]),
     [
       ["resolve-conflicts", { step: "sync", when: "conflict", rounds: 2 }],
+      ["fix-quick-check", { step: "quick-check", when: "red", rounds: 3 }],
       ["fix-checks", { step: "checks", when: "red", rounds: 3 }],
     ],
   );

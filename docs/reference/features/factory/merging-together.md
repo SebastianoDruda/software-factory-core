@@ -11,7 +11,8 @@ main, then each card in the line's order, then all tests once. Each says
 | What happens                               | What follows                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | All tests pass                             | Main moves straight to the tested state, never only part of a group. Every card is Done.          |
-| Tests are red                              | The group is dissolved. Each card says "Red together with #12 and #14, now tested alone".         |
+| Tests are red, two cards                   | Each is tested alone, and says "Red together with #12, now tested alone".                         |
+| Tests are red, three or more               | They go on in two halves, until the card at fault is found. The others merge.                     |
 | A card clashes with main                   | The others go first. Then it is settled on its own branch, and it lets others go first only once. |
 | A card clashes with an earlier one of them | It goes in a later round.                                                                         |
 | You press **Stop** on one                  | It is taken out, and the others start again without it.                                           |
@@ -19,7 +20,8 @@ main, then each card in the line's order, then all tests once. Each says
 | GitHub is not ready to merge them yet      | Each says "Waiting for GitHub", for about two minutes; **Stop** works meanwhile.                  |
 | GitHub cannot merge them                   | Each card's run says why, and they go one by one.                                                 |
 
-No agent fixes a group. A card that joins the line meanwhile waits for the next
+When the first half merged, the second is halved at once: together they were
+red, so the fault is in it. No agent fixes a group. A card that joins the line meanwhile waits for the next
 one, and a **Resolve** never joins. A restart goes on with the same cards, and
 each card keeps a run of its own in the history.
 
@@ -31,6 +33,7 @@ rebase, or a code host that cannot merge a group, cards merge one by one.
 | What    | Where (`packages/server/src/extensions/factory/`) |
 | ------- | ------------------------------------------------- |
 | A group | `builder/merge-group.ts`, `builder/group-copy.ts` |
+| Halves  | `builder/merge-halves.ts`                         |
 
 - On GitHub a group goes onto the last card's branch, and that pull request is
   merged with a merge commit, which marks the others merged too. Without GitHub,

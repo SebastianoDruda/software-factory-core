@@ -39,20 +39,22 @@ export type HandOverTools = {
   during?: During;
   // The code all tests passed on (kept.ts).
   tested: () => string | undefined;
+  // The code the quick check passed on.
+  quick?: () => string | undefined;
   // What of the card is still to do; "" when nothing is.
   left: () => string;
   // Whether the card goes on to be merged by itself, in the merge line,
-  // which tests it there (none: all tests run before it is handed over).
+  // which tests it there (none: it is checked before it is handed over).
   testedInLine?: () => Promise<boolean>;
   stillOurs?: () => Promise<void>;
 };
 
 export const CHANGED_SINCE_TESTS =
   "The code changed since all tests passed on it.";
-export const BACK_TO_TESTS =
-  "The code changed since all tests passed on it: back to the tests.";
+export const BACK_TO_CHECK =
+  "The code changed since its quick check: back to it.";
 export const TESTED_IN_LINE =
-  "The code changed since all tests passed on it: the merge line runs them all once, then merges.";
+  "The code changed since its quick check: the merge line runs all tests, then merges.";
 
 // The calls: one for each ask of GitHub, and one for opening the pull
 // request as a whole (it asks a few times).
@@ -121,18 +123,18 @@ export async function openPullRequest(
     await call(() => cards.move(card.number, afterMerge(tools.left())));
     return { kind: "end", to: "done" };
   }
-  // What was changed since the tests (a word Mimic fixed) is tested once:
-  // in the merge line when the card merges by itself, else here before it
-  // is pushed, so a card in Review is always a tested one. The page and
-  // pictures are pushed as they are.
+  // What was changed since the quick check (a word Mimic fixed) is checked
+  // before it is pushed, unless the card goes straight to the merge line,
+  // which runs all tests. The page and pictures are pushed as they are.
   const during = tools.during ?? notKept;
   await during("push", undefined, () =>
     commitTurn(copy, card, tools.onActivity),
   );
-  const untested = (await codeOf(copy)) !== tools.tested();
-  if (untested) {
+  const code = await codeOf(copy);
+  const tested = code === tools.tested();
+  if (!tested && code !== tools.quick?.()) {
     if (!(await tools.testedInLine?.()))
-      return { kind: "fail", report: BACK_TO_TESTS, expected: true };
+      return { kind: "fail", report: BACK_TO_CHECK, expected: true };
     tools.onActivity(TESTED_IN_LINE);
   }
   await tools.stillOurs?.();
@@ -145,7 +147,7 @@ export async function openPullRequest(
   const none = uncheckedReason(copy, tools.available, changed);
   const closing = { left: tools.left(), was: leftOf(card.thread) };
   await open(() =>
-    openOrUpdate(codeHost, card, { page, built, ...closing }, none, !untested),
+    openOrUpdate(codeHost, card, { page, built, ...closing }, none, tested),
   );
   // Said once the request is open: a card must not count as finished by an
   // earlier one that is merged.

@@ -15,7 +15,7 @@ export const isNudge = (prompt: string) =>
 export const isTry = (prompt: string) => prompt.includes(TRY_WORDS);
 
 export const isRedTests = (prompt: string) =>
-  prompt.includes("All tests ran before the pull request");
+  prompt.includes("The factory checked your work, and these failed");
 
 export const isClash = (prompt: string) =>
   /and these files clash|the two clash|still clash with main/.test(prompt);

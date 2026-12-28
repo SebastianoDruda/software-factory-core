@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partly superseded by 1248
 date: 2026-12-24
 decision-makers: the maintainer
 ---
