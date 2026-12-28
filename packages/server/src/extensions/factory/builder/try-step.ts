@@ -10,6 +10,7 @@ import type { PlacedStep } from "@software-factory/core";
 
 import { VERDICTS } from "../../../page-view.ts";
 import { headOf } from "../../../push.ts";
+import { changeOf, noteUntried } from "./changed-products.ts";
 import { changedFiles } from "./checks.ts";
 import type { Keeping } from "./kept.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
@@ -106,6 +107,7 @@ export class OwnSteps {
           `## Left for later\n\nBuild left part of the card unbuilt: ${left}\n\nThe card stays open after the merge: never ask for a new card for that part.`,
         ]
       : [];
+    const change = await changeOf(this.tools, copy, this.keeping.kept.tried);
     const turn = (report: string | null, from: Conversation, check = false) =>
       ownTurn(
         this.tools,
@@ -113,6 +115,7 @@ export class OwnSteps {
           step: "try",
           report,
           check,
+          change,
           facts: [
             ...stays,
             ...(before
@@ -144,7 +147,10 @@ export class OwnSteps {
       if (answer.word && missing()) emptyPage(copy, number);
     }
     const word = VERDICTS.find((one) => one === answer.word);
-    if (word) this.keeping.set({ word, sentence: answer.sentence });
+    if (word) {
+      noteUntried(copy, number, change);
+      this.keeping.set({ word, sentence: answer.sentence });
+    }
     return answer;
   }
 

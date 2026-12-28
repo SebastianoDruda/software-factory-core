@@ -21,6 +21,7 @@ import {
   addressOf,
   type Available,
   FACTORY_FOLDER,
+  type Part,
 } from "@software-factory/core";
 
 // The products the factory starts, said for the copy, on the copy's own
@@ -33,6 +34,8 @@ export function productsSection(
   started: Started[] = [],
   // Try it may also say which situation the card's "Try it" makes.
   trying = false,
+  // The step may ask the factory to start what is switched off.
+  onRequest = false,
 ): string {
   const root = join(copy, FACTORY_FOLDER);
   const parts = copyParts(copy, available);
@@ -41,8 +44,11 @@ export function productsSection(
     .map((part) => {
       const name = `**${part.name}** (\`${part.id}\`)`;
       const now = started.find((one) => one.id === part.id);
-      if (now)
-        return `- ${name}: running at ${now.address}, started by the factory from your copy`;
+      if (now) {
+        const at = now.address ? ` at ${now.address}` : "";
+        return `- ${name}: running${at}, started by the factory from your copy`;
+      }
+      if (onRequest) return `- ${name}: ${offAs(part)}`;
       const folder = relative(copy, resolve(root, part.folder ?? ".")) || ".";
       const command = `\`${(part.run ?? []).join(" ")}\` in \`${folder}\``;
       const address = addressOf(part, parts, root);
@@ -52,17 +58,41 @@ export function productsSection(
       return `- ${name}: ${command}${at}${needs}`;
     });
   if (lines.length === 0) return "";
+  const ask = onRequest
+    ? " For a product that is switched off and that you need, ask the factory to start it (below)."
+    : "";
   const intro =
     started.length > 0
-      ? "The factory started your copy's products with a screen for this step, on your copy's own ports, and stops them when your step ends: open them in your browser at the addresses below. Never start them yourself: nothing you start keeps running after its command ends."
-      : "Nothing of your copy runs when your step starts. A command you run ends with your command: nothing keeps running in the background.";
+      ? `The factory started your copy's products with a screen for this step, on your copy's own ports, and stops them when your step ends: open them in your browser at the addresses below. Never start them yourself: nothing you start keeps running after its command ends.${ask}`
+      : `Nothing of your copy runs when your step starts. A command you run ends with your command: nothing keeps running in the background.${ask}`;
   return `## Your copy's products
 
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-${standInsSection(copy, available, started)}${trialSection(copy, available, started)}${realAiSection(copy, available, started)}${trying ? tryItSection(copy, available, started) : ""}${situationsLine(copy, available)}
+${startedSections(copy, available, started, trying)}${situationsLine(copy, available)}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say on the page what you could not try and why.`;
+}
+
+const offAs = (part: Part) =>
+  part.start === "never"
+    ? "switched off; the factory never starts it"
+    : "switched off";
+
+// What is true of the products the factory started: their stand-ins, what is
+// set up for trying, the real AI, and for Try it the situations.
+export function startedSections(
+  copy: string,
+  available: Available,
+  started: Started[],
+  trying: boolean,
+): string {
+  return [
+    standInsSection(copy, available, started),
+    trialSection(copy, available, started),
+    realAiSection(copy, available, started),
+    trying ? tryItSection(copy, available, started) : "",
+  ].join("");
 }
 
 // Where a turn with a browser saves its screenshots: a full path in the

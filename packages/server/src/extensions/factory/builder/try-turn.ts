@@ -10,7 +10,8 @@ import { FACTORY_FOLDER, type Product } from "@software-factory/core";
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
 import { changedFiles } from "./checks.ts";
-import { productsSection } from "./copy-products.ts";
+import { type Change, changedSection } from "./changed-products.ts";
+import { productsSection, startedSections } from "./copy-products.ts";
 import { withSimulatorSettings } from "../phone/settings.ts";
 import { phoneAppOf } from "../phone/step.ts";
 import {
@@ -34,6 +35,8 @@ export type OwnTurn = {
   facts: string[];
   // The built version's check runs first: a round's first turn.
   check?: boolean;
+  // What the card changes, for Try it: said to it, and what ran is noted.
+  change?: Change;
 };
 
 const notStarted = (output: string) =>
@@ -113,9 +116,48 @@ async function builtFailure(
     : { status: "back", text: report, builtFailed: true };
 }
 
-type Open = Parameters<
-  Parameters<typeof withRestartableCopyProducts<Answer>>[3]
+type OpenProducts = Parameters<
+  Parameters<typeof withRestartableCopyProducts>[3]
 >[0];
+
+// The turn with its copy's products running: told which they are, and able
+// to restart them and to have one started that is off.
+async function withProducts(
+  { tools, own, copy }: { tools: LineTools; own: OwnTurn; copy: string },
+  open: OpenProducts,
+  built: Product[],
+  take: ReturnType<typeof taker>,
+): Promise<Answer> {
+  const { available } = tools;
+  const trying = own.step === "try";
+  const phone = phoneNeed(tools, own, copy, open.started);
+  const told = (control: string | undefined) => [
+    changedSection(own.change, open.started),
+    productsSection(
+      copy,
+      available,
+      open.started,
+      trying,
+      control !== undefined,
+    ),
+    builtSection(built),
+    control ?? "",
+  ];
+  try {
+    return await withCheckControl(
+      open,
+      async (control) =>
+        take(told(control?.guide), {
+          browser: open.started.some((one) => one.screen),
+          ...(control ? { env: control.env } : {}),
+          ...(phone ? { phone } : {}),
+        }),
+      (now) => startedSections(copy, available, now, trying),
+    );
+  } finally {
+    for (const one of open.started) own.change?.ran.add(one.id);
+  }
+}
 
 export async function ownTurn(
   tools: LineTools,
@@ -126,32 +168,6 @@ export async function ownTurn(
   const take = taker(tools, own, copy, conversation);
   const built = await builtOf(tools, own, copy);
   const products = { started: false };
-  // The turn, with the products started.
-  const started = async (open: Open): Promise<Answer> => {
-    products.started = true;
-    const failed = await builtFailure(tools, own, copy, built, true);
-    if (failed) return failed;
-    const phone = phoneNeed(tools, own, copy, open.started);
-    return await withCheckControl(open, async (control) =>
-      take(
-        [
-          productsSection(
-            copy,
-            tools.available,
-            open.started,
-            own.step === "try",
-          ),
-          builtSection(built),
-          control?.guide ?? "",
-        ],
-        {
-          browser: open.started.some((one) => one.screen),
-          ...(control ? { env: control.env } : {}),
-          ...(phone ? { phone } : {}),
-        },
-      ),
-    );
-  };
   try {
     const run = () =>
       untilGoing(tools.during ?? notKept, "products", (going) =>
@@ -161,7 +177,12 @@ export async function ownTurn(
           tools.onActivity,
           async (open) => {
             going();
-            return await started(open);
+            products.started = true;
+            const failed = await builtFailure(tools, own, copy, built, true);
+            return (
+              failed ??
+              (await withProducts({ tools, own, copy }, open, built, take))
+            );
           },
           built,
         ),
@@ -173,6 +194,7 @@ export async function ownTurn(
     const failed = await builtFailure(tools, own, copy, built, false);
     if (failed) return failed;
     tools.onActivity("The copy's products did not start; trying goes on");
-    return await take([notStarted(error.output)], { browser: false });
+    const changed = changedSection(own.change, []);
+    return await take([changed, notStarted(error.output)], { browser: false });
   }
 }
