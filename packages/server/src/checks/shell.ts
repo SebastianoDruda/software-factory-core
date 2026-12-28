@@ -3,7 +3,7 @@
 
 import { spawn } from "node:child_process";
 
-import { sharedWorkers } from "@software-factory/core";
+import { runBehind, sharedWorkers } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
 // A command line run in a folder, and what it said.
@@ -48,6 +48,7 @@ export function shellWithin(limitMs: number): Shell {
           CI: "1",
         },
       });
+      runBehind(child.pid);
       let output = "";
       let ended = false;
       let forced: NodeJS.Timeout | undefined;

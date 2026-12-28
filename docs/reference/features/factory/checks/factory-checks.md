@@ -145,7 +145,7 @@ said otherwise (`checks/shell.ts` is in `packages/server/src/`).
 | Commit and push, `pushProblem`    | `branches.ts`                        |
 | Giving up                         | `give-up.ts`, `why-failed.ts`        |
 | Copy numbers and ports            | `copy-env.ts`                        |
-| Stopping what still runs          | `leftovers.ts` (uses `lsof`)         |
+| Stopping what still runs          | `leftovers.ts`                       |
 
 - What `prepare` last ran for is kept in `node_modules/.factory-prepared`, so a
   copy with freshly installed packages runs it again.

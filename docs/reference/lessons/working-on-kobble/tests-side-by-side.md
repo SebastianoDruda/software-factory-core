@@ -82,3 +82,21 @@
   no option for it, and no newer Node 24 or libuv had changed the code. Keep:
   don't set a switch for it; look again when a newer Node brings a newer libuv
   ([card 1219](../../../../factory/runs/issue-1219.md)).
+  alone.
+- **A small look at the whole computer, asked everywhere, was half the work.**
+  `lsof` looks through everything every program has open: about a quarter of a
+  second of processor time. It ran after each test file and after every step
+  of the builder, 22 times in one test of three cards merged together. Without
+  it that test takes 5.3 s of processor time instead of 11.1 (28 December
+  2026, 12 cores). Keep: `programFolders` (`program-folders.ts`) reads `/proc`
+  on Linux; only macOS asks `lsof`.
+- **Memory runs out before the cores do.** Lint holds the types of the whole
+  project: 4 GB, or 7 on two threads. Three cards' lints at once, beside their
+  tests, filled 32 GB and the swap; Linux ended one of them, and with it all of
+  Kobble and four cards' work (28 December 2026). Keep: lint uses one thread
+  and takes turns when memory is short (`scripts/lint.mjs`). On Linux, a service
+  with `OOMPolicy=continue` loses only the program that was ended.
+- **Time is not power.** A test file that took 97 s in a busy run took 6 s for
+  each of its tests alone: it had waited for a core. Keep: measure the
+  processor time of the file with all it starts (its cgroup's `cpu.stat`), not
+  how long it took.
