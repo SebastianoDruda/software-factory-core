@@ -30,6 +30,7 @@ export const LOG_WORDS = {
   "merge.ended": "Merge ended",
   "release.step": "Release step",
   "release.ended": "Release ended",
+  "program.stopped": "A program that hung was stopped",
   "builder.switched": "Bolt switched",
   "builder.held": "Bolt holds",
   refused: "Refused",

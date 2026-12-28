@@ -11,6 +11,7 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
+  statSync,
 } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -18,7 +19,17 @@ import { join } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 
+import type { InterviewWhy } from "@software-factory/core";
+
+import { WHISPER_ON_LINUX } from "../../installables.ts";
 import { Refused } from "../../refused.ts";
+import {
+  logStopped,
+  QUIET_MS,
+  runWatched,
+  STALLED,
+  watchdog,
+} from "./watched-run.ts";
 
 const run = promisify(execFile);
 
@@ -26,21 +37,49 @@ export const MODEL_FILE = "ggml-large-v3-turbo.bin";
 const MODEL_ADDRESS = `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/${MODEL_FILE}`;
 // The programs whisper.cpp comes as, newest name first.
 const WHISPER = ["whisper-cli", "whisper-cpp"];
-const AN_HOUR_MS = 3_600_000;
+// The sound ffmpeg makes: 16,000 samples a second, two bytes each.
+const SOUND_BYTES_A_SECOND = 32_000;
+const WAV_HEADER = 44;
+// A stretch Whisper wrote down, with where it ends: "[00:01:33.620 -->".
+const STRETCH = /^\[[\d:.]+ --> (\d+):(\d\d):(\d\d)/;
+
+// What it is doing, and how far when that is known: the download in bytes,
+// the transcription in seconds of the recording.
+export type Step = {
+  step: "opening" | "sound" | "downloading" | "transcribing" | "reading";
+  done: number | null;
+  of: number | null;
+};
+
+// A refusal the page has its own words for.
+export class Why extends Refused {
+  why: InterviewWhy;
+  constructor(why: InterviewWhy, message: string) {
+    super(message);
+    this.why = why;
+  }
+}
 
 export type Transcriber = (
   file: string,
-  // What is going on, for the interview's row: downloading, listening.
-  say: (words: string) => void,
+  // What is going on, for the interview's row.
+  say: (doing: Step) => void,
 ) => Promise<string>;
+
+type Heard = (done: number, of: number | null) => void;
 
 type Tools = {
   // Whether a program answers on this computer.
   has: (program: string) => Promise<boolean>;
-  run: (program: string, args: string[]) => Promise<void>;
-  // Brings the model file to its place.
-  download: (to: string) => Promise<void>;
+  run: (
+    program: string,
+    args: string[],
+    hear: (line: string) => void,
+  ) => Promise<void>;
+  // Brings the model file to its place, telling how many bytes are there.
+  download: (to: string, heard: Heard) => Promise<void>;
   models: string;
+  platform?: NodeJS.Platform;
 };
 
 async function answers(program: string): Promise<boolean> {
@@ -53,25 +92,58 @@ async function answers(program: string): Promise<boolean> {
   }
 }
 
-async function fetchModel(to: string): Promise<void> {
-  const response = await fetch(MODEL_ADDRESS);
-  if (!response.ok || !response.body)
-    throw new Refused(
-      `The Whisper model could not be downloaded (${String(response.status)}).`,
+export async function fetchModel(
+  to: string,
+  heard: Heard,
+  { address = MODEL_ADDRESS, quietMs = QUIET_MS } = {},
+): Promise<void> {
+  const abort = new AbortController();
+  const watch = watchdog(quietMs, () => {
+    abort.abort();
+  });
+  try {
+    const response = await fetch(address, { signal: abort.signal });
+    if (!response.ok || !response.body)
+      throw new Why(
+        "no-download",
+        `The Whisper model could not be downloaded (${String(response.status)}).`,
+      );
+    const size = Number(response.headers.get("content-length")) || null;
+    mkdirSync(join(to, ".."), { recursive: true });
+    const part = `${to}.part`;
+    let there = 0;
+    await pipeline(
+      response.body,
+      async function* (chunks: AsyncIterable<Uint8Array>) {
+        for await (const chunk of chunks) {
+          watch.moved();
+          there += chunk.byteLength;
+          heard(there, size);
+          yield chunk;
+        }
+      },
+      createWriteStream(part),
+      { signal: abort.signal },
     );
-  mkdirSync(join(to, ".."), { recursive: true });
-  const part = `${to}.part`;
-  await pipeline(response.body, createWriteStream(part));
-  renameSync(part, to);
+    renameSync(part, to);
+  } catch (error) {
+    if (!watch.stalled()) throw error;
+    logStopped("The download of the Whisper model", quietMs);
+    throw new Why("stalled", STALLED);
+  } finally {
+    watch.end();
+  }
 }
 
 export const realTools = (): Tools => ({
   has: answers,
-  run: async (program, args) => {
-    await run(program, args, {
-      timeout: AN_HOUR_MS,
-      maxBuffer: 64 * 1024 * 1024,
-    });
+  run: async (program, args, hear) => {
+    try {
+      await runWatched(program, args, { hear });
+    } catch (error) {
+      if (error instanceof Refused) throw new Why("stalled", error.message);
+      throw error;
+    }
   },
   download: fetchModel,
   models:
@@ -79,60 +151,145 @@ export const realTools = (): Tools => ({
     join(homedir(), ".software-factory", "models"),
 });
 
+const FFMPEG_HOW: Partial<Record<NodeJS.Platform, string>> = {
+  darwin: "On a Mac: brew install ffmpeg.",
+  win32: "On Windows: winget install Gyan.FFmpeg.",
+};
+
+const WHISPER_HOW: Partial<Record<NodeJS.Platform, string>> = {
+  darwin: "On a Mac: brew install whisper-cpp.",
+  linux: WHISPER_ON_LINUX,
+};
+
+const noFfmpeg = (platform: NodeJS.Platform): string =>
+  `ffmpeg is not installed on this computer, and Whisper needs it to read the sound. ${FFMPEG_HOW[platform] ?? "Install ffmpeg with your system's package manager."} Then add the recording again.`;
+
+const noWhisper = (platform: NodeJS.Platform): string =>
+  `Whisper is not installed on this computer. ${WHISPER_HOW[platform] ?? "Install whisper.cpp from github.com/ggml-org/whisper.cpp and put whisper-cli on Kobble's PATH."} Then add the recording again.`;
+
 async function whisperProgram(tools: Tools): Promise<string> {
   for (const one of WHISPER) if (await tools.has(one)) return one;
-  throw new Refused(
-    "Whisper is not installed on this computer. Install whisper.cpp (on a Mac: brew install whisper-cpp) and add the interview again.",
+  throw new Why("no-whisper", noWhisper(tools.platform ?? process.platform));
+}
+
+// The model, fetched once: recordings added while it comes wait for the same
+// download and each hear how far it is.
+function modelOnce(tools: Tools, model: string) {
+  const listening = new Set<Heard>();
+  let coming: Promise<void> | null = null;
+  return async (heard: Heard): Promise<void> => {
+    if (existsSync(model)) return;
+    listening.add(heard);
+    heard(0, null);
+    coming ??= tools
+      .download(model, (done, of) => {
+        for (const one of listening) one(done, of);
+      })
+      .finally(() => {
+        coming = null;
+      });
+    try {
+      await coming;
+    } finally {
+      listening.delete(heard);
+    }
+  };
+}
+
+// How long the sound is, in seconds; null when it cannot be told.
+function secondsOf(sound: string): number | null {
+  if (!existsSync(sound)) return null;
+  const bytes = statSync(sound).size - WAV_HEADER;
+  return bytes > 0 ? bytes / SOUND_BYTES_A_SECOND : null;
+}
+
+// How far into the recording the line says Whisper is, in seconds.
+function reached(line: string): number | null {
+  const found = STRETCH.exec(line);
+  if (!found) return null;
+  const [, hours, minutes, seconds] = found.map(Number);
+  return (hours ?? 0) * 3600 + (minutes ?? 0) * 60 + (seconds ?? 0);
+}
+
+// Pulls the sound out of the file into `sound`, as Whisper reads it.
+async function pullSound(tools: Tools, file: string, sound: string) {
+  await tools.run(
+    "ffmpeg",
+    [
+      "-y",
+      "-i",
+      file,
+      "-vn",
+      "-ac",
+      "1",
+      "-ar",
+      "16000",
+      "-c:a",
+      "pcm_s16le",
+      sound,
+    ],
+    () => {},
   );
 }
 
+// Writes the sound down, saying how far into it Whisper is.
+async function writeDown(
+  tools: Tools,
+  { whisper, model, sound }: Record<"whisper" | "model" | "sound", string>,
+  say: (doing: Step) => void,
+): Promise<string> {
+  const length = secondsOf(sound);
+  let done = 0;
+  say({ step: "transcribing", done, of: length });
+  const out = join(sound, "..", "said");
+  await tools.run(
+    whisper,
+    [
+      "-m",
+      model,
+      "-f",
+      sound,
+      "-l",
+      "auto",
+      // No earlier text as a hint for the next stretch: with it, one repeat
+      // ("Yeah. Yeah.") feeds itself and a long recording loses its rest.
+      "-mc",
+      "0",
+      // It says each stretch with its times as it writes it (how far it is),
+      // and every 5% besides, also over silence.
+      "-pp",
+      "-otxt",
+      "-of",
+      out,
+    ],
+    (line) => {
+      const at = reached(line);
+      if (at === null || at <= done) return;
+      done = at;
+      const within = Math.min(done, length ?? done);
+      say({ step: "transcribing", done: within, of: length });
+    },
+  );
+  return readFileSync(`${out}.txt`, "utf8").trim();
+}
+
 export function whisperTranscriber(tools: Tools = realTools()): Transcriber {
+  const model = join(tools.models, MODEL_FILE);
+  const fetched = modelOnce(tools, model);
+  const platform = tools.platform ?? process.platform;
   return async (file, say) => {
     if (!(await tools.has("ffmpeg")))
-      throw new Refused(
-        "ffmpeg is not installed on this computer, and Whisper needs it to read the sound (on a Mac: brew install ffmpeg).",
-      );
+      throw new Why("no-ffmpeg", noFfmpeg(platform));
     const whisper = await whisperProgram(tools);
-    const model = join(tools.models, MODEL_FILE);
-    if (!existsSync(model)) {
-      say("Downloading the Whisper model, once (about 1.6 GB)");
-      await tools.download(model);
-    }
-    say("Transcribing");
+    await fetched((done, of) => {
+      say({ step: "downloading", done, of });
+    });
+    say({ step: "sound", done: null, of: null });
     const work = await mkdtemp(join(tmpdir(), "interview-"));
     try {
       const sound = join(work, "sound.wav");
-      await tools.run("ffmpeg", [
-        "-y",
-        "-i",
-        file,
-        "-vn",
-        "-ac",
-        "1",
-        "-ar",
-        "16000",
-        "-c:a",
-        "pcm_s16le",
-        sound,
-      ]);
-      const out = join(work, "said");
-      await tools.run(whisper, [
-        "-m",
-        model,
-        "-f",
-        sound,
-        "-l",
-        "auto",
-        // No earlier text as a hint for the next stretch: with it, one repeat
-        // ("Yeah. Yeah.") feeds itself and a long recording loses its rest.
-        "-mc",
-        "0",
-        "-nt",
-        "-otxt",
-        "-of",
-        out,
-      ]);
-      return readFileSync(`${out}.txt`, "utf8").trim();
+      await pullSound(tools, file, sound);
+      return await writeDown(tools, { whisper, model, sound }, say);
     } finally {
       await rm(work, { recursive: true, force: true });
     }

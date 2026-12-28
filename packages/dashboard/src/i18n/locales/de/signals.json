@@ -209,10 +209,34 @@
     "go": "Hinzufügen und von Sieve lesen lassen"
   },
   "interview": {
-    "waiting": "Wartet auf seine Reihe…",
-    "transcribing": "Wird auf diesem Computer abgeschrieben…",
-    "reading": "Sieve liest es…",
-    "failed": "Es konnte nicht gelesen werden."
+    "waiting": "Wartet, bis es dran ist …",
+    "opening": "Die Datei wird geöffnet",
+    "sound": "Der Ton wird herausgelöst",
+    "downloading": "Das Whisper-Modell wird heruntergeladen",
+    "downloaded": "Das Whisper-Modell wird heruntergeladen, {{done}} von {{of}} GB",
+    "transcribing": "Wird abgetippt",
+    "transcribed_one": "Wird abgetippt, {{done}} von {{count}} Minute",
+    "transcribed_other": "Wird abgetippt, {{done}} von {{count}} Minuten",
+    "reading": "Sieve liest es",
+    "far": "Wie weit es ist",
+    "soFar": "seit {{time}}",
+    "failed": "Es konnte nicht gelesen werden.",
+    "why": {
+      "no-ffmpeg": {
+        "mac": "ffmpeg fehlt, und Whisper braucht es, um den Ton zu lesen. Installiere es mit: brew install ffmpeg. Füge die Aufnahme dann erneut hinzu.",
+        "windows": "ffmpeg fehlt, und Whisper braucht es, um den Ton zu lesen. Installiere es mit: winget install Gyan.FFmpeg. Füge die Aufnahme dann erneut hinzu.",
+        "linux": "ffmpeg fehlt, und Whisper braucht es, um den Ton zu lesen. Installiere es mit der Paketverwaltung deines Systems. Füge die Aufnahme dann erneut hinzu."
+      },
+      "no-whisper": {
+        "mac": "Whisper ist auf diesem Computer nicht installiert. Installiere es mit: brew install whisper-cpp. Füge die Aufnahme dann erneut hinzu.",
+        "windows": "Whisper ist auf diesem Computer nicht installiert. Installiere whisper.cpp von github.com/ggml-org/whisper.cpp und lege whisper-cli in Kobbles PATH. Füge die Aufnahme dann erneut hinzu.",
+        "linux": "Whisper ist auf diesem Computer nicht installiert. Baue whisper.cpp von github.com/ggml-org/whisper.cpp und lege whisper-cli in Kobbles PATH (Fedoras Paket whisper-cpp enthält nur Bibliotheken, ohne dieses Programm). Füge die Aufnahme dann erneut hinzu."
+      },
+      "stalled": "Lange ging nichts voran, deshalb hat Kobble es beendet. Füge die Aufnahme erneut hinzu.",
+      "no-download": "Das Whisper-Modell konnte nicht heruntergeladen werden. Füge die Aufnahme später erneut hinzu.",
+      "nothing-said": "Darin wurde nichts gesagt, das sich lesen lässt.",
+      "restarted": "Kobble wurde während der Arbeit daran neu gestartet. Füge die Aufnahme erneut hinzu."
+    }
   },
   "empty": {
     "title": "Hör, was die Leute brauchen",

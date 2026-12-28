@@ -11,6 +11,7 @@ import { Interviews } from "../src/extensions/signals/interviews.ts";
 import {
   MODEL_FILE,
   whisperTranscriber,
+  Why,
 } from "../src/extensions/signals/transcribe.ts";
 import { acme } from "./sort-fixture.ts";
 import { waitTime } from "./waiting.ts";
@@ -96,11 +97,11 @@ test("Stop: an unread text waits, and no second round starts by itself", async (
 
 test("audio is transcribed first and says what it is doing; a failure says why on the interview", async () => {
   const { store } = acme();
-  const heard: string[] = [];
+  const heard: unknown[] = [];
   const { interviews } = interviewsOn(store, {
     transcribe: (_file, say) => {
-      say("Transcribing");
-      heard.push(interviews.view()[0]?.doing ?? "");
+      say({ step: "transcribing", done: 60, of: 120 });
+      heard.push(interviews.view()[0]?.doing ?? null);
       return Promise.resolve("The export is hidden.");
     },
   });
@@ -112,7 +113,9 @@ test("audio is transcribed first and says what it is doing; a failure says why o
     store.get("interviews", added.id)?.text,
     "The export is hidden.",
   );
-  assert.deepEqual(heard, ["Transcribing"]);
+  const [doing] = heard as { step: string; done: number; since: string }[];
+  assert.deepEqual([doing?.step, doing?.done], ["transcribing", 60]);
+  assert.ok(doing && !Number.isNaN(Date.parse(doing.since)));
 
   const broken = interviewsOn(store, {
     transcribe: () => Promise.reject(new (class extends Error {})("boom")),
@@ -122,6 +125,56 @@ test("audio is transcribed first and says what it is doing; a failure says why o
   assert.equal(failed.state, "failed");
   assert.match(failed.problem ?? "", /It stopped: Error: boom/);
   assert.deepEqual(store.get("interviews", bad.id)?.signals, []);
+});
+
+test("what Kobble left unfinished when it stopped says so, instead of looking busy for ever", () => {
+  const { store } = acme();
+  store.put("interviews", {
+    id: "I-0001",
+    title: "anna.mp3",
+    at: "2026-12-01T10:00:00.000Z",
+    medium: "audio",
+    file: "anna.mp3",
+    state: "transcribing",
+    text: "",
+    problem: null,
+    signals: [],
+  });
+  const [one] = interviewsOn(store).interviews.view();
+  assert.ok(one);
+  assert.equal(one.state, "failed");
+  assert.equal(one.why, "restarted");
+});
+
+test("why it failed is kept for the page to say in its language", async () => {
+  const { store } = acme();
+  const { interviews } = interviewsOn(store, {
+    transcribe: () =>
+      Promise.reject(new Why("stalled", "Nothing had moved on.")),
+  });
+  const data = `data:audio/mpeg;base64,${Buffer.from("sound").toString("base64")}`;
+  const added = interviews.add({ file: { name: "anna.mp3", data } });
+  const failed = await done(interviews, added.id);
+  assert.equal(failed.why, "stalled");
+  assert.equal(failed.problem, "Nothing had moved on.");
+});
+
+test("what to do without Whisper is said for this computer's system", async () => {
+  for (const [platform, how] of [
+    ["darwin", /brew install whisper-cpp/],
+    ["linux", /Build whisper\.cpp .*Fedora/],
+    ["win32", /put whisper-cli on Kobble's PATH/],
+  ] as const)
+    await assert.rejects(
+      whisperTranscriber({
+        models: "",
+        platform,
+        has: (program) => Promise.resolve(program === "ffmpeg"),
+        run: () => Promise.resolve(),
+        download: () => Promise.resolve(),
+      })("a.mp3", () => undefined),
+      how,
+    );
 });
 
 test("what cannot be put in is refused in words", () => {
@@ -171,12 +224,12 @@ test("Whisper runs here: the sound is pulled out with ffmpeg, the model is downl
   const said: string[] = [];
   const text = await whisperTranscriber(tools)(
     join(models, "anna.mp4"),
-    (words) => said.push(words),
+    (doing) => said.push(doing.step),
   );
   assert.equal(text, "The export is hidden.");
   // whisper-cpp is the program here (whisper-cli is not installed).
   assert.deepEqual(calls, ["download", "ffmpeg", "whisper-cpp"]);
-  assert.match(said[0] ?? "", /Downloading the Whisper model, once/);
+  assert.equal(said[0], "downloading");
   assert.ok(existsSync(join(models, MODEL_FILE)));
   // The second time the model is there already.
   calls.length = 0;

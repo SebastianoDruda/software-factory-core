@@ -20,6 +20,7 @@ import {
   WarmClaude,
 } from "@software-factory/core";
 
+import { runWatched } from "../src/extensions/signals/watched-run.ts";
 import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
@@ -208,6 +209,12 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "update.installed": () => update(() => Promise.resolve()),
   "update.failed": () => update(() => Promise.reject(new Error("no"))),
   "update.waiting": waiting,
+  "program.stopped": () =>
+    assert.rejects(
+      runWatched(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+        quietMs: 500,
+      }),
+    ),
   "card.step-begun": oneBuild,
   "card.step-ended": oneBuild,
   "card.waiting": () =>
