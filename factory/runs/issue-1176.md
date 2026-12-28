@@ -1,0 +1,37 @@
+# Long work shows what is going on
+
+An interview's row now looks like Sieve's. It says what happens now, moves, and fills a thin line: gigabytes of the model download, or minutes of the recording. When how far it is isn't known, it shows a turning sign and the time so far. A long recording is no longer cut off after an hour.
+
+![A real 32-minute recording being transcribed](issue-1176-transcribing.png)
+![The same on a phone, with reduced motion](issue-1176-phone.png)
+![The states in German on a phone (made-up data)](issue-1176-states-de.png)
+![The states in Italian (made-up data)](issue-1176-states-it.png)
+
+## Checked
+
+- [x] A real 32-minute recording (the computer's voice) through the real Whisper in the app: the minutes moved on, also after the page was loaded again, and it was written down to the end
+    Sieve then could not read it: the AI is made up in this copy.
+- [x] A run that keeps getting on is never stopped, and a hung one is stopped and says why
+    Tried with a stand-in program, a short clock and a mocked clock of three hours.
+- [x] English, German and Italian, desktop and phone, and standing still with reduced motion
+    The download, "sound" and missing-Whisper rows were shown with made-up data put into the page.
+- [x] Tests of the parts this touches, lint, type check and the docs check
+    The whole `verify:all` did not finish within this step's 10 minutes; Kobble runs it next.
+- [ ] A real model download (the model was already on this computer), and a real run on Linux or Windows
+- [ ] A long recording of people talking
+
+## What else changed
+
+- A recording is stopped only when ffmpeg, Whisper or the download said nothing for **30 minutes**. Kobble's log says when that happens.
+- Whisper now runs without `-nt`, because it needs the times to say how far it is. On the test recording it also lost fewer words (6,159 instead of 5,528), in the same time.
+- A recording that was being worked on when Kobble restarted now says so, instead of looking busy for ever. It is still not picked up again.
+- Two recordings added while the model is missing now share one download.
+- Without Whisper or ffmpeg, the row says what to do on this computer's system.
+- Also moving now: the "Checking…" button when connecting a board, and a prototype's "Testing…" dot.
+- Learned: longer work moves, says what it does now and how far it is; never a still line (written into the UI docs).
+
+## Still shows only still words, left as it is
+
+- "Reading the numbers…" and "Reading what is ready…" on Home.
+- "I'm reading your project…" under the first setup step.
+- Sieve's own failure messages are still in English in every language.
