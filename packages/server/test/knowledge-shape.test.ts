@@ -1,3 +1,4 @@
+// docs-by-topic: leave as it is (it tests the old folders on purpose).
 import assert from "node:assert/strict";
 import {
   cpSync,
@@ -52,6 +53,15 @@ test("the upgrade gives a knowledge base the pages of its shape it lacks, and ov
     done: [],
     left: [],
   });
+});
+
+test("docs still in the old folders get no empty pages beside them", () => {
+  const folder = project({ "index.md": INDEX, "how-to/a.md": "# A\n" });
+  assert.deepEqual(knowledgeShape(join(folder, "factory")), {
+    done: [],
+    left: [],
+  });
+  assert.ok(!existsSync(join(folder, "docs", "guides")));
 });
 
 test("the builder's checks fail a knowledge base out of shape, and pass one in shape", async () => {

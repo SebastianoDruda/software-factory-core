@@ -10,11 +10,15 @@ import { dirname, join } from "node:path";
 import { knowledgeBaseOf } from "@software-factory/core";
 import { SHAPE, templateFolder } from "@software-factory/knowledge-base";
 
+import { stillByKind } from "../docs-by-topic/move.ts";
 import type { Migrated } from "./migrations.ts";
 
 export function knowledgeShape(root: string): Migrated {
   const docs = knowledgeBaseOf(root);
-  if (!existsSync(docs)) return { done: [], left: [] };
+  // Docs the move by topic had to leave where they are get no empty pages
+  // beside them.
+  if (!existsSync(docs) || stillByKind(dirname(docs)))
+    return { done: [], left: [] };
   const added = SHAPE.filter((page) => !existsSync(join(docs, page)));
   for (const page of added) {
     mkdirSync(dirname(join(docs, page)), { recursive: true });
