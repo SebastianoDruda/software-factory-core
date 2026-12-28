@@ -33,6 +33,9 @@
 - Done, and it shows here: the page changes, nothing else. Done elsewhere: a [toast](../components/toast.md).
 - Failed: the thing comes back as it was, with a [problem box](../components/problem-box.md).
 - No progress screen for something that just moves on. No spinner for opening, going to a page or copying.
+- Longer work (a minute or more) moves, says what it does now and how far it is. Never a still line.
+- How far is a count or an amount with a thin line that fills; when it cannot be known, a turning sign and the time so far. Never a made-up percentage.
+- A slim row for it, as Sieve's and an interview's: `BusyRow` (`packages/dashboard/src/extensions/signals/busy-row.tsx`).
 - In code, `Button` spins by itself when `onClick` returns the promise. A handler that drops it looks idle, and nothing fails. `busy` covers work known otherwise. Its failure is the caller's to show.
 
 **See:** `packages/dashboard/src/extensions/factory/stuck-popup.tsx`

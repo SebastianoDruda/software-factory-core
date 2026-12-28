@@ -27,10 +27,26 @@ next stretch. By default one repeat ("Yeah. Yeah.") feeds itself and a long
 recording loses much of its rest (a 47-minute walk-through came out as 3,187
 words; with `-mc 0` it is 6,749, in about 4 minutes on an M-series Mac).
 
-The work runs in the background: a row at the top of the list says "Being
-transcribed on this computer…" and then "Sieve is reading it…"; one that
-could not be read says why (for example that ffmpeg is not installed). When
-Sieve found nothing about the product, the interview says so.
+The work runs in the background. Each interview has a row at the top of the
+list, like Sieve's own, that says what happens now and how far it is:
+
+| Step                  | What the row shows                                   |
+| --------------------- | ---------------------------------------------------- |
+| Model download (once) | gigabytes there, of the whole, and a line that fills |
+| Pulling the sound out | the time so far                                      |
+| Writing it down       | minutes of the recording done, of all, and the line  |
+| Sieve reading it      | the time so far                                      |
+
+The minutes come from the stretches Whisper prints with their times as it
+writes them, and the recording's length. A long recording is written down to
+its end: ffmpeg, Whisper and the download are stopped only when they have
+said nothing for 30 minutes (`watched-run.ts`), never for how long they take.
+
+An interview that could not be read says why, in the page's language (for
+example that Whisper is not installed, with how to get it on this computer's
+system). One that was being worked on when Kobble stopped says so; it is not
+picked up again. When Sieve found nothing about the product, the interview
+says so.
 
 ## What Sieve makes of it
 
@@ -54,7 +70,7 @@ reads the transcript with the team's own Claude Code like every other kobold.
 ## Where it lives
 
 `packages/server/src/extensions/signals/`: `interviews.ts` (the work),
-`transcribe.ts` (ffmpeg and Whisper), `documents.ts`;
+`transcribe.ts` (ffmpeg and Whisper), `watched-run.ts`, `documents.ts`;
 the record in `packages/core/src/kobble/interview.ts`; the Add popup in
 `packages/dashboard/src/extensions/signals/add-interview.tsx`.
 
@@ -63,7 +79,8 @@ the record in `packages/core/src/kobble/interview.ts`; the Add popup in
 Checked by tests: text becoming signals that name the interview, audio
 transcribed with a failure said on the interview, Whisper run with stand-in
 tools (the model downloaded once, `-mc 0` passed), documents and what a round does with them
-(`interviews.test.ts`), and a card carrying only the summary
-(`interview-card.test.ts`). Not checked: a real recording with the real
-Whisper model, how well Sieve reads a real interview, and a screenshot as an
+(`interviews.test.ts`), how far it is and what is stopped as hung
+(`transcribe.test.ts`), and a card carrying only the summary
+(`interview-card.test.ts`). Not checked: a long recording of people talking
+with the real Whisper model, how well Sieve reads a real interview, and a screenshot as an
 interview (not built).

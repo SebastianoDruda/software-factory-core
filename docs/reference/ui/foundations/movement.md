@@ -35,6 +35,7 @@
 
 - 150 to 250 ms, easing out. It never makes anyone wait. Nothing bounces or loops without a reason.
 - What a kobold works on moves while it works.
+- Longer work of the product itself moves too, and says how far it is ([waiting](../patterns/waiting.md)).
 - The sidebar is calm: who is at work shows, and nothing there moves all the time. It is on every page, so it must not pull the eye.
 - On a board card, only work this computer is doing right now moves; work on another computer, or waiting, stands still ([building status](../../features/factory/cards/building-status.md)).
 - What may move: something opening or closing, something coming in (changes fading in one after another, 40 ms apart, the first eight), a spinner while the product works, a soft light on something that happens by itself.
