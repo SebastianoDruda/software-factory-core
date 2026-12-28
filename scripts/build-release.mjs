@@ -7,7 +7,7 @@
 // knowledge base's template and the kits' rules and starters, and the
 // release notes (release-notes.json, kobble-notes.mjs). Its own `bin` is the
 // software-factory command. The folder is then committed to the release
-// branch and tagged release-<version> (docs/how-to/make-a-release.md).
+// branch and tagged release-<version> (docs/guides/make-a-release.md).
 
 import { execFileSync } from "node:child_process";
 import {

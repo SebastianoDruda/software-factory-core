@@ -54,8 +54,8 @@ the GitHub CLI itself.
 
 ## More Information
 
-[Make a release](../how-to/make-a-release.md),
-[Releases](../reference/features/shipping/releases.md),
-[Settings and updates](../reference/features/everywhere/settings-and-updates.md#updates).
+[Make a release](../guides/make-a-release.md),
+[Releases](../features/shipping/releases.md),
+[Settings and updates](../features/everywhere/settings-and-updates.md#updates).
 The past notes are in `release-notes.json`;
 `scripts/draft-past-releases.mjs` makes them draft GitHub releases.

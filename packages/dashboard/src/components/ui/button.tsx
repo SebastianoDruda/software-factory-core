@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { Slot } from "radix-ui";
 
-// The sizes and kinds the design guide names (docs/reference/ui/components/
+// The sizes and kinds the design guide names (docs/design/components/
 // button.md), and no others: everything in one row has one height. On a
 // finger screen the press area is at least 40px, also when the button looks
 // smaller (the invisible ::after, measured inside a 1px border).

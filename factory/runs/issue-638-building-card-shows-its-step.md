@@ -38,7 +38,7 @@ to, steps left out, a team's own step; in the browser with a card moving through
   and the Live tab's stage line: all use `chipOf`/`StatusSign`.
 - `signWords` (`sign-look.ts`) words are used by the chip's hover and the stage line's sentence.
 - Words in en/it/de `factory.json` (`chip`, `sign`, `pause`).
-- Docs: `docs/reference/features/factory/cards/factory-cards.md`, `building-status.md`.
+- Docs: `docs/features/factory/cards/factory-cards.md`, `building-status.md`.
 
 ## Decisions
 

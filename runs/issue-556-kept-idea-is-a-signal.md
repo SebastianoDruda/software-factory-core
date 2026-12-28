@@ -13,7 +13,7 @@ for later is a signal in Signals, never a waiting exploration. The step text
 - `explorations/support.ts` guide, `idea-tool.ts` description and comments,
   `board-tools.ts` comment.
 - Step text in `steps.json` (en, it, de).
-- `docs/reference/features/planning/explorations.md` (two places).
+- `docs/features/planning/explorations.md` (two places).
 - Test in `packages/server/test/parked-idea.test.ts`: guide and tool
   description say signal and never "Waiting".
 
@@ -83,4 +83,4 @@ Signals shows it.
 
 ## Knowledge base
 
-Added a lesson to `docs/reference/lessons/everywhere/steering-a-kobold.md`: when a place is removed, search what kobolds are told for its name.
+Added a lesson to `docs/lessons/everywhere/steering-a-kobold.md`: when a place is removed, search what kobolds are told for its name.

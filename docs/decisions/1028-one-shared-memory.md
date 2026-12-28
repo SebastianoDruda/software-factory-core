@@ -40,4 +40,4 @@ Rules still come only from what the team said or picked.
 [1125](1125-an-exploration-is-a-short-talk.md) changes how the chat shows what
 was written.
 
-[The shared memory](../reference/features/everywhere/shared-memory.md).
+[The shared memory](../features/everywhere/shared-memory.md).

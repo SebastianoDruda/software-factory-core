@@ -45,6 +45,6 @@ nothing that only looks at the factory breaks.
 
 ## More Information
 
-[Connected browsers](../reference/features/everywhere/connected-browsers.md),
+[Connected browsers](../features/everywhere/connected-browsers.md),
 [the owner's assistant](0072-the-owners-assistant-presses-the-buttons.md),
 [another program's app token](0019-another-program-uses-the-app-token.md).

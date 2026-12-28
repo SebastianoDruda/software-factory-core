@@ -14,7 +14,7 @@ Asked to report a problem with Kobble itself, Sprocket answered that it could
 not file an issue on Kobble's repository and offered a signal instead.
 Signals are about the product the team builds, so the problem never reached
 the people who make Kobble. Retrospectives already post the factory's
-problems to the public [feedback board](../reference/features/everywhere/feedback-board.md)
+problems to the public [feedback board](../features/everywhere/feedback-board.md)
 ([decision 0027](0027-factory-findings-go-to-kobble-by-default.md)); Sprocket,
 who sees what fails in front of the team, had no way to.
 
@@ -62,8 +62,8 @@ Chosen: Sprocket sends on its own, following the switch.
 
 The builder follows the same rule for a stop on a problem with Kobble
 itself, and reads the switch through the `kobbleSending` plug
-([stuck cards](../reference/features/factory/cards/stuck-cards.md#how-a-step-ends)).
+([stuck cards](../features/factory/cards/stuck-cards.md#how-a-step-ends)).
 
-[Sprocket](../reference/features/everywhere/sprocket.md),
-[the feedback board](../reference/features/everywhere/feedback-board.md),
+[Sprocket](../features/everywhere/sprocket.md),
+[the feedback board](../features/everywhere/feedback-board.md),
 `packages/skills/guides/support-kobold-kobble.md`.

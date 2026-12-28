@@ -13,7 +13,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/1068 (the agree
 - Kobble's own docs are told by the project's root `package.json` name
   (`software-factory-core`); elsewhere examples show as code.
 - The examples are a virtual module a Vite plugin makes from
-  `docs/reference/ui/`; what they may use is `app/docs-scope.tsx` (only `app/`
+  `docs/design/`; what they may use is `app/docs-scope.tsx` (only `app/`
   may import extensions).
 - The Doodle field is brought by the explorations extension (`docsAsk` on its
   `PageModule`), so it is gone when that extension is removed.
@@ -69,7 +69,7 @@ the drawn design guide, and the demo's own docs put back afterwards.
    `-merging.png`, `-search.png`, `-gone.png`.
 5. **Phone.** Files, search, sidebar menu, a wide table. `-phone-*.png`.
 6. **Ask Doodle from Button** (real AI, exploration X-7 in the demo): asked
-   which page, Doodle answered `docs/reference/ui/components/button.md`.
+   which page, Doodle answered `docs/design/components/button.md`.
    `-ask.png`, `-doodle.png`.
 7. **Another project** (other package name): examples show as code; a script
    added to a page did not run. `-other-project.png`.

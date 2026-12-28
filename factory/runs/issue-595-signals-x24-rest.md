@@ -163,10 +163,10 @@ shows a number; the card says no counts on the page.
 
 ## Knowledge base (record-learnings)
 
-- `docs/reference/design-lists.md` (new, linked from `design-system.md`): the rule for a list of sorted cards
+- `docs/built/design-lists.md` (new, linked from `design-system.md`): the rule for a list of sorted cards
   (own compact cards, folding groups, grey and outlined pills, one blue
   button, no counts, a stack for a pile of new things).
-- `docs/reference/lessons/signals/signals-rows.md` (new, split from
+- `docs/lessons/signals/signals-rows.md` (new, split from
   `building-the-page.md`, which was over 1,200 words): the row lessons, plus
   two from this run (a design chat that was never saved is not built; Hand
   off N counts only what is ready). Listed in the lessons index.

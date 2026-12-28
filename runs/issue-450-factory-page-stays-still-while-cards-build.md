@@ -73,9 +73,9 @@ longer flickers while cards build.
 
 ## Knowledge base
 
-New page `docs/reference/features/factory/cards/live-steps.md` (not added to `factory.md`,
+New page `docs/features/factory/cards/live-steps.md` (not added to `factory.md`,
 which is over its size limit and may not grow); the convention is in
-`docs/reference/conventions/page.md`; `app-api.md` says the app stream does not
+`docs/built/conventions/page.md`; `app-api.md` says the app stream does not
 carry the lines; the dashboard's `BLUEPRINT.md` names `activity.ts`.
 
 ## Result
@@ -152,7 +152,7 @@ cache shows that no state reader is told instead).
 
 ## Learnings
 
-Three lessons in `docs/reference/lessons/working-on-kobble/working-on-the-core.md`: the whole
+Three lessons in `docs/lessons/working-on-kobble/working-on-the-core.md`: the whole
 state redraws the whole page; the page's tests have no DOM and load only `.ts`
 imports; a file past its limit may not grow. The convention is in
-`docs/reference/conventions/page.md`, the feature in `live-steps.md`.
+`docs/built/conventions/page.md`, the feature in `live-steps.md`.

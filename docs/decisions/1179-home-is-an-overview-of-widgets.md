@@ -21,7 +21,7 @@ what is being explored or what the factory produced.
 
 ## Decision Outcome
 
-Chosen: widgets ([Home](../reference/features/everywhere/home.md)). From the
+Chosen: widgets ([Home](../features/everywhere/home.md)). From the
 start: what needs you, open explorations, the factory's last seven days and
 the last signals. More can be added, each half or full width.
 

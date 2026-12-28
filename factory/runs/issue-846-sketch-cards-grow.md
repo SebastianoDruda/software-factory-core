@@ -224,5 +224,5 @@ It works as intended: all 11 promises proven.
 ## Knowledge
 
 Lessons on sketch layout, on handing off in a copy, and two outdated lines about the 480 width
-(`docs/reference/lessons/`). The behaviour is on the drawings feature page already; the design page
+(`docs/lessons/`). The behaviour is on the drawings feature page already; the design page
 needs no new rule.

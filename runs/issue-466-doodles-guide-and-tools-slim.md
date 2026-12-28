@@ -78,7 +78,7 @@ the factory's builder are over the lint limits on main; not touched here.
 
 Decision 0077 (supersedes 0075); updated the drawings, what-you-will-get,
 explorations, expert-does and kobolds pages; the lessons page
-`docs/reference/lessons/planning/doodles-guide-and-tools.md` holds what this run taught
+`docs/lessons/planning/doodles-guide-and-tools.md` holds what this run taught
 (rules in the tools, drawings as untrusted code, step words for new tools,
 tests that name old tools).
 

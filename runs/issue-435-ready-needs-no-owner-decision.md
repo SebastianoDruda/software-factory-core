@@ -49,7 +49,7 @@ stops at the start (before `implement`), asks on the card and moves it back.
 - **The installed copy of the guide** (`.claude/skills/factory/board.md`) is
   not edited: it is the factory's own and the upgrade rewrites it from
   `packages/skills`.
-- A new page, `docs/reference/features/factory/cards/ready-cards.md`, instead of growing
+- A new page, `docs/features/factory/cards/ready-cards.md`, instead of growing
   `factory.md` (3,467 words).
 
 ## What a company has to do
@@ -80,7 +80,7 @@ for open owner decisions: `card agree` and every hand-off path (one card, a spli
 parts) hold such a card in the backlog, stuck, with the question as a `question`
 note carrying the ask block; other cards go to To do as before. The builder's
 `first-look.md` stops at the start, before `implement`, when a step is still the
-owner's call. Docs: `docs/reference/features/factory/cards/ready-cards.md`.
+owner's call. Docs: `docs/features/factory/cards/ready-cards.md`.
 
 **What I tried.** The change has no screen of its own: the held card reuses the
 note the builder's own question writes, which the board and Factory page already

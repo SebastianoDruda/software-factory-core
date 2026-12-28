@@ -51,5 +51,5 @@ Chosen: a conversation.
 
 ## More Information
 
-[Explorations](../reference/features/planning/explorations.md),
-[Prototypes](../reference/features/planning/prototypes/prototypes.md).
+[Explorations](../features/planning/explorations.md),
+[Prototypes](../features/planning/prototypes/prototypes.md).

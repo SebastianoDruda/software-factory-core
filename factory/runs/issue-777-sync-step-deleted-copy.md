@@ -86,7 +86,7 @@ at once" 2 are taken out again. Bolt is switched off.
 - Whether the Kobble versions in the reports already had the linked-folder and one-at-a-time fixes is not known.
 - Add example settings files for `packages/dashboard/.env` and `packages/server/.env`.
 - Suggestion for every company: the deleted-worktree lesson in
-  `docs/reference/lessons/build-copies-and-packages.md` holds for any tool that
+  `docs/lessons/build-copies-and-packages.md` holds for any tool that
   keeps git worktrees.
 
 ### Try it

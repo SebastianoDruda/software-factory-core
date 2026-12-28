@@ -4,7 +4,7 @@
 
 The feature pages and lessons now sit in folders named like Kobble's sidebar, with lessons on working on Kobble in one of their own. Every folder has an overview that `check-docs --write` builds from the headings and `Answers:` lines of its pages. The order is kept, a new page goes last, and overviews are written again when main is brought into a card's branch.
 
-Old page → new pages (under `docs/reference/`):
+Old page → new pages (under `docs/built/`):
 - `features/prototypes.md` → `features/planning/prototypes/`: prototypes, building, running, copies, start-command, screens
 - `features/explorations.md` → `features/planning/`: explorations, doodle-and-expert, hand-off
 - `features/factory.md` → `features/factory/`: factory, how-it-builds, builder, board-reading

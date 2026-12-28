@@ -45,4 +45,4 @@ Chosen: the second.
   Merge on green still merges: the team chose it; the card says plainly that
   nothing was checked.
 
-Which checks run, and the words: [which checks run](../reference/features/factory/checks/checks-that-ran.md).
+Which checks run, and the words: [which checks run](../features/factory/checks/checks-that-ran.md).

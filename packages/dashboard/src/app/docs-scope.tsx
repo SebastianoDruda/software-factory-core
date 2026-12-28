@@ -1,4 +1,4 @@
-// What the examples of the design guide may use (docs/reference/ui/): the
+// What the examples of the design guide may use (docs/design/): the
 // real parts of Kobble, its icons, and a few helpers that give a real part
 // made-up content. `docs-examples.ts` builds the examples against this file,
 // and the check fails when one of them no longer fits it.

@@ -50,7 +50,7 @@ Signals, the Factory.
 
 All nine steps. `LoggedStore` (`packages/server/src/kobble/logged-store.ts`)
 takes every save; the events are in `usage-board.ts`, `usage-talk.ts`,
-`usage-own.ts`; the list of events is `docs/reference/features/everywhere/usage-log.md`.
+`usage-own.ts`; the list of events is `docs/features/everywhere/usage-log.md`.
 
 - Tests: `usage-follow`, `usage-lines`, `usage-saves`, `usage-log`, the
   explorations and Expert tests; type check and lint.

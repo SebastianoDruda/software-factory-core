@@ -119,4 +119,4 @@ It works as intended: all 6 promises proven.
 
 ## Knowledge base
 
-Two lessons in `docs/reference/lessons/working-on-kobble/building-the-page.md`: a kept read's fall-back and structural sharing across addresses, and tests without a DOM. The Factory page's feature page and the page conventions were brought in line while building. Nothing is suggested for the core beyond these two lessons, which hold for any company's page built from this kit.
+Two lessons in `docs/lessons/working-on-kobble/building-the-page.md`: a kept read's fall-back and structural sharing across addresses, and tests without a DOM. The Factory page's feature page and the page conventions were brought in line while building. Nothing is suggested for the core beyond these two lessons, which hold for any company's page built from this kit.

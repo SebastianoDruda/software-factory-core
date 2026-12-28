@@ -51,4 +51,4 @@ one lane.
 
 ## More Information
 
-[Prototypes](../reference/features/planning/prototypes/prototypes.md).
+[Prototypes](../features/planning/prototypes/prototypes.md).
