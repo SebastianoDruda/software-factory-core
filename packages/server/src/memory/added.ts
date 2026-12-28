@@ -49,18 +49,18 @@ function leftOf(line: string, old: string): boolean {
   return words.length * 2 > there.size && words.every((one) => there.has(one));
 }
 
-// The lines a page now says that are news, and the one each replaced. A
-// sentence split in two (a case of it now goes another way) is news only in
-// its new part: the rest was said already, and taking that out would lose it.
+// The lines a page now says that are news, and what they replaced. Where a
+// sentence now says less (a case of it goes another way), that shorter one was
+// said already: it is not news, and taking it out would lose it.
 function newsOf(fresh: string[], gone: string[]) {
-  const [old, other] = gone;
-  // One for one is that line made better: Forget it brings the old one back.
-  if (old === undefined || other !== undefined)
-    return { lines: fresh, was: undefined };
-  if (fresh.length === 1) return { lines: fresh, was: old };
-  const news = fresh.filter((line) => !leftOf(line, old));
-  const split = news.length === 1 && news.length < fresh.length;
-  return split ? { lines: news, was: old } : { lines: fresh, was: undefined };
+  const news = fresh.filter((line) => !gone.some((old) => leftOf(line, old)));
+  // One sentence reworded alone is news, also when it only lost words.
+  const shortened = news.length > 0 && news.length < fresh.length;
+  const lines = shortened ? news : fresh;
+  // One line for one, or for what a shortened one left behind: Forget it
+  // brings the old words back.
+  const whole = lines.length === 1 && (shortened || gone.length === 1);
+  return { lines, was: whole ? gone.join("\n") : undefined };
 }
 
 export function addedLines(before: Files, after: Files): Added[] {

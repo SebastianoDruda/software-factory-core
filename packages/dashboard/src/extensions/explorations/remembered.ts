@@ -14,7 +14,8 @@ export function rememberedIn(messages: Message[]): Remembered[] {
   const kept = new Map<string, Remembered>();
   for (const note of messages.flatMap((one) => one.memory ?? [])) {
     if (note.kind !== "remembered") continue;
-    if (note.was) kept.delete(keyOf(note.path, note.was));
+    for (const was of note.was?.split("\n") ?? [])
+      kept.delete(keyOf(note.path, was));
     if (note.forgotten) kept.delete(keyOf(note.path, note.line));
     else kept.set(keyOf(note.path, note.line), note);
   }

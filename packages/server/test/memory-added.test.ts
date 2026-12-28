@@ -44,6 +44,28 @@ test("a sentence split in two is news only in its new part, which brings the old
   );
 });
 
+test("two sentences rewritten for one wish list only the news, and keep both old ones", () => {
+  const old = [
+    "- Removing or going back is a white button.",
+    "- Cancelling is a grey link.",
+  ];
+  const now =
+    "- Going back is a white button.\n- Removing and cancelling are a grey link.\n";
+  assert.deepEqual(
+    addedLines(
+      new Map([[PATH, `${old.join("\n")}\n`]]),
+      new Map([[PATH, now]]),
+    ),
+    [
+      {
+        path: PATH,
+        line: "- Removing and cancelling are a grey link.",
+        was: old.join("\n"),
+      },
+    ],
+  );
+});
+
 test("a sentence a page wraps over lines is said and taken back whole", () => {
   const page =
     "# Button\n\n- One per page.\n- A grey link, everywhere,\n  also on phones.\n";
