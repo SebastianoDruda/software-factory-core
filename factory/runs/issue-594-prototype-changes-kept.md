@@ -94,7 +94,7 @@ Nothing.
 
 ## Record learnings
 
-Lessons: two bullets in `docs/reference/lessons/planning/running-prototypes.md` (a copy
+Lessons: two bullets in `docs/lessons/planning/running-prototypes.md` (a copy
 changes in any turn; `removeIdeaCopies` is async). Decision 0091 and the
 feature page `prototype-changes-kept.md` were written in the build.
 

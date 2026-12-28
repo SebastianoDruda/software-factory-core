@@ -22,6 +22,8 @@ export const NODE_WIDTH = 120;
 const STEP_X = 136;
 const PHASE_GAP = 36;
 const FIXER_Y = 140;
+// Below the fixers.
+const LOWER_Y = 280;
 // Above the highest arrow over the top.
 export const PHASE_Y = -100;
 
@@ -166,19 +168,27 @@ function backLinks(line: FlowStep[]): FlowLink[] {
 }
 
 // Review under the first step that ends a card there, when the row does not
-// end in it, and an arrow down from each step that does.
-function reviewOf(line: FlowStep[], spots: FlowSpot[], auto: boolean) {
+// end in it, and an arrow down from each step that does. A row lower when a
+// fixer stands in the way of such an arrow.
+function reviewOf(
+  line: FlowStep[],
+  spots: FlowSpot[],
+  fixers: FlowSpot[],
+  auto: boolean,
+) {
   if (endOfRow(line) === TO_REVIEW) return { spots: [], links: [] };
   const ending = line.filter((step) =>
     step.ends.some((end) => end.to === "review"),
   );
   const under = spots.find((spot) => spot.id === ending[0]?.id);
   if (!under) return { spots: [], links: [] };
+  const last = spots.find((spot) => spot.id === ending.at(-1)?.id) ?? under;
+  const blocked = fixers.some(({ x }) => x >= under.x && x <= last.x);
   const spot = {
     id: TO_REVIEW,
     step: null,
     x: under.x,
-    y: FIXER_Y,
+    y: blocked ? LOWER_Y : FIXER_Y,
     early: [],
   };
   const links = ending.map((step, index): FlowLink => {
@@ -210,7 +220,12 @@ function alongLabel(step: FlowStep | null, auto: boolean, last: boolean) {
 export function flowLayout(view: FlowView, auto = true): FlowLayout {
   const { spots, phases } = row(view.line);
   const fixers = fixersOf(view, spots);
-  const review = reviewOf(view.line, spots, auto);
+  const review = reviewOf(
+    view.line,
+    spots,
+    fixers.map((one) => one.spot),
+    auto,
+  );
   const rowLinks = spots.slice(1).map((to, index) => {
     const from = spots[index];
     const last = to.step === null;

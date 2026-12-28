@@ -25,7 +25,7 @@ that folder", which invites one.
   command with a folder change (installed copies in `.agents/` and `.claude/`
   brought along). Not added to `check-feature/SKILL.md`: the size check keeps
   it from growing, and session.md says it covers the feature check.
-- `docs/reference/kobolds.md` follows. Tests in `exploration-guide.test.ts`,
+- `docs/built/kobolds.md` follows. Tests in `exploration-guide.test.ts`,
   `product-of-prototype.test.ts`, `skills.test.ts`.
 
 ## Decisions

@@ -50,4 +50,4 @@ Chosen: cache rules, and an open page reloads itself once.
 
 ## More Information
 
-[Settings and updates](../reference/features/everywhere/settings-and-updates.md).
+[Settings and updates](../features/everywhere/settings-and-updates.md).

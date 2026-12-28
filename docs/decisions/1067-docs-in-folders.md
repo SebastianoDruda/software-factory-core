@@ -40,4 +40,4 @@ answers one question.
 
 ## More Information
 
-[The knowledge base](../reference/features/everywhere/knowledge-base.md).
+[The knowledge base](../features/everywhere/knowledge-base.md).

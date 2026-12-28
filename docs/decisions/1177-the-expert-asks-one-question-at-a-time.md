@@ -54,5 +54,5 @@ This replaces the Expert parts of [0074](0074-the-expert-makes-its-own-changes-o
 
 ## More Information
 
-[Doodle and the Expert](../reference/features/planning/doodle-and-expert.md),
-[sending it to be built](../reference/features/planning/hand-off.md).
+[Doodle and the Expert](../features/planning/doodle-and-expert.md),
+[sending it to be built](../features/planning/hand-off.md).

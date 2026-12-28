@@ -20,7 +20,7 @@
     "when": [
       "packages/dashboard",
       "packages/core",
-      "docs/reference/ui",
+      "docs/design",
       "package.json",
       "package-lock.json",
       "scripts/check-built-page.mjs",

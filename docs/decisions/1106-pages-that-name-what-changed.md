@@ -39,4 +39,4 @@ at least a quarter of its files.
 
 ## More Information
 
-[What a change makes untrue](../reference/features/factory/nothing-untrue-or-lost.md).
+[What a change makes untrue](../features/factory/nothing-untrue-or-lost.md).

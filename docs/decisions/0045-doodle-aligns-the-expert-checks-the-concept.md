@@ -61,6 +61,6 @@ Chosen: two loops, no goal or problem frame.
 
 ## More Information
 
-[Doodle and the Expert](../reference/features/planning/doodle-and-expert.md); goes on from
+[Doodle and the Expert](../features/planning/doodle-and-expert.md); goes on from
 [decision 0042](0042-a-conversation-one-step-at-a-time.md) and
 [decision 0025](0025-one-expert-in-the-group-chat.md).

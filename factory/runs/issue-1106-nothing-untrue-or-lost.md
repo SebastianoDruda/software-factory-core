@@ -42,7 +42,7 @@ A page that names no file; a wish written as a fact long ago; two lists of langu
 
 - Suggestion for the core: the copy has no example settings file for `packages/server` and `packages/dashboard`.
 
-Knowledge base: decision 1106 and the page `docs/reference/features/factory/nothing-untrue-or-lost.md`.
+Knowledge base: decision 1106 and the page `docs/features/factory/nothing-untrue-or-lost.md`.
 
 ## Try it, first round (sent back)
 

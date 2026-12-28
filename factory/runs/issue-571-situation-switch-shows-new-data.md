@@ -25,7 +25,7 @@ when it is up, the frame shows the situation picked (`run.situation`).
 - Own demo: already correct (`switchTo` of prototype mode restarts the run, the
   card remounts the frame when it is up; the frame shows `run.situation`); no
   change needed.
-- Docs: `docs/reference/features/planning/prototypes/prototypes.md`. No migration: nothing a
+- Docs: `docs/features/planning/prototypes/prototypes.md`. No migration: nothing a
   company writes changes.
 
 ## Checked
@@ -113,7 +113,7 @@ Nothing.
 
 ## Learnings
 
-Two lessons written in `docs/reference/lessons/planning/running-prototypes.md`: a
+Two lessons written in `docs/lessons/planning/running-prototypes.md`: a
 polled version cannot show a restart that keeps it (and the push that fixes
 it), and a world's times move with the clock in tests.
 

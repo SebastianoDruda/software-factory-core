@@ -131,7 +131,7 @@ test("tidying makes the room: the failed checks run again at once, without a wai
   assert.ok(!card.notes().includes("paused"));
 });
 
-test("main moved before the merge on a full disk: the card waits to check it again, then merges", async () => {
+test("main moved before the merge on a full disk: the card waits to check it, then merges", async () => {
   const { copy, folder } = await project();
   const kept = aCard();
   const { claude } = writesHello();
@@ -166,13 +166,13 @@ test("main moved before the merge on a full disk: the card waits to check it aga
   );
   work.switch("build", true, "by the test");
   await settled(work);
-  assert.equal(checks, 1);
+  assert.equal(checks, 0);
   assert.equal(reasonOf(kept.get(2)?.comments.at(-1)?.body ?? ""), "disk-full");
 
   disk.full = false;
   clock += 11 * 60_000;
   await work.refresh();
   await settled(work);
-  assert.equal(checks, 2);
+  assert.equal(checks, 1);
   assert.equal(kept.get(2)?.stage, "done");
 });

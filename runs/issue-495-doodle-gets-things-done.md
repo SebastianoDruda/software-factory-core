@@ -46,7 +46,7 @@ and talks only in the product's words. The first refusal itself (the read-only
   everyday words; build reports follow the 40-word chat rule with no file names,
   imports, permissions, sizes or lists of what it will do. The guide went from 480 to
   476 words (a test keeps it at 480 or fewer).
-- Docs: `docs/reference/kobolds.md` (what Doodle may do).
+- Docs: `docs/built/kobolds.md` (what Doodle may do).
 
 ## Checked
 
@@ -131,9 +131,9 @@ owner (or the first real exploration) should watch for a refusal signal.
 
 ## Knowledge base
 
-Lessons: three new ones in `docs/reference/lessons/planning/doodles-guide-and-tools.md`
+Lessons: three new ones in `docs/lessons/planning/doodles-guide-and-tools.md`
 (a loose Bash refusal rule, refusals filed as signals, the guide tests pin
-phrases). `docs/reference/features/planning/prototypes/prototypes.md` and `kobolds.md` say what
+phrases). `docs/features/planning/prototypes/prototypes.md` and `kobolds.md` say what
 Doodle may run. No decision record: the choice to file a refusal as a signal
 through Signals' plug follows the existing plug rules.
 

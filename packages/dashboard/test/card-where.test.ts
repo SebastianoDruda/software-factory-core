@@ -8,9 +8,14 @@ import { withBuilder } from "../../server/src/extensions/factory/builder/claim.t
 import type { BoardCard } from "../../server/src/extensions/factory/builder/decide.ts";
 import { markComment } from "../../server/src/extensions/factory/builder/protocol.ts";
 import { factoryView } from "../../server/src/extensions/factory/factory-view.ts";
+import { CLAUDE_UNREACHABLE } from "../../core/src/agents/activity.ts";
 import { factoryViewSchema } from "../src/api/schemas/factory.ts";
 import { chipOf } from "../src/extensions/factory/card-chip.ts";
-import { buildsHere, whereLine } from "../src/extensions/factory/card-where.ts";
+import {
+  boltWords,
+  buildsHere,
+  whereLine,
+} from "../src/extensions/factory/card-where.ts";
 import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 
@@ -202,5 +207,20 @@ test("the line has its words in every language", () => {
     const m = messagesIn(locale);
     assert.match(whereLine(card, false, m)?.words ?? "", /fedora/);
     assert.notEqual(m("factory.where.gettingStarted"), "");
+  }
+});
+
+test("Bolt says the newest line, and Claude out of reach in the page's words", () => {
+  assert.equal(
+    boltWords("Reading a.ts", "Getting started", en),
+    "Reading a.ts",
+  );
+  assert.equal(boltWords(null, "Step: Build", en), "Step: Build");
+  assert.equal(boltWords(undefined, "", en), "Getting started");
+  for (const locale of LOCALES) {
+    const t = messagesIn(locale);
+    const said = boltWords(CLAUDE_UNREACHABLE, "Getting started", t);
+    assert.equal(said, t("factory.where.unreachable"));
+    assert.notEqual(said, "factory.where.unreachable");
   }
 });

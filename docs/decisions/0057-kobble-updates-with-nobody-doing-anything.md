@@ -48,4 +48,4 @@ plans and repositories without it.
 
 ## More Information
 
-[Settings and updates](../reference/features/everywhere/settings-and-updates.md#updates).
+[Settings and updates](../features/everywhere/settings-and-updates.md#updates).

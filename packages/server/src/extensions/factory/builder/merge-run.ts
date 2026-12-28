@@ -17,7 +17,7 @@ import type { JobsOptions } from "./jobs-options.ts";
 import type { LineTools } from "./line-tools.ts";
 import { mergeLine } from "./merge-line.ts";
 import { jobOf, stopSaid } from "./merge-stop.ts";
-import { pushed, settling } from "./merge-settle.ts";
+import { lettingOthersGo, pushed, settling } from "./merge-settle.ts";
 import { mergeTools, short } from "./merge-tools.ts";
 import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
@@ -92,7 +92,7 @@ export async function runMerge(
     holds.begin(number);
     status.begin(number);
     try {
-      return { resolved: await walk(parts, job, card, on) };
+      return await walk(parts, job, card, on);
     } finally {
       await owned.save(number, on.onActivity);
       holds.end(number);
@@ -134,13 +134,13 @@ async function gotStuck(
   return {};
 }
 
-// Whether a Resolve got through.
+// Whether a Resolve got through, or the card lets the others go first.
 async function walk(
   parts: MergeParts,
   job: MergeJob,
   card: BoardCard,
   on: MergeWatch,
-): Promise<boolean> {
+): Promise<Ran> {
   const { options, now } = parts;
   const { number } = card;
   const at = {
@@ -165,28 +165,36 @@ async function walk(
   try {
     if (!(await stillOpen(parts.options, card))) {
       await inReview(card, line, "the merge has nothing to merge");
-      return false;
+      return {};
     }
     if (on.stopped()) throw new Held("Merge");
     await waitForRoom(options.room ? { room: options.room, now } : {});
-    const walked = await walkLine(
-      flow,
-      stepRunner(parts, card, on, line, record),
-    );
-    return await ended({ parts, job, card, line, changed, at }, walked);
+    const step = stepRunner(parts, card, on, line, record);
+    const turn = lettingOthersGo(job, on, step);
+    const walked = await walkLine(flow, turn.run);
+    if (turn.gaveWay()) return { later: true };
+    const end = { parts, job, card, line, changed, at };
+    return { resolved: await ended(end, walked) };
   } catch (error) {
     if (error instanceof Held) await stopped(parts, card, line, record);
-    else if (!(error instanceof TakenOver) && !(error instanceof Paused)) {
-      // gotStuck says why, and moves the card if this cannot.
-      await inReview(card, line, "the merge stopped on an error").catch(
-        () => undefined,
-      );
-      throw error;
-    } else throw error;
-    return false;
+    else await brokeOff(card, line, error);
+    return {};
   } finally {
     record?.finish();
   }
+}
+
+// gotStuck says why, and moves the card if this cannot.
+async function brokeOff(
+  card: BoardCard,
+  line: BuildLine,
+  error: unknown,
+): Promise<never> {
+  if (!(error instanceof TakenOver) && !(error instanceof Paused))
+    await inReview(card, line, "the merge stopped on an error").catch(
+      () => undefined,
+    );
+  throw error;
 }
 
 async function stopped(

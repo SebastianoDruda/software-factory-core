@@ -147,7 +147,7 @@ The demo server now has a stand-in board, so a paused card can be tried for real
   with the real `pausedComment`, `markComment` and `withBuilder`.
 - No server code changed: the board is the add-on's own, so nothing a company
   uses is different. Test: `packages/server/test/stand-in-board.test.ts`.
-- Docs: `docs/reference/features/factory/checks/feature-check.md` no longer says Kobble
+- Docs: `docs/features/factory/checks/feature-check.md` no longer says Kobble
   declares no stand-ins.
 
 ### Run against the real server (curl, demo server with the stand-in on)

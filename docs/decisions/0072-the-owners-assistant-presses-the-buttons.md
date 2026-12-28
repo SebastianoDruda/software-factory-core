@@ -55,4 +55,4 @@ and to pass the decisions back to the owner instead of making them.
 
 ## More Information
 
-[The owner token](../reference/owner-token.md).
+[The owner token](../built/owner-token.md).

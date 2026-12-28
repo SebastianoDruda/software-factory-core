@@ -33,7 +33,7 @@ every link the factory writes uses the normal address.
 - **Words.** `shell.noPage.*` in English, Italian and German.
 - **Server.** It already sends the page for any address that is not `/api` or
   a file (`server.ts`); the assets are served from `/`, so deep addresses work.
-- **Docs.** `docs/reference/conventions/page.md` (the rule), the feature
+- **Docs.** `docs/built/conventions/page.md` (the rule), the feature
   pages, design system, the lesson and the tutorial, `support-kobold.md` guide.
 
 ## Checks

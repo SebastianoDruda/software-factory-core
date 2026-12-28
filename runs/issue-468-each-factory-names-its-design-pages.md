@@ -82,11 +82,11 @@ drawing frame gets the product's design tokens; Kobble gets its entry.
   write them in a drawing's own styles. No screenshot was taken for the same
   reason.
 - Coval's own entry: it is in its own repository; the upgrade fills in what
-  it finds there (`docs/reference/ui/`, `docs/reference/brand/`).
+  it finds there (`docs/design/`, `docs/design/brand/`).
 
 ## Docs
 
-`docs/reference/factory-folder.md` (the design pages), `docs/reference/features/planning/drawings.md`
+`docs/built/factory-folder.md` (the design pages), `docs/features/planning/drawings.md`
 (Doodle is told them; the frame waits). The setup coach's guide is past its
 word limit and may not grow, so it says nothing: `configure`'s input and its
 answer tell the coach what to do.
@@ -149,7 +149,7 @@ Not checked, and why:
   with `design` set and ask Doodle to draw a screen; it should use the
   named colours and font.
 - Coval's own entry lives in Coval's repository; the upgrade fills it in from
-  `docs/reference/ui/` and `docs/reference/brand/`.
+  `docs/design/` and `docs/design/brand/`.
 - Doodle's actual answer (needs the AI service's key, not in this copy).
 
 Fixed while checking: nothing.
@@ -159,9 +159,9 @@ check of the card.
 
 ## Knowledge base (record-learnings)
 
-- Lesson in `docs/reference/lessons/the-builder-and-its-checks.md`: undo a
+- Lesson in `docs/lessons/the-builder-and-its-checks.md`: undo a
   file from the branch's base, not from `main`; new code for a file that
   cannot grow goes in a file of its own.
-- The design pages are on `docs/reference/factory-folder.md` and
-  `docs/reference/features/planning/drawings.md` (done in the build). The frame's use of
+- The design pages are on `docs/built/factory-folder.md` and
+  `docs/features/planning/drawings.md` (done in the build). The frame's use of
   the tokens is for card #466 to record when it lands.

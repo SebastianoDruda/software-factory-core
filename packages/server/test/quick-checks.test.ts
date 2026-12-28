@@ -1,0 +1,61 @@
+import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+
+import { run } from "@software-factory/core";
+
+import { quickChecks } from "../src/extensions/factory/builder/quick-checks.ts";
+import { available, project } from "./builder-stage.ts";
+
+// The build line's Quick check: the checks near a change, or none when they
+// cannot say enough about it, so all tests run in their place.
+
+async function copyWith(files: Record<string, string>) {
+  const { copy } = await project();
+  const made = await copy("card-2");
+  await made.prepareSharedBranch("factory/issue-2");
+  const { path } = made;
+  for (const [file, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(path, file)), { recursive: true });
+    writeFileSync(join(path, file), text);
+  }
+  await run("git", ["-C", path, "add", "."]);
+  return path;
+}
+
+const PACKAGE = JSON.stringify({
+  scripts: { test: "node --test", typecheck: "tsc" },
+});
+const said: string[] = [];
+const quick = (path: string, changed: string[]) =>
+  quickChecks(path, available, changed, (line) => said.push(line));
+
+test("code with a test near it: that test and the types, not every test", async () => {
+  const path = await copyWith({
+    "app/package.json": PACKAGE,
+    "app/price.ts": "export const price = 1;\n",
+    "app/price.test.ts": 'import "./price.ts";\n',
+    "app/other.test.ts": "export {};\n",
+  });
+  const checks = quick(path, ["app/price.ts"]);
+  const commands = checks?.map((one) => one.command) ?? [];
+  assert.equal(commands.length, 2);
+  assert.match(commands[0] ?? "", /price\.test\.ts/);
+  assert.doesNotMatch(commands[0] ?? "", /other\.test\.ts/);
+  assert.equal(commands[1], "npm run typecheck");
+  assert.ok(checks?.every((one) => one.env?.FACTORY_COPY === path));
+});
+
+test("code no test imports: all tests", async () => {
+  const path = await copyWith({
+    "app/package.json": PACKAGE,
+    "app/alone.ts": "export const alone = 1;\n",
+  });
+  assert.equal(quick(path, ["app/alone.ts"]), null);
+});
+
+test("only a text: no test is missed", async () => {
+  const path = await copyWith({ "app/README.md": "Hello" });
+  assert.deepEqual(quick(path, ["app/README.md"]), []);
+});

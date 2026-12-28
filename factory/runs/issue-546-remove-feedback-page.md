@@ -96,5 +96,5 @@ Mia's "Feedback" signal in the example company), then Sprocket's "Send feedback"
 
 ## Learnings
 
-Written into docs/reference/languages.md: removing a word means removing every
+Written into docs/built/languages.md: removing a word means removing every
 plural form in all three languages (Italian's `_many` was left behind once).

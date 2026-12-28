@@ -111,7 +111,7 @@ Checked by a checker that did not build it: the card, this run file and the
 branch's changes against main (`code-host-calls.ts`, `time-limit.ts`,
 `hand-over.ts`, `only-pull-request.ts`, `claim.ts`, `take-guards.ts`,
 `jobs.ts`, `build-runs.ts`, `refused.ts`, `github-cli.ts`, the docs page
-`docs/reference/features/factory/github-hiccups.md`).
+`docs/features/factory/github-hiccups.md`).
 
 **What was built:** the take step and the pull request's calls are retried
 (5, 15, 45 s) on a passing GitHub error, then pause the card ten minutes; the
@@ -152,10 +152,10 @@ follow the code and no migration is needed (nothing a company writes changes).
 
 ## Knowledge base
 
-- New page `docs/reference/features/factory/github-hiccups.md` (listed in the
+- New page `docs/features/factory/github-hiccups.md` (listed in the
   features index); the hiccup paragraph left `factory.md`, which the size
   check does not let grow.
-- Lesson in `docs/reference/lessons/everywhere/kobolds.md`: the outage, what is kept,
+- Lesson in `docs/lessons/everywhere/kobolds.md`: the outage, what is kept,
   and two traps in tests. Uncertain: the stale-timer cause of the three
   instant timeouts (not reproduced).
 - Later, a suggestion for the factory core: none beyond this card, which is

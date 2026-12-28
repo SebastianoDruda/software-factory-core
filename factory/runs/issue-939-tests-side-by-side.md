@@ -63,7 +63,7 @@ Reviewed the diff against the plan and the callers of what changed.
 ## When main is brought in (found by the feature check)
 
 Main now has card #852. Merged on a throwaway commit, all tests passed (2415) and the docs check
-held. The one clash is `docs/reference/lessons/checking-the-core.md`: main moved the "fixed port"
+held. The one clash is `docs/lessons/checking-the-core.md`: main moved the "fixed port"
 lesson to `lessons/ports-in-tests.md`. Whoever settles it:
 
 - drop `takeHighPlace` (`packages/server/test/copy-with-shop.ts`, used by
@@ -166,7 +166,7 @@ The copy's Kobble page was not opened: the card changes no screen.
 
 ## Learnings
 
-Lessons: `docs/reference/lessons/working-on-kobble/tests-side-by-side.md`. Decision:
+Lessons: `docs/lessons/working-on-kobble/tests-side-by-side.md`. Decision:
 `docs/decisions/0112-test-files-run-side-by-side.md`. How tests run: the repository conventions.
 
 ## Later

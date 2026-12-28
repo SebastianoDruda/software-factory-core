@@ -81,7 +81,7 @@ not from this card.
 
 ## Knowledge base
 
-Already updated with the build: `docs/reference/features/what-you-will-get.md`
+Already updated with the build: `docs/features/what-you-will-get.md`
 (the card is the lines and two buttons; the line check against the latest
 decisions) and decision 0093 ("The summary is short"). Nothing more to change:
 no new rule for how things look, no trap beyond what those pages say.

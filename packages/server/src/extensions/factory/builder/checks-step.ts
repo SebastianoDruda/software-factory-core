@@ -1,16 +1,19 @@
 // All tests: on the newest main, each product's verify and the reports, then
 // the push through the git hooks. Code they passed on already is only pushed.
+// The Quick check is the same with only the checks near the change
+// (quick-checks.ts); it runs all of them when those cannot say enough.
 
 import { publishBranch } from "./branches.ts";
 import {
   changedFiles,
+  type CheckOutcome,
   type CheckResult,
   checkOnce,
   checksFor,
   type Earlier,
 } from "./checks.ts";
 import { headOf } from "../../../push.ts";
-import { fileHeavy, heavierReport } from "./heavy-check.ts";
+import { fileHeavy, heavierReport, weighToCard } from "./heavy-check.ts";
 import { withRoom } from "./disk-pause.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { installIfStale } from "./install.ts";
@@ -19,6 +22,7 @@ import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
 import { notKept, timedCodeHost } from "./step-parts.ts";
 import { onNewestMain } from "./newest-main.ts";
+import { lintBroke, quickChecks } from "./quick-checks.ts";
 import { realShell } from "../../../checks/shell.ts";
 import { type Outcome, outcomeOf } from "./walk.ts";
 
@@ -27,6 +31,10 @@ type Turns = {
   newestMain: () => Promise<Answer>;
   heavier: (report: string) => Promise<Answer>;
 };
+
+// What a red round leaves for the next one.
+const redOf = ({ passed, failed, head }: CheckOutcome): Earlier | undefined =>
+  !passed && failed && head ? { failed, head } : undefined;
 
 export class ChecksStep {
   private readonly tools: LineTools;
@@ -52,7 +60,7 @@ export class ChecksStep {
     });
   }
 
-  async run(): Promise<Outcome> {
+  async run(quick = false): Promise<Outcome> {
     const { card, at, codeHost, onActivity } = this.tools;
     const copy = await this.again(() => at.build());
     const settle = () => {
@@ -73,8 +81,9 @@ export class ChecksStep {
         publishBranch(copy.path, card, this.again),
       );
     };
-    if (this.keeping.kept.tested === (await codeOf(copy.path))) {
-      onActivity("All tests passed on this code already");
+    const passedOn = this.passedOn(await codeOf(copy.path), quick);
+    if (passedOn) {
+      onActivity(`${passedOn} passed on this code already`);
       const refused = await publish();
       return refused === null
         ? { kind: "pass" }
@@ -83,11 +92,24 @@ export class ChecksStep {
     const base = await this.again(() => codeHost.baseBranch());
     const unready = await this.install(copy.path, base);
     if (unready) return unready;
+    return await this.check(copy.path, base, quick, publish);
+  }
+
+  // The checks themselves, and the push when they pass.
+  private async check(
+    copy: string,
+    base: string,
+    quick: boolean,
+    publish: () => Promise<string | null>,
+    all = !quick,
+  ): Promise<Outcome> {
+    const { card, onActivity } = this.tools;
+    const only = all ? null : await this.near(copy, base);
     // What a check that got heavier says, for Bolt.
     const weight: { heavier?: string | null } = {};
     const once = () =>
       checkOnce({
-        copy: copy.path,
+        copy,
         available: this.tools.available,
         base,
         card: card.number,
@@ -97,27 +119,52 @@ export class ChecksStep {
         onActivity,
         // Heavier than before: to Bolt first, not pushed yet.
         publish: async (results) => {
-          weight.heavier = await this.weigh(results);
+          weight.heavier = only ? null : await this.weigh(results);
           return weight.heavier ?? (await publish());
         },
-        ...(this.earlier ? { earlier: this.earlier } : {}),
+        ...(only ? { only } : {}),
+        ...(this.earlier && !only ? { earlier: this.earlier } : {}),
       });
     const outcome = await withRoom(this.tools, once, (one) => !one.passed);
-    if (weight.heavier) return await this.lighter(copy.path, weight.heavier);
-    this.earlier =
-      !outcome.passed && outcome.failed && outcome.head
-        ? { failed: outcome.failed, head: outcome.head }
-        : undefined;
+    if (only && lintBroke(outcome.results ?? [])) {
+      onActivity("The lint near the change broke down: running all tests now");
+      return await this.check(copy, base, quick, publish, true);
+    }
+    if (weight.heavier) return await this.lighter(copy, weight.heavier, quick);
+    this.earlier = only ? undefined : redOf(outcome);
     if (!outcome.passed) return { kind: "fail", report: outcome.report };
-    this.keeping.set({ tested: await codeOf(copy.path) });
+    const code = await codeOf(copy);
+    this.keeping.set(only ? { quick: code } : { tested: code });
     return { kind: "pass" };
+  }
+
+  // What passed on this code already, in words.
+  private passedOn(code: string, quick: boolean): string | null {
+    const { kept } = this.keeping;
+    if (kept.tested === code) return "All tests";
+    return quick && kept.quick === code ? "The quick check" : null;
+  }
+
+  // The checks near the change; null: all of them. A code host that cannot
+  // merge has no merge line, so nothing would run them all later.
+  private async near(copy: string, base: string) {
+    const { available, codeHost, onActivity } = this.tools;
+    const only = codeHost.merge
+      ? quickChecks(copy, available, await changedFiles(copy, base), onActivity)
+      : null;
+    if (!only) onActivity("Running all tests now, before it is tried");
+    return only;
   }
 
   // What the checks cost, kept; what Bolt is told when this card made one
   // heavier, null when it did not.
   private async weigh(results: CheckResult[]): Promise<string | null> {
-    const { costs, cards, onActivity } = this.tools;
+    const { costs, cards, onActivity, heavyToCard } = this.tools;
     if (!costs) return null;
+    if (heavyToCard) {
+      await weighToCard(costs, results, cards, onActivity);
+      return null;
+    }
     const { heavier, heavy } = costs.weigh(results);
     await fileHeavy(cards, heavy, onActivity);
     if (heavier.length === 0) return null;
@@ -128,10 +175,14 @@ export class ChecksStep {
 
   // Bolt makes it lighter, and what it changed is checked again: no round of
   // fixing, and asked once a card, so a card never stops here for its weight.
-  private async lighter(copy: string, report: string): Promise<Outcome> {
+  private async lighter(
+    copy: string,
+    report: string,
+    quick: boolean,
+  ): Promise<Outcome> {
     this.earlier = { failed: [], head: await headOf(copy) };
     const outcome = outcomeOf(await this.turns.heavier(report));
-    return outcome.kind === "pass" ? await this.run() : outcome;
+    return outcome.kind === "pass" ? await this.run(quick) : outcome;
   }
 
   // The packages the checks stand on, installed first: what does not install

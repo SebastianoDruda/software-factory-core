@@ -51,7 +51,7 @@ How to try it: in an exploration, ask for something a design page forbids, pick
 an answer, hand it off, and read the card in Review.
 
 Checked with the real AI in this copy's demo project. Made there: a one-rule
-`docs/reference/ui/` page for the first Doodle tries (removed again),
+`docs/design/` page for the first Doodle tries (removed again),
 explorations X-7, X-8 and X-9, and cards #908 (merged in the demo) and #909
 (sent back once). The paused and made-up cards were left alone.
 
@@ -61,7 +61,7 @@ It works as intended: all 9 promises proven.
 
 1. **Promise:** Each product keeps its own UI docs, one small page per component or pattern, and existing docs are kept.
    - **Did:** Built demo card #908, whose plan had a `Correction:` line, on a product with no UI docs.
-   - **Saw:** The builder made `docs/reference/ui/index.md` and `cards.md`, listed the index in `design` in `factory.json` beside the theme file already there, and left the other docs as they were.
+   - **Saw:** The builder made `docs/design/index.md` and `cards.md`, listed the index in `design` in `factory.json` beside the theme file already there, and left the other docs as they were.
    - **Verdict:** Proven: the pages are on #908's branch and, after Merge, on the demo's main.
 2. **Promise:** A rule reads as one line, a line of context, then good beside not with why, with no sources or quotes.
    - **Did:** Read the page #908 wrote.
@@ -93,7 +93,7 @@ It works as intended: all 9 promises proven.
    - **Verdict:** Proven: the old rule was replaced from one comment.
 8. **Promise:** Doodle, the builder and the feature check work from the same pages.
    - **Did:** Merged #908, built #909, and asked Doodle for light names with #908's pages in place.
-   - **Saw:** Doodle quoted the rule. #909's feature check wrote "Names stay bold (`docs/reference/ui/cards.md`)". No screen broke a rule in these runs, so a check catching one was not provoked.
+   - **Saw:** Doodle quoted the rule. #909's feature check wrote "Names stay bold (`docs/design/cards.md`)". No screen broke a rule in these runs, so a check catching one was not provoked.
    - **Verdict:** Proven: all three used the page the first build wrote.
 9. **Promise:** The Factory card in Review says each learned rule in short words, and no line when there is none, in every language.
    - **Did:** Opened the board in English, Italian and German, on a computer and a phone width.

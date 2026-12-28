@@ -32,7 +32,7 @@ as one `waiting` value; a comment in `turn-prompt.ts` is wrapped.
 Later (optional): when an `ask` that succeeded is followed by a second,
 different `ask` that the box refuses, the step before it is dropped from the
 chat steps although the first question still shows under the answer; the
-steps are only a display, so it was left. `docs/reference/features/planning/explorations.md`
+steps are only a display, so it was left. `docs/features/planning/explorations.md`
 (6,384 words) still lacks `pick_way` in its tool list and needs splitting first.
 
 ## Result (feature check)

@@ -67,4 +67,4 @@ Chosen: established knowledge, open.
 
 ## More Information
 
-[Doodle and the Expert](../reference/features/planning/doodle-and-expert.md).
+[Doodle and the Expert](../features/planning/doodle-and-expert.md).

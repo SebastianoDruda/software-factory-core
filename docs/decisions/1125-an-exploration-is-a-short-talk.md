@@ -50,5 +50,5 @@ memory) and of card 1024's shorter Expert points.
 
 ## More Information
 
-[Explorations](../reference/features/planning/explorations.md),
-[Doodle and the Expert](../reference/features/planning/doodle-and-expert.md).
+[Explorations](../features/planning/explorations.md),
+[Doodle and the Expert](../features/planning/doodle-and-expert.md).

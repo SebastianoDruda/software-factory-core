@@ -30,7 +30,7 @@ are not asked. No prototype.
 - **Docs and guides:** `exploration-coach.md`, the plan skill, the core
   `kobble` skill (card new + card agree) and the factory guide for the builder
   (never decides one of these itself: it asks on the card); decision 0075;
-  `docs/reference/features/planning/explorations.md`.
+  `docs/features/planning/explorations.md`.
 - Tests (server, pretend Claude): an outcome-shaping proposed line holds the
   hand-off, `show_result` shows the card and waits; Looks right agrees the
   lines and the hand-off goes; a plan with only internal proposals hands off

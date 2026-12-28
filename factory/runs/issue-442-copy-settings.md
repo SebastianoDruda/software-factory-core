@@ -17,7 +17,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/442
 - `server/.../builder/copy-settings.ts`: `productSettingsOf`, `builderEnvOf`, `withMissingSettings` (`.env` ignored by git and absent in the copy);
   `jobs.ts` uses them for the builder's prompt and session.
 - Tests: `core/test/copy-example-names.test.ts`,
-  `server/test/copy-settings.test.ts`. Docs: new page `docs/reference/features/factory/copies/copy-settings.md`.
+  `server/test/copy-settings.test.ts`. Docs: new page `docs/features/factory/copies/copy-settings.md`.
 
 ## Checked
 

@@ -18,7 +18,7 @@ known settings work as before. The reference page says so.
 - Dashboard: an amber notice above the page (`ProblemBox warning`) with
   words in en/it/de (`shell.unknownSettings`). A warning, not a problem:
   `problems` would stop a headless start.
-- Docs: `docs/reference/factory-json.md`.
+- Docs: `docs/built/factory-json.md`.
 - Tests: `company-situations.test.ts` (listing), `embedded-start.test.ts`
   (start says it, state has it, no problem, nothing said once removed).
 
@@ -56,7 +56,7 @@ worth changing; no wider recommendations.
 **Built:** Kobble lists each setting in `factory.json` it does not know by its
 full name (`prototype.situationz`) and warns: a line per name when
 `software-factory` starts, an amber notice above every page of the dashboard,
-and a paragraph in `docs/reference/factory-json.md`. The factory still starts
+and a paragraph in `docs/built/factory-json.md`. The factory still starts
 and known settings work as before.
 
 **How to try it:** add `"colour": "red"` and `"prototype": {"situationz": []}`
@@ -110,7 +110,7 @@ Nothing needed.
 
 ## Knowledge base
 
-Reference page `docs/reference/factory-json.md` (written with the build); the
+Reference page `docs/built/factory-json.md` (written with the build); the
 design values say how a warning looks (amber `ProblemBox`); a new lessons page,
 `lessons/checking-the-core.md`, holds what this run learnt about running the
 core's checks. Uncertain: the 'few minutes' for the server tests is a guess

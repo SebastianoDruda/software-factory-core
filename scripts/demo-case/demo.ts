@@ -77,6 +77,11 @@ export function readMark(project: string): Mark | null {
   return JSON.parse(readFileSync(markOf(project), "utf8")) as Mark;
 }
 
+// A folder by its real name: git writes it with links followed (macOS's
+// temporary folder is one), whatever name the project was given by.
+const real = (folder: string) =>
+  existsSync(folder) ? realpathSync(folder) : folder;
+
 export type Demo = { project: string; home: string; mark: Mark };
 
 // The demo project at `project`; refused when it is none, or when its code
@@ -98,12 +103,8 @@ export async function demoAt(project: string): Promise<Demo> {
     "--get",
     "remote.origin.url",
   ]).catch(() => "");
-  // Git writes a path with its links resolved (macOS's temporary folders sit
-  // behind one), so both spellings of a folder count as the same.
-  const isHome = (path: string | undefined) =>
-    path !== undefined &&
-    existsSync(path) &&
-    realpathSync(path) === realpathSync(home);
-  if (!isHome(board?.home) || !isHome(origin.trim())) throw refuse();
+  const at = real(home);
+  if (real(board?.home ?? "") !== at || real(origin.trim()) !== at)
+    throw refuse();
   return { project, home, mark };
 }

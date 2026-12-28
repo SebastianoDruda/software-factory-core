@@ -12,6 +12,8 @@ import {
 } from "../src/extensions/factory/builder/heavy-check.ts";
 import { pretendClaude, project, settled, setUp } from "./builder-stage.ts";
 import { cardFour } from "./card-four.ts";
+import { inReview } from "./merge-job-stage.ts";
+import { mainMoves } from "./merge-stage.ts";
 import { isBuild } from "./step-prompts.ts";
 
 // What each check costs: Bolt knows it, repairs what its card made heavier,
@@ -128,19 +130,24 @@ test("a heavy check's card goes to To do, one while it is open", async () => {
 
 const HEAVIER = "made a check clearly heavier";
 
-// The runs of three other cards, then card 4 built with a check that costs
-// `memory` each time it runs.
-async function building(memory: number[], changes = true) {
-  const { copy } = await project();
-  const { kept } = cardFour();
-  const costs = newFile();
-  const runs = [1, 2, 3].map((card) => ({
+const usualRuns = (cards: number[]) => {
+  const file = newFile();
+  const runs = cards.map((card) => ({
     ...cost(4),
     card,
     at: new Date(0).toISOString(),
     ms: 1,
   }));
-  writeFileSync(costs, JSON.stringify({ checks: { App: { runs } } }));
+  writeFileSync(file, JSON.stringify({ checks: { App: { runs } } }));
+  return file;
+};
+
+// The runs of three other cards, then card 4 built with a check that costs
+// `memory` each time it runs.
+async function building(memory: number[], changes = true) {
+  const { copy } = await project();
+  const { kept } = cardFour();
+  const costs = usualRuns([1, 2, 3]);
   const { claude, prompts } = pretendClaude(({ cwd, prompt }) => {
     const repairs = prompt.includes(HEAVIER);
     if (isBuild(prompt) || (repairs && changes))
@@ -197,4 +204,43 @@ test("a card with the usual costs is not asked anything", async () => {
   assert.equal(card.lighter.length, 0);
   assert.equal(card.checks, 1);
   assert.equal(card.stage, "review");
+});
+
+// Cards merged, where all tests cost `memory` each time they run.
+async function merged(cards: number[], memory: number[]) {
+  let checks = 0;
+  const stage = await inReview({
+    cards,
+    more: {
+      costs: usualRuns([11, 12, 13]),
+      now: () => new Date(0),
+      shell: (_, command) => {
+        if (command !== "npm test")
+          return Promise.resolve({ ok: true, output: "" });
+        const held = memory[checks] ?? 4;
+        checks += 1;
+        return Promise.resolve({ ok: true, output: "", cost: cost(held) });
+      },
+    },
+  });
+  await mainMoves(stage.folder);
+  for (const card of cards) stage.work.merges.add(card, true);
+  await settled(stage.work);
+  const all = [...stage.kept.values()];
+  return {
+    checks,
+    done: cards.every((card) => stage.kept.get(card)?.stage === "done"),
+    asked: stage.prompts.filter((one) => one.includes(HEAVIER)).length,
+    heavy: all.filter((one) => one.title.startsWith("Heavy check")).length,
+  };
+}
+
+test("heavier in the merge line: merged without waiting, and the check gets its own card", async () => {
+  const card = await merged([2], [9]);
+  assert.deepEqual(card, { checks: 1, done: true, asked: 0, heavy: 1 });
+});
+
+test("heavier in a group tested together: the same", async () => {
+  const group = await merged([2, 3, 4], [4, 9]);
+  assert.deepEqual(group, { checks: 2, done: true, asked: 0, heavy: 1 });
 });

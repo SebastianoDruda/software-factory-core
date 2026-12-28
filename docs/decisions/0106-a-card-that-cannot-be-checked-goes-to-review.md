@@ -23,7 +23,7 @@ Retry to press.
 ## Decision Outcome
 
 Chosen: Review, marked not proven. The check writes a
-[limited check](../reference/features/factory/checks/feature-check.md#when-it-cannot-look). When it
+[limited check](../features/factory/checks/feature-check.md#when-it-cannot-look). When it
 ends asking for a setup anyway, or the copy's products do not start, the
 factory writes that section itself. Merge on green does not merge, and Merge
 asks first. ([Decision 0113](0113-the-drawn-line-is-the-whole-logic.md): no
@@ -37,4 +37,4 @@ card with anything open merges by itself.)
 
 ## More Information
 
-[The feature check](../reference/features/factory/checks/feature-check.md).
+[The feature check](../features/factory/checks/feature-check.md).

@@ -31,7 +31,7 @@ personas (their recorder sits in front of it) and `evals/browser-tools.ts`.
    the real browser; `browser_evaluate` of a promise that never settles ended
    at 124 s with the message, the next snapshot answered (blank page), and a
    second page opened and was read.
-5. `docs/reference/features/factory/checks/feature-check-browser.md`.
+5. `docs/features/factory/checks/feature-check-browser.md`.
 
 ## Refactor review
 

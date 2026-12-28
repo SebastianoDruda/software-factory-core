@@ -110,12 +110,13 @@ try {
   await answers(`${address}/api/state`, server);
   browser = await openChromium({
     args: [
-      // Newer Chrome runs a sandboxed frame in a process of its own, where
-      // the check cannot reach into a frame inside it (a card's sketch).
-      "--disable-features=IsolateSandboxedIframes",
       "--use-fake-device-for-media-stream",
       "--use-fake-ui-for-media-stream",
       "--autoplay-policy=no-user-gesture-required",
+      // Chrome runs a sandboxed frame in a process of its own, where the
+      // library that drives it no longer sees the frame inside it (a card
+      // with buttons). Only this check's browser: what the page does is the same.
+      "--disable-features=IsolateSandboxedIframes",
     ],
   });
   const problems = await checkPages({ browser, address, project });
