@@ -45,3 +45,5 @@ Only the first two were run again today on the newest version. The others are fr
 - One earlier first turn stopped with "The conversation was closed". "Try again" worked. I did not find the cause.
 
 **Left in the demo project:** the made-up explorations (today's are "Pay by bank transfer" and "Sold out stays out of the basket"), one signal and its card #925. The builder was not switched on. The made-up board stood in for GitHub.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Stop%20people%20from%20putting%20things%20in%20the%20basket%20that%20are%20sold%20out.%5C%22%20real%20AI%22%7D -->
