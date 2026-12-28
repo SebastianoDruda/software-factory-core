@@ -31,6 +31,8 @@ type ToolSpec = {
   // What the command is asked to see that it answers (default --version).
   ask?: string;
   how: string;
+  // Where one system needs other words than `how`.
+  howOn?: Partial<Record<NodeJS.Platform, string>>;
   install: Partial<Record<NodeJS.Platform, string[][]>>;
 };
 
@@ -39,6 +41,10 @@ const WINGET = [
   "--accept-package-agreements",
   "--accept-source-agreements",
 ];
+
+// Also what an interview's row says when Whisper is missing.
+export const WHISPER_ON_LINUX =
+  "Build whisper.cpp from github.com/ggml-org/whisper.cpp and put whisper-cli on Kobble's PATH (Fedora's whisper-cpp package holds only libraries, without it).";
 
 const TOOLS: ToolSpec[] = [
   {
@@ -85,6 +91,7 @@ const TOOLS: ToolSpec[] = [
     command: "whisper-cli",
     ask: "--help",
     how: "Install whisper.cpp from github.com/ggml-org/whisper.cpp.",
+    howOn: { linux: WHISPER_ON_LINUX },
     install: {
       darwin: [["brew", "install", "whisper-cpp"]],
     },
@@ -112,7 +119,7 @@ export function computerTools(
     kind: "tool",
     present: () => answers(tool.command, tool.ask),
     steps: tool.install[platform] ?? null,
-    how: tool.how,
+    how: tool.howOn?.[platform] ?? tool.how,
   }));
 }
 

@@ -50,7 +50,10 @@ function testWords(
     };
   if (test.status === "failed")
     return { words: b("explore.board.testUnfinished"), dot: "bg-faint" };
-  return { words: b("explore.board.testing"), dot: "bg-blue" };
+  return {
+    words: b("explore.board.testing"),
+    dot: "bg-blue motion-safe:animate-pulse",
+  };
 }
 
 export function PrototypeNode({ data }: NodeProps<ThingNode>) {

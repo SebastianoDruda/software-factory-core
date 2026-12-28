@@ -23,3 +23,7 @@
   screen: a sandboxed frame ran in a process of its own and the frame inside it
   was not seen. Keep: `--disable-features=IsolateSandboxedIframes` in a check's
   browser ([card 1186](../../../factory/runs/issue-1186.md)).
+- **A test browser's microphone can never answer.** On one computer,
+  opening a microphone hung in a test browser, also a pretended one on an
+  empty page. Keep: a check that needs sound gives the page a generated tone
+  in place of `getUserMedia` (`scripts/check-built-page/pages.mjs`).

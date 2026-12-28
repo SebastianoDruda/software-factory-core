@@ -110,8 +110,6 @@ try {
   await answers(`${address}/api/state`, server);
   browser = await openChromium({
     args: [
-      "--use-fake-device-for-media-stream",
-      "--use-fake-ui-for-media-stream",
       "--autoplay-policy=no-user-gesture-required",
       // Chrome runs a sandboxed frame in a process of its own, where the
       // library that drives it no longer sees the frame inside it (a card

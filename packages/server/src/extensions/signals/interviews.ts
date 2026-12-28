@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
 import { mediumOf, readDocument } from "./documents.ts";
-import type { Transcriber } from "./transcribe.ts";
+import { type Step, type Transcriber, Why } from "./transcribe.ts";
 
 // What an interview is called: the name it was given, else its file's, else
 // what it is.
@@ -61,17 +61,54 @@ export type InterviewsOptions = {
   changed: () => void;
 };
 
+// What is being done with one, and since when.
+export type Doing = Step & { since: string };
+
 // An interview as the page shows it: what was said stays in the file, only
 // what is being done and how many signals came of it go to the page.
 export type InterviewView = Omit<Interview, "text" | "signals"> & {
-  doing: string | null;
+  doing: Doing | null;
   signals: number;
+  // This computer's system, for what to install when something is missing.
+  system: "mac" | "windows" | "linux";
 };
+
+const SYSTEMS: Partial<Record<NodeJS.Platform, "mac" | "windows">> = {
+  darwin: "mac",
+  win32: "windows",
+};
+const SYSTEM = SYSTEMS[process.platform] ?? "linux";
+
+// How much of a step must pass before the page is told again: a tenth of a
+// gigabyte, a minute of the recording.
+const TOLD_EVERY: Partial<Record<Step["step"], number>> = {
+  downloading: 100_000_000,
+  transcribing: 60,
+};
+
+const told = ({ step, done, of }: Step): string =>
+  [step, Math.floor((done ?? 0) / (TOLD_EVERY[step] ?? 1)), of].join(" ");
+
+// Left unfinished when Kobble stopped: nothing is working on it any more, and
+// it says so instead of looking busy for ever.
+const RESTARTED = {
+  state: "failed",
+  why: "restarted",
+  problem:
+    "Kobble started again while it was working on it. Add the recording again.",
+} as const;
+
+function whyFailed(error: unknown): Pick<Interview, "problem" | "why"> {
+  if (error instanceof Why) return { problem: error.message, why: error.why };
+  const problem =
+    error instanceof Refused ? error.message : `It stopped: ${String(error)}`;
+  return { problem };
+}
 
 export class Interviews {
   private readonly options: InterviewsOptions;
   // What each interview being worked on is doing right now.
-  private readonly doing = new Map<string, string>();
+  private readonly doing = new Map<string, Doing>();
 
   constructor(options: InterviewsOptions) {
     this.options = options;
@@ -83,11 +120,26 @@ export class Interviews {
       .store()
       .all("interviews")
       .reverse()
-      .map(({ text: _text, signals, ...rest }) => ({
-        ...rest,
-        signals: signals.length,
-        doing: this.doing.get(rest.id) ?? null,
-      }));
+      .map(({ text: _text, signals, ...rest }) => {
+        const doing = this.doing.get(rest.id) ?? null;
+        const working =
+          rest.state === "waiting" || rest.state === "transcribing";
+        return {
+          ...rest,
+          ...(working && !doing ? RESTARTED : {}),
+          signals: signals.length,
+          doing,
+          system: SYSTEM,
+        };
+      });
+  }
+
+  private say(id: string, next: Step): void {
+    const before = this.doing.get(id);
+    const since =
+      before?.step === next.step ? before.since : new Date().toISOString();
+    this.doing.set(id, { ...next, since });
+    if (!before || told(before) !== told(next)) this.options.changed();
   }
 
   // Puts one in: pasted text, or a file. It is kept at once and worked on
@@ -143,28 +195,26 @@ export class Interviews {
     if (!path || !interview) return interview?.text ?? "";
     if (interview.medium === "document") return await readDocument(path);
     this.put(id, { state: "transcribing" });
-    return await this.options.transcribe(path, (words) => {
-      this.doing.set(id, words);
-      this.options.changed();
+    return await this.options.transcribe(path, (doing) => {
+      this.say(id, doing);
     });
   }
 
   // Through its steps; a step that fails says why on the interview.
   private async work(id: string, path: string | null): Promise<void> {
+    // Said at once, so it never counts as left unfinished.
+    this.say(id, { step: "opening", done: null, of: null });
     try {
       const said = await this.said(id, path);
       if (said === "")
-        throw new Refused("There was nothing said in it to read.");
-      this.doing.delete(id);
+        throw new Why("nothing-said", "There was nothing said in it to read.");
+      this.say(id, { step: "reading", done: null, of: null });
       this.put(id, { state: "reading", text: said });
       await this.read(id);
     } catch (error) {
+      this.put(id, { state: "failed", ...whyFailed(error) });
+    } finally {
       this.doing.delete(id);
-      const why =
-        error instanceof Refused
-          ? error.message
-          : `It stopped: ${String(error)}`;
-      this.put(id, { state: "failed", problem: why });
     }
   }
 

@@ -210,9 +210,35 @@
   },
   "interview": {
     "waiting": "Waiting its turn…",
-    "transcribing": "Being transcribed on this computer…",
-    "reading": "Sieve is reading it…",
-    "failed": "It could not be read."
+    "opening": "Opening the file",
+    "sound": "Pulling the sound out",
+    "downloading": "Downloading the Whisper model",
+    "downloaded": "Downloading the Whisper model, {{done}} of {{of}} GB",
+    "transcribing": "Transcribing",
+    "transcribed_one": "Transcribing, {{done}} of {{count}} minute",
+    "transcribed_other": "Transcribing, {{done}} of {{count}} minutes",
+    "reading": "Sieve is reading it",
+    "far": "How far it is",
+    "soFar": "{{time}} so far",
+    "failed": "It could not be read.",
+    "why": {
+      "no-ffmpeg": {
+        "mac": "ffmpeg is missing, and Whisper needs it to read the sound. Install it with: brew install ffmpeg. Then add the recording again.",
+        "windows": "ffmpeg is missing, and Whisper needs it to read the sound. Install it with: winget install Gyan.FFmpeg. Then add the recording again.",
+        "linux": "ffmpeg is missing, and Whisper needs it to read the sound. Install it with your system's package manager. Then add the recording again."
+      },
+      "no-whisper": {
+        "mac": "Whisper is not installed on this computer. Install it with: brew install whisper-cpp. Then add the recording again.",
+        "windows": "Whisper is not installed on this computer. Install whisper.cpp from github.com/ggml-org/whisper.cpp and put whisper-cli on Kobble's PATH. Then add the recording again.",
+        "linux": "Whisper is not installed on this computer. Build whisper.cpp from github.com/ggml-org/whisper.cpp and put whisper-cli on Kobble's PATH (Fedora's whisper-cpp package holds only libraries, without it). Then add the recording again."
+      },
+      "stalled": "Nothing had moved on for a long time, so Kobble stopped it. Add the recording again.",
+      "no-download": "The Whisper model could not be downloaded. Add the recording again later.",
+      "no-sound": "No sound could be read from this file. It may be damaged, or have no sound in it. Add another copy of the recording.",
+      "no-words": "Whisper stopped with an error while writing it down. Add the recording again.",
+      "nothing-said": "There was nothing said in it to read.",
+      "restarted": "Kobble started again while it was working on it. Add the recording again."
+    }
   },
   "empty": {
     "title": "Hear what people need",
