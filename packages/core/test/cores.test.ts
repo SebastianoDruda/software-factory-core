@@ -4,7 +4,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { coreSlots, holdCheck, sharedWorkers, takeCore } from "../src/index.ts";
+import {
+  coreSlots,
+  holdCheck,
+  macAvailable,
+  sharedWorkers,
+  takeCore,
+} from "../src/index.ts";
 
 // The computer's cores, shared between everything that tests on it.
 
@@ -68,4 +74,22 @@ test("checks running at once each get their part; one alone is told nothing", ()
   first();
   second();
   assert.equal(sharedWorkers(join(where, "none"), 9), undefined);
+});
+
+test("counts what macOS gives back as free memory", () => {
+  const stat =
+    "Mach Virtual Memory Statistics: (page size of 16384 bytes)\nPages free: 10.\nPages inactive: 20.\nPages speculative: 2.\n";
+  assert.equal(macAvailable(stat), 32 * 16384);
+});
+
+test("memory is not asked while every core is taken", async () => {
+  const where = folder();
+  let asked = 0;
+  const free = () => (asked++, 8 * GB);
+  const first = await takeCore(where, { ...plenty, slots: 1, free });
+  const next = takeCore(where, { ...plenty, slots: 1, free });
+  assert.equal(await waits(next), true);
+  assert.equal(asked, 0);
+  first();
+  (await next)();
 });
