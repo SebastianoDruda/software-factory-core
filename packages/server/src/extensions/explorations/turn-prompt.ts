@@ -19,7 +19,7 @@ import { writingMemory } from "../../memory/agents.ts";
 import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
-import { stillOpen } from "./asks.ts";
+import { stillOpen } from "./ask-words.ts";
 import { boardText } from "./board-things.ts";
 import { doodleInstructionFiles } from "./doodle-files.ts";
 import { planReading } from "./card.ts";
@@ -108,6 +108,7 @@ export function rightsFor(on: {
     readOnly: true,
     tools: [...READING, "Edit", "Write", "Bash"],
     editFolder: copies,
+    ownFolder: copies,
     model: makerModel(on.root),
     effort: makerEffort(on.root),
     timeLimitMs: BUILD_WITHIN_MS,

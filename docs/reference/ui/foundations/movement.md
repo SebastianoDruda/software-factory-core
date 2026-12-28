@@ -34,6 +34,7 @@
 ## Rules
 
 - 150 to 250 ms, easing out. It never makes anyone wait. Nothing bounces or loops without a reason.
+- One movement is longer: a hand-off on its way to the builder flies a sheet, 2.4 s again and again, to show the wait. Nobody waits for it, and it stops when the hand-off does ([quiet hand-off](../../features/planning/quiet-hand-off.md)).
 - What a kobold works on moves while it works.
 - Longer work of the product itself moves too, and says how far it is ([waiting](../patterns/waiting.md)).
 - The sidebar is calm: who is at work shows, and nothing there moves all the time. It is on every page, so it must not pull the eye.

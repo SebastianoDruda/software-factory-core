@@ -154,3 +154,9 @@ test("a question of only marks has nothing to match, and other words stay", () =
   const text = "It counts.\n\nWhich way should it go, then?";
   assert.equal(withoutQuestion(text, "Which way should the board go?"), text);
 });
+
+test("what they'll get is not said a second time above its box", () => {
+  const lines = ["One button saves the orders.", "A line says when it fails."];
+  const text = `<!-- step: settled | Only the packing room -->\n\n${lines.join("\n")}`;
+  assert.doesNotMatch(withoutQuestion(text, lines.join("\n")), /One button/);
+});

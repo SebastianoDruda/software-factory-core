@@ -5,6 +5,7 @@ import { extname, join } from "node:path";
 
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
+import { autoModeFor, REFUSED_NOTE } from "./own-folder.ts";
 
 // What no agent may do. The factory's programs own every GitHub write, so it
 // may not push or use gh.
@@ -18,12 +19,6 @@ const DISALLOWED = [
   "Bash(git -C * push)",
   "PowerShell(gh *)",
   "PowerShell(git push *)",
-  // An agent asleep sees neither an early finish nor a failure, and one spent
-  // most of an hour so (#775); the guides say how to wait instead. This also
-  // covers `sleep` in a loop or behind `;`, not one inside `sh -c`.
-  "Bash(sleep *)",
-  "PowerShell(sleep *)",
-  "PowerShell(Start-Sleep *)",
   // The test accounts' keys the owner set up for trying (the server's
   // trial-values.ts): the products read them, no agent does.
   "Read(~/.software-factory/trying/**)",
@@ -33,7 +28,12 @@ const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 // What every agent may run without Claude Code's auto mode judging it:
 // reading the board's cards, which its guides ask for. Its judge refused a
 // card read chained to reading a skill page (#348).
+// And short pauses (the hook, command-guard.ts, refuses long ones), so the
+// judge never stops one.
 const ALLOWED = [
+  "Bash(sleep *)",
+  "PowerShell(sleep *)",
+  "PowerShell(Start-Sleep *)",
   "Bash(npx software-factory card show *)",
   "Bash(npx software-factory card list)",
   "Bash(npx software-factory card list *)",
@@ -125,6 +125,9 @@ export type RunOptions = {
   // Settings for Claude Code and every command it runs, besides the
   // server's own (which working copy it is in, for example).
   env?: Record<string, string>;
+  // The folder that is the agent's own to work in (its copy): auto mode and
+  // the agent are told so (own-folder.ts).
+  ownFolder?: string;
   // Codex only: run without its workspace or network sandbox, from cwd.
   codexFullAccess?: boolean;
 };
@@ -151,7 +154,7 @@ export function claudeArgs(options: RunOptions, input = false): string[] {
   if (options.mcp)
     args.push(...mcpArgs([options.mcp, ...(options.alsoMcp ?? [])]));
   if (options.editFolder) args.push("--add-dir", options.editFolder);
-  const settings = hookSettings(options);
+  const settings = sessionSettings(options);
   if (settings) args.push("--settings", settings);
   args.push(...conversationArgs(options));
   // The prompt arrives on standard input, so the tool lists can come last.
@@ -165,11 +168,14 @@ function conversationArgs(options: RunOptions): string[] {
   const args: string[] = [];
   if (options.onText) args.push("--include-partial-messages");
   // Through a file: on Windows they would make the command too long.
-  if (options.instructions)
-    args.push(
-      "--append-system-prompt-file",
-      instructionsFile(options.instructions),
-    );
+  const instructions = [
+    options.instructions,
+    options.ownFolder ? REFUSED_NOTE : undefined,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  if (instructions)
+    args.push("--append-system-prompt-file", instructionsFile(instructions));
   if (options.session)
     args.push(
       options.session.resume ? "--resume" : "--session-id",
@@ -267,29 +273,53 @@ export function pictureHook(options: RunOptions) {
     : null;
 }
 
-// Claude Code's hooks for the run: what keeps a reading agent's writing to
-// its places (write-guard.ts), and what holds a picture back.
-function hookSettings(options: RunOptions): string | null {
-  const { writable = [], editFolder, afterWrite } = options;
+// What Claude Code is given besides: its hooks, and, for an agent with a
+// folder of its own, what auto mode should know about it.
+function sessionSettings(options: RunOptions): string | null {
+  const hooks = hooksOf(options);
+  const autoMode = options.ownFolder
+    ? autoModeFor(options.ownFolder, options.env?.FACTORY_CHECK_RESTART_URL)
+    : null;
+  if (!hooks && !autoMode) return null;
+  return JSON.stringify({
+    ...(hooks ? { hooks } : {}),
+    ...(autoMode ? { autoMode } : {}),
+  });
+}
+
+// Claude Code's hooks for the run: what judges a shell command
+// (command-guard.ts), what keeps a reading agent's writing to its places
+// (write-guard.ts), and what holds a picture back.
+function hooksOf(options: RunOptions) {
+  const { writable = [], editFolder, afterWrite, tools } = options;
   const places = [...writable, ...(editFolder ? [editFolder] : [])];
   const picture = pictureHook(options);
+  const shell =
+    !tools || tools.some((tool) => /^(Bash|PowerShell)$/.test(tool));
   const before = [
     ...(guards(options) ? [guardHook(places)] : []),
     ...(picture
       ? [{ matcher: "Read", hooks: [{ type: "command", ...picture }] }]
       : []),
+    ...(shell ? [commandHook()] : []),
   ];
   const after =
     guards(options) && afterWrite
       ? [guardHook(["--after", afterWrite, ...writable])]
       : [];
   if (before.length === 0) return null;
-  return JSON.stringify({
-    hooks: {
-      PreToolUse: before,
-      ...(after.length > 0 ? { PostToolUse: after } : {}),
-    },
-  });
+  return {
+    PreToolUse: before,
+    ...(after.length > 0 ? { PostToolUse: after } : {}),
+  };
+}
+
+// The hook before a shell command.
+function commandHook() {
+  return {
+    matcher: "Bash|PowerShell",
+    hooks: [{ type: "command", command: hookCommand("command-guard", []) }],
+  };
 }
 
 // The hook that keeps its writing to those places.
