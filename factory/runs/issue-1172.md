@@ -2,6 +2,8 @@
 
 The made-up AI in prototypes and trial copies is gone, and so is the switch for the real one. There is nothing to press or set. Every other outside service (email, payments and so on) is still refused. Companies have nothing to do.
 
+After your restart and with the latest main in, the docs check and the checks near the change pass here. The factory now runs its own again.
+
 In the demo I pasted a message. The real Sieve read it, sorted it, and it became the ticket "People know when their order is ready to collect".
 
 ![Signals in the demo after Sieve finished](issue-1172-tickets.png)
