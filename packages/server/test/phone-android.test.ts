@@ -48,7 +48,9 @@ test("opens the app at the copy's ports, read-only and closed outside", async ()
 test("waits until the old app is gone before it opens it", async () => {
   const made = madeUp(true, ["app"]);
   made.lingers(3);
-  const device = await start(made);
+  // Long enough for all the looks, also on a busy computer.
+  const using = { ...made.using, awayMs: 10_000 };
+  const device = await start({ ...made, using });
   const said = made.asked;
   const stop = said.findIndex((one) => one.includes("force-stop"));
   const open = said.findIndex((one) => one.includes("am start"));

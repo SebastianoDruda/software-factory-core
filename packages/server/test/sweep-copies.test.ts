@@ -12,6 +12,7 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
+import { inCopyTurn } from "../src/copy-turns.ts";
 import { cardCopyIn } from "../src/prototypes/copies.ts";
 import { sweepCopies } from "../src/extensions/factory/builder/sweep.ts";
 
@@ -177,4 +178,41 @@ test("without being told, the sweep reads which folders programs run in", async 
   } finally {
     process.chdir(was);
   }
+});
+
+test("a merged copy that is being made ready for the next branch stays", async () => {
+  const { source, copy } = await repository();
+  const path = await copy("kobble-upgrade", "upgrade-1");
+  let ready: Promise<unknown> = Promise.resolve();
+  const swept = await sweepCopies({
+    source,
+    // The next upgrade takes it up right after the look at the last one's
+    // pull request.
+    merged: () => {
+      ready = inCopyTurn(path, () =>
+        git("-C", path, "switch", "--quiet", "-c", "upgrade-2"),
+      );
+      return Promise.resolve(true);
+    },
+    inUse: () => Promise.resolve([]),
+  });
+  await ready;
+  assert.deepEqual(swept.removed, []);
+  assert.equal(swept.kept[0]?.why, "it is used for another branch now");
+  assert.equal(existsSync(join(path, "README.md")), true);
+});
+
+test("one at a time on a folder, also after one that failed", async () => {
+  const done: string[] = [];
+  const step = (name: string, ms: number) => async () => {
+    await new Promise((end) => setTimeout(end, ms));
+    done.push(name);
+    if (name === "first") throw new Error("no");
+  };
+  const folder = join(tmpdir(), "one-folder");
+  const first = inCopyTurn(folder, step("first", 20));
+  const second = inCopyTurn(folder, step("second", 0));
+  await assert.rejects(first);
+  await second;
+  assert.deepEqual(done, ["first", "second"]);
 });

@@ -21,6 +21,7 @@ import {
   type CodeHosts,
   kobbleHome,
 } from "../code-host.ts";
+import { inCopyTurn } from "../copy-turns.ts";
 import { homeOf } from "../prototypes/copies.ts";
 import { CORE_PACKAGE } from "../pin-core.ts";
 import { type AtWork, together } from "../plugs/extension.ts";
@@ -267,7 +268,7 @@ function upgradeSteps(project: string, host: CodeHost): SelfUpgradeSteps {
         },
         "kobble-upgrade",
       );
-      await copy.prepareSharedBranch(branch);
+      await inCopyTurn(copy.path, () => copy.prepareSharedBranch(branch));
       return copy.path;
     },
     run: (folder, command, args) => run(command, args, { cwd: folder }),
