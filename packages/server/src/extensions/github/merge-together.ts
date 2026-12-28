@@ -115,9 +115,10 @@ async function tryMerge(gh: Gh, which: string[], head: string) {
   }
 }
 
-// "Not mergeable" without a clash: GitHub is not ready yet.
+// GitHub's "Pull Request is not mergeable" without a clash: it is not ready
+// yet. `gh`'s own refusal (a branch rule) names the request and is final.
 async function worthAnother(gh: Gh, which: string[], why: string) {
-  if (!/not mergeable/i.test(why)) return false;
+  if (!/pull request is not mergeable/i.test(why)) return false;
   return (await seenBy(gh, which))?.mergeable !== "CONFLICTING";
 }
 
@@ -135,8 +136,10 @@ async function seenBy(gh: Gh, which: string[]) {
   }
 }
 
-// GitHub's reason without the names of its own parts.
+// GitHub's or `gh`'s reason, without the names of their own parts and without
+// `gh`'s advice on its options.
 function plain(error: unknown, why: string): unknown {
-  const reason = /^GraphQL: (.*?)(?: \(\w+\))?$/.exec(why.trim())?.[1];
+  const reason = (/^GraphQL: (.*?)(?: \(\w+\))?$/.exec(why.trim()) ??
+    /is not mergeable: (.*?)\.?$/m.exec(why))?.[1];
   return reason ? new Error(reason, { cause: error }) : error;
 }

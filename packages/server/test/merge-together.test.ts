@@ -179,6 +179,23 @@ test("another refusal is not waited on", async () => {
   assert.deepEqual(stage.stages(), DONE, "each alone");
 });
 
+test("a branch rule is not waited on, and is said in one sentence", async () => {
+  const stage = await group({
+    refused: [
+      "X Pull request o/r#5 is not mergeable: the base branch policy prohibits the merge.\n" +
+        "To have the pull request merged after all the requirements have been met, add the `--auto` flag.",
+    ],
+  });
+  await stage.through();
+
+  assert.equal(stage.merges.length, 1);
+  assert.equal(stage.time(), 0);
+  assert.match(
+    stage.mergeNotes()[0] ?? "",
+    /did not merge them \(the base branch policy prohibits the merge\)$/,
+  );
+});
+
 test("still not mergeable after about two minutes: they go one by one", async () => {
   const stage = await group({
     refused: Array.from({ length: 100 }, () => NOT_MERGEABLE),
