@@ -1,10 +1,24 @@
 // Merging cards tested together on GitHub (code-host.ts: `together`).
 
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { run } from "@software-factory/core";
 
 import type { Together } from "../../code-host.ts";
+import { passedOver } from "../../log/passed-over.ts";
 
 type Json = <T>(args: string[]) => Promise<T>;
+type Gh = (args: string[]) => Promise<string>;
+
+// After a push GitHub first works out whether a request can be merged: how
+// long it is waited for in all, and how often it is asked.
+const READY_WITHIN_MS = 2 * 60_000;
+const ASK_EVERY_MS = 3_000;
+
+export type Clock = {
+  now: () => number;
+  pause: (ms: number) => Promise<unknown>;
+};
 
 // A group needs its commits kept on main, so only a merge commit will do.
 export async function mergesCommits(json: Json, repository: string) {
@@ -22,10 +36,12 @@ export async function mergesCommits(json: Json, repository: string) {
 // with a merge commit: GitHub then shows the others as merged too, their
 // commits being on main. A refusal puts the branch back as it was.
 export async function mergeTogether(
-  gh: (args: string[]) => Promise<string>,
+  gh: Gh,
   repo: string[],
-  { folder, head, requests }: Together,
+  group: Together,
+  clock: Clock = { now: Date.now, pause: sleep },
 ): Promise<void> {
+  const { folder, head, requests } = group;
   const last = requests.at(-1);
   if (!last) return;
   const git = (...args: string[]) => run("git", ["-C", folder, ...args]);
@@ -33,16 +49,7 @@ export async function mergeTogether(
   const to = `refs/heads/${last.branch}`;
   await git("push", "--quiet", "--no-verify", "origin", `${head}:${to}`);
   try {
-    await gh([
-      "pr",
-      "merge",
-      String(last.number),
-      ...repo,
-      "--merge",
-      // Not the branch as GitHub saw it before the push.
-      "--match-head-commit",
-      head,
-    ]);
+    await mergeWhenReady(gh, [String(last.number), ...repo], group, clock);
   } catch (error) {
     await git(
       "push",
@@ -54,4 +61,85 @@ export async function mergeTogether(
     ).catch(() => "");
     throw error;
   }
+}
+
+// Merged once GitHub has seen the pushed commit and worked out whether it can
+// be merged; refused as not mergeable all the same, without a clash, it is
+// tried again. Every other refusal ends at once.
+async function mergeWhenReady(
+  gh: Gh,
+  which: string[],
+  group: Together,
+  { now, pause }: Clock,
+): Promise<void> {
+  const until = now() + READY_WITHIN_MS;
+  group.waiting(true);
+  for (;;) {
+    await group.check();
+    const late = now() >= until;
+    if (late || (await knows(gh, which, group.head))) {
+      // No Stop from here; one pressed until now is still heard.
+      group.waiting(false);
+      await group.check();
+      const refused = await tryMerge(gh, which, group.head);
+      if (!refused) return;
+      if (late || !(await worthAnother(gh, which, refused.why)))
+        throw refused.error;
+      group.waiting(true);
+    }
+    await pause(ASK_EVERY_MS);
+  }
+}
+
+async function knows(gh: Gh, which: string[], head: string) {
+  const seen = await seenBy(gh, which);
+  return seen?.head === head && seen.mergeable !== "UNKNOWN";
+}
+
+// Null once merged, else GitHub's refusal and its reason.
+async function tryMerge(gh: Gh, which: string[], head: string) {
+  try {
+    await gh([
+      "pr",
+      "merge",
+      ...which,
+      "--merge",
+      // Not the branch as GitHub saw it before the push.
+      "--match-head-commit",
+      head,
+    ]);
+    return null;
+  } catch (error) {
+    const why = error instanceof Error ? error.message : String(error);
+    return { why, error: plain(error, why) };
+  }
+}
+
+// GitHub's "Pull Request is not mergeable" without a clash: it is not ready
+// yet. `gh`'s own refusal (a branch rule) names the request and is final.
+async function worthAnother(gh: Gh, which: string[], why: string) {
+  if (!/pull request is not mergeable/i.test(why)) return false;
+  return (await seenBy(gh, which))?.mergeable !== "CONFLICTING";
+}
+
+// The request as GitHub sees it now; null when it did not say (asked again,
+// and the merge itself says what is wrong).
+async function seenBy(gh: Gh, which: string[]) {
+  try {
+    const seen = JSON.parse(
+      await gh(["pr", "view", ...which, "--json", "headRefOid,mergeable"]),
+    ) as { headRefOid: string; mergeable: string };
+    return { head: seen.headRefOid, mergeable: seen.mergeable };
+  } catch (error) {
+    passedOver("GitHub did not say whether the group can be merged")(error);
+    return null;
+  }
+}
+
+// GitHub's or `gh`'s reason, without the names of their own parts and without
+// `gh`'s advice on its options.
+function plain(error: unknown, why: string): unknown {
+  const reason = (/^GraphQL: (.*?)(?: \(\w+\))?$/.exec(why.trim()) ??
+    /is not mergeable: (.*?)\.?$/m.exec(why))?.[1];
+  return reason ? new Error(reason, { cause: error }) : error;
 }

@@ -37,6 +37,7 @@ export function mergeTools(
     codeHost: options.codeHost,
     available: options.available,
     onActivity: on.onActivity,
+    ...(run.record ? { during: run.record.during } : {}),
     agent: async (prompt, conversation, clashes, needs, ending) => {
       const answer = await agent(
         `${prompt}\n\n${ASKED_MERGE}`,

@@ -57,3 +57,10 @@ test("waiting to try a download again says so", () => {
     "A download didn't come through. Tries again by itself.",
   );
 });
+
+test("a group waiting until it can be merged says it waits for GitHub", () => {
+  assert.equal(
+    mergingWords({ phase: "host", with: [12], resolve: false }, ENGLISH),
+    "Waiting for GitHub",
+  );
+});

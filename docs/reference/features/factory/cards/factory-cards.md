@@ -108,7 +108,8 @@ The question also waits in an amber box above the columns, answered the same way
 
 The card's history, day by day. A note from the factory is one short line with an
 icon; a person's words are a bubble with their name. **See what it's doing**
-opens the agent's steps. In Review with an open pull request, **Ask for a change**
+opens the agent's steps, **Step times**
+[how long each step took](../factory-history.md). In Review with an open pull request, **Ask for a change**
 stays at the foot. Only a copy that did not start shows the whole note.
 
 ## For agents

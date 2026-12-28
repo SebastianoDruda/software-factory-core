@@ -59,9 +59,13 @@ export function logPhase(
   only: number | undefined,
   phase: string,
 ): void {
+  const why =
+    phase === "host"
+      ? "It waits: the code host is not ready to merge the pushed commit"
+      : `It reached ${phase}`;
   for (const { number } of jobs)
     if (only === undefined || number === only)
-      mergeLog(project, "merge.step", number, `It reached ${phase}`);
+      mergeLog(project, "merge.step", number, why);
 }
 
 // A group that threw goes on card by card; a job that threw is over.
