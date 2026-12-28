@@ -39,3 +39,5 @@
   stopped part-way, and when its cards reach To do some other way?
 - [Dropping an exploration](dropping.md): what happens when an exploration is
   dropped, and who can drop it?
+- [Planning in a chat](planning-in-a-chat.md): how does somebody plan a change
+  with Claude Code or Codex instead of on Kobble's page, also from a phone?
