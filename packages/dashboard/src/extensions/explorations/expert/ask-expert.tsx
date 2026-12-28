@@ -21,27 +21,32 @@ export type Asked = Readonly<{
 export const askExpert = (id: string, asked: Asked) =>
   post("/api/kobble/explorations/expert/ask", { id, ...asked });
 
-// The quiet face button. `calm`: on a computer it shows only when the mouse
-// is over what holds it (a `group/thing`), so a full board stays calm.
+// The Expert's face and "Ask the Expert", always there. `calm`, beside each
+// paragraph of the plan: only the face, and on a computer only when the
+// mouse is over what holds it (a `group/thing`), so the plan stays readable.
 export function AskExpertButton({
   calm = false,
   className,
   onClick,
 }: Readonly<{ calm?: boolean; className?: string; onClick: () => void }>) {
   const t = useTranslation().t;
+  const words = t("expert.askExpert");
   return (
     <button
       type="button"
-      aria-label={t("expert.think")}
-      title={t("expert.think")}
+      aria-label={calm ? words : undefined}
+      title={calm ? words : undefined}
       onClick={onClick}
       className={cn(
-        "nodrag grid size-7 flex-none place-items-center rounded-lg hover:bg-[#f1ecfd] focus-visible:opacity-100",
-        calm && "lg:opacity-0 lg:group-hover/thing:opacity-100",
+        "nodrag flex h-7 flex-none items-center justify-center gap-1 rounded-lg text-[12px] font-medium whitespace-nowrap text-[#6d4ad8] hover:bg-[#f1ecfd]",
+        calm
+          ? "w-7 focus-visible:opacity-100 lg:opacity-0 lg:group-hover/thing:opacity-100"
+          : "px-1.5",
         className,
       )}
     >
       <ExpertHead />
+      {!calm && words}
     </button>
   );
 }

@@ -72,6 +72,7 @@
   "lookingAt": "L'Expert sta guardando “{{title}}”",
   "reading": "L'Expert legge il piano",
   "think": "Cosa ne pensa l'Expert?",
+  "askExpert": "Chiedi all'Expert",
   "askAbout": "Dai un'occhiata a “{{title}}”.",
   "askQuestion": "Cosa pensi della domanda “{{question}}”?",
   "cannot": "Non sono riuscito a guardare.",
