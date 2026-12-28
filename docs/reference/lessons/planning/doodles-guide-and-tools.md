@@ -40,9 +40,10 @@
   Doodle began to build the prototype itself, its Edit and Write were
   limited to the prototype's copy (`editFolder`), but a command can reach any
   file the person can. Keep: say what is and is not limited, deny the
-  secrets (`.env`) and the product's own checkout for Bash, and tell Doodle in
-  its guide to run every command from the copy
+  secrets (`.env`) and the product's own checkout for Bash
   ([decision 0080](../../../decisions/0080-doodle-builds-the-prototype-itself.md)).
+  Since [decision 1198](../../../decisions/1198-doodle-works-in-its-copy-like-any-coding-agent.md)
+  the computer's sandbox holds those limits.
 - **A turn ends before the work after it does.** Doodle's turn was over, but
   its commit and its check of the prototype were still running, so the
   team's next words started a turn that was refused ("being worked on"). Keep:

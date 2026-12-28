@@ -14,6 +14,7 @@ import { describeEvent } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
+import { shellScript } from "./own-shell.ts";
 import { begun, ended, failedWhy, userLine } from "./warm-lines.ts";
 import {
   addsText,
@@ -111,7 +112,11 @@ export class WarmClaude {
       options.deny,
       options.allow,
       options.env,
+      options.shell,
     ]);
+    // A session kept open runs its commands through the same script, written
+    // again with what is secret and whose worktrees there are now.
+    if (options.shell) shellScript(options.shell);
     let open = this.open.get(id);
     if (open && (open.closed || open.key !== key || open.turn)) {
       this.close(id, "Another turn asked for other settings");

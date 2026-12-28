@@ -29,6 +29,10 @@ loads by itself in the browser (a map, a font). A
 [phone simulator](../checks/phone-simulator.md) is closed off by a proxy
 instead.
 
+**Doodle's shell** is closed the same way for the apps it starts itself in its
+copy. A script of its own, not the app, reaches out when started with
+`NODE_OPTIONS=` in front; Doodle's `curl`, web search and installs always can.
+
 ## Settings
 
 - **A prototype** gets only what a program needs to run, not your keys or

@@ -92,7 +92,7 @@ or given only for trying:
   with no ticks.
 - In a job that only takes in main or hands the card over, nothing is built: a
   broken card then waits for you in Review.
-- Every Claude Code agent of the factory is refused `sleep`
+- Every Claude Code agent of this step is refused `sleep`
   (`packages/core/src/agents/claude.ts`): slow work is waited for with
   `wait_for`.
 - The saved cases that test this step's agent are in

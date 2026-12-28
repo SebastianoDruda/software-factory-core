@@ -69,16 +69,15 @@ place in the sidebar: it lives only in the chat, its face drawn there
   never does a kobold's work itself, and changes things only by pressing
   the page's buttons, after a yes for those hard to undo
   ([decision 0073](../decisions/0073-sprocket-presses-the-buttons.md)).
-- **Doodle** changes its exploration's board, and builds the prototype
-  itself, in the prototype's own copy of the code on its own branch
-  ([decision 0080](../decisions/0080-doodle-builds-the-prototype-itself.md)).
-  Edit and Write work only in that copy (`editFolder`), and the build's
-  commands (npm, git, node, scripts) run there unjudged. Bash is refused for
-  `.env` files, the product's main checkout and any `git push`, and the guide
-  has Doodle look at the product with its reading tools, never a command, run
-  commands in the copy by full paths (never starting with `cd`), find another
-  way when something fails, and never bring permissions to the team. Those
-  refusals are not filed; any other is Kobble's bug, filed as a signal once.
+- **Doodle** changes its exploration's board, and in its own copy of the code,
+  on its own branch, works like any coding agent: every command runs unjudged,
+  it waits for long work, and it has the internet
+  ([decision 1198](../decisions/1198-doodle-works-in-its-copy-like-any-coding-agent.md)).
+  Four things stay impossible, held by the computer: a push or GitHub write,
+  reading `.env` files or test keys, changing the real project, and an app it
+  starts reaching outside as no prototype may. Those refusals are not filed;
+  any other is Kobble's bug, filed as a signal once. On Windows, and on Linux
+  without `bubblewrap`, it runs only the build's commands, as before.
   Content the product makes comes from made-up data, setup or AI, never
   fixed text. It thinks first and draws one living picture
   ([decision 0005](../decisions/0005-whiteboard-not-pipeline.md)).

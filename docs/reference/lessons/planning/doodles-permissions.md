@@ -4,41 +4,38 @@
 
 **Type:** Reference · Answers: which traps have we hit in what Doodle's session may run, and what is a refusal worth filing?
 
-- **A Bash refusal rule is a text match, so a loose one refuses the build.**
-  `Bash(*.env*)` kept Doodle out of `.env` files but also refused any command
-  with `process.env` or `import.meta.env` in it. Keep: match `.env` only at
-  the start of a command or after a space, `/`, a quote or `=`, and allow the
-  build's commands (`npm`, `npx`, `git`, `node`, `sed`, scripts) by name so
-  auto mode never judges them. `git -C <folder> push` slips past
-  `Bash(git push *)`, so it has its own rule. The test judges the arguments
-  Doodle gets the way Claude Code does (`doodle-builds.test.ts`); it models
-  Claude Code's matching, so it is not proof that the installed version reads
-  the rules the same way (uncertain until seen in a live exploration)
-  ([card 495](../../../../runs/issue-495-doodle-gets-things-done.md)).
+- **A rule on a command's words cannot hold a limit.** Rules such as
+  `Bash(*.env*)` refused builds with `process.env`, rules naming the project's
+  folder stopped Doodle reading it, and a script got past all of them. Keep:
+  Doodle's shell is free, and what must not happen is held by the computer
+  (`packages/core/src/agents/own-shell.ts`,
+  [decision 1198](../../../decisions/1198-doodle-works-in-its-copy-like-any-coding-agent.md)).
+  Try a new limit for real, also from inside a script (`own-shell.test.ts`).
+- **A hook that says "allow" is how nothing is judged.** Claude Code's auto
+  mode drops a broad `Bash(*)` allow rule. A `PreToolUse` hook answering
+  `allow` skips the judge, and deny rules still apply. A deny rule against
+  editing the project also refuses `cd <copy> && echo >> file`, as Claude Code
+  reads the redirect from the project's folder: with a shell of its own, the
+  `write-guard` hook keeps Edit and Write to their places instead.
+- **Git in a worktree writes into the project's repository.** Objects, the
+  copy's branch and `.git/worktrees/` are writable; the rest is read. Git then
+  prints that it cannot lock `packed-refs` after some commits; the commit is
+  made all the same.
 - **A rule cannot say "everything but these files".** Claude Code's permission
   rules have no "not this path", so a session that only reads but may write a
   few places gets the edit tools and a hook that refuses every other file
-  (`packages/core/src/agents/write-guard.ts`); Codex gets the same places in
-  its sandbox profile. Keep: try such a limit with the real program, not only
-  by reading the arguments
+  (`packages/core/src/agents/write-guard.ts`)
   ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md)).
-- **A refusal Doodle still meets is Kobble's bug, unless it is the protection
-  working.** The result event has `permission_denials` (tool and input); the
-  server files each as a signal and Doodle never tells the team
-  (`refusals.ts`). Commands naming the product's folder, `.env` files and
-  pushes are refused on purpose, so they are not filed, and the guide has
-  Doodle look at the product with its reading tools. Doodle ran `ls`, `wc` and
-  `sed` on the folder and filed three bugs ([card 582](../../../../factory/runs/issue-582-doodle-reads-with-reading-tools.md)).
-  Keep: a new deny rule in `rightsFor` needs its twin in `isExpected`, and
-  the guide's "never ask for permissions" line only goes with a matching rule.
+- **A refusal Doodle still meets is Kobble's bug, unless it is a protection
+  working.** The result event has `permission_denials`; the server files each
+  as a signal and Doodle never tells the team (`refusals.ts`). Keep: a new deny
+  rule in `rightsFor` needs its twin in `isExpected`.
 - **Codex's limits must allow Codex's own program.** Its sandbox helper starts
   Codex again inside a session's limits, so a session with restricted reads
   stopped with `execvp() of '…/codex' failed`. The folder of each link on the
   way to the program is needed, not only the real file's
-  (`packages/core/src/agents/codex-limits.ts`). In a direct try, `node`, `npm`
-  and `git` installed outside the system's folders were refused inside those
-  limits; Doodle on Codex still made a prototype in the page that opened and
-  worked. A fake app-server cannot show any of this: try it with the real Codex
+  (`packages/core/src/agents/codex-limits.ts`). A fake app-server cannot show
+  this: try it with the real Codex
   ([card 739](../../../../factory/runs/issue-739-codex-doodle.md)).
 - **Codex also loads the computer's own connected tools.** A factory session
   showed tools set up for Codex on that computer, although the factory's
@@ -46,5 +43,5 @@
   only the factory's tools (same card).
 - **Codex gets no tools from a quoted server name.** In a `--config` key
   Codex keeps the quotes as part of the name, so `mcp_servers."finish"` offered
-  no `finish` tool, to the builder or to Doodle, with no error. Write the name
-  bare, and so use only plain words as names (same card).
+  no `finish` tool, with no error. Write the name bare, and so use only plain
+  words as names (same card).

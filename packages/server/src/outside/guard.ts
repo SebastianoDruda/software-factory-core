@@ -138,7 +138,11 @@ function sentence({ host: called, port }: { host: string; port: unknown }) {
   const ai = isAi(host)
     ? ", or, only when the AI is what is being tried, the file factory/scratch/real-ai in this copy and a new start"
     : "";
-  return `Refused: a prototype or a trial copy reaches only this computer, not ${host}:${String(port)}; this service needs a made-up twin beside the real one, as in ${twin}${ai}.`;
+  // An agent's own shell: its scripts are not the app.
+  const own = env.FACTORY_OWN_SHELL
+    ? " A script of your own, not the app: start it with NODE_OPTIONS= in front."
+    : "";
+  return `Refused: a prototype or a trial copy reaches only this computer, not ${host}:${String(port)}; this service needs a made-up twin beside the real one, as in ${twin}${ai}.${own}`;
 }
 
 function guard() {

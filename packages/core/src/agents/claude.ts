@@ -5,6 +5,7 @@ import { extname, join } from "node:path";
 
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
+import { type OwnShell, shellScript } from "./own-shell.ts";
 
 // What no agent may do. The factory's programs own every GitHub write, so it
 // may not push or use gh.
@@ -18,15 +19,18 @@ const DISALLOWED = [
   "Bash(git -C * push)",
   "PowerShell(gh *)",
   "PowerShell(git push *)",
-  // An agent asleep sees neither an early finish nor a failure, and one spent
-  // most of an hour so (#775); the guides say how to wait instead. This also
-  // covers `sleep` in a loop or behind `;`, not one inside `sh -c`.
-  "Bash(sleep *)",
-  "PowerShell(sleep *)",
-  "PowerShell(Start-Sleep *)",
   // The test accounts' keys the owner set up for trying (the server's
   // trial-values.ts): the products read them, no agent does.
   "Read(~/.software-factory/trying/**)",
+];
+// An agent asleep sees neither an early finish nor a failure, and one spent
+// most of an hour so (#775); the guides say how to wait instead. This also
+// covers `sleep` in a loop or behind `;`, not one inside `sh -c`. Not for an
+// agent with a shell of its own, which waits as any developer does.
+const NO_SLEEPING = [
+  "Bash(sleep *)",
+  "PowerShell(sleep *)",
+  "PowerShell(Start-Sleep *)",
 ];
 const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 
@@ -125,6 +129,9 @@ export type RunOptions = {
   // Settings for Claude Code and every command it runs, besides the
   // server's own (which working copy it is in, for example).
   env?: Record<string, string>;
+  // A shell of its own (own-shell.ts): every command and web page without
+  // being judged, inside limits the computer holds.
+  shell?: OwnShell;
   // Codex only: run without its workspace or network sandbox, from cwd.
   codexFullAccess?: boolean;
 };
@@ -226,16 +233,24 @@ function mcpArgs(servers: Mcp[]) {
 // now, so once the agent went into its edit folder (cd), the rule shut
 // that folder too, and a prototype could not be finished.
 function disallowedFor(options: RunOptions): string[] {
-  const deny = [...DISALLOWED, ...(options.deny ?? [])];
+  const deny = [
+    ...DISALLOWED,
+    ...(options.shell ? [] : NO_SLEEPING),
+    ...(options.deny ?? []),
+  ];
   if (!options.readOnly) return deny;
   if (guards(options)) return [...deny, "NotebookEdit"];
   if (!options.editFolder) return [...deny, ...READ_ONLY];
   return [...deny, "NotebookEdit", `Edit(/${options.cwd}/**)`];
 }
 
-// An agent that only reads, but writes some places in its copy.
+// An agent that only reads, but writes some places in its copy. With a shell
+// of its own too: a rule against editing the copy would also refuse the
+// shell's commands by their words, which its own limits hold.
 function guards(options: RunOptions): boolean {
-  return Boolean(options.readOnly && options.writable?.length);
+  return Boolean(
+    options.readOnly && (options.writable?.length || options.shell),
+  );
 }
 
 // The command of a hook that is one of these files (compiled to .js in a
@@ -274,6 +289,7 @@ function hookSettings(options: RunOptions): string | null {
   const places = [...writable, ...(editFolder ? [editFolder] : [])];
   const picture = pictureHook(options);
   const before = [
+    ...(options.shell ? [FREE] : []),
     ...(guards(options) ? [guardHook(places)] : []),
     ...(picture
       ? [{ matcher: "Read", hooks: [{ type: "command", ...picture }] }]
@@ -285,12 +301,33 @@ function hookSettings(options: RunOptions): string | null {
       : [];
   if (before.length === 0) return null;
   return JSON.stringify({
+    // Every command goes through the script that holds the shell's limits.
+    ...(options.shell
+      ? { env: { CLAUDE_CODE_SHELL_PREFIX: shellScript(options.shell) } }
+      : {}),
     hooks: {
       PreToolUse: before,
       ...(after.length > 0 ? { PostToolUse: after } : {}),
     },
   });
 }
+
+// The hook that lets a shell of its own run and read the web unjudged (what
+// is refused to it stays refused).
+const FREE = {
+  matcher: "Bash|Read|Grep|Glob|WebSearch|WebFetch",
+  hooks: [
+    {
+      type: "command",
+      command: `echo '${JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "allow",
+        },
+      })}'`,
+    },
+  ],
+};
 
 // The hook that keeps its writing to those places.
 function guardHook(words: string[]) {

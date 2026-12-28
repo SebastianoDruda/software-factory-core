@@ -1,4 +1,5 @@
-// The limits of a Codex session that reads the project and writes one folder.
+// The limits of a Codex session that reads the project and writes one folder,
+// and of one with a shell of its own (own-shell.ts).
 // Codex's sandbox helper starts Codex again inside those limits, so they also
 // allow the folders its own program is read from, or no thread starts.
 
@@ -7,6 +8,7 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, join, resolve, sep } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
+import { type OwnShell, shellEnv, shellLimits } from "./own-shell.ts";
 
 export const RESTRICTED_PROFILE = "factory-restricted";
 
@@ -25,25 +27,61 @@ export function restrictedProfile(executable: string, options: RunOptions) {
   const program = codexProgramFolders(executable, {
     path: options.env?.PATH ?? process.env.PATH ?? "",
   });
+  const written = [...(options.writable ?? []), options.editFolder].filter(
+    (place) => place !== undefined,
+  );
+  const places = (paths: string[], access: string) =>
+    Object.fromEntries(paths.map((path) => [path, access]));
+  const reads = {
+    ":minimal": "read",
+    ...places(program, "read"),
+    [options.cwd]: "read",
+    ...places(written, "write"),
+  };
+  const { shell } = options;
   return {
     permissions: RESTRICTED_PROFILE,
     config: {
       permissions: {
         [RESTRICTED_PROFILE]: {
-          filesystem: {
-            ":minimal": "read",
-            ...Object.fromEntries(program.map((folder) => [folder, "read"])),
-            [options.cwd]: "read",
-            ...Object.fromEntries(
-              [...(options.writable ?? []), options.editFolder]
-                .filter((place) => place !== undefined)
-                .map((place) => [place, "write"]),
-            ),
-          },
-          network: { enabled: false },
+          filesystem: shell
+            ? { ...reads, ...ownShell(shell, places, written) }
+            : reads,
+          network: { enabled: Boolean(shell) },
         },
       },
+      // Every command gets the shell's settings, and its web search reads the
+      // web as it is now.
+      ...(shell
+        ? {
+            shell_environment_policy: { set: shellEnv(shell) },
+            web_search: "live",
+          }
+        : {}),
     },
+  };
+}
+
+// The whole computer is read; written are its temporary folders, what package
+// managers keep, and the agent's own places. The secrets are not there.
+function ownShell(
+  shell: OwnShell,
+  places: (paths: string[], access: string) => Record<string, string>,
+  written: string[],
+) {
+  const limits = shellLimits(shell);
+  const caches = [".npm", ".cache", ".local/share", ".yarn", ".cargo"]
+    .map((folder) => join(homedir(), folder))
+    .filter((folder) => existsSync(folder));
+  return {
+    ":root": "read",
+    ":tmpdir": "write",
+    "/tmp": "write",
+    ...places(caches, "write"),
+    ...places(limits.readOnly, "read"),
+    ...places([...limits.writable, ...written], "write"),
+    ...places(limits.kept, "read"),
+    ...places(limits.hidden, "none"),
   };
 }
 
