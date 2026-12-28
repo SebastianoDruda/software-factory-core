@@ -13,6 +13,7 @@ import {
   pinnedRelease,
 } from "../src/updates/kobble-release.ts";
 import { servedUpdates } from "../src/updates/served.ts";
+import { releaseTags } from "../src/updates/session-updates.ts";
 
 const made: string[] = [];
 after(() => {
@@ -29,6 +30,20 @@ test("the newest release counts only when it is newer than this factory's", () =
   assert.equal(newerRelease(tags, "0.11.1"), "0.12.0");
   assert.equal(newerRelease(tags, "0.12.0"), null);
   assert.equal(newerRelease([], "0.11.1"), null);
+});
+
+test("a Kobble in the tests never asks for the real releases, only for the ones given", async (t) => {
+  // An address that would fail, and then answer null.
+  const tags = () => releaseTags("file:///nowhere");
+  assert.equal(newerRelease((await tags()) ?? [], "0.0.1"), null);
+  const before = process.env.KOBBLE_RELEASE_TAGS;
+  t.after(() => {
+    process.env.KOBBLE_RELEASE_TAGS = before;
+  });
+  process.env.KOBBLE_RELEASE_TAGS = "release-0.12.0 release-0.13.0";
+  assert.equal(newerRelease((await tags()) ?? [], "0.12.0"), "0.13.0");
+  delete process.env.KOBBLE_RELEASE_TAGS;
+  assert.equal(await tags(), null);
 });
 
 test("the pinned release is read from the project's pin", () => {

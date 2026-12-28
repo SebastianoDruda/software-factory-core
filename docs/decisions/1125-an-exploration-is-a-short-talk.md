@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: Expert parts superseded by 1177
 date: 2026-12-27
 decision-makers: the maintainer
 ---
@@ -50,5 +50,5 @@ memory) and of card 1024's shorter Expert points.
 
 ## More Information
 
-[Explorations](../reference/features/planning/explorations.md),
-[Doodle and the Expert](../reference/features/planning/doodle-and-expert.md).
+[Explorations](../features/planning/explorations.md),
+[Doodle and the Expert](../features/planning/doodle-and-expert.md).

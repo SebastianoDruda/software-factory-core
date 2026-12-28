@@ -139,6 +139,21 @@ test("to Done: built, proven and merged, after a red check and a change sent bac
   assert.equal(kept.get(2)?.stage, "done");
 });
 
+test("a red quick check goes to its fixer and back", async () => {
+  const { copy, kept } = await stage();
+  // Code no test imports: all tests run in its place.
+  const code: Parameters<typeof setUp>[1] = {
+    run: (options) => {
+      if (isBuild(options.prompt))
+        writeFileSync(join(options.cwd, "app", "hello.js"), "Hello");
+      return Promise.resolve({ ok: true, text: "Done.\nSTATUS: done" });
+    },
+  };
+  const shell = checksThat(undefined, (run) => run === 1);
+  await walk(kept, code, copy, { shell });
+  assert.equal(kept.get(2)?.stage, "review");
+});
+
 test("main moved twice: handed to the merge job, back to the checks, merged", async () => {
   const { copy, folder, kept, claude } = await stage();
   // Once under the build, which hands over to the merge job, and once under

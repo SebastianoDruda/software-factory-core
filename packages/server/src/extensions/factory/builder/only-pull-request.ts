@@ -22,16 +22,17 @@ import { codeOf, type Kept } from "./kept.ts";
 import { readNote } from "./protocol.ts";
 
 // The line of that job: taking the card (it is in progress already), then
-// handing it over, with the checks before it for a merge that finds main
-// moved (the first round passes without running them: checks-step.ts), and
+// handing it over, with the quick check before it (it passes without running
+// on code it passed on: checks-step.ts), all tests before a merge, and
 // Try it for a product changed since it was tried (try-step.ts). A line
 // without a pull-request step stays as it is.
 const HANDING = [
   "take",
-  "checks",
+  "quick-check",
   "check-feature",
   "pull-request",
   "proven",
+  "checks",
   "merge",
 ];
 export function openingOnly(flow: FlowLine): FlowLine {
@@ -39,16 +40,18 @@ export function openingOnly(flow: FlowLine): FlowLine {
   return line.some((step) => step.id === "pull-request")
     ? {
         line,
-        fixers: flow.fixers.filter((one) => one.fixes?.step === "checks"),
+        fixers: flow.fixers.filter((one) =>
+          HANDING.includes(one.fixes?.step ?? ""),
+        ),
       }
     : flow;
 }
 
 // The line of a card that only takes in the newest main, with Try it after
-// the tests when the card's line has it: it runs only for a changed product.
+// the quick check when the card's line has it: it runs only for a changed product.
 export function withTryIt(line: FlowLine, whole: FlowLine): FlowLine {
   const tryIt = whole.line.find((step) => step.id === "check-feature");
-  const at = line.line.findIndex((step) => step.id === "checks") + 1;
+  const at = line.line.findIndex((step) => step.id === "quick-check") + 1;
   return tryIt && at > 0
     ? { ...line, line: line.line.toSpliced(at, 0, tryIt) }
     : line;
@@ -91,8 +94,8 @@ type Place = Parameters<typeof onlyPullRequestLeft>[2];
 
 // Steps the line no longer has, each with where its card carries on.
 const RETIRED = new Map([
-  ["refactor", "checks"],
-  ["record-learnings", "checks"],
+  ["refactor", "quick-check"],
+  ["record-learnings", "quick-check"],
   ["check-main", "implement"],
 ]);
 const AFTER_CHECK = new Set(["record-learnings", "checks"]);
@@ -134,14 +137,17 @@ async function keptBy(
   return kept;
 }
 
-// The step of today's line where a run that stopped carries on. Before 0.16.6
-// (a run that kept nothing) the feature check came before the tests.
+// The step of today's line where a run that stopped carries on. A run without
+// a quick check walked an older line, with all tests before Try it (before
+// 0.16.6, which kept nothing, after it).
 function carriesOnAt(
   stopped: string | null,
   last: CardRun | undefined,
 ): string | null {
   if (stopped === null) return null;
-  if (stopped === "check-feature" && !last?.kept) return "checks";
+  if (stopped === "check-feature" && !last?.kept) return "quick-check";
+  const older = !last?.steps.some((one) => one.step === "quick-check");
+  if (stopped === "checks" && older) return "quick-check";
   return RETIRED.get(stopped) ?? stopped;
 }
 

@@ -132,7 +132,7 @@ Note what is in the temporary folder, run `npm test`, and look again: no
 
 ## Learnings
 
-In `docs/reference/lessons/`: the runner's process loads no setup and a linked
+In `docs/lessons/`: the runner's process loads no setup and a linked
 temporary folder fails two tests (`tests-temporary-folders.md`); a change taken
 out of main has to be reverted back, not merged again
 (`the-builder-and-its-checks.md`).

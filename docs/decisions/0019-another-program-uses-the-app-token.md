@@ -47,4 +47,4 @@ open the API.
 
 ## More Information
 
-[The app API](../reference/app-api.md).
+[The app API](../built/app-api.md).

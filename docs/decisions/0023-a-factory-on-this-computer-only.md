@@ -60,5 +60,5 @@ panel and Resolve stay as they are.
 
 ## More Information
 
-[Plugs and slots](../reference/plugs-and-slots.md#slots),
+[Plugs and slots](../built/plugs-and-slots.md#slots),
 [decision 0009](0009-code-host-from-the-code-slot.md).

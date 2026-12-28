@@ -33,7 +33,7 @@ changes: what is kept is said in the server's log, as before.
   stays on the computer.
 - `docs/decisions/index.md` clashed with main (every decision adds a row): a
   candidate to split. The card's decision moved from 0110 to 0113, then to 0114 (main took 0113).
-- `docs/reference/features/index.md` is at its word limit, so
+- `docs/features/index.md` is at its word limit, so
   `folder-cleanup.md` is linked from `build-copies.md` only.
 
 ## After bringing main in (2026-12-24)

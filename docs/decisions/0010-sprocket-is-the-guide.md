@@ -44,5 +44,5 @@ Sprocket hears only what is installed.
 
 ## More Information
 
-[Sprocket](../reference/features/everywhere/sprocket.md); the guide is
+[Sprocket](../features/everywhere/sprocket.md); the guide is
 `packages/skills/guides/support-kobold.md`.

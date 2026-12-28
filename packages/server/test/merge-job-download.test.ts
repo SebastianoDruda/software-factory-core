@@ -109,11 +109,11 @@ test("a lock file that doesn't fit: no waiting, Bolt gets all npm said", async (
   assert.match(s.prompts[0] ?? "", /Missing: content-type@1\.0\.5/);
 });
 
-test("still broken after Bolt's fix: stopped, saying the packages don't install", async () => {
+test("still broken after Bolt's fixes: stopped, saying the packages don't install", async () => {
   const s = await stage(() => LOCK);
   s.work.merges.add(2, true);
   await settled(s.work);
 
   assert.equal(readHalt(lastOf(s.kept.get(2)))?.why, "install");
-  assert.equal(s.prompts.length, 1);
+  assert.equal(s.prompts.length, 3);
 });

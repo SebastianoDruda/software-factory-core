@@ -10,10 +10,20 @@ import tseslint from "typescript-eslint";
 // with the maintainer's agreement. Inline `eslint-disable` comments are
 // refused, so a rule cannot be switched off quietly in one file.
 //
-// `npm run lint` uses two threads (`--concurrency 2`): about a quarter less
-// time than one on a busy computer. Each thread holds the project's types (3 GB),
-// so more would take memory other checks need for little gain. No `--cache`:
+// `npm run lint` (scripts/lint.mjs) uses one thread, and runs take turns when
+// memory is short. Two threads took about a quarter less time and 3 GB more, and
+// several cards' runs together filled the computer's memory. No `--cache`:
 // with type information, a change in one file can break a rule in another.
+// `npm run lint:files -- <file>…` is for the files of one change.
+
+// Asked elsewhere or about nothing here, at a quarter of the lint's time: what
+// is deprecated, `@typescript-eslint/no-deprecated` says; the `aws-` rules read
+// Amazon's cloud settings (its CDK), and Kobble has none.
+const notAsked = Object.fromEntries(
+  Object.keys(sonarjs.configs.recommended.rules)
+    .filter((rule) => /^sonarjs\/(?:deprecation$|aws-)/.test(rule))
+    .map((rule) => [rule, "off"]),
+);
 
 const limits = {
   "no-console": "error",
@@ -80,6 +90,10 @@ export default tseslint.config(
       // The factory's scratch folder: throwaway files, project copies too.
       "**/factory/scratch/**",
       "coverage/**",
+      // As `npm run lint`, which looks at packages and the files up here:
+      // `lint:files` broke down on these, which have no types.
+      "scripts/**/*.mjs",
+      "examples/**/*.mjs",
       "packages/dashboard/dist/**",
       // The kits' starters are whole products with their own checks
       // (each starter's npm run verify).
@@ -95,6 +109,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   sonarjs.configs.recommended,
+  { rules: notAsked },
   comments.recommended,
   {
     files: ["**/*.ts"],

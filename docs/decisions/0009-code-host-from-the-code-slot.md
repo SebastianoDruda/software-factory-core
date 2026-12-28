@@ -37,5 +37,5 @@ does not work the board, and says why.
 
 ## More Information
 
-[Plugs and slots](../reference/plugs-and-slots.md#slots),
-[add a code host](../how-to/add-a-code-host.md).
+[Plugs and slots](../built/plugs-and-slots.md#slots),
+[add a code host](../guides/add-a-code-host.md).

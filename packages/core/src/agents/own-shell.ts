@@ -26,6 +26,8 @@ import { join, resolve, sep } from "node:path";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { kobbleHome } from "../projects/home.ts";
+import { listProjects } from "../projects/projects.ts";
+import { processesHold, processSet } from "./shell-processes.ts";
 
 export type OwnShell = {
   // The project: read, never written, its branches and history too.
@@ -83,8 +85,7 @@ export function shellHolds(): boolean {
   held ??=
     process.platform === "linux" &&
     BUBBLEWRAP !== undefined &&
-    spawnSync(BUBBLEWRAP, ["--bind", "/", "/", "true"], { timeout: 10_000 })
-      .status === 0;
+    processesHold(BUBBLEWRAP);
   return held;
 }
 
@@ -179,17 +180,40 @@ function envFiles(folder: string): string[] {
     .map((file) => join(folder, file));
 }
 
-// The test accounts' keys, the factory's own tokens, and what signs in.
-function secrets(project: string, home: string): string[] {
+// The tokens that press the buttons of a project's factory.
+function tokens(project: string): string[] {
   const settings = join(project, "factory", "settings");
+  return [join(settings, "owner-token"), join(settings, "app-token")];
+}
+
+// Where browsers keep what pages store, the key that presses Kobble's buttons
+// (the server's page-door.ts) among it, and what they are signed in to.
+const BROWSERS = [
+  ".mozilla",
+  ".config/google-chrome",
+  ".config/chromium",
+  ".config/BraveSoftware",
+  ".config/microsoft-edge",
+  ".config/vivaldi",
+  ".config/opera",
+  ".var/app",
+  "snap",
+];
+
+// The test accounts' keys, the factories' own tokens and keys, and what signs
+// in.
+function secrets(projects: string[], home: string): string[] {
   return [
     // Kobble's usual home folder too, where this server's is another one.
     ...new Set([
       join(kobbleHome(), "trying"),
       join(home, ".software-factory", "trying"),
     ]),
-    join(settings, "owner-token"),
-    join(settings, "app-token"),
+    // The other projects' too: the same Kobble answers for them.
+    ...projects.flatMap(tokens),
+    // The key a browser presses with, and the network's.
+    join(home, ".kobble"),
+    ...BROWSERS.map((folder) => join(home, folder)),
     join(home, ".ssh"),
     join(home, ".gnupg"),
     join(home, ".config", "gh"),
@@ -208,6 +232,9 @@ export function shellLimits(shell: OwnShell, home = homedir()): ShellLimits {
   const project = real(shell.project);
   const git = gitFolder(project);
   const places = git ? gitPlaces(shell, git) : { writable: [], kept: [] };
+  const others = listProjects()
+    .map(({ folder }) => real(folder))
+    .filter((folder) => folder !== project && existsSync(folder));
   return {
     folders,
     readOnly: [
@@ -227,11 +254,14 @@ export function shellLimits(shell: OwnShell, home = homedir()): ShellLimits {
     ],
     kept: places.kept,
     hidden: [
-      ...envFiles(project),
-      ...envFiles(real(shell.copies)),
-      ...secrets(project, home)
-        .filter((path) => existsSync(path))
-        .map(real),
+      ...new Set(
+        [
+          ...[project, real(shell.copies), ...others].flatMap(envFiles),
+          ...secrets([project, ...others], home),
+        ]
+          .filter((path) => existsSync(path))
+          .map(real),
+      ),
     ],
   };
 }
@@ -291,14 +321,17 @@ export function shellEnv(shell: OwnShell, tmp: string): Record<string, string> {
 const word = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
 
 // Later rules win: the whole computer is read, /run is empty, /tmp is the
-// shell's own, then what is read, written, kept and hidden.
+// shell's own, then what is read, written, kept and hidden. The processes are
+// the shell's own, handed in by its script.
 export function bubblewrap(limits: ShellLimits): string[] {
   const bind = (kind: string, paths: string[]) =>
     paths.flatMap((path) => [kind, path, path]);
   return [
     BUBBLEWRAP ?? "bwrap",
+    ...["--userns", "10", "--pidns", "11"],
     ...["--ro-bind", "/", "/"],
     ...["--dev-bind", "/dev", "/dev"],
+    ...["--proc", "/proc"],
     ...["--tmpfs", "/run"],
     ...bind("--ro-bind-try", RUN_KEPT),
     ...["--bind", limits.folders.tmp, "/tmp"],
@@ -320,11 +353,14 @@ export function bubblewrap(limits: ShellLimits): string[] {
 export function shellScript(shell: OwnShell): string {
   const limits = shellLimits(shell);
   const { script: file } = limits.folders;
+  const set = processSet(BUBBLEWRAP ?? "bwrap", `${file}.processes`);
   const script = [
     "#!/bin/bash",
     ...Object.entries(shellEnv(shell, "/tmp")).map(
       ([name, value]) => `export ${name}=${word(value)}`,
     ),
+    // Without the shell's own processes nothing runs.
+    `exec 10</proc/${String(set)}/ns/user 11</proc/${String(set)}/ns/pid || exit 1`,
     `exec ${bubblewrap(limits).map(word).join(" ")} /bin/bash -c "$1"`,
     "",
   ].join("\n");

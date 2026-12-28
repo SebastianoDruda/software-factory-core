@@ -2,7 +2,11 @@
 // dropped, as after the computer slept) is no reason to end a build: the run
 // is tried again a little later, in the same conversation once it has begun.
 
-import { type ClaudeResult, logEvent } from "@software-factory/core";
+import {
+  CLAUDE_UNREACHABLE,
+  type ClaudeResult,
+  logEvent,
+} from "@software-factory/core";
 
 import { unreachable } from "./usage-limit.ts";
 
@@ -38,7 +42,7 @@ export function retryingUnreachable(
     let result = await once(text, again, answering);
     for (const wait of waitsMs) {
       if (result.ok || !unreachable(result.error)) break;
-      onActivity("Claude could not be reached: waiting to try again");
+      onActivity(CLAUDE_UNREACHABLE);
       logEvent({
         what: "card.retried",
         why: "Claude could not be reached",

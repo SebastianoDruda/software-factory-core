@@ -49,7 +49,7 @@ const listed = (files: string[]) =>
 
 // What a session that mends code runs itself (decision 1163).
 export const NEAR_TESTS =
-  "Run the tests near your change (`npx software-factory verify --near`); all tests come right after you, so don't run them yourself.";
+  "Run the tests near your change (`npx software-factory verify --near`); all tests run before the merge, so don't run them yourself.";
 
 // The turn's work could not be committed: fixed by the session that wrote it.
 export function hooksRefused(said: string): string {
@@ -85,9 +85,15 @@ export const TASKS = {
       "The card is built, but main moved while you built it, and the two clash. Bring the newest main in, keeping what both sides meant. " +
       NEAR_TESTS,
   },
+  // Green, but heavier on the computer than before.
+  heavier: {
+    says:
+      "All tests passed, but this card made a check clearly heavier for the computer. Make it light again before the card goes on; this is asked once. " +
+      NEAR_TESTS,
+  },
   redTests: {
     says:
-      "All tests ran before the pull request, and these failed. Every red check is yours to fix, also one that already failed before your change. " +
+      "The factory checked your work, and these failed. Every red check is yours to fix, also one that already failed before your change. " +
       NEAR_TESTS,
   },
 };

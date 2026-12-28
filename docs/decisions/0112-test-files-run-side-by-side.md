@@ -29,7 +29,7 @@ other cards are built beside a run (how many run at once is since
 process.
 
 So test files share nothing on the computer: a test holds its ports before it
-uses them. How: [the commands](../reference/conventions/repository.md).
+uses them. How: [the commands](../built/conventions/repository.md).
 
 ### Consequences
 

@@ -20,7 +20,7 @@ here reach every company with its next upgrade, so they are made with care.
   in `packages/server/src/upgrade/migrations.ts`, for the release it comes
   in, so `software-factory upgrade` makes it; what it cannot decide alone it
   leaves to the owner, said in a line. How a release is made and reaches the
-  projects: [make a release](docs/how-to/make-a-release.md).
+  projects: [make a release](docs/guides/make-a-release.md).
 - **Every change to what a company sees or relies on** (an extension point, a
   product description field, a file a company writes, a command) says so in
   its commit message, with what a company has to do, if anything; what a
@@ -43,7 +43,7 @@ here reach every company with its next upgrade, so they are made with care.
   listed in the blueprint and only shrinks.
 - Simple, clear and consistent language in code, comments and docs. The people
   who use a factory are not developers, but are curious and capable.
-- **Every word the dashboard shows goes through its words** (i18next, `packages/dashboard/src/i18n/locales/`), in English, Italian and German, screen-reader labels and tooltips too: see [languages](docs/reference/languages.md). The lint rule `i18next/no-literal-string` fails on words written straight into a screen.
+- **Every word the dashboard shows goes through its words** (i18next, `packages/dashboard/src/i18n/locales/`), in English, Italian and German, screen-reader labels and tooltips too: see [languages](docs/built/languages.md). The lint rule `i18next/no-literal-string` fails on words written straight into a screen.
 - **A change to board cards, or to what they may hold, is checked against
   the Board gallery** (the demo's exploration "Board gallery",
   `examples/acme/factory/kobble/explorations/X-6/`: every kind of card in its
@@ -66,7 +66,7 @@ here reach every company with its next upgrade, so they are made with care.
 - **What Kobble does by itself is in its log, with why**: a function that
   ends, pauses, restarts or cuts off something takes the reason, and a new
   kind of event comes with a test that makes it happen
-  ([Kobble's log](docs/reference/kobble-log.md)).
+  ([Kobble's log](docs/built/kobble-log.md)).
 - **Extensions never talk to each other; they plug in.** An extension can
   be installed and removed, so no code reaches into another one: the core
   defines the plugs (the slots, what an extension brings: pages, Home
@@ -107,6 +107,10 @@ The factory and the git hooks run it too (the server's `product.json`:
 turn the checks off, as happened from 8 to 23 December.
 One test file: `npm run test:file -- packages/core/test/some.test.ts` (the
 same limits and setup as the full run).
+
+Trying something with the real AI spends the owner's usage: few talks, and on
+Codex one or two at the end, not on its default model
+([how](docs/lessons/working-on-kobble/trying-the-ai-in-a-copy.md)).
 
 The git hooks (`lefthook.yml`) run the checks on commit and push; never bypass
 them with `--no-verify`.

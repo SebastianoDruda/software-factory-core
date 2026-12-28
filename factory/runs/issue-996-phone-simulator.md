@@ -41,7 +41,7 @@ Expo Go opens with its developer menu: tap Continue, then Back.
 
 ## Where it stands
 
-All three steps are built. Docs: [the phone simulator](../../docs/reference/features/factory/checks/phone-simulator.md),
+All three steps are built. Docs: [the phone simulator](../../docs/features/factory/checks/phone-simulator.md),
 decision 0996.
 
 Seen: the real stack (emulator, door, Expo Go, mobile-mcp) with a test app, by a script; in the

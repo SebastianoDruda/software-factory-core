@@ -1,7 +1,7 @@
 // software-factory verify [file…]: each product's verify command (its
 // product.json's, or its kit's usual one), run in its folder; with files,
-// only the products they are in; with --pushed, the products a push
-// changes.
+// only the products they are in or that read one of them; with --pushed, the
+// same for what a push changes.
 // A verify command that is a list of named parts runs them side by side
 // (core: verify-parts.ts), each part's output shown when it ends.
 // software-factory check-format [file…]: the format check of each product a
@@ -19,11 +19,14 @@ import {
   findProducts,
   type Kit,
   type Product,
+  type Read,
   runParts,
   type Verify,
   type VerifyPart,
 } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
+
+import { becauseItReads, readsOf } from "./project-tree.ts";
 
 type Out = (line: string) => void;
 // Runs a command line in a folder, its output shown; true when it passed.
@@ -171,6 +174,9 @@ function pushedFiles(from: string, shas: string[], since?: string): string[] {
       GIT,
       [
         "log",
+        // A merge too: without it git names no file for one, and a push of
+        // main brought in was not checked at all.
+        "-m",
         "--name-only",
         "--format=",
         sha,
@@ -190,14 +196,39 @@ export function checkFormatHere(
   out: Out,
   shell: Shell = realShell,
 ): Promise<number> {
-  return checkEach(from, files, out, shell, (product) =>
-    scriptsOf(product.folder).includes("format:check")
+  return checkEach(from, files, out, shell, (product, read) =>
+    // What a product only reads is not its own to format.
+    !read && scriptsOf(product.folder).includes("format:check")
       ? ["npm run format:check"]
       : [],
   );
 }
 
 type Failed = { product: Product; name: string; command: string };
+
+// The products the files are in, or all without files; and those that read
+// one of them, with what they read.
+function productsFor(
+  root: string,
+  from: string,
+  files: string[],
+): { product: Product; read?: Read }[] {
+  const { products } = findProducts(root);
+  if (files.length === 0) return products.map((product) => ({ product }));
+  const paths = files.map((file) => resolve(from, file));
+  // The folder the factory's folder is in: where `alsoChecks` start from.
+  const project = dirname(root);
+  const changed = paths.map((path) =>
+    relative(project, path).split(sep).join("/"),
+  );
+  const readsBy = readsOf(project, products, changed);
+  return products.flatMap((product) => {
+    const also = (product.alsoChecks ?? []).map((f) => resolve(project, f));
+    if (holdsAny([product.folder, ...also], paths)) return [{ product }];
+    const read = readsBy(product).changed;
+    return read ? [{ product, read }] : [];
+  });
+}
 
 // Runs the check each product (each one a file is in, when files are
 // given) has, in its folder; fails when any failed.
@@ -206,28 +237,19 @@ async function checkEach(
   files: string[],
   out: Out,
   shell: Shell,
-  commandOf: (product: Product) => Verify[],
+  // `read`: what the product reads, when none of the files is its own.
+  commandOf: (product: Product, read?: Read) => Verify[],
 ): Promise<number> {
   const root = findFactory(resolve(from));
   if (!root) {
     out("There is no factory here: run it in a project.");
     return 1;
   }
-  const paths = files.map((file) => resolve(from, file));
-  // The folder the factory's folder is in: where `alsoChecks` start from.
-  const project = dirname(root);
-  const products = findProducts(root).products.filter(
-    (p) =>
-      files.length === 0 ||
-      holdsAny(
-        [p.folder, ...(p.alsoChecks ?? []).map((f) => resolve(project, f))],
-        paths,
-      ),
-  );
   const failed: Failed[] = [];
-  for (const product of products) {
-    const [command] = commandOf(product);
+  for (const { product, read } of productsFor(root, from, files)) {
+    const [command] = commandOf(product, read);
     if (command === undefined) continue;
+    if (read) out(`${product.id} is checked too: ${becauseItReads(read)}.`);
     if (typeof command !== "string") {
       failed.push(...(await checkParts(product, command, out)));
       continue;

@@ -31,7 +31,7 @@ builder.
 5. The kits act on the flags: the web app and phone app starters' pretend
    backends answer 503 or late; the web starter also resets the screens when
    the state changes. Tests: starters' `world.test.ts`, `prototype.test.ts`.
-6. Docs and guide: `docs/reference/features/planning/prototypes/states.md` (new),
+6. Docs and guide: `docs/features/planning/prototypes/states.md` (new),
    `prototypes.md`, `prototype-start-over.md`, the kits' READMEs, Doodle's
    guide (`exploration-world.md`), the explore skill (and its installed copies).
 
@@ -168,7 +168,7 @@ Also run: `general-world`, `general-states`, `worlds`, `situation-switch`,
 ## Noticed
 
 - Failing before this card, untouched by it: `no-company.test.ts` (a "driver"
-  in `docs/reference/lessons/checking-the-core.md`), `kits.test.ts` ("the
+  in `docs/lessons/checking-the-core.md`), `kits.test.ts` ("the
   example company's factory, with the core's kits": start command), the
   explorations test expecting X-6 as the next id, and the server borders
   check (`environment/` reaching extensions).

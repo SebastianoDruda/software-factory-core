@@ -39,6 +39,6 @@ true only for teams that had it on.
 
 ## More Information
 
-[Shipping](../reference/features/shipping/releases.md),
-[Testing](../reference/features/testing/testing.md),
-[looking back](../reference/features/factory/looking-back.md).
+[Shipping](../features/shipping/releases.md),
+[Testing](../features/testing/testing.md),
+[looking back](../features/factory/looking-back.md).

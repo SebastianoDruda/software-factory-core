@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -83,6 +84,52 @@ test("the project and other copies are read, its own copy and branches written, 
   assert.match(bubblewrap(limits)[0] ?? "", /bwrap$/);
 });
 
+test("what presses Kobble's buttons is hidden, and what other projects keep secret", () => {
+  const person = join(at, "person");
+  const other = join(at, "cafe");
+  const settings = join(other, "factory", "settings");
+  const kept = [
+    join(person, ".kobble"),
+    join(person, ".mozilla"),
+    join(person, ".config", "google-chrome"),
+  ];
+  for (const folder of [...kept, settings])
+    mkdirSync(folder, { recursive: true });
+  git(other, "init", "-q");
+  const secrets = [
+    join(other, ".env"),
+    join(settings, "owner-token"),
+    join(settings, "app-token"),
+  ];
+  for (const file of secrets) writeFileSync(file, "x\n");
+  // A link to nowhere hides nothing and stops nothing.
+  symlinkSync(join(at, "gone"), join(other, ".env.local"));
+  mkdirSync(join(at, "home"), { recursive: true });
+  const listed = { id: "cafe", name: "Cafe", folder: other, color: "sky" };
+  writeFileSync(
+    join(at, "home", "projects.json"),
+    JSON.stringify({ projects: [listed] }),
+  );
+  const { hidden } = shellLimits(shell, person);
+  for (const path of [...kept, ...secrets])
+    assert.ok(hidden.includes(path), path);
+  // Claude Code's reading tools and Codex's sandbox get the same list.
+  const run = {
+    cwd: project,
+    prompt: "",
+    readOnly: true,
+    editFolder: copies,
+    onActivity: () => undefined,
+    shell,
+  };
+  const token = join(settings, "owner-token");
+  assert.ok(claudeArgs(run).includes(`Read(/${token})`));
+  const profile = restrictedProfile("codex", run);
+  const files = profile?.config.permissions["factory-restricted"]
+    ?.filesystem as Record<string, string>;
+  assert.equal(files[token], "none");
+});
+
 test("Claude Code gets every command through the script, unjudged, and may wait; Codex gets the same limits with the network", () => {
   mkdirSync(join(at, "home", "trying"), { recursive: true });
   const run = {
@@ -98,14 +145,18 @@ test("Claude Code gets every command through the script, unjudged, and may wait;
     hooks: { PreToolUse: { matcher: string }[] };
   };
   assert.ok(existsSync(settings.env.CLAUDE_CODE_SHELL_PREFIX));
-  assert.match(settings.hooks.PreToolUse[0]?.matcher ?? "", /Bash/);
+  // Its commands are not judged by their words, as they are without a shell.
+  const judged = (words: string[]) =>
+    words.some((word) => word.includes("command-guard"));
+  assert.ok(!judged(args));
+  assert.ok(judged(claudeArgs(run)));
   const refused = args.slice(args.indexOf("--disallowedTools") + 1);
   assert.ok(!refused.includes("Bash(sleep *)"));
   assert.ok(!refused.some((rule) => rule.startsWith(`Edit(/${project}`)));
-  assert.ok(claudeArgs(run).includes("Bash(sleep *)"));
   // The reading tools run outside the shell: they are refused what it hides.
   assert.ok(refused.includes(`Read(/${join(project, ".env")})`));
   assert.ok(refused.includes(`Read(/${join(at, "home", "trying")}/**)`));
+  assert.ok(refused.includes("Read(//proc/*/**)"));
 
   const codex = restrictedProfile("codex", { ...run, shell });
   const profile = codex?.config.permissions["factory-restricted"];
@@ -173,6 +224,7 @@ test(
       `touch ${beside}/x`,
       // Another process's view of the disk.
       `echo x > /proc/${String(process.pid)}/root${project}/a.txt`,
+      `cat /proc/${String(process.pid)}/root${project}/.env`,
       // The sockets of the desktop session, the system manager and Docker.
       `test -e /run/user/${String(process.getuid?.())}`,
       "test -e /run/dbus || test -e /run/docker.sock",
@@ -182,6 +234,13 @@ test(
       assert.notEqual(run(command).status, 0, command);
     assert.equal(readFileSync(script, "utf8"), before);
     assert.equal(readFileSync(join(project, "a.txt"), "utf8"), "hello\n");
+    // What other programs were started with, a browser's ticket among it.
+    const seen = run("cat /proc/[0-9]*/cmdline | tr '\\0' ' '").stdout;
+    assert.match(seen, /sleep infinity/);
+    assert.ok(!seen.includes(process.execPath), seen);
+    // Its own server it stops from a later command.
+    const server = run("sleep 987 >/dev/null 2>&1 & echo $!").stdout.trim();
+    assert.equal(run(`kill ${server}`).status, 0);
     // Its own /tmp and caches it writes, and they are kept between commands.
     assert.equal(
       run("echo y > /tmp/own && echo y > $XDG_CACHE_HOME/y").status,

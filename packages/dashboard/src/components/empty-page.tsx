@@ -1,6 +1,6 @@
 // The empty page of a stage: a page that never had anything says what a
 // person gets there, with the one button that begins it, in one calm card
-// under the page's title (docs/reference/ui/patterns/empty.md). Opening it
+// under the page's title (docs/design/patterns/empty.md). Opening it
 // starts nothing; only its buttons do.
 
 import type { ReactNode } from "react";

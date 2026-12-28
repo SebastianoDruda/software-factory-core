@@ -138,8 +138,11 @@ function joined(
 }
 
 // Kobble's release tags, as git lists them from the repository that keeps
-// Kobble (no sign-in needed); null when it cannot be read.
-async function releaseTags(cloneUrl: string | undefined) {
+// Kobble (no sign-in needed); null when it cannot be read. The tests give
+// the tags themselves (KOBBLE_RELEASE_TAGS, scripts/test-setup.mjs).
+export async function releaseTags(cloneUrl: string | undefined) {
+  const given = process.env.KOBBLE_RELEASE_TAGS;
+  if (given !== undefined) return given.split(" ");
   if (!cloneUrl) return null;
   try {
     const out = await run(
@@ -245,6 +248,7 @@ function projectHost(session: Session, boards: TaskBoards, hosts: CodeHosts) {
 // project's git hooks.
 function upgradeSteps(project: string, host: CodeHost): SelfUpgradeSteps {
   return {
+    project: basename(project),
     find: host.find,
     open: host.open,
     baseBranch: host.baseBranch,

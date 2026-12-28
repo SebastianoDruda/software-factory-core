@@ -93,7 +93,7 @@ It works as intended: all 6 promises proven.
 
 ## Learnings
 
-Lessons: `docs/reference/lessons/working-on-kobble/checks-and-scratch.md`; the release how-to says that a migration
+Lessons: `docs/lessons/working-on-kobble/checks-and-scratch.md`; the release how-to says that a migration
 raises `CORE_VERSION`.
 
 ## Checks before the pull request, round 1

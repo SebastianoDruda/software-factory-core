@@ -41,7 +41,10 @@ impossible:
    no sign-in is there (`gh`, git's, SSH keys, the keyring), and the commands
    stay refused.
 2. **No secret keys.** The `.env` files, the test accounts' keys and the
-   factory's tokens are hidden.
+   factory's tokens are hidden, also those of the other projects Kobble
+   serves. So are the key that presses Kobble's buttons (`~/.kobble`) and the
+   browsers' folders, where a page keeps it. Other programs are not seen:
+   the browser's ticket stands in its command line.
 3. **The real project is only read**, its branches and history too.
 4. **An app it starts reaches the outside only as a prototype may**
    ([0993](0993-kobble-closes-the-copies-it-starts.md)). Doodle's own scripts
@@ -56,11 +59,13 @@ Everything else is free, waiting with `sleep` too.
 - Bad: only Linux has them. On macOS, Windows and Linux without `bubblewrap`,
   Doodle keeps the old list of commands; a macOS sandbox is added once it can
   be tried on a Mac.
+- Good: servers it leaves running end with Kobble.
 - Bad: Doodle cannot use Docker, the desktop session or a global install.
 - Bad: a commit needs the project's object store, so a script could delete the
   commits not yet packed. The packed history is only read.
-- Bad: the network is shared, so it reaches what listens on this computer,
-  Kobble's own buttons among it, and sockets without a file.
+- Bad: the network is shared, so it reaches what listens on this computer
+  and sockets without a file. Kobble's page can be read this way; its buttons
+  answer only to the hidden key.
 - Bad: code it writes in its copy is run outside when Kobble starts or commits
   the copy, as before.
 - A company has to do nothing. On Linux, installing `bubblewrap` gives Doodle

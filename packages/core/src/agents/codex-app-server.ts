@@ -4,13 +4,10 @@ import { logEvent, whereOf } from "../log/log.ts";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import {
-  type Mcp,
-  MCP_TOOL_TIMEOUT_MS,
-  pictureHook,
-  type RunOptions,
-} from "./claude.ts";
+import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
+import { pictureHook } from "./claude-settings.ts";
 import { usesRestrictedPermissions } from "./codex-limits.ts";
+import { runBehind } from "../run-behind.ts";
 
 export type Wire = {
   id?: number;
@@ -75,6 +72,7 @@ export class CodexAppServer {
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, ...options?.env },
     });
+    runBehind(child.pid);
     const server = new CodexAppServer(child);
     if (options) {
       server.where = whereOf(options.cwd);

@@ -1,6 +1,7 @@
 // Loaded into every Node program of a prototype or a trial copy, before its
-// own code (NODE_OPTIONS `--import`, closed-copy.ts): only this computer (and,
-// in a trial copy, a service set up for trying) can be reached from it, whatever the program or one of its libraries calls.
+// own code (NODE_OPTIONS `--import`, closed-copy.ts): only this computer, the
+// AI's services (and, in a trial copy, a service set up for trying) can be
+// reached from it, whatever the program or one of its libraries calls.
 // Node's permission model refuses all of the network or none of it, so this
 // refuses at the one place every TCP and TLS connection goes through
 // (net.Socket's connect: http, fetch, SMTP and database clients alike).
@@ -17,12 +18,6 @@ import { basename, join } from "node:path";
 
 const env = process.env;
 
-// The real AI, switched on for this one copy by a file in it: whoever tries
-// it makes the file and starts the product again.
-const realAi = Boolean(
-  env.FACTORY_COPY &&
-  existsSync(join(env.FACTORY_COPY, "factory", "scratch", "real-ai")),
-);
 const AI_HOSTS = [
   "anthropic.com",
   "claude.com",
@@ -31,33 +26,10 @@ const AI_HOSTS = [
   "mistral.ai",
   "generativelanguage.googleapis.com",
 ];
-const AI_ADDRESSES = ["ANTHROPIC_BASE_URL", "OPENAI_BASE_URL"];
 // The services a trial copy was given an entry for (FACTORY_REACH).
 const reach = new Set((env.FACTORY_REACH ?? "").split(",").filter(Boolean));
-// Nothing listens there: an AI program that is not Node (the signed-in
-// `claude`) fails too.
-const NOWHERE = "http://127.0.0.1:9";
-
 function forget(name: string) {
   Reflect.deleteProperty(env, name);
-}
-
-// What the program and everything it starts is told about the AI.
-if (realAi) {
-  env.FACTORY_REAL_AI = "1";
-  for (const name of AI_ADDRESSES) if (env[name] === NOWHERE) forget(name);
-} else {
-  delete env.FACTORY_REAL_AI;
-  for (const name of AI_ADDRESSES)
-    if (!isLocal(hostOf(env[name]))) env[name] = NOWHERE;
-}
-
-function hostOf(address: string | undefined): string {
-  try {
-    return new URL(address ?? "").hostname;
-  } catch {
-    return "";
-  }
 }
 
 function isLocal(host: string): boolean {
@@ -135,14 +107,11 @@ function sentence({ host: called, port }: { host: string; port: unknown }) {
   const twin = existsSync(join(process.cwd(), "src", "outside", "email.ts"))
     ? "src/outside/email.ts"
     : "src/outside/email.ts of the NestJS kit's starter";
-  const ai = isAi(host)
-    ? ", or, only when the AI is what is being tried, the file factory/scratch/real-ai in this copy and a new start"
-    : "";
   // An agent's own shell: its scripts are not the app.
   const own = env.FACTORY_OWN_SHELL
     ? " A script of your own, not the app: start it with NODE_OPTIONS= in front."
     : "";
-  return `Refused: a prototype or a trial copy reaches only this computer, not ${host}:${String(port)}; this service needs a made-up twin beside the real one, as in ${twin}${ai}.${own}`;
+  return `Refused: a prototype or a trial copy reaches only this computer, not ${host}:${String(port)}; this service needs a made-up twin beside the real one, as in ${twin}.${own}`;
 }
 
 function guard() {
@@ -168,7 +137,7 @@ function guard() {
       !to ||
       isLocal(to.host) ||
       reach.has(names.get(to.host) ?? to.host) ||
-      (realAi && isAi(to.host));
+      isAi(to.host);
     if (open) return connect.apply(this, args);
     const message = sentence(to);
     if (!said.has(to.host)) process.stderr.write(`${message}\n`);

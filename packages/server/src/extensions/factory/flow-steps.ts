@@ -1,10 +1,11 @@
 // Factory's build line: what the builder does to a card from To do until it
 // ends in Review or Done, step by step (core flow-step.ts). The runner takes
-// the card and syncs it with main; Bolt builds it; the runner runs all tests;
-// someone who didn't build it, in a conversation of its own, tries it; the
-// runner opens the pull request, asks whether the card can be merged and
-// merges. A conflict and red checks go to Bolt too, beside the line. Other
-// extensions add their steps around these.
+// the card and syncs it with main; Bolt builds it; the runner checks what is
+// near the change; someone who didn't build it, in a conversation of its own,
+// tries it; the runner opens the pull request, asks whether the card can be
+// merged, runs all tests in the merge line and merges. A conflict and red
+// checks go to Bolt too, beside the line. Other extensions add their steps
+// around these.
 
 import type { FlowStepFile } from "@software-factory/core";
 
@@ -90,30 +91,29 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     ends: [{ when: "already done", to: "done" }],
   },
   {
-    id: "checks",
-    name: "All tests",
+    id: "quick-check",
+    name: "Quick check",
     about:
-      "Always, for every card: merges main again if it moved, runs each product's verify and the reports on everything the card changed (its docs too), and pushes through the git hooks. The same code is never tested twice. A refused push counts as red.",
+      "Before anybody tries it: merges main again if it moved, runs the tests near the change, the types, and lint and format of the changed files, and pushes. When no test can be named for a change, or the code host can't merge, all tests run here already.",
     code: [
+      "packages/server/src/extensions/factory/builder/quick-checks.ts",
       "packages/server/src/extensions/factory/builder/checks-step.ts",
-      "packages/server/src/extensions/factory/builder/checks.ts",
     ],
     phase: "verify",
     who: "runner",
     icon: "checks",
     does: [
       "git merge origin/main, if main moved",
-      "npm run verify, for each product",
-      "A test that fails in a file the card did not touch runs again alone",
+      "The tests near the change, types, lint and format",
       "The reports: library, extensions, knowledge, records",
-      "git push, through the hooks",
+      "git push",
     ],
   },
   {
-    id: "fix-checks",
-    name: "Fix the checks",
+    id: "fix-quick-check",
+    name: "Fix the quick check",
     about:
-      "Only when the checks are red: Bolt fixes the cause, and the runner runs the checks again.",
+      "Only when the quick check is red: Bolt fixes the cause, and it runs again.",
     code: [
       "packages/server/src/extensions/factory/builder/checks-step.ts",
       "packages/server/src/extensions/factory/builder/prompts.ts",
@@ -123,7 +123,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     icon: "wrench",
     skill: "build",
     limit: "1 session a round",
-    fixes: { step: "checks", when: "red", rounds: 3 },
+    fixes: { step: "quick-check", when: "red", rounds: 3 },
     fail: { when: "still red", ask: true },
   },
   {
@@ -157,7 +157,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "pull-request",
     name: "Open the pull request",
     about:
-      "Opens or updates the pull request with the card's page and its pictures. A branch with no change from main has nothing to open: the card is Done. What Mimic changed is tested first, but for a card that merges by itself: the merge line tests it, once.",
+      "Opens or updates the pull request with the card's page and its pictures. A branch with no change from main has nothing to open: the card is Done. What Mimic changed gets the quick check first, but for a card that merges by itself: it goes straight to all tests.",
     code: [
       "packages/server/src/extensions/factory/builder/hand-over.ts",
       "packages/server/src/extensions/factory/builder/pull-requests.ts",
@@ -167,8 +167,8 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     icon: "pull-request",
     does: ["Opens or updates the pull request"],
     fail: {
-      when: "code changed since its tests",
-      back: "checks",
+      when: "code changed since its check",
+      back: "quick-check",
       rounds: MERGE_ROUNDS,
     },
     ends: [{ when: "nothing to change", to: "done" }],
@@ -190,6 +190,43 @@ export const FACTORY_FLOW: FlowStepFile[] = [
       "Moves every other card to Review, where a person merges it",
     ],
     ends: [{ when: "no", to: "review" }],
+  },
+  {
+    id: "checks",
+    name: "All tests",
+    about:
+      "For every card that is merged, in the merge line: brings main in again, runs each product's verify and the reports on all the card changed, and pushes through the git hooks. Cards that wait together are tested together, and the same code never twice. A refused push counts as red.",
+    code: [
+      "packages/server/src/extensions/factory/builder/checks-step.ts",
+      "packages/server/src/extensions/factory/builder/checks.ts",
+    ],
+    phase: "hand-over",
+    who: "runner",
+    icon: "checks",
+    does: [
+      "git merge origin/main, if main moved",
+      "npm run verify, for each product",
+      "A test that fails in a file the card did not touch runs again alone",
+      "The reports: library, extensions, knowledge, records",
+      "git push, through the hooks",
+    ],
+  },
+  {
+    id: "fix-checks",
+    name: "Fix the checks",
+    about:
+      "Only when the checks are red: Bolt fixes the cause, and the runner runs the checks again.",
+    code: [
+      "packages/server/src/extensions/factory/builder/checks-step.ts",
+      "packages/server/src/extensions/factory/builder/prompts.ts",
+    ],
+    phase: "hand-over",
+    who: "agent",
+    icon: "wrench",
+    skill: "build",
+    limit: "1 session a round",
+    fixes: { step: "checks", when: "red", rounds: 3 },
+    fail: { when: "still red", ask: true },
   },
   {
     id: "merge",

@@ -30,7 +30,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/694
 - `app/start.ts`, `bin/run-factory.ts`, `owner/running.ts`: the startup guard.
 - `builder/claims.ts`: claims on card and copy, taken by `jobs.ts` for the whole job.
 - `builder/take-guards.ts` with `core/src/copies/on-main.ts`; `builder/main-check.ts` for retaken cards.
-- Docs: `docs/reference/features/factory/one-session.md`, main-check, the command, the blueprint, `check-main`.
+- Docs: `docs/features/factory/one-session.md`, main-check, the command, the blueprint, `check-main`.
 
 ## Notes
 

@@ -43,4 +43,4 @@ verify`) do not know an embedding app's kits.
 
 ## More Information
 
-[Embed the factory in another app](../how-to/embed-the-factory-in-another-app.md).
+[Embed the factory in another app](../guides/embed-the-factory-in-another-app.md).

@@ -133,7 +133,7 @@ Nothing.
 
 ## Knowledge base
 
-New lessons page `docs/reference/lessons/working-on-kobble/size-limits.md` (lint's 300 lines of
+New lessons page `docs/lessons/working-on-kobble/size-limits.md` (lint's 300 lines of
 code come before the size check's 400; a page over its limit may not grow),
 listed in the lessons index; one line added to `trying-kobble-in-a-copy.md`
 (a harness server and its process id). The feature pages were written with

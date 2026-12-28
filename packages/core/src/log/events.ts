@@ -15,6 +15,7 @@ export const LOG_WORDS = {
   "update.installed": "Update installed",
   "update.waiting": "Update waiting",
   "update.failed": "Update failed",
+  "update.test-again": "Upgrade's test run again",
   "card.step-begun": "Step begun",
   "card.step-ended": "Step ended",
   "card.waiting": "Card waiting",
@@ -32,6 +33,9 @@ export const LOG_WORDS = {
   "release.ended": "Release ended",
   "builder.switched": "Bolt switched",
   "builder.held": "Bolt holds",
+  "database.started": "Test database started",
+  "database.removed": "Test database removed",
+  "database.unavailable": "No test database could be started",
   refused: "Refused",
   "passed-over": "Error passed over",
 } as const;

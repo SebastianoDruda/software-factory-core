@@ -1,7 +1,7 @@
 # What every product shares
 
 A product's own `BLUEPRINT.md`, and the team's conventions in
-`docs/reference/conventions/`, win over this page and over its kit.
+`docs/built/conventions/`, win over this page and over its kit.
 
 ## Shape
 
@@ -36,6 +36,8 @@ A product's own `BLUEPRINT.md`, and the team's conventions in
   pass before work is done.
 - Tests of what crosses parts run in the real environment (the prototype
   demo).
+- Checks stay light, as several run side by side on one computer: a test
+  starts only what it needs, does slow work once and stops what it started.
 
 ## Stand-ins
 
@@ -45,12 +47,12 @@ a made-up twin beside the real one (the same pretend answers the tests use):
 - One setting swaps it in, never by default. A prototype or trial copy gets
   the twin (a trial copy the real one only with a `setup` entry for trying set
   up), the real product never. `product.json` declares it:
-  `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
+  `"standIns": { "about": "…", "env": { "PRETEND_EMAIL": "1" } }`.
 - A feature behind sign-in needs a made-up login, `"signIn": { "user": "…",
 "password": "…" }` inside `standIns`; the product creates that user itself
   when the setting is on.
-- An AI the copy reaches without a key of its own (such as the computer's
-  signed-in `claude`) is declared as `realAi` (`about`, `how`).
+- How to bring an AI feature into a situation is declared as `realAi`
+  (`about`, `how`).
 
 ## Traps
 

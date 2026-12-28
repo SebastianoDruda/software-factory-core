@@ -205,9 +205,9 @@ Nothing.
 
 ### Later
 
-- `docs/reference/features/everywhere/settings-and-updates.md` lost two explanations
+- `docs/features/everywhere/settings-and-updates.md` lost two explanations
   unrelated to this card to fit a size limit: put back (see Knowledge base).
-- `docs/reference/lessons/testing/browser-tools-for-agents.md`: one line lost its
+- `docs/lessons/testing/browser-tools-for-agents.md`: one line lost its
   indentation; it is how prettier writes that line (a line starting `--`), so
   nothing to fix.
 - When changes wait to be pulled and changes wait for the release, the card

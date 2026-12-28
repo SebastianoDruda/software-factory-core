@@ -25,7 +25,7 @@ whether it fits every business.
   every business the product is for (one without sales, a new one with no
   data). 1,532 words, from 1,533.
 - Tests in `packages/server/test/exploration-guide.test.ts`; docs line in
-  `docs/reference/kobolds.md` (the page is near its size limit, so
+  `docs/built/kobolds.md` (the page is near its size limit, so
   `features/prototypes.md`, over it, was not grown).
 - The made-up world is unchanged; no migration (the guides are the core's and
   arrive with the upgrade).
@@ -40,7 +40,7 @@ whether it fits every business.
 Checked by a second conversation that did not build it.
 
 **What was built:** two guide edits (Doodle's prototype guide, the Expert's
-Product step 1), a test for each, and a line in `docs/reference/kobolds.md`.
+Product step 1), a test for each, and a line in `docs/built/kobolds.md`.
 Both guides are one word shorter than on main (479 and 1,532), as the card asks.
 
 **How to try it:** open an exploration whose screen shows suggestions or
@@ -78,7 +78,7 @@ trims keep each rule, but the owner may want to look at them in the pull request
   lines (one very long, one short) are wrapped evenly again, keeping the
   pinned phrase "never end with what you did not try" on its line; 479 words,
   guide tests 9 of 9.
-- `docs/reference/kobolds.md`: the new sentence sat between Doodle's text and
+- `docs/built/kobolds.md`: the new sentence sat between Doodle's text and
   "It thinks first…", so "It" read as the content. Reworded it and moved the
   Expert's part into the Expert's bullet.
 
@@ -90,7 +90,7 @@ trims keep each rule, but the owner may want to look at them in the pull request
 
 ## Knowledge base
 
-- Lesson added to `docs/reference/lessons/planning/doodles-guide-and-tools.md`: fixed
+- Lesson added to `docs/lessons/planning/doodles-guide-and-tools.md`: fixed
   text for content the product makes, and the word counts that hold both
   guides.
 - Suggestion for the factory core: none, the card is the core's own.

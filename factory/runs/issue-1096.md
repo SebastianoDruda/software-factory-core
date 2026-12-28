@@ -7,7 +7,7 @@ I tried it in a throwaway copy of this repository. No page here is over the limi
 - [x] The problem happens without the fix
 
   The check as it is on main refused all five moved pages, for example:
-  `docs/reference/deeper/kobolds.md: 1476 words, over 1200.`
+  `docs/built/deeper/kobolds.md: 1476 words, over 1200.`
 
 - [x] With the fix, the same five moved pages pass, also in a real commit
 

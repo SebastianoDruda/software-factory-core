@@ -1,5 +1,5 @@
-// The tests near a change: those that import a changed file, and the changed
-// tests themselves. `software-factory verify --near` runs these while a card
+// The tests near a change: those that import a changed file or name it by its
+// path, and the changed tests themselves. `software-factory verify --near` runs these while a card
 // is built; all tests come right after (decision 1163). Near, not everything
 // a change can reach: by all it is built on, a change reaches most tests.
 //
@@ -9,6 +9,8 @@
 // gone when the code runs, and the type check sees them.
 
 import { posix } from "node:path";
+
+import { filesAndFolders, pathsNamed } from "./named-paths.ts";
 
 // The project's files, from its top folder, with "/" between folders.
 export type Tree = {
@@ -25,6 +27,8 @@ const IMPORT_WORDS = [
   /(?<![\w.])import\s+["']([^"'\n]+)["']/g,
   /(?<![\w.])require\s*\(\s*["']([^"'\n]+)["']/g,
 ];
+// An import's or an export's own path is no file named beside it.
+const IMPORT_PATHS = /\b(?:from|import|require)[\s(]*["'][^"'\n]+["']/g;
 // What a file passes on of others; a package's index does nothing else.
 const PASSED_ON = /(?<![\w.])export\b[^'";]*?\bfrom\s*["'][^"'\n]+["'];?/g;
 const LISTED = /^export\s*\{([^}]*)\}(?!\s*from\b)/gm;
@@ -33,8 +37,8 @@ const EXPORTED =
 
 export const isTestFile = (file: string) => TEST_NAME.test(file);
 
-// The test files near the changed ones, sorted: the changed tests, and those
-// that import a changed file, also through a file that passes it on when they
+// The test files near the changed ones, sorted: the changed tests, those that
+// name a changed file or the folder it is in, and those that import one, also through a file that passes it on when they
 // use a name it exports. When no test imports one, those one import further away.
 export function nearTests(tree: Tree, changed: string[]): string[] {
   const resolve = resolver(tree);
@@ -48,9 +52,13 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
     }
     return found;
   };
-  // An index file only passes on: a change to it says nothing about which
+  // A deleted file cannot be read, and nothing that still resolves imports
+  // it. An index file only passes on: a change to it says nothing about which
   // tests are near (the type check sees it).
-  const wanted = new Set(changed.filter((file) => !look(file).passes));
+  const present = new Set(tree.files);
+  const wanted = new Set(
+    changed.filter((file) => present.has(file) && !look(file).passes),
+  );
   // What a file imports, and what those pass on whose names the test
   // mentions; a file that only passes on is left out itself.
   const used = (test: string, file: string): string[] =>
@@ -61,7 +69,17 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
       ),
     ]);
   const tests = tree.files.filter(isTestFile);
-  const own = tests.filter((test) => wanted.has(test));
+  const there = filesAndFolders([...tree.files, ...changed]);
+  const direct = new Set(
+    changed.flatMap((file) => [file, posix.dirname(file)]),
+  );
+  const own = tests.filter(
+    (test) =>
+      wanted.has(test) ||
+      pathsNamed(test, look(test).text.replace(IMPORT_PATHS, ""), there).some(
+        (path) => direct.has(path),
+      ),
+  );
   let near = tests.filter((test) =>
     used(test, test).some((file) => wanted.has(file)),
   );
@@ -129,7 +147,7 @@ function onlyPassesOn(text: string): boolean {
   return rest.trim() === "" && text.trim() !== "";
 }
 
-type Resolve = (from: string, words: string) => string | undefined;
+export type Resolve = (from: string, words: string) => string | undefined;
 
 function importsOf(file: string, text: string, resolve: Resolve): string[] {
   const found = new Set<string>();
@@ -143,7 +161,7 @@ function importsOf(file: string, text: string, resolve: Resolve): string[] {
 
 // How an import's words name a file of the project: a path from the file, a
 // package of the project's workspaces, or a shortcut of its tsconfig.
-function resolver(tree: Tree): Resolve {
+export function resolver(tree: Tree): Resolve {
   const files = new Set(tree.files);
   const packages = packagesOf(tree);
   const shortcuts = shortcutsOf(tree);

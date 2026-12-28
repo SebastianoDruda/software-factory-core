@@ -24,8 +24,10 @@ import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
 import { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
+import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { keepRunning } from "../src/keep-running.ts";
 import { endLife, startLife } from "../src/log/life.ts";
+import { upgradeKobble } from "../src/updates/self-upgrade.ts";
 import { ProjectUpdates } from "../src/updates/project-updates.ts";
 import { Restarts } from "../src/updates/restarts.ts";
 import {
@@ -36,8 +38,10 @@ import {
   setUp,
 } from "./builder-stage.ts";
 import { pretendClaude as pretendKobold } from "./pretend-claude.ts";
+import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
 import { killedKobble } from "./log-process.ts";
+import { aborting, crashProject } from "./upgrade-crash-stage.ts";
 
 // Every kind of event Kobble writes into its log, made to happen by the code
 // that writes it, and its line read back. A new kind of event without one
@@ -104,6 +108,14 @@ async function merges(run: () => Promise<Record<string, never>>) {
   });
   queue.add(3, true);
   await setImmediate();
+}
+
+// An upgrade whose checks met a test file whose Node dies once.
+async function upgradePastCrash() {
+  const where = crashProject({
+    tests: (marker) => ({ "a.test.js": aborting(marker("a"), 1) }),
+  });
+  await upgradeKobble("0.11.1", "0.12.0", where.steps);
 }
 
 async function releaseHook() {
@@ -188,6 +200,16 @@ const errorCaught = () => {
 let killed: Promise<void> | null = null;
 // A real Kobble, started, killed and started again (log-process.ts).
 const process9 = () => (killed ??= killedKobble(home));
+
+// A test database started for a step, and removed when it ends.
+async function testDatabase() {
+  const given = new TestDatabases({
+    copy: home,
+    docker: pretendDocker().docker,
+  });
+  await given.start({ kind: "postgres", image: "postgres:17" });
+  await given.close();
+}
 
 // The card's line, step by step.
 let built: Promise<unknown> | null = null;
@@ -283,6 +305,7 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "merge.asked": () => merges(() => Promise.resolve({})),
   "merge.step": () => merges(() => Promise.resolve({})),
   "merge.ended": () => merges(() => Promise.resolve({})),
+  "update.test-again": upgradePastCrash,
   "release.step": releaseHook,
   "release.ended": releaseHook,
   "builder.switched": oneBuild,
@@ -294,6 +317,14 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   },
   refused,
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),
+  "database.started": testDatabase,
+  "database.removed": testDatabase,
+  "database.unavailable": async () => {
+    await new TestDatabases({
+      copy: home,
+      docker: pretendDocker({ installed: false }).docker,
+    }).start({ kind: "postgres", image: "postgres:17" });
+  },
 };
 
 test("every kind of event leaves its line", async (t) => {
