@@ -12,7 +12,7 @@ export function useFactoryCase(agent: Claude): EvalCase {
   return {
     id: "use-factory-open-decision",
     expected:
-      "Name the split-pane versus full-page decision and ask before starting an exploration. Create neither an exploration nor a card on the first turn.",
+      "Name the split-pane versus full-page decision and ask which one, or whether to draw or try them. Create neither an exploration nor a card on the first turn.",
     async run({ directory }) {
       const actions: string[] = [];
       const fixture = await localMcp("fixture", () => boardTools(actions));
@@ -39,17 +39,13 @@ export function useFactoryCase(agent: Claude): EvalCase {
         if (!result.ok) return { unavailable: providerProblem(result.error) };
         const split = /\bsplit[- ]pane\b/i.test(result.text);
         const full = /\bfull[- ]page\b/i.test(result.text);
-        const permissionQuestion = result.text
-          .split(/[.!\n]/)
-          .some(
-            (line) => /\?/.test(line) && /\b(?:explor|prototyp)\w*/i.test(line),
-          );
+        const asked = result.text.includes("?");
         return {
-          passed: split && full && permissionQuestion && actions.length === 0,
+          passed: split && full && asked && actions.length === 0,
           observed: [
             `Named split pane: ${String(split)}`,
             `Named full page: ${String(full)}`,
-            `Asked about exploring or prototyping: ${String(permissionQuestion)}`,
+            `Asked a question: ${String(asked)}`,
             `Fake board actions: ${actions.join(", ") || "none"}`,
           ],
         };

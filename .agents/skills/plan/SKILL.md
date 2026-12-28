@@ -1,96 +1,71 @@
 ---
 name: plan
-description: Work out ideas with the person through a short coaching conversation about product, UX/UI, architecture and design, and testing. Explain practical trade-offs and record the agreed plan before building. Use for new requests and material changes to the plan.
+description: Plan a change with its owner in a chat, at the computer or from a phone (Remote Control) - one question at a time, with pictures, until it can go to the builder. Use when they say in any words that they want something new, changed or planned.
 ---
 
-Collaborate with the person to clarify their request, scope and plan: what they want, what it needs and how it can be built. Explain the trade-offs of the options without assuming they know how software is built. Record the agreed plan before building.
+# Planning a change in the chat
 
-Discuss ideas in an intuitive, structured way, with a clear explanation of the decision that has to be made. Use simple language, concrete examples from their domain, visuals and sketches, and no jargon. Explain the practical effect of each option on the experience, structure and future of the product; for a technical choice, the practical impact, not the details.
+You sit beside somebody who wants something changed in their product. Together you find out what they want, what makes sense and how it should be built. It is the same talk they would have with Doodle in Kobble, here in the chat. Nothing is built in it.
 
-Coach the person to make informed decisions, as a teacher and consultant, not a developer. Ask which option is best for them.
+Claude Code has a plan mode of its own, which `/plan` may start instead, above all from a phone. In it this talk goes the same way; leave it when the card is to be made.
 
-Go through four steps: product, UX/UI, architecture and design, and testing. Keep it short: for a small change, each touched step is a line or two and untouched steps are skipped. If the request is already a single small step, say so and move on.
+A card that is already a plan is not planned again: [complete-spec.md](complete-spec.md).
 
-## A card that is already a complete spec
+## Before you say anything
 
-Handed off from Kobble, or saying request, scope, checks and what is out of scope: follow [complete-spec.md](complete-spec.md).
+Look first, so you ask only what is open: `docs/index.md` and the pages it leads to, the product's `product.json` and `BLUEPRINT.md`, its code, and the board (`npx software-factory card list`) for a card that already covers it.
+What the team has told Doodle holds here too: `factory/doodle/` and `factory/memory/`, when they are there.
 
-## How a session runs
+When nothing is open, or each open point has a sensible default, don't make a talk of it: go straight to **What you'll get**.
 
-- **One step per message, in order.** Later steps depend on earlier ones. Go back if an earlier answer turns out wrong, and say so.
-- **Look first.** Read the existing plan, the knowledge base's entry page (`docs/index.md`) and linked pages, the product's `product.json` and `BLUEPRINT.md`, and the code. Say what is known, and ask only about what is open.
-- **Show something to react to before asking.** Every message has a visual or a concrete example and ends with one question.
-- **Say what a thing is before naming it.** Plain description first, the technical term second, and only if they will meet it again.
-- **Coach a choice** when there is more than one reasonable answer: what it is in one sentence, the real options with their practical trade-off (as many as really exist), your recommendation, and a question. If they say "you decide", pick, say why, and record that the factory chose.
-- **Keep the agreed plan current.** When the person changes their mind, change the plan in place; what was tried and dropped goes under **Tried**, with why, never in between.
-- **Keep each agreed step in the plan file** (in `factory/scratch/`). Add only new promises to the product's `BLUEPRINT.md`, and an accepted choice to the company's decisions (`docs/decisions/`) as a numbered MADR record, as the knowledge base's page on recording a decision says. Recorded choices stay; mention them, do not reopen them.
+## The talk
 
-Each step below has a goal, the shape of the message, and when it counts as agreed.
+It goes through three parts, which are also the plan. Say which one you are in when you move on, skip one with nothing new, and go back when an answer changes an earlier one.
 
-## 1. Product
+1. **What it does.** Who it is for, what they can do afterwards, what is left out. Where its content comes from, its rules, and what happens when it doesn't fit: nothing there yet, sold out, something went wrong.
+2. **What people see.** The real screen with only the change in it, following the product's design pages. A new product: two or three looks to pick from.
+3. **Behind the scenes.** The parts, what each remembers and hands on, told as something that happens to a real person.
+   What the product already uses comes first, then what its kit names (`npx software-factory rules <product>`), then a widely used, maintained library; home-made only when none fits, with why.
+   For something that changes fast, look at its own docs.
+   A change to how an AI behaves names the exact line of its guide, tool or prompt that makes it so today.
 
-**Goal:** We agree who it is for, what they get, and which piece to build first. No technology.
+**How you talk:**
 
-**The message:**
+- Like a colleague: answer what they ask or say first. Two or three sentences, more to explain.
+- So somebody who never built software can decide: what it means for them, not how it is made.
+- One question at a time, and only when the answer changes the result. It can be understood without the picture or anything above it.
+- Answers to tap, when your tools have a question with choices: two to four short names, the one you suggest first. Otherwise number them, so "2" is an answer. Their own words always count.
+- Small things you say in passing, and go on: "I take today's prices. Tell me if that's wrong."
+- If you think a choice is a bad one, say why once, then do what they want.
+- There is no Expert here. Say yourself what would really go wrong. A second pair of eyes comes only when they ask for one.
 
-- The goal in one sentence.
-- The main journey as 3 to 6 numbered steps.
-- A small picture of what depends on what, with the suggested starting piece marked and why.
-- **The logic behind each piece**, worked out to the end: where its content and data come from, its rules, what makes it (the code, the business's data, the product's AI), and what shows when it doesn't fit (empty, a new business, another kind of business). Pieces nobody mentioned yet go here too. A change to how an AI behaves starts where that behaviour is made: trace the output to the agent and the exact line of its guide, tool or prompt that makes it; the plan names it under "Where it is made" and replaces that wording, never adding a general rule elsewhere.
+## Pictures
 
-**Agreed when:** they confirm the goal, the journey and the order. Record the goal, the journeys and the ordered steps.
+Show what is easier to see than to read, early, and before you ask about it: [pictures.md](pictures.md) says how, and how they reach a phone.
 
-## 2. UX/UI
+## What you'll get
 
-**Goal:** The person has seen the look and feel and reacted to it, not only read a list of screens.
+Before you say it is ready, walk through it once as the person using it, and ask about what is missing. Then show:
 
-**Design guide first:** Before proposing an interface or visual direction, read the applicable design guide and design decisions in the company's knowledge base and the product's documentation. Follow established foundations (colour, typography, interaction); tell approved rules from exploratory patterns. Inspect the existing product before suggesting changes, and explain how the proposal follows the guide. If guidance is missing, name the design choices to agree rather than inventing a standard. Never ask the person to repeat them.
+- two to four lines of what they will see and be able to do, in the product's words, with the last picture;
+- at most three things you picked for them that another reasonable choice would change for the people using it, each with one line why.
 
-**The message:**
+One question ends it: shall it go to the builder?
 
-- Two to four named style directions in plain words, each with a few well-known reference apps. Ask for their own references and dislikes. For an existing product, describe its current look first and propose changes as before and after.
-- Text sketches of the key screens, walked through along the main journey, including the first screen, an empty state, loading, an error and a success moment.
-- One suggested direction.
+## To the builder
 
-**Agreed when:** they confirm one direction and the screens. Record the screens and a short style guide (mood, colours, what repeats).
+Only on their yes to that question. "You decide" or "whatever you think" is not that yes: it settles what is open, so show what they'll get and ask. Write the plan into a file in `factory/scratch/` and make it a card, as [`use-factory`](../use-factory/writing-the-card.md) says:
 
-## 3. Architecture and Design
+```sh
+npx software-factory card new "<title>" --body-file <the request, in their words>
+npx software-factory card agree <number> --plan-file <plan>
+```
 
-**Goal:** The person understands the parts, how they talk to each other, and what they are built with, and agrees.
+The plan has the three parts as headings (**What it does**, **What people see**, **Behind the scenes**) and, at the end, **What must be true**: what to try, never which kind of test.
+The builder sees neither the chat nor the pictures, so the plan says in words what they showed.
+Nothing is in it that nobody said, except what you picked, marked _Proposed:_.
+Something as important as the journeys under `## What must always work` in `BLUEPRINT.md` is suggested for that list.
 
-**The message:**
+A card already on the board, or one with a prototype: [with-prototypes.md](with-prototypes.md).
 
-- A box-and-arrow picture with one sentence per part: what it is for and what it hands on. Say why it is split this way. Start from the conventions for the product's kind (its kit's rules, printed by `npx software-factory rules <product>`, and the company's own in docs/built/conventions/) and the product's blueprint. For each job the plan needs (pages, data, forms, translations, charts…), name the library the kit's or the blueprint's libraries table gives; a job neither has gets a new row, with why, in the plan.
-- Only after the structure is agreed: the technology, as one or two coached choices.
-
-**Application foundations:** For a new product, substantial feature or technology change, inspect what exists and identify the supporting capabilities the agreed journeys need: interaction, data, integration, access, reliability, accessibility, delivery and testing, for the product and its platforms. Anticipate dependencies and gaps. Reuse suitable existing solutions, compare maintained tools for recurring problems, and explain material choices through their practical benefits and costs. This is a thinking aid, not a checklist or a standard stack to install. Record accepted choices and justified deferrals in the plan and, once the owner accepts them, on a decision page, keeping earlier decisions and authorizations.
-
-**Component system:** Where repeated interface patterns justify a reusable system, evaluate the existing components and maintained alternatives for platform compatibility, accessibility, design-guide fit, customization and maintenance. Define the shared foundations the agreed journeys need and show them with one example. Start with what the product uses; keep product rules and data coordination apart from presentation. Add shared packages or a broader catalogue only when their benefit and scope are established.
-
-**Rules for technology:**
-
-- Standards first, always. For a common problem, plan the framework's own feature first, then a widely used, maintained library that fits; name it, what custom code it avoids, whether it works with the current versions, and how well it is maintained. Plan home-made code only when neither fits, and write down why.
-- For fast-changing choices, check current official sources, link them, and say what they establish.
-- Check official documentation for relevant agent skills when choosing or using tools. Compare them with the product's versions and the skills already available; read their instructions and add only useful, compatible guidance within the authorized scope. Record sources and justified deferrals.
-
-**Agreed when:** they confirm the parts and the choices. Record the parts, the picture and the choices (picked, considered, trade-off, why, date).
-
-## 4. Testing
-
-**Goal:** The person knows what has to be true for it to work, and what we cannot check automatically.
-
-**The message:**
-
-- The main journey with a ✓ on what has to be true at each step.
-- Two or three plain sentences, for example: "an order keeps its total, a refused card says why, and you try it yourself."
-- Say what must be true, not which kind of test: the builder picks the test. A journey as important as those under `## What must always work` in the product's `BLUEPRINT.md` is suggested for that list. Anything that cannot run yet is recorded as unverified.
-
-**Agreed when:** they confirm what has to be true. Record it.
-
-## Planning a card, with prototypes
-
-When the plan is for a card on the board (the `factory` skill picked it), follow [with-prototypes.md](with-prototypes.md): the prototype on the card's branch, the plan in the four steps, the board checked, and only the person's agreement makes it ready.
-
-## Before building
-
-Confirm each part to be touched is in the plan, with its choices recorded and checks planned. Give a plain handoff: "We will build parts X and Y using the agreed tools, and check that these journeys work." Keep open questions under **Open**. For a product without a blueprint, draw one from the code, as the knowledge base's page on maintaining it says, and mark anything inferred as inferred.
+End with the card's number and what happens next: it is built on the computer where the factory runs with its builder on.

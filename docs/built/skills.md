@@ -20,9 +20,10 @@ is removed too; a changed one is kept and named (`upgrade/pages-gone.ts`).
 Mimic follows `try-it` on a card and `persona-test` in Testing (both read
 `try-it/docs/like-a-person.md`, about using an app like a person), Doodle follows `explore` and the team's signals follow `understand`.
 
-Three are for a person's own coding agent (Claude Code, Codex) in a chat:
+Four are for a person's own coding agent (Claude Code, Codex) in a chat:
 
-- `use-factory`: work with the factory from the chat: think a change through, try a bug out, write the card and hand it to the builder, read the board, answer a stuck builder.
+- `plan`: the one way to plan a change in a chat ([planning in a chat](../features/planning/planning-in-a-chat.md)).
+- `use-factory`: work with the factory from the chat: think a change through (with `plan`), try a bug out, write the card and hand it to the builder, read the board, answer a stuck builder.
   It names what is unclear first, and writes the card at once when nothing is, or when each open point has a sensible default (it says which it chose).
   Its rules for a card (the plan is all the builder sees, the owner's own words, order between cards, adding to a card being built) are on a second page beside it.
   It was called `kobble` before; the command it uses is still `software-factory kobble`.

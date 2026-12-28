@@ -138,6 +138,32 @@ test("the use-factory skill names what is unclear before an exploration, and tri
   assert.match(skill, /the card is written from what you saw/);
 });
 
+// Planning in a chat is one talk, which also works from a phone.
+
+test("plan is one talk in the plan's three parts, and only a yes makes the card", () => {
+  const plan = words("plan", "SKILL.md");
+  const parts = ["What it does", "What people see", "Behind the scenes"];
+  const at = parts.map((part) => plan.indexOf(`**${part}.**`));
+  assert.ok(at.every((place, n) => place > (at[n - 1] ?? 0)));
+  assert.match(plan, /One question at a time/);
+  assert.match(plan, /There is no Expert here/);
+  assert.match(plan, /Only on their yes to that question/);
+  assert.match(plan, /"You decide" or "whatever you think" is not that yes/);
+  assert.match(plan, /The builder sees neither the chat nor the pictures/);
+  for (const page of ["pictures.md", "complete-spec.md", "with-prototypes.md"])
+    assert.ok(plan.includes(`(${page})`), `links ${page}`);
+  assert.match(words("use-factory", "SKILL.md"), /\(\.\.\/plan\/SKILL\.md\)/);
+});
+
+test("a picture reaches a phone, stays private and never decides alone", () => {
+  const pictures = words("plan", "pictures.md");
+  assert.match(pictures, /does not open on the phone/);
+  assert.match(pictures, /change that same page afterwards/);
+  assert.match(pictures, /never share it/);
+  assert.match(pictures, /nothing is decided only on the page/);
+  assert.match(pictures, /Made-up data only/);
+});
+
 // Card #678: the kobble skill became use-factory, with what the owner's own
 // assistant learned in use.
 
