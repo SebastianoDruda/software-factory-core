@@ -297,9 +297,7 @@ export class Jobs {
         onActivity,
         conversation,
         clashes,
-        needsBrowser: needs?.browser ?? false,
-        ...(needs?.env ? { env: needs.env } : {}),
-        ...(needs?.phone ? { phone: needs.phone } : {}),
+        needs,
         step,
       });
   }
