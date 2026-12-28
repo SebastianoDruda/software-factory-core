@@ -7,13 +7,21 @@
 
 import { spawn, type ChildProcess } from "node:child_process";
 
+// The id the supervisor gives each worker, so that it can say in the log
+// how that one ended.
+export const RUN_ID = "SOFTWARE_FACTORY_RUN";
+
 // Set on the worker the supervisor starts (and only read together with the
 // channel, so a Kobble started by a product of this one is a supervisor).
 export const WORKER = "SOFTWARE_FACTORY_WORKER";
 
 // What a worker tells the supervisor when it ends to be started again: the
 // settings the next one starts with (what ran before).
-export type Restart = { restart: true; env: Record<string, string> };
+export type Restart = {
+  restart: true;
+  env: Record<string, string>;
+  why: string;
+};
 
 const isRestart = (message: unknown): message is Restart =>
   typeof message === "object" &&
@@ -30,7 +38,48 @@ export type Supervising = {
   next?: string[];
   // Where the supervisor ends, with the worker's exit code.
   end?: (code: number) => void;
+  // A worker ended neither to start again nor because it was told to stop.
+  crashed?: (run: string, exit: string) => void;
 };
+
+// Tells once how a worker ended: whether it asked to start again, its exit
+// code, and how in words. The message is read before the channel closes, so
+// whether it asked is known once both have happened.
+function watch(
+  child: ChildProcess,
+  ended: (restart: Restart | null, exit: number, how: string) => void,
+): void {
+  let restart: Restart | null = null;
+  let exited: number | null = null;
+  let how = "";
+  let closed = false;
+  let told = false;
+  const settle = () => {
+    if (exited === null || !closed || told) return;
+    told = true;
+    ended(restart, exited, how);
+  };
+  child.on("message", (message) => {
+    if (isRestart(message)) restart = message;
+  });
+  child.on("disconnect", () => {
+    closed = true;
+    settle();
+  });
+  child.on("error", (error) => {
+    how = `it could not be started: ${error.message}`;
+    closed = true;
+    exited = 1;
+    settle();
+  });
+  child.on("exit", (code, signal) => {
+    exited = code ?? (signal ? 1 : 0);
+    how = signal
+      ? `it was ended by the signal ${signal}`
+      : `it ended with exit code ${String(code)}`;
+    settle();
+  });
+}
 
 // Starts the worker and keeps one running until it ends without asking to
 // be started again, or the supervisor is told to stop (Ctrl+C, closing the
@@ -41,38 +90,22 @@ export function supervise(options: Supervising): void {
   let stopping = false;
   let forced = false;
 
+  let started = 0;
+
   const run = (args: string[], env: Record<string, string>) => {
+    const id = `${String(process.pid)}-${String(Date.now())}-${String(++started)}`;
     const child = spawn(options.program, args, {
       stdio: ["inherit", "inherit", "inherit", "ipc"],
-      env: { ...process.env, ...env, [WORKER]: "1" },
+      env: { ...process.env, ...env, [WORKER]: "1", [RUN_ID]: id },
     });
     worker = child;
-    let restart: Restart | null = null;
-    let exited: number | null = null;
-    let closed = false;
-    // The message is read before the channel closes, so whether it asked
-    // to start again is known once both have happened.
-    const settle = () => {
-      if (exited === null || !closed) return;
+    watch(child, (restart, exit, how) => {
       if (worker === child) worker = null;
       if (restart && !stopping) run(options.next ?? options.args, restart.env);
-      else end(stopping ? 0 : exited);
-    };
-    child.on("message", (message) => {
-      if (isRestart(message)) restart = message;
-    });
-    child.on("disconnect", () => {
-      closed = true;
-      settle();
-    });
-    child.on("error", () => {
-      closed = true;
-      exited = 1;
-      settle();
-    });
-    child.on("exit", (code, signal) => {
-      exited = code ?? (signal ? 1 : 0);
-      settle();
+      else {
+        if (exit !== 0 && !stopping) options.crashed?.(id, how);
+        end(stopping ? 0 : exit);
+      }
     });
   };
 
@@ -106,9 +139,12 @@ export function isWorker(): boolean {
 
 // The worker's side of a restart: tells the supervisor what to start the
 // next one with, then ends, so this one does not stay.
-export function endForRestart(env: Record<string, string>): Promise<void> {
+export function endForRestart(
+  env: Record<string, string>,
+  why: string,
+): Promise<void> {
   return new Promise((resolve) => {
-    const message: Restart = { restart: true, env };
+    const message: Restart = { restart: true, env, why };
     if (process.send) {
       process.send(message, () => {
         resolve();

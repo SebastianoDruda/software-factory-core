@@ -16,11 +16,7 @@ import { THIS_COMPUTER, type Reach } from "../reach.ts";
 import { cloneWithGit, type Fetcher } from "./fetch-repo.ts";
 import { startHubServer } from "./hub.ts";
 import { ProjectsHost } from "./projects-host.ts";
-import {
-  type RestartReason,
-  restartLog,
-  Restarts,
-} from "../../updates/restarts.ts";
+import { type RestartReason, Restarts } from "../../updates/restarts.ts";
 import { hubRoutes } from "./routes.ts";
 import { ProjectsTidying, type TidyingOptions } from "./tidy-projects.ts";
 
@@ -74,7 +70,7 @@ export type StartedHub = {
   opening: Project | null;
   // The token of a project's factory, for its API under /api/app/.
   tokenOf: (id: string) => string | null;
-  stop: () => Promise<void>;
+  stop: (why: string) => Promise<void>;
 };
 
 export async function startHub(
@@ -124,10 +120,10 @@ export async function startHub(
     port,
     opening,
     tokenOf: (id) => host.reach(id)?.token ?? null,
-    stop: async () => {
+    stop: async (why) => {
       tidying?.stop();
       restarts?.close();
-      await host.stopAll();
+      await host.stopAll(why);
       await hub.closeDev();
       hub.server.closeAllConnections();
       await new Promise<void>((resolve) => {
@@ -173,7 +169,6 @@ function restartsFor(options: HubStart, home: string): Restarts | null {
         reason,
       );
     },
-    note: restartLog(home),
     ...(options.restartWaitMs ? { waitMs: options.restartWaitMs } : {}),
   });
 }

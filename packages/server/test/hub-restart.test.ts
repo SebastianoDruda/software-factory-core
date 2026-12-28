@@ -1,6 +1,7 @@
+import { openLog, readLog } from "@software-factory/core";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -126,7 +127,7 @@ async function twoProjects(onDisk: () => string | null) {
     answer: () => {
       answer();
     },
-    stop: () => started.stop(),
+    stop: () => started.stop("The test is done"),
   };
 }
 
@@ -136,6 +137,7 @@ for (const [updated, busy] of [
 ] as const)
   test(`an update of ${updated} waits for the cards of ${busy}, then restarts once`, async () => {
     const kobble = await twoProjects(() => "99.0.0");
+    openLog({ home: kobble.home });
     kobble.work.set(kobble.folders[busy], { cards: [12] });
     const updating = kobble.update(kobble.ids[updated]);
     for (const id of [kobble.ids.shop, kobble.ids.portal]) {
@@ -150,9 +152,12 @@ for (const [updated, busy] of [
     kobble.work.clear();
     await updating;
     assert.equal(kobble.restarted.length, 1);
-    assert.match(
-      readFileSync(join(kobble.home, "restarts.log"), "utf8"),
-      new RegExp(`the update of ${updated} found 99\\.0\\.0`),
+    assert.ok(
+      readLog(kobble.home).some(
+        (line) =>
+          line.what === "update.installed" &&
+          line.why.includes(`the update of ${updated} found 99.0.0`),
+      ),
     );
     await kobble.stop();
   });

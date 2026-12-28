@@ -17,6 +17,7 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 
 import { BuildLine } from "./build-line.ts";
+import { cardLog } from "./card-log.ts";
 import type { LineTools } from "./line-tools.ts";
 import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
@@ -227,6 +228,10 @@ export class Jobs {
     const earlier = await earlierRun(this.options.runs, card, at);
     const flow = this.flow(card);
     const resumeAt = resumedAt(flow, earlier);
+    cardLog(this.options.project, card.number).resumedAt(
+      resumeAt,
+      earlier.passedBefore,
+    );
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now(), at.name)
       : null;
@@ -318,6 +323,8 @@ export class Jobs {
       onStep: (step: string) => void;
     },
   ): Promise<Walked | null> {
+    const log = cardLog(this.options.project, card.number);
+    let at: string | undefined;
     try {
       return await walkLine(
         flow,
@@ -325,14 +332,17 @@ export class Jobs {
           // Paused: before the next step, so no step is cut short.
           this.holds.step(card.number, step.name);
           this.status.step(card.number, step.name);
+          at = step.id;
           onStep(step.id);
           record?.begin(step.id);
+          log.begun(step.id);
           const run = withTools(
             lookingAt(this.options, card, () => this.now()),
             (s, i) => line.run(s, i),
           );
           const outcome = await run(step, input);
           record?.end(...recordedOf(outcome));
+          log.ended(step.id, recordedOf(outcome));
           return outcome;
         },
         resumeAt,
@@ -344,6 +354,7 @@ export class Jobs {
         error instanceof Held ||
         error instanceof TakenOver;
       endStoppedStep(record, error, caught);
+      log.stopped(error, caught, at);
       // Paused by the owner, its run stays open: Resume goes on from it
       // like after a restart.
       if (!(error instanceof Held)) record?.finish();

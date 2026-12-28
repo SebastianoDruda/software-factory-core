@@ -4,6 +4,8 @@
 // factory (and every project in it) ending. Where Kobble itself is worked on,
 // the error also comes into Signals (own-errors.ts).
 
+import { errorSaid, logEvent } from "@software-factory/core";
+
 import { caughtByServer } from "./own-errors.ts";
 
 export function keepRunning(
@@ -13,6 +15,10 @@ export function keepRunning(
     const text =
       error instanceof Error ? (error.stack ?? error.message) : String(error);
     say(`Kept running after ${what}: ${text}`);
+    logEvent({
+      what: "kobble.error",
+      why: `Kept running after ${what}: ${errorSaid(error)}`,
+    });
     caughtByServer(error);
   };
   process.on("uncaughtException", report("an error nobody caught"));

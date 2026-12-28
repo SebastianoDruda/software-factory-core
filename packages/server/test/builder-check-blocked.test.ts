@@ -42,7 +42,7 @@ test("Try it that needs a person leaves the card in Review, its page on it", asy
   const { work, prs } = setUp(kept, claude, copy, [true], 1, {
     mergeOnGreen: () => true,
   });
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(prs.made.length, 1);
   assert.equal(kept.get(11)?.stage, "review");
@@ -79,7 +79,7 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
     return "Done.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, [true]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   const card = kept.get(12);
   assert.equal(readNote(card?.comments.at(-1)?.body ?? ""), "blocked");
@@ -124,7 +124,7 @@ test("a red check only the owner can fix becomes a question in the card", async 
       : "Built.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, [false]);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.equal(prs.made.length, 0);
   assert.equal(kept.get(7)?.stage, "backlog");
@@ -160,7 +160,7 @@ async function silentCheck(answers: string[]) {
     return "Done.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, [true], 1, TRIED_AT_ONCE);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   return { card: kept.get(13), sessions };
 }

@@ -1,7 +1,7 @@
 // The merge queue of a connected board: what a job is given (the card as the
 // board reads it, the jobs' own steps), and the board told as it goes.
 
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import type { ActivityView } from "../../../api.ts";
 import type { Card, Cards } from "../../../cards/cards.ts";
@@ -30,9 +30,12 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
   const { jobs } = wiring;
   const { runs } = jobs.options;
   const queue = new MergeQueue({
+    ...(jobs.options.project
+      ? { project: basename(jobs.options.project) }
+      : {}),
     file: runs ? join(dirname(runs), "merge-jobs.json") : undefined,
-    interrupt: (number) => {
-      jobs.holds.ask(number);
+    interrupt: (number, why) => {
+      jobs.holds.ask(number, why);
     },
     onChange: wiring.onChange,
     now: wiring.now,

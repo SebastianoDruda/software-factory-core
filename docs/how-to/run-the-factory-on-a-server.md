@@ -45,6 +45,8 @@ stops, and answers only on the server itself.
 
 - `software-factory server status`: whether it runs.
 - `software-factory server logs`: what it says, as it says it.
+- `software-factory log`: what it did and why, by project, card or time
+  ([Kobble's log](../reference/kobble-log.md)).
 - `software-factory server remove`: stops it and takes the service away;
   the project stays.
 - To look at its page: `ssh -L 4300:localhost:4300 <user>@<server>`, then

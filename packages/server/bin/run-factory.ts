@@ -10,7 +10,9 @@ import { parseArgs } from "node:util";
 import {
   FACTORY_FOLDER,
   findFactory,
+  kobbleHome,
   listProjects,
+  openLog,
   projectOf,
 } from "@software-factory/core";
 
@@ -19,9 +21,11 @@ import type { RestartReason } from "../src/updates/restarts.ts";
 import { startHub, type StartedHub } from "../src/app/hub/start.ts";
 import { startFactory, type StartedFactory } from "../src/app/start.ts";
 import { keepRunning } from "../src/keep-running.ts";
+import { endLife, startLife } from "../src/log/life.ts";
+import { toErrors, toWindow } from "../src/log/window.ts";
 import { stopOldKobbles } from "../src/old-kobbles.ts";
 import { alreadyRunning, otherKobble } from "../src/owner/running.ts";
-import { endForRestart, endWithSupervisor } from "../src/supervisor.ts";
+import { endForRestart, endWithSupervisor, RUN_ID } from "../src/supervisor.ts";
 
 // The parts that ran before the factory started again on a new Kobble: a
 // list for the one project of a headless factory, and for Kobble's page the
@@ -35,14 +39,16 @@ const OPENER: Partial<Record<NodeJS.Platform, string>> = {
   win32: "explorer",
 };
 
-keepRunning();
-
 // Read once and taken away: nothing this process starts is told them.
 const toldOnce = (name: string) => {
   const value = process.env[name];
   Reflect.deleteProperty(process.env, name);
   return value;
 };
+// Kobble's log: what it does, on disk and in the window.
+openLog({ home: kobbleHome(), print: toWindow, run: toldOnce(RUN_ID) });
+keepRunning();
+
 const resumeOne = (toldOnce(RESUME) ?? "").split(",").filter(Boolean);
 const resumeEach = toldOnce(RESUME_PROJECTS) ?? "{}";
 
@@ -81,6 +87,7 @@ else await startForAll();
 // An app's own use of one project's factory, through its API only: the
 // factory alone, on its own address.
 async function startAlone(): Promise<void> {
+  startLife(kobbleHome(), "Started without the page, for one project");
   const folder = project ?? projectOf(resolve("."));
   const result = await startFactory({
     project: folder,
@@ -93,16 +100,20 @@ async function startAlone(): Promise<void> {
       again(reason, { [RESUME]: resume.join(",") }),
   });
   if (!result.ok) {
-    console.error(`The factory for ${folder} did not start:`);
-    for (const problem of result.problems) console.error(`- ${problem}`);
+    toErrors(`The factory for ${folder} did not start:`);
+    for (const problem of result.problems) toErrors(`- ${problem}`);
+    endLife(
+      "kobble.stopped",
+      `It did not start: ${result.problems.join("; ")}`,
+    );
     process.exit(1);
   }
   started = result;
   for (const name of result.unknownSettings)
-    console.warn(
+    toErrors(
       `Warning: factory.json has "${name}", which this Kobble does not know, so it does nothing. Upgrade Kobble (software-factory upgrade), or check the spelling.`,
     );
-  console.log(
+  toWindow(
     `The software factory for ${folder}: ${result.address} (headless: its API only)`,
   );
   waitForEnd();
@@ -116,9 +127,10 @@ async function startForAll(): Promise<void> {
   // port this one would take.
   const other = project && (await otherKobble(join(project, FACTORY_FOLDER)));
   if (other) {
-    console.error(alreadyRunning(other));
+    toErrors(alreadyRunning(other));
     process.exit(1);
   }
+  startLife(kobbleHome(), "Started for the projects on this computer's list");
   const result = await startHub({
     port,
     reach,
@@ -133,19 +145,25 @@ async function startForAll(): Promise<void> {
     },
   });
   if (!result.ok) {
-    console.error("Kobble did not start:");
-    for (const problem of result.problems) console.error(`- ${problem}`);
+    toErrors("Kobble did not start:");
+    for (const problem of result.problems) toErrors(`- ${problem}`);
+    endLife(
+      "kobble.stopped",
+      `It did not start: ${result.problems.join("; ")}`,
+    );
     process.exit(1);
   }
   hub = result;
   const opened = result.opening ? `, opening ${result.opening.name}` : "";
   const count = listProjects().length;
-  console.log(
+  toWindow(
     `Kobble for ${String(count)} project${count === 1 ? "" : "s"}${opened}: ${result.address}`,
   );
   const onDevices = deviceAddress(reach, result.port);
-  if (onDevices)
-    console.log(`On your iPad or phone, on this network: ${onDevices}`);
+  // The address holds the network key: only for a window a person looks at,
+  // never into a service's log.
+  if (onDevices && process.stdout.isTTY)
+    toWindow(`On your iPad or phone, on this network: ${onDevices}`);
   waitForEnd();
   if (!values["no-open"]) openInBrowser(result.address);
 }
@@ -153,22 +171,29 @@ async function startForAll(): Promise<void> {
 let stopping: Promise<void> | null = null;
 
 // Stops what the factory started, once; a second signal waits for the same.
-function stopAll(): Promise<void> {
-  stopping ??= Promise.resolve(started?.stop() ?? hub?.stop());
+function stopAll(why: string): Promise<void> {
+  stopping ??= Promise.resolve(started?.stop(why) ?? hub?.stop(why));
   return stopping;
 }
 
+// Says why Kobble ends, and stops.
+async function stopFor(why: string): Promise<void> {
+  // Said first: stopping may take a while, or never end.
+  endLife("kobble.stopped", why);
+  await stopAll(why);
+}
+
 function waitForEnd(): void {
-  console.log(
-    "Keep this window open. Closing it stops what the factory started.",
-  );
+  toWindow("Keep this window open. Closing it stops what the factory started.");
   // Closing the window (SIGHUP) stops it the same way as Ctrl+C.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
     process.on(signal, () => {
-      void stopAll().then(() => process.exit(0));
+      void stopFor(`It was told to stop (${signal})`).then(() =>
+        process.exit(0),
+      );
     });
   // The supervisor went away without stopping this one: stop too.
-  endWithSupervisor(stopAll);
+  endWithSupervisor(() => stopFor("The process it runs under went away"));
 }
 
 // The project to open: a new folder for `new <name>`; otherwise the one
@@ -177,7 +202,7 @@ function waitForEnd(): void {
 function projectFrom([first, name]: string[], alone: boolean): string | null {
   if (first === "new") {
     if (!name) {
-      console.error("Name the new project: software-factory new <name>");
+      toErrors("Name the new project: software-factory new <name>");
       process.exit(1);
     }
     const folder = resolve(name);
@@ -198,12 +223,13 @@ function projectFrom([first, name]: string[], alone: boolean): string | null {
 // The supervisor starts the next, so nothing is left behind. Only asked
 // with why (app/hub/restarts.ts has written it down).
 async function again(
-  { to }: RestartReason,
+  { project, from, to }: RestartReason,
   env: Record<string, string>,
 ): Promise<void> {
-  console.log(`Ending, to start again on ${to}.`);
-  await stopAll();
-  await endForRestart(env);
+  const why = `The update of ${project} installed Kobble ${to} (running ${from})`;
+  endLife("kobble.restarting", why);
+  await stopAll(why);
+  await endForRestart(env, why);
   process.exit(0);
 }
 

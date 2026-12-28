@@ -87,7 +87,7 @@ for (const bolt of ["off", "on"] as const) {
     });
     work = stage.work;
     if (bolt === "on") {
-      work.switch("build", true);
+      work.switch("build", true, "by the test");
       await settled(work);
     }
     await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");

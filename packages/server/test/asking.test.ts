@@ -95,7 +95,7 @@ test("the owner answers from the Factory page: the answer is a comment on the ca
   ]);
   const { claude } = pretendClaude(() => "Thanks.\nSTATUS: question");
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   // An older builder left it waiting in To do: it goes to Backlog, stuck,
   // shown with its question in the Stuck list on the Factory page.
@@ -105,14 +105,14 @@ test("the owner answers from the Factory page: the answer is a comment on the ca
   assert.equal(stuck?.number, 8);
   assert.equal(stuck.note, "question");
   assert.equal(stuck.ask?.question, "Show prices with or without tax?");
-  work.switch("build", false);
+  work.switch("build", false, "by the test");
   await work.answer(8, "**A**: With tax");
   assert.equal(kept.get(8)?.comments.at(-1)?.body, "**A**: With tax");
   assert.equal(kept.get(8)?.stage, "todo");
   assert.equal(work.view().stuck?.length, 0);
   // On the board, it says the hint is with the builder.
-  work.switch("chat", true);
+  work.switch("chat", true, "by the test");
   await settled(work);
   assert.equal(work.view().cards.find((c) => c.number === 8)?.hint, true);
-  work.switch("chat", false);
+  work.switch("chat", false, "by the test");
 });

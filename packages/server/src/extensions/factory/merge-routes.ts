@@ -54,7 +54,7 @@ export function mergeRoutes(
       await resolveOne(all(), numberOf(body)),
     "POST /api/kobble/factory/merge/stop": (body) => {
       const number = numberOf(body);
-      merges().queue.stop(number);
+      merges().queue.stop(number, "The owner pressed Stop on the merge");
       return { stopped: number };
     },
   };

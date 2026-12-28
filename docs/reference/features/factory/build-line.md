@@ -47,6 +47,8 @@ way, with [each product's kit and journeys](what-must-always-work.md).
 
 - The card's text is the plan. A card with a prototype starts from the
   prototype's code and look.
+- While building, Bolt runs only [the tests near the change](checks/near-tests-and-cores.md);
+  All tests comes right after.
 - A session that ends unfinished is followed by the next, up to five in a row.
 - Two sessions in a row that add no commit stop the card.
 

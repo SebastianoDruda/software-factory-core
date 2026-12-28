@@ -47,7 +47,8 @@ Kobble starts again only when that brings a new version: the Kobble on disk
 where its code is, the one that would be started, is another than the one
 that runs. What another project's `package.json` pins says nothing about
 that. Why it waits and why it starts again (which project's update, from
-which version to which) is written to `restarts.log` in Kobble's home folder
+which version to which) is written to Kobble's log (first a file of its own,
+`restarts.log`)
 and to its window before it ends. Only the files named in
 `packages/server/test/one-way-to-restart.test.ts` may end or restart the
 process.

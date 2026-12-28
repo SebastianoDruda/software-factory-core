@@ -34,7 +34,7 @@ test("a product's prepare command runs after the sync, before the agent's first 
     return "Added a greeting.\nSTATUS: done";
   });
   const ran = setUp(kept, claude, copy, [true, true]);
-  ran.work.switch("build", true);
+  ran.work.switch("build", true, "by the test");
   await settled(ran.work);
 
   // Installed, then made ready, all before the first turn; the checks run it

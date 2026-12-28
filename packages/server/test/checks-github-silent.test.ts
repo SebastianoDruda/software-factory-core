@@ -67,7 +67,7 @@ async function checksWith(misses: Misses) {
     kept,
     activity,
     build: async () => {
-      staged.work.switch("build", true);
+      staged.work.switch("build", true, "by the test");
       await settled(staged.work);
     },
     later: async (minutes: number) => {

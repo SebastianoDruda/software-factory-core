@@ -33,6 +33,7 @@ export function placeNotes(
   drawNotes(doc as unknown as NoteDocument, {
     words: {
       new: t("sketch.notes.new", { label: "{label}" }),
+      here: t("sketch.notes.here", { label: "{label}" }),
       open: t("sketch.notes.open", { label: "{label}" }),
     },
     elapsed: Math.round(now - first),

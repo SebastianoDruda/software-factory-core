@@ -69,7 +69,7 @@ test("a stuck card in Building is in the Stuck box, and an answer starts it agai
     return "Done.\nSTATUS: done";
   });
   const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
+  work.switch("build", true, "by the test");
   await settled(work);
   assert.deepEqual(
     work.view().stuck?.map((one) => one.number),

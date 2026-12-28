@@ -3,7 +3,7 @@
 // that is neither a command nor a folder is said plainly instead of being
 // taken for a folder.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
@@ -26,10 +26,13 @@ import { PROTOTYPE_USAGE } from "./prototypes/command.ts";
 import { MISUSED, portOf, portProblem, readOptions } from "./command-line.ts";
 import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
+import { LOG_COMMAND } from "./log/command.ts";
+import { toWindow } from "./log/window.ts";
 import { rulesHere } from "./rules-command.ts";
 import { SERVER_USAGE, serverCommand } from "./server-service/command.ts";
 import { checkSizeHere } from "./size-check.ts";
-import { checkFormatHere, verifyHere, verifyPushed } from "./verify-command.ts";
+import { VERIFY_USAGE, verifyAnswer } from "./verify-answer.ts";
+import { checkFormatHere } from "./verify-command.ts";
 
 // What the factory starts with (bin/command.ts reads them again).
 const START_OPTIONS = {
@@ -117,13 +120,13 @@ software-factory check-docs --changed        the pages that name what your branc
   [
     "verify",
     {
-      usage: `software-factory verify [file…] [--pushed]   each product's verify command (with files: the products they are in;
-                                             --pushed: the ones a push changes, from git's pre-push input)`,
-      options: { pushed: { type: "boolean" } },
-      answer: (from, rest, out, values) =>
-        values.pushed === true
-          ? verifyPushed(from, readInput(), allKits, out)
-          : verifyHere(from, rest, allKits, out),
+      usage: VERIFY_USAGE,
+      options: {
+        pushed: { type: "boolean" },
+        near: { type: "boolean" },
+        long: { type: "boolean" },
+      },
+      answer: verifyAnswer,
     },
   ],
   [
@@ -142,6 +145,7 @@ software-factory check-docs --changed        the pages that name what your branc
       answer: (from, rest, out) => checkSizeHere(from, rest, out),
     },
   ],
+  ["log", LOG_COMMAND],
   [
     "upgrade",
     {
@@ -211,9 +215,7 @@ export const USAGE = [
 export async function topCommand(
   args: string[],
   from = process.cwd(),
-  out: Out = (line) => {
-    process.stdout.write(`${line}\n`);
-  },
+  out: Out = toWindow,
 ): Promise<number | null> {
   const [first] = parseArgs({
     args,
@@ -333,14 +335,4 @@ function appTokenHere(
   // Only the token, so a script can take it as it is.
   out(appToken(factory, renew, kept));
   return 0;
-}
-
-// What the command was given on its standard input (git's lines for a hook);
-// nothing when there is none.
-function readInput(): string {
-  try {
-    return readFileSync(0, "utf8");
-  } catch {
-    return "";
-  }
 }

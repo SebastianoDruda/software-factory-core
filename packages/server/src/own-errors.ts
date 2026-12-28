@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import { isTrial } from "./feedback/trial-board.ts";
 import type { Route } from "./http.ts";
+import { endedUnknown } from "./log/life.ts";
 import type { SignalsPlug } from "./plugs/signals.ts";
 import { isKobbleSource } from "./updates/running-kobble.ts";
 
@@ -225,6 +226,26 @@ const projectNames = (project: string): string[] => [
   ]),
 ];
 
+// The Kobble before this one ended without saying why: told once the
+// Signals are served.
+function tellEndedUnknown(
+  tell: (caught: Caught) => void,
+  afterMs = 5000,
+): NodeJS.Timeout | null {
+  if (!endedUnknown()) return null;
+  const timer = setTimeout(() => {
+    tell({
+      where: "server",
+      error: "Kobble ended without saying why",
+      page: null,
+      version: CORE_VERSION,
+      times: 1,
+    });
+  }, afterMs);
+  timer.unref();
+  return timer;
+}
+
 // A factory's part in it: the page's route, and the server's errors while
 // it runs. Only Kobble's own repository keeps any, and never a copy that
 // runs only to be tried.
@@ -233,6 +254,7 @@ export function ownErrorsOf(options: {
   signals: () => SignalsPlug | null;
   changed: () => void;
   env?: NodeJS.ProcessEnv;
+  tellAfterMs?: number;
 }): { routes: Record<string, Route>; close: () => void } {
   const env = options.env ?? process.env;
   const counts = () =>
@@ -268,6 +290,7 @@ export function ownErrorsOf(options: {
     });
   };
   keepers.add(fromServer);
+  const told = tellEndedUnknown(fromServer, options.tellAfterMs);
   return {
     routes: {
       "POST /api/kobble/own-error": async (body) => {
@@ -277,6 +300,7 @@ export function ownErrorsOf(options: {
       },
     },
     close: () => {
+      if (told) clearTimeout(told);
       keepers.delete(fromServer);
     },
   };

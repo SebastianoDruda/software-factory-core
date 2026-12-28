@@ -59,7 +59,7 @@ test("what was told is taken in at the next message, before its words are shown"
   assert.deepEqual(seen, ["text:Looking. ", "in:2", "text:Blue. "]);
   assert.equal(result.text, "Blue. ");
   assert.equal(result.latest, "Blue. ");
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("words told while it wrote its last words are taken in when it starts answering them", async () => {
@@ -87,7 +87,7 @@ test("words told while it wrote its last words are taken in when it starts answe
   assert.deepEqual(seen, ["text:The sea. ", "in:1", "text:The sky. "]);
   assert.equal(result.text, "The sea.\n\nThe sky.");
   assert.equal(result.latest, "The sky.");
-  warm.stop();
+  warm.stop("The test is done");
 });
 
 test("a turn nothing was told in has no latest answer", async () => {
@@ -104,5 +104,5 @@ test("a turn nothing was told in has no latest answer", async () => {
   hand.send({ type: "result", result: "Hello." });
   const result = await turn;
   assert.equal(result.latest, undefined);
-  warm.stop();
+  warm.stop("The test is done");
 });
