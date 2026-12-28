@@ -98,7 +98,9 @@ Each sentence or list item Doodle wrote shows under its answer as one small note
 line with its why and **Forget it**, which takes the line out and tells Doodle.
 With what they'll get, the remembered lines of the talk stand together in its
 box as **What I'll remember**, each with **Forget it** (`remembered.ts`). For a
-design page Doodle then also takes out the examples it added. A folder that stays here (asked whether it may be shared) and a file with a
+design page Doodle then also takes out the examples it added. A sentence split
+in two is listed only in its new part, and **Forget it** puts the old sentence
+in its place. A folder that stays here (asked whether it may be shared) and a file with a
 name or a key show there too. What was carried over from private notes, or
 changed on two computers, is only for information: it stands in Doodle's panel
 (`memory-panel.tsx`). A line waits until there is an answer to stand under.

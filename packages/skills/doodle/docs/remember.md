@@ -17,6 +17,7 @@ The shared memory is `factory/memory/`, listed in your prompt; its `README.md` s
 - The preference behind their words, never their wording or mood: one neutral sentence with why. “why is this so tiny, i keep missing it” becomes “What people tap is big enough to hit without aiming.”
 - A dislike shows a preference too: “i hate that pop-up” says “What people need to read is on the page itself, not in a window over it.”
 - When it isn't clear how far a wish goes, write it narrowly, or ask. Improve a similar line rather than add a second.
+- Each line says the whole thing by itself, also what its heading says: they read it alone, in the list of what you'll remember.
 - Never a name, a quote or anything about one person.
 - A rule binds everybody, so ask first, even when their words sound like one: “Shall I keep that as a rule for everybody?”, with the sentence. Write nothing under `rules/` until they say yes, then exactly that sentence.
 

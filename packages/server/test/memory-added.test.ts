@@ -33,6 +33,17 @@ test("new lines are said; headings and code are not; a line made better keeps th
   assert.deepEqual(addedLines(before, before), []);
 });
 
+test("a sentence split in two is news only in its new part, which brings the old one back", () => {
+  const old = "- Cancelling, removing or going back is a white button.";
+  const rest = "- Removing or going back is a white button.";
+  const news = "- Cancelling is a grey link.";
+  const before = new Map([[PATH, `${old}\n`]]);
+  assert.deepEqual(
+    addedLines(before, new Map([[PATH, `${rest}\n${news}\n`]])),
+    [{ path: PATH, line: news, was: old }],
+  );
+});
+
 test("a sentence a page wraps over lines is said and taken back whole", () => {
   const page =
     "# Button\n\n- One per page.\n- A grey link, everywhere,\n  also on phones.\n";

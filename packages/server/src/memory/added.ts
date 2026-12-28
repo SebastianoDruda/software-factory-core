@@ -39,6 +39,30 @@ function saying(text: string): Said[] {
 const wordsOf = (text: string): string[] =>
   saying(text).map((one) => one.words);
 
+const termsOf = (line: string): string[] =>
+  line.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+// Whether a line is what is left of one that stood there: nothing in it is new.
+function leftOf(line: string, old: string): boolean {
+  const there = new Set(termsOf(old));
+  const words = termsOf(line);
+  return words.length * 2 > there.size && words.every((one) => there.has(one));
+}
+
+// The lines a page now says that are news, and the one each replaced. A
+// sentence split in two (a case of it now goes another way) is news only in
+// its new part: the rest was said already, and taking that out would lose it.
+function newsOf(fresh: string[], gone: string[]) {
+  const [old, other] = gone;
+  // One for one is that line made better: Forget it brings the old one back.
+  if (old === undefined || other !== undefined)
+    return { lines: fresh, was: undefined };
+  if (fresh.length === 1) return { lines: fresh, was: old };
+  const news = fresh.filter((line) => !leftOf(line, old));
+  const split = news.length === 1 && news.length < fresh.length;
+  return split ? { lines: news, was: old } : { lines: fresh, was: undefined };
+}
+
 export function addedLines(before: Files, after: Files): Added[] {
   const added = [...after].flatMap(([path, text]) => {
     if (path === README_PATH) return [];
@@ -46,9 +70,8 @@ export function addedLines(before: Files, after: Files): Added[] {
     const has = wordsOf(text);
     const fresh = has.filter((line) => !had.includes(line));
     const gone = had.filter((line) => !has.includes(line));
-    // One for one is that line made better: Forget it brings the old one back.
-    const was = fresh.length === 1 && gone.length === 1 ? gone[0] : undefined;
-    return fresh.map((line) => ({ path, line, ...(was ? { was } : {}) }));
+    const { lines, was } = newsOf(fresh, gone);
+    return lines.map((line) => ({ path, line, ...(was ? { was } : {}) }));
   });
   return added.slice(0, MOST);
 }
