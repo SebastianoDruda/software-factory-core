@@ -19,7 +19,7 @@ import { writingMemory } from "../../memory/agents.ts";
 import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
-import { stillOpen } from "./asks.ts";
+import { stillOpen } from "./ask-words.ts";
 import { boardText } from "./board-things.ts";
 import { doodleInstructionFiles } from "./doodle-files.ts";
 import { planReading } from "./card.ts";
