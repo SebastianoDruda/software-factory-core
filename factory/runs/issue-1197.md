@@ -1,8 +1,6 @@
 # Doodle says when a card already covers the idea
 
-**Waiting: the built page's check cannot pass on this computer right now**
-
-It fails on "the microphone: its worklet hands over no sound". A bare page with none of Kobble's code, given only a pretend microphone, never gets it either: with Chrome 159 and with the test browser Chromium 143. This card changes nothing about the microphone or the check. The check passed on this card earlier today.
+**Ready.** The built page's check passes on this computer again, microphone included. I ran it here as you asked, and the tests near the change pass too. No code changed for this.
 
 **What is different**
 
