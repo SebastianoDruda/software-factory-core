@@ -28,6 +28,7 @@
 
 **What I'm unsure about**
 
+- **To try first:** main has since changed how Doodle talks (#1202: it answers what you say, and draws or asks when that helps). The two are merged, but the AI runs and pictures above are from before that. This last step had no running copy of the app, so I could not repeat them.
 - The AI varies. The column, as in "#48 (To do)", was often left out until the last wording. One run said "on your board" with no number. The last full, partial and signal runs gave number and column.
 - A finished card (named only when it did exactly this) was not tried.
 - One first turn stopped with "The conversation was closed", with many talks running at once. "Try again" worked. I did not find the cause.
