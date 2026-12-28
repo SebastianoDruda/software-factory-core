@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
@@ -9,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { KobbleStore } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import { demoAt } from "../../../scripts/demo-case/demo.ts";
 import { endInterrupted, makeCase } from "../../../scripts/demo-case/make.ts";
 import {
   endPretending,
@@ -89,6 +96,12 @@ test("no internet and a failing step: Claude ends that way until ended", () => {
   assert.equal(endPretending(project), true);
   assert.equal(claude().out, "real\n");
   assert.equal(endPretending(project), false);
+});
+
+test("a demo reached through a link is still the demo", async () => {
+  const link = join(parent, "linked");
+  symlinkSync(project, link);
+  assert.equal((await demoAt(link)).home, (await demoAt(project)).home);
 });
 
 test("a full disk: little room until ended", () => {

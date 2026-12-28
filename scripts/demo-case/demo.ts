@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -78,6 +79,11 @@ export function readMark(project: string): Mark | null {
 
 export type Demo = { project: string; home: string; mark: Mark };
 
+// Whether a path names that place: a folder reached through a link (macOS's
+// /var) is the same demo, however git or the board spells it.
+const samePlace = (named: string | undefined, place: string): boolean =>
+  named !== undefined && existsSync(named) && realpathSync(named) === place;
+
 // The demo project at `project`; refused when it is none, or when its code
 // would go anywhere but the made-up code host inside it.
 export async function demoAt(project: string): Promise<Demo> {
@@ -87,7 +93,7 @@ export async function demoAt(project: string): Promise<Demo> {
       `${project} is not a demo project, so nothing was changed. A case is made only in a demo, such as the one \`npm run acme\` starts.`,
     );
   if (!mark) throw refuse();
-  const home = join(project, ".git", "kobble-home.git");
+  const home = join(realpathSync(join(project, ".git")), "kobble-home.git");
   const board = readBoard(join(project, "factory")).local as
     LocalBoard | undefined;
   const origin = await run("git", [
@@ -97,6 +103,7 @@ export async function demoAt(project: string): Promise<Demo> {
     "--get",
     "remote.origin.url",
   ]).catch(() => "");
-  if (board?.home !== home || origin.trim() !== home) throw refuse();
+  if (![board?.home, origin.trim()].every((at) => samePlace(at, home)))
+    throw refuse();
   return { project, home, mark };
 }
