@@ -1,0 +1,69 @@
+# The same on Claude Code and on Codex
+
+[Knowledge base](../../index.md) · [Features](../index.md) · [Factory](index.md)
+
+**Type:** Reference · Answers: what can an agent do, and what is held back from it, on each of the two programs?
+
+Choosing Claude Code or Codex for a kobold changes how it thinks, not what it
+can do. What Claude Code gives is what counts, and one list makes both
+programs' settings (`packages/core/src/agents/rights.ts`).
+
+## What each agent has
+
+| Agent                                                                                       | Tools                                 | Writes                             |
+| ------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------- |
+| Sprocket                                                                                    | reads, a shell for looking            | the shared memory and design pages |
+| Doodle, the Expert                                                                          | reads, the web, a shell, its own copy | its copy, its branches             |
+| Bolt (also for Try it and fixes)                                                            | everything                            | its copy                           |
+| Sieve sorting, trying out, private notes                                                    | reads, no shell                       | the shared memory                  |
+| Parcel: how a project deploys                                                               | reads, no shell                       | nothing                            |
+| Mimic as a persona                                                                          | the browser only                      | nothing                            |
+| Looking back, matching posts, the version, a plan's check, the hand-off's text, house rules | none                                  | nothing                            |
+
+The Expert has Doodle's access in a copy of its own
+(`<project>-prototypes/<exploration>-expert`), made only when it needs one.
+
+## How each program holds it
+
+| What                                        | Claude Code                             | Codex                                                              |
+| ------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| Only the tools given                        | `--tools`                               | its shell, picture viewer, web search and helpers switched off     |
+| Reading without a shell                     | its Read, Grep and Glob tools           | a shell that sees only the project, without `.env`, and no network |
+| Internet and web search                     | its shell (judged) and web tools        | network in its sandbox, live web search                            |
+| Refused commands (`gh`, `git push`, a rule) | permission rules and a hook             | a hook before each command, with the same rules                    |
+| `.env` files and test keys                  | rules; in Doodle's shell, not there     | its sandbox: not there                                             |
+| Sign-ins for GitHub and SSH                 | in Doodle's shell, not there            | its sandbox: not there, for every agent                            |
+| Writing only where given                    | a hook; in Doodle's shell, the computer | its sandbox                                                        |
+| The note after writing in the memory        | a hook                                  | words put into the turn                                            |
+| What was refused                            | the result's list                       | the hook's refusals                                                |
+| What it does now                            | the file or command                     | the same words                                                     |
+
+Codex's sandbox holds also inside a script. On Claude Code only Doodle's and
+the Expert's own shell does (Linux with `bubblewrap`); elsewhere its rules
+read the command's words and auto mode judges the rest, so a script can read
+what a rule names and push.
+
+## What is different
+
+- **Bolt's commands cannot start rootless containers on Codex** (Linux,
+  Podman): the sandbox allows no new permissions. The choosing page says so.
+  Docker's daemon and test databases work.
+- A Codex Bolt cannot sign in to GitHub itself, so `software-factory card
+list`, `show` and `new` run through Kobble (`server/src/cards/door.ts`).
+- A commit in a copy prints that it cannot lock `packed-refs`; it is made.
+- On Windows Bolt's Codex has no sandbox, as before; the hook still refuses.
+
+## A Codex that knows other settings
+
+Codex ignores a setting it does not know. So each shape of settings is first
+tried strictly, in an empty Codex home; an unknown setting, a limit Codex
+says it leaves out, or a hook it does not list stops the run with words that
+say to update Codex (`codex-check.ts`).
+
+## For agents
+
+| What                               | Where                                    |
+| ---------------------------------- | ---------------------------------------- |
+| The list                           | `packages/core/src/agents/rights.ts`     |
+| Codex's sandbox, switches and hook | `codex-limits.ts`, `codex-hooks.ts`      |
+| The test that compares the two     | `packages/core/test/same-rights.test.ts` |

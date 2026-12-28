@@ -165,7 +165,10 @@ function builderPlaces(cwd: string, paths: string[]): Files {
   const main = mainOf(cwd);
   return {
     ...(main === resolve(cwd) ? {} : entries(present([main]), "read")),
-    ...entries([...paths, homedir(), ...present(["/var/tmp"])], "write"),
+    ...entries(
+      [...paths, homedir(), ...present(["/var/tmp", runtimeFolder()])],
+      "write",
+    ),
     ...entries(
       present([
         join(kobbleHome(), "shells"),
@@ -188,15 +191,17 @@ function ownPlaces(shell: OwnShell): Files {
   };
 }
 
+// The person's runtime folder, where containers without root keep their state.
+const runtimeFolder = () => `/run/user/${String(userInfo().uid)}`;
+
 // Sockets that reach programs outside, which would act for the agent.
 function sockets(full: boolean): string[] {
   if (!full)
     return ["/run/user", "/run/dbus", "/run/docker.sock", "/run/podman"];
   // The builder keeps what runs containers, as with Claude Code.
-  const own = `/run/user/${String(userInfo().uid)}`;
   return [
     ...["bus", "keyring", "gnupg", "gcr", "ssh-agent.socket"].map(
-      (name) => `${own}/${name}`,
+      (name) => `${runtimeFolder()}/${name}`,
     ),
     process.env.SSH_AUTH_SOCK ?? "",
   ];

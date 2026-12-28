@@ -1,24 +1,13 @@
 // One app-server thread and turn, with the same session key Kobble uses for
 // the corresponding conversation.
 
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
-import { dirname, join } from "node:path";
-
-import { generalRoot, kobbleHome } from "../projects/home.ts";
-
 import type { ClaudeResult, Refusal } from "./events.ts";
 import { CodexAppServer, type Wire } from "./codex-app-server.ts";
 import { checkSettings } from "./codex-check.ts";
 import { changedFiles, refusalOf, stepsOf } from "./codex-events.ts";
 import { type CodexLimits, codexLimits, PROFILE } from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
+import { storedThread, storeThread } from "./codex-threads.ts";
 import { hookTrust } from "./codex-hooks.ts";
 import { REFUSED_NOTE } from "./own-folder.ts";
 import { within, writtenInPlaces } from "./written-places.ts";
@@ -131,8 +120,10 @@ function turnWith(
       const one = refusalOf(message.params?.run);
       if (one) refused.push(one);
     }
-    if (message.method === "item/completed")
+    if (message.method === "item/completed") {
       written(server, active, options, message.params?.item);
+      tell(options, message.params?.item, "completed");
+    }
     output.text = hear(message, output.text, active, options, finish);
   });
   const started = beginTurn(server, threadId, limits, options).then(
@@ -153,6 +144,18 @@ function turnWith(
       unlisten();
       if (timer) clearTimeout(timer);
     });
+}
+
+// What it does now, when it starts; a search of the web once it is done, as
+// only then Codex says what it looked for.
+function tell(
+  options: RunOptions,
+  item: unknown,
+  when: "started" | "completed",
+): void {
+  const search = (item as { type?: string } | null)?.type === "webSearch";
+  if (search !== (when === "completed")) return;
+  for (const line of stepsOf(item, options.cwd)) options.onActivity(line);
 }
 
 // Told right after it wrote one of the places it is given, as Claude Code's
@@ -212,9 +215,7 @@ function hear(
   }
   if (message.method === "item/agentMessage/delta")
     writing = streamText(params.delta, writing, options.onText);
-  if (message.method === "item/started")
-    for (const line of stepsOf(params.item, options.cwd))
-      options.onActivity(line);
+  if (message.method === "item/started") tell(options, params.item, "started");
   if (message.method === "turn/completed")
     finish(turnResult(params.turn, writing, active.threadId));
   return writing;
@@ -282,40 +283,6 @@ function promptFor(options: RunOptions): string {
   return rules.length
     ? `${rules.join("\n\n")}\n\n${options.prompt}`
     : options.prompt;
-}
-
-function storedThread(
-  session: string,
-  env: RunOptions["env"],
-): string | undefined {
-  const path = threadFile(session, env);
-  if (!existsSync(path)) return undefined;
-  try {
-    const saved = JSON.parse(readFileSync(path, "utf8")) as {
-      threadId?: unknown;
-    };
-    return typeof saved.threadId === "string" ? saved.threadId : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function storeThread(
-  session: string,
-  threadId: string,
-  env: RunOptions["env"],
-): void {
-  const path = threadFile(session, env);
-  mkdirSync(dirname(path), { recursive: true });
-  const temp = `${path}.${process.pid}.tmp`;
-  writeFileSync(temp, JSON.stringify({ threadId }), { mode: 0o600 });
-  renameSync(temp, path);
-}
-
-function threadFile(session: string, env: RunOptions["env"]): string {
-  const key = createHash("sha256").update(session).digest("hex");
-  const root = generalRoot(kobbleHome({ ...process.env, ...env }));
-  return join(root, "settings", "codex-sessions", `${key}.json`);
 }
 
 function failure(error: unknown): ClaudeResult {

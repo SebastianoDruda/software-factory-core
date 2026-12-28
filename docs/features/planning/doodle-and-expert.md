@@ -41,7 +41,8 @@ works; only a person sends or drops.
 
 ## The Expert
 
-A member of the talk, in its violet box. It reads and changes nothing, and it
+A member of the talk, in its violet box. It may try things in a copy of its own,
+with Doodle's access, changes nothing the team looks at, and it
 never posts a message with buttons of its own
 ([decision 1177](../../decisions/1177-the-expert-asks-one-question-at-a-time.md)).
 It looks:
