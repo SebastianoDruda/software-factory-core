@@ -5,10 +5,11 @@
 // cut off. With 32 GB two run at once, with 16 one.
 
 import { spawnSync } from "node:child_process";
-import { freemem, totalmem } from "node:os";
+import { totalmem } from "node:os";
 import { dirname, join } from "node:path";
 
 import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
+import { availableMemory } from "../packages/core/src/products/free-memory.ts";
 import { runBehind } from "../packages/core/src/run-behind.ts";
 
 const GB = 2 ** 30;
@@ -26,7 +27,7 @@ const said = setTimeout(() => {
 const giveBack = await takeCore(join(dirname(coresFolder()), "lint"), {
   slots: Math.max(1, Math.round((totalmem() - KEPT) / EACH) - 1),
   // Beside another, only when it fits in what is free now.
-  free: () => freemem() - EACH,
+  free: () => availableMemory() - EACH,
   pollMs: 500,
 });
 clearTimeout(said);

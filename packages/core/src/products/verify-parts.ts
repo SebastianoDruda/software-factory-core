@@ -10,6 +10,7 @@ import { z } from "zod";
 // tests near a change.
 export { coresFolder, holdCheck, sharedWorkers, takeCore } from "./cores.ts";
 export { coreSlots } from "./cores.ts";
+export { availableMemory, macAvailable } from "./free-memory.ts";
 export { isTestFile, nearTests, type Tree } from "./near-tests.ts";
 
 const partSchema = z.object({

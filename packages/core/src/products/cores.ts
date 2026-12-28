@@ -15,8 +15,10 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { availableParallelism, freemem, homedir, totalmem } from "node:os";
+import { availableParallelism, homedir, totalmem } from "node:os";
 import { join } from "node:path";
+
+import { availableMemory } from "./free-memory.ts";
 
 const GB = 2 ** 30;
 // Memory kept for the computer and its browsers, and what one test file
@@ -76,7 +78,11 @@ export type CoreOptions = {
 // Waits for a permit; how to give it back.
 export async function takeCore(
   folder: string,
-  { slots = coreSlots(), free = freemem, pollMs = 100 }: CoreOptions = {},
+  {
+    slots = coreSlots(),
+    free = availableMemory,
+    pollMs = 100,
+  }: CoreOptions = {},
 ): Promise<() => void> {
   mkdirSync(folder, { recursive: true });
   for (;;) {
@@ -98,6 +104,8 @@ function tryTake(
     join(folder, `core-${String(at)}`),
   );
   const held = files.filter(isHeld);
+  // Memory is asked only when a core is open: on macOS that starts a program.
+  if (held.length === files.length) return null;
   if (held.length > 0 && free() < LOW_MEMORY) return null;
   for (const file of files) {
     if (held.includes(file)) continue;
