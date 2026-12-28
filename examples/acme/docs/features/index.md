@@ -1,6 +1,6 @@
 # Features
 
-[Knowledge base](../../index.md) · [Reference](../index.md)
+[Knowledge base](../index.md)
 
 **Type:** Index · Answers: which page describes the feature I am working on?
 

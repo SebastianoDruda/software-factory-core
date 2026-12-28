@@ -1,6 +1,6 @@
 # Lessons
 
-[Knowledge base](../../index.md) · [Reference](../index.md)
+[Knowledge base](../index.md)
 
 **Type:** Index · Answers: which traps should I know about before I start?
 

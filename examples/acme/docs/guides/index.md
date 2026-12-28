@@ -1,4 +1,4 @@
-# How-to guides
+# Guides
 
 [Knowledge base](../index.md)
 
