@@ -6,7 +6,7 @@ import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
 
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
 import { Refused } from "../refused.ts";
-import { SHOWN, toolOf } from "./kept-steps.ts";
+import { type KeptSteps, SHOWN, toolOf } from "./kept-steps.ts";
 import { move, removeCard, writeCard } from "./map.ts";
 import { COACH_HEADER } from "./setup-tools.ts";
 
@@ -126,4 +126,16 @@ export function toolServer(
   return {
     mcp: { name: "setup", url, headers: { [COACH_HEADER]: token } },
   };
+}
+
+// What the turn's answer was, to keep: nothing when it failed.
+export function replyOf(
+  result: ClaudeResult,
+  stopped: boolean,
+  soFar: string,
+  kept: KeptSteps | null,
+): string {
+  if (!result.ok && !stopped) return "";
+  const latest = result.latest ?? result.text;
+  return (stopped ? soFar : (kept?.answer(latest) ?? latest)).trim();
 }

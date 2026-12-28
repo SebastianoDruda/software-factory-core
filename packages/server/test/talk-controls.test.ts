@@ -235,6 +235,13 @@ test("Stop while a turn is getting ready ends it before it starts", async () => 
   assert.deepEqual(held.prompts, []);
   assert.equal(talk.working, false);
   assert.equal(talk.problem, null);
+
+  // The words stand in the chat: the next turn reads them too.
+  const next = talk.answer(talk.heard("Go on") ?? "", undefined, RIGHTS);
+  await new Promise(setImmediate);
+  held.end("Understood.");
+  assert.equal(await next, true);
+  assert.match(String(held.prompts[0]), /^An idea\n\nGo on/);
 });
 
 test("why a turn failed ends with one full stop", () => {
