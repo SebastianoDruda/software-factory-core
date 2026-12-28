@@ -1,5 +1,9 @@
 # Doodle says when a card already covers the idea
 
+**Waiting: the built page's check cannot pass on this computer right now**
+
+It fails on "the microphone: its worklet hands over no sound". A bare page with none of Kobble's code, given only a pretend microphone, never gets it either: with Chrome 159 and with the test browser Chromium 143. This card changes nothing about the microphone or the check. The check passed on this card earlier today.
+
 **What is different**
 
 - Before it draws or asks anything, Doodle looks at the team's cards. If one covers the idea, it names the card and what is missing, then asks how to go on.
@@ -19,7 +23,7 @@
 - [x] An idea a card covers fully: the card is named before any drawing or plan
 - [x] Covered in part: the card and the missing piece are named
 - [x] Only near: named in one sentence
-  It did so in both talks on the newest main (#914 beside bank transfer, #915 beside catalogue search). An earlier run missed one near card, so it may not happen every time.
+  It did so in both talks on the newer main (#914 beside bank transfer, #915 beside catalogue search). An earlier run missed one near card, so it may not happen every time.
 - [x] No card: none invented, nothing said about cards
 - [x] From a signal whose group has a card: named in the first answer
 - [x] "There is already a ticket for this": found a card made a minute earlier and named it
@@ -27,7 +31,7 @@
 - [ ] With Codex
   Not tried: Codex is not signed in for the copy. The tool is served the same way as Doodle's other tools.
 
-The full, from-Signals, no-card and said-later talks were run before the latest merges of main. The partly covered, near and finished cases were run on the newest one.
+The full, from-Signals, no-card and said-later talks were run before later merges of main.
 
 **How long the look takes:** about 5 seconds on this project's real GitHub board. This is estimated: the `card list` command took 14 s, of which about 8.5 s was starting the command. On the demo's local board it is instant. First answers with a question and no drawing took about half a minute. I did not time them without the look.
 
@@ -37,7 +41,5 @@ The full, from-Signals, no-card and said-later talks were run before the latest 
 - One earlier first turn stopped with "The conversation was closed", with many talks running at once. "Try again" worked. I did not find the cause.
 - A team with its own `factory/doodle/SKILL.md` gets the tool but not the new lines.
 - An older Kobble refuses an `exploration.json` that holds the new field `foundCard`.
-
-**Checks on the newest main:** the tests near the change, types, lint, format and the docs-follow check pass. All tests run before the merge.
 
 **Left in the demo project:** made-up explorations from the tries. The builder was not switched on. The made-up board stood in for GitHub.
