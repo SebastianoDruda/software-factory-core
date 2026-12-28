@@ -71,6 +71,11 @@ function AgentSettings({
         provider={provider}
         update={update}
       />
+      {agent === "builder" && provider === "codex" && (
+        <p className="text-xs text-muted-foreground">
+          {t("settings.models.codexBuilderContainers")}
+        </p>
+      )}
       {selectedProvider && (
         <ModelTiles
           agent={agent}

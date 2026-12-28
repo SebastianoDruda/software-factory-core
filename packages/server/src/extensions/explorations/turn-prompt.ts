@@ -118,6 +118,21 @@ export function rightsFor(
   on: { root: string; project: string; exploration: string },
   holds: boolean = shellHolds(),
 ): TurnRights {
+  return {
+    agent: "explorer",
+    model: makerModel(on.root),
+    effort: makerEffort(on.root),
+    timeLimitMs: BUILD_WITHIN_MS,
+    ...workAccess(on, holds),
+  };
+}
+
+// What an agent that works in a copy of its own may reach: Doodle, and the
+// Expert, who has the same, in another copy.
+export function workAccess(
+  on: { project: string; exploration: string },
+  holds: boolean = shellHolds(),
+) {
   const copies = copiesFolder(on.project, on.exploration);
   mkdirSync(copies, { recursive: true });
   const secrets = [
@@ -127,13 +142,9 @@ export function rightsFor(
     ...envFileCommands(),
   ];
   return {
-    agent: "explorer",
     readOnly: true,
     tools: [...READING, "Edit", "Write", "Bash"],
     editFolder: copies,
-    model: makerModel(on.root),
-    effort: makerEffort(on.root),
-    timeLimitMs: BUILD_WITHIN_MS,
     ...(holds
       ? { shell: ownShell(on, copies), deny: secrets }
       : {

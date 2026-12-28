@@ -55,6 +55,16 @@
   limits; Doodle on Codex still made a prototype in the page that opened and
   worked. A fake app-server cannot show any of this: try it with the real Codex
   ([card 739](../../../factory/runs/issue-739-codex-doodle.md)).
+- **A person's "always allow" rule runs a command outside Codex's sandbox**,
+  unless the profile hides at least one thing. So every profile hides a folder
+  of Kobble's own.
+- **Codex keeps a worktree's git folder read-only**, also under a folder it
+  writes, unless that folder is named; a name that is not there yet may be
+  named too (`codex-worktrees.ts`). Without it no commit in a copy.
+- **What a Codex session has can be seen without its AI.** Point a throwaway
+  `CODEX_HOME` with a made-up key at a small server of your own
+  (`openai_base_url`): it shows the tools offered, and can call each one. New
+  models put them in an `additional_tools` item, inside one `exec` tool.
 - **Codex also loads the computer's own connected tools.** A factory session
   showed tools set up for Codex on that computer, although the factory's
   arguments ask for `mcp_servers={}`. Do not count on a Codex session having

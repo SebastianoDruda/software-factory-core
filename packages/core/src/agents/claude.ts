@@ -8,24 +8,7 @@ import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
 import { REFUSED_NOTE } from "./own-folder.ts";
 import { type OwnShell, shellLimits } from "./own-shell.ts";
-
-// What no agent may do. The factory's programs own every GitHub write, so it
-// may not push or use gh.
-const DISALLOWED = [
-  "Bash(gh *)",
-  "Bash(gh)",
-  "Bash(git push *)",
-  "Bash(git push)",
-  // Also with the folder named first (`git -C <folder> push`).
-  "Bash(git -C * push *)",
-  "Bash(git -C * push)",
-  "PowerShell(gh *)",
-  "PowerShell(git push *)",
-  // The test accounts' keys the owner set up for trying (the server's
-  // trial-values.ts): the products read them, no agent does.
-  "Read(~/.software-factory/trying/**)",
-];
-const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
+import { DISALLOWED, READ_ONLY } from "./rights.ts";
 
 // What every agent may run without Claude Code's auto mode judging it:
 // reading the board's cards, which its guides ask for. Its judge refused a
@@ -133,7 +116,8 @@ export type RunOptions = {
   // The folder that is the agent's own to work in (its copy): auto mode and
   // the agent are told so (own-folder.ts).
   ownFolder?: string;
-  // Codex only: run without its workspace or network sandbox, from cwd.
+  // Codex only: the builder's freedom. It writes the home folder and has the
+  // network, and still gets no sign-in, test key or push (codex-limits.ts).
   codexFullAccess?: boolean;
 };
 

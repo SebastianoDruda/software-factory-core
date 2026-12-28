@@ -11,11 +11,11 @@ import { join } from "node:path";
 
 const FOLDER = join(tmpdir(), "software-factory-instructions");
 
-export function instructionsFile(text: string): string {
+export function instructionsFile(text: string, folder = FOLDER): string {
   const name = createHash("sha256").update(text).digest("hex").slice(0, 32);
-  const file = join(FOLDER, `${name}.md`);
+  const file = join(folder, `${name}.md`);
   if (existsSync(file)) return file;
-  mkdirSync(FOLDER, { recursive: true });
+  mkdirSync(folder, { recursive: true });
   // Written whole under a passing name first, so a turn that starts at the
   // same moment never reads half of it.
   const passing = `${file}.${process.pid}.tmp`;

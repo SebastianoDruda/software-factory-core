@@ -5,8 +5,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
 import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
-import { pictureHook } from "./claude-settings.ts";
-import { usesRestrictedPermissions } from "./codex-limits.ts";
+import { hooksOf } from "./codex-hooks.ts";
 import { runBehind } from "../run-behind.ts";
 
 export type Wire = {
@@ -66,15 +65,20 @@ export class CodexAppServer {
   static async start(
     executable: string,
     options?: RunOptions,
+    // A check that every setting is one it knows (codex-check.ts): no
+    // conversation, so nothing in the log.
+    { strict = false } = {},
   ): Promise<CodexAppServer> {
-    const child = spawn(executable, argsFor(options), {
+    const args = argsFor(options);
+    if (strict) args.splice(1, 0, "--strict-config");
+    const child = spawn(executable, args, {
       ...(options ? { cwd: options.cwd } : {}),
       stdio: ["pipe", "pipe", "pipe"],
       env: { ...process.env, ...options?.env },
     });
     runBehind(child.pid);
     const server = new CodexAppServer(child);
-    if (options) {
+    if (options && !strict) {
       server.where = whereOf(options.cwd);
       logEvent({
         what: "agent.begun",
@@ -89,9 +93,8 @@ export class CodexAppServer {
           title: "Software Factory",
           version: "0.1.0",
         },
-        ...(usesRestrictedPermissions(options)
-          ? { capabilities: { experimentalApi: true } }
-          : {}),
+        // Its permission profiles are not settled yet.
+        ...(options ? { capabilities: { experimentalApi: true } } : {}),
       });
       server.notify("initialized", {});
       return server;
@@ -166,12 +169,14 @@ function argsFor(options?: RunOptions): string[] {
       )
     : [];
   for (const server of servers) args.push("--config", mcpConfig(server));
-  const picture = options ? pictureHook(options) : null;
-  if (picture)
-    args.push(
-      "--config",
-      `hooks.PreToolUse=[{ matcher = "^view_image$", hooks = [{ type = "command", command = ${toml(picture.command)}, timeout = ${String(picture.timeout)} }] }]`,
+  const hooks = options ? hooksOf(options) : [];
+  if (hooks.length > 0) {
+    const entries = hooks.map(
+      ({ matcher, command, timeout }) =>
+        `{ matcher = ${toml(matcher)}, hooks = [{ type = "command", command = ${toml(command)}, timeout = ${String(timeout)} }] }`,
     );
+    args.push("--config", `hooks.PreToolUse=[${entries.join(", ")}]`);
+  }
   return args;
 }
 

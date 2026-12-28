@@ -73,6 +73,7 @@
     "defaultModel": "Provider default",
     "defaultDescription": "Let the provider choose its default model.",
     "available": "Available for this account",
+    "codexBuilderContainers": "On Linux with Codex, Bolt's commands cannot start rootless (Podman) containers. Test databases still work.",
     "noCodexModels": "No Codex models were returned. Sign in with Codex, then reopen Settings.",
     "providers": {
       "claude": "Claude Code",

@@ -1,5 +1,5 @@
-// The Expert's one way to look: it reads, in a conversation of its own that
-// changes nothing, and returns what it found. It never posts: what is told to
+// The Expert's one way to look: in a conversation of its own that changes
+// nothing of the project, and returns what it found. It never posts: what is told to
 // the team, and when, is for who asked (expert.ts). Everything that makes it
 // look calls this.
 
@@ -16,11 +16,11 @@ import {
   expertGuide,
   expertPrompt,
   lastJson,
-  LOOK_RIGHTS,
   type Moment,
 } from "./expert-prompt.ts";
 import { namesALetter } from "./expert-rules.ts";
 import { expertRun } from "./expert-run.ts";
+import { copiesFolder, workAccess } from "./turn-prompt.ts";
 
 export type ReviewOn = {
   claude: Claude;
@@ -100,15 +100,28 @@ export function reviewProblem(text: string, moment: Moment): string | null {
     : null;
 }
 
+const tryingIn = (folder: string, exploration: string) =>
+  [
+    "## Trying something",
+    `Your copy goes into \`${folder}\`, and only when you need one: \`git worktree add -b factory/${exploration}/try ${folder}/try\` (it is there already when you made it before).`,
+    "The project and the others' copies you only read.",
+  ].join("\n");
+
 export async function review(
   on: ReviewOn,
   asked: { id: string; moment: Moment },
 ): Promise<Review> {
   const { id, moment } = asked;
   const started = Date.now();
+  // Doodle's rights in a copy of its own: what it tries changes nothing
+  // Doodle or the team looks at. Nothing is made until it needs a copy.
+  const exploration = `${id}-expert`;
   const run = expertRun(on, {
-    rights: LOOK_RIGHTS,
-    instructions: expertGuide(on.root),
+    rights: workAccess({ project: on.project, exploration }),
+    instructions: [
+      expertGuide(on.root),
+      tryingIn(copiesFolder(on.project, exploration), exploration),
+    ].join("\n\n"),
     timeLimitMs: TIME_LIMIT_MS,
   });
   const prompt = expertPrompt(on, id, moment);

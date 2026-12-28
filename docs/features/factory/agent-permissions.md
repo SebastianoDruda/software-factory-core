@@ -7,6 +7,8 @@
 Every Claude Code session of the factory runs in auto mode: a judge reads each
 command that no rule settles.
 
+The same holds on Codex: see [both programs](claude-code-and-codex.md).
+
 ## Its own folder
 
 Bolt, Mimic and Doodle each work in a folder of their own (the card's copy, or
@@ -33,9 +35,9 @@ not start, and these two, which a hook judges before the command runs
 The hook reads what agents write; it is not a wall against a command made to
 get round it (a script file that sleeps, say).
 
-## Doodle's own shell
+## Doodle's and the Expert's own shell
 
-On Linux with `bubblewrap`, Doodle's commands are not judged at all: any
+On Linux with `bubblewrap`, Doodle's and the Expert's commands are not judged at all: any
 command runs, pauses too, and the computer holds what must not happen
 ([decision 1198](../../decisions/1198-doodle-works-in-its-copy-like-any-coding-agent.md)).
 It writes only its copies, its branches, the shared memory, and a `/tmp` and
@@ -59,7 +61,7 @@ are ever removed.
 When none can be started (no Docker, the kind cannot be told, it does not
 answer), the agent tests another way and Kobble puts a line on the card's
 page: the database part was not tested. A later step that gets one takes the
-line off. Codex sessions get the tool too, without the hook.
+line off. Codex sessions get the tool too, and the hook.
 
 ## For agents
 

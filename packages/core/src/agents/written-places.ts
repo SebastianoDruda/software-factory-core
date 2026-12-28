@@ -1,0 +1,28 @@
+// The places an agent that only reads is given to write (its shared memory,
+// say): whether a file is in one, and what happens after it wrote there. The
+// same for Claude Code (write-guard.ts) and Codex (codex-run.ts).
+
+import { existsSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { basename, dirname, join, resolve, sep } from "node:path";
+
+// The path with every link on it followed, also for a file not there yet.
+function real(path: string): string {
+  if (existsSync(path)) return realpathSync(path);
+  const parent = dirname(path);
+  return parent === path ? path : join(real(parent), basename(path));
+}
+
+export function within(places: string[], file: string): boolean {
+  const written = real(resolve(file));
+  return places.some((place) => {
+    const at = real(resolve(place));
+    return written === at || written.startsWith(at + sep);
+  });
+}
+
+// A file emptied to take it out goes.
+export function writtenInPlaces(files: string[]): void {
+  for (const file of files)
+    if (existsSync(file) && readFileSync(file, "utf8").trim() === "")
+      rmSync(file);
+}

@@ -11,6 +11,7 @@ import {
 import { allKits } from "@software-factory/kits";
 
 import { cardCommand, cardsHere } from "../src/cards/command.ts";
+import { askDoor, CARD_DOOR } from "../src/cards/door.ts";
 import { kobbleCommand } from "../src/owner/command.ts";
 import { prototypeCommand } from "../src/prototypes/command.ts";
 import { topCommand } from "../src/top-commands.ts";
@@ -23,7 +24,14 @@ import { toWindow } from "../src/log/window.ts";
 const modules = [...KOBBLE_MODULES, ...addOnModules()];
 const extensions = modules.map((module) => module.extension);
 
-// The board's cards, for the coding agents: answered here, then done.
+// The board's cards, for the coding agents: answered here, then done. A
+// builder that cannot sign in to GitHub asks Kobble (cards/door.ts).
+if (process.argv[2] === "card" && process.env[CARD_DOOR])
+  process.exit(
+    await askDoor(process.env[CARD_DOOR], process.argv.slice(3), (line) =>
+      process.stdout.write(`${line}\n`),
+    ),
+  );
 if (process.argv[2] === "card") {
   const claude = new WarmClaude(process.env.CLAUDE_PATH ?? "claude");
   const code = await cardCommand(
