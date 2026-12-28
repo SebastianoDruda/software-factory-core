@@ -51,6 +51,20 @@ test("pages are found in the usual places: design pages, ui/ and brand/", () => 
   ]);
 });
 
+test("the whole design/ folder is found, at every depth", () => {
+  const folder = project({
+    "docs/design/index.md": "# Design",
+    "docs/design/components/button.md": "# Button",
+    "docs/design/brand/logo.md": "# Logo",
+    "docs/features/orders.md": "# Orders",
+  });
+  assert.deepEqual(findDesignPages(folder), [
+    "docs/design/index.md",
+    "docs/design/brand/logo.md",
+    "docs/design/components/button.md",
+  ]);
+});
+
 test("a project without such pages finds none", () => {
   assert.deepEqual(findDesignPages(project({ "docs/index.md": "# Hi" })), []);
   assert.deepEqual(findDesignPages(project({})), []);

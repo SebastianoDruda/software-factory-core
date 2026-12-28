@@ -41,9 +41,7 @@ test("the upgrade gives a knowledge base the pages of its shape it lacks, and ov
   const migrated = knowledgeShape(join(folder, "factory"));
   assert.match(migrated.done[0] ?? "", /docs\/decisions\/index\.md/);
   assert.equal(migrated.left.length, 1);
-  assert.ok(
-    existsSync(join(folder, "docs", "reference", "lessons", "index.md")),
-  );
+  assert.ok(existsSync(join(folder, "docs", "lessons", "index.md")));
   // Already in shape, or no docs/ yet: nothing to do.
   assert.deepEqual(knowledgeShape(join(folder, "factory")), {
     done: [],
@@ -59,7 +57,7 @@ test("the upgrade gives a knowledge base the pages of its shape it lacks, and ov
 test("the builder's checks fail a knowledge base out of shape, and pass one in shape", async () => {
   assert.match(
     await knowledgeReport(project({ "index.md": INDEX })),
-    /### The knowledge base \(docs\/\)[\s\S]*docs\/how-to\/index\.md: Missing page/,
+    /### The knowledge base \(docs\/\)[\s\S]*docs\/guides\/index\.md: Missing page/,
   );
   assert.equal(await knowledgeReport(project("template")), "");
   // No knowledge base yet: the upgrade brings it, not this check.

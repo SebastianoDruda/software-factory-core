@@ -24,6 +24,7 @@ a card, take the pull request's number, or make a card first. The list in
 \`decisions/index.md\` is written by \`${LIST_COMMAND}\`, never
 by hand.`;
 
+// Where the page was in this release; a later one moves it.
 const PAGE = "how-to/maintain-the-knowledge-base.md";
 // The paragraph about decision records on that page, up to its blank line.
 const ABOUT_RECORDS = /^A decision record has [\s\S]*?(?=\n\n|\n?$)/m;

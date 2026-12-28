@@ -20,7 +20,7 @@ import { examplesIn } from "../src/lib/docs-blocks.ts";
 
 const DASHBOARD = fileURLToPath(new URL("..", import.meta.url));
 const DOCS = resolve(DASHBOARD, "../../docs");
-const PARTS = /^reference\/ui\/(components|patterns|foundations)\//;
+const PARTS = /^design\/(components|patterns|foundations)\//;
 
 const pages = designPages();
 const drawn = pages.filter((page) => PARTS.test(page.path));
@@ -74,7 +74,7 @@ test("every example fits the parts it is made of", () => {
 test("an example that no longer fits its part is found", () => {
   const broken = [
     {
-      path: "reference/ui/components/x",
+      path: "design/components/x",
       file: "x.md",
       markdown:
         '```tsx example: Old\n<Button variant="outline" />\n```\n\n```tsx example: Older\n<Button size="pill" />\n```\n\n```tsx not: Gone\n<NoSuchPart />\n```\n',
@@ -122,7 +122,7 @@ test("every example draws", async () => {
       assert.ok(html.length > 0, `${page.path}: draws nothing\n${code}`);
     }
   const usage = made.usage as Record<string, { total: number }>;
-  assert.ok((usage["reference/ui/components/button"]?.total ?? 0) > 50);
+  assert.ok((usage["design/components/button"]?.total ?? 0) > 50);
 });
 
 function markdownIn(folder: string): string[] {

@@ -22,7 +22,7 @@ export type DesignPage = { path: string; file: string; markdown: string };
 
 // Every page of the design guide, by its path in docs/ without ".md".
 export function designPages(docs: string = DOCS): DesignPage[] {
-  return filesUnder(join(docs, "reference/ui"), /\.md$/).map((file) => ({
+  return filesUnder(join(docs, "design"), /\.md$/).map((file) => ({
     file,
     path: relative(docs, file).split(sep).join("/").replace(/\.md$/, ""),
     markdown: readFileSync(file, "utf8"),
@@ -111,7 +111,7 @@ export function usageOf(pages: DesignPage[]): Record<string, Usage> {
     .filter((file) => !/[\\/]docs-(scope|live)\.tsx$/.test(file))
     .map((file) => ({ file, code: readFileSync(file, "utf8") }));
   const found = pages
-    .filter((page) => page.path.startsWith("reference/ui/components/"))
+    .filter((page) => page.path.startsWith("design/components/"))
     .flatMap((page) => {
       const see = /\*\*See:\*\*[^`]*`([^`]+)`/.exec(page.markdown)?.[1];
       if (!see) return [];
@@ -152,7 +152,7 @@ export function docsExamples(): Plugin {
       return { code: built.code, map: null };
     },
     handleHotUpdate({ file, server }) {
-      if (!file.startsWith(join(DOCS, "reference/ui"))) return;
+      if (!file.startsWith(join(DOCS, "design"))) return;
       const module = server.moduleGraph.getModuleById(RESOLVED);
       if (module) server.moduleGraph.invalidateModule(module);
       server.ws.send({ type: "full-reload" });

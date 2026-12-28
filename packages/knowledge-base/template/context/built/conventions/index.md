@@ -1,6 +1,6 @@
 # Conventions
 
-[Knowledge base](../../index.md) · [Reference](../index.md)
+[Knowledge base](../../index.md) · [How it's built](../index.md)
 
 **Type:** Index · Answers: how is each kind of product built here?
 

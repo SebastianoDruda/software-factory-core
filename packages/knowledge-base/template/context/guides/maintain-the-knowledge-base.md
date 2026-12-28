@@ -1,45 +1,49 @@
 # Maintaining the knowledge base
 
-[Knowledge base](../index.md) · [How-to guides](index.md)
+[Knowledge base](../index.md) · [Guides](index.md)
 
 **Type:** How-to · Answers: where does a fact go, and how is a page written?
 
-The knowledge base follows [Diátaxis](https://diataxis.fr): every page is one
-of four kinds, and its folder says which. Decisions are
+Every page sits in the folder of its topic, the same six Kobble's Docs page
+shows, and its type line says what kind of page it is. Decisions are
 [MADR](https://adr.github.io/madr/) records. A page says what is true **now**,
 one topic per page, each fact in one place; the runs are the diary. Follow
 these steps whenever you add or change a page, then run the docs check.
 
-## 1. Choose the kind
+## 1. Find where the fact goes
 
-Ask what the reader is doing when they open the page:
-
-| The reader wants to…                       | Kind        | Folder         |
-| ------------------------------------------ | ----------- | -------------- |
-| learn by doing a whole task once           | Tutorial    | `tutorials/`   |
-| get one task done, step by step            | How-to      | `how-to/`      |
-| look up a fact or a rule                   | Reference   | `reference/`   |
-| understand why things are the way they are | Explanation | `explanation/` |
-
-Keep the kinds apart: a reference page does not teach, a how-to does not
-explain at length. Link to the other kind instead.
-
-## 2. Find where the fact goes
-
-| The fact is…                                                            | It goes in…                                      |
-| ----------------------------------------------------------------------- | ------------------------------------------------ |
-| What a product feature does, its rules, where it lives, what is checked | `reference/features/<feature>.md`                |
-| How this company builds a kind of product, beyond its kit's rules       | `reference/conventions/<kind>.md`                |
-| The steps for a task someone will repeat                                | `how-to/<task>.md`                               |
-| Product intent: the people who use it, their journeys, open questions   | `explanation/<topic>.md`                         |
-| A choice that was accepted, with the options and why                    | `decisions/NNNN-<choice>.md`                     |
-| Original material as it was given                                       | `sources/`, never edited; add a newly dated file |
-| What must stay true in one product (ask before changing it)             | that product's `BLUEPRINT.md`                    |
-| Already written in the project's own documentation, outside this folder | there: link to it, never copy it                 |
-| What happened in a piece of work, and when                              | a run, `runs/issue-N-name.md`                    |
+| The fact is…                                                                      | It goes in…                                      | Type                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------ |
+| How the product looks and is worded: components, colours, tone                    | `design/<topic>.md`                              | Reference                |
+| What a product feature does, its rules, where it lives, what is checked           | `features/<feature>.md`                          | Reference                |
+| Product intent: the people who use it, their journeys, how the parts fit together | `built/<topic>.md`                               | Explanation or Reference |
+| How this company builds a kind of product, beyond its kit's rules                 | `built/conventions/<kind>.md`                    | Reference                |
+| The steps for a task someone will repeat                                          | `guides/<task>.md`                               | How-to                   |
+| One whole small thing, done once to learn                                         | `guides/<lesson>.md`                             | Tutorial                 |
+| A choice that was accepted, with the options and why                              | `decisions/NNNN-<choice>.md`                     | none: a record           |
+| A trap, and how to avoid it                                                       | `lessons/<topic>.md`                             | Reference                |
+| Original material as it was given                                                 | `sources/`, never edited; add a newly dated file | none                     |
+| What must stay true in one product (ask before changing it)                       | that product's `BLUEPRINT.md`                    |                          |
+| Already written in the project's own documentation, outside this folder           | there: link to it, never copy it                 |                          |
+| What happened in a piece of work, and when                                        | a run, `runs/issue-N-name.md`                    |                          |
 
 When a fact seems to belong in two places, put it in the more specific page
 and link to it from the other.
+
+## 2. Choose the type
+
+The folder says what a page is about; the type says what the reader is doing
+([Diátaxis](https://diataxis.fr)):
+
+| The reader wants to…                       | Type        |
+| ------------------------------------------ | ----------- |
+| learn by doing a whole task once           | Tutorial    |
+| get one task done, step by step            | How-to      |
+| look up a fact or a rule                   | Reference   |
+| understand why things are the way they are | Explanation |
+
+Keep the types apart: a reference page does not teach, a how-to does not
+explain at length. Link to the other page instead.
 
 ## 3. Write the page
 
@@ -49,7 +53,7 @@ A page answers its question in the first two lines and reads quickly.
 
 The title, a line of links back up to the index, and
 `**Type:** <Tutorial | How-to | Reference | Explanation | Index> · Answers: <the question this page answers>`.
-The type must match the folder. Agents use the answers line to decide whether
+The type is one the folder takes (step 1). Agents use the answers line to decide whether
 to read on.
 
 ### The order
@@ -120,8 +124,8 @@ The docs check proves that:
 - every local link and `#anchor` points at a file or heading that exists;
 - every file or folder path written in backticks exists (outside history:
   runs, change logs and sources);
-- every page sits in a Diátaxis folder, with a matching type line and an
-  `Answers:` question;
+- every page sits in one of the folders above, with a type line that fits it
+  and an `Answers:` question;
 - decision records have the MADR name, fields and sections, no two have the
   same number, and their list is the one written from them;
 - every page is linked, and pages and blueprints carry no run-diary headings.
