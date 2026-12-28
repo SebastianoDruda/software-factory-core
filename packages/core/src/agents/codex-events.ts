@@ -4,6 +4,7 @@
 import { describeEvent } from "./activity.ts";
 import { refusedIn } from "./codex-refusals.ts";
 import type { Refusal } from "./events.ts";
+import { commandsOf } from "./shell-commands.ts";
 
 type Item = {
   type?: string;
@@ -64,13 +65,25 @@ const USES: Record<string, (item: Item) => Use[]> = {
   ],
 };
 
+// Claude Code says what a command is for; Codex says nothing, so a command
+// with no words of its own is named by its program, not by its whole line.
+function named(line: string, use: Use | undefined): string {
+  if (line !== "Running a command" || typeof use?.input.command !== "string")
+    return line;
+  const words = commandsOf(use.input.command)
+    .map((one) => one.words.find((word) => !/^\w+=/.test(word)) ?? "")
+    .find((word) => word !== "cd");
+  const program = words?.split("/").at(-1) ?? "";
+  return /^[\w.-]+$/.test(program) ? `Running: ${program}` : line;
+}
+
 // The steps an item Codex started is, in plain lines; none for its own words.
 export function stepsOf(item: unknown, cwd: string): string[] {
   const one = (item ?? {}) as Item;
   if (one.type === "reasoning") return ["Thinking through the next step"];
   if (one.type === "plan") return ["Planning next steps"];
   const uses = USES[one.type ?? ""]?.(one) ?? [];
-  return describeEvent(
+  const lines = describeEvent(
     {
       type: "assistant",
       message: {
@@ -79,6 +92,7 @@ export function stepsOf(item: unknown, cwd: string): string[] {
     },
     cwd,
   );
+  return lines.map((line, at) => named(line, uses[at]));
 }
 
 // What a hook's run refused, when it did.

@@ -9,8 +9,6 @@ command that no rule settles.
 
 The same holds on Codex: see [both programs](claude-code-and-codex.md).
 
-The same holds on Codex: see [both programs](claude-code-and-codex.md).
-
 ## Its own folder
 
 Bolt, Mimic and Doodle each work in a folder of their own (the card's copy, or

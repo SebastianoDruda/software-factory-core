@@ -10,7 +10,8 @@ import { GIT } from "@software-factory/knowledge-base";
 import { claudeArgs, type RunOptions } from "../src/agents/claude.ts";
 import { codexLimits } from "../src/agents/codex-limits.ts";
 import { guardHook } from "../src/agents/codex-hooks.ts";
-import { codexRefusal } from "../src/agents/codex-refusals.ts";
+import { stepsOf } from "../src/agents/codex-events.ts";
+import { codexRefusal, refusedIn } from "../src/agents/codex-refusals.ts";
 
 // Claude Code and Codex are given the same: what one agent's options make of
 // each is compared here, so a new difference is seen.
@@ -147,4 +148,20 @@ test("a command Claude Code refuses is refused on Codex, also handed to another 
     assert.ok(codexRefusal(command, rules), command);
   for (const command of ["git log", "ghost --help", "echo git push"])
     assert.equal(codexRefusal(command, rules), null, command);
+});
+
+test("a refused command is read back whole, so a push on a later line is known", () => {
+  const rules = { commands: ["git push *"], waits: false };
+  const said = codexRefusal("cd x\ngit push origin main", rules) ?? "";
+  assert.equal(refusedIn(said), "cd x; git push origin main");
+});
+
+test("a command of Codex's with no words of its own is named by its program", () => {
+  const step = (command: string) =>
+    stepsOf({ type: "commandExecution", command }, "/p");
+  assert.deepEqual(step("/bin/bash -lc 'cd x && node -v'"), ["Running: node"]);
+  assert.deepEqual(step("/bin/bash -lc 'A=1 /usr/bin/curl -s x.example'"), [
+    "Running: curl",
+  ]);
+  assert.deepEqual(step("git status"), ["Working with git: status"]);
 });

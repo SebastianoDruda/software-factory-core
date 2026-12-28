@@ -32,7 +32,8 @@ export function codexRefusal(
   const why = waits ? refusedCommand(command) : null;
   if (!rule && !why) return null;
   return [
-    `${SAID}${command.split("\n")[0]?.slice(0, 200) ?? ""}`,
+    // On one line, to be read back whole; as long as Claude Code's (events.ts).
+    `${SAID}${command.slice(0, 200).replaceAll("\n", "; ")}`,
     why ?? "It is not yours to do: do not get it done another way.",
   ].join("\n");
 }

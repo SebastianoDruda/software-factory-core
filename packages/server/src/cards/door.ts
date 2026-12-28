@@ -4,10 +4,11 @@
 // builder's guide asks of it: reading cards and filing one.
 
 import { randomUUID } from "node:crypto";
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { resolve, sep } from "node:path";
+import { parseArgs } from "node:util";
 
 import { type Claude, logEvent, whereOf } from "@software-factory/core";
 
@@ -21,23 +22,43 @@ export type CardRun = (
   out: (line: string) => void,
 ) => Promise<number>;
 
-// Why the command is not run for it; null when it is. A file it names must
-// be in its own copy: Kobble reads it, and would read what the agent cannot.
-export function doorRefuses(args: string[], cwd: string): string | null {
+// The command as Kobble runs it, or why it is not run. A file of words is
+// read here, from the builder's own copy, and handed on as words: Kobble can
+// read what the agent cannot, and runs in another folder.
+export function doorCommand(
+  args: string[],
+  cwd: string,
+): { args: string[] } | { refused: string } {
   if (!VERBS.has(args[0] ?? ""))
-    return "Only `card list`, `card show` and `card new` can be run here: Kobble moves and changes cards itself.";
-  const at = args.findIndex((arg) => /^--(body|plan)-file(=|$)/.test(arg));
-  if (at < 0) return null;
-  const named = args[at] ?? "";
-  const file = named.includes("=")
-    ? named.slice(named.indexOf("=") + 1)
-    : (args[at + 1] ?? "");
+    return {
+      refused:
+        "Only `card list`, `card show` and `card new` can be run here: Kobble moves and changes cards itself.",
+    };
+  // Read as the card command reads them: of an option given twice, the last.
+  const { values, tokens } = parseArgs({
+    args,
+    strict: false,
+    tokens: true,
+    options: { "body-file": { type: "string" } },
+  });
+  const file = values["body-file"];
+  if (typeof file !== "string") return { args };
   const path = resolve(cwd, file);
-  const inside =
-    existsSync(path) &&
-    realpathSync(path).startsWith(realpathSync(cwd) + sep) &&
-    !/(^|[\\/])\.env/.test(realpathSync(path));
-  return inside ? null : "The file of a card's words must be in your own copy.";
+  const real = existsSync(path) ? realpathSync(path) : "";
+  if (!real.startsWith(realpathSync(cwd) + sep) || /[\\/]\.env/.test(real))
+    return {
+      refused: "The file of a card's words must be in your own copy.",
+    };
+  const named = new Set<number>();
+  for (const token of tokens)
+    if (token.kind === "option" && token.name === "body-file") {
+      named.add(token.index);
+      if (!token.inlineValue) named.add(token.index + 1);
+    }
+  const rest = args.slice(1).filter((_, at) => !named.has(at + 1));
+  return {
+    args: [args[0] ?? "", `--body=${readFileSync(real, "utf8")}`, ...rest],
+  };
 }
 
 async function bodyOf(request: IncomingMessage): Promise<string> {
@@ -57,9 +78,10 @@ async function openDoor(run: CardRun, cwd: string) {
       const lines: string[] = [];
       const out = (line: string) => lines.push(line);
       const { args } = JSON.parse(await bodyOf(request)) as { args: string[] };
-      const refused = doorRefuses(args, cwd);
-      if (refused) out(refused);
-      const code = refused ? 1 : await run(args, cwd, out);
+      const command = doorCommand(args, cwd);
+      let code = 1;
+      if ("refused" in command) out(command.refused);
+      else code = await run(command.args, cwd, out);
       response
         .writeHead(200, { "content-type": "application/json" })
         .end(JSON.stringify({ code, lines }));
