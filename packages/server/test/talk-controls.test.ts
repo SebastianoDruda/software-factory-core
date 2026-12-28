@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
 
-import { Talk } from "../src/coach/talk.ts";
+import { problemOf, Talk } from "../src/coach/talk.ts";
 
 // The chat controls every kobold's conversation has: words said while it
 // answers steer that answer, and Stop ends it.
@@ -181,4 +181,72 @@ test("Stop is refused by a Claude Code that cannot stop a turn", () => {
   void talk.answer("Hello", undefined, RIGHTS);
   assert.equal(talk.stop(), false);
   assert.equal(talk.working, true);
+});
+
+// A promise for the turn's rights that the test keeps.
+function rightsLater() {
+  let ready: () => void = () => {};
+  const rights = new Promise<typeof RIGHTS>((resolve) => {
+    ready = () => {
+      resolve(RIGHTS);
+    };
+  });
+  return { rights, ready };
+}
+
+test("words said while a turn is getting ready go with it, not into a second turn", async () => {
+  const held = heldClaude({});
+  const talk = talkOn(held.claude);
+  const later = rightsLater();
+  const turn = talk.answer(
+    talk.heard("An idea") ?? "",
+    undefined,
+    later.rights,
+  );
+  assert.equal(talk.working, true);
+  assert.equal(talk.heard("and more"), null);
+  later.ready();
+  await new Promise(setImmediate);
+  held.end("Understood.");
+  assert.equal(await turn, true);
+  assert.deepEqual(held.prompts, ["An idea\n\nand more"]);
+  assert.deepEqual(
+    talk.messages.map((m) => [m.text, m.waiting]),
+    [
+      ["An idea", undefined],
+      ["and more", undefined],
+      ["Understood.", undefined],
+    ],
+  );
+});
+
+test("Stop while a turn is getting ready ends it before it starts", async () => {
+  const held = heldClaude({ interrupt: true });
+  const talk = talkOn(held.claude);
+  const later = rightsLater();
+  const turn = talk.answer(
+    talk.heard("An idea") ?? "",
+    undefined,
+    later.rights,
+  );
+  assert.equal(talk.stop(), true);
+  later.ready();
+  assert.equal(await turn, false);
+  assert.deepEqual(held.prompts, []);
+  assert.equal(talk.working, false);
+  assert.equal(talk.problem, null);
+
+  // The words stand in the chat: the next turn reads them too.
+  const next = talk.answer(talk.heard("Go on") ?? "", undefined, RIGHTS);
+  await new Promise(setImmediate);
+  held.end("Understood.");
+  assert.equal(await next, true);
+  assert.match(String(held.prompts[0]), /^An idea\n\nGo on/);
+});
+
+test("why a turn failed ends with one full stop", () => {
+  assert.equal(
+    problemOf("The conversation was closed.", "The explorer"),
+    "The explorer stopped: The conversation was closed. Try again.",
+  );
 });
