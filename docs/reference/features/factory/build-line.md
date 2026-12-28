@@ -147,7 +147,7 @@ a finished Build is not run again.
 
 Tests: `four-steps.test.ts`, `unreliable.test.ts` and `flow-drawing.test.ts` in `packages/server/test/`.
 
-**Why:** [all tests run once, in the merge line](../../../decisions/1248-all-tests-run-once-in-the-merge-line.md),
+**Why:** [all tests run once, in the merge line](../../../decisions/1251-all-tests-run-once-in-the-merge-line.md),
 [the card is the plan](../../../decisions/0004-hand-off-card-is-the-plan.md),
 [build from the agreed prototype](../../../decisions/0003-build-from-the-agreed-prototype.md),
 [push only passing work](../../../decisions/0007-push-only-passing-work.md).
