@@ -5,12 +5,13 @@
 **Type:** Reference · Answers: how does somebody plan a change with Claude Code or Codex instead of on Kobble's page, also from a phone?
 
 A person can plan a change in a chat with their own coding agent. The `plan`
-skill is the one way it goes, and `use-factory` leads to it. The talk is like
-the one with [Doodle](doodle-and-expert.md): one question at a time, with
-pictures, through the three parts of a plan (what it does, what people see,
-behind the scenes). It ends with what they will get, and their yes makes the
-card. The Expert is not part of it: it looks along only in
-[an exploration](explorations.md).
+skill is the one way it goes, and `use-factory` leads to it. The agent works
+by [Doodle's](doodle-and-expert.md) own guide and example cards: every upgrade
+copies them into the skill (`install-skills.ts`), so the two stay the same,
+and a team's own `factory/doodle/` and `factory/memory/` hold in both. The
+skill says only what differs: an HTML file instead of the board, no Expert,
+and how the plan becomes a card. The talk ends with what they will get, and
+only their yes to that makes the card.
 
 The first rule in `AGENTS.md` says that a wish in a chat is planned first and built
 there only when the person says so. It is there because a skill is only read

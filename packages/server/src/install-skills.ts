@@ -22,7 +22,7 @@ import {
 import { dirname, join } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
-import { skillsFolder } from "@software-factory/skills";
+import { doodleFolder, skillsFolder } from "@software-factory/skills";
 
 // Where each coding agent looks for a project's skills.
 export const SKILL_FOLDERS = [
@@ -69,10 +69,22 @@ export function installSkills(project: string, from = skillsFolder): string[] {
         moveAside(project, folder, name);
       rmSync(target, { recursive: true, force: true });
       cpSync(join(from, name), target, { recursive: true });
+      if (name === "plan") putDoodle(join(target, "doodle"));
       writeFileSync(join(target, MARK), MARK_TEXT);
       return [join(folder, name)];
     }),
   );
+}
+
+// Planning in a chat goes by Doodle's own guide and example cards, so the two
+// stay the same. Its SKILL.md is called guide.md there: it is a page of the
+// plan skill, not a skill of its own. Its tools are Kobble's and stay out.
+function putDoodle(target: string): void {
+  cpSync(doodleFolder, target, {
+    recursive: true,
+    filter: (file) => file !== join(doodleFolder, "tools.md"),
+  });
+  renameSync(join(target, "SKILL.md"), join(target, "guide.md"));
 }
 
 // A project's own skill with a factory skill's name, kept in the factory

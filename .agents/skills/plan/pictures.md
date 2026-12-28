@@ -16,20 +16,14 @@ Put nothing on the web, a claude.ai artifact included, unless they ask for it.
 
 Every picture also has its point said in the chat: nothing is decided only on the page.
 
-## What the page shows
+## What is on it
 
-- The newest picture on top, the earlier ones below it, each with a title of at most eight words. No plan, no explanations.
-- It reads well at 360 px wide, without scrolling sideways.
-- Made-up data only, no keys, no customer's name, nothing copied from real records.
+How to draw is in Doodle's guide, with examples in `doodle/cards/` (each says in its first line what it is for; open one when it helps). Here also:
 
-## What to draw
-
-- First ask yourself what this person has to see to decide. One picture says one thing: how it will be, not how it was.
-- The real thing in its own few colours: their screen, their receipt. For a screen, take the real one (its HTML and styles, or a picture of it) and draw only what changes. One circle, on what is new.
-- When there is a real choice, draw the ways beside each other, under each other on a phone, with the names your question uses.
-- The other days (nothing there yet, sold out, something went wrong) go on the same picture, to switch between.
-- Behind the scenes: a few boxes that say what each remembers, with arrows that say what goes across.
-- Look at it yourself, at phone width too, before you say it is there. Say plainly what you could not fix.
+- The newest picture on top, the earlier ones below it. No plan, no explanations.
+- It reads well at 360 px wide, without scrolling sideways: ways beside each other go under each other there.
+- An example's ready styles (`side`, `phone`, `data-new` for the circle) come from Kobble's board: write what you use into the file.
+- Look at it yourself, at phone width too, before you say it is there.
 
 ## When a drawing is not enough
 
