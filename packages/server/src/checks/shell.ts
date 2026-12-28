@@ -6,8 +6,14 @@ import { spawn } from "node:child_process";
 import { runBehind, sharedWorkers } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
-import { costOf } from "../../../program-costs.ts";
-import type { Shell } from "./checks.ts";
+import { type Cost, costOf } from "../program-costs.ts";
+
+// A command line run in a folder, and what it said.
+export type Shell = (
+  cwd: string,
+  command: string,
+  env?: Record<string, string>,
+) => Promise<{ ok: boolean; output: string; cost?: Cost }>;
 
 const HOUR = 60 * 60_000;
 

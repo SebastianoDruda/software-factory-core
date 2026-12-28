@@ -25,9 +25,9 @@ import { stopLeftoversIn } from "./leftovers.ts";
 import { madeUpReport } from "./made-up.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
 import { runChecks } from "./run-checks.ts";
-import { realShell } from "./shell.ts";
+import { realShell, type Shell } from "../../../checks/shell.ts";
 
-export { runChecks };
+export { runChecks, type Shell };
 import {
   type Available,
   FACTORY_FOLDER,
@@ -66,11 +66,6 @@ export type CheckResult = Check & {
   ms?: number;
   cost?: Cost;
 };
-export type Shell = (
-  cwd: string,
-  command: string,
-  env?: Record<string, string>,
-) => Promise<{ ok: boolean; output: string; cost?: Cost }>;
 export type CheckOutcome = {
   passed: boolean;
   report: string;

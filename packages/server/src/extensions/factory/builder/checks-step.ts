@@ -19,7 +19,7 @@ import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
 import { notKept, timedCodeHost } from "./step-parts.ts";
 import { onNewestMain } from "./newest-main.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 import { type Outcome, outcomeOf } from "./walk.ts";
 
 // Bolt's turns within this step: the newest main clashes, a check got heavier.
