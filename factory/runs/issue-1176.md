@@ -19,8 +19,8 @@ An interview's row now looks like Sieve's. It says what happens now, moves, and 
     The download, "sound" and missing-Whisper rows were shown with made-up data put into the page.
 - [x] The failed demo tests are fixed, and 26 test files around what changed pass (179 tests)
     One run of those files had a demo test run past its two-minute limit on a busy computer; it passed alone and in the next run.
-- [ ] The check of the built page passes on this computer
-    It passed earlier. Now opening a microphone never answers in a test browser here, also on an empty page without Kobble. With a generated tone in place of the microphone, the whole check passes.
+- [x] The check of the built page passes on this computer
+    As you agreed, it now uses a generated tone in place of this computer's microphone. It still fails if the page gets no sound from it; opening the real microphone is no longer part of the check.
 - [ ] A real model download (the model was already on this computer), and a real run on Linux or Windows
 - [ ] A long recording of people talking
 
