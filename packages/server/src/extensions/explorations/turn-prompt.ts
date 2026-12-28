@@ -84,7 +84,7 @@ function sinceLines(words: string[], who: string): string[] {
 // name a `.env` file stay refused by their words as well. Those refusals are
 // the protection working and are not filed; any other refusal is Kobble's
 // bug, never the team's to fix (refusals.ts).
-// Where the computer cannot hold those limits (Windows, Linux without
+// Where the computer cannot hold those limits (macOS, Windows, Linux without
 // bubblewrap), Doodle works as before: the commands a build needs, none that
 // names the product's main folder.
 // The same with the shared memory to write, which Doodle keeps as it talks.

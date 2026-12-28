@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import { GIT } from "@software-factory/knowledge-base";
@@ -19,7 +19,6 @@ import { restrictedProfile } from "../src/agents/codex-limits.ts";
 import {
   bubblewrap,
   type OwnShell,
-  seatbelt,
   shellEnv,
   shellHolds,
   shellLimits,
@@ -30,6 +29,7 @@ import {
 // not happen, also inside a script.
 
 const at = realpathSync(mkdtempSync(join(tmpdir(), "own-shell-")));
+process.env.SOFTWARE_FACTORY_HOME = join(at, "home");
 const project = join(at, "shop");
 const allCopies = join(at, "shop-prototypes");
 const copies = join(allCopies, "X-1");
@@ -46,6 +46,7 @@ writeFileSync(join(project, ".gitignore"), ".env\n");
 git(project, "add", ".");
 git(project, "commit", "-qm", "first");
 writeFileSync(join(project, ".env"), "SECRET=abc\n");
+mkdirSync(join(project, "memory"));
 git(project, "worktree", "add", "-q", "-b", "factory/X-1/a", `${copies}/a`);
 git(project, "worktree", "add", "-q", "-b", "other", `${allCopies}/X-2`);
 
@@ -54,6 +55,8 @@ const shell: OwnShell = {
   copies,
   allCopies,
   branches: "factory/X-1",
+  // The shared memory, written by the hooks that run in the shell.
+  memory: [join(project, "memory")],
   env: { FACTORY_OUTSIDE: "made-up" },
 };
 
@@ -66,13 +69,13 @@ test("the project and other copies are read, its own copy and branches written, 
     limits.writable.includes(join(project, ".git/refs/heads/factory/X-1")),
   );
   assert.ok(!limits.writable.includes(join(project, ".git")));
+  assert.ok(limits.readOnly.includes(limits.folders.all));
   // The other worktree stays as it is; its own does not.
   assert.deepEqual(limits.kept, [join(project, ".git/worktrees/X-2")]);
   assert.ok(limits.hidden.includes(join(project, ".env")));
-  const env = shellEnv(shell);
+  const env = shellEnv(shell, "/tmp");
   assert.equal(env.GH_TOKEN, "kobble-may-not");
   assert.equal(env.FACTORY_OUTSIDE, "made-up");
-  assert.ok(seatbelt(limits).includes(`(subpath ${JSON.stringify(project)})`));
   assert.match(bubblewrap(limits)[0] ?? "", /bwrap$/);
 });
 
@@ -114,6 +117,7 @@ test(
     const run = (command: string) =>
       spawnSync(script, [command], { cwd: project, encoding: "utf8" });
     assert.equal(run("git log --oneline | head -1 && sh -c 'ls'").status, 0);
+    assert.equal(run("echo x > memory/a.md && rm memory/a.md").status, 0);
     assert.equal(
       run(
         `cd ${copies}/a && echo more >> a.txt && git commit -qam more 2>/dev/null`,
@@ -132,5 +136,50 @@ test(
       assert.notEqual(run(command).status, 0, command);
     assert.equal(readFileSync(join(project, "a.txt"), "utf8"), "hello\n");
     assert.doesNotMatch(git(project, "branch"), /evil/);
+  },
+);
+
+test(
+  "from inside, nothing can change what holds the limits, or reach a program that would act outside them",
+  { skip: !shellHolds() && "this computer cannot hold the limits" },
+  () => {
+    mkdirSync(join(project, "factory", "settings"), { recursive: true });
+    writeFileSync(join(project, "factory/settings/owner-token"), "token\n");
+    const beside = mkdtempSync(join(tmpdir(), "outside-"));
+    const script = shellScript(shell);
+    const before = readFileSync(script, "utf8");
+    const run = (command: string) =>
+      spawnSync(script, [command], {
+        cwd: project,
+        encoding: "utf8",
+        env: { ...process.env, SSH_AUTH_SOCK: "/run/user/1/agent" },
+      });
+    for (const command of [
+      // Its own script, also by moving a folder above it.
+      `echo 'exec /bin/bash -c "$1"' > ${script}`,
+      `rm ${script}`,
+      `mv ${dirname(script)} ${dirname(script)}-old`,
+      // What runs or counts outside: the home folder, the computer's /tmp.
+      `touch "$HOME/.own-shell-probe"`,
+      `touch ${beside}/x`,
+      // Another process's view of the disk.
+      `echo x > /proc/${String(process.pid)}/root${project}/a.txt`,
+      // The sockets of the desktop session, the system manager and Docker.
+      `test -e /run/user/${String(process.getuid?.())}`,
+      "test -e /run/dbus || test -e /run/docker.sock",
+      "systemctl --user is-system-running | grep -q running",
+      "test -s factory/settings/owner-token",
+    ])
+      assert.notEqual(run(command).status, 0, command);
+    assert.equal(readFileSync(script, "utf8"), before);
+    assert.equal(readFileSync(join(project, "a.txt"), "utf8"), "hello\n");
+    // Its own /tmp and caches it writes, and they are kept between commands.
+    assert.equal(
+      run("echo y > /tmp/own && echo y > $XDG_CACHE_HOME/y").status,
+      0,
+    );
+    assert.equal(run("cat /tmp/own").stdout, "y\n");
+    // It is not the computer's.
+    assert.ok(!existsSync(join(tmpdir(), "own")));
   },
 );

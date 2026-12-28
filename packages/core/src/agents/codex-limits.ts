@@ -8,7 +8,12 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, join, resolve, sep } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
-import { type OwnShell, shellEnv, shellLimits } from "./own-shell.ts";
+import {
+  type OwnShell,
+  shellEnv,
+  shellFolders,
+  shellLimits,
+} from "./own-shell.ts";
 
 export const RESTRICTED_PROFILE = "factory-restricted";
 
@@ -54,7 +59,9 @@ export function restrictedProfile(executable: string, options: RunOptions) {
       // web as it is now.
       ...(shell
         ? {
-            shell_environment_policy: { set: shellEnv(shell) },
+            shell_environment_policy: {
+              set: shellEnv(shell, shellFolders(shell).tmp),
+            },
             web_search: "live",
           }
         : {}),
@@ -62,26 +69,22 @@ export function restrictedProfile(executable: string, options: RunOptions) {
   };
 }
 
-// The whole computer is read; written are its temporary folders, what package
-// managers keep, and the agent's own places. The secrets are not there.
+// The whole computer is read; written are a temporary folder and caches of
+// its own and the agent's places. The secrets and the sockets that reach
+// other programs are not there.
 function ownShell(
   shell: OwnShell,
   places: (paths: string[], access: string) => Record<string, string>,
   written: string[],
 ) {
   const limits = shellLimits(shell);
-  const caches = [".npm", ".cache", ".local/share", ".yarn", ".cargo"]
-    .map((folder) => join(homedir(), folder))
-    .filter((folder) => existsSync(folder));
+  const sockets = ["/run/user", "/run/dbus", "/run/docker.sock", "/run/podman"];
   return {
     ":root": "read",
-    ":tmpdir": "write",
-    "/tmp": "write",
-    ...places(caches, "write"),
     ...places(limits.readOnly, "read"),
     ...places([...limits.writable, ...written], "write"),
     ...places(limits.kept, "read"),
-    ...places(limits.hidden, "none"),
+    ...places([...limits.hidden, ...sockets.filter(existsSync)], "none"),
   };
 }
 

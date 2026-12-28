@@ -11,6 +11,12 @@
   (`packages/core/src/agents/own-shell.ts`,
   [decision 1198](../../../decisions/1198-doodle-works-in-its-copy-like-any-coding-agent.md)).
   Try a new limit for real, also from inside a script (`own-shell.test.ts`).
+- **A limit must not be changeable from inside.** The script holding the
+  limits lay in `/tmp`, which the shell wrote: one command replaced it. So did
+  anything else run or trusted outside from a writable place (caches, the home
+  folder), and the sockets under `/run` reached programs outside. Keep: give a
+  sandbox its own `/tmp` and caches, write nothing else it does not need, and
+  test by attacking it from inside.
 - **A hook that says "allow" is how nothing is judged.** Claude Code's auto
   mode drops a broad `Bash(*)` allow rule. A `PreToolUse` hook answering
   `allow` skips the judge, and deny rules still apply. A deny rule against

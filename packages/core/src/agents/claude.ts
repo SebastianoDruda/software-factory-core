@@ -5,7 +5,7 @@ import { extname, join } from "node:path";
 
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
-import { type OwnShell, shellScript } from "./own-shell.ts";
+import { type OwnShell, shellFolders, shellScript } from "./own-shell.ts";
 
 // What no agent may do. The factory's programs own every GitHub write, so it
 // may not push or use gh.
@@ -303,7 +303,13 @@ function hookSettings(options: RunOptions): string | null {
   return JSON.stringify({
     // Every command goes through the script that holds the shell's limits.
     ...(options.shell
-      ? { env: { CLAUDE_CODE_SHELL_PREFIX: shellScript(options.shell) } }
+      ? {
+          env: {
+            CLAUDE_CODE_SHELL_PREFIX: shellScript(options.shell),
+            // Where the shell says which folder it is in, which it must write.
+            CLAUDE_CODE_TMPDIR: shellFolders(options.shell).tmp,
+          },
+        }
       : {}),
     hooks: {
       PreToolUse: before,

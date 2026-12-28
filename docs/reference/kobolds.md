@@ -76,7 +76,7 @@ place in the sidebar: it lives only in the chat, its face drawn there
   Four things stay impossible, held by the computer: a push or GitHub write,
   reading `.env` files or test keys, changing the real project, and an app it
   starts reaching outside as no prototype may. Those refusals are not filed;
-  any other is Kobble's bug, filed as a signal once. On Windows, and on Linux
+  any other is Kobble's bug, filed as a signal once. On macOS, Windows and Linux
   without `bubblewrap`, it runs only the build's commands, as before.
   Content the product makes comes from made-up data, setup or AI, never
   fixed text. It thinks first and draws one living picture

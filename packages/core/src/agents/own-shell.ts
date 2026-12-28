@@ -1,11 +1,12 @@
 // A shell of its own, for an agent that works in a copy like any developer:
 // every command runs without being judged, and what must not happen is held
-// by the computer, also inside a script. The project is read, never written;
-// the secrets are not there; a push has nobody to sign in as. Claude Code
-// runs each command through the script below (bubblewrap on Linux,
-// sandbox-exec on macOS); Codex gets the same limits as its sandbox profile
-// (codex-limits.ts).
-
+// by the computer, also inside a script. The computer is read; written are
+// only the agent's own places, a /tmp and caches of its own, so nothing it
+// writes is run or trusted outside by itself. The secrets and the sockets
+// that reach other programs are not there; a push has nobody to sign in as.
+// Claude Code runs each command through the script below (bubblewrap); Codex
+// gets the same limits as its sandbox profile (codex-limits.ts). Linux only:
+// elsewhere nothing has been tried that holds them.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -15,10 +16,11 @@ import {
   readFileSync,
   realpathSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
 
 import { GIT } from "@software-factory/knowledge-base";
@@ -34,13 +36,25 @@ export type OwnShell = {
   allCopies: string;
   // Git branches under this name are the agent's own (`factory/X-1`).
   branches: string;
+  // Places of the project it writes all the same (the shared memory).
+  memory?: string[];
   // Settings every command of the shell gets, over the computer's.
   env: Record<string, string>;
 };
 
+// Where the shell's script and its own /tmp and caches are: in Kobble's home,
+// which the shell only reads, so it cannot change what holds its limits.
+export type ShellFolders = {
+  all: string;
+  script: string;
+  tmp: string;
+  cache: string;
+};
+
 export type ShellLimits = {
+  folders: ShellFolders;
   readOnly: string[];
-  // Inside a read-only folder, what is written all the same.
+  // Written, also inside a folder that is read.
   writable: string[];
   // Inside a writable folder, what is only read all the same.
   kept: string[];
@@ -48,7 +62,6 @@ export type ShellLimits = {
   hidden: string[];
 };
 
-const SEATBELT = "/usr/bin/sandbox-exec";
 // Where a distribution installs bubblewrap.
 const BUBBLEWRAP = [
   "/usr/bin/bwrap",
@@ -56,19 +69,46 @@ const BUBBLEWRAP = [
   "/usr/local/bin/bwrap",
 ].find((file) => existsSync(file));
 
+// What of /run a shell still needs: how names are looked up.
+const RUN_KEPT = [
+  "/run/systemd/resolve",
+  "/run/NetworkManager",
+  "/run/resolvconf",
+];
+
 let held: boolean | undefined;
 
 // Whether this computer can hold those limits.
 export function shellHolds(): boolean {
-  if (held === undefined) {
-    if (process.platform === "darwin") held = existsSync(SEATBELT);
-    else if (process.platform === "linux" && BUBBLEWRAP)
-      held =
-        spawnSync(BUBBLEWRAP, ["--bind", "/", "/", "true"], { timeout: 10_000 })
-          .status === 0;
-    else held = false;
-  }
+  held ??=
+    process.platform === "linux" &&
+    BUBBLEWRAP !== undefined &&
+    spawnSync(BUBBLEWRAP, ["--bind", "/", "/", "true"], { timeout: 10_000 })
+      .status === 0;
   return held;
+}
+
+const cleared = new Set<string>();
+
+export function shellFolders(shell: OwnShell): ShellFolders {
+  const key = createHash("sha256")
+    .update(`${shell.project}\0${shell.copies}`)
+    .digest("hex")
+    .slice(0, 16);
+  const all = join(kobbleHome(), "shells");
+  const folders = {
+    all,
+    script: join(all, `${key}.sh`),
+    tmp: join(all, key, "tmp"),
+    cache: join(all, key, "cache"),
+  };
+  // Its /tmp starts empty with each start of Kobble.
+  if (!cleared.has(folders.tmp))
+    rmSync(folders.tmp, { recursive: true, force: true });
+  cleared.add(folders.tmp);
+  mkdirSync(folders.tmp, { recursive: true });
+  mkdirSync(folders.cache, { recursive: true });
+  return folders;
 }
 
 const real = (path: string) =>
@@ -137,42 +177,59 @@ function envFiles(folder: string): string[] {
     .map((file) => join(folder, file));
 }
 
-// The test accounts' keys, and what signs in to GitHub.
-function signIns(home: string): string[] {
+// The test accounts' keys, the factory's own tokens, and what signs in.
+function secrets(project: string, home: string): string[] {
+  const settings = join(project, "factory", "settings");
   return [
     // Kobble's usual home folder too, where this server's is another one.
     ...new Set([
       join(kobbleHome(), "trying"),
       join(home, ".software-factory", "trying"),
     ]),
+    join(settings, "owner-token"),
+    join(settings, "app-token"),
     join(home, ".ssh"),
+    join(home, ".gnupg"),
     join(home, ".config", "gh"),
     join(home, ".git-credentials"),
     join(home, ".config", "git", "credentials"),
     join(home, ".netrc"),
-    // The keyring, which `gh` and git can keep a sign-in in.
-    ...(process.getuid ? [`/run/user/${String(process.getuid())}/bus`] : []),
+    // An SSH agent listening outside /run and /tmp, which are gone anyway.
+    ...[process.env.SSH_AUTH_SOCK ?? ""].filter(
+      (path) => path && !/^\/(run|tmp)\//.test(path),
+    ),
   ];
 }
 
 export function shellLimits(shell: OwnShell, home = homedir()): ShellLimits {
+  const folders = shellFolders(shell);
   const project = real(shell.project);
   const git = gitFolder(project);
   const places = git ? gitPlaces(shell, git) : { writable: [], kept: [] };
   return {
+    folders,
     readOnly: [
       ...new Set([
         project,
         real(shell.allCopies),
-        ...(git && !within(git, project) ? [git] : []),
+        ...(git ? [git] : []),
+        real(folders.all),
       ]),
     ],
-    writable: [real(shell.copies), ...places.writable],
+    writable: [
+      real(shell.copies),
+      real(folders.tmp),
+      real(folders.cache),
+      ...places.writable,
+      ...(shell.memory ?? []).filter((path) => existsSync(path)).map(real),
+    ],
     kept: places.kept,
     hidden: [
       ...envFiles(project),
       ...envFiles(real(shell.copies)),
-      ...signIns(home).filter((path) => existsSync(path)),
+      ...secrets(project, home)
+        .filter((path) => existsSync(path))
+        .map(real),
     ],
   };
 }
@@ -180,7 +237,7 @@ export function shellLimits(shell: OwnShell, home = homedir()): ShellLimits {
 // A push over the network goes nowhere and nothing signs in, also from a
 // script. A push to a folder on this computer stays, as a project's own
 // tests make them.
-export function shellEnv(shell: OwnShell): Record<string, string> {
+export function shellEnv(shell: OwnShell, tmp: string): Record<string, string> {
   const nowhere = "url.kobble-never-pushes://.pushInsteadOf";
   const git = [
     ["credential.helper", ""],
@@ -192,7 +249,28 @@ export function shellEnv(shell: OwnShell): Record<string, string> {
     [nowhere, "ssh://"],
     [nowhere, "git@"],
   ];
+  const { cache } = shellFolders(shell);
+  // The browsers already installed are used where they are.
+  const browsers = join(homedir(), ".cache", "ms-playwright");
   return {
+    TMPDIR: tmp,
+    XDG_CACHE_HOME: cache,
+    npm_config_cache: join(cache, "npm"),
+    // npm warns about pnpm's setting, so only a project with pnpm gets it.
+    ...(existsSync(join(shell.project, "pnpm-lock.yaml"))
+      ? { npm_config_store_dir: join(cache, "pnpm") }
+      : {}),
+    YARN_CACHE_FOLDER: join(cache, "yarn"),
+    CARGO_HOME: join(cache, "cargo"),
+    ...(existsSync(browsers) && !process.env.PLAYWRIGHT_BROWSERS_PATH
+      ? { PLAYWRIGHT_BROWSERS_PATH: browsers }
+      : {}),
+    // Nothing of the desktop session: no windows, no session bus.
+    DISPLAY: "",
+    WAYLAND_DISPLAY: "",
+    XAUTHORITY: "",
+    XDG_RUNTIME_DIR: "",
+    DBUS_SESSION_BUS_ADDRESS: "",
     GH_TOKEN: "kobble-may-not",
     GITHUB_TOKEN: "kobble-may-not",
     SSH_AUTH_SOCK: "",
@@ -210,17 +288,18 @@ export function shellEnv(shell: OwnShell): Record<string, string> {
 
 const word = (text: string) => `'${text.replaceAll("'", "'\\''")}'`;
 
+// Later rules win: the whole computer is read, /run is empty, /tmp is the
+// shell's own, then what is read, written, kept and hidden.
 export function bubblewrap(limits: ShellLimits): string[] {
   const bind = (kind: string, paths: string[]) =>
     paths.flatMap((path) => [kind, path, path]);
   return [
     BUBBLEWRAP ?? "bwrap",
-    "--bind",
-    "/",
-    "/",
-    "--dev-bind",
-    "/dev",
-    "/dev",
+    ...["--ro-bind", "/", "/"],
+    ...["--dev-bind", "/dev", "/dev"],
+    ...["--tmpfs", "/run"],
+    ...bind("--ro-bind-try", RUN_KEPT),
+    ...["--bind", limits.folders.tmp, "/tmp"],
     ...bind("--ro-bind", limits.readOnly),
     ...bind("--bind", limits.writable),
     ...bind("--ro-bind", limits.kept),
@@ -233,45 +312,18 @@ export function bubblewrap(limits: ShellLimits): string[] {
   ];
 }
 
-// macOS's sandbox: the last rule that fits wins.
-export function seatbelt(limits: ShellLimits): string {
-  const rule = (verb: string, what: string, paths: string[]) => {
-    if (paths.length === 0) return [];
-    const where = paths.map((path) => `(subpath ${JSON.stringify(path)})`);
-    return [`(${verb} ${what} ${where.join(" ")})`];
-  };
-  return [
-    "(version 1)",
-    "(allow default)",
-    ...rule("deny", "file-write*", limits.readOnly),
-    ...rule("allow", "file-write*", limits.writable),
-    ...rule("deny", "file-write*", limits.kept),
-    ...rule("deny", "file-read* file-write*", limits.hidden),
-  ].join("\n");
-}
-
 // The script every command of the shell goes through, written again for each
 // turn (secrets and worktrees change) at the same path, so a running session
 // picks it up.
 export function shellScript(shell: OwnShell): string {
   const limits = shellLimits(shell);
-  const key = createHash("sha256")
-    .update(`${shell.project}\0${shell.copies}`)
-    .digest("hex")
-    .slice(0, 16);
-  const folder = join(tmpdir(), "kobble-shells");
-  mkdirSync(folder, { recursive: true });
-  const file = join(folder, `${key}.sh`);
-  const inside =
-    process.platform === "darwin"
-      ? [SEATBELT, "-p", seatbelt(limits)]
-      : bubblewrap(limits);
+  const { script: file } = limits.folders;
   const script = [
     "#!/bin/bash",
-    ...Object.entries(shellEnv(shell)).map(
+    ...Object.entries(shellEnv(shell, "/tmp")).map(
       ([name, value]) => `export ${name}=${word(value)}`,
     ),
-    `exec ${inside.map(word).join(" ")} /bin/bash -c "$1"`,
+    `exec ${bubblewrap(limits).map(word).join(" ")} /bin/bash -c "$1"`,
     "",
   ].join("\n");
   const temp = `${file}.${String(process.pid)}.tmp`;
