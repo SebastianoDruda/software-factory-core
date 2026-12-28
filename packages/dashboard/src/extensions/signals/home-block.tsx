@@ -43,33 +43,43 @@ const firstLine = (text: string) => text.trim().split("\n")[0] ?? "";
 
 export function SignalsWidget({ input }: Readonly<{ input: HomeInput }>) {
   const t = useTranslation().t;
+  return (
+    <HomeBox who="sorter" title={t("market.blocks.signals")} to="/signals">
+      {input.unread?.signals ? (
+        <HomeEmpty words={t("home.unread")} />
+      ) : (
+        <Last input={input} />
+      )}
+    </HomeBox>
+  );
+}
+
+function Last({ input }: Readonly<{ input: HomeInput }>) {
+  const t = useTranslation().t;
   const now = new Date();
   const last = [...input.signals]
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
     .slice(0, LAST);
   const topicOf = (id: string) =>
     input.groups.find((group) => group.signals.includes(id))?.topic;
+  if (last.length === 0) return <HomeEmpty words={t("home.signalsNone")} />;
   return (
-    <HomeBox who="sorter" title={t("market.blocks.signals")} to="/signals">
-      {last.length === 0 ? (
-        <HomeEmpty words={t("home.signalsNone")} />
-      ) : (
-        last.map((signal) => (
-          <Link key={signal.id} to="/signals" className={HOME_ROW}>
-            <KindIcon signal={signal} />
-            <span title={signal.text} className="min-w-0 flex-1 truncate">
-              <Markdown text={signal.title ?? firstLine(signal.text)} inline />
-            </span>
-            <span className="max-w-[30%] flex-none truncate text-xs text-muted-foreground max-sm:hidden">
-              {topicOf(signal.id) ?? t("home.newSignal")}
-            </span>
-            <span className="flex-none text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-              {agoOf(signal.at, now, t)}
-            </span>
-          </Link>
-        ))
-      )}
-    </HomeBox>
+    <>
+      {last.map((signal) => (
+        <Link key={signal.id} to="/signals" className={HOME_ROW}>
+          <KindIcon signal={signal} />
+          <span title={signal.text} className="min-w-0 flex-1 truncate">
+            <Markdown text={signal.title ?? firstLine(signal.text)} inline />
+          </span>
+          <span className="max-w-[30%] flex-none truncate text-xs text-muted-foreground max-sm:hidden">
+            {topicOf(signal.id) ?? t("home.newSignal")}
+          </span>
+          <span className="flex-none text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+            {agoOf(signal.at, now, t)}
+          </span>
+        </Link>
+      ))}
+    </>
   );
 }
 

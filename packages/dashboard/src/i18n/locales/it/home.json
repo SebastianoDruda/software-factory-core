@@ -17,6 +17,7 @@
   "widget": {
     "all": "Tutto: {{name}}"
   },
+  "unread": "Non è stato possibile leggere.",
   "boardProblem": "La bacheca non si può leggere",
   "needs": {
     "off": "Bolt è spento",

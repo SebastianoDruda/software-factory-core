@@ -61,30 +61,40 @@ export function NewIdea() {
 
 export function ExploringWidget({ input }: Readonly<{ input: HomeInput }>) {
   const t = useTranslation().t;
-  const { start, problem } = useStart();
-  const tiles = tilesOf(input.exploring);
   return (
     <HomeBox who="explorer" title={t("market.blocks.exploring")} to="/planning">
-      {tiles.length === 0 ? (
-        <HomeEmpty words={problem ?? t("home.exploring.none")}>
-          <Button size="sm" variant="ring" onClick={start}>
-            <Plus aria-hidden />
-            {t("home.exploring.start")}
-          </Button>
-        </HomeEmpty>
+      {input.unread?.exploring ? (
+        <HomeEmpty words={t("home.unread")} />
       ) : (
-        <div
-          className={cn(
-            "grid flex-1 gap-4 border-t border-border-soft p-4",
-            tiles.length > 1 && "sm:grid-cols-2",
-          )}
-        >
-          {tiles.map((row) => (
-            <Tile key={row.id} row={row} />
-          ))}
-        </div>
+        <Tiles tiles={tilesOf(input.exploring)} />
       )}
     </HomeBox>
+  );
+}
+
+function Tiles({ tiles }: Readonly<{ tiles: ExplorationRow[] }>) {
+  const t = useTranslation().t;
+  const { start, problem } = useStart();
+  if (tiles.length === 0)
+    return (
+      <HomeEmpty words={problem ?? t("home.exploring.none")}>
+        <Button size="sm" variant="ring" onClick={start}>
+          <Plus aria-hidden />
+          {t("home.exploring.start")}
+        </Button>
+      </HomeEmpty>
+    );
+  return (
+    <div
+      className={cn(
+        "grid flex-1 gap-4 border-t border-border-soft p-4",
+        tiles.length > 1 && "sm:grid-cols-2",
+      )}
+    >
+      {tiles.map((row) => (
+        <Tile key={row.id} row={row} />
+      ))}
+    </div>
   );
 }
 
@@ -203,6 +213,7 @@ function HandOffRow({ item }: Props) {
   return (
     <NeedsRow
       who="explorer"
+      whole={problem !== null}
       title={item.title}
       about={running ? t("home.needs.finishing") : (problem ?? item.about)}
       action={t("home.needs.finish")}

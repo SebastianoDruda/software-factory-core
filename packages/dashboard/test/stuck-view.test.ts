@@ -213,7 +213,7 @@ test("Home lists a stuck card among what waits, leading to the Factory page", ()
     id: "decide-214",
     kind: "decide",
     title: "Pay by bank transfer",
-    about: "The checks stayed red after three tries., 3 h ago",
+    about: "Could not finish, 3 h ago",
     number: 214,
     exploration: null,
     key: null,

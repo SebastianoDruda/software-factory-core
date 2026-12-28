@@ -82,6 +82,7 @@ function OffRow({ item }: Props) {
     <NeedsRow
       who="builder"
       asleep
+      whole={problem !== null}
       title={item.title}
       about={problem ?? item.about}
       action={t("home.needs.switchOn")}

@@ -11,7 +11,7 @@ import type {
 } from "../api/client.ts";
 import type { SortGroup } from "../api/schemas/signals.ts";
 import { agoOf } from "./signals-view.ts";
-import { reasonOf } from "./stuck-view.ts";
+import { kindOf, reasonOf } from "./stuck-view.ts";
 import { ENGLISH } from "../i18n/messages.ts";
 
 type Words = TFunction;
@@ -27,6 +27,9 @@ export type HomeInput = {
   // The explorations not handed off yet.
   exploring: ExplorationRow[];
   products: ProductView[];
+  // The explorations or the signals could not be read: their widget says so,
+  // never that there are none.
+  unread?: { exploring: boolean; signals: boolean };
 };
 
 // The kinds of rows in Needs you, in their order.
@@ -156,7 +159,10 @@ function decideRows(work: WorkView | null, now: Date, m: Words): WaitingItem[] {
         row(
           one.number,
           one.title,
-          one.ask ? m("home.needs.decision") : reasonOf(one, m),
+          // A few words, so how long stays in sight; the window says why.
+          one.halt
+            ? reasonOf(one, m).replace(/\.$/, "")
+            : m(`builder.kind.${kindOf(one)}`),
           one.since,
         ),
       ),

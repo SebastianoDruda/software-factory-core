@@ -52,6 +52,10 @@ export function useHomeLayout(addOns: AddOnView[]) {
   };
 }
 
+// Nothing was read, and why is known.
+const failed = (data: unknown, problem: string | null): boolean =>
+  data === null && problem !== null;
+
 // What the widgets show beyond the factory's own state: the ideas being
 // explored and the signals; `read` once both have been read (or failed).
 export function useHomeInput(state: FactoryState) {
@@ -64,6 +68,10 @@ export function useHomeInput(state: FactoryState) {
     waiting: signals?.counts.waiting ?? 0,
     exploring: explorations?.exploring ?? [],
     products: state.products,
+    unread: {
+      exploring: failed(explorations, exploringProblem),
+      signals: failed(signals, signalsProblem),
+    },
   };
   const read =
     (explorations !== null || exploringProblem !== null) &&

@@ -42,7 +42,8 @@ export default function DayBars({
         title={label}
         accessibilityLayer
         barCategoryGap={1}
-        margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+        // Room for the last day's name, wider than its bar on a phone.
+        margin={{ top: 4, right: axes ? 14 : 0, bottom: 0, left: 0 }}
       >
         <XAxis
           dataKey="at"

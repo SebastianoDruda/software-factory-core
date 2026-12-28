@@ -53,8 +53,12 @@ More than six rows end in "and N more", which opens in place. With nothing to
 do it says **All clear**. When Finish stops because Doodle has something to
 say first, the exploration opens.
 
+A stuck card's row says in a few words why (Your decision, Needs something,
+Could not finish, Out of sessions) and since when; the window says the rest.
+
 A board that cannot be read is said at the top of Home, whatever the team
-arranged.
+arranged. When the explorations or the signals cannot be read, their widget
+says so instead of saying there are none.
 
 ## The numbers
 

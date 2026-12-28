@@ -15,6 +15,7 @@
   "widget": {
     "all": "All of {{name}}"
   },
+  "unread": "Could not be read.",
   "boardProblem": "The board cannot be read",
   "needs": {
     "off": "Bolt is off",

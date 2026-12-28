@@ -15,6 +15,7 @@ const ROW = cn(HOME_ROW, "group min-h-[58px]");
 export function NeedsRow({
   who,
   asleep,
+  whole,
   title,
   about,
   action,
@@ -23,6 +24,8 @@ export function NeedsRow({
 }: Readonly<{
   who: KoboldId;
   asleep?: boolean;
+  // `about` says why a press failed: shown in full, never cut off.
+  whole?: boolean;
   title: string;
   about: string;
   action: ReactNode;
@@ -41,7 +44,12 @@ export function NeedsRow({
         >
           {title}
         </span>
-        <span className="block truncate text-xs text-muted-foreground">
+        <span
+          className={cn(
+            "text-xs break-words text-muted-foreground",
+            whole ? "block" : "line-clamp-2",
+          )}
+        >
           <Markdown text={about} inline />
         </span>
       </span>

@@ -9,7 +9,7 @@ export function useWeek(read: string | null | undefined): Week | null {
   const { data, problem } = useRead(
     `/api/home?at=${encodeURIComponent(read ?? "")}`,
     homeDataSchema,
-    { keep: true },
+    { keep: true, again: (one) => one.blocks.factory?.state === "reading" },
   );
   if (problem) return { state: "failed" };
   return data?.blocks.factory ?? null;
