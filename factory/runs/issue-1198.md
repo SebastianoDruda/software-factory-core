@@ -52,3 +52,5 @@ While it works, the talk shows what it is doing:
 - Doodle can no longer use Docker, open windows on your desktop, or install programs for the whole computer.
 - A server started in the background stays running after the session ends. It did so without this change too ([#1232](https://github.com/danielplan/software-factory-core/issues/1232)).
 - The demo project now has a made-up slow script, `till/scripts/evening-totals.mjs`, and two or three new explorations.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Which%20part%20of%20starting%20the%20shop%20takes%20longest%3F%5C%22%20real%20AI%22%7D -->
