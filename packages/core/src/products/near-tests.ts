@@ -39,10 +39,12 @@ export const isTestFile = (file: string) => TEST_NAME.test(file);
 export function nearTests(tree: Tree, changed: string[]): string[] {
   const resolve = resolver(tree);
   const known = new Map<string, FileFacts>();
+  const there = new Set(tree.files);
   const look = (file: string) => {
     let found = known.get(file);
+    // A changed file that was moved or deleted has nothing to read.
     if (!found) {
-      const text = CODE.test(file) ? tree.read(file) : "";
+      const text = there.has(file) && CODE.test(file) ? tree.read(file) : "";
       found = factsOf(file, text, resolve);
       known.set(file, found);
     }
