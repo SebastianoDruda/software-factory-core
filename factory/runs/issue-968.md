@@ -31,3 +31,5 @@ It works. A real Mimic asked for a switched-off service on the demo project, got
 - The new note on the card's page is written in English, like the factory's other notes on cards.
 - Nothing for a company to do when upgrading.
 - In this copy the demo project and a made-up board stood in for a real project and GitHub.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
