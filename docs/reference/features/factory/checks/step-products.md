@@ -11,6 +11,19 @@ The agent can restart one, and they are stopped when the step ends.
 A step a team added with a conversation of its own gets the same. **Fix the
 checks** and **Resolve conflicts** get no running products.
 
+## A product that is switched off
+
+A product no page needs is not started for the step. The agent can ask the
+factory to start it: it runs from the card's copy, with what it needs, on the
+copy's own ports, and is stopped when the step ends.
+
+- Only a product of the copy's factory with a command to start it, and not one
+  set never to be started. The agent names the product, never a command, port
+  or path.
+- The start waits until the product answers, says where, and the product can
+  then be restarted. The answer also says what stands in there.
+- A start that fails says why, and the step goes on.
+
 ## Always the copy's own code
 
 A copy serves one card after another, so an old server can be left behind.
@@ -37,7 +50,8 @@ a browser. Bolt is told why the start failed.
 The agent uses this for a product that does not reload by itself, or when a
 promise needs a restart.
 
-- Only a product the factory started for this step can be restarted.
+- Only a product the factory started for this step, also one started on
+  request, can be restarted.
 - The restart waits until the product answers again, also if it had stopped or
   failed.
 - Other products and the demo project stay as they are.
@@ -53,20 +67,24 @@ All paths are in `packages/server/src/extensions/factory/builder/`.
 | Stop what was left running          | `leftovers.ts` (not on Windows) |
 | Build's sessions                    | `implement-products.ts`         |
 | Mimic's and a team step's turns     | `try-turn.ts`                   |
-| The restart control                 | `check-control.ts`              |
+| The start and restart control       | `check-control.ts`              |
+| What the card changes, for Mimic    | `changed-products.ts`           |
 | What the prompt says about products | `copy-products.ts`              |
 | Sieve's try-out in a copy of main   | `try-copy.ts`                   |
 
 - The restart control is a local address and a token in the session's
-  environment; the prompt gives the command and the product ids. It accepts no
-  port, process, command or path, and runs one restart at a time.
+  environment; the prompt gives the commands and the product ids. It accepts no
+  port, process, command or path, and runs one start or restart at a time.
+  `POST <url>/start/<id>` starts, `POST <url>/<id>` restarts.
 - A product set never to be started (`start: "never"`) is meant to run by
   itself, so finding it running is not a failure.
 - Tests: `implement-products.test.ts`, `factory-check-restart.test.ts`,
-  `copy-servers-fresh.test.ts` and `copy-servers.test.ts` in
+  `on-demand-products.test.ts`, `copy-servers-fresh.test.ts` and
+  `copy-servers.test.ts` in
   `packages/server/test/`.
 
 **Why:** cards
 [722](https://github.com/danielplan/software-factory-core/issues/722),
-[802](https://github.com/danielplan/software-factory-core/issues/802) and
-[844](https://github.com/danielplan/software-factory-core/issues/844).
+[802](https://github.com/danielplan/software-factory-core/issues/802),
+[844](https://github.com/danielplan/software-factory-core/issues/844) and
+[968](https://github.com/danielplan/software-factory-core/issues/968).

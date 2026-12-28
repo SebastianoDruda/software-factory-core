@@ -23,7 +23,7 @@ import type { BoardCard } from "./decide.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import { type StepKind, startStepTools } from "./step-tools.ts";
-import { tryItOf } from "./copy-servers.ts";
+import { tryItOf } from "./copy-stand-ins.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
 const DEFAULT_TURN_LIMIT = 3 * 60 * 60_000;

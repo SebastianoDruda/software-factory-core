@@ -13,7 +13,72 @@ import {
 
 import { realAiFile } from "../../../outside/closed-copy.ts";
 
-import { realAiOf, standInsOf, tryItOf, type Started } from "./copy-servers.ts";
+import type { Started } from "./copy-servers.ts";
+
+// What each product's stand-ins are, for the step that tries them: the
+// products that declare some, with what they stand in for and the made-up
+// sign-in they offer, if any.
+function standInsOf(
+  copy: string,
+  available: Available,
+): {
+  id: string;
+  name: string;
+  about: string;
+  signIn?: { user: string; password: string };
+}[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.standIns
+      ? [
+          {
+            id: product.id,
+            name: product.name,
+            about: product.standIns.about,
+            signIn: product.standIns.signIn,
+          },
+        ]
+      : [],
+  );
+}
+
+// The products that say their copy reaches the real AI, with what it is and
+// how to bring it into a situation that shows a feature (`realAi`).
+function realAiOf(
+  copy: string,
+  available: Available,
+): { id: string; name: string; about: string; how: string }[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.realAi
+      ? [
+          {
+            id: product.id,
+            name: product.name,
+            about: product.realAi.about,
+            how: product.realAi.how,
+          },
+        ]
+      : [],
+  );
+}
+
+// The products that say how the situation of a card's Try it is made
+// (`tryIt`), with the words the check's `Set up` line may use.
+export function tryItOf(
+  copy: string,
+  available: Available,
+): { id: string; name: string; about: string }[] {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return [];
+  return loaded.products.flatMap((product) =>
+    product.tryIt
+      ? [{ id: product.id, name: product.name, about: product.tryIt.about }]
+      : [],
+  );
+}
 
 // The products among these that the factory started for the step.
 const startedOnly = <T extends { id: string }>(

@@ -5,6 +5,7 @@ import type { Available } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
+import type { During } from "./step-parts.ts";
 import type { Kept } from "./kept.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import type { Shell } from "./checks.ts";
@@ -39,6 +40,9 @@ export type LineTools = {
   available: Available;
   shell?: Shell;
   onActivity: (line: string) => void;
+  // Keeps what a step is at in the card's run (step-parts.ts); none: nothing
+  // is kept.
+  during?: During;
   // An agent's turn on the card's branch, in the job's conversation; one
   // that `needs` a browser is not run without it, and answers blocked.
   agent: (

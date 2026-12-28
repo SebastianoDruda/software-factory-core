@@ -172,6 +172,9 @@ test("cards tested together: main goes to the tested commit, each request merged
       ...one,
       commit: commits[i] ?? "",
     })),
+    // Nothing to wait for: main is moved on this computer.
+    check: () => Promise.resolve(),
+    waiting: () => {},
   });
 
   assert.equal(git(home, "rev-parse", "main"), commits.at(-1));

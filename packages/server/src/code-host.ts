@@ -83,6 +83,12 @@ export type Together = {
   // Each card's request, branch and merge commit; the last one's branch may
   // carry the whole group.
   requests: { number: number; branch: string; commit: string }[];
+  // Throws when they must not be merged any more: Stop was pressed, or main
+  // or a card's branch moved. A code host that waits before it merges asks
+  // while it waits, and again right before each try.
+  check: () => Promise<void>;
+  // Told whether it waits (Stop works then) or merges now.
+  waiting: (waits: boolean) => void;
 };
 
 // A release on the code host: a tag and the notes on it.

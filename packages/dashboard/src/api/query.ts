@@ -143,12 +143,14 @@ export function useRead<T>(
   path: string | null,
   schema: z.ZodType<T>,
   // `onFocus`: asked again when the window comes back, for what changes
-  // without Kobble saying so (the project's docs).
+  // without Kobble saying so (the project's docs). `every`: asked again every
+  // so many ms, for the same.
   // `again`: asked again shortly while the answer says it is not ready: a
   // change told while the first request is still on its way is lost.
   options: {
     keep?: boolean;
     onFocus?: boolean;
+    every?: number;
     again?: (data: T) => boolean;
   } = {},
 ): Read<T> {
@@ -158,7 +160,9 @@ export function useRead<T>(
     enabled: path !== null,
     refetchOnWindowFocus: options.onFocus === true,
     refetchInterval: ({ state }) =>
-      state.data !== undefined && options.again?.(state.data) ? 2_000 : false,
+      state.data !== undefined && options.again?.(state.data)
+        ? 2_000
+        : (options.every ?? false),
   });
   return readFrom(query, path ?? "", keep);
 }
