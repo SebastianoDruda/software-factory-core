@@ -145,6 +145,7 @@ export {
 export * from "./agents/claude.ts";
 export { refusedCommand } from "./agents/command-rules.ts";
 export {
+  CLAUDE_UNREACHABLE,
   describeEvent,
   formatDuration,
   TOOL_FAILED,

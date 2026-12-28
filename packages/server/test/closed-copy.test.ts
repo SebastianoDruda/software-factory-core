@@ -88,6 +88,21 @@ test("the AI is made up unless the copy switches the real one on", () => {
   assert.equal(on.on, "1");
   assert.equal(on.at, null);
 
+  // A card the copy's own Kobble builds: its session is told another copy.
+  const card = copyFolder();
+  const inCard = JSON.parse(
+    runIn(
+      { ...closedEnv(copy, {}), FACTORY_REAL_AI: "1", FACTORY_COPY: card },
+      AI,
+    ),
+  ) as { on: string; at: string | null };
+  assert.equal(inCard.on, "1");
+  assert.equal(inCard.at, null);
+  const startedThere = JSON.parse(
+    runIn(closedEnv(card, { FACTORY_REAL_AI: "1" }), AI),
+  ) as { at: string };
+  assert.equal(startedThere.at, "http://127.0.0.1:9");
+
   assert.equal(setRealAi(copy, false), true);
   const again = JSON.parse(runIn(closedEnv(copy, {}), AI)) as { on: null };
   assert.equal(again.on, null);

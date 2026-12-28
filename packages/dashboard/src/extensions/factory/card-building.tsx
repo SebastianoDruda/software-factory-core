@@ -3,22 +3,28 @@
 // what he does in a speech bubble. He and his hammer are the only things that
 // move on the board for a build; with reduced motion they stand still.
 // Both rows take the card's width and never widen it (`w-0 min-w-full`): a
-// long computer name or step is cut with an ellipsis.
+// long computer name or step is cut with an ellipsis; only the line that
+// Claude cannot be reached wraps instead.
 
 import { Laptop } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { BOLT_NAME, BoltFace } from "./bolt";
+import { cn } from "@/lib/utils";
 
-export function BoltSays({ step }: Readonly<{ step: string }>) {
+export function BoltSays({ words }: Readonly<{ words: string }>) {
   const t = useTranslation().t;
-  const words = step || t("factory.where.gettingStarted");
+  // A step's name may be cut; that Claude is out of reach is read whole.
+  const whole = words === t("factory.where.unreachable");
   return (
     <span className="mt-0.5 flex w-0 min-w-full items-center gap-2.5">
       <HammeringBolt />
       <span
         title={words}
-        className="min-w-0 truncate rounded-[10px] rounded-bl-[3px] bg-blue/10 px-2.5 py-1 text-[13px] font-semibold text-blue"
+        className={cn(
+          "min-w-0 rounded-[10px] rounded-bl-[3px] bg-blue/10 px-2.5 py-1 text-[13px] font-semibold text-blue",
+          whole ? "leading-[1.35] break-words" : "truncate",
+        )}
       >
         {words}
       </span>
