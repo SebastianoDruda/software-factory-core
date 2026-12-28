@@ -12,6 +12,11 @@ behind the scenes). It ends with what they will get, and their yes makes the
 card. The Expert is not part of it: it looks along only in
 [an exploration](explorations.md).
 
+The first rule in `AGENTS.md` says that a wish in a chat is planned first and built
+there only when the person says so. It is there because a skill is only read
+when the agent picks it, and one real session didn't: it asked one round of
+questions and started to build.
+
 It took the place of two ways that overlapped: four fixed steps in `plan`
 (product, UX/UI, architecture, testing), and an open talk without pictures in
 `use-factory`. A card planned in the four steps works as before.

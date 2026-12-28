@@ -5,6 +5,11 @@ here reach every company with its next upgrade, so they are made with care.
 
 ## Rules
 
+- **In a chat, a wish is planned first, never built straight away.** When
+  somebody asks for something new or changed, in any words, load the `plan`
+  skill before you read the code. Their answers are not a go-ahead: the plan
+  ends as a card for the builder. Build in the chat only when they say so
+  ("build it here"). When the factory started you, your card is the plan.
 - **No company in the core.** No company's name, products, people, data,
   decisions or wording goes into this repository: not in code, tests, docs or
   examples. A lesson learnt in a company comes here written in general terms.
