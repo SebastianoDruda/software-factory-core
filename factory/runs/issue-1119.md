@@ -57,3 +57,5 @@ With several kinds of wait. This run was made up for the picture and removed aga
 - The commit inside Bolt's or Mimic's session counts as their session.
 - In the demo project I added card #921 ("Add a thank-you line to the README"), now paused, and moved #48 and #49 to Backlog. Bolt is switched off there.
 - This copy lacks `packages/dashboard/.env` and `packages/server/.env`. Please add example settings files to the products.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%2Fflow%3Fshow%3Dhistory%22%2C%22setUp%22%3A%22%22%7D -->
