@@ -12,6 +12,7 @@ import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
 import { MERGE_ROUNDS } from "../flow-steps.ts";
+import { realShell } from "./shell.ts";
 import {
   backToBranch,
   combine,
@@ -192,7 +193,7 @@ class Group {
     // The one left out waits for the next round; a single card goes alone.
     if (tested.length < 2) return this.alone(tested);
     this.each("checks", tested);
-    const outcome = await this.test(copy, base);
+    const outcome = await this.test(copy, base, tested);
     this.stopIfAsked();
     if (!outcome.passed) return this.red(tested);
     return await this.parts.inMergeTurn(async () => {
@@ -206,9 +207,15 @@ class Group {
     this.records.begin(step, cards);
   }
 
-  private async test(copy: string, base: string): Promise<CheckOutcome> {
+  private async test(
+    copy: string,
+    base: string,
+    tested: BoardCard[],
+  ): Promise<CheckOutcome> {
     const { options, now } = this.parts;
     const disk = options.room ? { room: options.room, now } : {};
+    const during = this.records.during(tested);
+    const shell = options.shell ?? realShell;
     const once = () =>
       checkOnce({
         copy,
@@ -216,7 +223,8 @@ class Group {
         base,
         cards: options.cards,
         disk,
-        ...(options.shell ? { shell: options.shell } : {}),
+        shell: (folder, command, env) =>
+          during("command", command, () => shell(folder, command, env)),
         onActivity: this.on.onActivity,
       });
     return await withRoom(disk, once, (one) => !one.passed);
