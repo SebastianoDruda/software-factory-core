@@ -6,15 +6,15 @@
 - what it was at, when that took more than 10 seconds: Bolt's or Mimic's session, a command (tests, install), the commit and push with the git hooks, waiting for GitHub, waiting for its turn to merge, starting the copy's products;
 - **Nothing recorded for …** when a minute or more has no explanation, also between steps or after the last one.
 
-A card's **Activity** tab has a new link, **Step times**, that opens its runs.
+A card's **Activity** tab has a new link, **Step times**, that opens its runs. The times themselves are in History, not on the card.
 
 **Before** (from a real run in the demo): no times at all.
 
 ![History before: steps without times](issue-1119-history-before.png)
 
-**After**, a build that is running, and one that stopped before:
+**After**, a build that is running, and one that was cut off when Kobble was restarted in the middle of it. A cut-off step stops counting.
 
-![History after: times and what the step is at](issue-1119-history-after.png)
+![History: a running build and a cut-off one](issue-1119-history-cut-off.png)
 
 With several kinds of wait. This run is made up, added to the demo's record only for the picture and taken out again:
 
@@ -26,21 +26,22 @@ With several kinds of wait. This run is made up, added to the demo's record only
 
 ### What I saw when I looked for it
 
-- [x] The running product showed no step times and no reason for a wait.
+- [x] Before this change, the running product showed no step times and no reason for a wait.
 - [x] In the demo, one Build step took 20 minutes and ended with "Claude could not be reached". History showed none of that time.
-- [ ] The long gaps from the reports (16 to 66 minutes around the pull request) did not happen here. This change does not fix them; the next time one happens, History shows where the time went.
+- [ ] The long gaps from the reports (16 to 66 minutes around the pull request) did not happen here. This change does not fix them. The next time one happens, History shows where the time went.
 
 ### Tried
 
-- [x] A real build in the demo project, with the made-up AI standing in. It shows Bolt's session while it runs.
+- [x] A real build in the demo project, with the made-up AI standing in. History shows the products starting and Bolt's session while it runs.
+- [x] Restarting Kobble during that build: the run says **Cut off**, when and why, and the next attempt starts its own times. This works together with the newly merged log (#1160).
+- [x] German and Italian on a phone-sized screen.
 - [x] The new link on the card opens its runs.
-- [ ] A full run through tests, pull request and merge in the running product. Automated tests cover how the parts are recorded and added up.
-- [ ] Italian and German on screen. The words are there, not looked at.
+- [ ] A full run through tests, pull request and merge in the running product. Automated tests cover how those parts are recorded and added up.
 
 ### Good to know
 
+- Dates in History now follow the language Kobble is set to. Before, they followed the browser's.
 - Runs from before this change have no parts, so their long steps say "Nothing recorded".
 - The commit inside Bolt's or Mimic's session counts as their session.
 - Waiting for another Kobble on the same computer happens before a run starts, so it is not shown.
-- #1160 (the log) and #1163 (test speed) are not merged yet. #1160 also plans to close runs that were cut off; I left that to it. Until then a cut-off step shows no time, and the card's newest run, if cut off, keeps counting.
 - In the demo project I added card #921 ("Add a closing line to the README") and moved #48 and #49 to Backlog. Bolt is switched off again there.

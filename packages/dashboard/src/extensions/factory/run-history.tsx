@@ -2,6 +2,8 @@ import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { momentIn } from "@/i18n/format";
+import { useLocale } from "@/i18n/use-t";
 import { FIELD } from "@/lib/field-style";
 import { useRead } from "@/api/query";
 import { Button } from "@/components/ui/button";
@@ -16,7 +18,6 @@ import {
 import { RunSteps } from "./run-steps";
 
 const PAGE_SIZE = 25;
-const dateOf = (value: string) => new Date(value).toLocaleString();
 
 export function RunHistory({ card }: Readonly<{ card: number | null }>) {
   const t = useTranslation().t;
@@ -152,6 +153,7 @@ function HistoryFilters({
 
 function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
   const t = useTranslation().t;
+  const locale = useLocale();
   return (
     <article
       className="grid gap-1 rounded-lg border border-border px-3 py-2 text-sm"
@@ -164,7 +166,7 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
           <span>{t("factory.history.attempt", { n: run.attempt })}</span>
         )}
         <span className="font-normal text-muted-foreground">
-          {dateOf(run.started)}
+          {momentIn(locale, run.started)}
         </span>
         {run.worker && (
           <span className="font-normal text-muted-foreground">
@@ -189,7 +191,7 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
       {run.responded && (
         <p className="text-xs text-muted-foreground">
           {t(`factory.history.response.${run.responded.kind}`, {
-            at: dateOf(run.responded.at),
+            at: momentIn(locale, run.responded.at),
           })}
         </p>
       )}
