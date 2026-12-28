@@ -108,6 +108,7 @@ export function rightsFor(on: {
     readOnly: true,
     tools: [...READING, "Edit", "Write", "Bash"],
     editFolder: copies,
+    ownFolder: copies,
     model: makerModel(on.root),
     effort: makerEffort(on.root),
     timeLimitMs: BUILD_WITHIN_MS,
