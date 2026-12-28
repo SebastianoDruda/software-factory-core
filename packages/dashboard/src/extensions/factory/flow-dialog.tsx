@@ -118,7 +118,7 @@ function cardNumber(params: URLSearchParams): number | null {
   return Number(params.get("card")) || null;
 }
 
-// What the dialog opens on: a a card opened beside the board may ask for its history.
+// What the dialog opens on: a card opened beside the board may ask for its history.
 function firstMode(params: URLSearchParams): Mode {
   if (params.get("show") === "history") return "history";
   return cardNumber(params) ? "card" : "line";

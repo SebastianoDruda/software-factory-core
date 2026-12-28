@@ -18,6 +18,9 @@ import {
 import { RunSteps } from "./run-steps";
 
 const PAGE_SIZE = 25;
+// Kobble says nothing when a run moves on, so an open history asks again:
+// otherwise a step that ended would go on counting.
+const EVERY_MS = 5_000;
 
 export function RunHistory({ card }: Readonly<{ card: number | null }>) {
   const t = useTranslation().t;
@@ -31,6 +34,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
   const { data, problem } = useRead(
     "/api/kobble/factory/history?" + query.toString(),
     historySchema,
+    { every: EVERY_MS },
   );
   const filter = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

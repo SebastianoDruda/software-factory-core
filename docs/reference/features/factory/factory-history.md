@@ -45,7 +45,8 @@ starting.
 A minute or more that none of these explains says **Nothing recorded for …**.
 So does a minute or more **between steps**, or after the last one. A step that
 runs with a long command is slow; one waiting for GitHub or its turn is
-waiting; one that runs with nothing recorded may be stuck.
+waiting; one that runs with nothing recorded may be stuck. While History is
+open, it reads the runs again every few seconds.
 
 A run Kobble ended in the middle of says **Cut off**, when and by what
 ([Kobble's log](../../kobble-log.md)); the card's panel says it too. The step
