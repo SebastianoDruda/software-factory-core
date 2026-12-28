@@ -1,3 +1,7 @@
+import { join } from "node:path";
+
+import { FACTORY_FOLDER, loadFactory } from "@software-factory/core";
+
 import {
   cardExplorations,
   explorationFolder,
@@ -22,7 +26,9 @@ import { prepareCopyTools } from "./copy-tools.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
-import { type StepKind, startStepTools } from "./step-tools.ts";
+import { type Database, databaseOf } from "./database-kind.ts";
+import { writeUntestedDatabase } from "./page-file.ts";
+import { type StepKind, type StepTools, startStepTools } from "./step-tools.ts";
 import { tryItOf } from "./copy-stand-ins.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
@@ -71,16 +77,7 @@ export async function buildAgent(
   const told = await toldOf(options, card, copy.path, [prompt, setup.guide]);
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
-  const tools = await startStepTools({
-    step: turn.step,
-    copy: copy.path,
-    card: card.number,
-    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
-    column: async (number) =>
-      COLUMNS[(await options.cards.show(number)).stage ?? "backlog"],
-    situations: tryItOf(copy.path, available).length > 0,
-    ...(options.wait ? { wait: options.wait } : {}),
-  });
+  const tools = await toolsFor(options, turn, copy.path, opened);
   const phone = await phoneFor(options, turn, copy.path);
   const id = turn.conversation.id;
   const stop = (why: string) => options.claude.interrupt?.(id, why);
@@ -102,7 +99,10 @@ export async function buildAgent(
         browser: opened.browser ? browserMcp(opened.browser) : null,
         tools,
         phone: phone.mcp,
-        beforeCommit: phone.note,
+        beforeCommit: () => {
+          phone.note();
+          noteDatabase(copy.path, card.number, tools);
+        },
         env: { ...builderEnvOf(copy.path, available), ...turn.env },
         conversation: turn.conversation,
         prepared: true,
@@ -114,6 +114,47 @@ export async function buildAgent(
     await phone.close();
     await tools.close();
   }
+}
+
+// The session's own tools, and what they watch.
+const toolsFor = (
+  { available, cards, wait }: JobsOptions,
+  { step, card }: AgentTurn,
+  copy: string,
+  opened: Awaited<ReturnType<typeof turnBrowser>>,
+) =>
+  startStepTools({
+    step,
+    copy,
+    card: card.number,
+    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
+    column: async (number) =>
+      COLUMNS[(await cards.show(number)).stage ?? "backlog"],
+    situations: tryItOf(copy, available).length > 0,
+    databaseOf: (product) => databaseIn(copy, available, product),
+    ...(wait ? { wait } : {}),
+  });
+
+// The database the project uses, or the one product's.
+function databaseIn(
+  copy: string,
+  available: JobsOptions["available"],
+  id: string | undefined,
+): Database | { problem: string } {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  const all = "problem" in loaded ? [] : loaded.products;
+  const products = id ? all.filter((one) => one.id === id) : all;
+  return databaseOf([
+    ...(id ? [] : [copy]),
+    ...products.flatMap((one) => [one.folder, one.home]),
+  ]);
+}
+
+// What the step's page says about its test database: a step that asked for
+// none leaves what an earlier one said.
+function noteDatabase(copy: string, card: number, tools: StepTools): void {
+  const { asked, problem } = tools.database();
+  if (asked) writeUntestedDatabase(copy, card, problem);
 }
 
 const phoneFor = (

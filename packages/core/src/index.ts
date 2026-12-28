@@ -143,6 +143,7 @@ export {
   type SettingView,
 } from "./settings/setting-groups.ts";
 export * from "./agents/claude.ts";
+export { refusedCommand } from "./agents/command-rules.ts";
 export {
   describeEvent,
   formatDuration,
