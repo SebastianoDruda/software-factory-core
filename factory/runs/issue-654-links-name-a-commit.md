@@ -137,8 +137,8 @@ Nothing.
 
 ## Knowledge base
 
-- New lesson page `docs/reference/lessons/factory/links-to-built-files.md` (listed in the lessons index): a link names a commit and which one; a stand-in Claude must write only on the building step's prompt.
-- `docs/reference/plugs-and-slots.md` already says what `fileLink` is given (written in the build).
+- New lesson page `docs/lessons/factory/links-to-built-files.md` (listed in the lessons index): a link names a commit and which one; a stand-in Claude must write only on the building step's prompt.
+- `docs/built/plugs-and-slots.md` already says what `fileLink` is given (written in the build).
 
 ## Later
 

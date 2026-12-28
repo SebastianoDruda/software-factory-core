@@ -37,13 +37,17 @@ import {
 } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
+import { becauseItReads, readsOf } from "../../../project-tree.ts";
 import type { Cost } from "../../../program-costs.ts";
 
 export type Check = {
   name: string;
   folder: string;
-  // The other folders whose change it also checks (`alsoChecks`).
+  // The other folders and files whose change it also checks: those in
+  // `alsoChecks` and those the product reads (core: product-reads.ts).
   also?: string[];
+  // Why it runs when nothing the product names itself changed.
+  because?: string;
   command: string;
   // Runs only what failed last time; the command when the product has none.
   recheck?: string;
@@ -100,6 +104,8 @@ type CheckOptions = {
   // The round before, when this one checks a fix: only what failed then and
   // the products changed since run again.
   earlier?: Earlier;
+  // These instead of every check the change calls for (quick-checks.ts).
+  only?: Check[];
 };
 
 // The checks once, and, when they pass, the work published (committed and
@@ -112,7 +118,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   await stopLeftoversIn(copy, onActivity);
   const changed = await changedFiles(copy, base);
   const head = (await run("git", ["-C", copy, "rev-parse", "HEAD"])).trim();
-  const all = checksFor(copy, available, changed);
+  const all = options.only ?? checksFor(copy, available, changed);
   const checks = options.earlier
     ? checksAgain(
         copy,
@@ -132,7 +138,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
         await pastUnreliable(
           { ...options, changed },
           await runChecks(copy, checks, options.shell, (c) => {
-            onActivity(`Checking ${c.name}: ${c.command}`);
+            onActivity(checkingWords(c));
           }),
         ),
       ),
@@ -177,8 +183,13 @@ function mainOptionsOf(options: CheckOptions, changed: string[]): MainOptions {
   };
 }
 
-// The checks for what the branch changed: each product with a changed file
-// in its folder and a verify command, told which copy they run in.
+const checkingWords = ({ name, because, command }: Check): string =>
+  because
+    ? `Checking ${name} too, as ${because}: ${command}`
+    : `Checking ${name}: ${command}`;
+
+// The checks for what the branch changed: each product with a verify command
+// and a changed file in its folder, or one it reads, told which copy they run in.
 export function checksFor(
   copy: string,
   available: Available,
@@ -186,14 +197,20 @@ export function checksFor(
 ): Check[] {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
+  if (changed.length === 0) return [];
+  const readsBy = readsOf(copy, loaded.products, changed);
   return loaded.products.flatMap((product) => {
     const command = product.commands.verify;
-    if (!command || !counts(copy, product, changed)) return [];
+    const reads = readsBy(product);
+    const itself = counts(copy, product, changed);
+    if (!command || !(itself || reads.changed)) return [];
+    const also = [...alsoFolders(copy, product), ...reads.paths];
     const { recheck, testFile } = product.commands;
     const own = {
       folder: product.folder,
-      ...(product.alsoChecks?.length
-        ? { also: alsoFolders(copy, product) }
+      ...(also.length > 0 ? { also } : {}),
+      ...(!itself && reads.changed
+        ? { because: becauseItReads(reads.changed) }
         : {}),
       env: envOfCopy(copy, [checkEnvOf(product)]),
       ...(testFile ? { testFile } : {}),

@@ -16,7 +16,7 @@ branch goes by the time it began. See the card's agreed plan.
   The branch is the first one a line names, not any.
 - Test: the card before it, ending just before the run (one naming no
   branch, one that switched to this card's branch later) is not counted.
-- Docs: `docs/reference/features/retrospectives.md`.
+- Docs: `docs/features/retrospectives.md`.
 
 ## Decisions
 
@@ -77,7 +77,7 @@ live.
 ## Knowledge base
 
 The rule (a run's sessions go by where they began: first line's time and
-first branch named) is in `docs/reference/features/retrospectives.md`, written
+first branch named) is in `docs/features/retrospectives.md`, written
 in this card. Nothing else to change, because the run taught no further trap:
 the one lesson (match a session by when it began, never by when it was last
 saved, since a session of the card before can be saved late) is in that page's

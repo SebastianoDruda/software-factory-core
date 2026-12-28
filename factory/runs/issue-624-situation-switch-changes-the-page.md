@@ -140,9 +140,9 @@ Nothing.
 
 ## Learnings recorded
 
-- `docs/reference/lessons/planning/prototype-states.md`: how to see the state row in the
+- `docs/lessons/planning/prototype-states.md`: how to see the state row in the
   demo (one world fetch), and the switch-that-does-nothing lesson (earlier).
-- `docs/reference/lessons/checking-the-core.md`: `prettier --write` on a folder
+- `docs/lessons/checking-the-core.md`: `prettier --write` on a folder
   touches unrelated files.
 - Decision 0094 and `prototype-states.md` (feature page) written in the build.
 - For the factory core: nothing company-specific in this card; both lessons

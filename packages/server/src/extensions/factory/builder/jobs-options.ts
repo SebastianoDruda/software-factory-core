@@ -112,12 +112,12 @@ export function reportersOf({
   };
 }
 
-// What the build line is given as the jobs were given it, when set; what the
-// checks cost only for the job that builds the card.
-export function passedOn(options: JobsOptions, builds?: number) {
+// What the build line is given as the jobs were given it, when set, with what
+// the checks cost for the card.
+export function passedOn(options: JobsOptions, card: number) {
   const { shell, mergeOnGreen, builder, wait, full } = options;
   return {
-    ...(builds === undefined ? {} : costsFor(options, builds)),
+    ...costsFor(options, card),
     ...(shell ? { shell } : {}),
     ...(mergeOnGreen ? { mergeOnGreen } : {}),
     ...(builder ? { me: builder } : {}),

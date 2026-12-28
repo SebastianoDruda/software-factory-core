@@ -100,5 +100,5 @@ through Testing) when Testing is installed.
 
 ## More Information
 
-[Explorations](../reference/features/planning/doodle-and-expert.md#the-expert),
+[Explorations](../features/planning/doodle-and-expert.md#the-expert),
 [decision 0018](0018-board-by-topic-only-the-prototype-agreed.md).

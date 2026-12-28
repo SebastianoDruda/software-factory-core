@@ -39,5 +39,5 @@ Later: a stored "limited" field and per-part "Confirmed" buttons (see above); `b
 
 ## Learnings recorded
 
-New lessons page `docs/reference/lessons/factory/what-the-check-cannot-try.md` (plan early, no account made, a stale heading holds a card back) and a bullet in `size-limits.md`.
+New lessons page `docs/lessons/factory/what-the-check-cannot-try.md` (plan early, no account made, a stale heading holds a card back) and a bullet in `size-limits.md`.
 Suggestion for the factory core: none beyond this card, which is core already.

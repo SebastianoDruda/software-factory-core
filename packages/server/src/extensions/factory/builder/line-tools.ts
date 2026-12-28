@@ -42,6 +42,9 @@ export type LineTools = {
   shell?: Shell;
   // What the checks cost here (check-costs.ts); none: not kept.
   costs?: CheckCosts;
+  // A check this card made heavier gets a card of its own, not a turn of
+  // Bolt's here: other cards wait behind this one (the merge line).
+  heavyToCard?: boolean;
   onActivity: (line: string) => void;
   // Keeps what a step is at in the card's run (step-parts.ts); none: nothing
   // is kept.

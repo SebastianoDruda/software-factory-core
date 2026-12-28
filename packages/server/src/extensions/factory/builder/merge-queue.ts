@@ -1,7 +1,8 @@
 // Merges and Resolves, one job at a time, outside the builder's places: they
 // run while the builder is switched off or waits to restart. When more than one
 // card waits to be merged, they go as one group, tested together
-// (merge-group.ts); a red group is dissolved and its cards go one by one. What
+// (merge-group.ts); a red group goes on in halves (merge-halves.ts). A card red
+// on its own lets the others go first, so Bolt fixes it when none waits. What
 // is asked is kept in a file beside the runs, groups too, so it carries on
 // after a restart. Stop takes a
 // job out of the line, or ends it at its next safe point, until the merge
@@ -11,7 +12,7 @@
 
 import { renameSync, writeFileSync } from "node:fs";
 
-import type { MergePhase, Merging } from "../../../api-merging.ts";
+import type { Merging } from "../../../api-merging.ts";
 import { Refused } from "../../../refused.ts";
 import {
   letGoFirst,
@@ -20,47 +21,19 @@ import {
   setGroup,
   shown,
 } from "./merge-jobs.ts";
+import { halve, narrowed } from "./merge-halves.ts";
 import * as log from "./merge-log.ts";
-import type { GroupRan, MergeQueueOptions } from "./merge-options.ts";
+import type {
+  Current,
+  GroupRan,
+  MergeJob,
+  MergeQueueOptions,
+  MergeRun,
+  Ran,
+} from "./merge-options.ts";
 import type { PauseReason } from "./protocol.ts";
 
-export type { GroupRan };
-
-export type MergeJob = {
-  number: number;
-  merge: boolean;
-  stopped?: boolean;
-  // The cards it is tested with, while they are.
-  group?: number[];
-  // The cards it was red with: it goes alone from then on.
-  redWith?: number[];
-  // Only its clash with main is settled, for a group (not kept).
-  settle?: boolean;
-  // It clashed with main and let the others go first, once.
-  later?: boolean;
-};
-
-export type MergeRun = {
-  // The job is at this step; in a group, `only` names the card it is about.
-  phase: (phase: MergePhase, files?: number, only?: number) => void;
-  // Whether Stop was pressed (in a group: on any of its cards, or on one).
-  stopped: (number?: number) => boolean;
-};
-
-export type Ran = {
-  retryAt?: Date;
-  resolved?: boolean;
-  // Why it waits.
-  paused?: PauseReason;
-};
-
-export type Current = {
-  jobs: MergeJob[];
-  phase: MergePhase;
-  only?: number;
-  files?: number;
-  stopped: boolean;
-};
+export type { Current, GroupRan, MergeJob, MergeRun, Ran };
 
 // How soon a stopped job that could not leave its card tries again.
 const LEAVE_AGAIN_MS = 30_000;
@@ -255,7 +228,8 @@ export class MergeQueue {
         !job.stopped &&
         job.merge &&
         !job.redWith &&
-        (kept === undefined || kept.includes(job.number)),
+        // Another group's cards stay with it.
+        (kept?.includes(job.number) ?? job.group === undefined),
     );
     return members.length > 1 ? members : [head];
   }
@@ -282,6 +256,8 @@ export class MergeQueue {
         number === undefined
           ? current.stopped
           : jobs.some((job) => job.number === number && job.stopped === true),
+      othersWait: () =>
+        this.jobs.some((job) => !job.stopped && !jobs.includes(job)),
     };
     const asked = { ...head };
     const run =
@@ -315,14 +291,21 @@ export class MergeQueue {
     this.current = null;
     const { done, alone = [], later = [], red, retryAt } = ran;
     log.logGroup(this.options.project, current.jobs, done, alone);
+    const numbers = numbersOf(current.jobs);
     for (const job of current.jobs) {
       if (done.includes(job.number)) this.remove(job);
       // Stopped while the others ran: it leaves its card, alone.
       else if (job.stopped) this.leave(job);
-      else if (alone.includes(job.number))
-        job.redWith = red ? alone.filter((other) => other !== job.number) : [];
+      else if (alone.includes(job.number) && !red) job.redWith = [];
       if (!retryAt) setGroup(job, undefined);
     }
+    if (!retryAt) narrowed(this.jobs, numbers, done);
+    if (red)
+      halve(
+        current.jobs.filter(
+          (job) => alone.includes(job.number) && !job.stopped,
+        ),
+      );
     this.jobs = letGoFirst(this.jobs, later);
     this.keep();
     if (retryAt) this.wait(current, retryAt, ran.paused);
@@ -341,6 +324,10 @@ export class MergeQueue {
     log.logTurn(this.options.project, job.number, retryAt);
     if (retryAt && current.stopped) this.leave(job);
     else if (retryAt) this.wait(current, retryAt, ran.paused);
+    else if (ran.later && !job.stopped) {
+      this.jobs = letGoFirst(this.jobs, [job.number]);
+      this.keep();
+    }
     // Merge pressed while its Resolve ran: it runs again, as a merge.
     else if (!(ran.resolved && job.merge && !asked.merge && !job.stopped))
       this.remove(job);

@@ -5,13 +5,13 @@ Card: https://github.com/danielplan/software-factory-core/issues/840
 
 ## Reach
 
-The docs under `docs/reference/`, every word file of the page in three languages, the words the
+The docs under `docs/built/`, every word file of the page in three languages, the words the
 server writes for the page, the buttons across the page, and the two places with pulsing dots
 (the sidebar's working kobold and the Live tab of a card's panel).
 
 ## Done
 
-- `docs/reference/ui/`: a start page, a list of the real screens, and one short page per
+- `docs/design/`: a start page, a list of the real screens, and one short page per
   component, foundation and pattern. The four `design-*` pages are gone and every link names the
   new pages. `factory/factory.json` names the start page and `index.css` as the design.
 - The doing sign (`core/kobble/doing.ts`) knows the new folder and keeps the old name for other
@@ -84,7 +84,7 @@ server writes for the page, the buttons across the page, and the two places with
 ## Refactor review
 
 Read the diff against the card and searched for other mentions of the old dots: a line in
-`docs/reference/kobolds.md` and a comment in `card-panel.tsx` still spoke of them and are put
+`docs/built/kobolds.md` and a comment in `card-panel.tsx` still spoke of them and are put
 right. The hammer is one shared component. The plan line got its change form as a component of its
 own.
 
@@ -107,7 +107,7 @@ Checked in the running copy, with the real AI (Sieve sorting signals, the builde
 
 ### What was built
 
-The UI docs as one small page per component and pattern in `docs/reference/ui/`; no middle dot in
+The UI docs as one small page per component and pattern in `docs/design/`; no middle dot in
 Kobble's words in three languages; an icon on buttons; a small hammer in place of the pulsing dots on
 a working kobold and on the Live tab.
 
@@ -122,14 +122,14 @@ card in To do and open the card: the Live tab has the hammer. Open any address t
   beside it.
 - The **Submit** button of a choice on an exploration's board had no icon. It has the send icon.
 - The demo's three personas still showed a middle dot on the Personas page. They use a comma.
-- `docs/reference/kobolds.md` still quoted the faces' words with a middle dot.
+- `docs/built/kobolds.md` still quoted the faces' words with a middle dot.
 
 ### Proof
 
 Not proven: promise 6.
 
 1. **Promise:** Kobble's UI docs are one small page per component or pattern, with a start page and a list of screens to start from, in place of the four `design-*` pages.
-   - **Did:** Read every page under `docs/reference/ui/`, compared the old pages from main with them, followed the run file's list of moves, checked every file the pages name and ran the docs check.
+   - **Did:** Read every page under `docs/design/`, compared the old pages from main with them, followed the run file's list of moves, checked every file the pages name and ran the docs check.
    - **Saw:** 24 pages (start, screens, 13 components, 3 foundations, 6 patterns). Every component, foundation and pattern page opens with good beside not and names no source. All named files exist, the four old pages are gone, the docs check passes. `factory/factory.json` names the new start page and `index.css`.
    - **Verdict:** Proven: these are repository pages, so the pages and the docs check are the proof.
 2. **Promise:** No middle dot in any word Kobble shows, in English, Italian and German.

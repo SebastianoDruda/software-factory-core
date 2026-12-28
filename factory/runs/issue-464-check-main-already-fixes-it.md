@@ -145,7 +145,7 @@ Nothing.
 
 ## Learnings
 
-Written to `docs/reference/lessons/factory/a-new-step-in-the-build-line.md` (what a new step touches,
+Written to `docs/lessons/factory/a-new-step-in-the-build-line.md` (what a new step touches,
 the 300-line limit of `build-line.ts`, a stop that must not repeat, "made after the card" by
 number, `blocked` against `nothing-to-change`); listed in the lessons index. The size traps
 were already in `size-limits.md`. Nothing here is a suggestion for a kit.
@@ -169,4 +169,4 @@ Checked once more on the branch with main merged in, by a checker that did not b
 
 ## Learnings (after the owner's change)
 
-Added to `docs/reference/lessons/factory/a-new-step-in-the-build-line.md`: a new step also changes the step list in `builder.test.ts`, and a new skill adds two folders to the count in `upgrade.test.ts`.
+Added to `docs/lessons/factory/a-new-step-in-the-build-line.md`: a new step also changes the step list in `builder.test.ts`, and a new skill adds two folders to the count in `upgrade.test.ts`.

@@ -24,7 +24,8 @@ import { cn } from "@/lib/utils";
 import { BOLT_NAME } from "./bolt";
 import { BoltSays, WhereLine } from "./card-building";
 import { chipOf } from "./card-chip";
-import { buildsHere, whereLine } from "./card-where";
+import { boltWords, buildsHere, whereLine } from "./card-where";
+import { useActivity } from "@/api/activity";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 import { ReviewOnCard } from "./card-review";
 import { FixMarks } from "./fix-marks";
@@ -100,7 +101,7 @@ export const Card = memo(function Card({
       {column !== "review" && card.answered && (
         <Answered answer={card.answered} />
       )}
-      <AtWork trying={trying} here={here} now={now} />
+      <AtWork trying={trying} here={here} number={card.number} now={now} />
       {where && <WhereLine where={where} />}
       <Clashing card={card} building={building} />
     </div>
@@ -112,10 +113,19 @@ export const Card = memo(function Card({
 function AtWork({
   trying,
   here,
+  number,
   now,
-}: Readonly<{ trying: boolean; here: boolean; now: string | null }>) {
+}: Readonly<{
+  trying: boolean;
+  here: boolean;
+  number: number;
+  // The line as the board was last read.
+  now: string | null;
+}>) {
+  const t = useTranslation().t;
+  const live = useActivity(number)?.activity;
   if (trying) return <MimicTrying />;
-  return here ? <BoltSays step={now ?? ""} /> : null;
+  return here ? <BoltSays words={boltWords(live, now, t)} /> : null;
 }
 
 // The owner's answer to the card's question, on its way with the builder.

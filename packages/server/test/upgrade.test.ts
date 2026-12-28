@@ -218,7 +218,7 @@ test("a factory on 0.2.0 calls the pinned core with npx in its ground rules", as
     ),
   );
   assert.equal(
-    readFileSync(rules, "utf8"),
+    readFileSync(rules, "utf8").split("\n- **In a chat")[0],
     "Work comes from its cards: `npx software-factory card` lists them (`npx software-factory card help`).\n",
   );
 });
@@ -252,7 +252,7 @@ test("a factory on 0.4.1 names the knowledge base's check command in its ground 
     ),
   );
   assert.equal(
-    readFileSync(rules, "utf8"),
+    readFileSync(rules, "utf8").split("\n- **In a chat")[0],
     "- After changing Markdown pages, run the knowledge base's checks (`npx software-factory check-docs`).\n",
   );
 });

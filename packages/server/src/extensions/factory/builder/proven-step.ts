@@ -88,12 +88,8 @@ export async function toReview(
   const made = await call(() => codeHost.find(branchOf(card.number)));
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);
-  // A card never says "every check passes" before they did: one stopped on
-  // its way through the merge line says so.
-  const { says, advice } =
-    tools.tested() === (await codeOf(copy))
-      ? builtWords(uncheckedReason(copy, tools.available, changed))
-      : { says: "Built; not every check has passed on it yet", advice: "" };
+  const none = uncheckedReason(copy, tools.available, changed);
+  const { says, advice } = await checkedWords(tools, copy, none);
   const proven = provenOf(page);
   const sentence = word === "needs you" ? (tools.sentence?.() ?? "") : "";
   const note = [
@@ -105,6 +101,19 @@ export async function toReview(
     tools.say(note.filter(Boolean).join("\n\n"), "review-ready"),
   );
   await call(() => cards.move(card.number, "review"));
+}
+
+// A card never says "every check passes" before they did: all tests run in the
+// merge line. `none`: why no check is there to run.
+async function checkedWords(
+  tools: ProvenTools,
+  copy: string,
+  none: Parameters<typeof builtWords>[0],
+) {
+  if (none !== null || tools.tested() === (await codeOf(copy)))
+    return builtWords(none);
+  const built = tools.word?.() ? "Built, and tried by Mimic" : "Built";
+  return { says: `${built}; all tests run when you press Merge`, advice: "" };
 }
 
 const WORDS: Record<Verdict, string> = {

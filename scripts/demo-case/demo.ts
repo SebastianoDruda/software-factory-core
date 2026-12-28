@@ -77,12 +77,12 @@ export function readMark(project: string): Mark | null {
   return JSON.parse(readFileSync(markOf(project), "utf8")) as Mark;
 }
 
-export type Demo = { project: string; home: string; mark: Mark };
+// A folder by its real name: git writes it with links followed (macOS's
+// temporary folder is one), whatever name the project was given by.
+const real = (folder: string) =>
+  existsSync(folder) ? realpathSync(folder) : folder;
 
-// Whether a path names that place: a folder reached through a link (macOS's
-// /var) is the same demo, however git or the board spells it.
-const samePlace = (named: string | undefined, place: string): boolean =>
-  named !== undefined && existsSync(named) && realpathSync(named) === place;
+export type Demo = { project: string; home: string; mark: Mark };
 
 // The demo project at `project`; refused when it is none, or when its code
 // would go anywhere but the made-up code host inside it.
@@ -103,7 +103,8 @@ export async function demoAt(project: string): Promise<Demo> {
     "--get",
     "remote.origin.url",
   ]).catch(() => "");
-  if (![board?.home, origin.trim()].every((at) => samePlace(at, home)))
+  const at = real(home);
+  if (real(board?.home ?? "") !== at || real(origin.trim()) !== at)
     throw refuse();
   return { project, home, mark };
 }

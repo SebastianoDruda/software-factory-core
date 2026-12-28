@@ -20,7 +20,7 @@ Built, checked near the change; the factory's full verify is still to run.
   - `on-the-board.md`: a stuck builder or feature check (cause first, then answer with what changed), ideas not ready (an issue, first line says so), several projects in one Kobble.
 - The description is the card's, shortened to 293 characters (the size check refuses a line over 300; the skills' list reads it from one line).
 - The `factory` skill links `use-factory`.
-- Docs: `docs/reference/skills.md`, `features/what-you-will-get.md`, `owner-token.md` (also: a card, an exploration only when unclear), the lesson in `ways-on-the-board.md`.
+- Docs: `docs/built/skills.md`, `features/what-you-will-get.md`, `owner-token.md` (also: a card, an exploration only when unclear), the lesson in `ways-on-the-board.md`.
   Decisions 0072 and 0075 and old run files keep the old name: they are history.
 - This repository's own installed copies (`.claude/skills`, `.agents/skills`) refreshed with `installSkills`.
 - Upgrade: `install-skills.ts` already removes a skill folder the factory put there and no longer ships, so `kobble` goes from both folders and `use-factory` comes, whatever the team changed in it (as other renames).
@@ -49,7 +49,7 @@ They are for the feature check.
 ## Later
 
 - `packages/core/test/no-company.test.ts` finds words in files this card did not touch
-  (`factory/scratch/dist-554/…`, `factory/runs/issue-580-…`, `-606-`, `-661-`, `docs/reference/lessons/checking-the-core.md`).
+  (`factory/scratch/dist-554/…`, `factory/runs/issue-580-…`, `-606-`, `-661-`, `docs/lessons/checking-the-core.md`).
 
 ## Refactor
 
@@ -106,7 +106,7 @@ It works as intended: all 9 promises proven.
    - **Saw:** `SKILL.md` 955 words (old `kobble` 866), the two pages 294 and 161; longest line 293 (limit 300); the `factory` skill is the same 1,565 words; `check:docs` shows only hints on pages this card did not touch.
    - **Verdict:** Proven: within the limits.
 9. **Promise:** The docs say it, and nothing a company must do by hand is left without a line.
-   - **Did:** Read `docs/reference/skills.md`, `features/what-you-will-get.md`, `owner-token.md`, `ways-on-the-board.md` and the upgrade code.
+   - **Did:** Read `docs/built/skills.md`, `features/what-you-will-get.md`, `owner-token.md`, `ways-on-the-board.md` and the upgrade code.
    - **Saw:** The docs name `use-factory`, what it carries and that it was called `kobble`. The upgrade removes the old folder and renames the name in `AGENTS.md` by itself, so no migration or "Needs you" line is needed (the upgrade printed none for it).
    - **Verdict:** Proven: the docs follow, and the upgrade needs nothing by hand.
 
@@ -122,7 +122,7 @@ No screen of the page is in reach (the diff holds no dashboard file), so there a
 
 ### Fixed while checking
 
-- `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md` named `kobble` as an example skill: now `use-factory`.
+- `docs/lessons/working-on-kobble/the-skills-outside-the-line.md` named `kobble` as an example skill: now `use-factory`.
 
 ### Later
 
@@ -137,5 +137,5 @@ No screen of the page is in reach (the diff holds no dashboard file), so there a
 
 ## Knowledge base
 
-Added a lesson on renaming a skill to `docs/reference/lessons/working-on-kobble/the-skills-outside-the-line.md` (what the upgrade already does, the one list entry, refreshing the repository's own copies).
-`docs/reference/skills.md` and the other pages naming the skill were brought in line while building.
+Added a lesson on renaming a skill to `docs/lessons/working-on-kobble/the-skills-outside-the-line.md` (what the upgrade already does, the one list entry, refreshing the repository's own copies).
+`docs/built/skills.md` and the other pages naming the skill were brought in line while building.

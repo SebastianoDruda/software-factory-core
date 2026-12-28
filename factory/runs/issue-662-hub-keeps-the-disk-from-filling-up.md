@@ -142,7 +142,7 @@ The builder's doubts: the real disk and the clock: used a real short disk, and t
 
 ### Fixed while checking
 
-- `docs/reference/features/everywhere/disk-room.md`: it said the Factory page shows "Paused until 17:45 …"; that line is the builder's health line (read by Sprocket), not a page. Now it says what each screen shows.
+- `docs/features/everywhere/disk-room.md`: it said the Factory page shows "Paused until 17:45 …"; that line is the builder's health line (read by Sprocket), not a page. Now it says what each screen shows.
 
 ### Later
 
@@ -159,5 +159,5 @@ The builder's doubts: the real disk and the clock: used a real short disk, and t
 
 ## Learnings
 
-- Written to `docs/reference/lessons/build-copies-and-packages.md` (a room check of a folder not made yet, what a closed factory can tidy, the border between core and extension for the tidying, a wait said once, "never remove" and a nearly full disk). The rules are on `features/disk-room.md` and decision 0100.
+- Written to `docs/lessons/build-copies-and-packages.md` (a room check of a folder not made yet, what a closed factory can tidy, the border between core and extension for the tidying, a wait said once, "never remove" and a nearly full disk). The rules are on `features/disk-room.md` and decision 0100.
 - Suggestion for the factory core: none beyond this card (it is the core).

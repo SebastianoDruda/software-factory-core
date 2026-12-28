@@ -7,30 +7,31 @@ code. Signals come in, ideas are explored and prototyped with kobolds (Kobble's
 AI agents), and the builder turns the agreed version into a pull request.
 
 This repository is Kobble's core. This knowledge base explains how it is built
-and why, the same way every company's factory keeps its own: organised with
-[Diátaxis](https://diataxis.fr), four kinds of page, and decisions as numbered
+and why, the same way every company's factory keeps its own: in folders named
+like the parts of the Docs page, with decisions as numbered
 [MADR](https://adr.github.io/madr/) records. A page says what is true **now**.
 To add or change a page, follow
-[maintaining the knowledge base](how-to/maintain-the-knowledge-base.md).
+[maintaining the knowledge base](guides/maintain-the-knowledge-base.md).
 
 ## New here?
 
-1. Read [what Kobble is](explanation/what-kobble-is.md) and
-   [how Kobble is built](explanation/how-kobble-is-built.md).
-2. Follow [your first change to Kobble](tutorials/first-change-to-kobble.md)
+1. Read [what Kobble is](built/what-kobble-is.md) and
+   [how Kobble is built](built/how-kobble-is-built.md).
+2. Follow [your first change to Kobble](guides/first-change-to-kobble.md)
    once, from a branch to a pull request.
-3. Read the [repository's rules](reference/conventions/repository.md) and
+3. Read the [repository's rules](built/conventions/repository.md) and
    [AGENTS.md](../AGENTS.md).
 
 ## Find the right page
 
-| You want to…                                                           | Kind        | Start here                          |
-| ---------------------------------------------------------------------- | ----------- | ----------------------------------- |
-| Learn how a change to Kobble is made, by making one                    | Tutorial    | [Tutorials](tutorials/index.md)     |
-| Get a task done: a release, an extension, a code host, a kit           | How-to      | [How-to guides](how-to/index.md)    |
-| Look something up: features, plugs, kobolds, how the page looks, traps | Reference   | [Reference](reference/index.md)     |
-| Understand why: how work flows, how the parts fit together             | Explanation | [Explanation](explanation/index.md) |
-| See which choices were made, with the options and reasons              | Decision    | [Decisions](decisions/index.md)     |
+| You want to…                                                | Start here                       |
+| ----------------------------------------------------------- | -------------------------------- |
+| Know how the page looks, and why                            | [Design](design/index.md)        |
+| Look up what an area of Kobble does                         | [Features](features/index.md)    |
+| See how the parts fit together: plugs, kobolds, conventions | [How it's built](built/index.md) |
+| Get a task done, or make a first change                     | [Guides](guides/index.md)        |
+| See which choices were made, with the options and reasons   | [Decisions](decisions/index.md)  |
+| Avoid a trap someone already met                            | [Lessons](lessons/index.md)      |
 
 ## The project's own documentation
 
@@ -47,9 +48,9 @@ These pages stay outside this folder and stay the source for what they cover:
 
 ## Reading order for a new task
 
-1. This index, then the [feature](reference/features/index.md) the task touches.
-2. [How Kobble is built](explanation/how-kobble-is-built.md), the blueprint
-   of the half you change, and its [conventions](reference/conventions/index.md).
-3. The [lessons](reference/lessons/index.md), and any
+1. This index, then the [feature](features/index.md) the task touches.
+2. [How Kobble is built](built/how-kobble-is-built.md), the blueprint
+   of the half you change, and its [conventions](built/conventions/index.md).
+3. The [lessons](lessons/index.md), and any
    [decision](decisions/index.md) the feature page links.
 4. The code, starting from the folder the feature page names.

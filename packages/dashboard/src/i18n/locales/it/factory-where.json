@@ -9,5 +9,6 @@
     "computer": "Avviata su {{computer}}",
     "elsewhere": "Avviata su un altro computer"
   },
-  "gettingStarted": "Sto iniziando"
+  "gettingStarted": "Sto iniziando",
+  "unreachable": "Claude non è raggiungibile: nuovo tentativo in corso"
 }

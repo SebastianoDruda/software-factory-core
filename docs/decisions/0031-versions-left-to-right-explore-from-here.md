@@ -72,4 +72,4 @@ its history.
 ## More Information
 
 Built on [decision 0030](0030-variants-as-boxes-versions-go-back-on-top.md);
-see [prototypes](../reference/features/planning/prototypes/prototypes.md).
+see [prototypes](../features/planning/prototypes/prototypes.md).

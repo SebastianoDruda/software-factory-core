@@ -71,7 +71,7 @@ export function versionProblem(version, released) {
       `The code at the tag says CORE_VERSION is ${version}, but the GitHub release is ${released}.`,
       `Raise CORE_VERSION to ${released} in a pull request and merge it,`,
       `move the tag v${released} onto the merge commit and push it,`,
-      "then run this again (docs/how-to/make-a-release.md).",
+      "then run this again (docs/guides/make-a-release.md).",
       "The Releases page raises it itself before it makes the tag.",
     ].join("\n"),
   ];
@@ -89,7 +89,7 @@ export function notesProblems(releases, version) {
     (found.notes[language] ?? []).length === found.notes.en.length
       ? []
       : [
-          `The notes of v${version} on GitHub lack the ${language} section, or it has another number of changes than the English. Edit the release on GitHub (see docs/how-to/make-a-release.md).`,
+          `The notes of v${version} on GitHub lack the ${language} section, or it has another number of changes than the English. Edit the release on GitHub (see docs/guides/make-a-release.md).`,
         ],
   );
 }

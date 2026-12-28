@@ -93,8 +93,6 @@ async function startRelay(port: number, repository: string) {
       resolve();
     }),
   );
-  // Wait for the program to be listed under its name.
-  await new Promise((resolve) => setTimeout(resolve, 300));
   return { child, ended };
 }
 

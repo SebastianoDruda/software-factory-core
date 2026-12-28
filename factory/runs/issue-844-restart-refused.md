@@ -30,7 +30,7 @@ Card: https://github.com/danielplan/software-factory-core/issues/844
   failed one can be restarted. A failure answers with the problem's title and
   the last lines the program printed.
 - `Started.outside` keeps such products out of the offered ids.
-- `docs/reference/features/factory/checks/step-products.md` says the rules.
+- `docs/features/factory/checks/step-products.md` says the rules.
 
 ## Refactor review
 

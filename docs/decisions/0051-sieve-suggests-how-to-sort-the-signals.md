@@ -62,5 +62,5 @@ Chosen: Sieve suggests.
 
 ## More Information
 
-[Signals](../reference/features/signals/signals.md),
-[kobolds](../reference/kobolds.md).
+[Signals](../features/signals/signals.md),
+[kobolds](../built/kobolds.md).

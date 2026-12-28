@@ -5,6 +5,10 @@ export type ActivityEvent = {
   subtype?: string;
   is_error?: boolean;
   duration_ms?: number;
+  // A request to Claude tried again (`system`, `api_retry`): which try, and
+  // the status Claude answered with, null when nothing answered at all.
+  attempt?: number;
+  error_status?: number | null;
   message?: {
     content?: {
       type?: string;
@@ -125,12 +129,24 @@ function commandWords(description: string, command: string): string {
   return shorten(`${words}: ${named}`, 120);
 }
 
+// The line while Claude cannot be reached and is asked again. The page knows
+// it and says it in its own words.
+export const CLAUDE_UNREACHABLE = "Claude could not be reached: trying again";
+
+// The first try that got no answer at all (Claude Code then tries for some
+// minutes without another word). One line, not one for each try.
+const outOfReach = (event: ActivityEvent) =>
+  event.subtype === "api_retry" &&
+  event.error_status === null &&
+  event.attempt === 1;
+
 export function describeEvent(
   event: ActivityEvent,
   workspace: string,
 ): string[] {
   if (event.type === "system" && event.subtype === "init")
     return ["Getting started"];
+  if (event.type === "system" && outOfReach(event)) return [CLAUDE_UNREACHABLE];
   if (event.type === "result") return [describeResult(event)];
   if (event.type === "user") return describeFailures(event);
   if (event.type !== "assistant") return [];

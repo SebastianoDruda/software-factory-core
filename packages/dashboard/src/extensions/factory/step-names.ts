@@ -22,6 +22,8 @@ export const CORE_STEPS = [
   "sync",
   "resolve-conflicts",
   "implement",
+  "quick-check",
+  "fix-quick-check",
   "check-feature",
   "checks",
   "fix-checks",

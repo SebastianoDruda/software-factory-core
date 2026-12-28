@@ -1,0 +1,25 @@
+// The Backlog card of an unreliable test: one per test, not one per failure.
+
+import type { Cards } from "../cards/cards.ts";
+import { fileOnce } from "../cards/file-once.ts";
+import type { InCopy } from "./alone.ts";
+
+export const nameOfTest = (test: InCopy): string =>
+  test.name ? `${test.name} (${test.file})` : test.file;
+
+export async function fileUnreliable(
+  cards: Cards,
+  test: InCopy,
+  // What the tests ran for, and what did not change the test's file.
+  who: string,
+  onActivity: (line: string) => void,
+): Promise<void> {
+  const title = `Unreliable test: ${nameOfTest(test)}`.slice(0, 200);
+  const named = test.name ? `: ${test.name}` : "";
+  const text = [
+    `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
+    `\`${test.file}\`${named}`,
+    "Make it pass every time.",
+  ].join("\n\n");
+  await fileOnce(cards, { title, text, stage: "backlog" }, onActivity);
+}

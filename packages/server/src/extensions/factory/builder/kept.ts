@@ -24,6 +24,8 @@ export type Kept = {
   sentence?: string;
   // The code all tests passed on (codeOf).
   tested?: string;
+  // The code the quick check passed on.
+  quick?: string;
   // The commit Try it passed on; `stale` when the product was changed for
   // this card since (red tests fixed, a clash with main).
   tried?: { at: string; stale: boolean };

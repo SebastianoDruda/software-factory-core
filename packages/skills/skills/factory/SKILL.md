@@ -15,7 +15,7 @@ Every piece of work belongs to a card, and has one page, `factory/runs/issue-<ca
 
 The skills for the work:
 
-- **Plan it → [`plan`](../plan/SKILL.md).** It clarifies the request, scope, plan and checks with the person. It may return to the person for decisions or to clarify the request.
+- **Plan it → [`plan`](../plan/SKILL.md).** One talk with the person in the chat, with pictures, at the computer or from a phone, until the change can be built.
 - **Build → [`build`](../build/SKILL.md).** It builds the agreed scope with tests, and keeps what people look up about the product true.
 - **Mimic, with fresh eyes → [`try-it`](../try-it/SKILL.md).** Somebody who did not build it uses it like a person and writes the card's page.
 - **Once it is ready → [`demo`](../demo/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.

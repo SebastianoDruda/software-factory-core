@@ -73,4 +73,4 @@ This replaces:
 [1125](1125-an-exploration-is-a-short-talk.md) changes the head and how a card
 looks and is joined.
 
-[Explorations](../reference/features/planning/explorations.md) says how it works.
+[Explorations](../features/planning/explorations.md) says how it works.

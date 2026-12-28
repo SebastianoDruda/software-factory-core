@@ -39,7 +39,7 @@ The problem is there: `prototype-screen.tsx` had `PAGE_ZOOM = 1.25` and
 2. `prototype-bigger.tsx`: panel, switch, browser window, device frame;
    `PrototypePanel` takes `tools`. Done.
 3. Words in en/it/de (`explore.sizes`). Done.
-4. Docs: a new page `docs/reference/features/planning/prototypes/bigger.md` (the Bigger text moved out of `prototypes.md`, which was over its size limit and may not grow), listed in the features index. Done.
+4. Docs: a new page `docs/features/planning/prototypes/bigger.md` (the Bigger text moved out of `prototypes.md`, which was over its size limit and may not grow), listed in the features index. Done.
 
 Looked at in the browser (a harness page rendering the real `BiggerPanel`
 over a small responsive page; the harness was removed):
@@ -146,9 +146,9 @@ Nothing needed.
 
 ## Knowledge base
 
-New page `docs/reference/features/planning/prototypes/bigger.md` (listed in the features
+New page `docs/features/planning/prototypes/bigger.md` (listed in the features
 index; the Bigger text left `prototypes.md`, which may not grow). One lesson in
-`docs/reference/lessons/working-on-kobble/trying-kobble-in-a-copy.md`: looking at a piece that
+`docs/lessons/working-on-kobble/trying-kobble-in-a-copy.md`: looking at a piece that
 needs a running prototype through a throwaway harness page. The design system
 needs no rule: the size switch is the board's existing segment control (a
 grey track, the chosen one white). Nothing for the core's kits: the lesson

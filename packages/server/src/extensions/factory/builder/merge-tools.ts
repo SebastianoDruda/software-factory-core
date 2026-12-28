@@ -67,7 +67,8 @@ export function mergeTools(
     changed: () => short(run.changed),
     kept: run.kept,
     onKeep: (kept) => run.record?.keep(kept),
-    ...passedOn(options),
+    ...passedOn(options, number),
+    heavyToCard: true,
     catchUp: true,
     ...(job.merge ? {} : { mergeOnGreen: () => false }),
   };

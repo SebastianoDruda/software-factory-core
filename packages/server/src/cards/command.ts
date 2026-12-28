@@ -129,7 +129,7 @@ function readCard(args: string[]): Read {
 
 // The cards of the board the factory here is connected to, and who is
 // signed in to its code host.
-function cardsHere(
+export function cardsHere(
   from: string,
   modules: ExtensionModule[],
 ): {

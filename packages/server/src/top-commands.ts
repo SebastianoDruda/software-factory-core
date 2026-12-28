@@ -32,6 +32,7 @@ import { rulesHere } from "./rules-command.ts";
 import { SERVER_USAGE, serverCommand } from "./server-service/command.ts";
 import { DOCS_BY_TOPIC } from "./docs-by-topic/command.ts";
 import { checkSizeHere } from "./size-check.ts";
+import type { Cards } from "./cards/cards.ts";
 import { VERIFY_USAGE, verifyAnswer } from "./verify-answer.ts";
 import { checkFormatHere } from "./verify-command.ts";
 
@@ -46,6 +47,8 @@ const START_OPTIONS = {
 
 type Out = (line: string) => void;
 type Values = Record<string, string | boolean | undefined>;
+// The cards of the board a project is connected to; it throws without one.
+type CardsOf = (from: string) => Cards;
 
 // A command: its lines in the help, the options it knows and, for one that
 // answers here, how it answers (none: the factory starts, or another file
@@ -58,6 +61,7 @@ type Command = {
     rest: string[],
     out: Out,
     values: Values,
+    cards?: CardsOf,
   ) => number | Promise<number>;
 };
 
@@ -218,6 +222,7 @@ export async function topCommand(
   args: string[],
   from = process.cwd(),
   out: Out = toWindow,
+  cards?: CardsOf,
 ): Promise<number | null> {
   const [first] = parseArgs({
     args,
@@ -225,21 +230,17 @@ export async function topCommand(
     strict: false,
     options: START_OPTIONS,
   }).positionals;
-  if (first === undefined)
-    return given(START, "software-factory", args, from, out);
+  const asked = { from, out, ...(cards ? { cards } : {}) };
+  if (first === undefined) return given(START, "software-factory", args, asked);
   if (ANSWERED_ELSEWHERE.includes(first)) return null;
   const named = COMMANDS.get(first);
-  // The command's own words: without its name.
-  if (named)
-    return given(
-      named,
-      `software-factory ${first}`,
-      args.toSpliced(args.indexOf(first), 1),
-      from,
-      out,
-    );
+  if (named) {
+    // The command's own words: without its name.
+    const words = args.toSpliced(args.indexOf(first), 1);
+    return given(named, `software-factory ${first}`, words, asked);
+  }
   if (existsSync(resolve(from, first)))
-    return given(START, "software-factory", args, from, out);
+    return given(START, "software-factory", args, asked);
   out(`There is no command or folder “${first}”.\n\n${USAGE}`);
   return MISUSED;
 }
@@ -250,8 +251,7 @@ async function given(
   command: Command,
   name: string,
   args: string[],
-  from: string,
-  out: Out,
+  { from, out, cards }: { from: string; out: Out; cards?: CardsOf },
 ): Promise<number | null> {
   if (args.includes("--help") || args.includes("-h")) return help(out);
   if (args.includes("--version") || args.includes("-v")) return version(out);
@@ -266,7 +266,7 @@ async function given(
   const wrong = valueProblem(read.values);
   if (wrong !== null) return misused(wrong);
   if (!command.answer) return null;
-  return command.answer(from, read.positionals, out, read.values);
+  return command.answer(from, read.positionals, out, read.values, cards);
 }
 
 // What is wrong with an option's value, in a line: a port that is not one

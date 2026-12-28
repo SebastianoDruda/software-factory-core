@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { reviewedIn } from "../src/extensions/factory/builder/review-note.ts";
 import { test } from "node:test";
 
@@ -27,7 +29,7 @@ import {
   writesHello,
 } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
-import { isTry } from "./step-prompts.ts";
+import { isBuild, isTry } from "./step-prompts.ts";
 import { waitTime } from "./waiting.ts";
 
 // The end of the line: merged only when Try it says it works and the checked
@@ -68,7 +70,7 @@ test("it works, every line tried: merged, Done, and the next card is taken at on
     assert.equal(page?.word, "works");
     assert.ok(page.page.lines.length > 0);
   }
-  assert.deepEqual(stepsOf(runs).slice(-2), ["proven:passed", "merge:passed"]);
+  assert.deepEqual(stepsOf(runs).slice(-2), ["checks:passed", "merge:passed"]);
   assert.doesNotMatch(host.prs.made[0]?.body ?? "", /Not proven/);
 });
 
@@ -226,8 +228,8 @@ test("main moved: a merge job brings it in, fixes what is red and merges; nothin
   assert.deepEqual(stages, ["doing", "doing", "doing"]);
   assert.ok(prompts.some((one) => one.includes("1 test failed")));
   assert.deepEqual(stepsOf(runs).slice(-6), [
-    "merge:passed",
-    "sync:passed",
+    "checks:passed",
+    "merge:failed",
     "checks:failed",
     "fix-checks:passed",
     "checks:passed",
@@ -261,7 +263,17 @@ test("two cards check at the same time, neither waits, and the second brings the
   const host = merging(folder);
   let started = 0;
   let together = false;
-  const { work, runs } = setUp(kept, writesHello().claude, copy, [], 2, {
+  // Code no test imports: all tests run before it is tried.
+  const { claude } = writesHello();
+  const code: Parameters<typeof setUp>[1] = {
+    run: async (options) => {
+      const card = /card-(\d+)$/.exec(options.cwd)?.[1] ?? "";
+      if (isBuild(options.prompt))
+        writeFileSync(join(options.cwd, "app", `hello-${card}.js`), "Hello");
+      return await claude.run(options);
+    },
+  };
+  const { work, runs } = setUp(kept, code, copy, [], 2, {
     codeHost: host.codeHost,
     mergeOnGreen: () => true,
     shell: checksThat(async () => {

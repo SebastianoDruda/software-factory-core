@@ -10,7 +10,7 @@ import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import { copyParts, type Started } from "./copy-servers.ts";
 import {
-  realAiSection,
+  aiSection,
   situationsLine,
   standInsSection,
   tryItSection,
@@ -80,7 +80,7 @@ const offAs = (part: Part) =>
     : "switched off";
 
 // What is true of the products the factory started: their stand-ins, what is
-// set up for trying, the real AI, and for Try it the situations.
+// set up for trying, how to try the AI, and for Try it the situations.
 export function startedSections(
   copy: string,
   available: Available,
@@ -90,7 +90,7 @@ export function startedSections(
   return [
     standInsSection(copy, available, started),
     trialSection(copy, available, started),
-    realAiSection(copy, available, started),
+    aiSection(copy, available, started),
     trying ? tryItSection(copy, available, started) : "",
   ].join("");
 }

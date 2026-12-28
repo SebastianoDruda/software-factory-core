@@ -9,5 +9,6 @@
     "computer": "Auf {{computer}} begonnen",
     "elsewhere": "Auf einem anderen Computer begonnen"
   },
-  "gettingStarted": "Geht los"
+  "gettingStarted": "Geht los",
+  "unreachable": "Claude war nicht erreichbar: neuer Versuch läuft"
 }

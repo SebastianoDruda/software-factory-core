@@ -10,7 +10,7 @@
     "react-web-app",
     "other-code"
   ],
-  "core": "0.16.11",
+  "core": "0.16.15",
   "products": [
     "packages/dashboard",
     "packages/server"
@@ -21,7 +21,7 @@
     "demo": "examples/acme"
   },
   "design": [
-    "docs/reference/ui/index.md",
+    "docs/design/index.md",
     "packages/dashboard/src/index.css"
   ],
   "release": {

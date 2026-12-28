@@ -49,7 +49,7 @@ reference says how a product offers situations.
   what to do otherwise (`?state=`); the prototype guide's world sentence is
   conditional. Guide sizes: coach 1,445 words (limit 1,500), prototype 479
   (limit 480).
-- **Docs**: `docs/reference/features/planning/prototypes/start-over.md` (how a product
+- **Docs**: `docs/features/planning/prototypes/start-over.md` (how a product
   offers situations) and `prototypes.md` (the switch only when used); the
   explore skill's world section says the same.
 - Tests: `worlds.test.ts` (no switch without situations, Doodle's note, "own"
@@ -153,8 +153,8 @@ company file, the page's rules, the skills' guides: 23).
 
 ## Learnings
 
-Written to `docs/reference/lessons/planning/doodles-guide-and-tools.md` (what a
+Written to `docs/lessons/planning/doodles-guide-and-tools.md` (what a
 product has is told at the turn, not claimed by the guide) and
-`docs/reference/lessons/working-on-kobble/size-limits.md` (long prompt lines, sharing a test
+`docs/lessons/working-on-kobble/size-limits.md` (long prompt lines, sharing a test
 file's set-up before it grows). The feature's reference is in
-`docs/reference/features/planning/prototypes/start-over.md`.
+`docs/features/planning/prototypes/start-over.md`.

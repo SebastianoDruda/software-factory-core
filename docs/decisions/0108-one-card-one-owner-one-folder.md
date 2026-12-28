@@ -90,5 +90,5 @@ only the project's own folder lends packages now.
 
 ## More Information
 
-[The builder's working copies](../reference/features/factory/copies/build-copies.md),
-[taking over a card](../reference/features/factory/cards/taking-over-a-card.md).
+[The builder's working copies](../features/factory/copies/build-copies.md),
+[taking over a card](../features/factory/cards/taking-over-a-card.md).
