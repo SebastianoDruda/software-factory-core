@@ -39,3 +39,5 @@ A damaged recording filled the row with a screenful of ffmpeg's technical list. 
 - A failed recording's row can't be removed, so such rows pile up. This was so before; it is now card #1281.
 - "Reading the numbers…" and "Reading what is ready…" on Home, and "I'm reading your project…" in the first setup step, still stand still.
 - Sieve's own failure messages are still in English in every language.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
