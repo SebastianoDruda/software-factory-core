@@ -2,6 +2,11 @@
 // sorter, and the interviews put in (interviews.ts).
 
 import type { BacklogSync } from "./backlog.ts";
+import { ByItself } from "./by-itself.ts";
+import {
+  bugsGoByThemselves,
+  chooseBugsByThemselves,
+} from "./by-itself-setting.ts";
 import type { Host } from "../../plugs/extension.ts";
 import { Interviews } from "./interviews.ts";
 import { signalsOffer } from "./offer.ts";
@@ -11,11 +16,11 @@ import { TryOuts } from "./try-out.ts";
 import { whisperTranscriber } from "./transcribe.ts";
 
 // Sieve, given the other extensions' plugs and the Backlog read in first, and
-// what tries its bugs out when somebody asks (try-out.ts).
+// what tries its bugs out (try-out.ts) and lets the clear ones go.
 export function sortingOf(
   host: Host,
   backlog: BacklogSync,
-): { sorter: Sorter; tries: TryOuts; tickets: Tickets } {
+): { sorter: Sorter; tries: TryOuts; tickets: Tickets; byItself: ByItself } {
   const tries = new TryOuts({
     claude: host.claude,
     project: host.project,
@@ -26,6 +31,9 @@ export function sortingOf(
     report: signalsOffer(host.store, () => host.plug("ideas")).report,
     changed: () => {
       host.changed("signals");
+    },
+    ended: () => {
+      byItself.look();
     },
   });
   // The sorter and the tickets call each other once both are there.
@@ -39,15 +47,52 @@ export function sortingOf(
     },
     changed: () => {
       host.changed("signals");
+      // A ticket written to the board now may go.
+      byItself.look();
     },
   });
-  const sorter: Sorter = sorterOf(host, backlog, tickets);
-  return { sorter, tries, tickets };
+  const byItself: ByItself = byItselfOf(host, tries, () => sorter);
+  const sorter: Sorter = sorterOf(host, { backlog, tickets, byItself });
+  return { sorter, tries, tickets, byItself };
 }
 
-function sorterOf(host: Host, backlog: BacklogSync, tickets: Tickets): Sorter {
+// Clear bugs that go to Bolt without anybody pressing (by-itself.ts).
+function byItselfOf(
+  host: Host,
+  tries: TryOuts,
+  sorter: () => Sorter,
+): ByItself {
+  return new ByItself({
+    claude: host.claude,
+    project: host.project,
+    factory: host.factory,
+    store: host.records,
+    cards: host.cards,
+    sorter,
+    tries,
+    setting: {
+      read: () => bugsGoByThemselves(host.factory),
+      save: (on) => {
+        chooseBugsByThemselves(host.factory, on);
+      },
+    },
+    changed: () => {
+      host.changed("signals");
+    },
+  });
+}
+
+function sorterOf(
+  host: Host,
+  on: { backlog: BacklogSync; tickets: Tickets; byItself: ByItself },
+): Sorter {
+  const { backlog, tickets, byItself } = on;
   return new Sorter({
     tickets,
+    byItself: () => byItself.view(),
+    sorted: () => {
+      byItself.look();
+    },
     claude: host.claude,
     project: host.project,
     factory: host.factory,

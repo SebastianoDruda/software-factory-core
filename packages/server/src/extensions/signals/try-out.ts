@@ -1,5 +1,5 @@
-// Sieve tries a bug out (card #674): only when somebody asks (Let Sieve try
-// it out), never by itself. It opens the product in a copy of its own, does
+// Sieve tries a bug out (card #674) when somebody asks (Let Sieve try it out),
+// or where clear bugs go to Bolt by themselves (by-itself.ts). It opens the product in a copy of its own, does
 // what the person did, and writes down what it found (guide try-out.md). One
 // at a time, in the
 // background, and never while the builder is at work. The result is kept on
@@ -52,6 +52,8 @@ export type TryOutOptions = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // The page's state changed.
   changed: () => void;
+  // A try-out is over, however it ended.
+  ended?: () => void;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
   waitMs?: number;
@@ -209,6 +211,7 @@ export class TryOuts {
       this.before.delete(id);
       this.stopped.delete(id);
     }
+    this.options.ended?.();
   }
 
   // The try-out itself, once it is its turn.

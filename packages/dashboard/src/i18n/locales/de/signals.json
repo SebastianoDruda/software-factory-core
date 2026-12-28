@@ -164,6 +164,14 @@
       "about": "Liest, was gesagt wurde, und macht daraus Gruppen mit Tickets. Was damit passiert, entscheidest du.",
       "last": "Letztes Mal"
     },
+    "byItself": {
+      "switch": "Klare Fehler von selbst an Bolt geben",
+      "means": "Sieve probiert jeden aus. Einer, den es gesehen hat, wird geplant und geht an Bolt. Du kannst ihn zurückholen, bis Bolt anfängt. Nur auf diesem Computer.",
+      "planning": "Die Behebung wird geplant, dann geht er an Bolt",
+      "asks": "Wartet auf dich: {{question}}",
+      "stopped": "Wartet auf dich: Das Ausprobieren wurde gestoppt",
+      "went": "Von selbst gegangen: verstößt gegen das Vereinbarte in {{place}}"
+    },
     "ready": {
       "title_one": "{{count}} klarer Fehler, bereit zum Beheben",
       "title_other": "{{count}} klare Fehler, bereit zum Beheben",

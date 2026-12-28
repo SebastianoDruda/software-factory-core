@@ -72,7 +72,7 @@ const sortingViewSchema = z.object({
       // Missing from a factory that is not restarted yet.
       column: z.string().nullable().default(null),
       at: z.string().optional(),
-      // It went by itself (before a person handed bugs off): where what it breaks was agreed.
+      // It went by itself: where what it breaks was agreed.
       auto: z.string().optional(),
       // A dismissed one that can be put back.
       back: z.boolean().default(false),
@@ -106,6 +106,11 @@ const sortingViewSchema = z.object({
       }),
     )
     .default([]),
+  // Clear bugs go to Bolt by themselves, and the one being planned now.
+  // Missing from a factory that is not restarted yet.
+  byItself: z
+    .object({ on: z.boolean(), planning: z.string().nullable() })
+    .default({ on: false, planning: null }),
 }) satisfies z.ZodType<ServedSorting>;
 
 // An interview being brought in or read, without what was said (it stays

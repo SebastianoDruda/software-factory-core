@@ -164,6 +164,14 @@
       "about": "Reads what people said and turns it into groups with tickets. What happens with them is up to you.",
       "last": "Last time"
     },
+    "byItself": {
+      "switch": "Let clear bugs go to Bolt by themselves",
+      "means": "Sieve tries each one out. One it saw happen is planned and goes to Bolt, and you can take it back until Bolt starts. On this computer only.",
+      "planning": "The fix is being planned, then it goes to Bolt",
+      "asks": "Waits for you: {{question}}",
+      "stopped": "Waits for you: its try-out was stopped",
+      "went": "Went by itself: it breaks what was agreed in {{place}}"
+    },
     "ready": {
       "title_one": "{{count}} clear bug, ready to fix",
       "title_other": "{{count}} clear bugs, ready to fix",

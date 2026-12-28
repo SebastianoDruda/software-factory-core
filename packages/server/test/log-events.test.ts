@@ -30,6 +30,7 @@ import { endLife, startLife } from "../src/log/life.ts";
 import { upgradeKobble } from "../src/updates/self-upgrade.ts";
 import { ProjectUpdates } from "../src/updates/project-updates.ts";
 import { Restarts } from "../src/updates/restarts.ts";
+import { bugStage, over } from "./by-itself-stage.ts";
 import {
   type Kept,
   pretendClaude,
@@ -314,6 +315,18 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
     const kept = new Map<number, Kept>();
     const { work } = setUp(kept, pretendClaude(() => "").claude, copy, []);
     work.hold("Another board is connected");
+  },
+  "bug.sent": async () => {
+    const { byItself, tries } = bugStage();
+    byItself.switch(true);
+    await over(byItself, tries);
+  },
+  "bug.waits": async () => {
+    const { byItself, tries } = bugStage({
+      plan: '{"ask":"A day, or longer?"}',
+    });
+    byItself.switch(true);
+    await over(byItself, tries);
   },
   refused,
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),

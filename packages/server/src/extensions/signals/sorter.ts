@@ -21,62 +21,26 @@ import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
+import type { ByItselfView } from "./by-itself.ts";
 import type { SieveCard } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
-import {
-  type Progress,
-  Round,
-  textsWaiting,
-  unsortedOf,
-} from "./sieve-round.ts";
+import { Round, textsWaiting, unsortedOf } from "./sieve-round.ts";
 import {
   freshOf,
   type SortGroup,
   type Sorting,
   stillOpen,
 } from "./sorter-helpers.ts";
-import { arranged, doneView } from "./sorting-view.ts";
+import { arranged, doneView, type SortingView } from "./sorting-view.ts";
 import { withReadiness } from "./ready.ts";
-import { type Doing, heldSignals, WorkingThings } from "./working.ts";
+import { heldSignals, WorkingThings } from "./working.ts";
+
+export type { SortingView };
 
 // How many done things Done keeps, the last ones.
 const DONE_KEPT = 30;
 
 type Done = Sorting["done"][number];
-
-export type SortingView = {
-  // Sieve is going through them now.
-  sorting: boolean;
-  // When it last went through them; none before the first time.
-  at: string | null;
-  // A clear bug is ready to go to Bolt; one whose hand-off did not work says
-  // why.
-  groups: (SortGroup & { ready?: true; failed?: string })[];
-  // The things being handed off or dismissed now (working.ts).
-  working: { id: string; did: Doing }[];
-  // What became of each; a card's column on the board now, when known.
-  done: (Omit<Done, "group" | "place"> & {
-    column: string | null;
-    // A dismissed one can be put back.
-    back: boolean;
-    // A card Bolt has not started yet can be taken back.
-    takeBack: boolean;
-  })[];
-  // The new signals Sieve has not gone through yet.
-  unsorted: string[];
-  problem: string | null;
-  // While it goes through them: what it does now, and how far it is.
-  doing: string | null;
-  progress: Progress | null;
-  // The texts it still has to take signals out of.
-  texts: number;
-  // Where each signal of the last round went.
-  last: NonNullable<Sorting["last"]>;
-  // Each group's icon.
-  icons: Record<string, string>;
-  // The signals put away, with why.
-  putAway: { id: string; text: string; why: string }[];
-};
 
 type SorterOptions = {
   claude: Claude;
@@ -97,6 +61,9 @@ type SorterOptions = {
   changed: () => void;
   // Done before Sieve reads the signals (the board's Backlog read in).
   prepare?: () => Promise<void>;
+  byItself?: () => ByItselfView;
+  // A round is over, however it ended.
+  sorted?: () => void;
 };
 
 export class Sorter {
@@ -141,6 +108,7 @@ export class Sorter {
       ...this.roundView(store),
       ...arranged(store, sorting),
       last: sorting?.last ?? [],
+      byItself: this.options.byItself?.() ?? { on: false, planning: null },
     };
   }
 
@@ -160,6 +128,7 @@ export class Sorter {
       this.running = null;
       this.round = null;
       this.options.changed();
+      this.options.sorted?.();
     });
     this.options.changed();
     return this.running;
@@ -232,9 +201,19 @@ export class Sorter {
     void this.options.tickets?.sync();
   }
 
-  // Hand off (hand-off.ts).
-  async handOff(id: string, cards: () => Cards): Promise<Done> {
-    const [done] = await this.handOffAll([id], cards);
+  // Why a thing did not go, said on it while the server runs.
+  failed(id: string, why: string): void {
+    this.working.failed.set(id, why);
+    this.options.changed();
+  }
+
+  // Hand off (hand-off.ts). `alone`: it goes by itself, with this plan.
+  async handOff(
+    id: string,
+    cards: () => Cards,
+    alone?: { plan: string },
+  ): Promise<Done> {
+    const [done] = await this.handOffAll([id], cards, alone);
     if (!done) throw new Refused(`There is no thing “${id}”.`);
     return done;
   }
@@ -245,6 +224,7 @@ export class Sorter {
   async handOffAll(
     ids: readonly string[],
     cards: () => Cards,
+    alone?: { plan: string },
   ): Promise<Done[]> {
     // A thing still waiting for its issue is written first.
     const unwritten = this.view().groups.some(
@@ -260,9 +240,15 @@ export class Sorter {
       () =>
         handOffGroups(
           groups,
-          { store: this.records(), project: this.options.project, cards },
           {
-            done: (group, { did, to }) => this.finish(group, did, to),
+            store: this.records(),
+            project: this.options.project,
+            cards,
+            ...alone,
+          },
+          {
+            done: (group, { did, to }) =>
+              this.finish(group, did, to, alone && group.agreed),
             failed: (group, why) => this.working.failed.set(group.id, why),
           },
         ),
@@ -300,13 +286,20 @@ export class Sorter {
   }
 
   // The thing leaves, and the Done line says what became of it.
-  private finish(group: SortGroup, did: Done["did"], to: string | null): Done {
+  private finish(
+    group: SortGroup,
+    did: Done["did"],
+    to: string | null,
+    // It went by itself: where what it breaks was agreed.
+    auto?: string,
+  ): Done {
     // A thing dismissed keeps when, to know it when it is heard again; it and
     // one that made a card are kept as they were, to come back.
     const done: Done = {
       did,
       id: to,
       title: group.title,
+      ...(auto ? { auto } : {}),
       ...(did === "dismissed" || did === "card"
         ? { at: new Date().toISOString(), group }
         : {}),
