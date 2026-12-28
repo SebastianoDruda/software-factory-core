@@ -26,11 +26,18 @@ import {
 } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import type { Cards } from "./cards/cards.ts";
 import { becauseItReads, readsOf } from "./project-tree.ts";
+import { type FailedVerify, pastUnreliablePush } from "./verify-unreliable.ts";
 
 type Out = (line: string) => void;
 // Runs a command line in a folder, its output shown; true when it passed.
 export type Shell = (command: string, cwd: string) => boolean;
+// The same, with what it said kept.
+export type KeepingShell = (
+  command: string,
+  cwd: string,
+) => Promise<{ ok: boolean; output: string }>;
 
 // Git tells a hook which repository it runs for (GIT_DIR and friends); a
 // product's check that makes its own scratch repository would inherit them
@@ -55,37 +62,52 @@ export const realShell: Shell = (command, cwd) =>
   spawnSync(command, { cwd, env: checkEnv(), shell: true, stdio: "inherit" })
     .status === 0;
 
-// Runs a command line in a folder beside others, its output kept.
-const partShell = (command: string, cwd: string) =>
-  new Promise<{ ok: boolean; output: string }>((resolve) => {
-    const child = spawn(command, {
-      cwd,
-      env: checkEnv(),
-      shell: true,
-      stdio: ["ignore", "pipe", "pipe"],
+// Runs a command line in a folder, its output kept and, when asked, shown.
+const keeping =
+  (shown: boolean): KeepingShell =>
+  (command, cwd) =>
+    new Promise((resolve) => {
+      const child = spawn(command, {
+        cwd,
+        env: checkEnv(),
+        shell: true,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      let output = "";
+      const collect = (chunk: Buffer) => {
+        output += chunk.toString();
+        if (shown) process.stdout.write(chunk);
+      };
+      child.stdout.on("data", collect);
+      child.stderr.on("data", collect);
+      child.on("error", (error) => {
+        resolve({ ok: false, output: `${output}\n${error.message}` });
+      });
+      child.on("close", (code) => {
+        resolve({ ok: code === 0, output });
+      });
     });
-    let output = "";
-    const collect = (chunk: Buffer) => {
-      output += chunk.toString();
-    };
-    child.stdout.on("data", collect);
-    child.stderr.on("data", collect);
-    child.on("error", (error) => {
-      resolve({ ok: false, output: `${output}\n${error.message}` });
-    });
-    child.on("close", (code) => {
-      resolve({ ok: code === 0, output });
-    });
-  });
+const partShell = keeping(false);
 
-export function verifyHere(
+export async function verifyHere(
   from: string,
   files: string[],
   kits: Kit[],
   out: Out,
   shell: Shell = realShell,
 ): Promise<number> {
-  return checkEach(from, files, out, shell, (product): Verify[] => {
+  return ended(from, out, await failedVerify(from, files, kits, out, shell));
+}
+
+// The verify commands that failed; null without a factory.
+function failedVerify(
+  from: string,
+  files: string[],
+  kits: Kit[],
+  out: Out,
+  shell: Shell | KeepingShell,
+): Promise<FailedVerify[] | null> {
+  const commandOf = (product: Product): Verify[] => {
     const kit = kits.find((one) => one.kind === product.kind);
     const command = product.commands.verify ?? kit?.commands.verify;
     if (command) return [command];
@@ -96,7 +118,8 @@ export function verifyHere(
       return [];
     }
     return ownScriptOf(product, out);
-  });
+  };
+  return checkEach(from, files, out, shell, commandOf);
 }
 
 // A product whose kit is none of Kobble's (an app that embeds the factory
@@ -125,23 +148,39 @@ export const CHECKED_COMMIT = "SOFTWARE_FACTORY_CHECKED";
 // own. Nothing pushed, or no product changed: nothing to check. A commit
 // the factory has just checked (CHECKED_COMMIT) is not checked twice, and a
 // commit made on top of it is checked only for what changed since.
-export function verifyPushed(
+export async function verifyPushed(
   from: string,
   input: string,
   kits: Kit[],
   out: Out,
   {
-    shell = realShell,
+    shell = keeping(true),
     checked = process.env[CHECKED_COMMIT],
-  }: { shell?: Shell; checked?: string } = {},
+    cards,
+  }: {
+    shell?: Shell | KeepingShell;
+    checked?: string;
+    // Where an unreliable test gets its card.
+    cards?: () => Cards;
+  } = {},
 ): Promise<number> {
   const shas = pushedShas(input);
   const unchecked = shas.filter((sha) => sha !== checked);
   if (unchecked.length < shas.length)
     out("The factory has just checked this commit: not checking it again.");
   const files = pushedFiles(from, unchecked, checked);
-  if (files.length === 0) return Promise.resolve(0);
-  return verifyHere(from, files, kits, out, shell);
+  if (files.length === 0) return 0;
+  const failed = await failedVerify(from, files, kits, out, shell);
+  const root = findFactory(resolve(from));
+  if (!root || !failed || failed.length === 0) return ended(from, out, failed);
+  const excuse = {
+    project: dirname(root),
+    shas,
+    shell: (folder: string, command: string) => partShell(command, folder),
+    out,
+    ...(cards ? { cards } : {}),
+  };
+  return ended(from, out, await pastUnreliablePush(excuse, failed));
 }
 
 // Whether `ancestor` is a commit that `sha` comes after (false for anything
@@ -190,21 +229,20 @@ function pushedFiles(from: string, shas: string[], since?: string): string[] {
   return [...new Set(files.filter((file) => file.trim() !== ""))];
 }
 
-export function checkFormatHere(
+export async function checkFormatHere(
   from: string,
   files: string[],
   out: Out,
   shell: Shell = realShell,
 ): Promise<number> {
-  return checkEach(from, files, out, shell, (product, read) =>
+  const failed = await checkEach(from, files, out, shell, (product, read) =>
     // What a product only reads is not its own to format.
     !read && scriptsOf(product.folder).includes("format:check")
       ? ["npm run format:check"]
       : [],
   );
+  return ended(from, out, failed);
 }
-
-type Failed = { product: Product; name: string; command: string };
 
 // The products the files are in, or all without files; and those that read
 // one of them, with what they read.
@@ -231,21 +269,18 @@ function productsFor(
 }
 
 // Runs the check each product (each one a file is in, when files are
-// given) has, in its folder; fails when any failed.
+// given) has, in its folder: the ones that failed; null without a factory.
 async function checkEach(
   from: string,
   files: string[],
   out: Out,
-  shell: Shell,
+  shell: Shell | KeepingShell,
   // `read`: what the product reads, when none of the files is its own.
   commandOf: (product: Product, read?: Read) => Verify[],
-): Promise<number> {
+): Promise<FailedVerify[] | null> {
   const root = findFactory(resolve(from));
-  if (!root) {
-    out("There is no factory here: run it in a project.");
-    return 1;
-  }
-  const failed: Failed[] = [];
+  if (!root) return null;
+  const failed: FailedVerify[] = [];
   for (const { product, read } of productsFor(root, from, files)) {
     const [command] = commandOf(product, read);
     if (command === undefined) continue;
@@ -255,8 +290,19 @@ async function checkEach(
       continue;
     }
     out(`▶ ${product.id}: ${command}`);
-    if (!shell(command, product.folder))
-      failed.push({ product, name: product.id, command });
+    const ran = await shell(command, product.folder);
+    const { ok, output } =
+      typeof ran === "boolean" ? { ok: ran, output: "" } : ran;
+    if (!ok) failed.push({ product, name: product.id, command, output });
+  }
+  return failed;
+}
+
+// Says which checks failed; the command's exit code.
+function ended(from: string, out: Out, failed: FailedVerify[] | null): number {
+  if (failed === null) {
+    out("There is no factory here: run it in a project.");
+    return 1;
   }
   if (failed.length === 0) return 0;
   out("\nThese checks failed:");
@@ -273,7 +319,7 @@ async function checkParts(
   product: Product,
   parts: VerifyPart[],
   out: Out,
-): Promise<Failed[]> {
+): Promise<FailedVerify[]> {
   const ran = await runParts(parts, async (part) => {
     const name = `${product.id}: ${part.name}`;
     const started = Date.now();
@@ -282,7 +328,7 @@ async function checkParts(
     const took = String(Math.round((Date.now() - started) / 1000));
     out(`${ok ? "✓" : "✘"} ${name} (${took} s)`);
     if (output.trim() !== "") out(output.trimEnd());
-    return ok ? null : { product, name, command: part.command };
+    return ok ? null : { product, name, command: part.command, output };
   });
   return ran.flatMap((one) => (one ? [one] : []));
 }

@@ -11,6 +11,7 @@ import {
   usageOf,
   withLook,
 } from "../src/program-costs.ts";
+import { until } from "./waiting.ts";
 
 // What a check costs the computer: its memory at the most, its processor
 // time, and which programs held the memory.
@@ -23,7 +24,7 @@ test(
   async () => {
     // A shell that starts Node, which holds 200 MB and works a while.
     const work =
-      "const held = Buffer.alloc(200 * 1024 ** 2, 1); const end = Date.now() + 1500; while (Date.now() < end); process.stdout.write(String(held.length)); setTimeout(() => {}, 60000)";
+      "const held = Buffer.alloc(200 * 1024 ** 2, 1); while (process.cpuUsage().user < 700_000); process.stdout.write(String(held.length)); setTimeout(() => {}, 60000)";
     const child = spawn(`"${process.execPath}" -e "${work}"; true`, {
       shell: true,
       detached: true,
@@ -32,12 +33,15 @@ test(
     const soFar = costOf(child.pid, undefined, 100);
     try {
       await new Promise((done) => child.stdout.once("data", done));
-      await new Promise((done) => setTimeout(done, 500));
+      // Looked at every so often: until a look has seen all of it.
+      const seen = () => {
+        const cost = soFar();
+        return (cost?.memory ?? 0) > 200 * MB && (cost?.cpu ?? 0) > 500;
+      };
+      await until(seen);
       const cost = soFar();
       assert.ok(cost);
-      assert.ok(cost.memory > 200 * MB, `held ${String(cost.memory)}`);
       assert.ok(cost.memory < 1000 * MB, `held ${String(cost.memory)}`);
-      assert.ok(cost.cpu > 500, `took ${String(cost.cpu)} ms`);
       assert.match(cost.largest[0]?.name ?? "", /^node/);
     } finally {
       soFar();

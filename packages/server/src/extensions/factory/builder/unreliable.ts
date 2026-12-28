@@ -9,9 +9,9 @@ import {
   type InCopy,
   passedAlone,
 } from "../../../checks/alone.ts";
+import { fileUnreliable, nameOfTest } from "../../../checks/unreliable-card.ts";
 import { reportOf } from "./check-report.ts";
 import type { CheckOutcome } from "./checks.ts";
-import { fileOnce } from "./file-once.ts";
 
 export type UnreliableOptions = AloneOptions & {
   card?: number;
@@ -49,15 +49,7 @@ async function tellOnce(
   test: InCopy,
 ): Promise<void> {
   if (!cards) return;
-  const what = test.name ? `${test.name} (${test.file})` : test.file;
-  const title = `Unreliable test: ${what}`.slice(0, 200);
-  onActivity(`It passed alone, so the card goes on: ${what}`);
-  const named = test.name ? `: ${test.name}` : "";
+  onActivity(`It passed alone, so the card goes on: ${nameOfTest(test)}`);
   const who = card === undefined ? "a card" : `card #${String(card)}`;
-  const text = [
-    `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
-    `\`${test.file}\`${named}`,
-    "Make it pass every time.",
-  ].join("\n\n");
-  await fileOnce(cards, { title, text, stage: "backlog" }, onActivity);
+  await fileUnreliable(cards, test, who, onActivity);
 }

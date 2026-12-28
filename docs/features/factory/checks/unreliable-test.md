@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../index.md) · [Features](../../index.md) · [The Factory](../factory.md)
 
-**Type:** Reference · Answers: what happens to a card, or to Kobble's own upgrade, when a test fails in a file it did not change?
+**Type:** Reference · Answers: what happens to a card, a push or Kobble's own upgrade when a test fails in a file it did not change?
 
 The factory runs that test file again, alone. If it passes, the card goes on
 and the test gets its own card in the Backlog. If it fails again, the check is
@@ -54,6 +54,14 @@ outside the tests or missed coverage.
 The whole check, or part, is excused. So a product whose `verify` is one
 command should run its tests last: what comes after a failed test never ran.
 
+## Before a push
+
+A push from any computer goes by the same rule (`software-factory verify
+--pushed`, in the git hook). The files the branch did not change are told from
+the remote's main branch; when that cannot be read, the check stays red. The
+push goes on, says which test ran again, and files the same Backlog card. With
+no board connected it only says so.
+
 ## In Kobble's upgrade
 
 [Kobble's own upgrade](../../everywhere/kobble-upgrades.md) has no card, and
@@ -77,14 +85,16 @@ the commit that was checked is pushed.
 | The card's part    | `packages/server/src/extensions/factory/builder/unreliable.ts` |
 | The marks read     | `packages/server/src/checks/test-marks.ts` (`readFailures`)    |
 | Where it is called | `checkOnce` in `builder/checks.ts`, before the check of main   |
+| Before a push      | `packages/server/src/verify-unreliable.ts`                     |
+| The Backlog card   | `packages/server/src/checks/unreliable-card.ts`                |
 | In the upgrade     | `packages/server/src/updates/upgrade-checks.ts`                |
 
 - The marks and counts read are those of Node's test runner (its default
   `spec` report), Vitest, Jest and Playwright.
 - Kobble's `scripts/verify-all.mjs` marks the test lines when another part is
   red too, so the whole check is not excused.
-- Tests: `packages/server/test/unreliable.test.ts` and, for the upgrade,
-  `self-upgrade-crash.test.ts`.
+- Tests: `packages/server/test/unreliable.test.ts`, before a push
+  `verify-unreliable.test.ts` and, for the upgrade, `self-upgrade-crash.test.ts`.
 
 The checks it is part of: [All tests](factory-checks.md).
 

@@ -46,7 +46,6 @@ test(
     const otherFolder = start(elsewhere, "--port", "47123");
     const aCommand = start(here, "card", "list");
     const all = [old, otherPort, otherFolder, aCommand];
-    await new Promise((resolve) => setTimeout(resolve, 500));
     try {
       const ended = new Promise((resolve) => old.on("exit", resolve));
       // Seen from a Kobble that is none of these (not their parent either).
@@ -71,7 +70,6 @@ test(
       cwd: root,
       stdio: "ignore",
     });
-    await new Promise((resolve) => setTimeout(resolve, 500));
     try {
       // As if the program were this one's own parent.
       assert.equal(await stopOldKobbles(47125, root, parent.pid), 0);

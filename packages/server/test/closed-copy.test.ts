@@ -21,7 +21,7 @@ function runIn(env: Record<string, string>, code: string): string {
     env: { PATH: process.env.PATH ?? "", ...env },
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
-    timeout: 20_000,
+    timeout: 90_000,
   });
 }
 

@@ -1,6 +1,6 @@
 // A card the factory files by itself, unless one with that title is open.
 
-import type { Cards } from "../../../cards/cards.ts";
+import type { Cards } from "./cards.ts";
 
 export async function fileOnce(
   cards: Cards,
