@@ -3,8 +3,9 @@
 
 import { branchOf } from "../../../cards/cards.ts";
 import { afterMerge, leftOf } from "../../../cards/part-left.ts";
+import type { Together } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
-import { clashesWithMain, fetch } from "./group-copy.ts";
+import { clashesWithMain, type Combined, fetch } from "./group-copy.ts";
 import { Held } from "./holds.ts";
 import type { PauseReason } from "./protocol.ts";
 import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
@@ -27,6 +28,27 @@ export async function openOnly(
     done.push(card.number);
   }
   return open;
+}
+
+// What the code host merges, and each card's pull request's page. Null when
+// one is no longer open.
+export async function openRequests(
+  codeHost: MergeParts["options"]["codeHost"],
+  combined: Combined,
+): Promise<{
+  requests: Together["requests"];
+  urls: Map<number, string>;
+} | null> {
+  const requests: Together["requests"] = [];
+  const urls = new Map<number, string>();
+  for (const { card, commit } of combined.members) {
+    const branch = branchOf(card.number);
+    const pr = await codeHost.find(branch);
+    if (pr?.state !== "OPEN") return null;
+    requests.push({ number: pr.number, branch, commit });
+    urls.set(card.number, pr.url);
+  }
+  return { requests, urls };
 }
 
 // The card's working copy on its branch, made when this computer has none

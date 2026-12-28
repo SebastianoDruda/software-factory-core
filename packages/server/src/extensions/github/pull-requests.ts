@@ -8,7 +8,7 @@
 // GitHub little (several factories share one account's hourly limit).
 
 import type { Message, PullRequest, PullRequests } from "../../code-host.ts";
-import { mergesCommits, mergeTogether } from "./merge-together.ts";
+import { type Clock, mergesCommits, mergeTogether } from "./merge-together.ts";
 import { answer, type Cli } from "../../github-cli.ts";
 import { openOn } from "./open-pull-request.ts";
 
@@ -29,6 +29,8 @@ export function githubPullRequests(
   cli: Cli,
   repository: string,
   now: () => number = Date.now,
+  // For tests: how a group's wait passes time.
+  clock?: Clock,
 ): PullRequests {
   const gh = async (args: string[]) => answer(await cli.run(args));
   const json: Json = async <T>(args: string[]) =>
@@ -66,7 +68,7 @@ export function githubPullRequests(
       look.changing(merge(gh, json, [String(number), ...repo])),
     together: {
       possible: () => mergesCommits(json, repository),
-      merge: (group) => look.changing(mergeTogether(gh, repo, group)),
+      merge: (group) => look.changing(mergeTogether(gh, repo, group, clock)),
     },
   };
 }
