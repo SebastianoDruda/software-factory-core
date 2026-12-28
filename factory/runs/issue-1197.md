@@ -34,6 +34,10 @@
 - A team with its own `factory/doodle/SKILL.md` gets the tool but not the new lines.
 - An older Kobble refuses an `exploration.json` that holds the new field `foundCard`.
 
-**Checks:** format, types, unused code, docs and the lint of the changed code files passed. The full test run and `verify:all` hit this step's 10-minute limit (load around 70). No test failed in what ran, and the test files closest to the change pass one at a time.
+**Checks:** the full check now passes, tests included. The first run before the pull request found, and this round fixed:
+
+- The new tool had no icon of its own on Doodle's panel.
+- One code file was a line too long after main was brought in.
+- Not from this card: on a Mac, `demo:case` refused a demo kept in a temporary folder, because of a linked folder. It now compares the real paths.
 
 **Left in the demo project:** made-up cards #921 to #923, a made-up Signals group, and explorations X-7 to X-36. The builder was not switched on, and the real AI is switched off again.
