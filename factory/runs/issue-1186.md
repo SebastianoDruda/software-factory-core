@@ -45,3 +45,5 @@ Two smaller fixes came along, each for a check that failed on this computer: a d
 **In the demo project** I made card #921 and left it in Backlog. #48 and #49 are back in To do, and Bolt is off.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
