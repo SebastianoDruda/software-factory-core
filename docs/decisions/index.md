@@ -101,3 +101,4 @@ one choice each, with the options considered and the reasons.
 - [1149: A hand-off is one card in the chat that changes](1149-a-hand-off-is-a-card-that-changes.md)
 - [1163: Tests run where they find something, on the cores that are free](1163-tests-run-where-they-find-something.md)
 - [1177: The Expert asks what it noticed, one question at a time, and a yes sends](1177-the-expert-asks-one-question-at-a-time.md)
+- [1179: Home is an overview of clear widgets](1179-home-is-an-overview-of-widgets.md)

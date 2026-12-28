@@ -49,5 +49,23 @@
     "pause-ended": "Went on when the pause ended.",
     "capability-recovered": "Went on once the missing tool worked again.",
     "automatic-retry": "Went on with an automatic retry."
+  },
+  "duration": {
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}} min"
+  },
+  "soFar": "{{time}} so far",
+  "between": "{{time}} between steps",
+  "after": "Stayed open {{time}} after its last step",
+  "unexplained": "Nothing recorded for {{time}}",
+  "part": {
+    "build": "Bolt at work",
+    "try": "Mimic at work",
+    "command": "Running {{command}}",
+    "push": "Committing and pushing, with the git hooks",
+    "github": "Waiting for GitHub",
+    "merge-turn": "Waiting for its turn to merge",
+    "products": "Starting the copy's products"
   }
 }

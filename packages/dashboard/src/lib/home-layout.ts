@@ -5,16 +5,49 @@
 // extension is removed leaves Home and comes back, in its place, with it.
 
 import type { AddOnView } from "../api/client.ts";
-import type { Layout } from "../api/schemas/home.ts";
+import type { KeptLayout } from "../api/schemas/home.ts";
 
-export type { Layout };
+// The arrangement as the page works with it: every block has a width.
+export type Layout = { order: string[]; hidden: string[]; half: string[] };
 
-// Home as it was before it could be arranged: the product line, what waits
-// and the loop. Every other block starts off Home, so Home is the same until
-// the team adds one.
+// The blocks no extension brings: the core's own.
+export const CORE_BLOCKS = ["system"];
+
+// The blocks that are half width until somebody says otherwise; a team's own
+// are full.
+const USUALLY_HALF = [
+  "waiting",
+  "exploring",
+  "building",
+  "todo",
+  "per-day",
+  "merged",
+  "version",
+  "untried",
+  "reported",
+  "system",
+];
+
+// Home before anybody arranged it: what waits and what is explored beside
+// each other, the factory's week, the last signals. Every other block starts
+// off Home.
+const ON_HOME = ["waiting", "exploring", "factory", "signals"];
+const OFF_HOME = [
+  "building",
+  "todo",
+  "per-day",
+  "merged",
+  "version",
+  "untried",
+  "reported",
+  "system",
+  "loop",
+];
+
 export const START: Layout = {
-  order: ["status", "waiting", "loop", "exploring", "signals", "reviews"],
-  hidden: ["exploring", "signals", "reviews"],
+  order: [...ON_HOME, ...OFF_HOME],
+  hidden: OFF_HOME,
+  half: USUALLY_HALF,
 };
 
 // The extension that brings each block, installed or not.
@@ -25,42 +58,54 @@ export function ownersOf(addOns: AddOnView[]): Map<string, AddOnView> {
   return owners;
 }
 
-// A layout kept before a block existed gets it, off Home, at the end.
-export function whole(layout: Layout, known: Iterable<string>): Layout {
+// A layout kept before a block existed gets it, off Home, at the end, in its
+// usual width; one kept before widths has each block in its usual width.
+export function whole(layout: KeptLayout, known: Iterable<string>): Layout {
   const added = [...new Set([...START.order, ...known])].filter(
     (id) => !layout.order.includes(id),
   );
+  const half = layout.half
+    ? [...layout.half, ...added.filter((id) => USUALLY_HALF.includes(id))]
+    : USUALLY_HALF;
   return {
     order: [...layout.order, ...added],
     hidden: [...layout.hidden, ...added],
+    half,
   };
 }
 
-// The layout to start from: the team's, or Home as it was.
-export function layoutFrom(kept: Layout | null, addOns: AddOnView[]): Layout {
+// The layout to start from: the team's, or the usual start.
+export function layoutFrom(
+  kept: KeptLayout | null,
+  addOns: AddOnView[],
+): Layout {
   return whole(kept ?? START, ownersOf(addOns).keys());
 }
 
-// The ids of the blocks that an installed extension brings.
+// The ids of the blocks Home can offer: the core's, and those an installed
+// extension brings.
 export function offeredOf(addOns: AddOnView[]): Set<string> {
-  return new Set(
-    addOns.filter((addOn) => addOn.on).flatMap((addOn) => addOn.brings.blocks),
-  );
+  return new Set([
+    ...CORE_BLOCKS,
+    ...addOns.filter((addOn) => addOn.on).flatMap((one) => one.brings.blocks),
+  ]);
 }
 
 // The blocks Home shows now, from the top.
 export const shownOf = (layout: Layout, offered: Set<string>): string[] =>
   layout.order.filter((id) => !layout.hidden.includes(id) && offered.has(id));
 
-// A block dropped on another goes before it.
-export function moveBefore(
+// A block dropped on another takes its place: before it when it came from
+// below, after it when it came from above.
+export function moveOnto(
   order: string[],
   id: string,
   target: string,
 ): string[] {
-  if (id === target) return order;
+  const at = order.indexOf(target);
+  if (id === target || at < 0) return order;
   const rest = order.filter((one) => one !== id);
-  rest.splice(rest.indexOf(target), 0, id);
+  rest.splice(at, 0, id);
   return rest;
 }
 
@@ -82,32 +127,31 @@ export function nudge(
   return { ...layout, order };
 }
 
-// A block hidden leaves Home but keeps its place in the order.
+// A block taken off Home keeps its place in the order.
 export const hide = (layout: Layout, id: string): Layout =>
   layout.hidden.includes(id)
     ? layout
     : { ...layout, hidden: [...layout.hidden, id] };
 
-// Where a block goes among the ones shown (`at` counts them from the top);
-// it is shown from then on.
-export function placeAt(
-  layout: Layout,
-  id: string,
-  at: number,
-  offered: Set<string>,
-): Layout {
+// A block added goes to the end of Home.
+export function add(layout: Layout, id: string, offered: Set<string>): Layout {
   const rest = layout.order.filter((one) => one !== id);
-  const seen = rest.filter(
-    (one) => !layout.hidden.includes(one) && offered.has(one),
-  );
-  const order = [...rest];
-  const next = seen[at];
-  const last = seen[seen.length - 1];
-  if (next) order.splice(rest.indexOf(next), 0, id);
-  else if (last) order.splice(rest.indexOf(last) + 1, 0, id);
-  else order.push(id);
-  return { order, hidden: layout.hidden.filter((one) => one !== id) };
+  const seen = shownOf({ ...layout, order: rest }, offered);
+  const last = seen.at(-1);
+  rest.splice(last ? rest.indexOf(last) + 1 : rest.length, 0, id);
+  return {
+    ...layout,
+    order: rest,
+    hidden: layout.hidden.filter((one) => one !== id),
+  };
 }
+
+export const setHalf = (layout: Layout, id: string, half: boolean): Layout => ({
+  ...layout,
+  half: half
+    ? [...new Set([...layout.half, id])]
+    : layout.half.filter((one) => one !== id),
+});
 
 // A block's name and line: words by its id; one the catalogue does not know
 // (a team's own) shows its id.

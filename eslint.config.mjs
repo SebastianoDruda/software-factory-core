@@ -9,6 +9,11 @@ import tseslint from "typescript-eslint";
 // One set of checks for every package. Tighten them freely; loosen them only
 // with the maintainer's agreement. Inline `eslint-disable` comments are
 // refused, so a rule cannot be switched off quietly in one file.
+//
+// `npm run lint` uses two threads (`--concurrency 2`): about a quarter less
+// time than one on a busy computer. Each thread holds the project's types (3 GB),
+// so more would take memory other checks need for little gain. No `--cache`:
+// with type information, a change in one file can break a rule in another.
 
 const limits = {
   "no-console": "error",

@@ -2,6 +2,7 @@
 // card has one of its own, saying what it shared.
 
 import { BuildRun } from "./build-runs.ts";
+import type { During } from "./step-parts.ts";
 import { cardCopyName } from "./card-folders.ts";
 import type { BoardCard } from "./decide.ts";
 
@@ -21,6 +22,19 @@ export class GroupRecords {
   // A step starts for the cards it is about.
   begin(step: string, cards: BoardCard[]): void {
     for (const { number } of cards) this.records.get(number)?.begin(step);
+  }
+
+  // Runs what the group does once, kept in each of the cards' runs.
+  during(cards: BoardCard[]): During {
+    return cards.reduce<During>(
+      (during, { number }) => {
+        const record = this.records.get(number);
+        if (!record) return during;
+        return (what, name, work) =>
+          during(what, name, () => record.during(what, name, work));
+      },
+      (_what, _name, work) => work(),
+    );
   }
 
   // Ends the step that is on in one card's run.

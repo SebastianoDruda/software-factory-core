@@ -17,10 +17,12 @@ import { testing } from "@/extensions/testing/index";
 import {
   type ExtensionPage,
   type HomeBlocks,
+  type HomeRead,
   installedModules,
   type NeedProps,
   type PageModule,
   type SectionProps,
+  type WaitingRows,
 } from "@/lib/page-module";
 import type { Page } from "@/lib/routes";
 
@@ -58,11 +60,22 @@ export const needsOf = (
 export const docsAskOf = (state: FactoryState) =>
   installedOf(state).find((module) => module.docsAsk)?.docsAsk;
 
-// The blocks the installed extensions bring to Home, by id.
+// The buttons the installed extensions put beside Home's title.
+export const homeActionsOf = (state: FactoryState) =>
+  installedOf(state).flatMap((module) => module.homeAction ?? []);
+
+// The blocks the installed extensions bring to Home, by id, with the rows of
+// Needs you they draw.
 export const blocksOf =
-  (state: FactoryState): HomeBlocks =>
-  (read) =>
-    Object.assign(
+  (state: FactoryState) =>
+  (read: Omit<HomeRead, "rows">): ReturnType<HomeBlocks> => {
+    const installed = installedOf(state);
+    const rows = Object.assign(
       {},
-      ...installedOf(state).map((module) => module.blocks?.(read) ?? {}),
+      ...installed.map((module) => module.waits ?? {}),
+    ) as WaitingRows;
+    return Object.assign(
+      {},
+      ...installed.map((module) => module.blocks?.({ ...read, rows }) ?? {}),
     ) as ReturnType<HomeBlocks>;
+  };

@@ -164,6 +164,9 @@ function supportOf(
   });
 }
 
+// The Home blocks no extension brings: the core's own.
+const CORE_BLOCKS = ["system"];
+
 // Home: how the team arranged it, and the data of the blocks the installed
 // extensions bring.
 function homeRoutes(
@@ -177,9 +180,10 @@ function homeRoutes(
     return state.mode === "factory" ? state : null;
   };
   return {
-    ...homeLayoutRoutes(project, changed, () =>
-      (factory()?.addOns ?? []).flatMap((one) => one.brings.blocks),
-    ),
+    ...homeLayoutRoutes(project, changed, () => [
+      ...CORE_BLOCKS,
+      ...(factory()?.addOns ?? []).flatMap((one) => one.brings.blocks),
+    ]),
     "GET /api/home": () => ({ blocks: blocks() }),
   };
 }

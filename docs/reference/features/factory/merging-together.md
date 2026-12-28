@@ -15,7 +15,9 @@ main, then each card in the line's order, then all tests once. Each says
 | A card clashes with main                   | It is settled on its own branch first.                                                           |
 | A card clashes with an earlier one of them | It goes in a later round.                                                                        |
 | You press **Stop** on one                  | It is taken out, and the others start again without it.                                          |
-| Main moves during the tests                | They are put together again from the newest main, three times at most, then they wait in Review. |
+| Main moves before they are merged          | They are put together again from the newest main, three times at most, then they wait in Review. |
+| GitHub is not ready to merge them yet      | Each says "Waiting for GitHub", for about two minutes; **Stop** works meanwhile.                 |
+| GitHub cannot merge them                   | Each card's run says why, and they go one by one.                                                |
 
 No agent fixes a group. A card that joins the line meanwhile waits for the next
 one, and a **Resolve** never joins. A restart goes on with the same cards, and
@@ -34,8 +36,13 @@ rebase, or a code host that cannot merge a group, cards merge one by one.
   merged with a merge commit, which marks the others merged too. Without GitHub,
   main is moved to the tested commit (`merge-together.ts`, `local/code-host.ts`
   in `extensions/`).
+- After the push GitHub first works out whether the pull request can be merged,
+  so it is asked until it has seen the pushed commit and knows. A refusal as
+  "not mergeable" without a clash is tried again. A clash or any other refusal
+  ends at once, and the branch is put back. Stop and a moved main or branch are
+  looked for before each try (`Together.check`).
 
-Tests: `merge-group.test.ts` in `packages/server/test/`.
+Tests: `merge-group.test.ts` and `merge-together.test.ts` in `packages/server/test/`.
 
 **Why:** [merging does not hold up the factory](../../../decisions/1053-merging-does-not-hold-up-the-factory.md).
 See also [the merge line](merging.md#the-merge-line).

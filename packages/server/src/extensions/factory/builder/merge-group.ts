@@ -6,12 +6,11 @@
 // clashes with main is settled first, as alone; one that clashes with another
 // card of the group goes in a later round.
 
-import { branchOf } from "../../../cards/cards.ts";
-import type { Together } from "../../../code-host.ts";
 import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
 import { MERGE_ROUNDS } from "../flow-steps.ts";
+import { realShell } from "./shell.ts";
 import {
   backToBranch,
   combine,
@@ -22,26 +21,22 @@ import {
 } from "./group-copy.ts";
 import { Held } from "./holds.ts";
 import { cardClaim, claimAll } from "./job-claims.ts";
-import { noteLeft, noteMerged, noteStopped } from "./group-notes.ts";
+import { noteLeft, noteMerged, noteStopped, others } from "./group-notes.ts";
 import { GroupRecords } from "./group-records.ts";
 import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
-import { groupCopy, openOnly, settleClashes } from "./group-members.ts";
+import {
+  groupCopy,
+  openOnly,
+  openRequests,
+  settleClashes,
+} from "./group-members.ts";
 import { TakenOver } from "./owned.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 
 // The group's own end for a card whose turn came out otherwise than planned.
 type Round = GroupRan | "moved";
-
-const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
-
-const others = (cards: BoardCard[], card: BoardCard) =>
-  listed.format(
-    cards
-      .filter((one) => one.number !== card.number)
-      .map((one) => `#${String(one.number)}`),
-  );
 
 export async function runGroup(
   parts: MergeParts,
@@ -192,7 +187,7 @@ class Group {
     // The one left out waits for the next round; a single card goes alone.
     if (tested.length < 2) return this.alone(tested);
     this.each("checks", tested);
-    const outcome = await this.test(copy, base);
+    const outcome = await this.test(copy, base, tested);
     this.stopIfAsked();
     if (!outcome.passed) return this.red(tested);
     return await this.parts.inMergeTurn(async () => {
@@ -206,9 +201,15 @@ class Group {
     this.records.begin(step, cards);
   }
 
-  private async test(copy: string, base: string): Promise<CheckOutcome> {
+  private async test(
+    copy: string,
+    base: string,
+    tested: BoardCard[],
+  ): Promise<CheckOutcome> {
     const { options, now } = this.parts;
     const disk = options.room ? { room: options.room, now } : {};
+    const during = this.records.during(tested);
+    const shell = options.shell ?? realShell;
     const once = () =>
       checkOnce({
         copy,
@@ -216,7 +217,8 @@ class Group {
         base,
         cards: options.cards,
         disk,
-        ...(options.shell ? { shell: options.shell } : {}),
+        shell: (folder, command, env) =>
+          during("command", command, () => shell(folder, command, env)),
         onActivity: this.on.onActivity,
       });
     return await withRoom(disk, once, (one) => !one.passed);
@@ -238,7 +240,7 @@ class Group {
   private movedOn(): "moved" {
     this.records.endAll(
       "passed",
-      "Main moved on while the tests ran: again from the newest main.",
+      "Main moved on before they were merged: again from the newest main.",
     );
     return "moved";
   }
@@ -252,15 +254,9 @@ class Group {
     const together = codeHost.together;
     const tested = combined.members.map((one) => one.card);
     if (!together) return this.alone(tested);
-    const requests: Together["requests"] = [];
-    const urls = new Map<number, string>();
-    for (const { card, commit } of combined.members) {
-      const branch = branchOf(card.number);
-      const pr = await codeHost.find(branch);
-      if (pr?.state !== "OPEN") return this.movedOn();
-      requests.push({ number: pr.number, branch, commit });
-      urls.set(card.number, pr.url);
-    }
+    const open = await openRequests(codeHost, combined);
+    if (!open) return this.movedOn();
+    const { requests, urls } = open;
     this.stopIfAsked();
     this.on.phase("merging");
     // Each card's run says who it shared the tests with.
@@ -275,8 +271,17 @@ class Group {
         base,
         head: combined.head,
         requests,
+        check: async () => {
+          this.stopIfAsked();
+          if (await movedOn(copy, base, combined))
+            throw new Error("Main or a card's branch moved on");
+        },
+        waiting: (waits) => {
+          this.on.phase(waits ? "host" : "merging");
+        },
       });
     } catch (error) {
+      if (error instanceof Held) throw error;
       if (await movedOn(copy, base, combined)) return this.movedOn();
       const why = error instanceof Error ? error.message : String(error);
       this.on.onActivity(`${codeHost.name} did not merge them (${why})`);

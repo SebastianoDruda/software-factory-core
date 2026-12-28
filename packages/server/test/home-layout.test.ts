@@ -51,6 +51,17 @@ test("an arrangement is kept in the factory's files for the whole team, and the 
   assert.deepEqual(told, ["home"]);
 });
 
+test("which blocks are half wide is kept too", async () => {
+  const { route } = routesIn();
+  const layout = { order: ["loop", "signals"], hidden: [], half: ["loop"] };
+  await route("POST /api/home-layout")(layout, url);
+  assert.deepEqual(await route("GET /api/home-layout")({}, url), { layout });
+  assert.throws(
+    () => route("POST /api/home-layout")({ ...layout, half: "loop" }, url),
+    { message: /not an arrangement/ },
+  );
+});
+
 test("a block twice in the arrangement is kept once", async () => {
   const { route } = routesIn();
   await route("POST /api/home-layout")(

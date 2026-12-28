@@ -11,6 +11,7 @@ import { useReport } from "@/lib/meet";
 import { testerNow } from "@/lib/meet-view";
 import type { PageModule, PageProps } from "@/lib/page-module";
 
+import { UntriedWidget } from "./home-block";
 import { TestingPage } from "./testing-page";
 
 function Page({ open, sections, needs }: PageProps) {
@@ -44,4 +45,5 @@ export const testing: PageModule = {
       Watch,
     },
   ],
+  blocks: ({ state }) => ({ untried: <UntriedWidget state={state} /> }),
 };

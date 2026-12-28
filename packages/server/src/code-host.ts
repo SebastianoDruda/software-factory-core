@@ -83,6 +83,12 @@ export type Together = {
   // Each card's request, branch and merge commit; the last one's branch may
   // carry the whole group.
   requests: { number: number; branch: string; commit: string }[];
+  // Throws when they must not be merged any more: Stop was pressed, or main
+  // or a card's branch moved. A code host that waits before it merges asks
+  // while it waits, and again right before each try.
+  check: () => Promise<void>;
+  // Told whether it waits (Stop works then) or merges now.
+  waiting: (waits: boolean) => void;
 };
 
 // A release on the code host: a tag and the notes on it.
@@ -103,6 +109,18 @@ export type MergedRequest = {
   body: string;
   // Its own labels, then those of the card its branch was built for.
   labels: string[];
+};
+
+// A pull request merged into the main branch, with when, and the card it
+// built (none when its branch names none).
+export type DatedMerge = {
+  title: string;
+  url: string;
+  branch: string;
+  mergedAt: string;
+  // Its own labels, then its card's.
+  labels: string[];
+  card: { number: number; createdAt: string } | null;
 };
 
 // One run of the project's own CI that a release started, which rolls it
@@ -138,6 +156,12 @@ export type CodeReleases = {
   // The pull requests merged into the main branch after this tag, oldest
   // first; all of them without a tag.
   mergedSince: (tag: string | null) => Promise<MergedRequest[]>;
+  // The pull requests merged into the main branch on this day or later
+  // (YYYY-MM-DD), for Home's numbers. A host without it gives none.
+  mergedFrom?: (day: string) => Promise<DatedMerge[]>;
+  // When each release was made (ISO times). A host that makes no releases
+  // has none, so Home leaves the number out instead of saying 0.
+  releaseDates?: () => Promise<string[]>;
   // A file's text on the main branch; null when it is not there or cannot
   // be read. A host without it gives no version from the code, and the
   // next number follows the tags alone.

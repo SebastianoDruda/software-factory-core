@@ -1,18 +1,4 @@
 {
-  "about": "Was auf dich wartet, und wo die Arbeit steht.",
-  "nothingWaits": "Nichts wartet auf dich. Die Kobolde kümmern sich darum.",
-  "kinds": {
-    "Review": "Prüfen",
-    "Answer": "Antworten",
-    "Continue": "Weiter",
-    "Sort": "Sortieren"
-  },
-  "openPullRequest": "Öffnen",
-  "review": {
-    "built": "Gebaut, der Pull Request wartet auf deine Prüfung",
-    "waits": "Wartet auf deine Prüfung"
-  },
-  "asks": "Der Baumeister hat angehalten und fragt dich",
   "signalsWaiting_one": "1 wartet unter Signale",
   "signalsWaiting_other": "{{count}} warten unter Signale",
   "stages": {
@@ -25,49 +11,131 @@
     "pieces_one": "Arbeitsstück",
     "pieces_other": "Arbeitsstücke"
   },
+  "newIdea": "Neue Idee",
+  "widget": {
+    "all": "Alles: {{name}}"
+  },
+  "unread": "Konnte nicht gelesen werden.",
+  "boardProblem": "Das Board lässt sich nicht lesen",
+  "needs": {
+    "off": "Bolt ist aus",
+    "cardsWait_one": "1 Karte wartet",
+    "cardsWait_other": "{{count}} Karten warten",
+    "switchOn": "Einschalten",
+    "since": "{{about}}, {{ago}}",
+    "decision": "Du entscheidest",
+    "decide": "Entscheiden",
+    "question": "Doodle hat eine Frage",
+    "answer": "Antworten",
+    "look": "Bereit zum Ansehen",
+    "clash": "Kollidiert mit main",
+    "lookAt": "Ansehen",
+    "unfinished_one": "Übergabe nicht fertig, 1 Teil",
+    "unfinished_other": "Übergabe nicht fertig, {{count}} Teile",
+    "finishing": "Übergabe wird abgeschlossen…",
+    "finish": "Abschließen",
+    "key": "Für {{product}}",
+    "add": "Hinzufügen",
+    "sort": "Sortieren",
+    "more_one": "und 1 weitere",
+    "more_other": "und {{count}} weitere",
+    "clear": "Alles erledigt"
+  },
+  "exploring": {
+    "none": "Keine offene Erkundung",
+    "start": "Eine starten",
+    "question": "Doodle hat eine Frage",
+    "ready": "Bereit zur Übergabe",
+    "unfinished": "Übergabe nicht fertig",
+    "open": "Wird erkundet"
+  },
+  "week": {
+    "merged": "Gemergt",
+    "versions": "Versionen",
+    "bugs": "Bugs behoben",
+    "minutes": "Karte bis Merge",
+    "min": "Min.",
+    "hours": "Std.",
+    "lastSeven": "letzte 7 Tage",
+    "twoWeeks": "zwei Wochen",
+    "today": "Heute",
+    "perDay": "{{name}} pro Tag",
+    "noDay": "nichts gemergt",
+    "mergedOn_one": "1 gemergt am {{day}}",
+    "mergedOn_other": "{{count}} gemergt am {{day}}",
+    "nothingMerged": "In den letzten zwei Wochen wurde nichts gemergt.",
+    "reading": "Zahlen werden gelesen…",
+    "failed": "Die Zahlen ließen sich nicht lesen.",
+    "none": "Kein Board ist verbunden, daher gibt es noch keine Zahlen."
+  },
+  "building": {
+    "none": "Nichts wird gebaut.",
+    "building": "Wird gebaut",
+    "asks": "Fragt dich",
+    "paused": "Pausiert",
+    "held": "Von Hand offen",
+    "stuck": "Festgefahren",
+    "no-sign": "Kein Lebenszeichen"
+  },
+  "nextNone": "Nichts wartet in Zu erledigen.",
+  "signalsNone": "Keine neuen Signale.",
+  "newSignal": "Neu",
+  "reportedNone": "Noch hat kein Ticket ein Signal.",
+  "signalKind": {
+    "bug": "Bug",
+    "request": "Wunsch",
+    "feedback": "Feedback",
+    "idea": "Idee",
+    "question": "Frage"
+  },
+  "untriedNone": "Mimic konnte bei den zuletzt gemergten Karten alles ausprobieren.",
+  "systemNone": "Noch kein Produkt zum Starten.",
+  "light": {
+    "running": "Läuft",
+    "starting": "Startet",
+    "stopped": "Gestoppt",
+    "problem": "Problem"
+  },
+  "version": {
+    "reading": "Es wird gelesen, was bereit ist…",
+    "notConnected": "Kein Repository für Releases verbunden.",
+    "nothing": "Nichts wartet auf die Auslieferung.",
+    "more_one": "und 1 weitere Änderung",
+    "more_other": "und {{count}} weitere Änderungen"
+  },
   "arrange": {
-    "arrange": "Home anordnen",
+    "arrange": "Anordnen",
     "done": "Fertig",
     "reset": "Anordnung zurücksetzen",
-    "add": "Block hinzufügen",
-    "moveUp": "Nach oben",
-    "moveDown": "Nach unten",
-    "drag": "Zum Verschieben ziehen",
-    "hide": "Ausblenden",
-    "place": "Hier ablegen",
-    "holding": "Zum Ablegen klicken oder ↑ ↓ und Eingabe benutzen. Esc bricht ab.",
+    "add": "Widget hinzufügen",
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "width": "Breite von {{name}}",
+    "half": "Halb",
+    "full": "Ganz",
+    "takeOff": "{{name}} von Home entfernen",
     "resetTitle": "Home auf Kobbles Anordnung zurücksetzen?",
-    "resetText": "Deine Anordnung geht für das ganze Team verloren.",
+    "resetText": "Eure Anordnung geht für das ganze Team verloren.",
     "resetYes": "Zurücksetzen",
-    "addTitle": "Einen Block zu Home hinzufügen",
-    "offering": "Erweiterungen, die Blöcke anbieten",
-    "addOne": "Hinzufügen",
-    "onHome": "Auf Home",
-    "nothingOffered": "Keine installierte Erweiterung bietet einen Block an.",
-    "preview": "So sieht {{name}} aus",
-    "notKept": "Deine Anordnung konnte nicht gespeichert werden. Ist die Fabrik noch geöffnet?"
+    "addTitle": "Widget hinzufügen",
+    "addAbout": "Die Widgets, die nicht auf Home sind.",
+    "addNamed": "{{name}} hinzufügen",
+    "allOn": "Alle Widgets sind auf Home.",
+    "notKept": "Eure Anordnung konnte nicht gespeichert werden. Ist die Fabrik noch offen?"
   },
   "blockAbout": {
-    "status": "Wie es dem Produkt geht, in einer Zeile",
-    "waiting": "Alles, was auf dich wartet, mit einem Knopf für jedes",
-    "loop": "Von dem, was hereinkam, bis zu dem, was erledigt ist, in vier Stufen",
-    "exploring": "Die Ideen, die erkundet werden, und was als Nächstes kommt",
-    "signals": "Was die laufende App Neues gemeldet hat",
-    "reviews": "Die Karten in der Prüfung, auf welchem Board sie auch liegen"
-  },
-  "blockEmpty": {
-    "exploring": "Nichts wird gerade erkundet.",
-    "signals": "Keine neuen Signale.",
-    "reviews": "Kein Pull Request wartet auf deine Prüfung."
-  },
-  "line": {
-    "building": "Bolt baut {{card}}",
-    "resting": "Bolt ruht",
-    "none": "Noch kein Produkt zum Starten",
-    "problem": "Etwas braucht dich im System",
-    "starting": "Das Produkt startet",
-    "running": "Das Produkt läuft",
-    "stopped": "Das Produkt ist gestoppt",
-    "some": "{{running}} von {{shown}} Teilen laufen"
+    "waiting": "Alles, was auf dich wartet",
+    "exploring": "Was du noch erkundest",
+    "factory": "Vier Zahlen der letzten 7 Tage",
+    "signals": "Die vier neuesten",
+    "building": "Jede Karte und wie lange",
+    "todo": "Was Bolt als Nächstes nimmt",
+    "per-day": "Zwei Wochen als Diagramm",
+    "merged": "Die letzten vier Karten",
+    "version": "Was zum Ausliefern bereit ist",
+    "untried": "Gemergt, aber Mimic konnte es nicht ausprobieren",
+    "reported": "Die Tickets mit den meisten Signalen",
+    "system": "Dein Produkt, läuft oder nicht",
+    "loop": "Von dem, was reinkommt, zu dem, was fertig ist"
   }
 }

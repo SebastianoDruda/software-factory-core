@@ -46,5 +46,9 @@ export function onOwnPorts(parts: Part[], first: number): Part[] {
 export const movable = (part: Part) =>
   part.area === "products" && Boolean(part.run);
 
+// A product the factory can start: not one set to run by itself.
+export const isStartable = (part: Part) =>
+  movable(part) && part.start !== "never";
+
 // A product people open in a browser: one the factory starts, with a page.
 export const isScreen = (part: Part) => movable(part) && Boolean(part.open);
