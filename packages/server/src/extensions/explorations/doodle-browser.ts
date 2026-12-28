@@ -44,11 +44,14 @@ export class DoodleBrowsers {
     this.quietMs = times.quietMs ?? QUIET_MS;
   }
 
-  // What an exploration's turn has beside its own tools: the browser, when
-  // it started.
-  async rights(id: string): Promise<{ alsoMcp?: Mcp[] }> {
+  // What an exploration's turn may do: what is given, with the browser
+  // beside its own tools when it started.
+  async rights<T extends object>(
+    id: string,
+    given: T,
+  ): Promise<T & { alsoMcp?: Mcp[] }> {
     const browser = await this.forTurn(id);
-    return browser ? { alsoMcp: [browser] } : {};
+    return browser ? { ...given, alsoMcp: [browser] } : given;
   }
 
   // The browser for an exploration's turn, as an MCP server; none when it
