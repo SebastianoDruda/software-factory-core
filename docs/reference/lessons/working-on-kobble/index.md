@@ -34,9 +34,8 @@
 - [Lessons: trying Kobble in a factory copy](trying-kobble-in-a-copy.md): how
   does a build session look at Kobble's own page in its copy, and which traps
   did that show?
-- [Lessons: trying the AI in a factory copy](trying-the-ai-in-a-copy.md): can a
-  copy's Kobble use the real AI, and what did trying Doodle and the builder
-  there show?
+- [Lessons: trying the AI in a factory copy](trying-the-ai-in-a-copy.md): what
+  did trying Doodle and the builder with a copy's Kobble show?
 - [Lessons from working on the core](working-on-the-core.md): which traps have
   we hit while changing Kobble's core, and what do we keep doing because of
   them?

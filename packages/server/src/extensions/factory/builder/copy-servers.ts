@@ -34,7 +34,7 @@ import { didNotStart, stillRunning } from "./screens-failed.ts";
 // A product the factory started for the step, and where it answers. `screen`:
 // people open it in a browser; the others came up because a screen needs
 // them (a server behind a page), and the step is told about them too: their
-// stand-ins and real AI are the feature's, though nobody opens them (#686).
+// stand-ins and AI are the feature's, though nobody opens them (#686).
 // `outside`: it runs without having been started here, so it is never restarted.
 export type Started = {
   id: string;

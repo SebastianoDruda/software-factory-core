@@ -19,7 +19,6 @@ import { roomProblem, shortOfRoom } from "../../../disk-room.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { bringPackages } from "../../../prototypes/packages.ts";
 import { tidyUnusedCopies } from "../../../prototypes/upkeep.ts";
-import { setRealAi } from "../../../outside/closed-copy.ts";
 import { Refused } from "../../../refused.ts";
 import type { HaltView } from "../../../halt-view.ts";
 import { downloadFailed } from "../builder/halt.ts";
@@ -197,11 +196,4 @@ async function checkout(
       `The copy of card #${String(number)} could not be made: ${said.trim().split("\n").at(-1) ?? said}`,
     );
   }
-}
-
-const REAL_AI = /\breal AI\b/i;
-
-// The check says so when how the AI behaves is what is tried.
-export function switchAiOn(copy: string, number: number): void {
-  if (REAL_AI.test(tryWithOf(copy, number)?.setUp ?? "")) setRealAi(copy, true);
 }

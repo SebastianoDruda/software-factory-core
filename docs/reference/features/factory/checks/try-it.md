@@ -31,8 +31,7 @@ the card and "Starting it" with the step it is on, then goes on to the app.
 2. **Its packages** are made ready, and its settings files come from the
    project's examples, never yours.
 3. **Its products start** on the copy's own ports, with the demo's data and the
-   stand-ins, [closed](../copies/closed-copies.md) to the outside. The AI is
-   real only when Mimic asked for it.
+   stand-ins, [closed](../copies/closed-copies.md) to the outside.
 4. **The situation** Mimic described is made, if the product can make one. When
    that fails, the page opens at its start and the card says so.
 
@@ -123,7 +122,6 @@ your phone then says by itself that it cannot connect.
   `FACTORY_TRY_CARD` and `FACTORY_URL_<ID>`, and may print `FACTORY_OPEN=<path>`.
   Kobble's own is `scripts/kobble-try-situation.mjs`.
 - Mimic's `done` gives `open` and `set_up`, kept hidden in the card's page.
-  "real AI" in `set_up` switches the AI on.
 - Rewritten phone settings also go to the copy's `.env.development.local`.
 - With someone signed in to Expo here, the code leads to a small door of
   Kobble's that adds the account's name to the app's description, since the
