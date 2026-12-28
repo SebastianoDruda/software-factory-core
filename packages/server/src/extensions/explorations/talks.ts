@@ -291,17 +291,21 @@ export class ExplorationTalks {
         ...(spokenIn ? { spokenIn } : {}),
       },
     );
-    const answered = await talk.answer(prompt, spokenIn, {
-      ...doodleRights({
-        root: this.options.root ?? "",
-        project: this.options.project,
-        exploration: id,
+    // Not awaited here: the talk is working from this call on.
+    const answered = await talk.answer(
+      prompt,
+      spokenIn,
+      this.browsers.rights(id, {
+        ...doodleRights({
+          root: this.options.root ?? "",
+          project: this.options.project,
+          exploration: id,
+        }),
+        instructions: inLanguage(
+          doodleInstructions(this.options, this.window.has(id)),
+        ),
       }),
-      ...(await this.browsers.rights(id)),
-      instructions: inLanguage(
-        doodleInstructions(this.options, this.window.has(id)),
-      ),
-    });
+    );
     await turnOver(
       {
         ...this.options,
