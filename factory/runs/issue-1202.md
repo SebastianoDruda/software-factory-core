@@ -1,39 +1,48 @@
 # Doodle talks like a normal agent
 
+Ask Doodle something and it now answers you in the chat, in words. A question that was open stays there to tap. In the app, with the real AI, it does what the card asks, except that **its answers are longer** and **Codex has not been run with the final wording**. Both stay open on this card after the merge.
+
 **What is different**
 
-- Ask Doodle something and it answers in the chat, in words, before anything else.
-- A question that is open stays there to tap while you ask something back. It is not shown a second time.
+- Ask something back and Doodle answers it first. The earlier question is not shown again.
+- Answer an open question in your own words and Doodle marks it as answered.
 - When Doodle says nothing beside a question, the question stands alone. It is no longer repeated as Doodle's words.
-- In a voice call, a spoken answer can still tap an open question after Doodle has answered something else.
-- "What they'll get" still folds as soon as you write, so an out-of-date **Hand off** never stays.
+- **What they'll get** still folds as soon as you write, so an out-of-date **Hand off** never stays.
 
-![Doodle answers the question asked back](issue-1202-question-back.png)
+![A question asked back gets an answer in words, and the earlier question above it is still there to tap](issue-1202-still-open.png)
 
-![The earlier question is still there to tap](issue-1202-question-open.png)
+**Tried in the app** (a new idea about a kitchen and pickup orders, real AI, Claude Code)
 
-**Tried with the real AI** (seven situations, three times each, before and after; the talks are below)
+- [x] A new idea: it draws, keeps the plan and asks one question
+- [x] Two things asked back at once ("how would it even know it's a pickup order, and what does a printer cost?"): both answered in words, and the question stayed open
+- [x] Double-clicked that older question after the other talk: one answer was sent, and Doodle went on with the next question
+- [x] Answered the next question in my own words and told it not to ask more: it did what I said, asked nothing and marked the question as answered
+- [x] After reloading, and in a narrow phone-sized window, the talk is still there
 
-- [x] X-5: asked "how should it know what it has to start", it answers that first (Claude Code 3 of 3; before: 0 of 3, it showed the question again)
-- [x] Two things at once, "I disagree", only "ok", something off the subject, "why?": each gets an answer in words (Claude Code)
-- [x] A new idea: it still draws, keeps the plan and asks one question at a time (Claude Code)
-- [x] No question shown twice in the same words (before: in 5 of the Claude Code talks)
-- [ ] Answers not clearly longer than before: **they are longer on Claude Code**
-  The middle answer went from about 22 words to about 80. The old order capped answers at two sentences, and words written after a question were thrown away. Most of the extra is a real explanation, or a report after building something. "Two or three sentences, more to explain" is in the guide; if this is still too long, a hard cap is the next step, at the cost of talking less like a normal agent.
-- [ ] The same on Codex: **not tried with the final wording** (Codex reached its usage limit until 14:55)
-  With an earlier wording (no line at the end of the turn), Codex answered X-5 first 3 of 3 and repeated no question, but it mostly stopped drawing and keeping the plan and listed answers as plain text. One short line now tells it to keep both in step and to put answers in the tap box. Whether that fixes Codex has not been run.
-- [x] In the app: the X-5 exchange, and a tap on the older question afterwards
+**Tried by Build with the real AI** (seven situations, three times each, before and after; the talks are below)
+
+- [x] X-5, "how should it know what it has to start": answered first 3 of 3 (before: 0 of 3, it showed the question again)
+
+  ![Doodle answers the question asked back in X-5](issue-1202-question-back.png)
+
+- [x] Two things at once, "I disagree", only "ok", off the subject, "why?": each gets an answer in words
+- [x] No question shown twice in the same words (before: in 5 of the talks)
+- [ ] Answers not clearly longer than before: **they are longer**
+
+  The middle answer went from about 22 words to about 80. The old order capped answers at two sentences and threw away words written after a question. Now that those stay, Doodle sometimes says the same thing twice: "I've drawn three ways…", then just below "I drew the three ways side by side…" (I saw this in the app). A hard cap is the next step if this is too much.
+- [ ] The same on Codex: **not tried with the final wording**
+
+  Codex had reached its usage limit. With an earlier wording it answered first and repeated no question, but mostly stopped drawing and keeping the plan. One short line was added for that and has not been run.
+- [ ] In a voice call, a spoken answer still taps an open question after Doodle has answered something else
+
+  Not tried: there is no microphone here. It has an automatic test. To try it: press the microphone, ask something back while a question is open, then say one of its answers.
 
 **Worth knowing**
 
-- The end of every turn is down from an order about how to answer to one line: keep the plan and the board in step, and put answers to pick in the tap box.
-- Doodle's guide did not get longer. A new decision record (1202) says why, and replaces the part of 0098 that dropped words after a question.
-- The talks below ran on a small made-up project with no screen to take pictures of, which is why Doodle often says it could not check its drawing.
-- Lint, types, format and docs checks pass. The tests pass in four batches; the full run is longer than one command may take here.
-- The check of the built page failed once ("the sketch with a control: stopped"). This card changes nothing on the board, and the check then passed 7 of 7 times on the same code, on a very busy computer. The likely cause is that busyness, not proven; it has its own card, #1228.
-- To try it in the app, a new exploration (X-7, about a kitchen screen) was made in the demo project.
+- The order at the end of every turn is down to one line: keep the plan and the board in step, and put answers to pick in the tap box. Doodle's guide did not get longer. Decision 1202 says why.
+- The check of the built page failed once on a busy computer and then passed 7 of 7 times; it has its own card, #1228.
+- To try it in the app, new explorations (X-7) were made in the demo project.
 - Neither product has an example settings file (`packages/dashboard/.env`, `packages/server/.env`); please add one if they need settings.
-- In the first answer in the app, Doodle once said it had used the wrong tool names before asking. It did not happen in the 21 talks.
 
 ## The talks
 
