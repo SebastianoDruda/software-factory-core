@@ -188,6 +188,7 @@ export {
   type CopySettings,
 } from "./copies/workspace.ts";
 export { run } from "./processes.ts";
+export { runBehind } from "./run-behind.ts";
 export * from "./log/exports.ts";
 export { alreadyFor, titleOf } from "./kobble/already.ts";
 export {
