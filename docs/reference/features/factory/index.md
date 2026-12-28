@@ -18,8 +18,7 @@
 - [Reading the board](board-reading.md): how often is the board read, and what
   does a reading ask of GitHub?
 - [The build line](build-line.md): which steps does a card go through from To do
-  to Review or Done, when are the tests run and the feature tried, and what can
-  a team change?
+  to Review or Done, and when are the tests run and the feature tried?
 - [One session at a time](one-session.md): what keeps two sessions from working
   on the same card and its folder, and when does a card end without one?
 - [Merging](merging.md): when does a card's work go into main: on **Merge**, or
@@ -45,3 +44,5 @@
 - [What a factory agent may run](agent-permissions.md): what may an unwatched
   agent do without being refused, what stays refused, and how does it get a test
   database?
+- [The team's own build lines](team-lines.md): how does a team add a shorter
+  build line of its own, which cards walk it, and what can it leave out?

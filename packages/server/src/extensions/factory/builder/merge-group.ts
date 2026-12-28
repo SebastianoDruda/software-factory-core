@@ -1,16 +1,13 @@
 // Cards that wait to be merged together (merge-queue.ts): the newest main,
 // each card in the line's order, then all tests once on the result. Green,
 // main goes to it in one step (the code host's `together`), and every card is
-// Done with a note of its own. Red, or when no group can be made, the cards
-// go one by one, as they would have. No agent fixes a group. A card that
+// Done with a note of its own. Red, they go on in halves (merge-halves.ts), or
+// one by one when two are left or no group can be made. No agent fixes a group. A card that
 // clashes with main is settled first, as alone; one that clashes with another
 // card of the group goes in a later round.
 
-import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
-import { withRoom } from "./disk-pause.ts";
 import { MERGE_ROUNDS } from "../flow-steps.ts";
-import { realShell } from "../../../checks/shell.ts";
 import {
   backToBranch,
   combine,
@@ -23,6 +20,7 @@ import { Held } from "./holds.ts";
 import { cardClaim, claimAll } from "./job-claims.ts";
 import { noteLeft, noteMerged, noteStopped, others } from "./group-notes.ts";
 import { GroupRecords } from "./group-records.ts";
+import { testGroup } from "./group-test.ts";
 import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import {
@@ -194,7 +192,14 @@ class Group {
     // The one left out waits for the next round; a single card goes alone.
     if (tested.length < 2) return this.alone(tested);
     this.each("checks", tested);
-    const outcome = await this.test(copy, base, tested);
+    const outcome = await testGroup(this.parts.options, {
+      copy,
+      base,
+      tested,
+      now: this.parts.now,
+      during: this.records.during(tested),
+      onActivity: this.on.onActivity,
+    });
     this.stopIfAsked();
     if (!outcome.passed) return this.red(tested);
     return await this.parts.inMergeTurn(async () => {
@@ -208,37 +213,13 @@ class Group {
     this.records.begin(step, cards);
   }
 
-  private async test(
-    copy: string,
-    base: string,
-    tested: BoardCard[],
-  ): Promise<CheckOutcome> {
-    const { options, now } = this.parts;
-    const disk = options.room ? { room: options.room, now } : {};
-    const during = this.records.during(tested);
-    const shell = options.shell ?? realShell;
-    const once = () =>
-      checkOnce({
-        copy,
-        available: options.available,
-        base,
-        cards: options.cards,
-        disk,
-        shell: (folder, command, env) =>
-          during("command", command, () => shell(folder, command, env)),
-        onActivity: this.on.onActivity,
-      });
-    return await withRoom(disk, once, (one) => !one.passed);
-  }
-
   private red(tested: BoardCard[]): GroupRan {
-    const numbers = tested.map((card) => `#${String(card.number)}`);
-    this.on.onActivity(
-      `Red together (${numbers.join(", ")}): each is tested alone now`,
-    );
+    const numbers = tested.map((card) => `#${String(card.number)}`).join(", ");
+    const next = tested.length > 2 ? "in halves" : "alone";
+    this.on.onActivity(`Red together (${numbers}), now tested ${next}`);
     this.records.endAll(
       "failed",
-      `Red together (${numbers.join(", ")}), now tested alone.`,
+      `Red together (${numbers}), now tested ${next}.`,
       "check-failed",
     );
     return this.alone(tested, true);

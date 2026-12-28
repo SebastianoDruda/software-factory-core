@@ -271,7 +271,7 @@ test("a pull request GitHub still cannot open pauses the card, and the next try 
   assert.equal(first.steps.at(-1)?.outcome, "stopped");
   assert.deepEqual(
     second.steps.map((one) => one.step),
-    ["take", "checks", "pull-request", "proven"],
+    ["take", "quick-check", "pull-request", "proven"],
   );
   assert.equal(second.pullRequestLeft, undefined);
 });

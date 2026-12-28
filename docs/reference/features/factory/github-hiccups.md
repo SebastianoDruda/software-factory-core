@@ -39,14 +39,14 @@ card's activity says "GitHub did not answer, trying again". This covers:
 - taking a card: looking for its pull request, moving it and saying it started;
 - handing it over: the pull request and **Can it be merged?**. The merge itself
   is asked only once: if it fails, the card waits in Review;
-- **All tests**: what it needs from GitHub, and the push;
+- **Quick check** and **All tests**: what it needs from GitHub, and the push;
 - the push of Kobble's own upgrade.
 
 Only the call that got no answer is made again. The checks run once, and the
 work is committed once. A hiccup anywhere else pauses the card straight away.
 
 Each try has 60 seconds, and opening the pull request as a whole has four
-minutes. The tries during **All tests** have no limit of their own, because a
+minutes. The tries during those have no limit of their own, because a
 push runs the repository's git hooks, which may take long.
 
 ## When the card pauses

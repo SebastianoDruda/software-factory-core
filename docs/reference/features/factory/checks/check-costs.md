@@ -30,10 +30,10 @@ All tests are green, and a check took clearly more than on the other cards:
 - half as much memory again, and at least 1 GB more; or
 - twice the processor time, and at least two minutes more.
 
-Bolt gets it back before the push, with the numbers and the largest programs.
-What Bolt changes is checked again, then the card goes on, also when the check
-is still heavy. A card is asked once. It uses none of the three rounds of
-fixing. The usual cost is known after three runs of other cards.
+In the merge line the card merges, and the check gets a "Heavy check: …" card in
+**To do** with the numbers and the largest programs, so nobody waits there.
+When all tests ran before Mimic, Bolt gets it back before the push instead, once,
+and it uses none of the three rounds of fixing. The usual cost is known after three runs of other cards.
 
 ## When a check is heavy without the card
 

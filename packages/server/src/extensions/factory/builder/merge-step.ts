@@ -41,6 +41,24 @@ const handedOn = (why: string): Outcome => ({
   note: `Not merged yet: ${why}. A merge job takes the card on.`,
 });
 
+// The build line's "All tests" in a build: handed to the merge line, which
+// brings main in, tests and merges. Passes when it is not: there is no such
+// line, or they passed on this code with the newest main in it.
+export async function toMergeLine(
+  tools: MergeStepTools,
+  { call }: HandOverCalls,
+): Promise<Outcome> {
+  if (!tools.handOff || !tools.codeHost.merge) return { kind: "pass" };
+  const copy = (await tools.at.build()).path;
+  const base = await call(() => tools.codeHost.baseBranch());
+  const tested =
+    (await codeOf(copy)) === tools.tested() &&
+    (await holdsNewestMain(copy, base));
+  return !tested && tools.handOff(false)
+    ? handedOn("all tests run in the merge line")
+    : { kind: "pass" };
+}
+
 export async function mergeCard(
   tools: MergeStepTools,
   calls: HandOverCalls,

@@ -100,6 +100,8 @@ type CheckOptions = {
   // The round before, when this one checks a fix: only what failed then and
   // the products changed since run again.
   earlier?: Earlier;
+  // These instead of every check the change calls for (quick-checks.ts).
+  only?: Check[];
 };
 
 // The checks once, and, when they pass, the work published (committed and
@@ -112,7 +114,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   await stopLeftoversIn(copy, onActivity);
   const changed = await changedFiles(copy, base);
   const head = (await run("git", ["-C", copy, "rev-parse", "HEAD"])).trim();
-  const all = checksFor(copy, available, changed);
+  const all = options.only ?? checksFor(copy, available, changed);
   const checks = options.earlier
     ? checksAgain(
         copy,

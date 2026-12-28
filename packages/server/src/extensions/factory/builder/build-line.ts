@@ -22,7 +22,7 @@ import { costsFact } from "./heavy-check.ts";
 import { implementSessions } from "./implement-sessions.ts";
 import { codeOf, Keeping } from "./kept.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
-import { mergeCard } from "./merge-step.ts";
+import { mergeCard, toMergeLine } from "./merge-step.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { waitForFolder } from "./folder-busy.ts";
 import { TASKS } from "./prompts.ts";
@@ -49,7 +49,13 @@ const passed = (): Outcome => ({ kind: "pass" });
 type EndTools = LineTools &
   Pick<
     ProvenTools,
-    "tested" | "testedInLine" | "word" | "sentence" | "triedAgain" | "left"
+    | "tested"
+    | "quick"
+    | "testedInLine"
+    | "word"
+    | "sentence"
+    | "triedAgain"
+    | "left"
   >;
 type EndStep = (
   tools: EndTools,
@@ -94,6 +100,7 @@ export class BuildLine {
     this.tools = {
       ...tools,
       tested: () => this.keeping.kept.tested,
+      quick: () => this.keeping.kept.quick,
       word: () => this.keeping.kept.word,
       sentence: () => this.keeping.kept.sentence,
       triedAgain: () => this.keeping.kept.again,
@@ -131,8 +138,10 @@ export class BuildLine {
       await this.ownSteps.building();
       return await this.implement(input);
     }
-    if (step.id === "fix-checks") return await this.fixChecks(input);
-    if (step.id === "checks") return await this.checksStep.run();
+    if (step.id === "fix-checks" || step.id === "fix-quick-check")
+      return await this.fixChecks(input);
+    if (step.id === "quick-check") return await this.checksStep.run(true);
+    if (step.id === "checks") return await this.allTests();
     const atTheEnd = END_STEPS.get(step.id);
     if (atTheEnd)
       return await this.handingOver((said, calls) =>
@@ -147,6 +156,15 @@ export class BuildLine {
         input.report,
       ),
     );
+  }
+
+  // The merge line runs them, once, for every card that waits there; here
+  // only when there is no such line, or for code that passed them already.
+  private async allTests(): Promise<Outcome> {
+    const line = await this.handingOver((_said, calls) =>
+      toMergeLine(this.tools, calls),
+    );
+    return line.kind === "pass" ? await this.checksStep.run() : line;
   }
 
   private async head(): Promise<string> {

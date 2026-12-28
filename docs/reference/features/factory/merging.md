@@ -40,13 +40,13 @@ problem shows under it.
 in a clashing card's box. `software-factory card merge <number>` and Sprocket
 press the same one. An agent merges only on your word.
 
-If the card's branch already holds the newest main, all tests passed on it and
-no other merge is waiting, it is merged at once. Otherwise it goes to the merge
-line. It stays in Review and says where it is:
+It goes to the merge line, where all tests run. If they passed on it already,
+with the newest main, it is merged at once. It stays in Review and says where it is:
 
 1. "Bringing in main".
 2. "Settling 2 files", when they clash: Bolt settles them.
-3. "Running all tests", and "Fixing the tests" for one round when they are red.
+3. "Running all tests", and "Fixing the tests" while Bolt mends red ones, three
+   rounds at most.
 4. "Merging". The card is Done, and its note says what Bolt changed.
 
 Nothing is built again and Mimic does not try the card again.
@@ -66,14 +66,13 @@ and presses again only after their yes; on the command line it is `--anyway`.
 
 One merge job runs at a time. The next card says "Merges after #942".
 
-A card joins the line on its own when it merges by itself and:
+A card that merges by itself joins the line once Mimic said it works. The
+build's **All tests** step then says "Not merged yet" and why, in the run's
+[history](factory-history.md).
 
-- main moved while it was built, so it does not go back to **All tests** first;
-- Mimic changed its code, so the line runs the tests;
-- another merge is already waiting.
-
-The build's **Merge** step then says "Not merged yet" and why, in the run's
-[history](factory-history.md). The merge job is a run of its own, not a second
+A red card on its own lets the cards behind it go first, once. Then Bolt fixes
+it, so nobody waits for that.
+The merge job is a run of its own, not a second
 try of the card.
 
 A merge needs no place in **Cards at once**, and runs while Bolt is switched

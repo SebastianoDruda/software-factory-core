@@ -5,15 +5,15 @@
 **Type:** Reference · Answers: how does the factory run a card's checks, and what does it say when the work is not pushed?
 
 In **All tests** the factory runs the checks itself, on the card's branch with
-the newest main in it. Green work is committed and pushed. Red work goes to
-**Fix the checks**, where Bolt fixes it, at most three times.
+the newest main in it. Green work is pushed. Red work goes to
+**Fix the checks**: Bolt, at most three times.
 
 ```mermaid
 flowchart TD
   A[All tests] -->|green| B[Commit and push]
   A -->|red| C[Fix the checks]
   C -->|run again| A
-  C -->|still red after three| D[Backlog, Stuck]
+  C -->|still red after three| D[Waits in Review, says why]
 ```
 
 Which products' checks run, and what a card says when none did:
@@ -21,13 +21,10 @@ Which products' checks run, and what a card says when none did:
 
 ## When all tests run
 
-- All tests runs before **Mimic tries it**
-  ([the build line](../build-line.md)).
+- Once, in [the merge line](../merging.md#the-merge-line). Before **Mimic tries
+  it** there is only the [quick check](../build-line.md#quick-check).
 - Code that passed already is not tested again, only pushed.
 - A check command still running after an hour is stopped, and is red.
-
-While Bolt builds, it runs only
-[the tests near its change](near-tests-and-cores.md).
 
 ## Before the checks
 
@@ -50,14 +47,14 @@ change. Two kinds do not stop the card:
   ([an unreliable test](unreliable-test.md));
 - a failure that main has too (below).
 
-After three rounds of fixing that stay red, the card waits in Backlog, marked
-**Stuck**. The work is saved, but the branch is not pushed. Move the card to
-**To do** to let the factory try again.
+After three rounds of fixing that stay red, the card waits in Review and says
+why. After a red quick check it waits in Backlog, marked **Stuck**: the work is
+saved, not pushed. Move the card to **To do** to let the factory try again.
 
 ## When a check gets heavy
 
-Green tests that take clearly more memory or processor time than before go to
-Bolt once, to make them lighter
+Green tests that take clearly more memory or processor time than before get a
+card of their own, so Bolt makes them lighter while the others merge
 ([what a check costs](check-costs.md)).
 
 ## When the checks run again after a fix
@@ -86,7 +83,7 @@ asks main when the failure names only files the card did not change.
    the open one.
 
 Every card built on this computer shares that answer for the same main commit.
-Others wait for the first run instead of starting their own. A failure that
+Others wait for the first run. A failure that
 names no file, or a main that could not be set up, stays the card's to fix.
 
 ## The push

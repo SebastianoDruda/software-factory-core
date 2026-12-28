@@ -4,13 +4,13 @@
 
 **Type:** Reference · Answers: who tries a built card, how does it end, what happens when it cannot look, and what does its copy have?
 
-Mimic tries every built card after **All tests**: someone who did not build it
+Mimic tries every built card after the **Quick check**: someone who did not build it
 finds out whether it does what the card asks. It ends with one word, **Works**,
 **Broken** or **Needs you**, and writes the [card's page](../cards/card-page.md).
 
 ```mermaid
 flowchart TD
-  A[All tests pass] --> B[Mimic tries it]
+  A[The quick check passes] --> B[Mimic tries it]
   B -->|broken| D[Back to Build]
   D --> A
   B -->|works or needs you| C["Pull request, then<br>merge or Review"]

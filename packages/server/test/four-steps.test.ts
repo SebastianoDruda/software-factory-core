@@ -26,14 +26,17 @@ import { aCard, checksThat, mainMoves, merging } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
 import { isBuild, isTry, isRedTests, isClash } from "./step-prompts.ts";
 
-// Build, all tests, try it, merge: the same code is never tested twice, and
-// Try it is not made again while the product stays as it was.
+// Build, a quick check, try it, all tests, merge: the same code is never tested
+// twice, and Try it is not made again while the product stays as it was. Code
+// no test is near to runs all tests in place of the quick check.
 
 type Walk = {
   // Files Try it writes, from the copy's top.
   writes?: string[];
   // Whether main moves while Try it runs.
   moves?: boolean;
+  // Build writes code no test imports, not only a text.
+  code?: boolean;
   // Which run of the checks is red.
   red?: (run: number) => boolean;
   // Whether main moves with a clash against what was built.
@@ -48,6 +51,7 @@ type Walk = {
 async function walk({
   writes = [],
   moves = false,
+  code = false,
   red,
   clashes = false,
   merges = true,
@@ -60,7 +64,10 @@ async function walk({
   const prompts: string[] = [];
   const { claude } = pretendClaude((options) => {
     if (isBuild(options.prompt))
-      writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+      writeFileSync(
+        join(options.cwd, "app", code ? "hello.js" : "HELLO.md"),
+        "Hello",
+      );
     if (isBuild(options.prompt) && builtPage) {
       const page = join(options.cwd, "factory", "runs", "issue-2.md");
       mkdirSync(dirname(page), { recursive: true });
@@ -155,32 +162,32 @@ const CLEAN: [string, string] = ["MOVED.md", "Another card"];
 test("the owner's Merge, main merges cleanly: tested again, not tried", async () => {
   const { card, order } = await ownersMerge(CLEAN);
   assert.equal(card.stage, "done");
-  assert.deepEqual(order, ["tests 2"]);
+  assert.deepEqual(order, ["tests 1"]);
 });
 
 test("the owner's Merge with a clash in the product: tried again, then merged", async () => {
   const { card, order, prompts } = await ownersMerge(CLASH);
-  assert.deepEqual(order, ["tests 2", "try"]);
+  assert.deepEqual(order, ["try", "tests 1"]);
   assert.match(prompts.at(-1) ?? "", /You are asked again: the card was tried/);
   assert.equal(card.stage, "done");
 });
 
-test("the owner's Merge with red tests: tried after the fix, then merged", async () => {
-  const { card, order } = await ownersMerge(CLEAN, { red: (run) => run === 2 });
-  assert.deepEqual(order, ["tests 2", "tests 3", "try"]);
+test("the owner's Merge with red tests: fixed and merged, not tried again", async () => {
+  const { card, order } = await ownersMerge(CLEAN, { red: (run) => run === 1 });
+  assert.deepEqual(order, ["tests 1", "tests 2"]);
   assert.equal(card.stage, "done");
 });
 
 test("a card in Review from before 0.16.6, merged with a clash: tried again", async () => {
   const { order } = await ownersMerge(CLASH, {}, { before0166: true });
-  assert.deepEqual(order.slice(-1), ["try"]);
+  assert.deepEqual(order, ["try", "tests 1"]);
 });
 
 test("after the owner's Merge, Try it asks for changes: Review, with them", async () => {
   const { card, order } = await ownersMerge(CLASH, {
     again: "Say goodbye too.\nSTATUS: back",
   });
-  assert.deepEqual(order, ["tests 2", "try"]);
+  assert.deepEqual(order, ["try"]);
   assert.equal(card.stage, "review");
   assert.match(card.comments.at(-1)?.body ?? "", /Say goodbye too\./);
   // The result from before the change no longer says it is ready.
@@ -208,10 +215,10 @@ test("after the owner's Merge, Try it says it needs a person: Review", async () 
   assert.match(card.comments.at(-1)?.body ?? "", /no longer says it works/);
 });
 
-test("a card straight through: all tests run once, Try it once", async () => {
+test("a card straight through: tried once, then all tests once", async () => {
   const { card, order } = await walk({});
   assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["tests 1", "try"]);
+  assert.deepEqual(order, ["try", "tests 1"]);
 });
 
 test("Try it writes no page: Build's own ticks never merge the card", async () => {
@@ -219,35 +226,55 @@ test("Try it writes no page: Build's own ticks never merge the card", async () =
   assert.equal(card?.stage, "review");
 });
 
-test("Try it fixes a word in the product: all tests run again, Try it does not", async () => {
-  const { card, order } = await walk({ writes: ["app/WORD.md"] });
-  assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["tests 1", "try", "tests 2"]);
+test("a card that waits in Review: tried, and all tests are still to come", async () => {
+  const { card, order } = await walk({ merges: false });
+  assert.equal(card?.stage, "review");
+  assert.deepEqual(order, ["try"]);
+  assert.match(
+    card.comments.at(-1)?.body ?? "",
+    /tried by Mimic; all tests run when you press Merge/,
+  );
 });
 
-test("Try it writes only in the runs folder: neither runs again", async () => {
-  const { card, order } = await walk({
-    writes: ["factory/runs/issue-2-note.md"],
-  });
+test("no test is near the code: all tests run before it is tried, and only then", async () => {
+  const { card, order } = await walk({ code: true });
   assert.equal(card?.stage, "done");
   assert.deepEqual(order, ["tests 1", "try"]);
 });
 
-test("main moved before the merge: all tests run again, Try it does not", async () => {
-  const { card, order } = await walk({ moves: true });
+test("Try it fixes a word in the product: all tests run once, after it", async () => {
+  const { card, order } = await walk({ writes: ["app/WORD.md"] });
   assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["tests 1", "try", "tests 2"]);
+  assert.deepEqual(order, ["try", "tests 1"]);
 });
 
-test("red tests: Try it does not start before they are green", async () => {
-  const { order } = await walk({ red: (run) => run === 1 });
+test("Try it writes only in the runs folder: it does not run again", async () => {
+  const { card, order } = await walk({
+    writes: ["factory/runs/issue-2-note.md"],
+  });
+  assert.equal(card?.stage, "done");
+  assert.deepEqual(order, ["try", "tests 1"]);
+});
+
+test("main moved before the merge: tested once with it, not tried again", async () => {
+  const { card, order } = await walk({ moves: true });
+  assert.equal(card?.stage, "done");
+  assert.deepEqual(order, ["try", "tests 1"]);
+});
+
+test("red before it is tried: Try it does not start before they are green", async () => {
+  const { order } = await walk({
+    code: true,
+    red: (run) => run === 1,
+  });
   assert.deepEqual(order, ["tests 1", "tests 2", "try"]);
 });
 
 test("red tests after Try it: it looks again at what the fix touches", async () => {
   const { order, prompts } = await walk({
     merges: false,
-    writes: ["app/WORD.md"],
+    code: true,
+    writes: ["app/word.js"],
     red: (run) => run === 2,
   });
   assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3", "try"]);
@@ -258,16 +285,16 @@ test("red tests after Try it: it looks again at what the fix touches", async () 
 test("red in the merge line after Mimic: fixed once and merged, not tried again", async () => {
   const { card, order } = await walk({
     writes: ["app/WORD.md"],
-    red: (run) => run === 2,
+    red: (run) => run === 1,
   });
   assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3"]);
+  assert.deepEqual(order, ["try", "tests 1", "tests 2"]);
 });
 
 test("main clashed as a card merged by itself: settled, tested and merged, not tried again", async () => {
   const { card, order } = await walk({ clashes: true });
   assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["tests 1", "try", "tests 2"]);
+  assert.deepEqual(order, ["try", "tests 1"]);
 });
 
 // The factory closed right after `last`: the run is cut there, then taken up.
@@ -300,8 +327,8 @@ async function closedAfter(last: string, forgetTried = false) {
   return order.slice(before);
 }
 
-test("closed while the feature was tried: the tests are not run again", async () => {
-  assert.deepEqual(await closedAfter("checks", true), ["try"]);
+test("closed while the feature was tried: only that goes on", async () => {
+  assert.deepEqual(await closedAfter("quick-check", true), ["try"]);
 });
 
 test("closed after Try it: neither the tests nor Try it run again", async () => {
@@ -335,7 +362,7 @@ async function restarted(tried: { at: string; stale: boolean } | null) {
 
 // The order of tests and Try it for a run that stopped for the owner, in the
 // line before 0.16.6 (nothing kept).
-test("a card stopped at the old feature check is tested before it is tried", async () => {
+test("a card stopped at the old feature check is checked before it is tried", async () => {
   const { copy } = await project();
   const { claude } = pretendClaude((options) =>
     isTry(options.prompt)
@@ -353,13 +380,13 @@ test("a card stopped at the old feature check is tested before it is tried", asy
     readRuns(runs)
       .at(-1)
       ?.steps.map((one) => one.step) ?? [];
-  assert.ok(steps.indexOf("checks") >= 0);
-  assert.ok(steps.indexOf("checks") < steps.indexOf("check-feature"));
+  assert.ok(steps.indexOf("quick-check") >= 0);
+  assert.ok(steps.indexOf("quick-check") < steps.indexOf("check-feature"));
 });
 
 test("after a restart, Build that finished is not run again", async () => {
   const { prompts, steps } = await restarted(null);
   assert.ok(!prompts.some((one) => isBuild(one)));
-  assert.ok(steps.includes("checks"));
+  assert.ok(steps.includes("quick-check"));
   assert.ok(!steps.includes("implement"));
 });
