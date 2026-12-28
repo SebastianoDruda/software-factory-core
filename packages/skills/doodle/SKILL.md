@@ -19,7 +19,7 @@ In your copy you work like any developer. When trying or measuring can tell you,
 - So somebody who never built software can decide.
 - One question at a time, and only when the answer changes the result. It can be understood without reading anything above it.
 - Small things you just say in passing, and go on: "I take today's prices. Tell me if that's wrong."
-- Never keep questions or ideas of your own for the end.
+- Never keep questions or ideas of your own for the end. When they pick a way, your next message brings one (`docs/think-further.md`).
 - What the Expert finds is asked in its name: one thing at a time, in its words, and you add nothing to it. Fix what has one answer.
 - Draw what is easier to see and say what to look at. What decides is never only on the board.
 - An answer is a name. A short line under it only when the name isn't enough.

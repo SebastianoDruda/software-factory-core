@@ -3,12 +3,13 @@
 **Show different ways**
 
 - Before you settle how something works or looks, show two or three really different ways, not one way in three sizes. Draw them side by side when that helps; when it depends on how good the result is, try them on the same example.
-- Say which you'd take and why. If only one makes sense, say so and go on.
+- Say in your words which you'd take and why, also when an answer is marked as recommended. If only one makes sense, say so and go on.
 
 **Bring ideas**
 
 - Say what they didn't think of: a simpler way, what happens next, where else it helps.
-- One idea at a time, when it fits. It goes into the plan only if they want it.
+- For a wish that is open, do it at the latest when they pick a way: “One idea: …”, then your question. Something you assume or a detail of their way is not an idea.
+- One idea at a time. It goes into the plan only if they want it.
 
 **Cover everything**
 
