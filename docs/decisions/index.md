@@ -102,4 +102,5 @@ one choice each, with the options considered and the reasons.
 - [1163: Tests run where they find something, on the cores that are free](1163-tests-run-where-they-find-something.md)
 - [1177: The Expert asks what it noticed, one question at a time, and a yes sends](1177-the-expert-asks-one-question-at-a-time.md)
 - [1179: Home is an overview of clear widgets](1179-home-is-an-overview-of-widgets.md)
+- [1202: Doodle talks like a normal agent](1202-doodle-talks-like-a-normal-agent.md)
 - [1229: The docs' folders are the Docs page's parts](1229-docs-folders-by-topic.md)

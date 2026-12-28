@@ -104,6 +104,7 @@ export class ExplorationTalks {
   private questionWaits(id: string): boolean {
     return (
       this.asking.waiting(id) ||
+      this.asking.open(id) !== undefined ||
       waitingSketches(this.options.store().board(id))[0] !== undefined
     );
   }
@@ -277,7 +278,7 @@ export class ExplorationTalks {
       store,
       id,
       said,
-      { did: news.words, expert },
+      { did: news.words, expert, open: this.asking.open(id) },
       {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],

@@ -77,7 +77,9 @@ export function pretendClaude(
       }
       await client.close();
       answers.push(said);
+      // As Claude Code does: what it has written so far, then the whole.
       options.onText?.(turn.reply.slice(0, 5));
+      options.onText?.(turn.reply);
       return { ok: true, text: turn.reply };
     },
   };

@@ -70,8 +70,8 @@ test("a message that only says its question's words is not drawn twice", () => {
   assert.equal(withoutQuestion(more, question), "It counts the board as new.");
 });
 
-// Kept messages in their real form: the server adds the question's words to
-// a turn that said nothing but steps (withWords in explorations/asks.ts).
+// Messages as they were kept before: the server added the question's words to
+// a turn that said nothing but steps.
 
 test("steps then the question: the steps stay, the question shows only in the box", () => {
   const question = "Which way should the board go?";

@@ -1,5 +1,6 @@
 // How a question is answered (decisions 0029, 0110): a tap, checked and shown
-// on the board too, or the team's own words.
+// on the board too, or the team's own words, which fold it once Doodle asks
+// another or says they answered it (asks.ts).
 
 import { type Ask, isQuestion, type KobbleStore } from "@software-factory/core";
 
@@ -89,9 +90,8 @@ function checkPicked(ask: Ask, picked: string[]): void {
   if (!ask.several && picked.length > 1) throw new Refused("Pick one answer.");
 }
 
-// The person wrote something else: every open quick question folds as
-// answered in their own words, and what showed it on the board waits no more.
-// `which` narrows it (Hand off pressed settles nothing the board shows).
+// Every open question folds as answered in their own words, and what showed
+// it on the board waits no more. `which` narrows it.
 export function answeredInOwnWords(
   on: Chat,
   which: (ask: Ask) => boolean = () => true,

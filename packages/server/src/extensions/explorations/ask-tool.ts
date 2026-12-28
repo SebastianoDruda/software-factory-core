@@ -9,14 +9,14 @@ import { ASK_ICONS } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
-import { ASK_LIMITS, type Asked, READY_LINES } from "./asks.ts";
+import { ASK_LIMITS, type Asked, READY_LINES } from "./ask-of.ts";
 
 export type AskTool = {
   ask: (asked: Asked) => string | Promise<string>;
 };
 
 const ASKED = {
-  kind: z.enum(["answers", "sketch", "ready"]),
+  kind: z.enum(["answers", "sketch", "ready", "answered"]),
   shows: z
     .array(z.string())
     .optional()
@@ -68,7 +68,8 @@ export function addAskTool(server: McpServer, on: AskTool): void {
     "ask",
     {
       description: [
-        "Ask the team, once: the one question, last in your answer. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
+        "A question to tap under your message, one at a time; it stays open while you talk. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
+        "answered: their words answered your open question and you ask nothing new.",
         `answers: ${String(ASK_LIMITS.chips.min)} or ${String(ASK_LIMITS.chips.max)} short taps in the chat; their own words always count.`,
         "When a table or the ways on the board show it, name them in shows (the taps are then theirs): a tap there or in the chat answers it.",
         "sketch: shows names your interactive drawing; no box in the chat, the board moves to it.",

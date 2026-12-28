@@ -6,7 +6,12 @@ import { spawn } from "node:child_process";
 import { runBehind, sharedWorkers } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
-import type { Shell } from "./checks.ts";
+// A command line run in a folder, and what it said.
+export type Shell = (
+  cwd: string,
+  command: string,
+  env?: Record<string, string>,
+) => Promise<{ ok: boolean; output: string }>;
 
 const HOUR = 60 * 60_000;
 

@@ -13,6 +13,12 @@
 - Also fixed on the way: a sketch could stop with "This card stopped working" on a busy computer, and the quick check crashed on a deleted file.
 - Nothing to do by hand after the upgrade.
 
+**Combined with what reached main meanwhile** ("Doodle talks like a normal agent"), after the tries below, checked by automatic tests only:
+
+- The Expert's question now stays open when you ask something back, like Doodle's own.
+- If you hand off while it is still open, its point goes to Bolt as unsettled.
+- A note the Expert found in the background waits while a question is open.
+
 **I fixed three small things**
 
 - Pressing "ask the Expert" twice started two Expert runs.
@@ -86,9 +92,8 @@
 **Smaller things you might notice**
 
 - The Expert's note is sometimes three sentences, not two.
-- If you type "Hand it off" while a question is open, the Expert takes one more short look at those words while it is being sent. It adds nothing and holds nothing up.
 - Found beside this: #1218 (some of Doodle's steps only say "Used a tool") and #1227 (checking a page change runs every test).
 
-**About my checks:** this computer was very busy. The quick full check ran out of its ten minutes, so I ran lint, types, formatting, unused code and the tests of what I changed. In the demo project I made a few explorations and cards (#921 to #924); the builder stayed off.
+**About my checks:** this computer was very busy when I tried it. After combining with main, lint, types, formatting and the tests near the change pass. In the demo project I made a few explorations and cards (#921 to #924); the builder stayed off.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Staff%20at%20the%20packing%20table%20should%20save%20the%20day's%20orders%20as%20a%20file%20with%20one%20button.%20If%20saving%20fails%2C%20just%20leave%20yesterday's%20file%20in%20the%20same%20place%20under%20the%20same%20name.%5C%22%20real%20AI%22%7D -->
