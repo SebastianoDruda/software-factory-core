@@ -37,6 +37,7 @@ import {
 } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
+import type { Cost } from "../../../program-costs.ts";
 
 export type Check = {
   name: string;
@@ -61,8 +62,9 @@ export type Check = {
 export type CheckResult = Check & {
   ok: boolean;
   output: string;
-  // How long it took.
+  // How long it took, and what it cost the computer (program-costs.ts).
   ms?: number;
+  cost?: Cost;
 };
 export type CheckOutcome = {
   passed: boolean;
@@ -93,8 +95,8 @@ type CheckOptions = {
   disk?: Disk;
   onActivity: (line: string) => void;
   // Why the work did not go (who refused it, in their words); null when it
-  // went.
-  publish?: () => Promise<string | null>;
+  // went. Told what the checks that passed said.
+  publish?: (results: CheckResult[]) => Promise<string | null>;
   // The round before, when this one checks a fix: only what failed then and
   // the products changed since run again.
   earlier?: Earlier;
@@ -154,7 +156,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
       ),
     );
   if (!checked.passed || !options.publish) return checked;
-  const refused = await options.publish();
+  const refused = await options.publish(checked.results ?? []);
   return refused === null ? checked : { passed: false, report: refused };
 }
 

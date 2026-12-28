@@ -6,12 +6,14 @@ import { spawn } from "node:child_process";
 import { runBehind, sharedWorkers } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
+import { type Cost, costOf } from "../program-costs.ts";
+
 // A command line run in a folder, and what it said.
 export type Shell = (
   cwd: string,
   command: string,
   env?: Record<string, string>,
-) => Promise<{ ok: boolean; output: string }>;
+) => Promise<{ ok: boolean; output: string; cost?: Cost }>;
 
 const HOUR = 60 * 60_000;
 
@@ -49,6 +51,7 @@ export function shellWithin(limitMs: number): Shell {
         },
       });
       runBehind(child.pid);
+      const costSoFar = costOf(child.pid);
       let output = "";
       let ended = false;
       let forced: NodeJS.Timeout | undefined;
@@ -69,7 +72,8 @@ export function shellWithin(limitMs: number): Shell {
         clearTimeout(forced);
         child.stdout.destroy();
         child.stderr.destroy();
-        resolve({ ok, output: output + more });
+        const cost = costSoFar();
+        resolve({ ok, output: output + more, ...(cost ? { cost } : {}) });
       };
       const collect = (chunk: Buffer) => {
         output += chunk.toString();

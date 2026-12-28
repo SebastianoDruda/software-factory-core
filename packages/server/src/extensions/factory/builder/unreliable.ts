@@ -11,6 +11,7 @@ import {
 } from "../../../checks/alone.ts";
 import { reportOf } from "./check-report.ts";
 import type { CheckOutcome } from "./checks.ts";
+import { fileOnce } from "./file-once.ts";
 
 export type UnreliableOptions = AloneOptions & {
   card?: number;
@@ -51,25 +52,12 @@ async function tellOnce(
   const what = test.name ? `${test.name} (${test.file})` : test.file;
   const title = `Unreliable test: ${what}`.slice(0, 200);
   onActivity(`It passed alone, so the card goes on: ${what}`);
-  try {
-    const known = (await cards.list()).some(
-      (one) => one.title === title && !one.closed,
-    );
-    if (known) return;
-    const named = test.name ? `: ${test.name}` : "";
-    const who = card === undefined ? "a card" : `card #${String(card)}`;
-    await cards.create(
-      title,
-      [
-        `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
-        `\`${test.file}\`${named}`,
-        "Make it pass every time.",
-      ].join("\n\n"),
-      "backlog",
-    );
-  } catch (error) {
-    onActivity(
-      `The card "${title}" could not be filed: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
+  const named = test.name ? `: ${test.name}` : "";
+  const who = card === undefined ? "a card" : `card #${String(card)}`;
+  const text = [
+    `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
+    `\`${test.file}\`${named}`,
+    "Make it pass every time.",
+  ].join("\n\n");
+  await fileOnce(cards, { title, text, stage: "backlog" }, onActivity);
 }
