@@ -72,6 +72,16 @@
 - **Node aborting in a test file happens with four tests at once too.** Seen
   again (SIGABRT in `uv__epoll_ctl_flush`) with four and with nine at once.
   Keep: it is Node's, not the number at once; the factory runs that file again
+  alone, for a card and in its own upgrade
+  ([card 1219](../../../../factory/runs/issue-1219.md)).
+- **Node's abort in `uv__epoll_ctl_flush` cannot be switched off.** libuv
+  hands epoll changes to Linux through io_uring; ten crash dumps (26 to 28
+  December) all show the hand-over worked and one change then came back with
+  an error libuv does not expect. Why is not known. `UV_USE_IO_URING=0` does
+  not reach this path (the rings stay, counted in `/proc/self/fd`), Node has
+  no option for it, and no newer Node 24 or libuv had changed the code. Keep:
+  don't set a switch for it; look again when a newer Node brings a newer libuv
+  ([card 1219](../../../../factory/runs/issue-1219.md)).
   alone.
 - **A small look at the whole computer, asked everywhere, was half the work.**
   `lsof` looks through everything every program has open: about a quarter of a

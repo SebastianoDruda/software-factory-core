@@ -59,10 +59,6 @@ const seeing =
 
 export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
   const { options, asking, expert } = on;
-  // What changes the board or the plan comes before the question box.
-  const before = () => {
-    asking.notAfterAsk(id);
-  };
   const runApp = runAppTool(id, {
     makers: on.makers,
     expert,
@@ -72,7 +68,6 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
     token: on.talk.token,
     act: async (act) => {
       await expert.beforeDrawing(id, act);
-      before();
       const look = lookTokens(options.root ?? "", options.project);
       return on.act(drawnLikeTheProduct(act, look)).said;
     },
@@ -109,14 +104,14 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
     },
     ask: (asked) => asking.ask(id, asked),
-    ...namedCards(on, id, before),
+    ...namedCards(on, id),
   };
 }
 
 // The plan tool, which also names the exploration.
-function namedCards(on: ToolsOn, id: string, before: () => void) {
+function namedCards(on: ToolsOn, id: string) {
   const { options } = on;
-  const tools = cardTools({ ...options, id, beforeAsk: before });
+  const tools = cardTools({ ...options, id });
   return {
     plan: async ({ named, ...input }: Parameters<typeof tools.plan>[0]) => {
       if (named) {

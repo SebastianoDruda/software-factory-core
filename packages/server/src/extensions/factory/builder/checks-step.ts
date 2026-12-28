@@ -11,7 +11,7 @@ import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
 import { notKept, timedCodeHost } from "./step-parts.ts";
 import { onNewestMain } from "./newest-main.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 import type { Outcome } from "./walk.ts";
 
 export class ChecksStep {
