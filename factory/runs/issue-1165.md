@@ -1,35 +1,37 @@
 # Pressing Send twice on a new idea no longer stops Doodle
 
-A second press of Send (a double-click, or Enter twice) is now ignored until the first has arrived. Doodle gets one message and answers it.
+A second press of Send is now ignored until the first has arrived. Doodle gets one message and answers it.
 
-**Why it broke.** Doodle needs a moment to get ready before it starts answering, and did not count as busy during that moment. A second press started a second answer, which closed the first.
+**Why it broke.** Doodle needs a moment to get ready before it starts answering, and did not count as busy during that moment. A second press started a second answer, which closed the first. Now it counts as busy from the first press.
 
-Also changed:
-- Anything else said in that moment, for example by a teammate, now goes into the same answer. **Stop** works there too.
-- The error no longer ends in two full stops.
+Before:
 
-Before, on the old code (I reproduced it):
+![Two identical messages, and Doodle stopped with "The conversation was closed.."](issue-1165-before.png)
 
-![Two identical messages and "The conversation was closed.."](issue-1165-before.png)
+After, with the real AI (double-click on Send, then Enter twice on a second message):
 
-After, double-clicking Send with the real AI:
+![Each message once, and Doodle drawing its answer](issue-1165-after.png)
 
-![One message, and Doodle asks a question](issue-1165-after.png)
+## What I found and fixed
 
-## The red check before the pull request
+If you pressed **Stop** before Doodle had started, your idea stayed in the chat, but Doodle never read it and asked "What's your idea?". Now it reads it with your next message:
 
-No test failed (3039 passed, 6 skipped). The step turned red because Node found one coverage file empty and could not write its coverage report.
+![After Stop and a second message, Doodle works on the first idea](issue-1165-stop.png)
 
-I ran the whole suite again in two halves: 3,045 tests, no failures, no empty file. So it is intermittent, I could not reproduce it, and **it is not fixed**. It may show up again. I did not make the check retry or ignore it. It now has its own card, #1223.
+## What I tried
 
-- [x] Double-click Send on a new idea: one message, answered by Doodle (real AI)
-- [x] Enter twice on a new idea: one send, one message, answered by Doodle (real AI)
-- [x] Tests for words said, and Stop pressed, while Doodle gets ready, and for the ignored second press
-- [x] Lint passes on its own
-- [x] Every test passes, run in two halves
-- [ ] One whole run with the coverage figures: it takes longer than one command allows here
-  A later run of all checks together was cut off by that time limit. Before it was, lint showed red; run alone, lint passed, so I don't know why it was red.
+- [x] Double-click Send on a new idea: one message, answered by Doodle
+  To try it: Planning, New exploration, type an idea, double-click Send.
+- [x] Enter twice on a follow-up while Doodle answers: the message is there once
+- [x] Stop right after Send, then write again: Doodle knows the idea
+  Stop worked at once, and Doodle drew the pick-up points from the first message.
+- [ ] Something a teammate says in the moment Doodle gets ready goes into the same answer
+  The moment is too short to hit by hand from a second device. A test covers it.
 
-One thing to know: if Stop is pressed before Doodle has started, your message stays in the chat, but Doodle never reads it. Before, Stop did nothing at that moment.
+The error text now ends in one full stop. I saw that in its test only, because the error no longer happens.
 
-Both copies of the product lack an example settings file for `packages/server/.env` and `packages/dashboard/.env`; nothing here needed them.
+One red check during the build is not explained: Node once failed to write its coverage report, although no test failed. It has its own card, #1223.
+
+For the team: the copy has no example settings file for `packages/server/.env` and `packages/dashboard/.env`. Nothing here needed them.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
