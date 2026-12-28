@@ -15,7 +15,8 @@ export function reportOf(failed: CheckResult[]): string {
         r.ms !== undefined && r.ms >= 1000
           ? ` (${String(Math.round(r.ms / 1000))} s)`
           : "";
-      return `### ${r.name}: \`${r.command}\` failed${took}\n\n\`\`\`\n${shownOutput(r.output)}\n\`\`\``;
+      const why = r.because ? `Checked too, as ${r.because}.\n\n` : "";
+      return `### ${r.name}: \`${r.command}\` failed${took}\n\n${why}\`\`\`\n${shownOutput(r.output)}\n\`\`\``;
     })
     .join("\n\n");
 }
