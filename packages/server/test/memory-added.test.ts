@@ -33,6 +33,25 @@ test("new lines are said; headings and code are not; a line made better keeps th
   assert.deepEqual(addedLines(before, before), []);
 });
 
+test("a sentence a page wraps over lines is said and taken back whole", () => {
+  const page =
+    "# Button\n\n- One per page.\n- A grey link, everywhere,\n  also on phones.\n";
+  const before = new Map([["a.md", "# Button\n\n- One per page.\n"]]);
+  const [added] = addedLines(before, new Map([["a.md", page]]));
+  assert.equal(added?.line, "- A grey link, everywhere, also on phones.");
+  const project = mkdtempSync(join(tmpdir(), "wrapped-"));
+  try {
+    writeFileSync(join(project, "a.md"), page);
+    takeBack(project, added);
+    assert.equal(
+      readFileSync(join(project, "a.md"), "utf8"),
+      "# Button\n\n- One per page.\n",
+    );
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
 test("Forget it brings back the line that was made better", () => {
   const project = mkdtempSync(join(tmpdir(), "added-"));
   try {

@@ -9,28 +9,44 @@ export type Added = { path: string; line: string; was?: string };
 // topic is settled, and all of it can be taken out.
 const MOST = 8;
 
-// A page's lines that say something: not headings, not what is in code.
-function saying(text: string): string[] {
+// A page's sentences and list items that say something, each with the lines it
+// stands on: a page wraps them, and half a sentence says nothing. Headings and
+// what is in code are not among them.
+type Said = { words: string; from: number; to: number };
+
+const STARTS = /^([-*+]|\d+\.|\||>)/;
+
+function saying(text: string): Said[] {
+  const said: Said[] = [];
   let code = false;
-  return text.split("\n").flatMap((raw) => {
+  let open: Said | null = null;
+  text.split("\n").forEach((raw, at) => {
     const line = raw.trim();
-    if (line.startsWith("```")) {
-      code = !code;
-      return [];
+    const fence = line.startsWith("```");
+    if (fence) code = !code;
+    if (fence || code || !line || line.startsWith("#")) open = null;
+    else if (open && !STARTS.test(line)) {
+      open.words = `${open.words} ${line}`;
+      open.to = at + 1;
+    } else {
+      open = { words: line, from: at, to: at + 1 };
+      said.push(open);
     }
-    return code || !line || line.startsWith("#") ? [] : [line];
   });
+  return said;
 }
+
+const wordsOf = (text: string): string[] =>
+  saying(text).map((one) => one.words);
 
 export function addedLines(before: Files, after: Files): Added[] {
   const added = [...after].flatMap(([path, text]) => {
     if (path === README_PATH) return [];
-    const had = saying(before.get(path) ?? "");
-    const has = saying(text);
+    const had = wordsOf(before.get(path) ?? "");
+    const has = wordsOf(text);
     const fresh = has.filter((line) => !had.includes(line));
     const gone = had.filter((line) => !has.includes(line));
-    // One line for one line is that line made better: Forget it brings the
-    // old one back.
+    // One for one is that line made better: Forget it brings the old one back.
     const was = fresh.length === 1 && gone.length === 1 ? gone[0] : undefined;
     return fresh.map((line) => ({ path, line, ...(was ? { was } : {}) }));
   });
@@ -42,10 +58,10 @@ export function addedLines(before: Files, after: Files): Added[] {
 export function takeBack(project: string, { path, line, was }: Added): void {
   const text = textOf(project, path);
   if (text === null) return;
+  const found = saying(text).find((one) => one.words === line);
+  if (!found) return;
   const lines = text.split("\n");
-  const at = lines.findIndex((one) => one.trim() === line);
-  if (at < 0) return;
-  lines.splice(at, 1, ...(was ? [was] : []));
+  lines.splice(found.from, found.to - found.from, ...(was ? [was] : []));
   const next = lines.join("\n");
   const empty = saying(next).length === 0 && path.startsWith(`${MEMORY_PATH}/`);
   put(project, path, empty ? null : next);
