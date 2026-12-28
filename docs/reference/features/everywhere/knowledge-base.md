@@ -28,7 +28,8 @@ in line with what it built before each pull request.
 ## How the shape is kept
 
 - **The old folders** (`tutorials/`, `how-to/`, `reference/`, `explanation/`)
-  are not kept: the upgrade moves a project's pages. The check names the new
+  are not kept: the upgrade moves a project's pages and sets every link
+  ([how, and by hand](../../../how-to/move-the-docs-by-topic.md)). The check names the new
   place of a page that still turns up in one, as from a card's branch opened
   before the upgrade
   ([decision 9999](../../../decisions/9999-docs-folders-by-topic.md)).

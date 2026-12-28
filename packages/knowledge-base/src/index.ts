@@ -27,6 +27,13 @@ export {
   writtenLists,
 } from "./decisions.ts";
 export { GIT } from "./git.ts";
+export {
+  type ByTopic,
+  byTopic,
+  isSortedByKind,
+  KEEP_MARK,
+} from "./by-topic/by-topic.ts";
+export { filesUnder } from "./files.ts";
 export { newPlace, SHAPE } from "./layout.ts";
 export { pagesNaming } from "./naming.ts";
 export {
