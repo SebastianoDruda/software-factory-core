@@ -10,7 +10,9 @@ An interview's row now looks like Sieve's. It says what happens now, moves, and 
 ## Checked
 
 - [x] A real 32-minute recording (the computer's voice) through the real Whisper in the app: the minutes moved on, also after the page was loaded again, and it was written down to the end
-    Sieve then could not read it: the AI is made up in this copy.
+    On that run Sieve's reading failed afterwards; see the next line.
+- [x] After bringing in the latest `main`: a short recording (the computer's voice) went through the real Whisper and then the real Sieve to the end, in the demo project on the built page
+    The demo project's made-up board stood in for GitHub.
 - [x] A run that keeps getting on is never stopped, and a hung one is stopped and says why
     Tried with a stand-in program, a short clock and a mocked clock of three hours.
 - [x] English, German and Italian, desktop and phone, and standing still with reduced motion
