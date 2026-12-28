@@ -2,71 +2,75 @@
 
 In Kobble and in a chat with the `plan` skill, Doodle now:
 
-- shows really different ways, says which it would take, and brings an idea of its own
+- shows really different ways and says which it would take
+- brings an idea of its own
 - reads the design pages before it draws, and changes them when you decide how something looks
-- names the plan's three parts **Product, Tech, UI/UX**. Plans with the old headings open and change under the new names.
-- shows **What I'll remember** with what you'll get
+- names the plan's three parts **Product, Tech, UI/UX**, also in plans written before
+- lists **What I'll remember** with what you'll get
 
 Companies have nothing to do: the next upgrade brings it.
 
-![What you'll get, with What I'll remember](issue-1278-remember.png)
+![What you'll get, with What I'll remember](issue-1278-mimic-remember.png)
 
-## Before and after, with the real AI
+I tried it with the real Doodle in the made-up shop, to which I added a button page. These are single runs, so the AI may not do the same every time.
 
-The same made-up talks, in a made-up shop to which I added a button page.
+## What I fixed
 
-| Talk | Before | After |
-| --- | --- | --- |
-| "Where is my parcel?" | Two ways and a pick, no idea of its own | Three ways, why it would take one, then "One idea: name the arrival day in the email" |
-| "Looks good" while things are open | Asked the open question, no hand-off offered | The same |
-| A small change of words | Made it, no alternatives | The same |
-| Cancel button, first drawing | Followed the button page | Followed it |
-| "Grey underlined link, everywhere" | **"I wasn't allowed to edit the Button page"**: wrote a contradicting note on the front page | Changed the button page itself, with an example |
-| Before the hand-off | Nothing about what was kept | What I'll remember, each line removable |
+- **No idea came after picking a way.** In the weekly box talk the Expert's question took its place each time. I added a few words to Doodle's new page, and in the next talk an idea came first.
+  ![One idea, ahead of the Expert's question](issue-1278-mimic-idea.png)
+- **A rule you never said was listed as new.** When Doodle narrowed a sentence on the button page, the unchanged half showed in the list. **Forget it** on it deleted a rule the shop already had. That half is no longer listed, and **Forget it** on the new sentence puts the old words back. Checked by tests, not replayed with Doodle.
+- **A remembered line could read as half a sentence** ("From then on an order can no longer…"). Doodle is now told that each line must make sense by itself.
 
-So "looks good" and small changes already behaved well. The differences are the ways, the ideas and the memory.
+## What I saw
 
-![Before: a grey link in the drawing, but the button page could not be changed](issue-1278-before.png)
+- [x] An open wish gets different ways, a pick with why, and an idea
 
-## Kobble and the chat, side by side
+  ![Two ways for the weekly box](issue-1278-mimic-two-ways.png)
 
-| Step | In Kobble | With the `plan` skill |
-| --- | --- | --- |
-| First drawing of a cancel button | White with a grey outline, as the button page said | The same |
-| Changed twice, then moved on | Only the last word written, once | Only the last word written, once |
-| "One drawing is enough for me" | `taste/` | `taste/` |
-| "That goes for everything we build" | Asked before writing the rule | Asked before writing the rule |
-| Hand-off question | What I'll remember; a removed line was gone | The same, as a list in text |
-| New talk, another thing to cancel | Grey underlined link, unasked | Grey underlined link, unasked |
+  Three ways for a Monday reminder, two for pausing a box, three for when an order can still be cancelled. The clear "One idea" came only after my fix.
+- [x] A small change of words is just made, with no alternatives
+- [x] "Looks good" with things open brings the next question, not a hand-off
+- [x] The first drawing of a cancel button follows the button page, in Kobble and in the chat
+- [x] Two changes of mind end with only the last one on the button page
 
-![Next talk in Kobble](issue-1278-next-talk.png)
+  Red link first: Doodle asked before changing the page. Then grey: written.
+- [x] A new talk follows the changed button page without being told ("Stop the box" came as a grey link)
+- [x] Before the hand-off the list shows, and a line taken out is gone, also after a reload
 
-![Next talk in the chat](issue-1278-chat-next-talk.png)
+  At the hand-off Doodle put a changed sentence back and said the page now said both things.
+- [x] A plan in the old parts opens under the new names, and a change lands in the right part
 
-## What must be true
+  ![An old plan under the new names](issue-1278-mimic-old-plan.png)
+- [x] The chat with the `plan` skill works the same way
 
-- [x] Three open wishes (parcel, gloves, spring): different ways, a pick, an idea nobody asked for.
-  My first wording gave no idea and once no reason. I sharpened two lines of the agreed text, then tried each wish once more. That is one run each, so the AI may not do it every time.
-- [x] A small change brings no made-up alternatives or ideas.
-- [x] "Looks good" with things open: no hand-off offered.
-- [x] A plan in the old parts opens, and a change lands in the right part (tests, and seen in the page).
-  ![An old plan under the new names](issue-1278-old-plan.png)
-- [x] No old part name is left on a screen, in a tool or in a guide.
-  This repository's own installed copies of the skills still have them until its next upgrade.
-- [x] In both, the first drawing follows the button rule.
-- [x] In both, two changes of mind end in one written rule.
-- [x] In both, the button page is changed with an example, and a new talk follows it.
-- [x] A liking goes to `taste/`, a rule is asked first, the cut-off went into the plan.
-  In the chat, "our team marks orders as sent" was also kept as a fact about the business.
-- [x] Before the hand-off both show what will be remembered, and a removed line is not kept.
-- [x] Both talks, before and after, are above. "Before" was run in Kobble only, not in the chat.
+  A helper followed the skill in a small made-up folder. It drew the white button, asked before changing the page, brought one idea, listed What I'll remember, took the line out when told, and wrote a plan in Product, Tech, UI/UX.
 
-## Please check
+  ![The chat's drawing](issue-1278-mimic-chat.png)
+- [x] The list fits on a phone
 
-- **A split rule can show as new.** "Cancelling or removing is a white button" became two rules, and the unchanged half is listed too. **Forget it** on it removes that half; Doodle is then told to put the old sentence back.
-- **The chat once read "everywhere" widely.** In one of two runs it made removing an item a link too, not only cancelling.
-- **Which pages count as design pages.** A named page brings its folder along. A page in `docs/` itself or in a general folder such as `docs/built/` counts alone, so unrelated pages are not shared.
-- **A team's own `factory/doodle/SKILL.md`** replaces Kobble's, so it does not say the two new pages always hold.
-- **Not tried:** sharing the design pages between two computers through real GitHub (tests with a made-up one pass).
-- The phone width of the new list is fine:
-  ![On a phone](issue-1278-phone.png)
+  ![On a phone](issue-1278-mimic-phone.png)
+
+## What I didn't see
+
+- [ ] Talks before and after, side by side
+
+  I ran no talk on the old version. These are Bolt's runs from building it:
+
+  | Talk | Before | After |
+  | --- | --- | --- |
+  | "Where is my parcel?" | Two ways and a pick, no idea | Three ways, a pick with why, one idea |
+  | "Looks good" with things open | No hand-off offered | The same |
+  | A small change of words | Made, no alternatives | The same |
+  | "Grey underlined link, everywhere" | Could not edit the button page | Changed the page, with an example |
+  | Before the hand-off | Nothing about what was kept | What I'll remember |
+- [ ] A liking goes to `taste/`, and a rule is asked before it is written
+
+  I did not say either in my talks. Bolt reports both worked. To try: tell Doodle "one drawing is enough for me", then "that goes for everything we build".
+- [ ] Changed design pages reach another computer through real GitHub
+
+  Only tests with a made-up one.
+
+## Worth knowing
+
+- When Doodle rewrites two sentences at once, **Forget it** removes the new one and relies on Doodle to put the old words back at its next answer. If the talk is left right there, check the design page in the pull request.
+- A team's own `factory/doodle/SKILL.md` replaces Kobble's, so it does not say the two new pages always hold.
