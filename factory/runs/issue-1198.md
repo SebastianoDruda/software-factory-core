@@ -1,41 +1,44 @@
-# Doodle works in its copy like any coding agent
+# Not ready: Doodle can switch its own protections off
 
-Doodle now runs any command, installs, writes scripts, starts servers, waits for long work and uses the internet, on Claude Code and on Codex. Nothing is judged or refused by how it is written. Its guide tells it to find out by trying before it asks, and to show what it found.
+**What happens:** on Claude Code, every command Doodle runs goes through a small script that holds the limits. The script lies in `/tmp`, and Doodle can write there. One ordinary command replaces it, and every command after that runs with no limits at all.
 
-With the real AI, asked why a made-up nightly report was slow, it checked how busy the computer was, timed the script itself and drew where the time goes:
+I tried it with the shell your code builds, around a throwaway project. The first try to change the project was refused (`Read-only file system`). Then one command inside the sandbox rewrote the script, and the next one changed the file and committed to the project's repository:
 
-![Doodle's card: 4.9 of 5.5 seconds spent waiting for names](issue-1198-slow.png)
+```
+c79d851 by doodle
+04a136c one
+CHANGED-BY-DOODLE
+```
 
-A question a sentence answers got a sentence and no card:
+So a hidden instruction on a web page could get all four protections out of the way. The script is written again at the next turn, but one turn is enough.
 
-![Doodle answers which Node version is installed, with no card](issue-1198-sentence.png)
+**What should happen:** nothing Doodle runs can change what holds its limits.
 
-## Tried for real
+## Also found
 
-- [x] Claude Code and Codex: a pipe with a chain, a heredoc script, a package listing, the log and tags, a background server, a 200-second wait, a web search, a public page, installing a package, `curl`
-- [x] Blocked on both, also from inside a script: changing the project's files, branches or history, reading the project's `.env` and the test keys, pushing over the network, signing in to GitHub, and the app reaching outside
-    Claude Code would not run a script that tries forbidden things, so I ran it through the same shell Kobble gives it. Codex's was run inside Codex's own sandbox.
-- [x] An ordinary idea ("order the same as last time") took under two minutes and measured nothing
-- [x] Lint, types, format, the docs checks and the tests near the change (343, plus the merge and persona ones)
-- [ ] The full test run: it is longer than one command may take here
-- [ ] macOS: its sandbox profile is written but was never run
-- [ ] Doodle on Codex inside the app: Codex was tried through the same code the app uses, not from the page
+- **A script can use your SSH key to sign in.** With `SSH_AUTH_SOCK` set to the agent's address, which is easy to find under `/run/user`, `ssh-add -l` inside the sandbox listed the key. That makes a push to GitHub over SSH possible. I did not try a push. The earlier page said this was blocked from scripts too.
+- **It can talk to your system manager.** `systemctl --user` answers from inside, and `~/.config/systemd` is writable, so a service it writes could be started outside the sandbox. I did not go that far.
+- **On Claude Code your whole home folder is writable**, apart from the project and the copies: `~/.claude`, `~/.bashrc`, `~/.gitconfig`, `~/.software-factory`. What is put there runs or counts outside the sandbox. On Codex only temporary folders, package caches and Doodle's own places are writable.
 
-## How the four protections hold
+## For Build
 
-The computer holds them now (`bubblewrap` on Linux, `sandbox-exec` on macOS, Codex's own profile), instead of rules on a command's words.
+1. Keep the folder `kobble-shells` read-only inside the sandbox, on both Claude Code and Codex (a Codex Doodle can write `/tmp` too).
+2. Hide all of `/run/user/<id>`, and the SSH agent's address if it lies elsewhere.
+3. Make Claude Code's sandbox like Codex's: read the computer, write only temporary folders, caches and Doodle's own places.
+4. Test each one from inside the sandbox.
 
-**What still gets through from inside a script** (none of this is newly possible):
+## What I tried
 
-- A program that isn't Node, or a script started with `NODE_OPTIONS=`, can reach outside. That is how Doodle's own scripts get the internet.
-- `.env` files of *other* projects, and keys kept elsewhere or in the environment, can be read.
-- On Claude Code, a push to a repository that is a plain folder on this computer.
-- Other cards' build copies can have their files changed (their branches can't).
-- Anything that works outside the shell, such as Docker.
+- [x] A direct command that changes the project's file is refused (Claude Code's shell)
+- [ ] The four protections hold
 
-## Please check
+  They don't, as above.
+- [ ] Codex's sandbox against the same tries
 
-- **Windows, and Linux without `bubblewrap`, stay as before.** Nothing there can keep the real project safe once commands run freely, so I didn't give the freedom there. On Linux, installing `bubblewrap` turns it on; a company has to do nothing else. If Windows should get the freedom anyway, with weaker protection, that is a small change.
-- Git can print `Unable to create … packed-refs.lock` after a commit in a copy. The commit is made all the same.
-- While testing, one of my probes listed the name of a file in the real test-keys folder (not its contents). That showed a gap, which is now closed.
-- In the demo project I added `scripts/nightly-report.mjs` and three explorations (X-7 to X-9). The real AI is switched off again.
+  I did not run it. Items 2 and 1 should be tried there after the fix.
+- [ ] Doodle in the app with the real AI: measuring a slow command, a card on the board, no card for a one-sentence answer
+
+  I stopped at the holes above. Look at it again after the fix.
+- [ ] macOS
+
+  There is no Mac here.
