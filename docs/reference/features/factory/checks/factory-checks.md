@@ -133,7 +133,7 @@ this after each agent's turn in the copy too. On Windows it cannot.
 ## For agents
 
 All paths are in `packages/server/src/extensions/factory/builder/` unless
-said otherwise.
+said otherwise (`checks/shell.ts` is in `packages/server/src/`).
 
 | What                              | Where                                |
 | --------------------------------- | ------------------------------------ |
