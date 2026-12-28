@@ -12,10 +12,20 @@ import type { MergeParts } from "./merge-run.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { markComment } from "./protocol.ts";
 
+const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
+// The other cards of a group, as words ("#12 and #14").
+export const others = (cards: BoardCard[], card: BoardCard) =>
+  listed.format(
+    cards
+      .filter((one) => one.number !== card.number)
+      .map((one) => `#${String(one.number)}`),
+  );
+
 type Merged = {
   card: BoardCard;
   url: string;
-  // The other cards it was tested with, as words ("#12 and #14").
+  // The other cards it was tested with (`others`).
   together: string;
   // The working copy, still on the commit that was tested.
   copy: string;

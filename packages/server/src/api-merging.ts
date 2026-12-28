@@ -1,7 +1,7 @@
 // Where a card's merge or Resolve is, as the board says it (merge-queue.ts).
 
 export type MergePhase =
-  "waiting" | "main" | "settling" | "tests" | "fixing" | "merging";
+  "waiting" | "main" | "settling" | "tests" | "fixing" | "host" | "merging";
 
 export type Merging = {
   phase: MergePhase;
