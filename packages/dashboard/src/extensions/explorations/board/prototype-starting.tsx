@@ -6,11 +6,10 @@ import { LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
+import { clockOf } from "@/lib/clock-of";
 import { memberOf } from "@/lib/kobolds";
 
 import { useNow } from "@/hooks/use-now";
-
-import { clockOf } from "./prototype-making";
 
 // `dataMade`: the name of the data being made for a state, which is said in
 // place of the start command's own lines.

@@ -19,6 +19,7 @@ const TOOL_LINES: Record<string, string> = {
   add_persona: "Adding the persona",
   add_exploration: "Keeping the idea as a signal",
   park: "Keeping the idea as a signal",
+  team_cards: "Looking at the team's cards",
 };
 
 // A line of what Claude Code does, as the owner sees it; null to skip.

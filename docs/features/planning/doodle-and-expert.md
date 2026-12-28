@@ -30,9 +30,19 @@ good an AI's answers are, Doodle shows the running app instead of drawing again.
 
 Doodle's tools: `card`, `arrange` (arrows, put away, bring back),
 `look`, `ask`, `write_plan`, `run_app`, `call_expert`, `park` (another idea
-as a signal), `send` and `drop`. It reads the product, searches
+as a signal), `send`, `drop` and `team_cards`. It reads the product, searches
 earlier explorations and, when a decision depends on a fact, the web, with
 general words that never name the product, a customer or its data.
+
+Before it draws, plans or asks, Doodle looks whether the team's board has it
+already, and says so: the card's number and column, what it covers and what is
+missing, then whether to drop the exploration or go on with the rest. It never
+drops by itself. `team_cards` (`team-cards.ts`) reads the board fresh: every
+open card and the latest done ones by title, or one card in full, without the
+exploration's own. It is a tool, not `software-factory card list`, because
+Doodle's shell has no sign-in for GitHub. An exploration started from Signals carries the
+card Sieve found (`foundCard` in `exploration.json`), told to Doodle in its
+first turn.
 
 **Kobble holds only the promises**, in tools that refuse saying why: what a person wrote, drew or added is never changed or removed by
 an agent; no version is lost; a card cannot reach the page, the sign-in or the

@@ -28,7 +28,7 @@ export const doodleFiles = (factory: string): GuideFile[] =>
 const TOOL_NAMES = [
   "Your files follow, each under its name. In them, **card**, **arrange**, **look**, **ask** and **park** are the tools of those names;",
   "**call the Expert** is call_expert; **run the app** is run_app; **write the plan** is write_plan; **send or drop** is send and drop;",
-  "**search** is Read, Grep, Glob, WebSearch and WebFetch. A card's look is the product's: its theme's colours and font are in every card's frame.",
+  "**the team's cards** is team_cards; **search** is Read, Grep, Glob, WebSearch and WebFetch. A card's look is the product's: its theme's colours and font are in every card's frame.",
   'Every frame also has the ready styles of the example cards: ways or screens beside each other go in class="side" (the card widens for them), a phone screen in class="phone", what goes wrong in class="bad" and what works in class="good".',
   'A hand-drawn circle goes around what carries data-new="New", or data-here="Look here" for something there already that you talk about.',
 ].join("\n");

@@ -1,7 +1,7 @@
 // Doodle's tools in an exploration's conversation, served over MCP (the
 // standard way to give Claude new actions), one for each in its tools.md:
-// card, arrange, look, ask, write_plan, run_app, call_expert, park, send and
-// drop (searching is Claude Code's own). Only the conversation's own Claude
+// card, arrange, look, ask, write_plan, run_app, call_expert, park, send,
+// drop and team_cards (searching is Claude Code's own). Only the conversation's own Claude
 // Code has the token.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -21,6 +21,7 @@ import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { addArrangeTool } from "./arrange-tools.ts";
 import { addCardTool } from "./card-tool.ts";
+import { addTeamCardsTool, type TeamCards } from "./team-cards.ts";
 import { addRunAppTool, type RunApp } from "./run-app-tool.ts";
 
 export type BoardTools = {
@@ -40,6 +41,8 @@ export type BoardTools = {
   handOff: HandOff;
   // Drops the exploration, on the team's own words.
   drop: Drop;
+  // The cards already on the team's board.
+  teamCards: TeamCards;
 } & CardTools &
   AskTool;
 
@@ -85,6 +88,7 @@ function serverFor(on: BoardTools): McpServer {
     }),
   );
   addAskTool(server, on);
+  addTeamCardsTool(server, on.teamCards);
   addIdeaTool(server, on.addIdea);
   addExpertTool(server, on.askExpert, on.expertWhen);
   addRunAppTool(server, on.runApp);

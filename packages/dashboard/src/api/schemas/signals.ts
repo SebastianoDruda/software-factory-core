@@ -109,11 +109,25 @@ const sortingViewSchema = z.object({
 }) satisfies z.ZodType<ServedSorting>;
 
 // An interview being brought in or read, without what was said (it stays
-// on this computer), and what it is doing now ("Transcribing").
+// on this computer), and what it is doing now, how far, and since when.
 const interviewViewSchema = z.object({
   ...interviewSchema.omit({ text: true, signals: true }).shape,
   signals: z.number(),
-  doing: z.string().nullable(),
+  system: z.enum(["mac", "windows", "linux"]),
+  doing: z
+    .object({
+      step: z.enum([
+        "opening",
+        "sound",
+        "downloading",
+        "transcribing",
+        "reading",
+      ]),
+      done: z.number().nullable(),
+      of: z.number().nullable(),
+      since: z.string(),
+    })
+    .nullable(),
 }) satisfies z.ZodType<Served["interviews"][number]>;
 
 export const signalsViewSchema = z.object({

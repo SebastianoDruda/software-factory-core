@@ -20,6 +20,8 @@ export type Idea = {
   // The board's Backlog issue it starts from: handing the exploration off
   // fills in that issue instead of making a new card.
   issue?: number;
+  // The open card already about the same, when Sieve found one.
+  foundCard?: number;
 };
 
 // A question about a card's goal, from the agent building it.

@@ -79,6 +79,20 @@ async function pretendSpeech(context) {
   );
 }
 
+// A generated tone stands in for the computer's microphone: on some
+// computers a test browser never gets an answer when it opens one, even a
+// pretended one.
+function toneForMicrophone() {
+  navigator.mediaDevices.getUserMedia = async () => {
+    const context = new AudioContext();
+    const tone = context.createOscillator();
+    const out = context.createMediaStreamDestination();
+    tone.connect(out);
+    tone.start();
+    return out.stream;
+  };
+}
+
 // Said when the microphone's worklet is made and hands over sound.
 function watchWorklet() {
   globalThis.__worklet = { frames: 0, failed: false };
@@ -99,7 +113,6 @@ function watchWorklet() {
 async function openContext(browser, address) {
   const context = await browser.newContext({
     viewport: { width: 1600, height: 1000 },
-    permissions: ["microphone"],
     locale: "en-US",
   });
   // Nothing the page would change reaches the server; what was sent is kept.
@@ -112,6 +125,7 @@ async function openContext(browser, address) {
   });
   await pretendRun(context, address);
   await pretendSpeech(context);
+  await context.addInitScript(toneForMicrophone);
   await context.addInitScript(watchWorklet);
   return { context, sent };
 }
