@@ -110,6 +110,10 @@ try {
   await answers(`${address}/api/state`, server);
   browser = await openChromium({
     args: [
+      // A sketch is a sandboxed frame inside a sandboxed frame. A newer Chrome
+      // puts such frames in a process of their own, where the check's library
+      // cannot look into them; people's taps reach them either way.
+      "--disable-features=IsolateSandboxedIframes",
       "--use-fake-device-for-media-stream",
       "--use-fake-ui-for-media-stream",
       "--autoplay-policy=no-user-gesture-required",
