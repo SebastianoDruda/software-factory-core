@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -97,6 +98,12 @@ export async function demoAt(project: string): Promise<Demo> {
     "--get",
     "remote.origin.url",
   ]).catch(() => "");
-  if (board?.home !== home || origin.trim() !== home) throw refuse();
+  // Git writes a path with its links resolved (macOS's temporary folders sit
+  // behind one), so both spellings of a folder count as the same.
+  const isHome = (path: string | undefined) =>
+    path !== undefined &&
+    existsSync(path) &&
+    realpathSync(path) === realpathSync(home);
+  if (!isHome(board?.home) || !isHome(origin.trim())) throw refuse();
   return { project, home, mark };
 }

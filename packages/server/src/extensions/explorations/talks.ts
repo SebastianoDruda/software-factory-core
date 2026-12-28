@@ -289,7 +289,6 @@ export class ExplorationTalks {
         situations: situationsNote(this.options.worlds.situationsOf(id)),
         ourWay: [...ownPagesNow(this.options.root ?? ""), ...memory.words],
         ...(spokenIn ? { spokenIn } : {}),
-        first: !talk.messages.some((one) => one.from === "coach"),
       },
     );
     // Not awaited here: the talk is working from this call on.

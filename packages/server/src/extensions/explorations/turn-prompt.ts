@@ -39,11 +39,13 @@ export function turnPrompt(
     situations: string;
     ourWay: string[];
     spokenIn?: string;
-    // Doodle has not answered in this exploration yet.
-    first?: boolean;
   },
 ): string {
-  const { making, notStarting, situations, ourWay, spokenIn, first } = now;
+  const { making, notStarting, situations, ourWay, spokenIn } = now;
+  // Doodle has not answered in this exploration yet.
+  const first = !store
+    .conversation(id)
+    .messages.some((one) => one.from === "kobold");
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, expert } = since;
