@@ -15,8 +15,8 @@ An interview's row now looks like Sieve's. It says what happens now, moves, and 
     Tried with a stand-in program, a short clock and a mocked clock of three hours.
 - [x] English, German and Italian, desktop and phone, and standing still with reduced motion
     The download, "sound" and missing-Whisper rows were shown with made-up data put into the page.
-- [x] Tests of the parts this touches, lint, type check and the docs check
-    The whole `verify:all` did not finish within this step's 10 minutes; Kobble runs it next.
+- [x] The failed demo tests are fixed; 26 test files around what changed pass (179 tests), as do lint, type check and format
+    One run of those files had a demo test run past its two-minute limit on a busy computer; it passed alone and in the next run.
 - [ ] A real model download (the model was already on this computer), and a real run on Linux or Windows
 - [ ] A long recording of people talking
 
@@ -28,6 +28,7 @@ An interview's row now looks like Sieve's. It says what happens now, moves, and 
 - Two recordings added while the model is missing now share one download.
 - Without Whisper or ffmpeg, the row says what to do on this computer's system.
 - Also moving now: the "Checking…" button when connecting a board, and a prototype's "Testing…" dot.
+- A fault beside this card, which made all tests fail here: `demo:case` refused a demo in a folder reached through a link (on macOS, the temporary folder). It now accepts it.
 - Learned: longer work moves, says what it does now and how far it is; never a still line (written into the UI docs).
 
 ## Still shows only still words, left as it is
