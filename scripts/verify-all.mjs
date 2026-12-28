@@ -6,6 +6,10 @@
 import { spawn } from "node:child_process";
 
 import { runParts } from "../packages/core/src/products/verify-parts.ts";
+import { runBehind } from "../packages/core/src/run-behind.ts";
+
+// Every part gives way to the person at the computer.
+runBehind(process.pid);
 
 // The first part ready starts first: the tests as soon as the page is built.
 const PARTS = [
