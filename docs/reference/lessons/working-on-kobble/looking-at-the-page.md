@@ -11,6 +11,11 @@
   expression: the page adds `?project=acme`, so `**/api/builder` matched
   nothing and the click reached the demo's real builder, which started a
   made-up card. Mock the switch's post too, or turn it off again.
+- **A card's sketch may be out of a test browser's reach.** The computer's
+  Chrome (159) runs a sandboxed frame in a process of its own, and
+  Playwright then finds nothing in the frame inside it, though the screen
+  shows it and a tap works. Start that browser with
+  `--disable-features=IsolateSandboxedIframes`, as the built page's check does.
 - **The Board gallery (X-6) is the explorations board's cards**, not the
   Factory board's. A change to the Factory's cards is looked at with a mocked
   read, as above ([environment](../../features/factory/copies/environment.md)).
