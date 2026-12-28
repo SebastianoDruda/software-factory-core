@@ -32,7 +32,7 @@ in line with what it built before each pull request.
   ([how, and by hand](../../../how-to/move-the-docs-by-topic.md)). The check names the new
   place of a page that still turns up in one, as from a card's branch opened
   before the upgrade
-  ([decision 1228](../../../decisions/1228-docs-folders-by-topic.md)).
+  ([decision 1229](../../../decisions/1229-docs-folders-by-topic.md)).
 - **The template** (`packages/knowledge-base/template/context/`) is what a
   new factory starts with.
 - **The checks** (`packages/knowledge-base/src/`): links and anchors, paths
