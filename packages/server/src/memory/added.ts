@@ -5,8 +5,9 @@ import { type Files, MEMORY_PATH, put, README_PATH, textOf } from "./files.ts";
 
 export type Added = { path: string; line: string; was?: string };
 
-// The most Kobble says after one turn.
-const MOST = 3;
+// The most Kobble says after one turn: what is remembered is written once a
+// topic is settled, and all of it can be taken out.
+const MOST = 8;
 
 // A page's lines that say something: not headings, not what is in code.
 function saying(text: string): string[] {

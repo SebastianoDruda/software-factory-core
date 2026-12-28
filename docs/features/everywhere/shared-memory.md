@@ -9,8 +9,10 @@ subject each, which people and agents read, change and add to. It starts with
 `taste/` (how people like things decided), `facts/` (what is true), `rules/`
 (what must always hold) and a `README.md` that says what goes where. A new
 subject is a new file or folder; Kobble needs no change to find it. The
-product's design pages (`design` in `factory.json`) are part of it and stay
-where they are.
+product's design pages are part of it and stay where they are: the pages
+`design` in `factory.json` names, and the other pages in the folders they stand
+in (the pages of the parts). A named page in `docs/` itself, or in a general
+folder such as `docs/built/`, counts alone (`designOf`).
 
 ## How a line is written
 
@@ -49,16 +51,21 @@ the project (`writable` in `claude.ts`, held by `write-guard.ts`). A file
 such a session writes empty is removed.
 
 Right after a write the same hook tells the agent to say it (Claude Code only;
-not Doodle, whose writes Kobble shows itself). Doodle also gets a short
-reminder with every message: Kobble shows a small note for what it wrote, so it
-does not say it; only a rule for everybody is asked, after the open question,
-and something that goes against a line about people or the business. In the
-chat a write reads "Wrote in the shared memory".
+not Doodle, whose writes Kobble shows itself). In the chat a write reads "Wrote
+in the shared memory".
+
+How Doodle remembers stands in one page of its own,
+`packages/skills/doodle/docs/remember.md`, which the `plan` skill reads too:
+what goes where, that a decision about looks changes the design page itself
+(with its examples), and that it is written once the talk moves on. Its part
+**At every message** also goes with each message.
 
 ## How it is shared
 
 `src/memory/sync.ts`, every 15 seconds while the factory runs:
 
+- A design page is never taken away through this branch: a computer that does
+  not count it (an older Kobble) would otherwise remove it everywhere.
 - A change holds at once on this computer. A minute after the last one it is
   pushed to the branch `factory/memory`, never to main, with `[skip ci]`.
 - Another computer's changes are folded in every two minutes. Changes in
@@ -75,7 +82,9 @@ chat a write reads "Wrote in the shared memory".
 ## What stays on this computer
 
 - A file with a name Kobble knows from signals, interviews or personas, an
-  email or street address, or a key (`screen.ts`).
+  email or street address, or a key (`screen.ts`). In a design page only the
+  lines main does not have are looked at, so its own example addresses hold
+  nothing back.
 - In a public project (or one Kobble cannot tell), every folder but `taste/`
   and `rules/`; and a folder the README marks `Private:`. A line
   `May be shared: facts/` in the README shares it (`sharing.ts`).
@@ -87,7 +96,9 @@ The chat says why, with Doodle's next answer.
 Each line Doodle wrote shows under its answer as one small note, "Remembered:
 …" (`added.ts`, `memory-lines.ts`, `memory-lines.tsx`). Pressed, it shows the
 line with its why and **Forget it**, which takes the line out and tells Doodle.
-A folder that stays here (asked whether it may be shared) and a file with a
+With what they'll get, the remembered lines of the talk stand together in its
+box as **What I'll remember**, each with **Forget it** (`remembered.ts`). For a
+design page Doodle then also takes out the examples it added. A folder that stays here (asked whether it may be shared) and a file with a
 name or a key show there too. What was carried over from private notes, or
 changed on two computers, is only for information: it stands in Doodle's panel
 (`memory-panel.tsx`). A line waits until there is an answer to stand under.

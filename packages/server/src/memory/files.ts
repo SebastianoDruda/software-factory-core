@@ -32,6 +32,10 @@ export type Files = Map<string, string>;
 // The most a file may hold: far more than one read in one go.
 const MOST_BYTES = 100_000;
 
+// Whether a path is the memory's own; else a design page or a lesson.
+export const isMemory = (path: string): boolean =>
+  path.startsWith(`${MEMORY_PATH}/`);
+
 export const hasMemory = (project: string): boolean =>
   existsSync(join(project, MEMORY_PATH));
 

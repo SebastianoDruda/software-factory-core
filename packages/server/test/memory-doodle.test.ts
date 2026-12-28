@@ -55,6 +55,15 @@ test("Doodle is told to ask which is right before writing against a fact", async
   assert.match(told, /leave that line until they answer/);
 });
 
+test("Doodle is told to write once it is settled, from its own page", async () => {
+  const told = await toldDoodle(true);
+  const each = told.slice(
+    told.indexOf("(The shared memory, at every message:"),
+  );
+  assert.match(each, /Write it once it is settled/);
+  assert.doesNotMatch(each, /write it first/i);
+});
+
 test("without a memory Doodle is told nothing about one", async () => {
   assert.doesNotMatch(await toldDoodle(false), /shared memory/);
 });

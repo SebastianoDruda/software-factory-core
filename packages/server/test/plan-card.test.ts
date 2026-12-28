@@ -22,6 +22,7 @@ import {
   personsLines,
   planNow,
   quoted,
+  renewed,
   savePlan,
   textOfLines,
   unanswered,
@@ -30,12 +31,12 @@ import { personWrotePlan } from "../src/extensions/explorations/talk-card.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 test("new words go to their part, the three parts stay in order, and a passage is replaced", () => {
-  let plan = changed("", { part: "behind", text: "A check every minute." });
-  plan = changed(plan, { part: "does", text: "Says when to pick up." });
-  plan = changed(plan, { part: "does", text: "Once a day." });
+  let plan = changed("", { part: "tech", text: "A check every minute." });
+  plan = changed(plan, { part: "product", text: "Says when to pick up." });
+  plan = changed(plan, { part: "product", text: "Once a day." });
   assert.equal(
     plan,
-    "## What it does\n\nSays when to pick up.\n\nOnce a day.\n\n## What happens behind the scenes\n\nA check every minute.",
+    "## Product\n\nSays when to pick up.\n\nOnce a day.\n\n## Tech\n\nA check every minute.",
   );
   assert.match(
     changed(plan, { find: "Once a day.", text: "Twice a day." }),
@@ -48,6 +49,38 @@ test("new words go to their part, the three parts stay in order, and a passage i
   assert.throws(() => changed(plan, { find: "Nowhere", text: "x" }), /once/);
   assert.throws(() => changed(plan, { find: "a", text: "x" }), /once/);
   assert.throws(() => changed(plan, { text: "x" }), /which part/);
+});
+
+const BOLT =
+  "<details><summary>The same, exact, for Bolt</summary>\n\nAt nine.\n\n</details>";
+
+test("the text for Bolt stays at the end of the plan, also when a part is made after it", () => {
+  let plan = changed("", { part: "tech", text: "A check every minute." });
+  plan = changed(plan, { part: "uiux", text: BOLT });
+  plan = changed(plan, { part: "uiux", text: "A grey button." });
+  plan = changed(plan, { part: "product", text: "Says when." });
+  assert.equal(
+    plan,
+    `## Product\n\nSays when.\n\n## Tech\n\nA check every minute.\n\n## UI/UX\n\nA grey button.\n\n${BOLT}`,
+  );
+});
+
+test("a plan with the headings of before reads under today's, and a change lands in the right part", async () => {
+  const before = `## What it does\n\nReminds.\n\n## What people see\n\nA button.\n\n## What happens behind the scenes\n\nA check.\n\n${BOLT}\n\n## What must be true\n\nIt reminds.`;
+  const now = `## Product\n\nReminds.\n\n## Tech\n\nA check.\n\n## UI/UX\n\nA button.\n\n## What must be true\n\nIt reminds.\n\n${BOLT}`;
+  assert.equal(renewed(before), now);
+  assert.equal(renewed(now), now);
+  assert.match(
+    changed(before, { part: "tech", text: "Every minute." }),
+    /## Tech\n\nA check\.\n\nEvery minute\.\n\n## UI\/UX/,
+  );
+  const factory = await explorationsFactory();
+  try {
+    savePlan(factory.store, "X-1", before, "kobold");
+    assert.equal(planNow(factory.store, "X-1"), now);
+  } finally {
+    await factory.close();
+  }
 });
 
 test("what somebody said is never taken over word for word", () => {
@@ -73,14 +106,14 @@ test("a person's words are theirs, every version is kept, and old lines become t
       tech: [{ id: "l-2", text: "A new table", agreed: false }],
     };
     store.saveCard("X-1", lines);
-    assert.equal(planNow(store, "X-1"), "## What it does\n\n- A reminder");
+    assert.equal(planNow(store, "X-1"), "## Product\n\n- A reminder");
     assert.equal(textOfLines(lines), planNow(store, "X-1"));
     assert.deepEqual(unanswered(lines), ["A new table"]);
 
     personWrotePlan(
       store,
       "X-1",
-      "## What it does\n\n- A reminder\n\nNever on Sundays.",
+      "## Product\n\n- A reminder\n\nNever on Sundays.",
     );
     savePlan(store, "X-1", `${planNow(store, "X-1")}\n\nAt nine.`, "kobold");
     const history = store.card("X-1")?.history ?? [];
@@ -111,7 +144,7 @@ const board = { things: [choice], links: [] } as unknown as Board;
 test("sent, the plan is the spec: its words, its pictures, the estimate and the parts", () => {
   const card = withEstimate(NO_PLAN_CARD, { low: 40, high: 70, like: [63] });
   const spec = planSpec(
-    "## What people see\n\n![The list](card:card-2)",
+    "## UI/UX\n\n![The list](card:card-2)",
     card,
     board,
     new Map([["card-2", { file: "a.png", link: "pictures/a.png" }]]),
@@ -178,7 +211,7 @@ test("the hand-off reads the plan as written", async () => {
     savePlan(
       factory.store,
       "X-1",
-      "## What it does\n\nPay before the basket waits.",
+      "## Product\n\nPay before the basket waits.",
       "kobold",
     );
     const made: string[] = [];
