@@ -3,6 +3,7 @@
 // page about keeping the knowledge base, and the list is written once: what
 // it says after a record's link ("partly superseded by 0052") moves into the
 // record's status first, so nothing is lost. No record is renamed.
+// docs-by-topic: leave as it is (it names the old folders on purpose).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

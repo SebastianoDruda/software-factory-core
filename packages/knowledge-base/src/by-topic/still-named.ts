@@ -2,6 +2,7 @@
 // at: sentences that describe the old folders, addresses on the code host,
 // and code that builds a path from pieces. History (runs, change logs,
 // decisions, sources) says what was true then and is left alone.
+// docs-by-topic: leave as it is (it names the old folders on purpose).
 
 import { HISTORY } from "../paths.ts";
 import { OLD } from "./moves.ts";

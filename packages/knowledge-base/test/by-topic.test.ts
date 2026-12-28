@@ -129,6 +129,16 @@ test("a folder with a docs/ of its own means that one", () => {
   );
 });
 
+test("a path that goes on in the next line is left to a person", () => {
+  const css = "/* As the guide says (docs/reference/\n   ui/move.md). */";
+  const { plan } = sorted({
+    "a.css": css,
+    "docs/reference/ui/move.md": "# Move\n",
+  });
+  assert.equal(plan.texts.has("a.css"), false);
+  assert.deepEqual([...plan.named], [["a.css", [1]]]);
+});
+
 test("a project in a folder of a repository leaves links to the docs around it", () => {
   const readme =
     "[theirs](../../docs/how-to/run.md) `../docs/how-to/run.md` [ours](docs/how-to/run.md)\n";

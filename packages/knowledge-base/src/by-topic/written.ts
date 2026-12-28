@@ -31,10 +31,11 @@ const WRITTEN = new RegExp(
   "g",
 );
 
-// After `reference/`, a pattern or a gap to fill in: that folder's pages go
-// to more than one new folder, so nobody can say which is meant.
+// After `reference/`, a pattern, a gap to fill in or the end of the line,
+// where the path may go on below: that folder's pages go to more than one new
+// folder, so nobody can say which is meant.
 const isOpen = (path: string, next: string): boolean =>
-  /^reference\/?$/.test(path) && /^(?:[*{<$…]|\.\.\.)/.test(next);
+  /^reference\/?$/.test(path) && /^(?:[*{<$…\n]|\.\.\.)/.test(next);
 
 export function writtenEdits(repo: Repo, page: Page, text: string): Edit[] {
   return [...text.matchAll(WRITTEN)].flatMap((found) => {

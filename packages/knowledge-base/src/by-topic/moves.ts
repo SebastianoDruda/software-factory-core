@@ -2,6 +2,7 @@
 // by topic. `newPlace` (layout.ts) says it for one path; here for all of
 // them, with what to do when two want the same place: indexes are brought
 // together, any other file gets a name of its own. Paths are inside docs/.
+// docs-by-topic: leave as it is (it names the old folders on purpose).
 
 import { posix } from "node:path";
 
