@@ -12,7 +12,8 @@ right after, as the [quick check](../build-line.md#quick-check):
 
 - `software-factory verify --near` picks the test files that import a changed
   file (also through a file that passes it on, for what they use), else those one import
-  further, and the changed tests. It runs them with each product's `testFile`
+  further, those that name a changed file or its folder by its path, in other
+  products too, and the changed tests. It runs them with each product's `testFile`
   command (or its package's `test` script), then the types, and lint and
   format of the changed files alone: linting a whole project takes minutes.
   Lint of single files works with ESLint, or with a `lint:files` script in
