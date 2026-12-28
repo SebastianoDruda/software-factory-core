@@ -72,6 +72,8 @@ const newSchema = z.object({
   persona: z.string().optional(),
   // A Backlog issue of the board it starts from.
   issue: z.number().int().positive().optional(),
+  // The card Sieve found about the same.
+  foundCard: z.number().int().positive().optional(),
 });
 
 // New exploration: a team idea, no signal needed; it is explored at once.
@@ -86,7 +88,7 @@ export function newExploration(
   const parsed = newSchema.safeParse(body);
   if (!parsed.success)
     throw new Refused(parsed.error.issues.map((i) => i.message).join(" "));
-  const { title, idea, persona, issue } = parsed.data;
+  const { title, idea, persona, issue, foundCard } = parsed.data;
   if (persona && !personas?.get(persona))
     throw new Refused(`There is no persona “${persona}”.`);
   const taken = issue
@@ -105,6 +107,7 @@ export function newExploration(
     created: now.toISOString(),
     work: null,
     ...(issue ? { issue } : {}),
+    ...(foundCard ? { foundCard } : {}),
   });
 }
 

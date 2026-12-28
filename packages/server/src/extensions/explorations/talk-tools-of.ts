@@ -6,7 +6,6 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
-import { renameExploration } from "./actions.ts";
 import { appKey, runAppTool } from "./run-app-acts.ts";
 import { parkIdea } from "./parking.ts";
 import type { Act } from "./board-acts.ts";
@@ -21,6 +20,8 @@ import type { Makers } from "./makers.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 import { expertWhen } from "./expert-prompt.ts";
 import { drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
+import { teamCards, type TeamCardsSources } from "./team-cards.ts";
+import { explorationOf, renameExploration } from "./actions.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 
 // What the tools of an exploration's turn are made of.
@@ -32,7 +33,8 @@ export type ToolsOn = {
     worlds: ExplorationWorlds;
     lookAtBoard?: LookAtBoard;
     onChange: () => void;
-  } & CardSources;
+  } & CardSources &
+    TeamCardsSources;
   talk: Talk;
   asking: Asking;
   expert: ExpertInChat;
@@ -90,6 +92,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       (exploration) => on.makers().drop(exploration),
     ),
     addIdea: (idea) => parkIdea(options, idea),
+    teamCards: teamCards(options, () => explorationOf(options.store(), id)),
     expertWhen: expertWhen(options.root ?? ""),
     askExpert: (asked) => expert.call(id, asked),
     ask: async (asked) => {

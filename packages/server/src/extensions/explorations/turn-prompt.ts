@@ -46,6 +46,10 @@ export function turnPrompt(
   },
 ): string {
   const { making, notStarting, situations, ourWay, spokenIn } = now;
+  // Doodle has not answered in this exploration yet.
+  const first = !store
+    .conversation(id)
+    .messages.some((one) => one.from === "kobold");
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, expert, open } = since;
@@ -62,6 +66,7 @@ export function turnPrompt(
     boardText(exploration, store.board(id)),
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
+    ...(first ? foundCard(exploration.foundCard) : []),
     `(${planReading(store, id)})`,
     ...(open ? [stillOpen(open)] : []),
     ...ourWay,
@@ -69,6 +74,16 @@ export function turnPrompt(
     KEEP_UP,
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
+}
+
+// The card Sieve found about the same, when the exploration came from
+// Signals: Sieve can be wrong, and the card may be done by now.
+function foundCard(number: number | undefined): string[] {
+  return number
+    ? [
+        `(Sieve found a card about the same: #${String(number)}. Read it with team_cards, and name it in this answer if it still holds.)`,
+      ]
+    : [];
 }
 
 // What an agent cannot know by itself, and Codex leaves undone without it.
