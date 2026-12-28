@@ -33,6 +33,8 @@ import {
 } from "../owner/running.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
+import { cardCommand } from "../cards/command.ts";
+import { withCardDoor } from "../cards/door.ts";
 import { withMemory } from "../memory/agents.ts";
 import { playwrightBrowser } from "../kobble/browser.ts";
 import { type ExtensionModule, setupsOf } from "../plugs/extension.ts";
@@ -165,7 +167,11 @@ export async function startWith(
   const claude = withMemory(
     options.claude ?? new WarmClaude(process.env.CLAUDE_PATH ?? "claude"),
   );
-  const codex = withMemory(options.codex ?? new Codex());
+  // A Codex builder reads and files cards through Kobble (cards/door.ts).
+  const codex = withCardDoor(
+    withMemory(options.codex ?? new Codex()),
+    (args, cwd, out) => cardCommand(args, modules, cwd, out),
+  );
   const opened = openSession(options, modules, claude, codex);
   if (!opened.ok) return opened;
   const { session } = opened;

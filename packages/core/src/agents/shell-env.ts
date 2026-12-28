@@ -1,0 +1,86 @@
+// What keeps a shell's commands from signing in and pushing, and what they
+// are started with: for a shell of its own (own-shell.ts) and every other
+// shell of Codex's (codex-limits.ts).
+
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+import { kobbleHome } from "../projects/home.ts";
+
+// The test accounts' keys: Kobble's usual home folder too, where this
+// server's is another one.
+export const trialKeys = (home: string): string[] => [
+  ...new Set([
+    join(kobbleHome(), "trying"),
+    join(home, ".software-factory", "trying"),
+  ]),
+];
+
+// What signs in: to GitHub, over SSH, anywhere a push could go.
+export const signIns = (home: string): string[] => [
+  join(home, ".ssh"),
+  join(home, ".gnupg"),
+  join(home, ".config", "gh"),
+  join(home, ".git-credentials"),
+  join(home, ".config", "git", "credentials"),
+  join(home, ".netrc"),
+  // An SSH agent listening outside /run and /tmp, which are gone anyway.
+  ...[process.env.SSH_AUTH_SOCK ?? ""].filter(
+    (path) => path && !/^\/(run|tmp)\//.test(path),
+  ),
+];
+
+// A push over the network goes nowhere and nothing signs in, also from a
+// script. A push to a folder on this computer stays, as a project's own
+// tests make them.
+export function noPushEnv(): Record<string, string> {
+  const nowhere = "url.kobble-never-pushes://.pushInsteadOf";
+  const git = [
+    ["credential.helper", ""],
+    // Git's own tidying rewrites what belongs to the project.
+    ["maintenance.auto", "false"],
+    ["gc.auto", "0"],
+    [nowhere, "https://"],
+    [nowhere, "http://"],
+    [nowhere, "ssh://"],
+    [nowhere, "git@"],
+  ];
+  return {
+    DBUS_SESSION_BUS_ADDRESS: "",
+    GH_TOKEN: "kobble-may-not",
+    GITHUB_TOKEN: "kobble-may-not",
+    SSH_AUTH_SOCK: "",
+    GIT_TERMINAL_PROMPT: "0",
+    GIT_CONFIG_COUNT: String(git.length),
+    ...Object.fromEntries(
+      git.flatMap(([key = "", value = ""], at) => [
+        [`GIT_CONFIG_KEY_${String(at)}`, key],
+        [`GIT_CONFIG_VALUE_${String(at)}`, value],
+      ]),
+    ),
+  };
+}
+
+// Package caches of an agent's own: what it fills there is run by nobody
+// else.
+export function cacheEnv(
+  cache: string,
+  project: string,
+): Record<string, string> {
+  // The browsers already installed are used where they are.
+  const browsers = join(homedir(), ".cache", "ms-playwright");
+  return {
+    XDG_CACHE_HOME: cache,
+    npm_config_cache: join(cache, "npm"),
+    // npm warns about pnpm's setting, so only a project with pnpm gets it.
+    ...(existsSync(join(project, "pnpm-lock.yaml"))
+      ? { npm_config_store_dir: join(cache, "pnpm") }
+      : {}),
+    YARN_CACHE_FOLDER: join(cache, "yarn"),
+    CARGO_HOME: join(cache, "cargo"),
+    ...(existsSync(browsers) && !process.env.PLAYWRIGHT_BROWSERS_PATH
+      ? { PLAYWRIGHT_BROWSERS_PATH: browsers }
+      : {}),
+  };
+}

@@ -26,6 +26,7 @@ export const LOG_WORDS = {
   "card.gave-up": "Card given up",
   "agent.begun": "Agent session begun",
   "agent.ended": "Agent session ended",
+  "agent.card-failed": "Card command of a builder failed",
   "merge.asked": "Merge asked",
   "merge.step": "Merge step",
   "merge.ended": "Merge ended",

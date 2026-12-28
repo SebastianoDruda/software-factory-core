@@ -1,7 +1,7 @@
 // Doodle's `team_cards` tool: what is already on the team's board, so it says
 // when a card covers an idea before anybody spends time on it again. A tool
-// rather than `software-factory card list`: a Codex turn has no network. The
-// board is read fresh: the Factory's last reading is minutes old, and the card
+// rather than `software-factory card list`: Doodle's shell has no sign-in for
+// GitHub. The board is read fresh: the Factory's last reading is minutes old, and the card
 // about the same may be that new.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";

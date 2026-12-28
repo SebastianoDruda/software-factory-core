@@ -1,0 +1,50 @@
+// Which Codex thread holds which conversation of Kobble's, kept across a
+// restart.
+
+import { createHash } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+
+import { generalRoot, kobbleHome } from "../projects/home.ts";
+
+import type { RunOptions } from "./claude.ts";
+
+export function storedThread(
+  session: string,
+  env: RunOptions["env"],
+): string | undefined {
+  const path = threadFile(session, env);
+  if (!existsSync(path)) return undefined;
+  try {
+    const saved = JSON.parse(readFileSync(path, "utf8")) as {
+      threadId?: unknown;
+    };
+    return typeof saved.threadId === "string" ? saved.threadId : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function storeThread(
+  session: string,
+  threadId: string,
+  env: RunOptions["env"],
+): void {
+  const path = threadFile(session, env);
+  mkdirSync(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify({ threadId }), { mode: 0o600 });
+  renameSync(temp, path);
+}
+
+function threadFile(session: string, env: RunOptions["env"]): string {
+  const key = createHash("sha256").update(session).digest("hex");
+  const root = generalRoot(kobbleHome({ ...process.env, ...env }));
+  return join(root, "settings", "codex-sessions", `${key}.json`);
+}

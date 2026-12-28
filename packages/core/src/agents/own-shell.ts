@@ -27,6 +27,7 @@ import { GIT } from "@software-factory/knowledge-base";
 
 import { kobbleHome } from "../projects/home.ts";
 import { listProjects } from "../projects/projects.ts";
+import { cacheEnv, noPushEnv, signIns, trialKeys } from "./shell-env.ts";
 import { processesHold, processSet } from "./shell-processes.ts";
 
 export type OwnShell = {
@@ -119,7 +120,7 @@ const within = (path: string, folder: string) =>
   path === folder || path.startsWith(folder + sep);
 
 // The repository's own folder, also for a project that is itself a worktree.
-function gitFolder(project: string): string | null {
+export function gitFolder(project: string): string | null {
   const asked = spawnSync(
     GIT,
     ["-C", project, "rev-parse", "--git-common-dir"],
@@ -157,7 +158,7 @@ function gitPlaces(shell: OwnShell, git: string) {
 
 // The `.env` files git does not keep (the ones it keeps hold no secret:
 // everybody with the code has them).
-function envFiles(folder: string): string[] {
+export function envFiles(folder: string): string[] {
   const listed = spawnSync(
     GIT,
     [
@@ -204,26 +205,13 @@ const BROWSERS = [
 // in.
 function secrets(projects: string[], home: string): string[] {
   return [
-    // Kobble's usual home folder too, where this server's is another one.
-    ...new Set([
-      join(kobbleHome(), "trying"),
-      join(home, ".software-factory", "trying"),
-    ]),
+    ...trialKeys(home),
     // The other projects' too: the same Kobble answers for them.
     ...projects.flatMap(tokens),
     // The key a browser presses with, and the network's.
     join(home, ".kobble"),
     ...BROWSERS.map((folder) => join(home, folder)),
-    join(home, ".ssh"),
-    join(home, ".gnupg"),
-    join(home, ".config", "gh"),
-    join(home, ".git-credentials"),
-    join(home, ".config", "git", "credentials"),
-    join(home, ".netrc"),
-    // An SSH agent listening outside /run and /tmp, which are gone anyway.
-    ...[process.env.SSH_AUTH_SOCK ?? ""].filter(
-      (path) => path && !/^\/(run|tmp)\//.test(path),
-    ),
+    ...signIns(home),
   ];
 }
 
@@ -266,54 +254,16 @@ export function shellLimits(shell: OwnShell, home = homedir()): ShellLimits {
   };
 }
 
-// A push over the network goes nowhere and nothing signs in, also from a
-// script. A push to a folder on this computer stays, as a project's own
-// tests make them.
 export function shellEnv(shell: OwnShell, tmp: string): Record<string, string> {
-  const nowhere = "url.kobble-never-pushes://.pushInsteadOf";
-  const git = [
-    ["credential.helper", ""],
-    // Git's own tidying rewrites what belongs to the project.
-    ["maintenance.auto", "false"],
-    ["gc.auto", "0"],
-    [nowhere, "https://"],
-    [nowhere, "http://"],
-    [nowhere, "ssh://"],
-    [nowhere, "git@"],
-  ];
-  const { cache } = shellFolders(shell);
-  // The browsers already installed are used where they are.
-  const browsers = join(homedir(), ".cache", "ms-playwright");
   return {
     TMPDIR: tmp,
-    XDG_CACHE_HOME: cache,
-    npm_config_cache: join(cache, "npm"),
-    // npm warns about pnpm's setting, so only a project with pnpm gets it.
-    ...(existsSync(join(shell.project, "pnpm-lock.yaml"))
-      ? { npm_config_store_dir: join(cache, "pnpm") }
-      : {}),
-    YARN_CACHE_FOLDER: join(cache, "yarn"),
-    CARGO_HOME: join(cache, "cargo"),
-    ...(existsSync(browsers) && !process.env.PLAYWRIGHT_BROWSERS_PATH
-      ? { PLAYWRIGHT_BROWSERS_PATH: browsers }
-      : {}),
+    ...cacheEnv(shellFolders(shell).cache, shell.project),
     // Nothing of the desktop session: no windows, no session bus.
     DISPLAY: "",
     WAYLAND_DISPLAY: "",
     XAUTHORITY: "",
     XDG_RUNTIME_DIR: "",
-    DBUS_SESSION_BUS_ADDRESS: "",
-    GH_TOKEN: "kobble-may-not",
-    GITHUB_TOKEN: "kobble-may-not",
-    SSH_AUTH_SOCK: "",
-    GIT_TERMINAL_PROMPT: "0",
-    GIT_CONFIG_COUNT: String(git.length),
-    ...Object.fromEntries(
-      git.flatMap(([key = "", value = ""], at) => [
-        [`GIT_CONFIG_KEY_${String(at)}`, key],
-        [`GIT_CONFIG_VALUE_${String(at)}`, value],
-      ]),
-    ),
+    ...noPushEnv(),
     ...shell.env,
   };
 }

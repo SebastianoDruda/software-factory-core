@@ -20,6 +20,7 @@ import {
   WarmClaude,
 } from "@software-factory/core";
 
+import { askDoor, CARD_DOOR, withCardDoor } from "../src/cards/door.ts";
 import { runWatched } from "../src/extensions/signals/watched-run.ts";
 import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
@@ -326,6 +327,24 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),
   "database.started": testDatabase,
   "database.removed": testDatabase,
+  "agent.card-failed": async () => {
+    const codex: Claude = {
+      run: async (options) => {
+        const door = options.env?.[CARD_DOOR] ?? "";
+        await askDoor(door, ["list"], () => undefined);
+        return { ok: true, text: "" };
+      },
+    };
+    await withCardDoor(codex, () =>
+      Promise.reject(new Error("the board is gone")),
+    ).run({
+      cwd: home,
+      prompt: "",
+      readOnly: false,
+      codexFullAccess: true,
+      onActivity: () => undefined,
+    });
+  },
   "database.unavailable": async () => {
     await new TestDatabases({
       copy: home,

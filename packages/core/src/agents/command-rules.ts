@@ -65,7 +65,7 @@ function givenTo([name = "", ...args]: string[]): string | null {
 }
 
 // Every command of the line, those given to another shell too.
-function all(text: string, times: number | null = 1): Command[] {
+export function all(text: string, times: number | null = 1): Command[] {
   return commandsOf(text).flatMap((one) => {
     const words = program(one.words);
     const repeated =

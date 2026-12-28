@@ -39,8 +39,8 @@ already, and says so: the card's number and column, what it covers and what is
 missing, then whether to drop the exploration or go on with the rest. It never
 drops by itself. `team_cards` (`team-cards.ts`) reads the board fresh: every
 open card and the latest done ones by title, or one card in full, without the
-exploration's own. It is a tool, not `software-factory card list`, because a
-Codex turn has no network. An exploration started from Signals carries the
+exploration's own. It is a tool, not `software-factory card list`, because
+Doodle's shell has no sign-in for GitHub. An exploration started from Signals carries the
 card Sieve found (`foundCard` in `exploration.json`), told to Doodle in its
 first turn.
 
@@ -51,7 +51,8 @@ works; only a person sends or drops.
 
 ## The Expert
 
-A member of the talk, in its violet box. It reads and changes nothing, and it
+A member of the talk, in its violet box. It may try things in a copy of its own,
+with Doodle's access, changes nothing the team looks at, and it
 never posts a message with buttons of its own
 ([decision 1177](../../decisions/1177-the-expert-asks-one-question-at-a-time.md)).
 It looks:
