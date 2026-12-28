@@ -31,6 +31,7 @@ import {
 } from "./chat-pictures";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
+import { useSay } from "./use-say";
 import { TalkCall } from "./talk-call";
 
 export function ChatTab({
@@ -122,6 +123,17 @@ function TalkBox({
   const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
+  const send = useSay({
+    page,
+    words: withAbout(text, about ?? null),
+    attached,
+    pictures,
+    onSaid: () => {
+      onText("");
+      onSent();
+    },
+    onRefused,
+  });
   // While its answer is still being written, Stop stays at hand.
   if (talking)
     return (
@@ -141,24 +153,6 @@ function TalkBox({
         onRefused(messageOf(error));
       },
     );
-  const send = () => {
-    onRefused(null);
-    post("/api/kobble/explorations/say", {
-      id: page.exploration.id,
-      text: withAbout(text, about ?? null),
-      attached,
-      ...(pictures.pictures.length > 0 ? { pictures: pictures.pictures } : {}),
-    }).then(
-      () => {
-        onText("");
-        pictures.clear();
-        onSent();
-      },
-      (error: unknown) => {
-        onRefused(messageOf(error));
-      },
-    );
-  };
   return (
     <TypeBox
       box={box}

@@ -24,17 +24,20 @@ import { KeptSteps } from "./kept-steps.ts";
 import {
   changedMap,
   placed,
-  replyOf,
   plain,
   problemOf,
   ran,
+  replyOf,
+  settled,
+  takenInto,
+  toolServer,
   unmarked,
+  withNotes,
 } from "./talk-parts.ts";
 import type { TurnRights } from "./turn-rights.ts";
 
 export type { TurnRights };
 export { problemOf };
-import { COACH_HEADER } from "./setup-tools.ts";
 
 // How far a turn got, from what Claude Code reported: it starts reading what
 // it was given (0), goes on to learn how the product works when it reports
@@ -66,6 +69,10 @@ export class Talk {
   // answer, and kept after it once the turn is over.
   after: CoachMessage[] = [];
   private stopping = false;
+  // Words shown as said that a Stop kept from starting: read next turn.
+  private unread: string[] = [];
+  // The turn has begun but waits for its rights: nothing runs yet.
+  private preparing = false;
   private last: { spokenIn: string | undefined; rights: TurnRights } | null =
     null;
   private ownerChanged = false;
@@ -224,6 +231,8 @@ export class Talk {
     this.stopping = true;
     this.waiting = [];
     this.told = [];
+    // Nothing runs yet: the turn ends without starting.
+    if (this.preparing) return true;
     if (this.claude.interrupt?.(this.conversation, "A person pressed Stop"))
       return true;
     this.stopping = false;
@@ -231,11 +240,14 @@ export class Talk {
   }
 
   // One turn: the prompt, with what the owner changed and the language they
-  // spoke in, and what the turn may do. True when the coach answered.
+  // spoke in, and what the turn may do. True when the coach answered. It is
+  // working from the call on, also while the rights are still being got
+  // ready (a promise): words said then go with this turn, and never start a
+  // second one, which would close the first.
   async answer(
     text: string,
     spokenIn: string | undefined,
-    rights: TurnRights,
+    rights: TurnRights | Promise<TurnRights>,
   ): Promise<boolean> {
     // What waited for this turn is answered in it.
     this.messages = this.messages.map(unmarked);
@@ -245,12 +257,38 @@ export class Talk {
     this.problem = null;
     this.step = 0;
     this.kept?.start();
-    this.last = { spokenIn, rights };
     this.changed();
-    const result = await ran(this.claude, this.turn(text, spokenIn, rights));
+    const result = await this.run(text, spokenIn, rights);
     this.ended(result);
     this.answerWaiting();
     return result.ok;
+  }
+
+  private async run(
+    text: string,
+    spokenIn: string | undefined,
+    rights: TurnRights | Promise<TurnRights>,
+  ): Promise<ClaudeResult> {
+    // Rights at hand start the turn at once, so it can be told and stopped.
+    let given: TurnRights;
+    if (rights instanceof Promise) {
+      this.preparing = true;
+      given = await rights;
+      this.preparing = false;
+      // Stop was pressed before anything started.
+      if (this.stopping) {
+        if (this.messages.at(-1)?.from === "owner") this.unread.push(text);
+        return { ok: false, text: "" };
+      }
+    } else given = rights;
+    this.last = { spokenIn, rights: given };
+    // What was said while getting ready goes with this turn.
+    const said = [...this.unread.splice(0), text, ...this.waiting.splice(0)];
+    this.messages = this.messages.map(unmarked);
+    return await ran(
+      this.claude,
+      this.turn(said.join("\n\n"), spokenIn, given),
+    );
   }
 
   // A turn over: its answer kept (or, stopped, what it wrote so far), or
@@ -265,7 +303,10 @@ export class Talk {
     const reply = this.finish(replyOf(result, stopped, soFar, this.kept));
     if (reply)
       this.messages = placed(this.messages, { from: "coach", text: reply });
-    this.settleWaiting(stopped);
+    // Words told that it never reported taking in were answered in its result,
+    // without a word of when.
+    this.messages = settled(this.messages, this.told, stopped);
+    this.told = [];
     this.messages = [...this.messages, ...this.after];
     this.after = [];
     if (!result.ok && !stopped)
@@ -276,17 +317,6 @@ export class Talk {
     this.changed();
   }
 
-  // The owner's words told to Claude Code that it never reported taking in
-  // were answered in its result, without a word of when; stopped, nothing
-  // said meanwhile is answered. Neither waits any more.
-  private settleWaiting(stopped: boolean): void {
-    const told = new Set<CoachMessage | null>(this.told);
-    this.messages = this.messages.map((m) =>
-      told.has(m) || stopped ? unmarked(m) : m,
-    );
-    this.told = [];
-  }
-
   // Claude Code took in the first `count` of the words told: what the coach
   // wrote before is its answer so far, then the words, then what follows.
   private takenIn(count: number): void {
@@ -295,11 +325,7 @@ export class Talk {
       .filter((one): one is CoachMessage => one !== null);
     if (taken.length === 0) return;
     const before = this.soFar().trim();
-    this.messages = placed(
-      this.messages.filter((m) => !taken.includes(m)),
-      ...(before ? [{ from: "coach" as const, text: before }] : []),
-      ...taken.map(unmarked),
-    );
+    this.messages = takenInto(this.messages, taken, before);
     this.writing = "";
     this.kept?.start();
     this.changed();
@@ -333,22 +359,11 @@ export class Talk {
     spokenIn: string | undefined,
     rights: TurnRights,
   ): RunOptions {
-    const notes = [
-      ...(this.wasStopped
-        ? [
-            "I stopped your last answer partway; it ends where you were cut off.",
-          ]
-        : []),
-      ...(this.ownerChanged
-        ? ["I changed the canvas myself; look at it."]
-        : []),
-      ...(spokenIn
-        ? [
-            `Said out loud, in ${spokenIn}: answer in ${spokenIn}, for being read aloud.`,
-          ]
-        : []),
-    ];
-    const prompt = notes.length > 0 ? `${text}\n\n(${notes.join(" ")})` : text;
+    const prompt = withNotes(text, {
+      stopped: this.wasStopped,
+      ownerChanged: this.ownerChanged,
+      spokenIn,
+    });
     this.ownerChanged = false;
     this.wasStopped = false;
     return {
@@ -357,16 +372,7 @@ export class Talk {
       prompt,
       ...rights,
       session: { id: this.conversation, resume: this.started },
-      // A talk without tools of its own (the support kobold) has no server.
-      ...(this.toolsUrl
-        ? {
-            mcp: {
-              name: "setup",
-              url: this.toolsUrl,
-              headers: { [COACH_HEADER]: this.token },
-            },
-          }
-        : {}),
+      ...toolServer(this.toolsUrl, this.token),
       onText: (reply: string) => {
         this.writing = this.kept?.wrote(reply) ?? reply;
         this.changed();

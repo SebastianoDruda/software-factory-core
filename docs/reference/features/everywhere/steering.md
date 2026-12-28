@@ -21,6 +21,12 @@ The words steer the answer being written, and the chat shows where:
    turn's result: the mark goes when the turn ends. **Stop** takes the marks
    off and answers nothing said meanwhile.
 
+A turn that is still getting ready (Doodle's waits for its browser) already
+counts as answering: words said then are part of that turn, so they never start
+a second one, and **Stop** ends it before it starts; what was said stays in the
+chat, and is read with the next message. In an exploration's chat, a
+second press of Send before the words have arrived is ignored.
+
 The Expert has no turn of its own to steer: words in an exploration's chat go
 to Doodle, and what the Expert finds meanwhile still comes.
 
@@ -37,6 +43,6 @@ to Doodle, and what the Expert finds meanwhile still comes.
 
 Checked: Claude Code's reports of taking words in, for both ways it does
 (`warm-taken-in.test.ts`); the split, the marks, the order, with steps and
-with none, and Stop (`talk-controls.test.ts`). Not checked against a real
+with none, Stop, and a turn still getting ready (`talk-controls.test.ts`). Not checked against a real
 Claude Code: its exact moment of taking words in; the point is the next message
 it starts, which is where it sees them.
