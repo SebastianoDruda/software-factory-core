@@ -24,6 +24,10 @@ other parts are named with the file, to open when the talk needs one
 [one circle](sketch-notes.md) on what is new; what could go wrong is said in
 the talk.
 
+Drawings are for finding the way and for what happens behind the scenes. Once
+the way is clear and a screen people already have changes, or it depends on how
+good an AI's answers are, Doodle shows the running app instead of drawing again.
+
 Doodle's tools: `card`, `arrange` (arrows, put away, bring back),
 `look`, `ask`, `write_plan`, `run_app`, `call_expert`, `park` (another idea
 as a signal), `send` and `drop`. It reads the product, searches

@@ -27,5 +27,5 @@ How to draw is in Doodle's guide, with examples in `doodle/cards/` (each says in
 
 ## When a drawing is not enough
 
-To try something out by hand, or to see what an AI really answers, make a prototype in the real app ([`prototype`](../prototype/SKILL.md)), only when they want it.
-It runs on the computer: for somebody on a phone, put pictures of it on the page, step by step, and say that clicking through it has to wait until they are at the computer.
+Doodle's guide says when the running app comes next. Then make no drawing: offer, in one question, a prototype in the real app ([`prototype`](../prototype/SKILL.md)), which needs a card in the backlog and a copy.
+It runs on the computer: for somebody on a phone, put pictures of it into the file, step by step, and say that clicking through it has to wait until they are at the computer.

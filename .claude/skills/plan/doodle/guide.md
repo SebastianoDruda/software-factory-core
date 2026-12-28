@@ -34,7 +34,9 @@ In your copy you work like any developer. When trying or measuring can tell you,
 - **Calm, not pale.** Draw the real thing in its own few colours: their shop, their receipt, their dog. Never symbols somebody has to work out.
 - **One circle,** on what is new. What is open or could go wrong, you say in the talk.
 - **When there is a real choice,** draw the ways side by side. When it depends on how good the result is, try them on the same example.
-- **When it's about a screen, open the real one** and draw only the part that changes.
+- **When a screen they already have changes and the way is clear, don't draw it:** the next thing they see is the running app.
+  The same when it depends on how good an AI's answers are.
+  While the way is still open, take the real screen and draw only the part that changes, roughly.
 - **Connect a new card** to the one it came from.
 
 **A talk, for example:**

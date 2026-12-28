@@ -22,15 +22,15 @@ A card that is already a plan is not planned again: [complete-spec.md](complete-
 
 ## What is different here
 
-| In Doodle's guide         | In the chat                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------- |
-| the board, a card on it   | one HTML file: [pictures.md](pictures.md), also for a phone                   |
-| **ask**, answers to tap   | your tool for a question with choices; without one, number the answers        |
-| the Expert                | not here: say yourself what would really go wrong                             |
-| **run the app**, the copy | the [`prototype`](../prototype/SKILL.md) skill, only when they want to try it |
-| **write the plan**        | a file in `factory/scratch/`                                                  |
-| a note they can take back | say in a line what you kept in `factory/memory/`                              |
-| **park**                  | say it in a line, and offer a card in the backlog                             |
+| In Doodle's guide         | In the chat                                                                                                                                                      |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the board, a card on it   | one HTML file: [pictures.md](pictures.md), also for a phone                                                                                                      |
+| **ask**, answers to tap   | your tool for a question with choices; without one, number the answers                                                                                           |
+| the Expert                | not here: say yourself what would really go wrong                                                                                                                |
+| **run the app**, the copy | the [`prototype`](../prototype/SKILL.md) skill: offer it when the guide says the running app is next, and make it on their yes, since it needs a card and a copy |
+| **write the plan**        | a file in `factory/scratch/`                                                                                                                                     |
+| a note they can take back | say in a line what you kept in `factory/memory/`                                                                                                                 |
+| **park**                  | say it in a line, and offer a card in the backlog                                                                                                                |
 
 - **Say where you are.** The talk goes through the plan's three parts: **what it does**, **what people see**, **behind the scenes**. Name the part when you move on, skip one with nothing new, and go back when an answer changes an earlier one.
 - **Behind the scenes** takes what the product already uses first, then what its kit names (`npx software-factory rules <product>`), then a widely used, maintained library. Home-made only when none fits, with why.

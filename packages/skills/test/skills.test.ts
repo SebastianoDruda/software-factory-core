@@ -149,7 +149,8 @@ test("plan is Doodle's talk in a chat, in the plan's three parts, and only a yes
     plan,
     /\*\*what it does\*\*, \*\*what people see\*\*, \*\*behind the scenes\*\*/,
   );
-  assert.match(plan, /the Expert \| not here/);
+  assert.match(plan, /the Expert +\| not here/);
+  assert.match(plan, /make it on their yes/);
   assert.match(plan, /Only on their yes to that question/);
   assert.match(plan, /"You decide" or "whatever you think" is not that yes/);
   assert.match(plan, /The builder sees neither the chat nor the pictures/);
