@@ -7,7 +7,7 @@
 - The talk shows the step "Looked at the team's cards", in English, Italian and German.
 
 ![From Signals: the covering card is named first](issue-1197-signal.png)
-![Covered in full, tried on the merged code](issue-1197-full.png)
+![Covered in full](issue-1197-full.png)
 ![Partly covered, with a near card in passing](issue-1197-partly.png)
 ![Somebody says there is already a ticket](issue-1197-said-later.png)
 
@@ -29,18 +29,15 @@
 
 **What I'm unsure about**
 
-- Main has since changed how Doodle talks (#1202 and #1177). On the merged code I repeated the full and the partly covered case with the real AI: both named the card with its column, what was missing, and a near card in passing. The other ticks are from before the merges.
+- Main has changed how Doodle talks since the card was started (#1202 and #1177). After bringing those in, I repeated the full and the partly covered case with the real AI: both named the card with its column, what was missing, and a near card in passing. The other ticks are from before. The newest main (Kobble 0.16.12, moved docs) came in after that; the real AI was not run again.
 - The AI varies. The column, as in "#48 (To do)", was often left out until the last wording. One run said "on your board" with no number. The last full, partial and signal runs gave number and column.
 - A finished card (named only when it did exactly this) was not tried.
 - One first turn stopped with "The conversation was closed", with many talks running at once. "Try again" worked. I did not find the cause.
 - A team with its own `factory/doodle/SKILL.md` gets the tool but not the new lines.
 - An older Kobble refuses an `exploration.json` that holds the new field `foundCard`.
 
-**Checks:** the full check passed before the last two merges; since then the tests near the change, types and lint pass. The first run before the pull request found, and this round fixed:
+**Checks on the newest main:** types, lint, the docs checks, the tests near the change and the built page's check pass. All tests run next. The full run last passed before the last three merges.
 
-- The new tool had no icon of its own on Doodle's panel.
-- One code file was a line too long after main was brought in.
-- Not from this card: the built page's check failed, on main too. This computer's Chrome (159) keeps sandboxed frames in a process of their own, which the check could not reach into. A real tap on the card worked. The check now switches that off in its test browser, and checks the same things as before.
-- Not from this card: on a Mac, `demo:case` refused a demo kept in a temporary folder, because of a linked folder. It now compares the real paths.
+Two faults I had fixed on the way (the built page's check with Chrome 159, and `demo:case` behind a linked folder) were fixed on main meanwhile, so the card now takes main's version.
 
 **Left in the demo project:** made-up card #921 and explorations X-7 and X-8. The builder was not switched on, and the real AI is switched off again. The made-up board stood in for GitHub.
