@@ -54,6 +54,12 @@ After three rounds of fixing that stay red, the card waits in Backlog, marked
 **Stuck**. The work is saved, but the branch is not pushed. Move the card to
 **To do** to let the factory try again.
 
+## When a check gets heavy
+
+Green tests that take clearly more memory or processor time than before go to
+Bolt once, to make them lighter
+([what a check costs](check-costs.md)).
+
 ## When the checks run again after a fix
 
 Only what needs it runs again:

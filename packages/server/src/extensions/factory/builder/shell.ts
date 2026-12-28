@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import { runBehind, sharedWorkers } from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
+import { costOf } from "../../../program-costs.ts";
 import type { Shell } from "./checks.ts";
 
 const HOUR = 60 * 60_000;
@@ -44,6 +45,7 @@ export function shellWithin(limitMs: number): Shell {
         },
       });
       runBehind(child.pid);
+      const costSoFar = costOf(child.pid);
       let output = "";
       let ended = false;
       let forced: NodeJS.Timeout | undefined;
@@ -64,7 +66,8 @@ export function shellWithin(limitMs: number): Shell {
         clearTimeout(forced);
         child.stdout.destroy();
         child.stderr.destroy();
-        resolve({ ok, output: output + more });
+        const cost = costSoFar();
+        resolve({ ok, output: output + more, ...(cost ? { cost } : {}) });
       };
       const collect = (chunk: Buffer) => {
         output += chunk.toString();

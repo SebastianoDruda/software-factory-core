@@ -12,6 +12,7 @@ import { relative, resolve, sep } from "node:path";
 import type { Cards } from "../../../cards/cards.ts";
 import { reportOf } from "./check-report.ts";
 import type { CheckOutcome, CheckResult, Shell } from "./checks.ts";
+import { fileOnce } from "./file-once.ts";
 import { realShell } from "./shell.ts";
 import { readFailures, type FailedTest } from "./test-marks.ts";
 
@@ -107,25 +108,12 @@ async function tellOnce(
   const what = test.name ? `${test.name} (${test.file})` : test.file;
   const title = `Unreliable test: ${what}`.slice(0, 200);
   onActivity(`It passed alone, so the card goes on: ${what}`);
-  try {
-    const known = (await cards.list()).some(
-      (one) => one.title === title && !one.closed,
-    );
-    if (known) return;
-    const named = test.name ? `: ${test.name}` : "";
-    const who = card === undefined ? "a card" : `card #${String(card)}`;
-    await cards.create(
-      title,
-      [
-        `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
-        `\`${test.file}\`${named}`,
-        "Make it pass every time.",
-      ].join("\n\n"),
-      "backlog",
-    );
-  } catch (error) {
-    onActivity(
-      `The card "${title}" could not be filed: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
+  const named = test.name ? `: ${test.name}` : "";
+  const who = card === undefined ? "a card" : `card #${String(card)}`;
+  const text = [
+    `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
+    `\`${test.file}\`${named}`,
+    "Make it pass every time.",
+  ].join("\n\n");
+  await fileOnce(cards, { title, text, stage: "backlog" }, onActivity);
 }

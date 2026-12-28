@@ -33,3 +33,5 @@
 - [The tests near a change, and the computer's cores](near-tests-and-cores.md):
   which tests does Bolt run while building, and how are the cores shared between
   everything that tests?
+- [What a check costs the computer](check-costs.md): how does the factory notice
+  a check that takes too much memory or processor time, and who repairs it?
