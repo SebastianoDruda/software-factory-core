@@ -48,6 +48,10 @@ The card and its panel say why and until when.
 | A program still runs in the card's old folder | this card  | every 10 minutes                                              |
 | Something went wrong: Kobble tries again      | this card  | after 1 minute, then 5                                        |
 
+From Claude Code's first try that gets no answer, the card says "Claude could
+not be reached: trying again" beside Bolt. It pauses only once the tries are
+used up.
+
 A comment on the card ends its own pause. **Carry on now**, on a building card
 that waits, also ends the wait every card shares. If the limit is still there,
 the card pauses again with a new time.

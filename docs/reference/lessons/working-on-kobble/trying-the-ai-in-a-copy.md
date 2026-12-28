@@ -6,6 +6,11 @@
 
 - **Switch the AI on first** ([closed copies](../../features/factory/copies/closed-copies.md#the-ai)):
   create `factory/scratch/real-ai` in the copy and restart the server.
+- **A change to the guard is not what the copy's products load.** They load
+  the guard of the Kobble that starts them (`NODE_OPTIONS`), the installed
+  one, not the copy's. To try a changed `guard.ts`, run the chain of programs
+  yourself with `NODE_OPTIONS` pointing at the copy's file
+  ([card 1186](../../../../factory/runs/issue-1186.md)).
 - **The demo's Doodle is then the real one.** The copy's server uses the computer's
   own signed-in `claude` (`WarmClaude`, started with `CLAUDE_PATH` or `claude`;
   the launcher passes the environment on), so a message gets a real answer

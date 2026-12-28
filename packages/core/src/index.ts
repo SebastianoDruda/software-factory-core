@@ -144,6 +144,7 @@ export {
 } from "./settings/setting-groups.ts";
 export * from "./agents/claude.ts";
 export {
+  CLAUDE_UNREACHABLE,
   describeEvent,
   formatDuration,
   TOOL_FAILED,

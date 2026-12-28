@@ -83,7 +83,10 @@ refuses it. What would have been sent is on `/api/outside`.
 - **The AI switch** is the file `factory/scratch/real-ai` in the copy, read when
   a program starts. Switched off, `ANTHROPIC_BASE_URL` and `OPENAI_BASE_URL`
   point nowhere (an address on this computer stays), which also stops an AI
-  program that is not Node. Removing the copy removes the switch.
+  program that is not Node. What the start starts keeps the real AI, also a
+  card the copy's own Kobble builds in a copy of its own (`FACTORY_REAL_AI`;
+  every new closed start begins without it). Removing the copy removes the
+  switch.
 - **Situations** are in `prototype-world/<key>.json`. The first message to Build
   and to Mimic says "You can start with: …" when a product has them.
 
