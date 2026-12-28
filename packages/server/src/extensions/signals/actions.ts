@@ -197,6 +197,8 @@ export function exploreSignals(
     exploration: string | null;
     // Its ticket on the board, the exploration's issue from now on.
     ticket?: number | null;
+    // The open card Sieve found about the same.
+    card?: number | null;
   },
 ): { signals: KobbleSignal[]; exploration: Exploration } {
   const signals = ids.map((id) => freshSignal(store, id));
@@ -213,6 +215,7 @@ export function exploreSignals(
     );
   const persona = signals.find((one) => one.persona)?.persona ?? undefined;
   const [issue] = issuesOf(signals);
+  const own = group.ticket ?? issue?.issue.number;
   const target =
     open ??
     ideas.take({
@@ -220,9 +223,8 @@ export function exploreSignals(
       idea: group.why,
       ...(persona ? { persona } : {}),
       // From an issue (the oldest): handing the exploration off fills it in.
-      ...((group.ticket ?? issue?.issue.number)
-        ? { issue: group.ticket ?? issue?.issue.number }
-        : {}),
+      ...(own ? { issue: own } : {}),
+      ...(group.card && group.card !== own ? { foundCard: group.card } : {}),
     });
   let exploration = target;
   const explored = signals.map((signal) => {

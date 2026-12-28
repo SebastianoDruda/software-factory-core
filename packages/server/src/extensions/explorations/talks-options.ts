@@ -5,6 +5,7 @@ import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
 import type { LookAtBoard } from "./board-look.ts";
 import type { StartBrowser } from "./doodle-browser.ts";
 import type { CardSources } from "./talk-card.ts";
+import type { TeamCardsSources } from "./team-cards.ts";
 import type { PageReading } from "./web-pages.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 
@@ -24,4 +25,5 @@ export type TalksOptions = {
   refused?: (id: string, refused: Refusal[]) => void;
   onChange: () => void;
 } & CardSources &
-  PageReading;
+  PageReading &
+  TeamCardsSources;
