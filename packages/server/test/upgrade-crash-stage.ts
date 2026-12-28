@@ -38,9 +38,12 @@ export type CrashProject = {
   jobs?: string;
   // What the upgrade itself writes into the product.
   writes?: Record<string, string>;
+  // Lefthook without colours, which marks a failed job differently.
+  plain?: boolean;
 };
 
-export function crashProject({ tests, jobs = "", writes }: CrashProject) {
+export function crashProject(options: CrashProject) {
+  const { tests, jobs = "", writes, plain = false } = options;
   const root = mkdtempSync(join(tmpdir(), "upgrade-crash-"));
   const git = (cwd: string, ...args: string[]) =>
     execFileSync(GIT, args, { cwd, encoding: "utf8" });
@@ -90,7 +93,12 @@ ${jobs}`,
   git(shop, "remote", "add", "origin", origin);
   git(shop, "push", "--quiet", "origin", "main");
   const hook = join(shop, ".git", "hooks", "pre-push");
-  writeFileSync(hook, `#!/bin/sh\nexec '${LEFTHOOK}' run pre-push "$@"\n`);
+  // The same output whatever the run of these tests was told about colours.
+  const colours = plain ? "export NO_COLOR=1" : "unset NO_COLOR CLICOLOR";
+  writeFileSync(
+    hook,
+    `#!/bin/sh\n${colours}\nexec '${LEFTHOOK}' run pre-push "$@"\n`,
+  );
   chmodSync(hook, 0o755);
 
   const opened: string[] = [];

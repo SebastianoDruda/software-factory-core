@@ -49,16 +49,32 @@ const crashing = (times: number): CrashProject["tests"] => {
   });
 };
 
-test("a test file that kills Node once: it passes alone and the pull request opens", async () => {
-  const where = project({ tests: crashing(1) });
-  assert.equal(await upgrade(where), null);
-  assert.deepEqual(where.opened, ["kobble/upgrade-0.12.0"]);
-  assert.equal(where.pushed(), true);
-  assert.equal(where.ran("merge.test.js"), 2);
-  const [again, passed] = where.said();
-  assert.match(again ?? "", /app\/test\/merge\.test\.js: running it again/);
-  assert.match(passed ?? "", /passed alone, so it goes on/);
-});
+// Lefthook's summary as in a terminal, and as with NO_COLOR.
+for (const plain of [false, true]) {
+  test(`a test file that kills Node once: it passes alone and the pull request opens (plain: ${String(plain)})`, async () => {
+    const where = project({ tests: crashing(1), plain });
+    assert.equal(await upgrade(where), null);
+    assert.deepEqual(where.opened, ["kobble/upgrade-0.12.0"]);
+    assert.equal(where.pushed(), true);
+    assert.equal(where.ran("merge.test.js"), 2);
+    const [again, passed] = where.said();
+    assert.match(again ?? "", /app\/test\/merge\.test\.js: running it again/);
+    assert.match(passed ?? "", /passed alone, so it goes on/);
+  });
+
+  test(`a linter failing beside the crash stops it and is named (plain: ${String(plain)})`, async () => {
+    const where = project({
+      tests: crashing(1),
+      plain,
+      jobs: `    - name: lint\n      run: echo unused; exit 1\n`,
+    });
+    const error = await upgrade(where);
+    assert.ok(error instanceof ChecksFailed);
+    assert.match(upgradeProblem(error).what, /lint/);
+    assert.equal(where.pushed(), false);
+    assert.equal(where.ran("merge.test.js"), 1);
+  });
+}
 
 test("a file that fails alone too stops the upgrade with that failure", async () => {
   const where = project({ tests: crashing(99) });
@@ -68,18 +84,6 @@ test("a file that fails alone too stops the upgrade with that failure", async ()
   assert.equal(where.pushed(), false);
   assert.equal(where.ran("merge.test.js"), 2);
   assert.match(where.said()[1] ?? "", /did not pass alone, so it stops/);
-});
-
-test("a linter failing beside the crash stops it and is named, nothing runs again", async () => {
-  const where = project({
-    tests: crashing(1),
-    jobs: `    - name: lint\n      run: echo unused; exit 1\n`,
-  });
-  const error = await upgrade(where);
-  assert.ok(error instanceof ChecksFailed);
-  assert.match(upgradeProblem(error).what, /lint/);
-  assert.equal(where.pushed(), false);
-  assert.equal(where.ran("merge.test.js"), 1);
 });
 
 test("more than five failed files stop it, as for a card", async () => {

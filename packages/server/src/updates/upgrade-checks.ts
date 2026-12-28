@@ -83,8 +83,9 @@ function failedChecks(copy: string, said: string): FailedCheck[] | null {
   if (!onlyVerifyFailed(lines)) return null;
   const list = lines.lastIndexOf(LIST);
   if (list === -1) return null;
+  // Up to lefthook's summary, which marks its jobs alike without colours.
   const listed = lines
-    .slice(list + 1)
+    .slice(list + 1, summaryIn(lines))
     .filter((line) => line.trimStart().startsWith("✗ "));
   const checks = checksIn(copy);
   const failed = listed.map((line) => {
@@ -101,9 +102,14 @@ function failedChecks(copy: string, said: string): FailedCheck[] | null {
   return found.length === 0 || found.length !== listed.length ? null : found;
 }
 
+// Where lefthook's summary starts; -1 without one.
+function summaryIn(lines: string[]): number {
+  return lines.findLastIndex((line) => line.startsWith("summary: "));
+}
+
 // Lefthook's summary names the verify job alone, and left none out.
 function onlyVerifyFailed(lines: string[]): boolean {
-  const summary = lines.findLastIndex((line) => line.startsWith("summary: "));
+  const summary = summaryIn(lines);
   if (summary === -1 || lines.some((line) => line.includes(JOB_LEFT_OUT)))
     return false;
   const jobs = failedJobsIn(lines.slice(summary + 1));
