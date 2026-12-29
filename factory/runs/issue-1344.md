@@ -41,3 +41,5 @@ I tried this at the built page, on boards I made in the demo project and removed
 - The first round is as before, so a board this slow takes about 40 to 55 seconds before everything runs.
 - If one card is not heard in time while coming back, the rest return at once. That can cost one more round.
 - A card that starts well and hangs by itself later is not covered, as the plan says. I have not seen it happen.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
