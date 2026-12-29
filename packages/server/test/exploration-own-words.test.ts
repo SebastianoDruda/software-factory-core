@@ -92,6 +92,30 @@ test("a help that asks back leaves the question open", async () => {
   }
 });
 
+test("words whose reply failed do not fold the question when they then ask back", async () => {
+  const turns = [{ calls: [["ask", who] as [string, typeof who]], reply: "" }];
+  const factory = await explorationsFactory(turns);
+  try {
+    await factory.press("/say", { id: "X-3", text: "An idea" });
+    await factory.settled("X-3");
+    // No turn left: Doodle's run fails.
+    await factory.press("/say", { id: "X-3", text: "Drivers" });
+    await factory.settled("X-3");
+    const reply = { calls: [], reply: "The people you invite." };
+    turns.push(reply, reply);
+    await factory.press("/say", {
+      id: "X-3",
+      text: "What do you mean?",
+      asksBack: true,
+    });
+    const after = await factory.settled("X-3");
+    const ask = after.talk.messages.find((one) => one.ask)?.ask;
+    assert.equal(ask?.answered, undefined);
+  } finally {
+    await factory.close();
+  }
+});
+
 test("their own idea goes with what they ticked, or alone", async () => {
   const several = { ...who, several: true };
   const factory = await explorationsFactory([

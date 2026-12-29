@@ -186,7 +186,11 @@ export class Asking {
   turnEnded(id: string, answered: boolean): void {
     const kept = this.asked.get(id);
     this.asked.delete(id);
-    if (!answered) return;
+    // Words whose reply never came must not fold it at some later reply.
+    if (!answered) {
+      this.written.delete(id);
+      return;
+    }
     if (!kept) {
       if (!this.written.has(id)) return;
       this.foldInOwnWords(id);
