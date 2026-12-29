@@ -22,13 +22,24 @@ type On = { store: KobbleStore; sorter: Sorter };
 const ticketHolding = (sorter: Sorter, id: string) =>
   sorter.state().groups.find((one) => one.signals.includes(id));
 
+// What goes along when this signal is sent: the other signals on its ticket,
+// and the open card they are all added to instead, if Sieve found one.
+export function goingWith(sorter: Sorter, id: string) {
+  const ticket = ticketHolding(sorter, id);
+  return {
+    along: ticket?.signals.filter((one) => one !== id) ?? [],
+    card: ticket?.card ?? null,
+  };
+}
+
 // To the builder: each ticket among them goes once, and the signals without
 // one share a card. `held`: something waits in the backlog instead, as only
-// Kobble can fix it.
+// Kobble can fix it. `added`: the first went into an open card, which stays
+// where it is on the board.
 export async function sendToBuilder(
   on: On & { cards: () => Cards; ready?: ReadyCheck },
   ids: string[],
-): Promise<{ signals: KobbleSignal[]; held: boolean }> {
+): Promise<{ signals: KobbleSignal[]; held: boolean; added: boolean }> {
   const { store, sorter, cards, ready } = on;
   // One handled already refuses them all, before anything goes.
   for (const id of ids) freshSignal(store, id);
@@ -44,7 +55,11 @@ export async function sendToBuilder(
   const watched = watching(ready);
   if (alone.length > 0) await fixSignals(store, alone, cards, watched.pass);
   const held = done.some((one) => one.held) || watched.held();
-  return { signals: ids.map((id) => signalNow(store, id)), held };
+  const signals = ids.map((id) => signalNow(store, id));
+  const added = done.some(
+    (one) => one.did !== "card" && one.id === signals[0]?.to,
+  );
+  return { signals, held, added };
 }
 
 // To Doodle: a ticket's own Explore, so the exploration knows its issue. A

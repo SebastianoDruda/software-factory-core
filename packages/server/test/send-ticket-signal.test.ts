@@ -55,7 +55,7 @@ type Ticket = {
 function factory(
   signals: Record<string, number | null>,
   ticket: Ticket | null,
-  { answers = true, kobbles = false } = {},
+  { answers = true, kobbles = false, found = null as number | null } = {},
 ) {
   const root = mkdtempSync(join(tmpdir(), "send-"));
   const store = new KobbleStore(root);
@@ -95,7 +95,7 @@ function factory(
           area: null,
           proposals: [],
           again: null,
-          card: null,
+          card: found,
           exploration: null,
           moved: false,
           fresh: [],
@@ -144,7 +144,7 @@ function factory(
   const press = async (button: "fix" | "explore", body: object) => {
     const route = served.routes()[`POST /api/kobble/signals/${button}`];
     assert.ok(route);
-    await route(body, new URL("http://localhost"));
+    return await route(body, new URL("http://localhost"));
   };
   // Sprocket's send_signal, its hand-off to Bolt run to the end.
   const sprocket = async (
@@ -156,10 +156,20 @@ function factory(
       .flatMap((one) => one.handOffs)
       .find((one) => one.name === "send_signal");
     const said = await send?.run({ id, to });
+    heard.push(said?.said ?? "");
     return await said?.handing?.run();
   };
+  const heard: string[] = [];
   const to = (id: string) => store.get("signals", id)?.to;
-  return { store, done: made.done, cards: made.cards, press, sprocket, to };
+  return {
+    store,
+    done: made.done,
+    cards: made.cards,
+    press,
+    sprocket,
+    heard,
+    to,
+  };
 }
 
 // What the board saw when ticket #50 itself went to To do, with Sieve's note.
@@ -317,4 +327,23 @@ test("Add to goes to that exploration, also from a ticket", async () => {
   await kobble.press("explore", { id: "S-0001" });
   assert.equal(kobble.to("S-0001"), "X-7");
   assert.equal(kobble.store.all("explorations").length, 1);
+});
+
+test("with an open card about the same, the signals are added to it, and nobody says To do", async () => {
+  const signals = { "S-0001": null, "S-0002": null };
+  const held = { signals: Object.keys(signals), number: 50 };
+  const kobble = factory(signals, held, { found: 8 });
+  assert.deepEqual(await kobble.sprocket("S-0001", "builder"), {
+    state: "done",
+    card: 8,
+    added: true,
+    along: ["S-0002"],
+  });
+  assert.match(kobble.heard[0] ?? "", /also holds S-0002.*open card #8/);
+  assert.ok(!kobble.done.some((line) => line.endsWith("to todo")));
+
+  const pressed = factory(signals, held, { found: 8 });
+  assert.partialDeepStrictEqual(await pressed.press("fix", { id: "S-0001" }), {
+    added: true,
+  });
 });

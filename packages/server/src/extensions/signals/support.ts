@@ -15,7 +15,7 @@ import { detailOf } from "../../kobble/support-shown.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { freshSignal } from "./actions.ts";
-import { sendToBuilder, sendToExplore } from "./send.ts";
+import { goingWith, sendToBuilder, sendToExplore } from "./send.ts";
 import type { Sorter } from "./sorter.ts";
 
 const GUIDE = `**Signals** (\`/signals\`): what came in from the live app and from people (bugs, feature requests, feedback). A new one they want dealt with (\`list_new_signals\`): to the builder when it is a fix, to Doodle when it needs thinking through; say which, and once they agree, \`send_signal\`. One that needs nothing: \`dismiss_signal\`. Many new ones: \`sort_signals\` (Go through them) groups them into things to deal with.`;
@@ -71,12 +71,13 @@ function sendSignal(
         );
       if (kobold === "builder") {
         const signal = freshSignal(on.store(), id);
+        const going = goingWith(on.sorter, id);
         return {
-          said: "On its way to the builder. A card under your answer says how it goes: say you're handing it to Bolt now, and nothing about whether it worked.",
+          said: onItsWay(going),
           to: "/factory",
           handing: {
             detail: detailOf(signal.title ?? signal.text),
-            run: () => fixedFor(on, id),
+            run: () => fixedFor(on, id, going.along),
           },
         };
       }
@@ -94,13 +95,31 @@ function sendSignal(
   });
 }
 
+// What Sprocket is told as a signal leaves for the builder.
+function onItsWay({ along, card }: ReturnType<typeof goingWith>): string {
+  return [
+    "On its way to the builder. A card under your answer says how it goes: say you're handing it to Bolt now, and nothing about whether it worked.",
+    ...(along.length > 0
+      ? [
+          `Its ticket also holds ${along.join(", ")}, which goes along: say so, and don't offer to send it.`,
+        ]
+      : []),
+    ...(card === null
+      ? []
+      : [
+          `Sieve found the open card #${String(card)} about the same, so it is added to that card, which stays where it is on the board: say that, and never that it is in To do or that Bolt will build it.`,
+        ]),
+  ].join(" ");
+}
+
 // The signal sent to To do (its ticket when it has one), shown on the
 // Factory page at once.
 async function fixedFor(
   on: Parameters<typeof signalsPlug>[0],
   id: string,
+  along: string[],
 ): Promise<HandOffState> {
-  const { signals, held } = await sendToBuilder(
+  const { signals, held, added } = await sendToBuilder(
     {
       store: on.store(),
       sorter: on.sorter,
@@ -112,7 +131,12 @@ async function fixedFor(
   on.changed("signals");
   const card = Number(signals[0]?.to?.slice(1));
   await on.placed(card).catch(() => undefined);
-  return { state: held ? "kobbles" : "done", card };
+  return {
+    state: held ? "kobbles" : "done",
+    card,
+    ...(added && { added }),
+    ...(along.length > 0 && { along }),
+  };
 }
 
 const SIGNAL_BUTTONS = [
