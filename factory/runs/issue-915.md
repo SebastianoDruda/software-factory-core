@@ -23,7 +23,12 @@
 - [~] **Try it** on a phone gets an address the phone can reach
 
   Tested in code with a made-up network address. No real phone or Expo app was used.
-- [x] Near checks after the fix: lint, format, types, docs and 238 tests
+- [x] The copy **Run the checks** tries a card in does the same
+
+  This copy came in with the latest main. A new test covers it.
+- [x] After bringing main in: lint, format, types and the nearest tests
+
+  Two files clashed. Main's new second run of a failed built-version check, and its run without the card's change, are kept, and both now use the copy's addresses.
 
 **What turned out differently from the plan**
 - The plan guessed that Expo putting its file above the given settings made the first attempt fail. That was not confirmed. The fix covers any setting that sits only in a settings file.

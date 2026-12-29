@@ -15,7 +15,15 @@ import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import { shellNow } from "./own-shell.ts";
-import { begun, ended, failedWhy, userLine } from "./warm-lines.ts";
+import {
+  begun,
+  ended,
+  failedWhy,
+  together,
+  unstarted,
+  userLine,
+  whenSwept,
+} from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
@@ -120,8 +128,7 @@ export class WarmClaude {
       this.close(id, "Another turn asked for other settings");
       open = undefined;
     }
-    open ??= this.begin(id, key, options);
-    return await this.ask(id, open, options);
+    return await this.ask(id, open ?? this.begin(id, key, options), options);
   }
 
   // A message for a conversation in the middle of a turn: Claude Code takes
@@ -207,7 +214,7 @@ export class WarmClaude {
     });
     child.on("error", (error) => {
       open.why ??= `Claude could not be run: ${errorSaid(error)}`;
-      gone(error.message, null);
+      gone(unstarted(options.cwd, error), null);
     });
     return open;
   }
@@ -248,7 +255,7 @@ export class WarmClaude {
         open.idle = setTimeout(() => {
           this.close(id, "No turn for a while");
         }, this.idleMs);
-      return done;
+      return whenSwept(options.once ? open.child : null, done);
     });
   }
 
@@ -268,6 +275,9 @@ export class WarmClaude {
       this.tookIn(turn);
     }
     if (event.type === "stream_event") {
+      // Only Claude's own reply comes in parts, never what Claude Code says
+      // about a request that failed.
+      turn.options.onAnswer?.();
       this.written(turn, event);
       return;
     }
@@ -308,17 +318,7 @@ export class WarmClaude {
   // An answer: the turn's, or the first of several when something was told
   // that Claude Code answers next.
   private answered(open: Open, turn: Turn, result: ClaudeResult): void {
-    const all: ClaudeResult = {
-      ...result,
-      text: [...turn.answered, result.text].join("\n\n"),
-      ...(turn.tookIn
-        ? {
-            latest: [...turn.answered.slice(turn.shown), result.text].join(
-              "\n\n",
-            ),
-          }
-        : {}),
-    };
+    const all = together(turn, result);
     if (!result.ok || !turn.told) {
       this.finish(open, all);
       return;

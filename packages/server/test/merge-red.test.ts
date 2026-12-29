@@ -6,6 +6,7 @@ import { setTimeout } from "node:timers/promises";
 
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import { settled } from "./builder-stage.ts";
+import { failedTestsSaid, TIMED_OUT, WRONG } from "./failed-tests-said.ts";
 import {
   inReview,
   lastOf,
@@ -101,6 +102,25 @@ test("Bolt finds nothing to change: the card stops, its code not tested again", 
   assert.equal(stage.trees.length, 1);
   assert.equal(await mainTree(stage.folder), before);
   assert.equal(stage.work.merges.of(2), null);
+});
+
+test("only tests that ran out of time: the stop says so, else it says red", async () => {
+  for (const [failed, reason] of [
+    [[TIMED_OUT, TIMED_OUT], /Not merged yet: the tests ran out of time\./],
+    [[TIMED_OUT, WRONG], /still red after Bolt.s fix/],
+  ] as const) {
+    const stage = await inReview({
+      redIn: red(2),
+      fixesNothing: true,
+      says: failedTestsSaid(...failed),
+    });
+    await mainMoves(stage.folder);
+    stage.work.merges.add(2, true);
+    await settled(stage.work);
+
+    assert.equal(stage.kept.get(2)?.stage, "review");
+    assert.match(lastOf(stage.kept.get(2)), reason);
+  }
 });
 
 test("Stop on a red card that waits for Bolt: the card still says what failed", async () => {

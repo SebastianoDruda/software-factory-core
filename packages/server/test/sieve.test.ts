@@ -24,7 +24,6 @@ const TICKET = {
   group: "Basket",
   type: "bug" as const,
   way: "easy" as const,
-  would: "Show the price with the delivery in it.",
   signals: ["S-0002"],
 };
 
@@ -57,7 +56,6 @@ describe("write ticket", () => {
     writeTicket(deps, {
       ticket: "G-1",
       text: "A shorter text.",
-      would: TICKET.would,
     });
     const [first, second] = store.sorting().groups;
     assert.deepEqual(first?.signals, ["S-0002"]);

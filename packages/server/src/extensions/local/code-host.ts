@@ -19,7 +19,8 @@ import type {
   PullRequests,
 } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
-import { LocalCards, said } from "./cards.ts";
+import { LocalCards } from "./cards.ts";
+import { said } from "./who.ts";
 import {
   clashes,
   homeBranch,

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
+import { CardLine } from "@/components/card-line";
 
 import type { Ask } from "./verdict-sign";
 
@@ -79,7 +80,9 @@ function MergeAsk({
       {ask.lines.length > 0 && (
         <ul className="list-disc pl-5">
           {ask.lines.map((line) => (
-            <li key={line}>{line}</li>
+            <li key={line}>
+              <CardLine text={line} />
+            </li>
           ))}
         </ul>
       )}

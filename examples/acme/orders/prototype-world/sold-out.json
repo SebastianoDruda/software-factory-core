@@ -2,9 +2,7 @@
   "name": "Sold out",
   "about": "Mia comes back to pay and everything in the catalogue has sold out.",
   "clock": "2026-11-18T19:00:00.000Z",
-  "signed_in": {
-    "shop": "c-2841"
-  },
+  "signed_in": { "shop": "c-2841" },
   "tables": {
     "products": [
       {
@@ -59,6 +57,26 @@
         "total_cents": 1340,
         "placed_at": "2026-11-11T21:05:00.000Z",
         "delivery_day": "2026-11-13"
+      }
+    ],
+    "items": [
+      {
+        "id": "i-1",
+        "name": "Oat milk, 1 l",
+        "note": "Sold out",
+        "updated_at": "2026-11-18T18:00:00.000Z"
+      },
+      {
+        "id": "i-2",
+        "name": "Sourdough loaf",
+        "note": "Sold out",
+        "updated_at": "2026-11-18T17:00:00.000Z"
+      },
+      {
+        "id": "i-3",
+        "name": "Coffee beans, 500 g",
+        "note": "Sold out",
+        "updated_at": "2026-11-18T16:00:00.000Z"
       }
     ]
   }

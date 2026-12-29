@@ -38,7 +38,10 @@ const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
 async function until(done: () => boolean | Promise<boolean>): Promise<void> {
   const stop = Date.now() + 60_000;
   while (!(await done())) {
-    assert.ok(Date.now() < stop, "it did not happen in time");
+    assert.ok(
+      Date.now() < stop,
+      "Timed out waiting: it did not happen in time",
+    );
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }

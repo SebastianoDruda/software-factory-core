@@ -58,6 +58,13 @@ test("waiting to try a download again says so", () => {
   );
 });
 
+test("waiting for Kobble to be updated says what to do", () => {
+  assert.match(
+    mergingWords({ phase: "waiting", resolve: false, behind: true }, ENGLISH),
+    /This Kobble is older than the project's/,
+  );
+});
+
 test("a group waiting until it can be merged says it waits for GitHub", () => {
   assert.equal(
     mergingWords({ phase: "host", with: [12], resolve: false }, ENGLISH),

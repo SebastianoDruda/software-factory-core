@@ -1,8 +1,12 @@
 // What the warm Claude Code is told and tells, line by line, and its end in
 // the log.
 
+import { existsSync } from "node:fs";
+
 import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
+import type { Child } from "./claude-process.ts";
+import type { ClaudeResult } from "./events.ts";
 
 export function begun(where: Ending["where"], resumed: boolean): void {
   logEvent({
@@ -43,4 +47,34 @@ export function failedWhy(error: string | undefined): string {
 // One message from the user, as Claude Code reads it over standard input.
 export function userLine(content: string): string {
   return `${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`;
+}
+
+// A turn's result once nothing its Claude Code started runs any more: a
+// one-off run is followed by the next step at once.
+export async function whenSwept<Result>(
+  child: Pick<Child, "swept"> | null,
+  result: Result,
+): Promise<Result> {
+  await child?.swept?.();
+  return result;
+}
+
+// Why Claude Code could not be started. Node blames the program for a missing
+// folder too ("spawn claude ENOENT"), so the folder is named when it is gone.
+export function unstarted(cwd: string, error: Error): string {
+  return existsSync(cwd) ? error.message : `The folder ${cwd} is not there.`;
+}
+
+// A turn's answer with the ones before it, when something told in its middle
+// was answered next; `latest`: those written since that was taken in.
+export function together(
+  turn: { answered: string[]; shown: number; tookIn: boolean },
+  result: ClaudeResult,
+): ClaudeResult {
+  const since = [...turn.answered.slice(turn.shown), result.text];
+  return {
+    ...result,
+    text: [...turn.answered, result.text].join("\n\n"),
+    ...(turn.tookIn ? { latest: since.join("\n\n") } : {}),
+  };
 }

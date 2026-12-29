@@ -40,6 +40,7 @@ import { Jobs } from "./jobs.ts";
 import { type JobsOptions, keptBeside, reportersOf } from "./jobs-options.ts";
 import { sweepingAfterMerges } from "./sweep.ts";
 import { roomFor, tidyingFor } from "./tidy-copies.ts";
+import { openCopies } from "./open-lines-copy.ts";
 
 export type WorkSettings = {
   // The factory's folder and the project around it.
@@ -121,11 +122,13 @@ export function workFor(
     room: () => room(),
     full: () => freeOn(copies)() < ENOUGH_ROOM_BYTES,
     cards: found.cards,
+    boards: settings.boards,
     codeHost,
     claude,
     available,
     copies: cardCopies,
     ...readEachJob(root, available),
+    openCopies: openCopies({ project, copies, available }),
     ...keptBeside(copies),
     ...reportersOf(settings),
     ...(browser ? { browser } : {}),

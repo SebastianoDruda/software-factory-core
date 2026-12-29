@@ -181,7 +181,7 @@ export async function ended(
     );
     return false;
   }
-  const said = stopSaid(walked, job);
+  const said = stopSaid(walked, job, line.timedOut());
   await inReview(card, line, said.why);
   await say(parts, number, said.text, said.note);
   return false;

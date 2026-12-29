@@ -28,7 +28,7 @@ flowchart TD
 | --------------------------- | --------------------------------------------------------------------------------------------- |
 | Sending a line or the state | `packages/server/src/app/activity.ts`; `ActivityView` in `packages/server/src/api-builder.ts` |
 | The last 40 steps           | `packages/server/src/extensions/factory/builder/running.ts`                                   |
-| Reading the board on a step | `packages/server/src/extensions/factory/builder/board-work.ts` (`onStep`)                     |
+| Reading the board on a step | `packages/server/src/extensions/factory/builder/run-job.ts` (`onStep`)                        |
 | The page's cache            | `packages/dashboard/src/api/activity.ts` (`useActivity`)                                      |
 | The list                    | `packages/dashboard/src/components/agent-trace.tsx`, `src/lib/trace-rows.ts`                  |
 

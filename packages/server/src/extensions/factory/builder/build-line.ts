@@ -134,9 +134,16 @@ export class BuildLine {
     return this.checksStep.red;
   }
 
+  // Whether only tests that ran out of time made the last checks red.
+  timedOut(): boolean {
+    return this.checksStep.timedOut;
+  }
+
   // The card is being mended: its quick check runs again what failed.
-  mending(parts: Part[]): void {
+  // `timedOut`: what made it red, should Bolt change nothing.
+  mending(parts: Part[], timedOut: boolean): void {
     this.checksStep.mended = parts;
+    this.checksStep.timedOut = timedOut;
   }
 
   // The step's work, by what it is.

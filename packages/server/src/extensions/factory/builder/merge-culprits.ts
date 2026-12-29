@@ -65,6 +65,7 @@ async function alone(
     cards,
     shell,
     onActivity,
+    ...(options.now ? { now: options.now } : {}),
     only: checksOfParts(copy, available, parts),
   });
   if (ran.passed) {
@@ -77,5 +78,5 @@ async function alone(
   );
   const report = [own.what.join("\n"), ran.report].filter(Boolean).join("\n\n");
   records.end(card.number, "failed", report, "check-failed");
-  return { ...own, report };
+  return { ...own, report, timedOut: ran.timedOut === true };
 }

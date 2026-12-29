@@ -1,5 +1,9 @@
 // Claude Code as a program: how it is started, kept open and read.
-export { claudeCommand, commandProblem } from "./claude-command.ts";
+export {
+  claudeCommand,
+  commandNotFound,
+  commandProblem,
+} from "./claude-command.ts";
 export {
   agentEnv,
   SHELL_LIMIT_MS,
@@ -15,3 +19,8 @@ export {
   type ClaudeResult,
   type Refusal,
 } from "./events.ts";
+export {
+  clearDeadSessions,
+  SESSION_MARK,
+  sessionsSwept,
+} from "./session-mark.ts";

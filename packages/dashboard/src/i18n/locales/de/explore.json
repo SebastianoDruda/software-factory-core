@@ -3,8 +3,10 @@
   "cannotReadAll": "Die Erkundungen können nicht gelesen werden",
   "cannotRead": "Diese Erkundung kann nicht gelesen werden",
   "didNotWork": "Das hat nicht geklappt",
-  "nothingYet": "Noch nichts erkundet",
-  "whatItIs": "Eine Erkundung ist ein Board, an dem du mit dem Kobold arbeitest: deine Idee, ein paar Wege, wie sie gehen kann, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik.",
+  "empty": {
+    "title": "Sieh deine Idee, bevor sie gebaut wird",
+    "text": "Eine Erkundung ist ein Board, an dem du mit Doodle arbeitest: ein paar Wege, wie deine Idee gehen kann, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik."
+  },
   "exploreSignal": "Ein Signal erkunden",
   "beingExplored": "In Erkundung",
   "span": {
@@ -189,6 +191,7 @@
       "goBackHint": "Diese Version wird wieder zum Prototyp, als neue Version obendrauf: Nichts Späteres geht verloren",
       "wentBack": "Zurück zu Version {{n}}",
       "wentBackEarlier": "Zurück zu einer früheren Version",
+      "changedInChat": "Im Chat geändert",
       "chose": "{{kept}} statt {{over}} gewählt",
       "pictureOfVersion": "Version {{n}}, wie sie aussah"
     },

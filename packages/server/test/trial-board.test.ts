@@ -227,10 +227,11 @@ export function carryOver(repo) {
     join(copy, "scripts", "demo-case", "pretend.ts"),
     "export function pretendEnv() {\n  return {};\n}\n",
   );
-  copyFileSync(
-    join(import.meta.dirname, "../../../scripts/kobble-demo-server.mjs"),
-    join(copy, "scripts", "kobble-demo-server.mjs"),
-  );
+  for (const script of ["kobble-demo-server.mjs", "demo-case/old-demo.ts"])
+    copyFileSync(
+      join(import.meta.dirname, "../../../scripts", script),
+      join(copy, "scripts", script),
+    );
   return copy;
 }
 

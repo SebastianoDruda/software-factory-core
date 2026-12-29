@@ -247,6 +247,7 @@
       "folder-busy": "Un programma è ancora in esecuzione nella vecchia cartella della scheda",
       "try-again": "Qualcosa è andato storto: Kobble riprova",
       "tool-missing": "git o l'app dell'IA (Claude Code o Codex) non si avvia. Controlla che entrambi partano in un terminale; su Mac forse va accettata la licenza Apple",
+      "kobble-older": "questo Kobble è più vecchio di quello del progetto. Scarica le ultime modifiche dalla barra laterale, oppure aggiorna e riavvia il Kobble che hai avviato",
       "download": "un download non è arrivato"
     }
   },
@@ -341,6 +342,7 @@
     "redWith": "Test rossi insieme a {{cards, list}}: ora si prova da sola",
     "stop": "Ferma",
     "download": "Un download non è arrivato. Riprova da sola.",
+    "behind": "Questo Kobble è più vecchio di quello del progetto. Scarica le ultime modifiche dalla barra laterale, oppure aggiorna e riavvia il Kobble che hai avviato.",
     "fixQueued": "Rossa: in attesa che Bolt corregga i test"
   },
   "halt": {
@@ -358,7 +360,8 @@
       "cant": "Bolt non è riuscito a finire.",
       "moved": "main è cambiato ogni volta.",
       "error": "qualcosa è andato storto.",
-      "start": "l'app non è partita."
+      "start": "l'app non è partita.",
+      "timeout": "i test hanno esaurito il tempo."
     },
     "download": "La scheda non ha niente che non va. Kobble ha provato {{times}} volte in {{minutes}} minuti; il server {{server}} non ha risposto.",
     "downloadUnnamed": "La scheda non ha niente che non va. Kobble ha provato {{times}} volte in {{minutes}} minuti; un server non ha risposto.",
@@ -374,6 +377,10 @@
     "show": "Mostra i dettagli",
     "hide": "Nascondi i dettagli",
     "log": "Cosa hanno detto i programmi",
-    "answer": "Riprova."
+    "answer": "Riprova.",
+    "clashToo": {
+      "merge": "Intanto main è cambiato: Unisci sistema anche questo.",
+      "resolve": "Intanto main è cambiato: Risolvi sistema anche questo."
+    }
   }
 }

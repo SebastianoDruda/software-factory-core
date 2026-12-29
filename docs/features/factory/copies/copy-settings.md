@@ -26,7 +26,9 @@ list of allowed screens names the copy's screen. You declare nothing for this.
 - Lines that are comments stay.
 - A settings file your project commits stays as it is.
 - Your own settings files and your running app are not touched.
-- This also holds for **Try it**, and for the copy Sieve tries a bug in.
+- This also holds for **Try it**, for the copy
+  [**Run the checks**](../checks/run-the-checks.md) tries in, and for the copy
+  Sieve tries a bug in.
 
 A setting that is in no settings file can name another product in `product.json`:
 `copyEnv` for the running product,

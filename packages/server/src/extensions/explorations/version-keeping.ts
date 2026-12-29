@@ -3,9 +3,12 @@
 // earlier version, in its copy, with the app started again on it. A version
 // gone back to is in the usage log too.
 
-import type { KobbleStore } from "@software-factory/core";
+import { type KobbleStore, run } from "@software-factory/core";
+
+import { baseBranchOf } from "../../base-branch.ts";
 
 import { logged } from "../../kobble/logged-store.ts";
+import { versionCopy } from "../../prototypes/copies.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
@@ -13,6 +16,7 @@ import { goBackTo } from "./going-back.ts";
 import { samePictures, seeVersion } from "./version-pictures.ts";
 import {
   asAt,
+  currentOf,
   fromCurrent,
   goBackAsked,
   goBackIn,
@@ -48,8 +52,9 @@ export class VersionKeeping {
   }
 
   // A version Doodle built: kept in the history, and once it runs, each
-  // variant photographed in the background.
-  private made(
+  // variant photographed in the background. A turn that changed none of the
+  // prototype's files (Doodle only asked something) is no version.
+  private async made(
     exploration: string,
     key: string,
     made: {
@@ -59,7 +64,8 @@ export class VersionKeeping {
       said: string;
       runs: boolean;
     },
-  ): void {
+  ): Promise<void> {
+    if (!(await this.changed(exploration, key, made.commit))) return;
     const store = this.options.store();
     const board = store.board(exploration);
     const now = prototypeOf(board, key);
@@ -71,6 +77,38 @@ export class VersionKeeping {
     void seeVersion(this.options, exploration, key, made);
   }
 
+  // Whether the prototype's own commits since its current version (with none
+  // yet: since its branch left main) hold a file. Newer main merged into the
+  // branch is not the prototype's.
+  private async changed(
+    exploration: string,
+    key: string,
+    commit: string,
+  ): Promise<boolean> {
+    const made = prototypeOf(this.options.store().board(exploration), key);
+    if (!made) return true;
+    const { project } = this.options;
+    const base = await baseBranchOf(project);
+    const since = currentOf(made)?.version.commit;
+    const files = await run("git", [
+      "-C",
+      versionCopy(project, exploration, key, made.branch).folder,
+      "log",
+      // A commit this computer does not have excludes nothing.
+      "--ignore-missing",
+      "--first-parent",
+      "--no-merges",
+      "--format=",
+      "--name-only",
+      commit,
+      `^${base}`,
+      `^origin/${base}`,
+      ...(since ? [`^${since}`] : []),
+      "--",
+    ]);
+    return files.trim() !== "";
+  }
+
   // What keeps the version Doodle builds, once it is built.
   // On: the version it is made on.
   whenMade(
@@ -78,8 +116,8 @@ export class VersionKeeping {
     key: string,
     made: { change: string | undefined; on: string | undefined },
   ) {
-    return (version: { commit: string; said: string; runs: boolean }) => {
-      this.made(exploration, key, {
+    return async (version: { commit: string; said: string; runs: boolean }) => {
+      await this.made(exploration, key, {
         ...version,
         ...(made.change ? { change: made.change } : {}),
         ...(made.on ? { on: made.on } : {}),

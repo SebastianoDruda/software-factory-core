@@ -4,6 +4,7 @@
 // pull request, what the card asks for, and the small facts that are not on
 // the board card: the exploration it came from and whose factory builds it.
 
+import { useEffect, useRef } from "react";
 import {
   Bell,
   CircleCheck,
@@ -29,6 +30,7 @@ import { cn } from "@/lib/utils";
 import type { Waiting } from "./answer-text";
 import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
+import { clashAlso } from "./clash-also";
 import { CutOffLine } from "./cut-off-line";
 import { ResolveAgain } from "./halt-again";
 import { HaltBox } from "./halt-box";
@@ -45,6 +47,7 @@ import { LookingBackFound } from "./looking-back-found";
 import { MimicsPage, MimicTrying } from "./mimic";
 import { mimicTries } from "./trying";
 import { useFlow } from "./use-flow";
+import { OpenLinesContext, useOpenLines } from "./open-lines";
 import { PageView } from "./page-view";
 import { ProvenSign } from "./proven-sign";
 import { ReviewBox } from "./review-box";
@@ -103,17 +106,18 @@ export function CardTab({
         onSent={onSent}
       />
       {open && <NeedsYou open={open} waiting={waiting} onSent={onSent} />}
-      <StoppedMerge halted={card?.merging ? null : halted} onSent={onSent} />
+      <StoppedMerge
+        halted={card?.merging ? null : halted}
+        card={card}
+        onSent={onSent}
+      />
       {card?.merging && (
         <MergingLine number={panel.number} merging={card.merging} />
-      )}
-      {place === "review" && !card?.merging && (
-        <ReviewBox panel={panel} onSent={onSent} />
       )}
       {place === "done" && (
         <ProvenSign proven={panel.proven} verdict={panel.verdict} done />
       )}
-      <Written panel={panel} />
+      <Outcome panel={panel} card={card} place={place} onSent={onSent} />
       {panel.about && (
         <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
@@ -128,6 +132,45 @@ export function CardTab({
       <LookingBackFound number={panel.number} />
     </div>
   );
+}
+
+// What was built, and in Review the box on top of it: its lines still open
+// can be run from the box and from each line.
+function Outcome({
+  panel,
+  card,
+  place,
+  onSent,
+}: Readonly<{
+  panel: CardPanel;
+  card: FactoryCard | null;
+  place: Place | null;
+  onSent: () => unknown;
+}>) {
+  const inReview = place === "review" && !card?.merging;
+  // Mimic on its open lines, as the board tells it.
+  const run = card?.openRun;
+  const openLines = useOpenLines(panel.number, onSent);
+  useReadAgainOn(run ? `${run.phase} ${String(run.computer)}` : "", onSent);
+  return (
+    <>
+      {inReview && <ReviewBox panel={panel} onSent={onSent} open={openLines} />}
+      <OpenLinesContext value={inReview ? { panel, actions: openLines } : null}>
+        <Written panel={panel} />
+      </OpenLinesContext>
+    </>
+  );
+}
+
+// The opened card is read again once the board tells of a change: a run
+// that began, got its turn or ended puts it on the card.
+function useReadAgainOn(told: string, read: () => unknown) {
+  const last = useRef(told);
+  useEffect(() => {
+    if (last.current === told) return;
+    last.current = told;
+    void read();
+  }, [told, read]);
 }
 
 // The open question, answered right here.
@@ -162,16 +205,20 @@ function NeedsYou({
 // is pressed here.
 function StoppedMerge({
   halted,
+  card,
   onSent,
 }: Readonly<{
   halted: FactoryView["halted"][number] | null;
+  card: FactoryCard | null;
   onSent: () => unknown;
 }>) {
+  const t = useTranslation().t;
   if (!halted) return null;
   return (
     <section className="rounded-xl border border-warning/40 bg-warning/[0.07] p-4">
       <HaltBox
         halt={halted.halt}
+        also={clashAlso(t, card, halted.halt.job === "resolve")}
         action={
           halted.halt.job === "resolve" ? (
             <ResolveAgain number={halted.number} onSent={onSent} />

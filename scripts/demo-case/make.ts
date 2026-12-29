@@ -35,7 +35,7 @@ import {
   copiesFolder,
   copyMaker,
 } from "../../packages/server/src/extensions/factory/builder/work-for.ts";
-import { said } from "../../packages/server/src/extensions/local/cards.ts";
+import { said } from "../../packages/server/src/extensions/local/who.ts";
 import { localCodeHost } from "../../packages/server/src/extensions/local/code-host.ts";
 import { Refused } from "../../packages/server/src/refused.ts";
 import { type Case, CASES, type Files } from "./cases.ts";

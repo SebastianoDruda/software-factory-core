@@ -17,7 +17,7 @@ import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { pageOf } from "./page-file.ts";
 import { forGitHub, provenOf, readPage, someProven } from "./page.ts";
 import { askedToMerge } from "./pull-requests.ts";
-import { pageMark } from "./review-note.ts";
+import { pageMark, withRunResults } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
 export type ProvenTools = HandOverTools & {
@@ -67,7 +67,8 @@ async function whyOpen(
     return again && word !== "works" ? LOOKED_AGAIN_ASKS : null;
   if (word !== "works" || !tools.mergeOnGreen?.()) return "";
   const copy = (await tools.at.build()).path;
-  return someProven(pageOf(copy, tools.card.number))
+  const page = pageOf(copy, tools.card.number);
+  return someProven(withRunResults(page, tools.card.thread).page)
     ? null
     : "Nothing on its page is ticked";
 }
@@ -83,8 +84,9 @@ export async function toReview(
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
   const text = await linkedPage(copy, card.number, codeHost);
-  const page = readPage(text);
-  const word = tools.word?.() ?? null;
+  const found = withRunResults(readPage(text), card.thread);
+  const { page } = found;
+  const word = found.word ?? tools.word?.() ?? null;
   const made = await call(() => codeHost.find(branchOf(card.number)));
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);

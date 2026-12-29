@@ -16,7 +16,6 @@ import { KoboldFaceOf } from "./sieve-bits";
 import { useHandOffAll } from "./use-hand-off-all";
 import { useThingAct } from "./use-thing-act";
 import { isPlanned } from "./way-out";
-import { Would } from "./would";
 
 function ForBolt({
   words,
@@ -75,7 +74,6 @@ function ReadyLine({
         <span className="block text-[12.5px] text-muted-foreground">
           {t("signals.sieve.ready.agreed", { place: group.agreed })}
         </span>
-        <Would group={group} small />
         {group.failed && (
           <span className="block text-[12.5px] font-medium text-[#8a5a00]">
             {group.failed}

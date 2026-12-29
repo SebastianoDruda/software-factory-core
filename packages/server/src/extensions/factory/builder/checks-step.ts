@@ -51,6 +51,8 @@ export class ChecksStep {
   private earlier: Earlier | undefined;
   // What failed, the last time all tests were red here.
   red: Red | null = null;
+  // Whether the last red checks were only tests that ran out of time.
+  timedOut = false;
   // What failed before a card was mended: its quick check runs that again.
   mended: Part[] | null = null;
   // The code the checks passed on, among what the card's run keeps.
@@ -72,6 +74,7 @@ export class ChecksStep {
   }
 
   async run(quick = false): Promise<Outcome> {
+    this.timedOut = false;
     const { card, at, codeHost, onActivity } = this.tools;
     const copy = await this.again(() => at.build());
     const settle = () => {
@@ -126,6 +129,7 @@ export class ChecksStep {
         card: card.number,
         cards: this.tools.cards,
         disk: this.tools,
+        ...(this.tools.now ? { now: this.tools.now } : {}),
         ...(this.tools.shell ? { shell: this.tools.shell } : {}),
         onActivity,
         // Heavier than before: to Bolt first, not pushed yet.
@@ -143,6 +147,7 @@ export class ChecksStep {
     }
     if (weight.heavier) return await this.lighter(copy, weight.heavier, quick);
     this.earlier = only ? undefined : redOf(outcome);
+    this.timedOut = outcome.timedOut === true;
     if (!outcome.passed)
       return {
         kind: "fail",
@@ -164,7 +169,7 @@ export class ChecksStep {
     const report = [failed.what.join("\n"), outcome.report]
       .filter(Boolean)
       .join("\n\n");
-    this.red = { ...failed, report };
+    this.red = { ...failed, report, timedOut: this.timedOut };
     return report;
   }
 

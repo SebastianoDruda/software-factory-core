@@ -3,8 +3,10 @@
   "cannotReadAll": "Non riesco a leggere le esplorazioni",
   "cannotRead": "Non riesco a leggere questa esplorazione",
   "didNotWork": "Non ha funzionato",
-  "nothingYet": "Ancora niente di esplorato",
-  "whatItIs": "Un'esplorazione è una lavagna su cui lavori con il kobold: la tua idea, qualche modo in cui può funzionare e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica.",
+  "empty": {
+    "title": "Guarda la tua idea prima che venga costruita",
+    "text": "Un'esplorazione è una lavagna su cui lavori con Doodle: qualche modo in cui la tua idea può funzionare e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica."
+  },
   "exploreSignal": "Esplora un segnale",
   "beingExplored": "In esplorazione",
   "span": {
@@ -190,6 +192,7 @@
       "goBackHint": "Questa versione torna a essere il prototipo, come nuova versione in cima: non si perde nulla di quello che è venuto dopo",
       "wentBack": "Tornati alla versione {{n}}",
       "wentBackEarlier": "Tornati a una versione precedente",
+      "changedInChat": "Modificato in chat",
       "chose": "Scelta {{kept}} invece di {{over}}",
       "pictureOfVersion": "La versione {{n}}, com'era"
     },

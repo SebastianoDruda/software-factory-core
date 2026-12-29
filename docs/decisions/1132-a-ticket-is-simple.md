@@ -21,7 +21,8 @@ then.
 
 ## Decision Outcome
 
-Chosen: the second. A ticket shows its description, what Sieve would do and
+Chosen: the second. A ticket shows its description, what Sieve would do
+(until [1376](1376-sieve-says-no-way-to-solve-it.md)) and
 **Let Bolt fix it** (a wish: **Let Bolt build it**), with **Explore first**
 beside it. Sieve tries a bug out only when somebody presses **Let Sieve try
 it out**: this replaces its own queue after a round, and a clear bug is ready

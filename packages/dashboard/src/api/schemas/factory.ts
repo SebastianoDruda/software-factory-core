@@ -29,6 +29,16 @@ const fixMarksSchema = z.array(z.enum(["auto-fix", "recurring"]));
 
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
 
+// Mimic's run on the open lines of a card in Review; `computer` names another
+// computer, none: this one.
+const openRunSchema = z.object({
+  phase: z.enum(["waiting", "running"]),
+  count: z.number(),
+  computer: z.string().nullable(),
+});
+
+const computerKindSchema = z.enum(["mac", "windows", "linux"]);
+
 // Try it's word, and with "needs you" the sentence for the person.
 const verdictSchema = z.object({
   word: z.enum(["works", "broken", "needs you"]),
@@ -58,6 +68,7 @@ const factoryCardSchema = z.object({
   proven: provenSchema.nullable(),
   verdict: verdictSchema.nullable(),
   merging: mergingSchema.nullable(),
+  openRun: openRunSchema.nullable().optional(),
   resolving: z.boolean(),
   hint: z.boolean(),
   answered: z.string().nullable(),
@@ -214,6 +225,17 @@ export const cardPanelSchema = z.object({
           result: z.enum(["failed", "partly", "untried", "works"]),
           text: z.string(),
           body: z.string(),
+          needs: computerKindSchema.optional(),
+          person: z.literal(true).optional(),
+          seen: z
+            .object({
+              by: z.enum(["mimic", "owner"]),
+              computer: z.string(),
+              kind: computerKindSchema.nullable(),
+              commit: z.string().optional(),
+              changed: z.literal(true).optional(),
+            })
+            .optional(),
         }),
       ),
       after: z.string(),
@@ -245,6 +267,15 @@ export const cardPanelSchema = z.object({
       at: z.string(),
     }),
   ),
+  // In Review: this computer, and Mimic's run on the open lines.
+  openLines: z
+    .object({
+      computer: z.string(),
+      kind: computerKindSchema.nullable(),
+      run: openRunSchema.nullable(),
+    })
+    .nullable()
+    .default(null),
   pullRequest: z
     .object({
       url: z.string(),

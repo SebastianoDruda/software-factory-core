@@ -30,12 +30,13 @@
   never twice (`test/sieve.test.ts`, `test/backlog-buttons.test.ts`,
   `test/hand-off-on-board.test.ts`).
 - Signals sorting by themselves never send Bolt more than allowed
-  (`test/auto.test.ts`).
+  (`test/auto.test.ts`, `test/auto-bugs.test.ts`).
 - Exploration boards keep what people and Doodle add (`test/explorations.test.ts`), and a To
   do card is built on its branch, checked and waits in Review
   (`test/builder.test.ts`).
 - A reviewed card is merged into main, a red one mended beside
-  (`test/merge-job.test.ts`, `test/merge-red.test.ts`).
+  (`test/merge-job.test.ts`, `test/merge-red.test.ts`,
+  `test/open-lines.test.ts`).
 - A new project gets through setup, and upgrades work (`test/setup-coach.test.ts`,
   `test/upgrade.test.ts`).
 - Kobble serves a project's page and records, also to other apps over the app

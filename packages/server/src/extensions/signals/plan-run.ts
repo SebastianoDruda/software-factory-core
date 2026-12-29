@@ -39,6 +39,10 @@ const planSchema = z.strictObject({
   lines: z.array(text).min(1).max(4),
   picture: z.string().nullish(),
   parts: z.record(z.string(), text),
+  // A bug's: how sure the cause is, and whether the fix is this project's.
+  // Not said, or said otherwise: it waits for a person.
+  cause: z.enum(["known", "guess", "unknown"]).optional().catch(undefined),
+  here: z.boolean().optional().catch(undefined),
 });
 
 const saidSchema = z.union([
@@ -48,7 +52,7 @@ const saidSchema = z.union([
 ]);
 
 export type Planned =
-  | { plan: Pick<TicketPlan, "lines" | "picture" | "parts"> }
+  | { plan: Pick<TicketPlan, "lines" | "picture" | "parts" | "cause" | "here"> }
   | { question: PlanQuestion }
   | { explore: string };
 
@@ -102,9 +106,6 @@ function promptOf({ group, others }: PlanOn): string {
     `Plan this ${planKind(group) === "bug" ? "bug's fix" : "wish"}: ${group.title}`,
     group.detail || group.about || group.why,
     group.agreed ? `What it breaks was agreed in: ${group.agreed}` : "",
-    group.would
-      ? `What Sieve would do (one way, not agreed): ${group.would}`
-      : "",
     recurred(group),
     seen(group),
     answeredSoFar(group),
@@ -186,9 +187,18 @@ function read(said: string, on: PlanOn, lax: boolean): Planned {
       lines,
       ...(drawn ? { picture: drawn } : {}),
       parts: wanted.map((part) => ({ part, text: parts[part] ?? "" })),
+      ...(planKind(on.group) === "bug" ? sureness(answer.plan) : {}),
     },
   };
 }
+
+const sureness = ({
+  cause,
+  here,
+}: z.infer<typeof planSchema>): Pick<TicketPlan, "cause" | "here"> =>
+  here === undefined
+    ? { cause: "unknown" }
+    : { cause: cause ?? "unknown", here };
 
 function sketch(
   picture: string | null | undefined,

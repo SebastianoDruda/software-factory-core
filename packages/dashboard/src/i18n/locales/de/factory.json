@@ -243,6 +243,7 @@
       "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm",
       "try-again": "Etwas ist schiefgegangen: Kobble versucht es erneut",
       "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden",
+      "kobble-older": "dieses Kobble ist älter als das des Projekts. Hole die neuesten Änderungen in der Seitenleiste, oder aktualisiere das Kobble, das du gestartet hast, und starte es neu",
       "download": "Ein Download kam nicht an"
     }
   },
@@ -336,6 +337,7 @@
     "redWith": "Rot zusammen mit {{cards, list}}, wird jetzt einzeln getestet",
     "stop": "Anhalten",
     "download": "Ein Download kam nicht an. Wird von selbst erneut versucht.",
+    "behind": "Dieses Kobble ist älter als das des Projekts. Hole die neuesten Änderungen in der Seitenleiste, oder aktualisiere das Kobble, das du gestartet hast, und starte es neu.",
     "fixQueued": "Rot: wartet darauf, dass Bolt die Tests repariert"
   },
   "halt": {
@@ -353,7 +355,8 @@
       "cant": "Bolt konnte es nicht fertig machen.",
       "moved": "main hat sich jedes Mal weiterbewegt.",
       "error": "etwas ist schiefgegangen.",
-      "start": "die App startete nicht."
+      "start": "die App startete nicht.",
+      "timeout": "die Zeit für die Tests ist abgelaufen."
     },
     "download": "Mit der Karte ist alles in Ordnung. Kobble hat es {{times}}-mal in {{minutes}} Minuten versucht; der Server {{server}} hat nicht geantwortet.",
     "downloadUnnamed": "Mit der Karte ist alles in Ordnung. Kobble hat es {{times}}-mal in {{minutes}} Minuten versucht; ein Server hat nicht geantwortet.",
@@ -369,6 +372,10 @@
     "show": "Details anzeigen",
     "hide": "Details ausblenden",
     "log": "Was die Programme gemeldet haben",
-    "answer": "Versuche es erneut."
+    "answer": "Versuche es erneut.",
+    "clashToo": {
+      "merge": "Main hat sich inzwischen geändert, Zusammenführen regelt das mit.",
+      "resolve": "Main hat sich inzwischen geändert, Lösen regelt das mit."
+    }
   }
 }

@@ -30,6 +30,7 @@ const REASONS: Record<HaltView["why"], string> = {
   install: "the packages don't install",
   push: "the settled code could not be pushed",
   tests: "the tests are still red after Bolt's fix",
+  timeout: "the tests ran out of time",
   cant: "Bolt could not finish it",
   moved: "main moved on every time",
   error: "something went wrong",

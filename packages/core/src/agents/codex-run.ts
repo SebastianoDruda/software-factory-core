@@ -43,6 +43,8 @@ export async function runCodex(
   } finally {
     if (sessionKey) activeTurns.delete(sessionKey);
     server?.close();
+    // The answer comes once nothing it started runs any more.
+    await server?.swept();
   }
 }
 
@@ -213,12 +215,21 @@ function hear(
     const turn = params.turn as { id?: string } | undefined;
     if (turn?.id) active.turnId = turn.id;
   }
+  if (fromModel(message)) options.onAnswer?.();
   if (message.method === "item/agentMessage/delta")
     writing = streamText(params.delta, writing, options.onText);
   if (message.method === "item/started") tell(options, params.item, "started");
   if (message.method === "turn/completed")
     finish(turnResult(params.turn, writing, active.threadId));
   return writing;
+}
+
+// A part of the model's reply, or something it does: not the words sent to
+// it, which Codex also lists as an item.
+function fromModel(message: Wire): boolean {
+  if (message.method === "item/agentMessage/delta") return true;
+  const item = message.params?.item as { type?: string } | undefined;
+  return message.method === "item/started" && item?.type !== "userMessage";
 }
 
 function streamText(

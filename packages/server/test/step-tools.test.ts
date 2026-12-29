@@ -169,6 +169,53 @@ describe("waiting", () => {
     assert.match(found, /in Review/);
   });
 
+  it("ends with what it saw last when the page can no longer be read", async () => {
+    let read = 0;
+    const look = async () => {
+      read += 1;
+      if (read > 2) throw new Error("it answered 404: Session not found");
+      return `Part ${String(read)} of 9`;
+    };
+    const said = await waitFor(
+      { words: "Done", seconds: 600 },
+      { look, apps: () => [app], ...clock() },
+    );
+    assert.match(
+      said,
+      /^Not yet after 4 s, the page can no longer be read: it answered 404: Session not found/,
+    );
+    assert.match(said, /saw\. The page then:\nPart 2 of 9[\s\S]*find module/);
+  });
+
+  it("goes on after a reading or two that fail, and answers without any", async () => {
+    const pages = ["a", null, null, "Done"];
+    let at = 0;
+    const look = async () => {
+      const page = pages[at++];
+      if (!page) throw new Error("not now");
+      return page;
+    };
+    assert.match(
+      await waitFor({ words: "done" }, { look, ...clock() }),
+      /^It happened after 3 s/,
+    );
+    const lost = async (): Promise<string> => {
+      throw new Error("gone");
+    };
+    assert.match(
+      await waitFor({ gone: "x" }, { look: lost, ...clock() }),
+      /can no longer be read: gone\n\nIt saw nothing/,
+    );
+    const column = async () => {
+      if (at++ > 4) throw new Error("GitHub is out of reach");
+      return "Building";
+    };
+    assert.match(
+      await waitFor({ card: 3, column: "review" }, { column, ...clock() }),
+      /the card can no longer be read[\s\S]*The card was in Building on the team's board\./,
+    );
+  });
+
   const app = {
     id: "page",
     name: "The page",

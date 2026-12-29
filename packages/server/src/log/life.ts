@@ -16,6 +16,7 @@ import { uptime } from "node:os";
 import { join } from "node:path";
 
 import {
+  clearDeadSessions,
   currentRun,
   type LogLine,
   logEvent,
@@ -56,6 +57,8 @@ export function startLife(home: string, why: string): void {
     });
   }
   logEvent({ what: "kobble.started", why });
+  // What the agents of a Kobble that ended without stopping them left.
+  void clearDeadSessions();
 }
 
 // Kobble is about to end by itself, and why. Said once.

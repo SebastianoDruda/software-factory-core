@@ -60,6 +60,20 @@
         "placed_at": "2026-11-09T07:20:00.000Z",
         "delivery_day": "2026-11-10"
       }
+    ],
+    "items": [
+      {
+        "id": "i-10",
+        "name": "Bread flour, 25 kg",
+        "note": "€24.90",
+        "updated_at": "2026-11-16T06:30:00.000Z"
+      },
+      {
+        "id": "i-11",
+        "name": "Fresh yeast, 1 kg",
+        "note": "€6.90",
+        "updated_at": "2026-11-16T05:30:00.000Z"
+      }
     ]
   }
 }

@@ -9,11 +9,8 @@
 
 import type { KobbleStore } from "@software-factory/core";
 
-import {
-  AUTO_FIX_LABEL,
-  type Cards,
-  RECURRING_LABEL,
-} from "../../cards/cards.ts";
+import type { Cards } from "../../cards/cards.ts";
+import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../cards/fix-labels.ts";
 import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
 import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
@@ -30,15 +27,12 @@ export type HandedOff = {
   to: string | null;
 };
 
-// What Sieve would do, as the card gets it: beside the goal, not part of it.
-const wouldLine = ({ way, would }: SortGroup): string =>
-  would && way !== "open"
-    ? `**Sieve's suggestion** (one way, not part of the goal: Bolt plans the details, may choose a better way and then says so): ${would}`
-    : "";
-
-// A bug nobody has seen happen: Bolt looks for itself before fixing.
-const untriedLine = ({ type, tryOut }: SortGroup): string => {
+// A bug nobody has seen happen: Bolt looks for itself before fixing. One
+// that went by itself is not fixed on a guess.
+const untriedLine = ({ type, tryOut }: SortGroup, alone: boolean): string => {
   if (type !== "bug" || tryOut?.state === "seen") return "";
+  if (alone)
+    return "Nobody has seen this one happen yet. Make it happen in the running product before you fix it. If you can't, stop and say so: don't guess a fix.";
   return tryOut?.state === "not-seen"
     ? "Sieve tried this one out and did not see it happen. Look for it in the running product yourself before you fix it."
     : "Nobody has seen this one happen yet. Look for it in the running product yourself before you fix it.";
@@ -61,8 +55,7 @@ async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
   const plan = planned(group, on.alone === true);
   const more = [
-    plan ? "" : wouldLine(group),
-    untriedLine(group),
+    untriedLine(group, on.alone === true),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
     plan,

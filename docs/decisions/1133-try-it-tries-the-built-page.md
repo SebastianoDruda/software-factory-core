@@ -38,7 +38,13 @@ gets, the check).
 - Bad: two cards that each work alone and break together, and a file missing
   from the finished package, are not found.
 - Bad: Try it takes longer on a card that changes the page.
+- A failure that also shows without the card's change (main, or this computer)
+  does not send the card back: the card carries on and one card tells the
+  owner. Holding every card until it is fixed was not chosen, as the other
+  checks don't either. So a new break that looks exactly like the existing one
+  goes unnoticed until then.
 
 ### Confirmation
 
-`try-built.test.ts`: a failing check goes back to Build before Try it is asked.
+`try-built.test.ts`: a failing check goes back to Build before Try it is
+asked, unless it fails the same way without the card's change.

@@ -42,7 +42,8 @@ export type Failed = {
   what: string[];
 };
 
-export type Red = { report: string } & Failed;
+// `timedOut`: only tests that ran out of time made it red.
+export type Red = { report: string; timedOut?: boolean } & Failed;
 
 export type FailedOptions = {
   copy: string;

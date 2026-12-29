@@ -4,6 +4,7 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import type { AutoView } from "./auto-view.ts";
+import type { Wait } from "./rules.ts";
 import type { Progress } from "./sieve-round.ts";
 import type { SortGroup, Sorting } from "./sorter-helpers.ts";
 import type { Doing } from "./working.ts";
@@ -17,7 +18,7 @@ export type SortingView = {
   at: string | null;
   // A clear bug is ready to go to Bolt; one whose hand-off did not work says
   // why.
-  groups: (SortGroup & { ready?: true; failed?: string })[];
+  groups: (SortGroup & { ready?: true; failed?: string; waits?: Wait })[];
   // The things being handed off or dismissed now (working.ts).
   working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
@@ -57,6 +58,31 @@ export const doneView = (sorting: Sorting | null): SortingView["done"] =>
     back: group !== undefined && one.did === "dismissed",
     takeBack: group !== undefined && one.did === "card" && !!one.at,
   }));
+
+const NOT_BY_ITSELF: AutoView = {
+  sortAndPlan: false,
+  fixBugs: false,
+  now: null,
+  startsAt: null,
+  pausedUntil: null,
+  planning: null,
+};
+
+// With what happens by itself, and on each ticket why it does not go.
+export const withWaits = (
+  state: Omit<SortingView, "auto">,
+  by: {
+    auto?: () => AutoView;
+    waits?: (group: SortGroup) => Wait | null;
+  },
+): SortingView => ({
+  ...state,
+  groups: state.groups.map((one) => {
+    const why = by.waits?.(one);
+    return why ? { ...one, waits: why } : one;
+  }),
+  auto: by.auto?.() ?? NOT_BY_ITSELF,
+});
 
 // The groups' icons and what was put away.
 export const arranged = (

@@ -9,11 +9,6 @@ export type Way = "clear" | "easy" | "open";
 export const wayOf = (group: Pick<SortGroup, "way" | "type">): Way =>
   group.way ?? (group.type === "bug" ? "clear" : "open");
 
-// What Sieve would do with it; a ticket to explore has none.
-export const wouldOf = (
-  group: Pick<SortGroup, "way" | "type" | "would">,
-): string | undefined => (wayOf(group) === "open" ? undefined : group.would);
-
 // Doodle has a plan for it, or a question before one: it waits for a person,
 // at the top.
 export const isPlanned = (group: Pick<SortGroup, "plan">): boolean =>

@@ -1,0 +1,154 @@
+// A built version's check that fails twice on a card may be failing without
+// the card too: on main as the card started from, or because of this
+// computer. So the factory runs it once without the card's change, in the
+// copy of main the other checks use (main-fails.ts), for every card built
+// here that needs the same answer (main-result.ts). Only a failure is kept:
+// after a pass the computer may still break. What fails there too is not
+// the card's, and one card tells the owner.
+
+import { join, relative } from "node:path";
+
+import {
+  type Available,
+  FACTORY_FOLDER,
+  loadFactory,
+  type Product,
+  run,
+} from "@software-factory/core";
+
+import type { Cards } from "../../../cards/cards.ts";
+import type { Shell } from "./checks.ts";
+import { type Problem, problemsOf } from "./built-problems.ts";
+import { shownOutput } from "./check-report.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
+import { type Disk, withRoom } from "./disk-pause.ts";
+import { installIfStale } from "./install.ts";
+import { fileMainCard, mainCopy } from "./main-fails.ts";
+import { type MainResult, mainResultOf } from "./main-result.ts";
+import { buildShared } from "./shared-builds.ts";
+import { Paused } from "./usage-limit.ts";
+
+export type WithoutCard = {
+  copy: string;
+  available: Available;
+  base: () => Promise<string>;
+  shell: Shell;
+  disk?: Disk;
+  card?: number;
+  cards?: Cards;
+  onActivity: (line: string) => void;
+};
+
+// Those of the card's problems that show without its change too; none when
+// that could not be found out, so the card is checked as if it did not.
+export async function alsoWithout(
+  options: WithoutCard,
+  product: Product,
+  problems: Problem[],
+): Promise<Problem[]> {
+  if (problems.length === 0) return [];
+  const shared = ({ files }: MainResult) =>
+    problems.filter((one) => files.includes(one.same));
+  try {
+    const sha = await startedFrom(options);
+    // Told inside the run, before the others that wait for it are let go.
+    const owner = { told: false };
+    const main = await mainResultOf(
+      sha,
+      `built ${product.id} ${product.tryBuilt?.check ?? ""}`,
+      async () => {
+        const made = await checkWithout(options, sha, product);
+        if (!made.ok && shared(made).length > 0) {
+          owner.told = true;
+          await tellOwner(options, sha, product, made.shown);
+        }
+        return made;
+      },
+      {
+        // A kept failure that does not explain all of this card's is made
+        // again: what fails may have changed since.
+        fits: (kept) => !kept.ok && shared(kept).length === problems.length,
+        onWait: () => {
+          options.onActivity(
+            `Waiting for another card's check of the built ${product.name} without its change: it is checked once`,
+          );
+        },
+      },
+    );
+    const found = main.ok ? [] : shared(main);
+    if (found.length > 0 && !owner.told)
+      await tellOwner(options, sha, product, main.shown);
+    return found;
+  } catch (error) {
+    if (error instanceof Paused) throw error;
+    options.onActivity(
+      `The built ${product.name} could not be checked without the card's change, so the failure counts as the card's: ${error instanceof Error ? error.message : String(error)}`,
+    );
+    return [];
+  }
+}
+
+// The commit of main the card started from, or took in last.
+async function startedFrom({ copy, base }: WithoutCard): Promise<string> {
+  const main = `origin/${await base()}`;
+  return (await run("git", ["-C", copy, "merge-base", "HEAD", main])).trim();
+}
+
+// The check as that commit has it, run there, on ports of its own: never
+// against the card's running products. Throws when it cannot be run, so
+// nothing is kept.
+async function checkWithout(
+  options: WithoutCard,
+  sha: string,
+  { id, name }: Product,
+): Promise<MainResult> {
+  const { copy, available, shell, onActivity } = options;
+  onActivity(
+    `Checking the built ${name} without the card's change (main at ${sha.slice(0, 7)})`,
+  );
+  const ran = await withRoom(
+    options.disk ?? {},
+    async () => {
+      const main = await mainCopy(copy, sha);
+      const loaded = loadFactory(join(main, FACTORY_FOLDER), available);
+      if ("problem" in loaded) throw new Error(loaded.problem);
+      const product = loaded.products.find((one) => one.id === id);
+      const command = product?.tryBuilt?.check;
+      if (!product || !command) throw new Error("main has no such check");
+      await buildShared(main, available, shell, () => undefined);
+      const install = await installIfStale(main, product.folder, shell);
+      if (!install.ok)
+        throw new Error(
+          `the packages in ${relative(main, product.folder) || "."} could not be installed`,
+        );
+      return await shell(
+        product.folder,
+        command,
+        checkEnvIn(main, available, [product]),
+      );
+    },
+    (one) => !one.ok,
+  );
+  return {
+    ok: ran.ok,
+    files: ran.ok ? [] : problemsOf(ran.output).map((one) => one.same),
+    shown: shownOutput(ran.output),
+  };
+}
+
+async function tellOwner(
+  options: WithoutCard,
+  sha: string,
+  { name, tryBuilt }: Product,
+  shown: string,
+): Promise<void> {
+  const who =
+    options.card === undefined ? "a card" : `card #${String(options.card)}`;
+  const text = [
+    `The check of the built ${name} (\`${tryBuilt?.check ?? ""}\`) failed for ${who}, and fails the same way without that card's change, on main at ${sha.slice(0, 7)}:`,
+    "```\n" + shown + "\n```",
+    "The cause may be main, or this computer (a program or a browser the check needs, the network, memory).",
+    "The cards that meet this failure carry on instead of each fixing it. Until it is fixed, a new break that looks the same would not be noticed by this check.",
+  ].join("\n\n");
+  await fileMainCard(options, `Main fails the built ${name}`, text);
+}

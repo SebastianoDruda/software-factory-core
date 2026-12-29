@@ -18,6 +18,7 @@ export type BuildSign = {
     | "disk-full"
     | "folder-busy"
     | "tool-missing"
+    | "kobble-older"
     | "try-again"
     | "download"
     | null;

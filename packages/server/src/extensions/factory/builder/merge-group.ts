@@ -29,12 +29,13 @@ import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import {
   groupCopy,
+  groupWaited,
+  groupWaitsForKobble,
   openOnly,
   openRequests,
   settleClashes,
 } from "./group-members.ts";
 import { TakenOver } from "./owned.ts";
-import { waitedOn } from "./stopped-step.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 
 // The group's own end for a card whose turn came out otherwise than planned.
@@ -74,6 +75,7 @@ class Group {
     let members = cards;
     try {
       members = await openOnly(this.parts, cards, this.done);
+      await groupWaitsForKobble(this.parts);
       const together = this.parts.options.codeHost.together;
       if (!together || !(await together.possible()) || members.length < 2)
         return this.alone(members);
@@ -121,11 +123,7 @@ class Group {
       return this.alone(members);
     }
     if (error instanceof Paused) {
-      for (const card of members)
-        await waitedOn(this.parts.options.cards, card.number, error, {
-          onActivity: this.on.onActivity,
-          onPause: this.on.onPause,
-        });
+      await groupWaited(this.parts, this.on, members, error);
       return { done: this.done, retryAt: error.until, paused: error.reason };
     }
     this.on.onActivity(`They could not be merged together: ${why}`);

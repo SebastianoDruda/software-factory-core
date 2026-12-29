@@ -12,6 +12,7 @@ import {
   settingsForCopy,
 } from "../src/extensions/factory/builder/copy-addresses.ts";
 import { copyParts } from "../src/extensions/factory/builder/copy-servers.ts";
+import { openCopies } from "../src/extensions/factory/builder/open-lines-copy.ts";
 import { phoneSettings } from "../src/extensions/factory/try-it/phone-settings.ts";
 import { available, takeHighPlace } from "./copy-with-shop.ts";
 
@@ -177,6 +178,24 @@ test("a program that reads its settings file reaches the copy's product", async 
   } finally {
     server.close();
   }
+});
+
+test("the copy Run the checks tries in reaches its own products", async () => {
+  const source = await project();
+  await run("git", ["-C", source, "branch", "factory/issue-1"]);
+  const copies = `${source}-copies`;
+  takeHighPlace(join(copies, "checks-1"), 7);
+  const made = await openCopies({ project: source, copies, available })(
+    1,
+    () => undefined,
+  );
+  const till = copyParts(made.path, available).find((one) => one.id === "till");
+  assert.ok(till?.port && "fixed" in till.port);
+  assert.match(
+    read(made.path, "shop/.env"),
+    new RegExp(`TILL_URL=http://localhost:${String(till.port.fixed)}/api`),
+  );
+  await made.remove();
 });
 
 test("test settings name another product's port and address in the copy", async () => {

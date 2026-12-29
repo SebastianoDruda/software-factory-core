@@ -7,6 +7,7 @@ export type HaltView = {
     | "install"
     | "push"
     | "tests"
+    | "timeout"
     | "cant"
     | "moved"
     | "error"

@@ -4,7 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { claudeCommand, commandProblem } from "../src/index.ts";
+import {
+  claudeCommand,
+  commandNotFound,
+  commandProblem,
+} from "../src/index.ts";
 
 // Claude Code is found on the PATH or in its usual install folder, and a
 // program that does not run is said with its own words.
@@ -63,6 +67,37 @@ test(
       (await commandProblem(join(h, "absent"))) ?? "",
       /was not found/,
     );
+  },
+);
+
+test(
+  "a program that fails without a word on its error output is not left unsaid",
+  { skip: process.platform === "win32" },
+  async () => {
+    const h = home();
+    const told = program(h, "told", "echo see the log; exit 1");
+    const silent = program(h, "silent", "exit 3");
+    const slow = program(h, "slow", "exec sleep 5");
+    assert.equal(await commandProblem(told), "see the log");
+    assert.match((await commandProblem(silent)) ?? "", /exit code 3/);
+    assert.match((await commandProblem(slow, 200)) ?? "", /did not answer/);
+  },
+);
+
+test(
+  "only a program that is not there counts as not found",
+  { skip: process.platform === "win32" },
+  async () => {
+    const h = home();
+    // Its first line names an interpreter that is gone: Node says ENOENT.
+    const broken = join(h, "broken");
+    writeFileSync(broken, "#!/no/such/interpreter\n");
+    chmodSync(broken, 0o755);
+    const there = (await commandProblem(broken)) ?? "";
+    assert.equal(commandNotFound(there), false);
+    assert.match(there, /ENOENT/);
+    const absent = (await commandProblem(join(h, "absent"))) ?? "";
+    assert.equal(commandNotFound(absent), true);
   },
 );
 
