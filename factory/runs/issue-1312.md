@@ -1,51 +1,52 @@
 # A Kobble behind the project now waits instead of failing cards
 
-When the project's recorded version on main is newer than the running Kobble, every card waits with its work kept. The card says:
+When the project on main records a newer Kobble version than the one running, cards wait with their work kept, and say what to do. Any newer version counts, a small one too.
 
-> Waiting: this Kobble (x) is older than the project's (y). Update Kobble on this computer: take the newest changes in the sidebar, or update and restart the Kobble you started. The card carries on by itself.
+A card not yet taken, opened from To do:
 
-![The waiting card in the demo project](issue-1312-waiting.png)
+![A card in To do saying this Kobble is older than the project's](issue-1312-todo.png)
 
-## Seen before the fix
+A card you pressed Merge on, in Review:
 
-I reproduced it in the demo project. A small card moved `docs/guides` and recorded version 99.0.0. The unchanged Kobble reported the pages as misplaced, gave that to Bolt, and the card ended up waiting for a person.
+![A card in Review waiting to merge, saying this Kobble is older](issue-1312-merge.png)
 
-![Bolt fixing the docs faults before the fix](issue-1312-before.png)
+## Fixed while trying it
+
+A card waiting to merge only said "Waiting to merge" and "Paused, it carries on by itself". Nobody would have known to update Kobble. It now says so, as in the second picture (also in German and Italian). The card's note on GitHub already had the message.
 
 ## Checked
 
-- [x] A newer project: a card in To do waits before it is taken, says so once, and reaches Bolt with no docs faults
-  Tests, and in the demo (card #925).
-- [x] Merging one card waits the same way
-  In the demo (card #921, pressed Merge).
-- [x] The project moves ahead while the checks run: the card waits, and no finding reaches Bolt
-  Test.
-- [x] Merging several cards together waits, also when the project moves ahead during their tests
-  Tests.
-- [x] Same, older or no recorded version: docs faults are reported as before
-  Tests.
-- [~] After Kobble is updated, the card carries on by itself
-  Tested by making the project's version equal to Kobble's again. I did not update a running Kobble.
-- [x] Kobble's log says why (`card.kobble-older`), and a waiting merge does not hold back a restart
-  Log seen in the demo, and both are tested.
-- [~] The demo board has an eighth paused card for this wait
-  Added, but my copy's board was already made, so I did not see that card.
+- [x] A card in To do waits before Bolt takes it, and says so once
 
-## Different from the plan
+  Tried in the demo (card #48). Bolt did not start on it.
+- [x] Merging one card waits the same way, also after a restart of Kobble
 
-- After the checks, Kobble fetches main before it compares, so it sees an upgrade merged a moment ago. Before that it reads main as last fetched.
-- Merging several cards had no look beforehand, so it got one of its own.
+  Tried in the demo (card #922, pressed Merge twice in a row: one merge ran).
+- [x] After Kobble is updated, the card carries on by itself
 
-## Not covered, or unsure
+  I raised this copy's version to the project's and restarted: #922 merged and went to Done with no press. That stands in for a real update through the sidebar, which I did not press.
+- [~] The project moves ahead while the checks run: the card waits and Bolt gets no findings
 
-- Planning, sorting and prototypes on an old Kobble are not covered, as planned.
-- I did not find out why that Kobble had not updated: I did not look at the owner's Kobble log.
+  Covered by a test, not seen in the running app.
+- [~] Several cards merged together wait too
+
+  Covered by tests, not seen in the running app.
+- [~] With the same, an older or no recorded version, docs faults are reported as before
+
+  Covered by a test. In the app I only saw a merge go through at the same version.
+- [x] Kobble's log says why
+
+  Seen: "Card waits: Kobble is older than the project's … (0.16.16) … (0.16.17)".
+
+## Not covered
+
+- Planning, sorting and prototypes on an old Kobble, as planned.
+- Why that Kobble had not updated in the first place is still unknown.
 - A Kobble already running without this fix cannot warn.
+- I did not run the old version to see the original fault. The builder reports reproducing it before the fix.
 
-## Left in the demo project
+## To try it yourself
 
-Stand-ins: the demo's made-up board and local git stood in for GitHub. Claude was real.
+The demo and a local git stood in for GitHub. In this copy's demo, #48 waits while Bolt is on, because the demo's main records 0.16.17. Bolt is switched off again.
 
-- Cards #922 (stuck, the reproduction), #924 (merged, records 99.0.0), #925 and #921 (waiting); Bolt added #923.
-- #48 and #49 were moved to Backlog. Bolt is switched off again.
-- The demo project's `main` now records 99.0.0, so its cards keep waiting. A new demo starts clean.
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
