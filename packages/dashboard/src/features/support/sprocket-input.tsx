@@ -3,10 +3,9 @@
 // kobold: pictures pasted, dropped or chosen, and Talk, a voice call with
 // Sprocket in place of the box.
 
-import { type Dispatch, type SetStateAction, useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post } from "@/api/client";
 import {
   type ChatPictures,
   PictureButton,
@@ -31,6 +30,7 @@ import { Messages } from "@/components/layout/sprocket-messages";
 import type { SupportView } from "@/api/schemas/support";
 import type { Page } from "@/lib/routes";
 import { useSupport } from "./use-support";
+import { sendToSprocket, setSprocketProblem, useSprocketProblem } from "./send";
 
 import { useCaughtErrors } from "./factory-errors";
 import { useSprocketCall } from "./sprocket-call";
@@ -61,9 +61,7 @@ export function AskFeed({
                 returnObjects: true,
               })}
               onPick={(text) =>
-                post("/api/kobble/support", { text, page }).catch(
-                  () => undefined,
-                )
+                sendToSprocket("/api/kobble/support", { text, page })
               }
             />
           </>
@@ -91,9 +89,7 @@ function Said({
       handOffs={{
         states: support.handOffs,
         again: (id) =>
-          post("/api/kobble/support/hand-off-again", { id }).catch(
-            () => undefined,
-          ),
+          sendToSprocket("/api/kobble/support/hand-off-again", { id }),
       }}
       status={support.activity ?? t("support.thinking")}
       stopped={
@@ -101,13 +97,10 @@ function Said({
           ? undefined
           : {
               problem: support.problem,
-              onTryAgain: () =>
-                post("/api/kobble/support/again", {}).catch(() => undefined),
+              onTryAgain: () => sendToSprocket("/api/kobble/support/again"),
             }
       }
-      onSay={(text) =>
-        post("/api/kobble/support", { text, page }).catch(() => undefined)
-      }
+      onSay={(text) => sendToSprocket("/api/kobble/support", { text, page })}
     />
   );
 }
@@ -121,7 +114,6 @@ function useAsk({
   text,
   onText,
   pictures,
-  onProblem,
 }: Readonly<{
   page: Page;
   where: string;
@@ -129,28 +121,22 @@ function useAsk({
   text: string;
   onText: Dispatch<SetStateAction<string>>;
   pictures: ChatPictures;
-  onProblem: (problem: string | null) => void;
 }>): [boolean, (said: string) => void] {
   const [sending, once] = useSendOnce();
   const ask = (said: string) => {
     const shown = pictures.pictures;
-    once(() => {
-      onProblem(null);
-      return post("/api/kobble/support", {
+    once(() =>
+      sendToSprocket("/api/kobble/support", {
         text: said,
         page,
         ...(shown.length > 0 ? { pictures: shown } : {}),
-      }).then(
-        () => {
-          if (thread.step !== "ask") askMode(where, false);
-          onText((now) => withoutSent(now, text));
-          pictures.sent(shown);
-        },
-        (error: unknown) => {
-          onProblem(messageOf(error));
-        },
-      );
-    });
+      }).then((accepted) => {
+        if (!accepted) return;
+        if (thread.step !== "ask") askMode(where, false);
+        onText((now) => withoutSent(now, text));
+        pictures.sent(shown);
+      }),
+    );
   };
   return [sending, ask];
 }
@@ -170,8 +156,7 @@ export function Input({
   const errors = useCaughtErrors();
   const where = t(`shell.pages.${page}`);
   const support = useSupport();
-  const [problem, setProblem] = useState<string | null>(null);
-  const pictures = useChatPictures(setProblem);
+  const pictures = useChatPictures(setSprocketProblem);
   const call = useSprocketCall(page, where, support);
   const talking = showsVoice(useVoiceCall(call));
   const [sending, ask] = useAsk({
@@ -181,7 +166,6 @@ export function Input({
     text,
     onText,
     pictures,
-    onProblem: setProblem,
   });
   const send = () => {
     const said = text.trim();
@@ -197,7 +181,7 @@ export function Input({
       return;
     }
     onText("");
-    setProblem(null);
+    setSprocketProblem(null);
     say(said, where, errors);
   };
   if (talking)
@@ -217,7 +201,6 @@ export function Input({
       text={text}
       onText={onText}
       placeholder={t(`feedback.window.placeholders.${thread.step}`)}
-      problem={problem}
       pictures={pictures}
       busy={support?.writing != null}
       sending={sending}
@@ -235,7 +218,6 @@ function Box({
   text,
   onText,
   placeholder,
-  problem,
   pictures,
   busy,
   sending,
@@ -245,7 +227,6 @@ function Box({
   text: string;
   onText: (text: string) => void;
   placeholder: string;
-  problem: string | null;
   pictures: ChatPictures;
   busy: boolean;
   sending: boolean;
@@ -253,6 +234,7 @@ function Box({
   onTalk: () => void;
 }>) {
   const t = useTranslation().t;
+  const problem = useSprocketProblem();
   const ready = text.trim() !== "" || pictures.pictures.length > 0;
   return (
     <>
@@ -291,9 +273,7 @@ function Box({
             busy={busy}
             typed={ready}
             sending={sending}
-            onStop={() =>
-              post("/api/kobble/support/stop", {}).catch(() => undefined)
-            }
+            onStop={() => sendToSprocket("/api/kobble/support/stop")}
             label={t("feedback.window.sendMessage")}
           />
         </PromptInputFooter>

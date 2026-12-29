@@ -19,7 +19,9 @@ A component gets the words with react-i18next's `useTranslation()`
 (`const t = useTranslation().t`, then `t("home.about")`) and the language
 with `useLocale()`, for times and dates (`format.ts`, through `Intl`). The
 language is the owner's choice for this computer, or the browser's
-(`use-t.tsx`, which also tells the server). Code outside components takes
+(`use-t.tsx`, which also tells the server). A choice that cannot be read is
+unknown, never "as the browser": the page shows the browser's language, reads
+it again until it works, and Settings says so with no choice marked. Code outside components takes
 `t` as an argument, English by default (`ENGLISH`), so its tests stay in
 English.
 
