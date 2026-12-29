@@ -310,6 +310,7 @@ export class BoardWork {
     this.asking = this.says.readReview(listed, board, this.asking);
     this.signs.note(board);
     this.stuck = await withCleanCopies(stuckCards(board));
+    ({ hinted: this.hinted, answered: this.answered } = ownerWords(board));
   }
 
   private async work(listed: Card[]): Promise<void> {

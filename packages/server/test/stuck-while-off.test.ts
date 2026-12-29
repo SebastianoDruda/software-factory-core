@@ -71,6 +71,10 @@ test("answered with the builder off, a stuck card goes to To do and nothing is b
   assert.equal(kept.get(2)?.stage, "todo");
   assert.equal(kept.get(2)?.comments.at(-1)?.body, "Say hi.");
   assert.deepEqual(listed(work), []);
+  // The card in To do says the answer is on it, as with the builder on.
+  const card = work.view().cards.find((one) => one.number === 2);
+  assert.equal(card?.hint, true);
+  assert.equal(card.answered, "Say hi.");
   assert.deepEqual(board.said, ["#2 → todo"]);
   assert.equal(work.busy(), false);
   assert.equal(prompts.length, 0);
