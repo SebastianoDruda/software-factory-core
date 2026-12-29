@@ -54,7 +54,8 @@ const toldAll = (signals: KobbleSignal[]): string =>
 
 // Fix: a GitHub issue on the connected board, in To do and labelled a bug,
 // with what the signal says and where it came from; the signal goes to it. It
-// carries no plan: Bolt plans it when it builds it.
+// carries no plan: Bolt plans it when it builds it. A signal that is a Backlog
+// issue already moves that issue instead.
 export async function fixSignal(
   store: KobbleStore,
   id: string,
@@ -75,6 +76,12 @@ type Fixing = {
   ready?: ReadyCheck;
 };
 
+// The card is there already: a type that cannot be set undoes nothing, or
+// trying again would make a second card.
+async function labelBug(cards: Cards, number: number): Promise<void> {
+  await cards.setType?.(number, "bug").catch(() => undefined);
+}
+
 // The card, made in To do and, all bugs, labelled one; one that may not go
 // there is made in the backlog and held with why. Answers its number.
 async function madeCard(
@@ -84,18 +91,14 @@ async function madeCard(
 ): Promise<number> {
   const held = ready ? await ready(`${title}\n\n${text}`) : null;
   const card = await cards().create(title, text, held ? "backlog" : "todo");
-  // The card is there already: a type that cannot be set undoes nothing,
-  // or trying again would make a second card.
-  if (bug)
-    await cards()
-      .setType?.(card.number, "bug")
-      .catch(() => undefined);
+  if (bug) await labelBug(cards(), card.number);
   if (held) await toBuild(cards(), card.number, held);
   return card.number;
 }
 
 // Fix for a group Sieve put together: one card with all of them (each
-// with its own mark), and every one goes to it.
+// with its own mark), and every one goes to it. With issues among them no
+// card is made: the oldest issue is the card (handOffToIssue).
 export async function fixSignals(
   store: KobbleStore,
   ids: string[],
@@ -108,6 +111,14 @@ export async function fixSignals(
   const busy = ids.find((id) => fixing.has(id));
   if (busy)
     throw new Refused(`A card for signal ${busy} is being made already.`);
+  const bug = signals.every((one) => one.type === "bug");
+  const [issue] = issuesOf(signals);
+  if (issue) {
+    // Before the move, so the label is there when the builder takes it.
+    if (bug) await labelBug(cards(), issue.issue.number);
+    const handed = await handOffToIssue(store, ids, cards, more, ready);
+    return handed.signals;
+  }
   for (const id of ids) fixing.add(id);
   try {
     const number = await madeCard(
@@ -115,7 +126,7 @@ export async function fixSignals(
       {
         title: title ?? first.title ?? titleOf(cardWords(first)),
         text: [toldAll(signals), more].filter(Boolean).join("\n\n"),
-        bug: signals.every((one) => one.type === "bug"),
+        bug,
       },
       ready,
     );

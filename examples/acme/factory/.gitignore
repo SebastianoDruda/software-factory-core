@@ -1,3 +1,9 @@
 copies/
 settings/
 kobble.db*
+# What stays on this computer, as in a set-up project: the builders'
+# scratch folder and the pictures taken while working.
+scratch/
+kobble/test-shots/
+kobble/explorations/*/looks/
+kobble/support-pictures/
