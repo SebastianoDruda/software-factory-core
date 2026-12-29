@@ -2,6 +2,7 @@
 
 import type {
   Exploration,
+  Interview,
   KobbleSignal,
   KobbleStore,
   PersonaTest,
@@ -41,6 +42,14 @@ export type SieveDeps = {
   // The signals another computer sorts: left to it.
   elsewhere?: ReadonlySet<string>;
 };
+
+// The texts Sieve still has to take signals out of, one it failed on before
+// included. A round marks these read, so its list names the same ones.
+export const textsWaiting = (store: KobbleStore | null): Interview[] =>
+  (store?.all("interviews") ?? []).filter(
+    (one) =>
+      one.text !== "" && (one.state === "reading" || one.state === "failed"),
+  );
 
 export function signalOf(store: KobbleStore, id: string): KobbleSignal {
   const signal = store.get("signals", id);

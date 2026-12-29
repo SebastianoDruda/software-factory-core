@@ -6,18 +6,11 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Claude, Interview, KobbleStore } from "@software-factory/core";
+import type { Claude, KobbleStore } from "@software-factory/core";
 
-import type { SieveDeps } from "./sieve-deps.ts";
+import { type SieveDeps, textsWaiting } from "./sieve-deps.ts";
 import { runSieve } from "./sieve-run.ts";
 import { freshOf } from "./sorter-helpers.ts";
-
-// The texts Sieve still has to take signals out of.
-export const textsWaiting = (store: KobbleStore | null): Interview[] =>
-  (store?.all("interviews") ?? []).filter(
-    (one) =>
-      one.text !== "" && (one.state === "reading" || one.state === "failed"),
-  );
 
 // The new signals Sieve has not gone through yet.
 export function unsortedOf(store: KobbleStore | null): string[] {
