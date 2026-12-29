@@ -61,9 +61,11 @@ if (apart.length > 0)
   );
 
 if (files === 0) {
-  process.stderr.write(
-    "Name the test file to run, from the repository's top folder: npm run test:file -- packages/core/test/some.test.ts\n",
-  );
+  // A file left out was named: nothing to add to that.
+  if (apart.length === 0)
+    process.stderr.write(
+      "Name the test file to run, from the repository's top folder: npm run test:file -- packages/core/test/some.test.ts\n",
+    );
   process.exit(1);
 }
 
