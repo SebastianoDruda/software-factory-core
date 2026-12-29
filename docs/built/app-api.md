@@ -20,7 +20,7 @@ software-factory app-token --new    # a new one; the old one stops working
 The command prints only the token. It is kept in
 `factory/settings/app-token`, readable by its owner only, which git never
 sees ([the factory folder](factory-folder.md)). The factory's own agents
-[cannot read it](../features/factory/claude-code-and-codex.md). Every request sends it:
+[are refused it](../features/factory/claude-code-and-codex.md). Every request sends it:
 
 ```text
 Authorization: Bearer <token>

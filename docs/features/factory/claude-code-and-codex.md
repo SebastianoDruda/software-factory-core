@@ -51,6 +51,10 @@ this Kobble serves. No agent reads them, and one that only reads does not run
 trial project that is not on the projects' list keeps its own readable, so
 Bolt can try Kobble with it.
 
+On Claude Code, outside a shell of its own, these rules and those for `.env`
+files catch a command only when it names the file: `grep -r` over the folder
+or `cat factory/settings/*` still prints it.
+
 ## What is different
 
 - **Bolt's commands cannot start rootless containers on Codex** (Linux,
