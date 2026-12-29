@@ -3,12 +3,23 @@
 // notes in words), the pull request, and its type, which can be changed;
 // a card not wanted any more is deleted (closed, off the board).
 
-import { dirname } from "node:path";
+import { basename, dirname } from "node:path";
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
-import { fixMarks, branchOf } from "../../cards/cards.ts";
-import { withoutStatus } from "./builder/build-status.ts";
+import { branchOf } from "../../cards/cards.ts";
+import { fixMarks } from "../../cards/fix-labels.ts";
+import {
+  readStatus,
+  tryingElsewhere,
+  withoutStatus,
+} from "./builder/build-status.ts";
+import { computerKind } from "./builder/open-lines.ts";
+import {
+  type OpenLines,
+  openLinesRoutes,
+  type OpenView,
+} from "./open-lines-routes.ts";
 import { waitingPause } from "./builder/decide.ts";
 import {
   type Note,
@@ -31,16 +42,12 @@ import {
 import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
 import { backToTodo } from "./back-to-todo.ts";
+import { guarded, readyFor } from "./card-guards.ts";
 import { type CutOff, readRuns, runsFileIn } from "./builder/build-runs.ts";
 import { copiesFolder } from "./builder/work-for.ts";
-import {
-  branchReady,
-  type Merges,
-  mergeRoutes,
-  notWhileMerging,
-} from "./merge-routes.ts";
+import { type Merges, mergeRoutes } from "./merge-routes.ts";
 import type { TryIts } from "./try-it/run.ts";
-import { stoppingWhenDecided, tryItRoutes } from "./try-it/routes.ts";
+import { tryItRoutes } from "./try-it/routes.ts";
 
 export type CardPanel = {
   number: number;
@@ -80,6 +87,9 @@ export type CardPanel = {
   page: Page | null;
   proven: Proven | null;
   verdict: TryWord | null;
+  // In Review: this computer, and Mimic's run on the card's open lines,
+  // here or on another computer.
+  openLines: OpenView | null;
   pullRequest: {
     url: string;
     state: string;
@@ -122,11 +132,14 @@ export function factoryCardRoutes(
   {
     tries,
     merges = noBoard,
+    openLines,
   }: {
     // The copies the owner tries a card's version in ("Try it").
     tries?: TryIts;
     // The merge queue of the connected board, and how a card is taken.
     merges?: () => Pick<Merges, "queue" | "take">;
+    // Run the checks on the connected board's cards.
+    openLines?: () => OpenLines;
   } = {},
 ): Record<string, Route> {
   const connected = () => {
@@ -145,18 +158,13 @@ export function factoryCardRoutes(
         codeHost().find(branchOf(number)),
       ]);
       return panelOf(card, pr, {
+        openLines: openViewOf(card, openLines),
         merges: codeHost().merge !== undefined,
         line: lineName(card.labels),
         cutOff: cutOffOf(factory, number),
       });
     },
-    ...mergeRoutes(connected, codeHost, merges, async (number) => {
-      const project = dirname(factory);
-      const base = await codeHost().baseBranch();
-      const runs = readRuns(runsFileIn(copiesFolder(project)));
-      const tested = runs.findLast((one) => one.card === number)?.kept?.tested;
-      return await branchReady(project, base, number, tested);
-    }),
+    ...mergeRoutes(connected, codeHost, merges, readyFor(factory, codeHost)),
     ...typeRoute(connected),
     // Ask for a change: the owner's words on the card, and the card back in
     // To do; the builder walks its line again on the same branch and updates
@@ -176,9 +184,31 @@ export function factoryCardRoutes(
       return { deleted: number };
     },
     ...(tries ? tryItRoutes(connected, codeHost, tries) : {}),
+    ...runRoutes({ factory, connected, merges, openLines }),
   };
-  const guarded = notWhileMerging(routes, () => merges().queue);
-  return tries ? stoppingWhenDecided(guarded, tries) : guarded;
+  return guarded(routes, { merges, openLines, tries });
+}
+
+// Run the checks, where the board's runs are known.
+function runRoutes({
+  factory,
+  connected,
+  merges,
+  openLines,
+}: {
+  factory: string;
+  connected: () => { cards: Cards };
+  merges: () => Pick<Merges, "queue" | "take">;
+  openLines: (() => OpenLines) | undefined;
+}): Record<string, Route> {
+  if (!openLines) return {};
+  return openLinesRoutes(() => ({
+    cards: connected().cards,
+    openLines: openLines(),
+    merging: (number) => merges().queue.has(number),
+    take: (number) => merges().take(number),
+    project: basename(dirname(factory)),
+  }));
 }
 
 function cutOffOf(factory: string, number: number): CutOff | null {
@@ -186,6 +216,30 @@ function cutOffOf(factory: string, number: number): CutOff | null {
   return (
     runs.findLast((one) => one.card === number && !one.merge)?.cutOff ?? null
   );
+}
+
+// The card's run on its open lines: this computer's, else another's, as its
+// status says.
+function openViewOf(
+  card: CardDetail,
+  openLines: (() => OpenLines) | undefined,
+): OpenView | null {
+  if (card.stage !== "review" || !openLines) return null;
+  let found: OpenLines;
+  try {
+    found = openLines();
+  } catch {
+    return null;
+  }
+  const { queue, me, computer } = found;
+  const statuses = card.comments.flatMap((one) => readStatus(one.body) ?? []);
+  const there = tryingElsewhere(statuses, me, new Date());
+  return {
+    computer,
+    kind: computerKind(),
+    run:
+      queue.of(card.number) ?? (there ? { phase: "running", ...there } : null),
+  };
 }
 
 function noBoard(): never {
@@ -212,7 +266,12 @@ function typeRoute(connected: () => { cards: Cards }): Record<string, Route> {
 function panelOf(
   card: CardDetail,
   pr: { url: string; state: string; draft: boolean } | null,
-  shown: { merges: boolean; line: string | null; cutOff: CutOff | null },
+  shown: {
+    openLines: OpenView | null;
+    merges: boolean;
+    line: string | null;
+    cutOff: CutOff | null;
+  },
 ): CardPanel {
   const plan = planOf(card.body);
   const about = aboutOf(card.body);
@@ -234,6 +293,7 @@ function panelOf(
     pause: pauseShown(card, comments),
     cutOff: shown.cutOff,
     ...reviewPart(card, comments),
+    openLines: shown.openLines,
     said: comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",
       author: c.author,

@@ -3,7 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
-import { fixMarks } from "../../cards/cards.ts";
+import { fixMarks } from "../../cards/fix-labels.ts";
 import type { BuildSign, StartedOn } from "../../build-sign-view.ts";
 import type {
   Asking,
@@ -54,6 +54,8 @@ export type FactoryCard = {
   answered: string | null;
   // A merge or Resolve on it: where it is, or which one it waits for.
   merging: CardView["merging"] | null;
+  // Mimic tries what is open on it (Run the checks).
+  openRun?: NonNullable<CardView["openRun"]> | null;
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
@@ -230,6 +232,11 @@ function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
 const showsWord = (column: Column | null) =>
   column === "review" || column === "done";
 
+// Mimic on the open lines of a card in Review.
+const openRunOf = (card: CardView, column: Column | null) => ({
+  openRun: column === "review" ? (card.openRun ?? null) : null,
+});
+
 // What a card in Review, Done or being settled shows: a clash with main
 // (Resolve), the builder settling it, how much of its page is ticked and Try
 // it's word.
@@ -238,6 +245,7 @@ function marksOf(card: CardView, column: Column | null) {
   const merging = card.merging ?? null;
   return {
     merging,
+    ...openRunOf(card, column),
     conflict: clashes && column === "review" && !merging,
     resolving: clashes && (column === "todo" || column === "building"),
     proven: showsWord(column) ? (card.proven ?? null) : null,

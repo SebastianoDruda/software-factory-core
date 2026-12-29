@@ -83,12 +83,22 @@ export class Holds {
     stop: (why: string) => unknown,
     turn: () => Promise<T>,
   ): Promise<T> {
-    this.stops.set(number, stop);
-    if (this.asked.has(number)) stop(this.why.get(number) ?? "Paused");
+    // A session that is not up yet cannot be ended (`false`): tried again
+    // until it is, or the turn is over.
+    let again: NodeJS.Timeout | undefined;
+    const end = (why: string) => {
+      clearTimeout(again);
+      if (stop(why) !== false) return;
+      again = setTimeout(end, 500, why);
+      again.unref();
+    };
+    this.stops.set(number, end);
+    if (this.asked.has(number)) end(this.why.get(number) ?? "Paused");
     let answer: T;
     try {
       answer = await turn();
     } finally {
+      clearTimeout(again);
       this.stops.delete(number);
     }
     if (this.asked.has(number)) throw new Held(this.steps.get(number) ?? null);

@@ -25,24 +25,21 @@ import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
 import { planBody } from "./plan-card.ts";
+import type { Wait } from "./rules.ts";
 import type { SieveCard } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
 import { Round, textsWaiting, unsortedOf } from "./sieve-round.ts";
 import { freshOf, type SortGroup, stillOpen } from "./sorter-helpers.ts";
-import { arranged, doneView, type SortingView } from "./sorting-view.ts";
+import {
+  arranged,
+  doneView,
+  type SortingView,
+  withWaits,
+} from "./sorting-view.ts";
 import { withReadiness } from "./ready.ts";
 import { heldSignals, WorkingThings } from "./working.ts";
 
 export type { SortingView };
-
-const NOT_BY_ITSELF: AutoView = {
-  sortAndPlan: false,
-  fixBugs: false,
-  now: null,
-  startsAt: null,
-  pausedUntil: null,
-  planning: null,
-};
 
 type SorterOptions = {
   claude: Claude;
@@ -64,6 +61,7 @@ type SorterOptions = {
   // Done before Sieve reads the signals (the board's Backlog read in).
   prepare?: () => Promise<void>;
   auto?: () => AutoView;
+  waits?: (group: SortGroup) => Wait | null;
   // A round is over, however it ended.
   sorted?: () => void;
   // Holds what only Kobble can fix before it goes to To do
@@ -96,7 +94,7 @@ export class Sorter {
   }
 
   view(): SortingView {
-    return { ...this.state(), auto: this.options.auto?.() ?? NOT_BY_ITSELF };
+    return withWaits(this.state(), this.options);
   }
 
   // The same, without what happens by itself (which reads this).
@@ -159,7 +157,7 @@ export class Sorter {
     return this.halted;
   }
 
-  // A thing, as it stands now; refused when it is gone.
+  // As it stands now; refused when it is gone.
   thing(id: string): SortGroup {
     const group = this.view().groups.find((one) => one.id === id);
     if (!group) throw new Refused(`There is no thing “${id}”.`);
@@ -269,7 +267,12 @@ export class Sorter {
           },
           {
             done: (group, { did, to }) =>
-              this.finish(group, did, to, alone ? group.agreed : undefined),
+              this.finish(
+                group,
+                did,
+                to,
+                alone ? (group.agreed ?? "") : undefined,
+              ),
             failed: (group, why) => this.working.failed.set(group.id, why),
           },
         ),

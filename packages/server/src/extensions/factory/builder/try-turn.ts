@@ -43,6 +43,8 @@ export type OwnTurn = {
   check?: boolean;
   // What the card changes, for Try it: said to it, and what ran is noted.
   change?: Change;
+  // What this turn needs besides, for Run the checks.
+  extra?: Pick<StepNeeds, "report" | "readOnly">;
 };
 
 const notStarted = (output: string) =>
@@ -55,7 +57,7 @@ const phoneNeed = (
   copy: string,
   started: Started[],
 ) =>
-  step === "try"
+  step !== "build"
     ? phoneAppOf(
         join(copy, FACTORY_FOLDER),
         copyParts(copy, available),
@@ -69,7 +71,7 @@ const withSettingsOf = <T>(
   copy: string,
   available: LineTools["available"],
   work: () => Promise<T>,
-) => (step === "try" ? withSimulatorSettings(copy, available, work) : work());
+) => (step !== "build" ? withSimulatorSettings(copy, available, work) : work());
 
 // Sends the step's message, with what else this turn is told.
 const taker =
@@ -154,7 +156,7 @@ async function withProducts(
   }: { built: Product[]; outside: string; take: ReturnType<typeof taker> },
 ): Promise<Answer> {
   const { available } = tools;
-  const trying = own.step === "try";
+  const trying = own.step !== "build";
   const phone = phoneNeed(tools, own, copy, open.started);
   const told = (control: string | undefined) => [
     changedSection(own.change, open.started),
@@ -176,6 +178,7 @@ async function withProducts(
         take(told(control?.guide), {
           browser: open.started.some((one) => one.screen),
           apps: open.written,
+          ...own.extra,
           ...(control ? { env: control.env } : {}),
           ...(phone ? { phone } : {}),
         }),
@@ -240,6 +243,7 @@ export async function ownTurn(
     const changed = changedSection(own.change, []);
     return await take([changed, outside, notStarted(error.output)], {
       browser: false,
+      ...own.extra,
     });
   }
 }

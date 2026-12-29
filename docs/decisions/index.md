@@ -112,5 +112,7 @@ one choice each, with the options considered and the reasons.
 - [1266: Kobble finds what a product reads, and checks it when that changes](1266-kobble-finds-what-a-product-reads.md)
 - [1268: The owner's own browser needs no letting in](1268-the-owners-own-browser-needs-no-letting-in.md) (partly superseded by 1275)
 - [1275: Letting a browser in does not interrupt](1275-letting-a-browser-in-does-not-interrupt.md)
-- [1279: Signals sort themselves, and Doodle plans clear bugs and small wishes](1279-signals-sort-themselves.md)
+- [1279: Signals sort themselves, and Doodle plans clear bugs and small wishes](1279-signals-sort-themselves.md) (partly superseded by 1327)
 - [1293: A red card is mended beside the merge line](1293-a-red-card-is-mended-beside-the-line.md)
+- [1327: A clear plan sends a bug to Bolt, whatever Sieve called it](1327-a-clear-plan-sends-a-bug.md)
+- [1362: Run the checks tries only what is open, and never merges](1362-run-the-checks-tries-only-what-is-open.md)

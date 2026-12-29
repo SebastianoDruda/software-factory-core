@@ -48,7 +48,7 @@ export function stepMessage({
     copy,
     guide: guideFiles(
       join(copy, FACTORY_FOLDER),
-      step === "try" ? "try-it" : "build",
+      step === "build" ? "build" : "try-it",
     ),
     cardText: cardText(card, reviewTimeline(card)),
     facts: [

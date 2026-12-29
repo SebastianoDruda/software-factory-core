@@ -3,6 +3,7 @@
 // these types only.
 
 import type { Merging } from "./api-merging.ts";
+import type { OpenRun } from "./page-view.ts";
 import type { BuildSign, StartedOn } from "./build-sign-view.ts";
 import type { Proven, TryWord } from "./page-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
@@ -76,6 +77,8 @@ export type CardView = {
   conflict?: boolean;
   // A merge or Resolve is under way or in line (merge-queue.ts).
   merging?: Merging | null;
+  // Mimic tries what is open on it (Run the checks), here or elsewhere.
+  openRun?: OpenRun | null;
   // The owner's answer to its question, while the builder has it.
   answered?: string | null;
   // In Review: how much of its page is ticked, and what is open. None when

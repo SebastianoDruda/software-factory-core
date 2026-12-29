@@ -18,6 +18,7 @@ import { runsFileIn } from "./build-runs.ts";
 import { costsFileIn, costsFor } from "./check-costs.ts";
 import type { Shell } from "./checks.ts";
 import { claimsIn } from "./job-claims.ts";
+import type { OpenCopies } from "./open-lines-copy.ts";
 import type { BuildCopy } from "./turn.ts";
 
 // One card, one owner (card-copies.ts): takes the card, or says which
@@ -37,6 +38,8 @@ export type JobsOptions = {
   available: Available;
   // Each card's own working copy ("card-7").
   copies: { build: (number: number) => Promise<BuildCopy> };
+  // The copies Run the checks tries a card in; none: it is refused.
+  openCopies?: OpenCopies;
   // None: every card is this factory's, and nothing is saved.
   owning?: Owning;
   shell?: Shell;

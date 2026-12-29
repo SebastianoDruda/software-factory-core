@@ -2,7 +2,7 @@
 // opened once the checks pass, or updated when the card is built again, with
 // the card's page; and what the owner asks when one clashes (Resolve).
 
-import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../../cards/cards.ts";
+import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../../cards/fix-labels.ts";
 import { closingLines } from "../../../cards/part-left.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";

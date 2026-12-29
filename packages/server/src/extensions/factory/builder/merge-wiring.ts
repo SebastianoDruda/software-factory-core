@@ -24,6 +24,8 @@ export type MergeWiring = {
   running: ReadonlyMap<number, Running>;
   places?: () => number;
   onActivity?: (activity: ActivityView) => void;
+  // The places the runs on open lines take (open-lines-queue.ts).
+  trying: () => number;
   onPause: (pause: Pause) => void;
   // The board is read again.
   refresh: () => void;
@@ -53,7 +55,7 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
       }
     },
     canMend: (mending) => {
-      const at = { ...wiring, mending };
+      const at = { ...wiring, mending: mending + wiring.trying() };
       return hasPlace(wiring.running, "build", at);
     },
     mend: async (job, on) => {
@@ -85,9 +87,9 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
 }
 
 // The jobs' cards as the board reads them, in the jobs' order.
-async function cardsOf(
-  wiring: MergeWiring,
-  jobs: MergeJob[],
+export async function cardsOf(
+  wiring: Pick<MergeWiring, "cards" | "snapshot">,
+  jobs: { number: number }[],
 ): Promise<BoardCard[]> {
   const listed = await wiring.cards.list();
   const found = jobs.flatMap(

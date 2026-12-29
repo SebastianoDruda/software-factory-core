@@ -227,9 +227,11 @@ export class BacklogSync {
   private async take(store: KobbleStore, card: CardView): Promise<void> {
     let body = "";
     let at = (this.options.now ?? (() => new Date()))().toISOString();
+    let author: string | undefined;
     try {
       const detail = await this.options.cards().show(card.number, listed(card));
       body = detail.body;
+      author = detail.author || undefined;
       if (detail.changedAt && !Number.isNaN(Date.parse(detail.changedAt)))
         at = new Date(detail.changedAt).toISOString();
     } catch {
@@ -270,7 +272,12 @@ export class BacklogSync {
         this.options.ideas()?.all() ?? [],
         signals.filter((one) => one.to !== own),
       ),
-      issue: { number: card.number, title: card.title, url: card.url },
+      issue: {
+        number: card.number,
+        title: card.title,
+        url: card.url,
+        ...(author ? { author } : {}),
+      },
     });
   }
 }
