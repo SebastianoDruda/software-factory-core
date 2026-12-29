@@ -28,7 +28,7 @@ import type { BuildNext } from "./card-menu";
 import { Builder } from "./builder-pill";
 import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
-import { MergesHere, StoppedCards } from "./card-review";
+import { MergesHere, StoppedCards, stoppedCards } from "./card-review";
 import { HowItBuilds } from "./flow-dialog";
 import { HaltedCards } from "./halted-cards";
 import { HoldLine } from "./hold-line";
@@ -40,10 +40,10 @@ import { SetupList } from "./setup-keys";
 import { StuckBar } from "./stuck-bar";
 import { WaitingCards } from "./waiting-card";
 
-// The cards the message above the columns is about.
 function useStopped(view: FactoryView | null | undefined) {
   const halted = view?.halted;
-  return useMemo(() => new Set(halted?.map((one) => one.number)), [halted]);
+  const waiting = view?.waiting;
+  return useMemo(() => stoppedCards(halted, waiting), [halted, waiting]);
 }
 
 export function FactoryPage({
