@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { connect } from "node:net";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
@@ -25,6 +26,7 @@ import {
   shellLimits,
   shellScript,
 } from "../src/agents/own-shell.ts";
+import { agentSession } from "../src/agents/session-mark.ts";
 
 // A shell of its own: every command runs, and the computer holds what must
 // not happen, also inside a script.
@@ -246,5 +248,45 @@ test(
     assert.equal(run("cat /tmp/own").stdout, "y\n");
     // It is not the computer's.
     assert.ok(!existsSync(join(tmpdir(), "own")));
+  },
+);
+
+const answers = (port: number) =>
+  new Promise<boolean>((resolve) => {
+    const socket = connect({ host: "127.0.0.1", port });
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", () => {
+      resolve(false);
+    });
+  });
+
+// The shell keeps its processes apart and lives as long as Kobble: what a
+// session left there ends with the session all the same (issue #1232).
+test(
+  "a server left in the shell ends with the session",
+  { skip: !shellHolds() && "this computer cannot hold the limits" },
+  async () => {
+    const session = agentSession(process.env);
+    const listen = `const s = require("node:net").createServer();
+      s.listen(0, "127.0.0.1", () => require("node:fs").writeFileSync("/tmp/port", String(s.address().port)));
+      setTimeout(() => process.exit(), 60000);`;
+    const ran = spawnSync(
+      shellScript(shell),
+      [
+        `rm -f /tmp/port; "${process.execPath}" -e '${listen}' >/dev/null 2>&1 & while [ ! -s /tmp/port ]; do sleep 0.05; done; cat /tmp/port`,
+      ],
+      { cwd: project, encoding: "utf8", env: session.env, timeout: 30_000 },
+    );
+    const port = Number(ran.stdout);
+    assert.ok(port > 0, ran.stderr);
+    assert.equal(await answers(port), true);
+    const agent = spawn(process.execPath, ["-e", ""]);
+    const left = session.follow(agent);
+    left.closing();
+    await left.swept();
+    assert.equal(await answers(port), false);
   },
 );

@@ -48,7 +48,8 @@ Every kind of event and its words are in
 - a card: a step begun and ended, waiting, paused, picked up again, tried
   again, given up, cut off;
 - a program or download that hung and was stopped;
-- an agent's session begun and ended, with its exit code;
+- an agent's session begun and ended, with its exit code, and the programs it
+  left running that were stopped;
 - merges and releases, with their steps;
 - a test database started for an agent, removed (and why), or none possible;
 - Bolt switched on or off and from where, and a hold;

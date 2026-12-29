@@ -27,6 +27,7 @@ export const LOG_WORDS = {
   "agent.begun": "Agent session begun",
   "agent.ended": "Agent session ended",
   "agent.card-failed": "Card command of a builder failed",
+  "agent.leftovers": "Programs an agent left running were stopped",
   "merge.asked": "Merge asked",
   "merge.step": "Merge step",
   "merge.ended": "Merge ended",

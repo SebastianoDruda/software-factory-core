@@ -48,7 +48,7 @@ import {
 import { pretendClaude as pretendKobold } from "./pretend-claude.ts";
 import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
-import { killedKobble } from "./log-process.ts";
+import { killedKobble, leftBehind } from "./log-process.ts";
 import { aborting, crashProject } from "./upgrade-crash-stage.ts";
 
 // Every kind of event Kobble writes into its log, made to happen by the code
@@ -238,6 +238,7 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "update.installed": () => update(() => Promise.resolve()),
   "update.failed": () => update(() => Promise.reject(new Error("no"))),
   "update.waiting": waiting,
+  "agent.leftovers": leftBehind,
   "program.stopped": () =>
     assert.rejects(
       runWatched(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {

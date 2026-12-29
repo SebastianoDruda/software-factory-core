@@ -7,14 +7,20 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   writeFileSync,
 } from "node:fs";
+import { once } from "node:events";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { logFolderIn } from "@software-factory/core";
+import {
+  clearDeadSessions,
+  logFolderIn,
+  SESSION_MARK,
+} from "@software-factory/core";
 
 import { until } from "./waiting.ts";
 
@@ -101,4 +107,18 @@ export async function killedKobble(home: string): Promise<void> {
   const second = await startKobble(home, project);
   second.child.kill("SIGTERM");
   await second.ended;
+}
+
+// A program left behind by the session of a Kobble that no longer runs.
+export async function leftBehind(): Promise<void> {
+  const space =
+    process.platform === "linux"
+      ? /\d+/.exec(readlinkSync("/proc/self/ns/pid"))?.[0]
+      : "0";
+  const left = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+    env: { ...process.env, [SESSION_MARK]: `${space ?? ""}.999999999.0.a` },
+    stdio: "ignore",
+  });
+  await once(left, "spawn");
+  await clearDeadSessions();
 }

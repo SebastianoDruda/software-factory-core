@@ -3,6 +3,7 @@
 
 import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
+import type { Child } from "./claude-process.ts";
 
 export function begun(where: Ending["where"], resumed: boolean): void {
   logEvent({
@@ -43,4 +44,14 @@ export function failedWhy(error: string | undefined): string {
 // One message from the user, as Claude Code reads it over standard input.
 export function userLine(content: string): string {
   return `${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`;
+}
+
+// A turn's result once nothing its Claude Code started runs any more: a
+// one-off run is followed by the next step at once.
+export async function whenSwept<Result>(
+  child: Pick<Child, "swept"> | null,
+  result: Result,
+): Promise<Result> {
+  await child?.swept?.();
+  return result;
 }

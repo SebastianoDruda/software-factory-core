@@ -29,6 +29,13 @@ How it works: [after an update](../../features/everywhere/after-an-update.md).
   it and everything it started (`itsOwn` in
   `packages/server/src/processes.ts`). The older chain of that one window waits
   for the window to end; later updates add nothing.
+- **An agent's process group does not hold what it starts.** Claude Code gives
+  each command a group and session of its own, so a server started with `&`
+  outlived the chat, and Kobble too. Keep: each agent session carries a mark in
+  its environment (`KOBBLE_AGENT_SESSION`), which children inherit after their
+  parent is gone, and what carries it is stopped
+  (`packages/core/src/agents/session-mark.ts`). Not the folder, which would
+  catch the owner's programs, nor the family tree, which loses orphans.
 - **A closed port is not the only sign of a stale relay.** The orphan of the
   15 Dec incident pointed at a port that was alive. Keep: a relay is also stale
   when its parent is process 1 (nothing started it any more). A system that

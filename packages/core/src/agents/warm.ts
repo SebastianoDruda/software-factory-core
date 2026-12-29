@@ -15,7 +15,7 @@ import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import { shellNow } from "./own-shell.ts";
-import { begun, ended, failedWhy, userLine } from "./warm-lines.ts";
+import { begun, ended, failedWhy, userLine, whenSwept } from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
@@ -248,7 +248,7 @@ export class WarmClaude {
         open.idle = setTimeout(() => {
           this.close(id, "No turn for a while");
         }, this.idleMs);
-      return done;
+      return whenSwept(options.once ? open.child : null, done);
     });
   }
 

@@ -15,3 +15,8 @@ export {
   type ClaudeResult,
   type Refusal,
 } from "./events.ts";
+export {
+  clearDeadSessions,
+  SESSION_MARK,
+  sessionsSwept,
+} from "./session-mark.ts";
