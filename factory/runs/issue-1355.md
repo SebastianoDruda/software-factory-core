@@ -1,27 +1,30 @@
 # Closing a question now keeps your place
 
-On Kobble's page, closing a window now puts the keyboard back on the button that opened it, instead of the top of the page. This covers yes-or-no questions, "Why not?", search, "Add interviews or notes" and the other windows.
+On Kobble's page, closing a yes-or-no question or another window now puts the keyboard back on the button that opened it, not at the top of the page. One exception is left: "Add project" (below).
 
-![After Escape, the focus ring is back on Reset layout](issue-1355-reset.png)
+I tried this by keyboard on the built page, in the demo project. The signals were sorted by Sieve for real (one run), so no made-up page data was used.
+
+![The failed row from the report: after Escape, the focus ring is back on its ✕](issue-1355-failed-row.png)
 ![After closing "Why not?", the focus ring is back on the dismiss button](issue-1355-signals.png)
+![After closing the Reset question, the focus ring is back on Reset layout](issue-1355-reset.png)
 
-- [x] Home, Reset layout: Escape and Cancel
-    Before the fix, both left the focus at the top of the page. After it, both return to the button.
-- [x] Marketplace, Remove inside an extension's window: Escape and Cancel
+- [x] The ✕ on a failed row on Signals (the report): Escape and Cancel
+    A broken document added on Signals gave the red row. Both return to its ✕, and Tab carries on from there.
+    That button came with #1281, which reached main after this branch started, so I brought main into the branch first.
+- [x] Home, Reset layout: Escape, Cancel, a double press, and answering Reset
+- [x] Marketplace, Remove inside Shipping's window: Escape and Cancel
     Closing that window then returns to "Open Shipping". Nothing was removed.
-- [x] Signals, "Why not?" from a ticket's ✕: Escape and the window's close button
-    The demo has no sorted tickets, so one was put into the page's data for this look only.
-- [x] Add interviews or notes, docs search and Sieve's panel: Escape
-- [x] A new test for a question (Escape and Cancel) and for a window that starts in a text field
-    Both fail without the fix and pass with it.
-- [ ] The ✕ on a failed row on Signals, the button in the report
-    It comes with #1281, which is not merged yet. It asks through the same shared question, so this fix should reach it.
-- [ ] The menu on a phone
+- [x] Signals, "Why not?" from a ticket's ✕: Escape and the close button
+- [x] Other windows come back to their button too
+    "Add interviews or notes", docs search (button and Ctrl K), Sieve's panel, "Add a widget", the team, "Open on your iPad", the Factory's card windows, "Set it up", "How it builds", and the menu on a phone.
+- [x] Closing with the mouse
+    Nothing breaks and no tooltip pops up. After a window with a text field, the button shows a focus ring.
+- [x] The new test for a question and for a window that starts in a text field passes
+- [!] "Add project", from the project switcher
+    The focus still goes to the top, because the switcher's list has closed and the item you pressed is gone. It is not a yes-or-no question, and it did this before. It has its own card, #1364.
 
-Different from the plan:
+As planned, when an answer removes the button (Remove on a failed row, "Not now" on a ticket), the focus still goes to the top. Choosing where it should go instead was left out of this bug.
 
-- Doodle's guess was partly right: the reported ✕ does use the shared yes-or-no question, on #1281's branch.
-- The opener is remembered as the window is first drawn, not when the library says it opens. A window that starts in a text field would otherwise lose it.
-- The agent panel's own workaround is gone.
+For companies: nothing to do.
 
-After answering **yes**, if the button is gone or switched off, the focus still goes to the top. That was left out of this bug.
+This card is a bug.
