@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { JSDOM } from "jsdom";
 import { createElement, type FunctionComponent, useState } from "react";
 import { createServer, type ViteDevServer } from "vite";
 
 // A window opened by a screen's own button, not by the dialog library's
-// trigger: closed, the keyboard is back on that button.
+// trigger: closed, the keyboard is back on that button. A window opened from
+// a list that closes with it: back on the button of that list.
 
 const dom = new JSDOM("<!doctype html><body></body>", {
   url: "http://localhost/",
@@ -156,4 +158,67 @@ test("so does a window that starts in a field of its own", async () => {
   assert.equal(document.activeElement?.getAttribute("aria-label"), "Words");
   escape();
   await backOn("Search");
+});
+
+// The row that was chosen goes with its list, so the switcher takes the
+// keyboard before the window opens.
+test("Add project leaves the keyboard on the project switcher", async (t) => {
+  const projects = { projects: [], opening: null };
+  t.mock.method(globalThis, "fetch", (address: string) =>
+    Promise.resolve(
+      Response.json(
+        address.startsWith("/api/projects/folders")
+          ? {
+              path: "/home",
+              parent: null,
+              name: "home",
+              repository: false,
+              factory: false,
+              folders: [],
+            }
+          : projects,
+      ),
+    ),
+  );
+  // The list's placing watches sizes, which this document cannot.
+  Object.defineProperty(globalThis, "ResizeObserver", {
+    configurable: true,
+    value: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  });
+  const { ProjectPicker } = (await vite.ssrLoadModule(
+    "/src/components/projects/project-picker.tsx",
+  )) as typeof import("../src/components/projects/project-picker.tsx");
+  const client = new QueryClient();
+  client.setQueryData(["/api/projects"], projects);
+  t.after(() => {
+    client.clear();
+  });
+  render(
+    createElement(
+      QueryClientProvider,
+      { client },
+      createElement(ProjectPicker),
+    ),
+  );
+  const list = () => screen.queryByRole("list", { name: "projects.list" });
+  const addProject = async () => {
+    press("projects.switch");
+    press("projects.add");
+    await waitFor(() => {
+      assert.equal(list(), null);
+      assert.ok(screen.getByRole("dialog", { name: "projects.addTitle" }));
+    });
+  };
+
+  await addProject();
+  escape();
+  await backOn("projects.switch");
+
+  await addProject();
+  press("Close");
+  await backOn("projects.switch");
 });
