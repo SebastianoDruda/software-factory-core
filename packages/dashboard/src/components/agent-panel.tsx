@@ -249,20 +249,9 @@ export function AgentPanel({
   // What only this agent says, under its tools.
   children?: ReactNode;
 }>) {
-  // Closed, the focus goes back to what opened it.
-  const opener = useRef<Element | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="max-h-[88dvh] overflow-y-auto sm:max-w-[560px]"
-        onOpenAutoFocus={() => {
-          opener.current = document.activeElement;
-        }}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          (opener.current as HTMLElement | null)?.focus();
-        }}
-      >
+      <DialogContent className="max-h-[88dvh] overflow-y-auto sm:max-w-[560px]">
         <div className="flex items-center gap-3 pr-6">
           {face}
           <div className="min-w-0">
