@@ -96,6 +96,7 @@ export async function buildAgent(
         now: options.now?.() ?? new Date(),
         browser: opened.browser ? browserMcp(opened.browser) : null,
         tools,
+        ...(turn.needs?.during ? { during: turn.needs.during } : {}),
         phone: phone.mcp,
         beforeCommit: () => {
           phone.note();

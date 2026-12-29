@@ -33,6 +33,7 @@ const stepSchema = z.object({
           "github",
           "merge-turn",
           "products",
+          "claude",
         ]),
         name: z.string().optional(),
         at: z.string(),

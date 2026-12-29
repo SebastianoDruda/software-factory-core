@@ -66,6 +66,7 @@
     "push": "Commit und Push, mit den Git-Hooks",
     "github": "Wartet auf GitHub",
     "merge-turn": "Wartet, bis sie mit dem Merge an der Reihe ist",
-    "products": "Startet die Produkte der Kopie"
+    "products": "Startet die Produkte der Kopie",
+    "claude": "Warten auf Claude"
   }
 }
