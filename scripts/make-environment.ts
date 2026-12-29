@@ -4,13 +4,14 @@
 // factory's guide to its end), its board on
 // this computer, the builder switched off (Acme's cards are made up: nothing
 // should build them unless the owner says so on the Factory page). It is
-// marked as a demo, so `npm run demo:case` sets up cases only there.
+// marked as a demo, so `npm run demo:case` sets up cases only there. In it
+// and in its copies, `npx software-factory` runs the code of this checkout.
 //
 //   node --experimental-strip-types scripts/make-environment.ts <folder>
 //
 // Used by `npm run acme`, which starts Kobble on it.
 
-import { rmSync } from "node:fs";
+import { appendFileSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,12 +29,8 @@ if (!into) {
   process.exit(2);
 }
 const folder = resolve(into);
-const demo = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "..",
-  "examples",
-  "acme",
-);
+const checkout = join(dirname(fileURLToPath(import.meta.url)), "..");
+const demo = join(checkout, "examples", "acme");
 // The project and what lives next to it (its prototypes' copies, the
 // builder's): a copy left from an earlier make belongs to a project that is gone.
 for (const gone of [folder, homeOf(folder), copiesFolder(folder)])
@@ -47,4 +44,26 @@ addTill(folder);
 await openEnvironment(folder);
 markDemo(folder);
 rememberBuilder(copiesFolder(folder), false);
+linkCommand();
 process.stdout.write(`${folder}\n`);
+
+// The demo names no Kobble of its own, so `npx software-factory` would run
+// whatever this computer has, often an old release. `npx` looks for the
+// command upwards from where it runs: in the project, the builder's copies
+// and the prototypes' copies.
+function linkCommand(): void {
+  const command = join(
+    checkout,
+    "packages",
+    "server",
+    "bin",
+    "software-factory.ts",
+  );
+  for (const into of [folder, copiesFolder(folder), homeOf(folder)]) {
+    const bin = join(into, "node_modules", ".bin");
+    mkdirSync(bin, { recursive: true });
+    symlinkSync(command, join(bin, "software-factory"));
+  }
+  // Never committed, never a change: the copies share this list.
+  appendFileSync(join(folder, ".git", "info", "exclude"), "node_modules/\n");
+}

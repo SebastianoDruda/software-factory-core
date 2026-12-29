@@ -1,6 +1,5 @@
 {
   "count": "{{count}} Schritte",
-  "other": "Hat ein Werkzeug benutzt",
   "read": "Hat den Code des Produkts gelesen",
   "look_at_board": "Hat sich das Board angesehen",
   "look_at_prototype": "Hat sich den Prototyp angesehen",
@@ -52,5 +51,10 @@
   "memory": "Ins gemeinsame Gedächtnis geschrieben",
   "edit": "Hat den Code des Prototyps geändert",
   "run": "Hat einen Befehl ausgeführt",
-  "settled": "Geklärt"
+  "settled": "Geklärt",
+  "write_plan": "Auf den Plan geschrieben",
+  "look": "Hat sich das Board angesehen",
+  "run_app": "Hat an der laufenden App gearbeitet",
+  "park": "Hat eine Idee als Signal festgehalten",
+  "send": "Hat es übergeben"
 }
