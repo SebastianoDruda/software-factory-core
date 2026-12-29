@@ -102,6 +102,7 @@ test("what presses Kobble's buttons is hidden, and what other projects keep secr
     join(other, ".env"),
     join(settings, "owner-token"),
     join(settings, "app-token"),
+    join(settings, "jira.env"),
   ];
   for (const file of secrets) writeFileSync(file, "x\n");
   // A link to nowhere hides nothing and stops nothing.

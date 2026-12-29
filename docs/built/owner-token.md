@@ -15,7 +15,8 @@ software-factory owner-token --new    # a new one; the old one stops working
 ```
 
 The command prints only the token, kept in `factory/settings/owner-token`,
-readable by its owner only, which git never sees. Each request sends it:
+readable by its owner only, which git never sees. The factory's own agents
+[cannot read it](../features/factory/claude-code-and-codex.md). Each request sends it:
 
 ```text
 Authorization: Bearer <token>
