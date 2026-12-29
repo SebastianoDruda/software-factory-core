@@ -128,8 +128,7 @@ export class WarmClaude {
       this.close(id, "Another turn asked for other settings");
       open = undefined;
     }
-    open ??= this.begin(id, key, options);
-    return await this.ask(id, open, options);
+    return await this.ask(id, open ?? this.begin(id, key, options), options);
   }
 
   // A message for a conversation in the middle of a turn: Claude Code takes
@@ -276,6 +275,9 @@ export class WarmClaude {
       this.tookIn(turn);
     }
     if (event.type === "stream_event") {
+      // Only Claude's own reply comes in parts, never what Claude Code says
+      // about a request that failed.
+      turn.options.onAnswer?.();
       this.written(turn, event);
       return;
     }
