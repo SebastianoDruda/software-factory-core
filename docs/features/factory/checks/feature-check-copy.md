@@ -88,9 +88,10 @@ file missing from a finished package.
 Kobble's own page does this ([decision 1133](../../../decisions/1133-try-it-tries-the-built-page.md)):
 its check (`scripts/check-built-page.mjs`) opens the main pages, a card with
 buttons, a sketch with controls, a prototype's frame, the microphone's
-worklet, and on a phone in each language the marketplace and the Add popup
-with a long file name. A script error, a stopped card, a phone page that
-scrolls sideways or a popup too wide for it fails it.
+worklet, and on a phone in each language the marketplace, the heading of
+Signals and the Add popup with a long file name. A script error, a stopped
+card, a phone page that scrolls sideways, a covered heading or a popup too
+wide for it fails it.
 
 ## A situation for your Try it
 
