@@ -243,7 +243,16 @@
     "browser": "Es im Browser ansehen",
     "git": "Die Arbeit sichern",
     "plan": "Die nächsten Schritte planen",
-    "run": "Daran arbeiten"
+    "run": "Daran arbeiten",
+    "look-board": "Das Board ansehen",
+    "write-plan": "Auf den Plan schreiben",
+    "run-app": "An der laufenden App arbeiten",
+    "park": "Eine Idee als Signal festhalten",
+    "send": "Es übergeben",
+    "team-cards": "Die Karten des Teams ansehen",
+    "expert": "Den Experten fragen",
+    "ask": "Euch eine Frage schreiben",
+    "drop": "Die Erkundung verwerfen"
   },
   "card": {
     "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",

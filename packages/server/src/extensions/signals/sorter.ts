@@ -5,6 +5,7 @@
 // card in To do, or the quotes added to the open card it is the same as),
 // explore it or dismiss it. What was done is listed under Done.
 
+import type { ReadyCheck } from "../../cards/readiness.ts";
 import type {
   Claude,
   Exploration,
@@ -65,6 +66,9 @@ type SorterOptions = {
   auto?: () => AutoView;
   // A round is over, however it ended.
   sorted?: () => void;
+  // Holds what only Kobble can fix before it goes to To do
+  // (cards/readiness.ts).
+  ready?: ReadyCheck;
   // The signals of issues another computer sorts.
   elsewhere?: (signals: readonly string[]) => Promise<string[]>;
 };
@@ -260,6 +264,7 @@ export class Sorter {
             store: this.records(),
             project: this.options.project,
             cards,
+            ...(this.options.ready ? { ready: this.options.ready } : {}),
             ...alone,
           },
           {

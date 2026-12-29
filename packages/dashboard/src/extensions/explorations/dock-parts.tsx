@@ -100,6 +100,7 @@ export function BarLine({
   if (state === "sending") line = t("explore.onItsWay");
   else if (state === "failed") line = t("support.handOffCard.failedTitle");
   else if (state === "question") line = t("support.handOffCard.questionTitle");
+  else if (state === "kobbles") line = t("support.handOffCard.kobblesTitle");
   else if (!open && exploration.work)
     line = t("explore.dock.handed", { number: exploration.work });
   else if (talk.writing !== null) line = t("explore.dock.thinking");
