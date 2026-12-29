@@ -17,6 +17,7 @@ import { agreeRoutes } from "./agree.ts";
 import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
 import { tookTest } from "./test-notes.ts";
+import { senderOf } from "../../feedback/sender.ts";
 import { type ExplorationsOptions, servedExplorations } from "./routes.ts";
 import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
@@ -62,6 +63,11 @@ const servedWith = (host: Host): ExplorationsOptions => ({
   project: host.project,
   root: host.factory,
   claude: host.claude,
+  toKobble: senderOf({
+    project: host.project,
+    factory: host.factory,
+    home: () => host.kobbleHome(),
+  }),
   store: host.store,
   records: host.records,
   cards: host.cards,

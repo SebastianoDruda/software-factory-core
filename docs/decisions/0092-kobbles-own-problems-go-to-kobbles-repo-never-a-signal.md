@@ -61,8 +61,13 @@ Chosen: Sprocket sends on its own, following the switch.
 ## More Information
 
 The builder follows the same rule for a stop on a problem with Kobble
-itself, and reads the switch through the `kobbleSending` plug
+itself, and reads the switch from where Looking back keeps it
 ([stuck cards](../features/factory/cards/stuck-cards.md#how-a-step-ends)).
+
+The same rule holds a card **before** it is built: a problem only Kobble can
+fix never enters the build line, and is reported then
+([ready cards](../features/factory/cards/ready-cards.md#when-it-is-kobbles)).
+The card is held, not closed, so a wrong judgement loses nothing.
 
 [Sprocket](../features/everywhere/sprocket.md),
 [the feedback board](../features/everywhere/feedback-board.md),

@@ -11,6 +11,7 @@ import {
 } from "@software-factory/core";
 
 import { type Cards } from "../../cards/cards.ts";
+import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { cardSource, cardWords } from "./card-words.ts";
@@ -58,10 +59,39 @@ export async function fixSignal(
   store: KobbleStore,
   id: string,
   cards: () => Cards,
+  ready?: ReadyCheck,
 ): Promise<KobbleSignal> {
-  const [signal] = await fixSignals(store, [id], cards);
+  const [signal] = await fixSignals(store, [id], cards, ready && { ready });
   if (!signal) throw new Refused(`There is no signal “${id}”.`);
   return signal;
+}
+
+// What a card gets beside the signals: a title (else the first signal's),
+// more text, and the check for what is Kobble's to fix (cards/readiness.ts):
+// such a card waits in the backlog, not in To do.
+type Fixing = {
+  title?: string | null;
+  more?: string;
+  ready?: ReadyCheck;
+};
+
+// The card, made in To do and, all bugs, labelled one; one that may not go
+// there is made in the backlog and held with why. Answers its number.
+async function madeCard(
+  cards: () => Cards,
+  { title, text, bug }: { title: string; text: string; bug: boolean },
+  ready: ReadyCheck | undefined,
+): Promise<number> {
+  const held = ready ? await ready(`${title}\n\n${text}`) : null;
+  const card = await cards().create(title, text, held ? "backlog" : "todo");
+  // The card is there already: a type that cannot be set undoes nothing,
+  // or trying again would make a second card.
+  if (bug)
+    await cards()
+      .setType?.(card.number, "bug")
+      .catch(() => undefined);
+  if (held) await toBuild(cards(), card.number, held);
+  return card.number;
 }
 
 // Fix for a group Sieve put together: one card with all of them (each
@@ -70,8 +100,7 @@ export async function fixSignals(
   store: KobbleStore,
   ids: string[],
   cards: () => Cards,
-  title: string | null = null,
-  more = "",
+  { title = null, more = "", ready }: Fixing = {},
 ): Promise<KobbleSignal[]> {
   const signals = ids.map((id) => freshSignal(store, id));
   const [first] = signals;
@@ -81,22 +110,20 @@ export async function fixSignals(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const card = await cards().create(
-      title ?? first.title ?? titleOf(cardWords(first)),
-      [toldAll(signals), more].filter(Boolean).join("\n\n"),
-      "todo",
+    const number = await madeCard(
+      cards,
+      {
+        title: title ?? first.title ?? titleOf(cardWords(first)),
+        text: [toldAll(signals), more].filter(Boolean).join("\n\n"),
+        bug: signals.every((one) => one.type === "bug"),
+      },
+      ready,
     );
-    // The card is there already: a type that cannot be set undoes nothing,
-    // or trying again would make a second card.
-    if (signals.every((one) => one.type === "bug"))
-      await cards()
-        .setType?.(card.number, "bug")
-        .catch(() => undefined);
     return ids.map((id) =>
       store.put("signals", {
         ...freshSignal(store, id),
         status: "fixed",
-        to: `#${String(card.number)}`,
+        to: `#${String(number)}`,
       }),
     );
   } finally {
@@ -140,6 +167,7 @@ export async function handOffToIssue(
   ids: string[],
   cards: () => Cards,
   more = "",
+  ready?: ReadyCheck,
 ): Promise<{ card: number; signals: KobbleSignal[] }> {
   const signals = ids.map((id) => freshSignal(store, id));
   const busy = ids.find((id) => fixing.has(id));
@@ -147,7 +175,10 @@ export async function handOffToIssue(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const handed = await handOffIssues(store, signals, cards, toldAll);
+    const held = ready
+      ? await ready([toldAll(signals), more].filter(Boolean).join("\n\n"))
+      : null;
+    const handed = await handOffIssues(store, signals, cards, toldAll, held);
     if (more) await cards().comment(handed.card, more);
     return handed;
   } finally {

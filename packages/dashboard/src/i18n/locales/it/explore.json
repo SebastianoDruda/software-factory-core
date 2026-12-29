@@ -246,7 +246,16 @@
     "browser": "Guardarlo nel browser",
     "git": "Salvare il lavoro",
     "plan": "Pianificare i prossimi passi",
-    "run": "Lavorarci su"
+    "run": "Lavorarci su",
+    "look-board": "Guardare la lavagna",
+    "write-plan": "Scrivere sul piano",
+    "run-app": "Lavorare sull’app in funzione",
+    "park": "Tenere da parte un'idea come segnale",
+    "send": "Passarlo avanti",
+    "team-cards": "Guardare le schede del team",
+    "expert": "Chiedere all'Expert",
+    "ask": "Scrivervi una domanda",
+    "drop": "Lasciare l'esplorazione"
   },
   "card": {
     "noEstimate": "Ancora nessuna stima: Doodle la dà quando la scheda prende forma.",

@@ -16,17 +16,10 @@ import { aHome, aProject, hub } from "./hub-helpers.ts";
 
 const TICKET = /#let-in=(.+)$/;
 
-async function started(opens = true, knows?: () => Promise<boolean>) {
+async function started(knows?: () => Promise<boolean>) {
   const home = aHome();
   const shop = aProject("shop", ["Add a gift wrap option"]);
-  const opened: string[] = [];
-  const door = pageDoor(aHome(), {
-    open: (address) => {
-      opened.push(address);
-      return Promise.resolve(opens);
-    },
-    ...(knows ? { knows } : {}),
-  });
+  const door = pageDoor(aHome(), knows ? { knows } : {});
   const kobble = await hub({
     home,
     open: shop,
@@ -42,7 +35,12 @@ async function started(opens = true, knows?: () => Promise<boolean>) {
     const said = (await response.json()) as Record<string, unknown>;
     return { status: response.status, said };
   };
-  return { shop, door, kobble, opened, ask };
+  const token = appToken(join(shop, "factory"), false, OWNER_TOKEN_FILE);
+  const owner = { authorization: `Bearer ${token}` };
+  // The link the owner's command prints.
+  const link = async () =>
+    String((await ask("/api/page/link", owner, {})).said.address);
+  return { door, kobble, ask, owner, link };
 }
 
 const LANGUAGE = "/api/language";
@@ -61,17 +59,15 @@ test("the page's header alone presses nothing, in the hub and in a project", asy
   assert.equal((await ask("/api/state")).status, 200);
 });
 
-test("the owner's browser is opened with a ticket, and trades it once for the key", async () => {
-  const { ask, opened, kobble, door } = await started();
+test("a link's ticket is traded once for the key", async () => {
+  const { ask, link, kobble, door } = await started();
   const page = { [PAGE_HEADER]: "1" };
   assert.deepEqual((await ask("/api/page/pressing", page)).said, {
     may: false,
   });
-  const asked = await ask("/api/page/open", page, {});
-  // Who asked learns only that it opened.
-  assert.deepEqual(asked.said, { opened: true });
-  assert.ok(opened[0]?.startsWith(`${kobble.address}/#let-in=`));
-  const ticket = TICKET.exec(opened[0] ?? "")?.[1];
+  const address = await link();
+  assert.ok(address.startsWith(`${kobble.address}/#let-in=`));
+  const ticket = TICKET.exec(address)?.[1];
   const first = await ask("/api/page/let-in", page, { ticket });
   assert.deepEqual(first.said, { key: door.key() });
   assert.equal(
@@ -85,52 +81,56 @@ test("the owner's browser is opened with a ticket, and trades it once for the ke
 });
 
 test("without the ticket, or from another web page, nobody gets the key", async () => {
-  const { ask, opened } = await started(false);
+  const { ask } = await started();
   const page = { [PAGE_HEADER]: "1" };
   for (const body of [{}, { ticket: "made-up" }, { ticket: 1 }])
     assert.equal((await ask("/api/page/let-in", page, body)).status, 403);
-  // Another web page cannot send the header.
-  assert.equal((await ask("/api/page/open", {}, {})).status, 403);
-  assert.deepEqual(opened, []);
-  // A computer without a screen says it could not.
-  assert.deepEqual((await ask("/api/page/open", page, {})).said, {
-    opened: false,
-  });
 });
 
 test("the owner's own browser gets the key without a ticket", async () => {
-  const { ask, door, opened } = await started(true, () =>
-    Promise.resolve(true),
-  );
+  const { ask, door } = await started(() => Promise.resolve(true));
   const page = { [PAGE_HEADER]: "1" };
   assert.deepEqual((await ask("/api/page/let-in", page, {})).said, {
     key: door.key(),
   });
-  assert.deepEqual(opened, []);
   // Another web page in that browser cannot send the header.
   assert.equal((await ask("/api/page/let-in", {}, {})).status, 403);
 });
 
 // fetch does not let a test choose its Host; any other program can.
-const openNaming = (address: string, host: string) =>
-  new Promise<void>((resolve, reject) => {
-    const asked = request(`${address}/api/page/open`, {
+const linkNaming = (address: string, host: string, owner: object) =>
+  new Promise<string>((resolve, reject) => {
+    const asked = request(`${address}/api/page/link`, {
       method: "POST",
-      headers: { host, [PAGE_HEADER]: "1" },
+      headers: { ...owner, host },
     });
     asked.on("response", (response) => {
-      response.resume().on("end", resolve);
+      let said = "";
+      response.on("data", (part) => (said += String(part)));
+      response.on("end", () => {
+        resolve(said);
+      });
     });
     asked.on("error", reject);
     asked.end("{}");
   });
 
-test("the owner's browser is only ever opened at Kobble's own port", async () => {
-  const { opened, kobble } = await started();
-  await openNaming(kobble.address, "localhost:1");
-  await openNaming(kobble.address, "elsewhere.example:1");
-  assert.equal(opened.length, 1);
-  assert.ok(opened[0]?.startsWith(`${kobble.address}/#let-in=`), opened[0]);
+test("a link is only ever to Kobble's own port", async () => {
+  const { kobble, owner } = await started();
+  const said = await linkNaming(kobble.address, "localhost:1", owner);
+  const port = new URL(kobble.address).port;
+  assert.ok(said.includes(`http://localhost:${port}/#let-in=`), said);
+});
+
+test("only the refusal for a missing key says so", async () => {
+  const { ask } = await started();
+  const page = { [PAGE_HEADER]: "1" };
+  for (const path of [LANGUAGE, "/api/projects/add", "/api/lan"]) {
+    const asked = await ask(path, page, path === "/api/lan" ? undefined : {});
+    assert.equal(asked.said.code, "page-key", path);
+  }
+  // Another refusal, which asking to be let in again would not help.
+  assert.equal((await ask("/api/page/let-in", page, {})).said.code, undefined);
 });
 
 test("the network's key is only for a browser that may press", async () => {
@@ -142,15 +142,12 @@ test("the network's key is only for a browser that may press", async () => {
 });
 
 test("the owner's assistant gets a link with the owner token, no other program", async () => {
-  const { ask, shop, kobble } = await started();
+  const { ask, link, kobble } = await started();
   assert.equal(
     (await ask("/api/page/link", { [PAGE_HEADER]: "1" }, {})).status,
     403,
   );
-  const token = appToken(join(shop, "factory"), false, OWNER_TOKEN_FILE);
-  const owner = { authorization: `Bearer ${token}` };
-  const link = String((await ask("/api/page/link", owner, {})).said.address);
-  assert.ok(link.startsWith(`${kobble.address}/#let-in=`));
+  assert.ok((await link()).startsWith(`${kobble.address}/#let-in=`));
 });
 
 test("a Kobble that is only tried lets every page press", async () => {

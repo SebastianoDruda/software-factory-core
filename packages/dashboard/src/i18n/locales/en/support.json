@@ -38,6 +38,8 @@
     "signalSafe": "Your signal is safe.",
     "open": "Open",
     "tryAgain": "Try again",
-    "written": "#{{number}} is written. You can leave."
+    "written": "#{{number}} is written. You can leave.",
+    "kobblesTitle": "This one is Kobble's",
+    "kobbles": "#{{number}} waits in Backlog: only Kobble can fix it."
   }
 }
