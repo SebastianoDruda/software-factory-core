@@ -65,6 +65,7 @@ async function alone(
     cards,
     shell,
     onActivity,
+    ...(options.now ? { now: options.now } : {}),
     only: checksOfParts(copy, available, parts),
   });
   if (ran.passed) {

@@ -59,9 +59,9 @@ export async function baseBranchFor(
 
 const exec = promisify(execFile);
 
-// Git in the project, never waiting for a password prompt nobody sees, and
+// Git in the project (or one of its copies), never waiting for a password prompt nobody sees, and
 // stopped when it takes too long.
-function gitIn(project: string): GitAnswer {
+export function gitIn(project: string): GitAnswer {
   return async (args) => {
     try {
       const { stdout } = await exec("git", ["-C", project, ...args], {

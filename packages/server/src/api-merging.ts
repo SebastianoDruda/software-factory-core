@@ -9,6 +9,8 @@ export type Merging = {
   files?: number;
   // Waiting to try a download again.
   download?: boolean;
+  // Waiting until Kobble is updated: the project is on a newer one.
+  behind?: boolean;
   // Red, and waiting for a place of Bolt's (or for Claude's limit).
   queued?: boolean;
   // The card it waits for.

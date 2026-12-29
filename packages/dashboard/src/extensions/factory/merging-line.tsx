@@ -37,8 +37,8 @@ export function MergingLine({
     );
   };
   const Icon = waiting ? Clock : LoaderCircle;
-  // Paused for a download: calm grey, as every pause.
-  const paused = merging.download === true;
+  // Paused for a download or an older Kobble: calm grey, as every pause.
+  const paused = merging.download === true || merging.behind === true;
   return (
     <span
       className={cn(
