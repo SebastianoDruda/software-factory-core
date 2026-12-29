@@ -28,6 +28,8 @@ With only finished explorations, Planning now shows the box and the line that co
 - [~] The design page `patterns/empty.md` holds for every page and list, names the three kinds with live examples, and has no table
       Its examples pass the automated check. I did not see the page drawn: the demo project has its own docs.
 
+After main was brought in, the near checks passed again and both states were seen again.
+
 In the screen pictures, the server's list of explorations was replaced in the browser to make the two states.
 
 **Other pages that don't follow the rule** (not changed, as agreed)
@@ -35,6 +37,6 @@ In the screen pictures, the server's list of explorations was replaced in the br
 - Signals, "All quiet": it comes with a button (**See handled signals**) when the app is connected, and with a line offering to connect it when it is not.
 - Home, **Open explorations** box: "No open exploration" comes with a **Start one** link.
 
-**Also noticed:** at a phone's width, the box's "What do you want to plan?" is cut off. This was not changed here, and no card was made for it because GitHub's hourly limit was used up.
+**Also noticed:** if the window gets narrower after the page has loaded, the idea box cuts off its question. This has its own card, #1381.
 
 The title "See your idea before it is built" is the one the plan proposed.
