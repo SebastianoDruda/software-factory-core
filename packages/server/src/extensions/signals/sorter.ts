@@ -23,7 +23,7 @@ import { type Done, finish } from "./done.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
-import { planForCard } from "./plan-card.ts";
+import { planBody } from "./plan-card.ts";
 import type { SieveCard } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
 import { Round, textsWaiting, unsortedOf } from "./sieve-round.ts";
@@ -282,7 +282,7 @@ export class Sorter {
         ...group,
         why:
           group.plan?.state === "planned"
-            ? `${group.why}\n\nDoodle's plan so far, to change:\n\n${planForCard(group.plan, false)}`
+            ? `${group.why}\n\nDoodle's plan so far, to change:\n\n${planBody(group.plan)}`
             : group.why,
         ticket: group.ticket?.number ?? null,
       },
