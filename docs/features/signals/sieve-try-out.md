@@ -60,7 +60,9 @@ are in `kobble/signals/tryouts/<G-n>/`, on this computer like the quotes.
 
 An answer Sieve gives that cannot be read is also **Could not try**. While
 it works the row says "Sieve is trying it out" (or that it waits its turn)
-with Stop.
+with Stop. The row on top of Signals says "Sieve is trying out a bug" only
+while one is; when bugs only wait, it says how many wait until Bolt is free,
+and nothing on it moves. Sorting, planning and sending come first.
 
 **Other bugs found on the way** are listed under the result as found by
 Sieve. One becomes a signal only when the team presses **Add as a signal**

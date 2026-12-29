@@ -13,9 +13,17 @@ const sieve = KOBOLDS.find((kobold) => kobold.id === "sorter");
 export function KoboldFaceOf({
   who,
   size,
-}: Readonly<{ who: KoboldId; size: number }>) {
+  asleep,
+}: Readonly<{ who: KoboldId; size: number; asleep?: boolean }>) {
   const kobold = memberOf(who);
-  return <KoboldHead size={size} hat={kobold.hat} color={kobold.color} />;
+  return (
+    <KoboldHead
+      size={size}
+      hat={kobold.hat}
+      color={kobold.color}
+      asleep={asleep}
+    />
+  );
 }
 
 // Sieve in a round tile, 32px: only in the stack of new signals.

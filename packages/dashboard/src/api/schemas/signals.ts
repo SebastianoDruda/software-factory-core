@@ -117,9 +117,17 @@ const sortingViewSchema = z.object({
       fixBugs: z.boolean(),
       now: z
         .object({
-          doing: z.enum(["sorting", "trying", "planning", "sending"]),
+          doing: z.enum([
+            "sorting",
+            "trying",
+            "waiting",
+            "planning",
+            "sending",
+          ]),
           title: z.string().nullable(),
           kind: z.enum(["wish", "bug"]).nullable(),
+          // How many bugs wait to be tried out, only with "waiting".
+          waiting: z.number().optional(),
         })
         .nullable(),
       startsAt: z.string().nullable(),

@@ -266,6 +266,8 @@
     "label": "Was gerade passiert",
     "sorting": "Sieve sortiert",
     "trying": "Sieve probiert einen Fehler aus",
+    "waiting_one": "{{count}} Fehler wartet, bis <bolt>Bolt</bolt> frei ist",
+    "waiting_other": "{{count}} Fehler warten, bis <bolt>Bolt</bolt> frei ist",
     "planningFix": "Doodle plant die Behebung",
     "planningWish": "Doodle plant einen Wunsch",
     "sending": "Die Behebung geht an <bolt>Bolt</bolt>",
