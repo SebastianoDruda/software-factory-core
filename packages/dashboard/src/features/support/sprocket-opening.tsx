@@ -6,8 +6,6 @@ import { Bug, CircleHelp, Lightbulb, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { post } from "@/api/client";
-
 import type { Page } from "@/lib/routes";
 
 import {
@@ -15,6 +13,7 @@ import {
   useCaughtErrors,
   useFreshError,
 } from "./factory-errors";
+import { sendToSprocket } from "./send";
 import type { Kind } from "@/api/feedback-board";
 import {
   askMode,
@@ -142,7 +141,7 @@ export function Opening({
             type="button"
             onClick={() => {
               if (choice === "ask")
-                void post("/api/kobble/support/new").catch(() => undefined);
+                void sendToSprocket("/api/kobble/support/new");
               start(choice);
             }}
             className="flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-[12px] text-foreground-2 transition-colors hover:border-[#c7cbfb] hover:bg-[#8b8ff0]/8 [&_svg]:size-3"

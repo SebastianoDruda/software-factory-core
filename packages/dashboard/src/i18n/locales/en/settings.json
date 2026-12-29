@@ -35,7 +35,9 @@
   },
   "language": {
     "about": "The language Kobble and its kobolds speak on this computer.",
-    "browser": "As the browser ({{name}})"
+    "browser": "As the browser ({{name}})",
+    "unread": "Your saved language can't be read",
+    "unreadText": "{{reason}} Kobble shows the browser's language for now and keeps trying."
   },
   "updatesAbout": "Merged work comes to this computer from GitHub; new versions of Kobble come as a card for the builder.",
   "computerAbout": "For owners who do not use a terminal.",

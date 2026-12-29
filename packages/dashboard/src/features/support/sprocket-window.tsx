@@ -11,7 +11,6 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { post } from "@/api/client";
 import {
   SprocketAsk,
   SprocketBar,
@@ -24,6 +23,7 @@ import type { Page } from "@/lib/routes";
 import { onAskSupport } from "@/lib/ask-support";
 import { onJoinExploration } from "@/lib/join-exploration";
 import { useSupport } from "./use-support";
+import { sendToSprocket } from "./send";
 
 import { useMine } from "@/api/feedback-board";
 import { Feed, LiveCard, SimilarAsYouType } from "./kobold-chat";
@@ -69,7 +69,7 @@ function useWindowKeys(
     const asked = onAskSupport((text) => {
       askMode(where, false);
       setSize(() => "window");
-      void post("/api/kobble/support", { text, page }).catch(() => undefined);
+      void sendToSprocket("/api/kobble/support", { text, page });
     });
     return () => {
       opened();
@@ -156,7 +156,7 @@ export function SprocketWindow({
           onDone={() => {
             joined.clear();
             setSize("bar");
-            void post("/api/kobble/support/new").catch(() => undefined);
+            void sendToSprocket("/api/kobble/support/new");
           }}
         />
       </SprocketDock>
@@ -242,7 +242,7 @@ function StartOver() {
       type="button"
       onClick={() => {
         back();
-        void post("/api/kobble/support/new").catch(() => undefined);
+        void sendToSprocket("/api/kobble/support/new");
       }}
       className="px-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:underline"
     >
