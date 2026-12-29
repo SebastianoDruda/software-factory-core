@@ -22,3 +22,5 @@ I tried it on the built page, in a demo project. Sieve's real AI read the interv
 **Found beside this card:** on a very narrow phone (320 px) in German, the long “Add” button still sticks out about 6 px past the screen, with or without a file. It is in its own card, #1428.
 
 The demo project now has one interview with a long name, added while trying.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
