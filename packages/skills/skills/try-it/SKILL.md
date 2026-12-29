@@ -27,6 +27,14 @@ For a bug: is the cause corrected, or only covered up?
 
 Never replace the thing that was changed: then you only try your own pretend.
 
+**A speed promise:** first run `npx software-factory time`, which shows what Build timed, and decide whether that is what the card promised.
+
+- It is, the figures hold (the code is unchanged since) and the answer is clear: take them and write on the page that they are Build's. Don't time again.
+- Otherwise time with `npx software-factory time --promise <percent less time> -- <command>`: the same command and the same thing, or the right thing when Build timed another.
+- Mark the line as it answers: clearly reaches, `[x]`; clearly falls short, `[!]`; too spread to tell, `[~]` with the figures, which alone is no reason for Needs you.
+
+Never time any other way.
+
 **Fix small things yourself:** a word, a gap, a missing translation.
 
 **Write the card's page** for the person who decides whether it is merged. They haven't seen any of this. What is different now, what did you try, what did you find? Show it with pictures where a picture says it better. Write it your way; there is no form.
