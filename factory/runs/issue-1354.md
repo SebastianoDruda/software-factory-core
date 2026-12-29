@@ -30,3 +30,5 @@ After, with the live app's sync line showing:
   It passes with the fix. With the old heading put back for a moment, it failed for German (77 px) and Italian (12 px). It did not report English, which the old heading covered by only about 1 px.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
