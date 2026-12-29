@@ -69,3 +69,39 @@ test("the history: newest first, numbered, the current one marked, a choice with
   assert.equal(rows[3]?.picture, null);
   assert.deepEqual(historyOf(prototype(), "X-1"), []);
 });
+
+test("an old entry kept with a step marker is shown without it", () => {
+  const made = prototype({
+    history: [
+      {
+        at,
+        kind: "changed",
+        commit: "1111111",
+        what: "<!-- step: team_cards -->",
+        said: "<!-- step: ask --",
+      },
+      {
+        at,
+        kind: "changed",
+        commit: "2222222",
+        what: "Bigger <!-- step: draw | Thank-you page -->",
+        said: "Asked <!-- step: ask | Which o…",
+      },
+      {
+        at,
+        kind: "changed",
+        commit: "3333333",
+        what: "Changed in the chat",
+        said: "<!-- st…",
+      },
+    ],
+  });
+  assert.deepEqual(
+    historyOf(made, "X-1").map((row) => [row.version.what, row.version.said]),
+    [
+      ["", undefined],
+      ["Bigger", "Asked"],
+      ["", undefined],
+    ],
+  );
+});

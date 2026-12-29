@@ -1,6 +1,8 @@
 // What the warm Claude Code is told and tells, line by line, and its end in
 // the log.
 
+import { existsSync } from "node:fs";
+
 import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
 
@@ -43,4 +45,10 @@ export function failedWhy(error: string | undefined): string {
 // One message from the user, as Claude Code reads it over standard input.
 export function userLine(content: string): string {
   return `${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`;
+}
+
+// Why Claude Code could not be started. Node blames the program for a missing
+// folder too ("spawn claude ENOENT"), so the folder is named when it is gone.
+export function unstarted(cwd: string, error: Error): string {
+  return existsSync(cwd) ? error.message : `The folder ${cwd} is not there.`;
 }
