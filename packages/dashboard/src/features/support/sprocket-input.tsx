@@ -103,6 +103,49 @@ function Said({
   );
 }
 
+// A question to Sprocket, sent once. It stays in the box, pictures too,
+// until Kobble accepted it.
+function useAsk({
+  page,
+  where,
+  thread,
+  text,
+  onText,
+  pictures,
+  onProblem,
+}: Readonly<{
+  page: Page;
+  where: string;
+  thread: Thread;
+  text: string;
+  onText: Dispatch<SetStateAction<string>>;
+  pictures: ChatPictures;
+  onProblem: (problem: string | null) => void;
+}>): [boolean, (said: string) => void] {
+  const [sending, once] = useSendOnce();
+  const ask = (said: string) => {
+    const shown = pictures.pictures;
+    once(() => {
+      onProblem(null);
+      return post("/api/kobble/support", {
+        text: said,
+        page,
+        ...(shown.length > 0 ? { pictures: shown } : {}),
+      }).then(
+        () => {
+          if (thread.step !== "ask") askMode(where, false);
+          onText((now) => withoutSent(now, text));
+          pictures.sent(shown);
+        },
+        (error: unknown) => {
+          onProblem(messageOf(error));
+        },
+      );
+    });
+  };
+  return [sending, ask];
+}
+
 export function Input({
   page,
   thread,
@@ -122,28 +165,15 @@ export function Input({
   const pictures = useChatPictures(setProblem);
   const call = useSprocketCall(page, where, support);
   const talking = showsVoice(useVoiceCall(call));
-  const [sending, once] = useSendOnce();
-  // A question stays in the box, pictures too, until Kobble accepted it.
-  const ask = (said: string) => {
-    const shown = pictures.pictures;
-    once(() => {
-      setProblem(null);
-      return post("/api/kobble/support", {
-        text: said,
-        page,
-        ...(shown.length > 0 ? { pictures: shown } : {}),
-      }).then(
-        () => {
-          if (thread.step !== "ask") askMode(where, false);
-          onText((now) => withoutSent(now, text));
-          pictures.sent(shown);
-        },
-        (error: unknown) => {
-          setProblem(messageOf(error));
-        },
-      );
-    });
-  };
+  const [sending, ask] = useAsk({
+    page,
+    where,
+    thread,
+    text,
+    onText,
+    pictures,
+    onProblem: setProblem,
+  });
   const send = () => {
     const said = text.trim();
     const shown = pictures.pictures;
