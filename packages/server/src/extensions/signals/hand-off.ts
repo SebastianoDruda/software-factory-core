@@ -25,6 +25,8 @@ import { tryOutCardText } from "./try-out-card.ts";
 export type HandedOff = {
   did: "card" | "added" | "moved";
   to: string | null;
+  // It waits in the backlog: only Kobble can fix it (cards/readiness.ts).
+  held?: true;
 };
 
 // A bug nobody has seen happen: Bolt looks for itself before fixing. One
@@ -95,8 +97,28 @@ const titled = (
   ready: ReadyCheck | undefined,
 ): ReadyCheck | undefined => ready && ((text) => ready(`${title}\n\n${text}`));
 
-// Sends one, and marks the card of a bug that came back or went by itself.
+// The check, remembering whether it held anything. `pass` is what hands it on.
+export function watching(check: ReadyCheck | undefined) {
+  const seen = { held: false };
+  const ready: ReadyCheck | undefined =
+    check &&
+    (async (text) => {
+      const why = await check(text);
+      seen.held ||= why !== null;
+      return why;
+    });
+  return { pass: ready ? { ready } : {}, held: () => seen.held };
+}
+
+// Sends one, saying when it was held.
 async function handOffGroup(group: SortGroup, on: On): Promise<HandedOff> {
+  const watched = watching(on.ready);
+  const handed = await sendMarked(group, { ...on, ...watched.pass });
+  return watched.held() ? { ...handed, held: true } : handed;
+}
+
+// Sends one, and marks the card of a bug that came back or went by itself.
+async function sendMarked(group: SortGroup, on: On): Promise<HandedOff> {
   if (group.ticket?.number === null && group.card === null)
     throw new Refused(
       "It is not on the board yet. Try again once the board answers.",
@@ -177,7 +199,7 @@ export async function handOffGroups<Done>(
     done: (group: SortGroup, handed: HandedOff) => Done;
     failed: (group: SortGroup, why: string) => void;
   },
-): Promise<Done[]> {
+): Promise<(Done & { held?: true })[]> {
   const handed: [SortGroup, HandedOff][] = [];
   const failures: unknown[] = [];
   for (const group of groups)
@@ -190,7 +212,10 @@ export async function handOffGroups<Done>(
         error instanceof Error ? error.message : String(error),
       );
     }
-  const done = handed.map(([group, one]) => finish.done(group, one));
+  const done = handed.map(([group, one]) => ({
+    ...finish.done(group, one),
+    ...(one.held && { held: one.held }),
+  }));
   if (failures.length > 0) throw failures[0];
   return done;
 }
