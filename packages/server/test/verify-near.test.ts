@@ -90,11 +90,20 @@ test("--near runs the tests that import what changed, with types and lint", asyn
   const found = near(project);
   assert.equal(found.code, 0);
   assert.deepEqual(found.ran, [
-    `run "${join(app, "price.test.ts")}"`,
-    "npm run typecheck",
     `npx --no-install eslint --no-warn-ignored "${join(app, "price.ts")}"`,
+    "npm run typecheck",
+    `run "${join(app, "price.test.ts")}"`,
   ]);
-  assert.equal(near(project, [], false).code, 1);
+});
+
+test("--near runs no test while lint or types fail, and says so", async () => {
+  const { project, write } = await branched();
+  write("app/price.ts", "export const price = 2;\n");
+  const found = near(project, [], false);
+  assert.equal(found.code, 1);
+  assert.equal(found.ran.length, 2);
+  assert.ok(found.ran.every((command) => !command.startsWith("run ")));
+  assert.match(found.said, /No test ran/);
 });
 
 test("--near lints and formats only the changed files, where it knows how", async () => {
@@ -109,20 +118,20 @@ test("--near lints and formats only the changed files, where it knows how", asyn
   });
   // Those now: the package.json itself is one.
   const files = `"${join(app, "package.json")}" "${join(app, "price.ts")}"`;
-  assert.deepEqual(near(project).ran.slice(1), [
-    `npx --no-install eslint --no-warn-ignored --max-warnings=0 ${files}`,
+  assert.deepEqual(near(project).ran.slice(0, -1), [
     `npx --no-install prettier --check --ignore-unknown ${files}`,
+    `npx --no-install eslint --no-warn-ignored --max-warnings=0 ${files}`,
   ]);
   scripts({ lint: "node lint.mjs", "lint:files": "eslint" });
-  assert.deepEqual(near(project).ran.slice(1), [
+  assert.deepEqual(near(project).ran.slice(0, -1), [
     `npm run lint:files -- ${files}`,
   ]);
   scripts({ lint: "oxlint src" });
-  assert.deepEqual(near(project).ran.slice(1), ["npm run lint"]);
+  assert.deepEqual(near(project).ran.slice(0, -1), ["npm run lint"]);
   scripts({ lint: "cross-env CI=1 eslint src" });
-  assert.match(near(project).ran[1] ?? "", /eslint --no-warn-ignored "/);
+  assert.match(near(project).ran[0] ?? "", /eslint --no-warn-ignored "/);
   installed(project, "8.57.0");
-  assert.deepEqual(near(project).ran.slice(1), ["npm run lint"]);
+  assert.deepEqual(near(project).ran.slice(0, -1), ["npm run lint"]);
 });
 
 test("--near goes on when a changed file was moved away", async () => {
@@ -132,7 +141,7 @@ test("--near goes on when a changed file was moved away", async () => {
   await run("git", ["-C", project, "add", "-A"]);
   const found = near(project);
   assert.equal(found.code, 0);
-  assert.equal(found.ran[0], `run "${join(app, "price.test.ts")}"`);
+  assert.equal(found.ran.at(-1), `run "${join(app, "price.test.ts")}"`);
 });
 
 test("--near runs what is named, and says when nothing imports the change", async () => {
@@ -140,10 +149,24 @@ test("--near runs what is named, and says when nothing imports the change", asyn
   write("app/notes.txt", "new\n");
   assert.match(near(project).said, /name the ones to run/);
   assert.equal(
-    near(project, ["app/other.test.ts"]).ran[0],
+    near(project, ["app/other.test.ts"]).ran.at(-1),
     `run "${join(app, "other.test.ts")}"`,
   );
   assert.match(near(project, ["shared.test.ts"]).said, /run them yourself/);
+});
+
+test("--near leaves out the tests of a folder installed apart, and says so", async () => {
+  const { project, app, write } = await branched();
+  mkdirSync(join(app, "starter"));
+  write("app/starter/package-lock.json", "{}\n");
+  write("app/starter/copy.test.ts", `import "../price.ts";\n`);
+  write("app/price.ts", "export const price = 2;\n");
+  const found = near(project);
+  assert.equal(found.ran.at(-1), `run "${join(app, "price.test.ts")}"`);
+  assert.match(
+    found.said,
+    /installed apart:\n {2}app\/starter\/copy\.test\.ts/,
+  );
 });
 
 test("without a testFile command, the package's own test script gets them", async () => {

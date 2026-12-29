@@ -39,6 +39,8 @@ Start with the `factory` skill. It gives every card one page, `runs/issue-<card 
 - Each product has a `BLUEPRINT.md`: its kind, structure, what must always work, promises (what must stay true; ask before changing) and checks. How its kind of product is built: `npx software-factory rules <product>`, and the company's `docs/built/conventions/`.
 - After changing Markdown pages, run the knowledge base's checks (`npx software-factory check-docs`).
 - `npm install` at the top of the project installs the factory, so `npx software-factory` runs the one the project pins. `npm run verify` at the top runs every product's `verify`, then the knowledge base's checks.
+- While you build, don't run that: lint, format and types first, then only the tests near your change (`npx software-factory verify --near` does both in that order).
+- One test file is run with the project's own command for it (`testFile` in its `product.json`). All tests run before the merge, by the factory.
 - The git hooks (`lefthook.yml`, installed by that `npm install`) run the format and knowledge base checks before a commit and each changed product's `verify` before a push; never bypass them with `--no-verify`. The core writes `lefthook.yml` and its scripts in `package.json` (`prepare`, `verify`, `check:docs`, `check:format`) again at every upgrade: the team's own hooks go in `factory/hooks.yml`, its own scripts under names of their own.
 - Work reaches the main branch through a pull request: commit on a branch, push it and open one; never push to main directly. The Releases page writes a release's notes from the merged pull requests, so work pushed straight to main ships unlisted.
 

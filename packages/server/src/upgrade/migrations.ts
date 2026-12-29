@@ -31,6 +31,7 @@ import {
   nothing,
   replacedOrLeft,
   replaceIn,
+  sameList,
 } from "./file-edits.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { kitLogsSaid } from "./kit-logs.ts";
@@ -46,6 +47,7 @@ import { lintOnceSaid } from "./lint-once.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 import { sharedMemory } from "./shared-memory.ts";
 import { memoryDirectionNamed } from "./memory-direction.ts";
+import { testsWhileBuildingSaid } from "./tests-while-building.ts";
 
 export type UpgradeContext = {
   // The project, and its factory folder in it.
@@ -306,12 +308,7 @@ export const MIGRATIONS: Migration[] = [
     run: lintOnceSaid,
   },
   memoryDirectionNamed,
+  testsWhileBuildingSaid,
 ];
 
 export { companyOf } from "./company-of.ts";
-
-function sameList(a: string[], b: string[]): boolean {
-  const sorted = (list: string[]) =>
-    [...list].sort((x, y) => x.localeCompare(y)).join();
-  return sorted(a) === sorted(b);
-}

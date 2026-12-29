@@ -1,12 +1,13 @@
 // software-factory verify --near [test…]: what a card's builder runs while
-// building: the checks near its change (near-runs.ts). The build line's Quick
-// check runs the same right after the build.
+// building: the checks near its change (near-runs.ts), format, lint and types
+// first, and no test while one of these fails. The build line's Quick check runs
+// the same checks right after the build.
 
 import { dirname, relative, resolve, sep } from "node:path";
 
 import { findFactory, findProducts } from "@software-factory/core";
 
-import { nearRuns } from "./near-runs.ts";
+import { type NearRun, nearRuns } from "./near-runs.ts";
 import { changedSinceMain } from "./pages-named.ts";
 import type { Shell } from "./verify-command.ts";
 
@@ -24,7 +25,7 @@ export function verifyNear(
     return 1;
   }
   const project = dirname(factory);
-  const { tests, unrun, runs } = nearRuns(
+  const { tests, unrun, apart, runs } = nearRuns(
     project,
     findProducts(factory).products,
     changedSinceMain(project),
@@ -34,6 +35,13 @@ export function verifyNear(
     out(
       "No test imports what changed: name the ones to run, software-factory verify --near <test file>.",
     );
+  if (apart.length > 0)
+    out(
+      [
+        "Left out, as their folder is installed apart:",
+        ...apart.map((file) => "  " + file),
+      ].join("\n"),
+    );
   if (unrun.length > 0)
     out(
       [
@@ -41,10 +49,18 @@ export function verifyNear(
         ...unrun.map((file) => "  " + file),
       ].join("\n"),
     );
-  const failed = runs.filter(({ command, cwd }) => {
+  const run = ({ command, cwd }: NearRun) => {
     out(`▶ ${command}`);
     return !shell(command, cwd);
-  });
+  };
+  // Cheapest first: a fault they find costs no test run.
+  const first = FIRST.flatMap((what) =>
+    runs.filter((one) => one.what === what),
+  );
+  const failed = first.filter(run);
+  const stopped = failed.some(({ what }) => what !== "small");
+  if (!stopped)
+    failed.push(...runs.filter(({ what }) => what === "tests").filter(run));
   if (failed.length === 0) {
     out(
       `Near the change: ${String(tests.length - unrun.length)} test file(s), with types, lint, format and the small checks. All tests run before the merge.`,
@@ -54,8 +70,13 @@ export function verifyNear(
   out("\nThese checks failed:");
   for (const { command, cwd } of failed)
     out(`  ✗ ${command} (in ${relative(project, cwd) || "."})`);
+  if (stopped && tests.length > unrun.length)
+    out("No test ran: fix these first, then run it again.");
   return 1;
 }
+
+// What runs before the tests; a failed small check alone lets them run.
+const FIRST: NearRun["what"][] = ["format", "lint", "types", "small"];
 
 const inProject = (project: string, file: string) =>
   relative(project, file).split(sep).join("/");

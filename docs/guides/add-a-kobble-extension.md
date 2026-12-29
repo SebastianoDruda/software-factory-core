@@ -74,5 +74,5 @@ company's own extension is a description instead: see
 1. Add its feature page under `docs/features/`, link it from the
    features index, and update [how Kobble is built](../built/how-kobble-is-built.md)
    and the server's [blueprint](../../packages/server/BLUEPRINT.md).
-2. `npm run verify`, then a pull request. Its commit message says what a
+2. `npx software-factory verify --near` (all tests run before the merge), then a pull request. Its commit message says what a
    company sees and has to do, if anything.

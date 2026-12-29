@@ -22,7 +22,10 @@ The other rules are checked by review.
 
 ## The commands
 
-At the root: `npm install` once, then `npm run verify`: the page's build,
+While building a card, run `npx software-factory verify --near`: lint, format
+and types first, then the tests near the change. All tests run before the merge.
+
+At the root: `npm install` once. `npm run verify` runs every check: the page's build,
 format, lint, type check, unused code, copy-paste, the import rules of both
 halves, tests with coverage, the example company's records, the docs check,
 and the docs following the code. The pre-push hook runs it; the pre-commit
@@ -52,7 +55,8 @@ One test file:
 `npm run test:file -- packages/core/test/some.test.ts` (it refuses to run
 without a file, and a pattern leaves out `factory/scratch/`), with the same limits and
 setup as the full run: a test is stopped after 2 minutes, and the run ends even
-when something is left open.
+when something is left open. A test in a folder with
+a lockfile of its own (a kit's starter) is left out, and named.
 
 ## Per part
 

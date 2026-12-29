@@ -66,3 +66,23 @@ test("a pattern leaves out what a scratch folder holds", (t) => {
   assert.match(run.stdout, /GOOD-ONE/);
   assert.doesNotMatch(run.stdout, /THROWAWAY/);
 });
+
+test("a test in a folder installed apart is left out, and named", (t) => {
+  const folder = throwaway(t);
+  const starter = join(folder, "starter");
+  mkdirSync(starter);
+  writeFileSync(join(starter, "package-lock.json"), "{}\n");
+  writeFileSync(
+    join(starter, "apart.test.mjs"),
+    'import "a-package-not-installed";\n',
+  );
+  const both = testFile(
+    join(folder, "good.test.mjs"),
+    join(starter, "apart.test.mjs"),
+  );
+  assert.equal(both.status, 0, both.stdout + both.stderr);
+  assert.match(both.stdout, /GOOD-ONE/);
+  assert.match(both.stderr, /installed apart[^\n]*\n.*apart\.test\.mjs/);
+  // Named alone, nothing ran: that is no pass.
+  assert.equal(testFile(join(starter, "apart.test.mjs")).status, 1);
+});

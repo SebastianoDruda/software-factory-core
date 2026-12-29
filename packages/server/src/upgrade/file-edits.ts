@@ -65,3 +65,10 @@ export function replaceIn(
 export function nothing(): Migrated {
   return { done: [], left: [] };
 }
+
+// The same words in two lists, in any order.
+export function sameList(a: string[], b: string[]): boolean {
+  const sorted = (list: string[]) =>
+    [...list].sort((x, y) => x.localeCompare(y)).join();
+  return sorted(a) === sorted(b);
+}

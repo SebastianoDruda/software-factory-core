@@ -29,7 +29,7 @@ ends with exit code 1 ([one session at a time](../features/factory/one-session.m
 | `software-factory docs-by-topic [--dry-run]`   | moves what is in the old folders of `docs/` to the ones by topic ([how](../guides/move-the-docs-by-topic.md)) |
 | `software-factory rules [product]`             | a product's kit: page and traps                                                                               |
 | `software-factory verify [file…] [--pushed]`   | each product's verify command, as the git hooks run it                                                        |
-| `software-factory verify --near [test…]`       | the tests near the branch's change (or the ones named), with types and lint                                   |
+| `software-factory verify --near [test…]`       | lint, format and types, then the tests near the change (or named), if those pass                              |
 | `software-factory verify --long [file…]`       | every check, run apart; the same command again gives the result                                               |
 | `software-factory check-format [file…]`        | each product's format check                                                                                   |
 | `software-factory check-size [file…]`          | files stay small: lines of code, words a page, characters a line                                              |

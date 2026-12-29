@@ -12,7 +12,7 @@ import { verifyNear } from "./verify-near.ts";
 
 export const VERIFY_USAGE = `software-factory verify [file…] [--pushed]   each product's verify command (with files: the products they are in;
                                              --pushed: the ones a push changes, from git's pre-push input)
-software-factory verify --near [test…]       the tests near your change (or the ones named), with types and lint
+software-factory verify --near [test…]       lint, format and types, then the tests near your change (or the ones named)
 software-factory verify --long [file…]       every check, run apart: run it again for the result`;
 
 export async function verifyAnswer(

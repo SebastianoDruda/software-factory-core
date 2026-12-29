@@ -45,7 +45,7 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 - What people look up about the product is still true.
 - Everything is committed, and the card's note says what changed and what you're unsure about.
 
-Run the tests near your change (`npx software-factory verify --near`, or name them after it); the factory runs them again after you, and all tests before the merge, so don't run those yourself (with a reason to: `npx software-factory verify --long`). After that, somebody who didn't build it tries it.
+Check cheapest first: lint, format and types, and fix what they find before any test starts, then only the tests near your change (`npx software-factory verify --near` does it in that order; name test files after it to run those). One test file alone is run with the project's own command for it (its `AGENTS.md`, or `testFile` in `product.json`). The factory runs the near checks again after you, and all tests before the merge, so don't run them all yourself (with a reason to: `npx software-factory verify --long`). After that, somebody who didn't build it tries it.
 
 The checks are part of what you build: keep them light. A test starts only what it needs, does slow work once, and stops what it started. What they cost here is in your first message, when it is known.
 
