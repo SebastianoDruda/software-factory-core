@@ -106,10 +106,8 @@ test("with several issues in one thing, the oldest is the card and the others ar
     [9, "Moved into #7"],
     [12, "Moved into #7"],
   ]);
-  // And what Sieve would do, beside the goal.
-  const [on, suggestion] = said.at(-1) ?? [];
-  assert.equal(on, 7);
-  assert.match(String(suggestion), /Sieve's suggestion.*as it should/);
+  // And no suggestion of Sieve's: how to solve it is Doodle's and Bolt's.
+  assert.doesNotMatch(JSON.stringify(said), /suggestion/i);
   // What the others said is not lost: it goes to the card as a comment.
   const [first] = said;
   assert.ok(first);

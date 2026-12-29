@@ -7,7 +7,7 @@
 // its text says or lacks.
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { Mcp } from "@software-factory/core";
+import { type Mcp, whereOf } from "@software-factory/core";
 import { z } from "zod";
 
 import { localMcp } from "../../../local-mcp.ts";
@@ -295,7 +295,10 @@ export async function startStepTools(session: StepSession): Promise<StepTools> {
     if (session.step !== "open") noting(tools, session);
     else reporting(tools, session);
     asking(tools, end);
-    waiting(tools, session);
+    waiting(tools, {
+      ...session,
+      about: { ...whereOf(session.copy), card: session.card },
+    });
     reading(tools, session);
     ending(tools, session, end);
     databases(tools, session, given);

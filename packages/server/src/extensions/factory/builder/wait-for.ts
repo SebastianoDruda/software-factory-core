@@ -3,12 +3,17 @@
 // happens, when it goes wrong, or after the time chosen, and says what is
 // there now. A wait on the page also ends when all has gone quiet: the page
 // and the apps' lines have stopped changing, so the words are not likely to
-// come. A command needs none of this: the shell already waits for it.
+// come. When what it watches can no longer be read, it ends with what it saw
+// last and why, and says so in Kobble's log: a wait always answers. A command
+// needs none of this: the shell already waits for it.
 // With nothing named, only a time, it is a short pause (for an app to reload).
 // A card is the team's, or with `demo` one of that demo's own board.
 
+import { errorSaid, logEvent } from "@software-factory/core";
+
 import { Refused } from "../../../refused.ts";
 import { type Apps, linesOf } from "./app-lines.ts";
+import { atAddress, local } from "./wait-address.ts";
 
 const EVERY_MS = 1_000;
 // A card is read from the team's board, which has its limits; a demo's board
@@ -22,6 +27,9 @@ const NOTHING_THERE_S = 60;
 // words ends.
 export const QUIET_S = 90;
 const SHOWN = 1_500;
+// So many readings fail in a row (a page between two addresses fails one),
+// and the wait ends.
+const TRIES = 3;
 
 export type Waited = {
   words?: string;
@@ -41,13 +49,22 @@ export type Watched = {
   demoColumn?: (demo: string, card: number) => Promise<string>;
   // The apps the factory started for the step, with what they wrote.
   apps?: Apps;
+  // Whose wait this is, for Kobble's log.
+  about?: { project: string; card?: number };
   wait?: (ms: number) => Promise<void>;
   now?: () => number;
 };
 
 // `nothing`: nothing accepts the connection at the address. `page`: what it
-// holds, without what changes by itself (a wait on the page only).
-type Look = { done: boolean; there: string; nothing?: boolean; page?: string };
+// holds, without what changes by itself (a wait on the page only). `then`: the
+// same as `there`, told later, when it can no longer be read.
+type Look = {
+  done: boolean;
+  there: string;
+  then?: string;
+  nothing?: boolean;
+  page?: string;
+};
 
 const short = (text: string) =>
   text.length > SHOWN ? `${text.slice(0, SHOWN)}…` : text;
@@ -93,57 +110,13 @@ async function onPage(asked: Waited, watched: Watched): Promise<Look> {
   const done =
     (asked.words !== undefined && has(asked.words)) ||
     (asked.gone !== undefined && !has(asked.gone));
-  return { done, there: `The page now:\n${short(page)}`, page: held(page) };
+  return {
+    done,
+    there: `The page now:\n${short(page)}`,
+    then: `The page then:\n${short(page)}`,
+    page: held(page),
+  };
 }
-
-// Only this computer's addresses: what an agent may not reach itself, the
-// factory does not reach for it.
-function local(address: string): URL {
-  const url = new URL(address);
-  if (!["127.0.0.1", "localhost", "[::1]"].includes(url.hostname))
-    throw new Refused("Only an address on this computer can be waited for.");
-  return url;
-}
-
-async function atAddress(url: URL): Promise<Look> {
-  try {
-    const answer = await fetch(url, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(5_000),
-    });
-    return {
-      done: answer.status < 500,
-      there: `It answers ${String(answer.status)}.`,
-    };
-  } catch (error) {
-    if (!refused(error)) return { done: false, there: "It does not answer." };
-    return {
-      done: false,
-      nothing: true,
-      there: "Nothing is running there yet, it may still be starting.",
-    };
-  }
-}
-
-// The ways a connection fails when nobody listens. Anything else (an answer
-// that takes too long, a connection cut) means something is there.
-const NOBODY = new Set([
-  "ECONNREFUSED",
-  "EADDRNOTAVAIL",
-  "ENETUNREACH",
-  "EHOSTUNREACH",
-]);
-
-// fetch keeps why in `cause`; a name with two addresses has one for each.
-function refused(error: unknown): boolean {
-  const cause = error instanceof Error ? error.cause : undefined;
-  if (cause instanceof AggregateError)
-    return cause.errors.every((one) => NOBODY.has(codeOf(one)));
-  return NOBODY.has(codeOf(cause));
-}
-
-const codeOf = (error: unknown) =>
-  error instanceof Error && "code" in error ? String(error.code) : "";
 
 // What a team's card that is not there may have meant.
 const NAME_THE_DEMO =
@@ -178,6 +151,7 @@ async function ofCard(asked: Waited, watched: Watched): Promise<Look> {
   return {
     done: flat(column) === flat(asked.column ?? ""),
     there: `The card is in ${column} on ${board}.`,
+    then: `The card was in ${column} on ${board}.`,
   };
 }
 
@@ -259,24 +233,101 @@ async function untilDone(
   const teamsCard = asked.card !== undefined && asked.demo === undefined;
   const every = teamsCard ? CARD_EVERY_MS : EVERY_MS;
   const started = now();
+  const read = readings(look);
   // Since when nothing has accepted the connection, without a break.
   let nothingSince: number | null = null;
   const quietFor = quietness(watched, now);
   for (;;) {
-    const found = await look();
+    const { found, last, failed } = await read();
     const took = Math.round((now() - started) / 1000);
+    if (!found) {
+      const over = failed.times >= TRIES || took >= seconds;
+      if (over)
+        return unreadable(asked, watched, { took, last, error: failed.error });
+      await wait(every);
+      continue;
+    }
     if (found.done)
       return `It happened after ${String(took)} s. ${found.there}`;
     nothingSince = found.nothing ? (nothingSince ?? now()) : null;
-    const nothingThere =
-      nothingSince !== null && now() - nothingSince >= NOTHING_THERE_S * 1000;
     const quiet = quietFor(found.page);
-    if (nothingThere || took >= seconds)
-      return `Not yet after ${String(took)} s. ${found.there}${wrote(asked, watched)}`;
-    if (quiet >= QUIET_S * 1000)
-      return `${allQuiet(asked, took)} ${found.there}${wrote(asked, watched)}`;
+    const said = givenUp(asked, watched, {
+      found,
+      took,
+      quiet,
+      late: took >= seconds || longSince(nothingSince, now),
+    });
+    if (said) return said;
     await wait(every);
   }
+}
+
+// Whether nothing has been there to answer for so long that waiting is over.
+const longSince = (since: number | null, now: () => number) =>
+  since !== null && now() - since >= NOTHING_THERE_S * 1000;
+
+// How a wait ends without what it waited for; null: it goes on.
+function givenUp(
+  asked: Waited,
+  watched: Watched,
+  {
+    found,
+    took,
+    quiet,
+    late,
+  }: { found: Look; took: number; quiet: number; late: boolean },
+): string | null {
+  if (!late && quiet < QUIET_S * 1000) return null;
+  const how = late ? `Not yet after ${String(took)} s.` : allQuiet(asked, took);
+  return `${how} ${found.there}${wrote(asked, watched)}`;
+}
+
+type Reading =
+  | { found: Look; last?: Look; failed?: never }
+  | { found?: never; last?: Look; failed: { times: number; error: unknown } };
+
+// One reading after another: the last that worked, and how many failed since.
+// A wait that cannot start at all ("No page is open") is refused.
+function readings(look: () => Promise<Look>): () => Promise<Reading> {
+  let last: Look | undefined;
+  let times = 0;
+  return async () => {
+    try {
+      last = await look();
+      times = 0;
+      return { found: last, last };
+    } catch (error) {
+      if (!last && error instanceof Refused) throw error;
+      times += 1;
+      return {
+        ...(last ? { last } : {}),
+        failed: { times, error },
+      };
+    }
+  };
+}
+
+function unreadable(
+  asked: Waited,
+  watched: Watched,
+  {
+    took,
+    last,
+    error,
+  }: { took: number; last: Look | undefined; error: unknown },
+): string {
+  const onCard = asked.words === undefined && asked.gone === undefined;
+  const what = onCard ? "the card" : "the page";
+  logEvent({
+    what: "wait.failed",
+    why: `${what} could not be read after ${String(took)} s: ${errorSaid(error)}`,
+    ...watched.about,
+  });
+  const seen = last
+    ? `The last thing it saw. ${last.then ?? last.there}`
+    : "It saw nothing before that.";
+  const why = error instanceof Error ? error.message : String(error);
+  return `Not yet after ${String(took)} s, ${what} can no longer be read: ${why}\n\n${seen}${wrote(asked, watched)}`;
 }
 
 // For how long, in ms, neither the page nor the apps' lines have changed:

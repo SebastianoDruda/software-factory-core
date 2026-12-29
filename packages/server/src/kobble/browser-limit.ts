@@ -94,11 +94,26 @@ async function snapshotOf(
     }),
     signal: AbortSignal.timeout(limitMs),
   });
-  const read = JSON.parse(jsonOf(await answer.text())) as {
-    result?: { content?: { text?: string }[] };
+  return pageSaid(answer.status, await answer.text());
+}
+
+// What the browser says the page holds. A browser that cannot say it (a
+// session it no longer knows, a dialog in the way) is never taken for the
+// page: words would seem to have gone.
+function pageSaid(status: number, said: string): string | null {
+  if (status >= 400) throw unread(`it answered ${String(status)}: ${said}`);
+  const { result, error } = JSON.parse(jsonOf(said)) as {
+    result?: { content?: { text?: string }[]; isError?: boolean };
+    error?: { message?: string };
   };
-  const text = read.result?.content?.map((one) => one.text ?? "").join("\n");
+  const text = result?.content?.map((one) => one.text ?? "").join("\n");
+  if (error || result?.isError) throw unread(error?.message ?? text ?? "");
   return text ?? null;
+}
+
+function unread(why: string): Error {
+  const plain = why.replace("### Error", "").replace(/\s+/g, " ").trim();
+  return new Error(`the browser says: ${plain.slice(0, 500)}`);
 }
 
 // The message in an answer: an event of a stream, or plain JSON.

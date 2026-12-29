@@ -63,14 +63,13 @@ page on one computer; 0052's "only when asked" stays.
 What people said never goes to the board: a ticket holds a summary without
 names, the count and the sources.
 
-**Goals, then plans.** Chosen: no plan at hand-off. Sieve says what should be true and why, never how
-to build it; the try-out says only what was seen.
-_Since:_ beside the goal, a ticket ready to hand off says what Sieve would do
-([decision 1131](1131-sieve-says-what-it-would-do.md)). Bolt plans when building
-(`implement`, its page for bugs); only an explored card keeps its agreed
-plan. A bug fix that covers up goes back once, then to Review. When the goal
-itself is the question, the card goes to Explore and the same card goes on
-once agreed.
+**Goals, then plans.** Chosen: no plan at hand-off. Sieve says what should be
+true and why, never how to build it
+([1376](1376-sieve-says-no-way-to-solve-it.md)); the try-out says only what was
+seen. Bolt plans when building (`implement`, its page for bugs); only an
+explored card keeps its agreed plan. A bug fix that covers up goes back once,
+then to Review. When the goal itself is the question, the card goes to Explore
+and the same card goes on once agreed.
 
 A clear bug the try-out has seen goes to To do by itself, unless a person has
 had a hand in it; the rule is code, not Sieve's files.
