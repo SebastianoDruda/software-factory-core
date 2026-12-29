@@ -30,7 +30,12 @@
     "readMore": "Mehr lesen",
     "own": "Oder sag es mit eigenen Worten",
     "goOn": "Nochmal versuchen",
-    "shut": "Das hier schließen"
+    "shut": "Das hier schließen",
+    "heldSent": "An Kobble gemeldet:",
+    "post": "Beitrag ansehen",
+    "heldUnsent": "An Kobble wurde noch nichts geschickt. Mit „Sprocket fragen“ gehen diese Worte hin:",
+    "anyway": "Trotzdem bauen.",
+    "askSend": "Schick das Problem von Karte #{{n}} an Kobble. Titel: {{title}}. Was Kobble getan hat: {{what}} Erwartet: {{expected}}"
   },
   "why": {
     "checksFailed": "Die Prüfungen blieben nach drei Versuchen rot.",
@@ -41,7 +46,8 @@
     "byHand": "Ihr Branch ist in `{{folder}}` geöffnet.",
     "willNotGuess": "Es rät nicht: {{question}}",
     "problem": "{{failed}} {{instead}}",
-    "stalled": "Zwei Sitzungen hintereinander haben nichts hinzugefügt, deshalb hat er aufgehört."
+    "stalled": "Zwei Sitzungen hintereinander haben nichts hinzugefügt, deshalb hat er aufgehört.",
+    "kobbles": "Das muss Kobble beheben, nicht dieses Projekt."
   },
   "since": {
     "justNow": "gerade eben",
@@ -54,6 +60,7 @@
     "decide": "Deine Entscheidung",
     "need": "Braucht etwas",
     "cant": "Nicht geschafft",
-    "sessions": "Sitzungen aufgebraucht"
+    "sessions": "Sitzungen aufgebraucht",
+    "kobbles": "Sache von Kobble"
   }
 }

@@ -153,17 +153,43 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     mocksReport(copy),
     madeUpReport(copy, available, changed),
   ].reduce(withReport, ran);
-  if (options.card !== undefined)
-    checked = withReport(
-      checked,
-      recordsNamedReport(
-        options.card,
-        recordsNotNamed(options.card, await changedFiles(copy, base, "added")),
-      ),
+  if (options.card !== undefined) {
+    const added = await changedFiles(copy, base, "added");
+    const misnamed = await neverOnMain(
+      copy,
+      base,
+      recordsNotNamed(options.card, added),
     );
+    checked = withReport(checked, recordsNamedReport(options.card, misnamed));
+  }
   if (!checked.passed || !options.publish) return checked;
   const refused = await options.publish(checked.results ?? []);
   return refused === null ? checked : { passed: false, report: refused };
+}
+
+// Of these files, the ones main has never held. A record main had before and
+// a revert took away comes back under its old name: it is not a new one.
+async function neverOnMain(
+  copy: string,
+  base: string,
+  files: string[],
+): Promise<string[]> {
+  const held = await Promise.all(
+    files.map((file) =>
+      run("git", [
+        "-C",
+        copy,
+        "log",
+        `origin/${base}`,
+        "--first-parent",
+        "-1",
+        "--format=%H",
+        "--",
+        file,
+      ]),
+    ),
+  );
+  return files.filter((_, at) => held[at]?.trim() === "");
 }
 
 // What a failure main has too needs (main-fails.ts).

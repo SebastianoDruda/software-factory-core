@@ -20,11 +20,18 @@ const firstLine = (text: string): string =>
 
 // Why a card waits for the owner: a decision of theirs, something only they
 // can give (a key, a login), the same thing that could not be done, or the
-// sessions used up. A card stopped before the kinds says so from whether it
-// asks a question.
-export type StuckKind = "decide" | "need" | "cant" | "sessions";
+// sessions used up, or a problem only Kobble can fix, held before it was
+// built. A card stopped before the kinds says so from whether it asks a
+// question.
+export type StuckKind = "decide" | "need" | "cant" | "sessions" | "kobbles";
+
+// The problem of a card held as Kobble's; none for any other card.
+export function heldForKobble({ finish }: Stuck) {
+  return finish?.result === "factory_problem" && finish.held ? finish : null;
+}
 
 export function kindOf(stuck: Stuck): StuckKind {
+  if (heldForKobble(stuck)) return "kobbles";
   if (stuck.note === "out-of-sessions") return "sessions";
   // A branch open by hand is only a person's to free.
   if (stuck.note === "by-hand") return "need";
@@ -95,6 +102,7 @@ function commentReason(text: string, m: TFunction): string {
 // Why the builder stopped, in one line: its question, or that it gave up.
 export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   if (stuck.halt) return haltTitle(stuck.halt, m);
+  if (heldForKobble(stuck)) return m("builder.why.kobbles");
   const said = finishReason(stuck, m);
   if (said !== null) return said;
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");

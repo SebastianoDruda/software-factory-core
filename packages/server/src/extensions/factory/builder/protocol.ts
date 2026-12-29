@@ -2,7 +2,7 @@
 // The owner and the factory may post with the same account, so every
 // factory comment ends with a hidden mark naming what kind of note it is.
 
-import { withoutFinish } from "./finish-mark.ts";
+import { withoutFinish } from "../../../cards/finish-mark.ts";
 import { withoutHalt } from "./halt-note.ts";
 import { withoutReviewMarks } from "./review-note.ts";
 
@@ -60,6 +60,8 @@ export const NOTES = [
   "part",
   // Red in the merge line: Bolt mends it beside the line (merge-mend.ts).
   "mending",
+  // Held before it was built: only Kobble can fix it (cards/readiness.ts).
+  "kobbles",
 ] as const;
 export type Note = (typeof NOTES)[number];
 

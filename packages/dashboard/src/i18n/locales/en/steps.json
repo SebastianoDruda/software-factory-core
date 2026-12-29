@@ -1,6 +1,5 @@
 {
   "count": "{{count}} steps",
-  "other": "Used a tool",
   "read": "Read the product's code",
   "look_at_board": "Looked at the board",
   "look_at_prototype": "Looked at the prototype",
@@ -52,5 +51,10 @@
   "memory": "Wrote in the shared memory",
   "edit": "Changed the prototype’s code",
   "run": "Ran a command",
-  "settled": "Settled"
+  "settled": "Settled",
+  "write_plan": "Wrote on the plan",
+  "look": "Looked at the board",
+  "run_app": "Worked on the running app",
+  "park": "Kept an idea as a signal",
+  "send": "Handed it off"
 }

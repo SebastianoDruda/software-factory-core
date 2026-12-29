@@ -7,6 +7,7 @@
 import type { KobbleSignal, KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
+import { type Held, toBuild } from "../../cards/readiness.ts";
 import { Refused } from "../../refused.ts";
 
 type Issue = NonNullable<KobbleSignal["issue"]>;
@@ -67,12 +68,14 @@ export async function handOffIssues(
   signals: KobbleSignal[],
   cards: () => Cards,
   told: (signals: KobbleSignal[]) => string,
+  // Why it may not go to To do (cards/readiness.ts): it waits in the backlog.
+  held: Held | null = null,
 ): Promise<{ card: number; signals: KobbleSignal[] }> {
   const [first] = issuesOf(signals);
   if (!first) throw new Refused("There is no issue to hand off.");
   const card = first.issue.number;
   const connected = cards();
-  await connected.move(card, "todo");
+  await toBuild(connected, card, held);
   const rest = signals.filter((one) => one.id !== first.id);
   if (rest.length > 0)
     await connected.comment(

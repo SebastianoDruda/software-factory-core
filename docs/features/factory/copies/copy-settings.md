@@ -2,11 +2,12 @@
 
 [Knowledge base](../../../index.md) · [Features](../../index.md) · [Bolt's checks](../checks/factory-checks.md)
 
-**Type:** Reference · Answers: which settings does Bolt's session in a working copy have, where does a copy's settings file come from, and what is Bolt told when a product has none?
+**Type:** Reference · Answers: which settings does Bolt's session in a working copy have, why not the ports, where does a copy's settings file come from, and what is Bolt told when a product has none?
 
 A working copy never gets your settings files. It makes its own from the
 examples the project keeps, and Bolt's session gets the copy's settings, so its
-scripts reach the copy's own database and never yours.
+scripts reach the copy's own database and never yours. Port settings are the
+exception: Bolt is told their values, so tests run as they do outside a copy.
 
 ## Where a settings file comes from
 
@@ -35,10 +36,22 @@ A setting that is in no settings file can name another product in `product.json`
 
 ## What the session gets
 
-- **Each product's copy settings,** such as its database name and data folder,
-  and its [own ports](copy-start.md).
+- **Each product's copy settings,** such as its database name and data folder.
 - **The copy's place,** its folder and its ports, **and the test settings.**
   These win when a name is in both.
+
+## Port settings
+
+These are a product's extra ports, and copy settings that are a port or a web
+address on this computer with one (`{port:api}`,
+`http://localhost:{port:api}`). The session does not get them, because every
+test Bolt starts would read them and fail for where it runs. Bolt's
+instructions name each with its value, to put in front of a command that starts
+a product or calls its server, not in front of tests. A database's name or
+address is not a port setting.
+
+The servers Kobble starts in the copy get [their own ports](copy-start.md) as
+before.
 
 ## When a product has no example
 
@@ -48,11 +61,11 @@ that the team should add an example. Only `.env` is looked at.
 
 ## For agents
 
-| What                      | Where                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Files from examples       | `packages/core/src/copies/settings-files.ts`, used by `Workspace`                                                          |
-| Other products' addresses | `settingsForCopy` in `packages/server/src/extensions/factory/builder/copy-addresses.ts`, run by `Workspace`'s `onSettings` |
-| The session's settings    | `builderEnvOf` and `withMissingSettings` in `packages/server/src/extensions/factory/builder/copy-settings.ts`              |
+| What                      | Where                                                                                                                             |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Files from examples       | `packages/core/src/copies/settings-files.ts`, used by `Workspace`                                                                 |
+| Other products' addresses | `settingsForCopy` in `packages/server/src/extensions/factory/builder/copy-addresses.ts`, run by `Workspace`'s `onSettings`        |
+| The session's settings    | `builderEnvOf`, `withPortSettings` and `withMissingSettings` in `packages/server/src/extensions/factory/builder/copy-settings.ts` |
 
 The settings are `copyEnv` and `extraPorts` (products' copy settings),
 `checkEnv` (test settings), `FACTORY_COPY` and `FACTORY_PORT` (the place).

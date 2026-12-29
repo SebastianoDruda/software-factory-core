@@ -16,6 +16,7 @@ step.
 | **Needs something**  | Something only you can give, such as a key or a login |
 | **Could not finish** | The same thing could not be done, or setup failed     |
 | **Out of sessions**  | It used its sessions and is not finished              |
+| **Kobble's to fix**  | Only Kobble can fix it, so it was not built           |
 
 The card keeps its work.
 

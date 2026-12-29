@@ -6,15 +6,12 @@
 // state, Sprocket, Explorations and Signals reach it there.
 
 import { sortedElsewhere } from "./builder/sort-claims.ts";
-import { CORE_VERSION, defineExtension } from "@software-factory/core";
+import { defineExtension } from "@software-factory/core";
 
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { join } from "node:path";
 
 import { on, text } from "../../asked.ts";
-import { FeedbackBoard } from "../../feedback/board.ts";
-import { kobbleSender } from "../../feedback/sender.ts";
-import { teamWordsOf } from "../../feedback/team-words.ts";
+import { senderOf } from "../../feedback/sender.ts";
 import { type Route, send } from "../../http.ts";
 import { kept } from "../../kobble/records.ts";
 import { LIVE_PATH } from "../../code-host.ts";
@@ -77,22 +74,9 @@ export const extension = defineExtension({
   flow: FACTORY_FLOW,
 });
 
-// The factory's own report to Kobble's board, following the team's switch.
-function toKobbleOf(host: Host, byItself: () => boolean) {
-  return kobbleSender({
-    board: new FeedbackBoard(
-      host.kobbleHome(),
-      join(host.factory, "settings", "feedback-sent.json"),
-    ),
-    words: () => teamWordsOf(host.project, host.factory),
-    version: CORE_VERSION,
-    byItself,
-  });
-}
-
 // The board work, with what it tells the page: the whole state changed, or
 // one card's line did.
-function workOf(host: Host, sends: () => boolean): ConnectedWork {
+function workOf(host: Host): ConnectedWork {
   return new ConnectedWork({
     project: host.project,
     claude: host.claude,
@@ -103,7 +87,11 @@ function workOf(host: Host, sends: () => boolean): ConnectedWork {
     boards: host.slots.tasks,
     signals: () => host.plug("signals"),
     ideas: () => host.plug("ideas"),
-    toKobble: toKobbleOf(host, sends),
+    toKobble: senderOf({
+      project: host.project,
+      factory: host.factory,
+      home: () => host.kobbleHome(),
+    }),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
     phones: thisComputersPhones(),
   });
@@ -111,7 +99,7 @@ function workOf(host: Host, sends: () => boolean): ConnectedWork {
 
 export function serve(host: Host): Served {
   const lookingBack = lookingBackOf(host);
-  const work = workOf(host, lookingBack.sends);
+  const work = workOf(host);
   const tries = triesOf(host);
   const offer = workOffer(work, new PastBuilds(host.cards), host);
   const following = followed(host, work);
