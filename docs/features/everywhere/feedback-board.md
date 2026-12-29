@@ -40,6 +40,10 @@ itself ([stuck cards](../factory/cards/stuck-cards.md#how-a-step-ends)): the sam
 words check and 👍, only while the switch is on (`sender.ts`, which reads
 looking back's answer).
 
+**A card only Kobble can fix** is sent before it is built, from the planning
+and Signals hand-offs and `card agree`
+([ready cards](../factory/cards/ready-cards.md#when-it-is-kobbles)).
+
 A post is an issue whose last line is `Sent with Kobble feedback · bug` (or
 `· wish`). GitHub drops the labels of someone who may not change the
 repository, so that line carries the kind, and it is how the board tells

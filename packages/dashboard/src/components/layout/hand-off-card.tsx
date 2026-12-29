@@ -35,6 +35,11 @@ function words(
       ];
     case "question":
       return [t("support.handOffCard.questionTitle"), handOff.question ?? ""];
+    case "kobbles":
+      return [
+        t("support.handOffCard.kobblesTitle"),
+        t("support.handOffCard.kobbles", { number }),
+      ];
     case "planned":
       return [
         t("support.handOffCard.doneTitle"),

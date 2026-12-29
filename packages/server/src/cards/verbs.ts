@@ -8,6 +8,7 @@ import type { ParseArgsOptionsConfig } from "node:util";
 import type { Claude } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import type { ToKobble } from "../feedback/sender.ts";
 import { mocksSection } from "../prototypes/mocks/for-build.ts";
 import { Refused } from "../refused.ts";
 import {
@@ -20,7 +21,7 @@ import {
 import { orderCard } from "./order.ts";
 import { pressMerge } from "./merge.ts";
 import { cardPictures, pictureFolder, picturesSection } from "./pictures.ts";
-import { ownerCheck, readyOrHold } from "./readiness.ts";
+import { agreedSaid, readyCheck, readyOrHold } from "./readiness.ts";
 
 type Out = (line: string) => void;
 
@@ -42,9 +43,10 @@ export type Context = {
   // Who is signed in to the factory's code host here; null when nobody is
   // (or the host has no sign-in).
   signedIn: () => Promise<string | null>;
-  // Reads a plan for what is still the owner's to decide (readiness.ts);
-  // none: a plan agreed goes straight to ready.
+  // Reads a plan for what is still the owner's to decide, or Kobble's to fix
+  // (readiness.ts); none: a plan agreed goes straight to ready.
   claude: Claude | null;
+  toKobble: ToKobble;
   out: Out;
 };
 
@@ -222,7 +224,7 @@ export const CARD_USAGE = Object.values(VERBS)
 async function agree(
   number: number,
   options: Options,
-  { cards, project, signedIn, claude, out }: Context,
+  { cards, project, signedIn, claude, toKobble, out }: Context,
 ): Promise<void> {
   const file = options["plan-file"];
   if (!file) throw new Refused("Give the agreed plan: --plan-file <file>.");
@@ -246,17 +248,13 @@ async function agree(
       `**Agreed by:** ${who ?? "the owner"}, ${date}.`,
     ].join("\n"),
   );
-  const question = await readyOrHold(
+  const held = await readyOrHold(
     cards,
     number,
     plan,
-    claude ? ownerCheck(claude, project) : undefined,
+    claude ? readyCheck({ claude, cwd: project, toKobble }) : undefined,
   );
-  out(
-    question
-      ? `#${String(number)} has its agreed plan but is not ready: it leaves a decision to the owner. The question is on the card, which waits in the backlog for the answer:\n${question}`
-      : `#${String(number)} has its agreed plan and is ready: the factory's builder takes it from there.`,
-  );
+  out(agreedSaid(number, held));
 }
 
 // A card as one line: its number, its stage, its title, what it waits for.
