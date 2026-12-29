@@ -18,12 +18,23 @@ import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
 
+// What is in the box. Held by whoever shows the box, so it is still there
+// when Sprocket's window is closed and opened again.
+export function useAnswerDraft() {
+  const [text, setText] = useState("");
+  const [sending, once] = useSendOnce();
+  return { text, setText, sending, once };
+}
+
+type AnswerDraft = ReturnType<typeof useAnswerDraft>;
+
 // Where the owner answers (shadcn AI Elements' Prompt Input pattern): the
 // box to type in, with Talk beside it (or, as
 // a big box, below it with Send); during a call, the voice in its place.
 export function Answer({
   call,
   coach,
+  draft,
   onSay,
   placeholder,
   className,
@@ -32,6 +43,7 @@ export function Answer({
   call: VoiceCall;
   // Whether it is answering, and why it could not.
   coach: Pick<CoachView, "working" | "problem">;
+  draft: AnswerDraft;
   // Resolves to whether it was accepted.
   onSay: (text: string) => Promise<boolean>;
   placeholder?: string;
@@ -53,6 +65,7 @@ export function Answer({
     );
   return (
     <Reply
+      draft={draft}
       working={coach.working}
       placeholder={placeholder ?? t("setup.coach.answer")}
       className={className}
@@ -66,6 +79,7 @@ export function Answer({
 }
 
 function Reply({
+  draft,
   working,
   placeholder,
   className,
@@ -73,6 +87,7 @@ function Reply({
   onSay,
   onTalk,
 }: Readonly<{
+  draft: AnswerDraft;
   working: boolean;
   placeholder: string;
   className: string | undefined;
@@ -81,8 +96,7 @@ function Reply({
   onTalk: () => void;
 }>) {
   const t = useTranslation().t;
-  const [text, setText] = useState("");
-  const [sending, once] = useSendOnce();
+  const { text, setText, sending, once } = draft;
   const send = () => {
     if (!text.trim() || working) return;
     once(() =>

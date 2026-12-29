@@ -16,6 +16,7 @@ import { ChatSend } from "@/components/chat-send";
 import { TalkButton } from "@/components/talk-button";
 import { cn } from "@/lib/utils";
 
+import { oneAtATime, withoutSent } from "@/lib/one-at-a-time";
 import { showsVoice } from "@/lib/voice/call";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
@@ -35,44 +36,53 @@ import { useKoboldCall } from "./kobold-call";
 import { useSay } from "./use-say";
 import { TalkCall } from "./talk-call";
 
+// What is in the box, and why it was refused. Held by whoever shows the chat:
+// in Sprocket's window it is still there after the window was closed, one for
+// each exploration (the dock is made anew for each, by its key).
+export function useTalkDraft() {
+  const [text, setText] = useState("");
+  const [refused, setRefused] = useState<string | null>(null);
+  const pictures = useChatPictures(setRefused);
+  const [once] = useState(oneAtATime);
+  return { text, setText, refused, setRefused, pictures, once };
+}
+
+type TalkDraft = ReturnType<typeof useTalkDraft>;
+
 export function ChatTab({
   page,
-  refused,
+  draft,
   open,
   attached,
   about,
   onDropAbout,
   onSent,
   onDetach,
-  onRefused,
 }: Readonly<{
   page: ExplorationPage;
-  refused: string | null;
+  draft: TalkDraft;
   open: boolean;
   attached: string[];
   about?: string | null;
   onDropAbout?: () => void;
   onSent: () => void;
   onDetach: (thing: string) => void;
-  onRefused: (text: string | null) => void;
 }>) {
   // The box to type in, where "Own words…" and "Change it" put the cursor.
   const box = useRef<HTMLTextAreaElement>(null);
   const call = useKoboldCall(page, attached, onSent);
   useFirstCall(call, page.exploration.id);
-  // What is typed.
-  const [text, setText] = useState("");
   return (
     <TalkCall.Provider value={call}>
       <Messages
         page={page}
-        refused={refused}
+        refused={draft.refused}
         onOwnWords={() => box.current?.focus()}
         onTryAgain={() =>
           post("/api/kobble/explorations/again", {
             id: page.exploration.id,
           }).catch((error: unknown) => {
-            onRefused(messageOf(error));
+            draft.setRefused(messageOf(error));
           })
         }
       />
@@ -89,10 +99,8 @@ export function ChatTab({
           attached={attached}
           about={about}
           box={box}
-          text={text}
-          onText={setText}
+          draft={draft}
           onSent={onSent}
-          onRefused={onRefused}
         />
       )}
     </TalkCall.Provider>
@@ -107,22 +115,18 @@ function TalkBox({
   attached,
   about,
   box,
-  text,
-  onText,
+  draft,
   onSent,
-  onRefused,
 }: Readonly<{
   page: ExplorationPage;
   call: VoiceCall;
   attached: string[];
   about?: string | null;
   box: RefObject<HTMLTextAreaElement | null>;
-  text: string;
-  onText: (text: string) => void;
+  draft: TalkDraft;
   onSent: () => void;
-  onRefused: (problem: string | null) => void;
 }>) {
-  const pictures = useChatPictures(onRefused);
+  const { text, setText, pictures, once, setRefused } = draft;
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
   const send = useSay({
@@ -130,11 +134,12 @@ function TalkBox({
     words: withAbout(text, about ?? null),
     attached,
     pictures,
+    once,
     onSaid: () => {
-      onText("");
+      setText((now) => withoutSent(now, text));
       onSent();
     },
-    onRefused,
+    onRefused: setRefused,
   });
   // While its answer is still being written, Stop stays at hand.
   if (talking)
@@ -152,7 +157,7 @@ function TalkBox({
   const stop = () =>
     post("/api/kobble/explorations/stop", { id: page.exploration.id }).catch(
       (error: unknown) => {
-        onRefused(messageOf(error));
+        setRefused(messageOf(error));
       },
     );
   return (
@@ -160,7 +165,7 @@ function TalkBox({
       box={box}
       fresh={!page.exploration.idea}
       text={text}
-      onText={onText}
+      onText={setText}
       busy={busy}
       onSend={send}
       onStop={stop}

@@ -1,7 +1,5 @@
-import { useState } from "react";
-
 import { type ExplorationPage, messageOf, post } from "@/api/client";
-import { oneAtATime } from "@/lib/one-at-a-time";
+import type { oneAtATime } from "@/lib/one-at-a-time";
 
 import type { ChatPictures } from "./chat-pictures";
 
@@ -12,6 +10,7 @@ export function useSay({
   words,
   attached,
   pictures,
+  once,
   onSaid,
   onRefused,
 }: Readonly<{
@@ -19,23 +18,22 @@ export function useSay({
   words: string;
   attached: string[];
   pictures: ChatPictures;
+  once: ReturnType<typeof oneAtATime>;
   onSaid: () => void;
   onRefused: (problem: string | null) => void;
 }>): () => void {
-  const [once] = useState(oneAtATime);
   return () => {
+    const shown = pictures.pictures;
     once(() => {
       onRefused(null);
       return post("/api/kobble/explorations/say", {
         id: page.exploration.id,
         text: words,
         attached,
-        ...(pictures.pictures.length > 0
-          ? { pictures: pictures.pictures }
-          : {}),
+        ...(shown.length > 0 ? { pictures: shown } : {}),
       }).then(
         () => {
-          pictures.clear();
+          pictures.sent(shown);
           onSaid();
         },
         (error: unknown) => {
