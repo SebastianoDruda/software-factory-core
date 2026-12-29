@@ -42,3 +42,5 @@ I tried it with the real Doodle and Expert, in a new exploration, "Pick-up remin
 **For the pull request:** a question's saved answer can now hold the words, and the core's sketch settings lose `hidden`. Nobody has anything to change by hand.
 
 **Left in the demo project:** the exploration "Pick-up reminder", and an earlier talk in the one about guests' orders.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Customers%20forget%20they%20ordered%20and%20don't%20pick%20their%20order%20up.%20Remind%20them.%5C%22%22%7D -->
