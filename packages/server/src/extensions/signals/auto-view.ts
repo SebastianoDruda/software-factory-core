@@ -14,9 +14,12 @@ import type { TryOuts } from "./try-out.ts";
 export type AutoView = Switches & {
   // What is being done now, and on which ticket.
   now: {
-    doing: "sorting" | "trying" | "planning" | "sending";
+    // "waiting": nothing is at work; bugs wait their turn to be tried out.
+    doing: "sorting" | "trying" | "waiting" | "planning" | "sending";
     title: string | null;
     kind: "wish" | "bug" | null;
+    // How many bugs wait, only with "waiting".
+    waiting?: number;
   } | null;
   // When Sieve starts by itself; none when nothing waits for it.
   startsAt: string | null;
@@ -59,6 +62,9 @@ export function doingNow(
     group ? { doing, title: group.title, kind: planKind(group) } : null;
   const find = (id: string | null) => view.groups.find((one) => one.id === id);
   if (view.sorting) return { doing: "sorting", title: null, kind: null };
+  const waiting = view.groups.filter(
+    (one) => one.tryOut?.state === "waiting",
+  ).length;
   return (
     of("sending", find(at.sending)) ??
     of("planning", find(at.planning)) ??
@@ -66,6 +72,6 @@ export function doingNow(
       "trying",
       view.groups.find((one) => one.tryOut?.state === "running"),
     ) ??
-    of("trying", view.groups.find(trying))
+    (waiting ? { doing: "waiting", title: null, kind: null, waiting } : null)
   );
 }
