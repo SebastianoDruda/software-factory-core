@@ -3,7 +3,7 @@
 // kobold: pictures pasted, dropped or chosen, and Talk, a voice call with
 // Sprocket in place of the box.
 
-import { useState } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -13,10 +13,12 @@ import {
   PicturesToSend,
   useChatPictures,
 } from "@/components/chat-pictures";
+import { useSendOnce } from "@/hooks/use-send-once";
 import { TalkButton } from "@/components/talk-button";
 import { VoiceView } from "@/components/voice/voice-view";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import { showsVoice } from "@/lib/voice/call";
+import { withoutSent } from "@/lib/one-at-a-time";
 import { cn } from "@/lib/utils";
 import {
   PromptInput,
@@ -101,6 +103,49 @@ function Said({
   );
 }
 
+// A question to Sprocket, sent once. It stays in the box, pictures too,
+// until Kobble accepted it.
+function useAsk({
+  page,
+  where,
+  thread,
+  text,
+  onText,
+  pictures,
+  onProblem,
+}: Readonly<{
+  page: Page;
+  where: string;
+  thread: Thread;
+  text: string;
+  onText: Dispatch<SetStateAction<string>>;
+  pictures: ChatPictures;
+  onProblem: (problem: string | null) => void;
+}>): [boolean, (said: string) => void] {
+  const [sending, once] = useSendOnce();
+  const ask = (said: string) => {
+    const shown = pictures.pictures;
+    once(() => {
+      onProblem(null);
+      return post("/api/kobble/support", {
+        text: said,
+        page,
+        ...(shown.length > 0 ? { pictures: shown } : {}),
+      }).then(
+        () => {
+          if (thread.step !== "ask") askMode(where, false);
+          onText((now) => withoutSent(now, text));
+          pictures.sent(shown);
+        },
+        (error: unknown) => {
+          onProblem(messageOf(error));
+        },
+      );
+    });
+  };
+  return [sending, ask];
+}
+
 export function Input({
   page,
   thread,
@@ -110,7 +155,7 @@ export function Input({
   page: Page;
   thread: Thread;
   text: string;
-  onText: (text: string) => void;
+  onText: Dispatch<SetStateAction<string>>;
 }>) {
   const t = useTranslation().t;
   const errors = useCaughtErrors();
@@ -120,29 +165,30 @@ export function Input({
   const pictures = useChatPictures(setProblem);
   const call = useSprocketCall(page, where, support);
   const talking = showsVoice(useVoiceCall(call));
+  const [sending, ask] = useAsk({
+    page,
+    where,
+    thread,
+    text,
+    onText,
+    pictures,
+    onProblem: setProblem,
+  });
   const send = () => {
     const said = text.trim();
     const shown = pictures.pictures;
     if (!said && shown.length === 0) return;
-    onText("");
-    pictures.clear();
-    setProblem(null);
     // Pictures always go to Sprocket: a question about what they show.
     const question =
       shown.length > 0 ||
       thread.step === "ask" ||
       (thread.step === "choose" && !looksLikeFeedback(said));
     if (question) {
-      if (thread.step !== "ask") askMode(where, false);
-      post("/api/kobble/support", {
-        text: said,
-        page,
-        ...(shown.length > 0 ? { pictures: shown } : {}),
-      }).catch((error: unknown) => {
-        setProblem(messageOf(error));
-      });
+      ask(said);
       return;
     }
+    onText("");
+    setProblem(null);
     say(said, where, errors);
   };
   if (talking)
@@ -165,6 +211,7 @@ export function Input({
       problem={problem}
       pictures={pictures}
       busy={support?.writing != null}
+      sending={sending}
       onSend={send}
       onTalk={() => {
         call.start();
@@ -182,6 +229,7 @@ function Box({
   problem,
   pictures,
   busy,
+  sending,
   onSend,
   onTalk,
 }: Readonly<{
@@ -191,6 +239,7 @@ function Box({
   problem: string | null;
   pictures: ChatPictures;
   busy: boolean;
+  sending: boolean;
   onSend: () => void;
   onTalk: () => void;
 }>) {
@@ -232,6 +281,7 @@ function Box({
           <ChatSend
             busy={busy}
             typed={ready}
+            sending={sending}
             onStop={() =>
               post("/api/kobble/support/stop", {}).catch(() => undefined)
             }

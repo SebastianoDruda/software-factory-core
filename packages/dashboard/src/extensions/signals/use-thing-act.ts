@@ -37,11 +37,11 @@ export function useThingAct(
     setBusy(false);
   }
   const doing = working ?? pressed;
-  const act = (route: string, body: Record<string, unknown> = {}) => {
+  const send = (route: string, body: Record<string, unknown>) => {
     setBusy(true);
     setPressed(doingOf(route));
     setLeaving(route === "explore");
-    post<{ done?: SortDone }>(`/api/kobble/signals/group/${route}`, {
+    return post<{ done?: SortDone }>(`/api/kobble/signals/group/${route}`, {
       group: group.id,
       ...body,
     }).then(
@@ -50,17 +50,24 @@ export function useThingAct(
         if (!doingOf(route)) setBusy(false);
         const to = said.done?.did === "exploration" ? said.done.id : null;
         if (to) joinExploration(to);
+        return true;
       },
       (error: unknown) => {
         setBusy(false);
         setPressed(null);
         setLeaving(false);
         onSaid(messageOf(error));
+        return false;
       },
     );
   };
+  const act = (route: string, body: Record<string, unknown> = {}) => {
+    void send(route, body);
+  };
+  // Says whether it was accepted, so the reason asked for is not lost.
+  const dismiss = (why: string) => send("dismiss", { why });
   const answer = (proposal: string, yes: boolean) => {
     act("proposal", { proposal, yes });
   };
-  return { busy: busy || doing !== null, doing, leaving, act, answer };
+  return { busy: busy || doing !== null, doing, leaving, act, answer, dismiss };
 }

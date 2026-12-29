@@ -33,7 +33,7 @@ Flatpak or Snap browser on Linux is let in by hand.
 ## Letting another browser in
 
 A browser Kobble does not know can look at everything. When you press there,
-one line says it can't press yet.
+one line says it can't press yet. What you typed stays in its box.
 
 - Run `npx software-factory kobble page` in the project and open its link in
   that browser. It works once, for two minutes. The other tabs follow.
