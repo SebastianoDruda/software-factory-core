@@ -10,7 +10,7 @@
 import { createInterface } from "node:readline";
 
 import { errorSaid, whereOf } from "../log/exports.ts";
-import { describeEvent } from "./activity.ts";
+import { describeCalls } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
@@ -281,8 +281,8 @@ export class WarmClaude {
       this.written(turn, event);
       return;
     }
-    for (const text of describeEvent(event, turn.options.cwd))
-      turn.options.onActivity(text);
+    for (const { line, call } of describeCalls(event, turn.options.cwd))
+      turn.options.onActivity(line, call);
     if (event.type === "result") this.answered(open, turn, resultOf(event));
   }
 

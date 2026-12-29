@@ -4,7 +4,7 @@
 import type { ClaudeResult, Refusal } from "./events.ts";
 import { CodexAppServer, type Wire } from "./codex-app-server.ts";
 import { checkSettings } from "./codex-check.ts";
-import { changedFiles, refusalOf, stepsOf } from "./codex-events.ts";
+import { changedFiles, failureOf, refusalOf, stepsOf } from "./codex-events.ts";
 import { type CodexLimits, codexLimits, PROFILE } from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
 import { storedThread, storeThread } from "./codex-threads.ts";
@@ -155,9 +155,11 @@ function tell(
   item: unknown,
   when: "started" | "completed",
 ): void {
-  const search = (item as { type?: string } | null)?.type === "webSearch";
-  if (search !== (when === "completed")) return;
-  for (const line of stepsOf(item, options.cwd)) options.onActivity(line);
+  const { type, id } = (item ?? {}) as { type?: string; id?: string };
+  const failed = when === "completed" ? failureOf(item) : null;
+  if (failed) options.onActivity(failed, id);
+  if ((type === "webSearch") !== (when === "completed")) return;
+  for (const line of stepsOf(item, options.cwd)) options.onActivity(line, id);
 }
 
 // Told right after it wrote one of the places it is given, as Claude Code's
