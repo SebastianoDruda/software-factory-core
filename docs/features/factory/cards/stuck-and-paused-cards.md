@@ -81,8 +81,16 @@ and a clash have rounds of their own.
 The AI's app is Claude Code, or Codex when chosen. Kobble checks that it and
 git run before a card is taken, before each step and when a step fails.
 
-The card's note says what to do, for example to accept Apple's licence. A card
-not yet taken waits in To do, without **Carry on now**.
+The card's note shows the line that names the fault, with your home folder
+written as `~`, and says what to do:
+
+| What happened                  | What the note says to do                                 |
+| ------------------------------ | -------------------------------------------------------- |
+| The program is not there       | Install it (or point Kobble to the AI's app)             |
+| It is there but does not start | Run `claude`, `codex` or `git` `--version` in a terminal |
+| Apple's licence or tools (git) | Accept the licence, or install the tools                 |
+
+A card not yet taken waits in To do, without **Carry on now**.
 
 Claude Code is looked for on the PATH, then in its usual install folders.
 `CLAUDE_PATH` names it directly.

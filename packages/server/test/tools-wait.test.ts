@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
 
@@ -9,7 +9,11 @@ import { run } from "@software-factory/core";
 import { waitingPause } from "../src/extensions/factory/builder/decide.ts";
 import { SharedWait } from "../src/extensions/factory/builder/usage-limit.ts";
 import { pauseShown } from "../src/extensions/factory/factory-card.ts";
-import { toolsPause } from "../src/extensions/factory/builder/tools-pause.ts";
+import {
+  saidLine,
+  toolsMissing,
+  toolsPause,
+} from "../src/extensions/factory/builder/tools-pause.ts";
 import {
   markComment,
   pausedComment,
@@ -267,4 +271,46 @@ test("the board is read again the moment a shared wait ends, not at its next tim
   set(-10);
   await new Promise((done) => setTimeout(done, 60));
   assert.equal(read, 1);
+});
+
+test("a program that is there but does not start: the note shows the line that names the fault, and does not say to install it", async () => {
+  const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
+  claude.problem = () =>
+    Promise.resolve(
+      [
+        "(node:12) Warning: something is old",
+        "node:internal/modules/esm/resolve:274",
+        "    throw new ERR_MODULE_NOT_FOUND(",
+        "          ^",
+        "",
+        `Error [ERR_MODULE_NOT_FOUND]: Cannot find module '${join(homedir(), "tools", "lib.js")}'`,
+      ].join("\n"),
+    );
+  const missing = await toolsMissing(claude);
+  assert.ok(missing);
+  const note = toolsPause(missing, new Date(0), []).comment();
+  assert.ok(
+    note.includes(
+      `(\`Error [ERR_MODULE_NOT_FOUND]: Cannot find module '${join("~", "tools", "lib.js")}'\`)`,
+    ),
+    note,
+  );
+  assert.doesNotMatch(note, /Install/);
+  assert.match(note, /claude --version/);
+});
+
+test("the home folder is written as ~, and only the home folder", () => {
+  assert.equal(
+    saidLine("Error: no /home/sam/x, /home/samuel/y", "/home/sam"),
+    "Error: no ~/x, /home/samuel/y",
+  );
+  // A full stop after the folder ends a sentence, not the folder's name.
+  assert.equal(
+    saidLine("Error: denied in /home/sam.", "/home/sam"),
+    "Error: denied in ~.",
+  );
+  assert.equal(
+    saidLine("Error: no /home/sam.old/x", "/home/sam"),
+    "Error: no /home/sam.old/x",
+  );
 });

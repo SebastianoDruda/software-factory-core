@@ -43,7 +43,9 @@ The frame is the boundary:
 - The page hears only words and a state, from that sketch's own frame,
   checked for size and shape, shown as plain text. Only **Send** sends.
 - A sketch whose script fails, or stops saying it is alive, is stopped: its
-  last picture stays, and the question is answered in words.
+  last picture stays, and the question is answered in words. Until it has said
+  so once it gets 10 seconds, after that 5, so a busy computer stops none that
+  works; the price is that one stuck from the start is stopped later.
 
 ### Consequences
 

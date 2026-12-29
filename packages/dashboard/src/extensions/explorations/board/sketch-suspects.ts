@@ -5,9 +5,13 @@
 // that only loops when tapped answers on its own: it is the one with the
 // focus.
 
+import { START_MS } from "./sketch-watch.ts";
+
 export type Suspect = {
   // Takes its frame away (true) or puts it back (false).
   hold: (held: boolean) => void;
+  // Whether its frame has been heard of at all since it was put back.
+  started: () => boolean;
   // Whether its frame has been heard of lately.
   alive: () => boolean;
   focused: () => boolean;
@@ -15,9 +19,11 @@ export type Suspect = {
   stop: () => void;
 };
 
-// How long a frame runs alone before it is judged, and how long the page
-// waits once all are taken away.
+// How long a frame runs alone before it is judged (one not heard of yet gets
+// until START_MS, asked again every STEP_MS), and how long the page waits once
+// all are taken away.
 const ALONE_MS = 1500;
+const STEP_MS = 500;
 const GAP_MS = 300;
 
 type Later = (run: () => void, ms: number) => void;
@@ -75,8 +81,7 @@ export class SketchSuspects {
       return;
     }
     one.hold(false);
-    this.later(() => {
-      const fault = !one.alive();
+    this.judge(one, ALONE_MS, ALONE_MS, (fault) => {
       if (fault) one.stop();
       else one.hold(true);
       this.later(
@@ -85,7 +90,21 @@ export class SketchSuspects {
         },
         fault ? GAP_MS : 0,
       );
-    }, ALONE_MS);
+    });
+  }
+
+  // Whether the frame running alone is at fault, once it has had its time.
+  private judge(
+    one: Suspect,
+    wait: number,
+    waited: number,
+    then: (fault: boolean) => void,
+  ): void {
+    this.later(() => {
+      if (!one.started() && waited < START_MS)
+        this.judge(one, STEP_MS, waited + STEP_MS, then);
+      else then(!one.alive());
+    }, wait);
   }
 }
 
