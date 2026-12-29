@@ -147,6 +147,25 @@ test("a card in Review keeps its data, and loses it when merged", async () => {
   assert.equal(existsSync(`${copy}-data`), false);
 });
 
+test("a settings file the project keeps in git, deleted in the copy, keeps no folder", async () => {
+  const { a } = twoComputers();
+  put(a.source, ".env", "PORT=1\n");
+  git(a.source, "add", ".env");
+  git(a.source, "commit", "--quiet", "-m", "Keep .env");
+  git(a.source, "push", "--quiet", "origin", "main");
+  const copy = await started(a);
+  // Preparing the copy took it out already: nobody has to delete it.
+  assert.equal(existsSync(join(copy, ".env")), false);
+
+  await a.cards.settle(board("review"), idle);
+
+  assert.deepEqual(a.said, []);
+  assert.equal(existsSync(copy), false);
+  git(a.source, "fetch", "--quiet", "origin", "refs/kobble/saved/issue-7");
+  assert.equal(git(a.source, "show", "FETCH_HEAD:.env"), "PORT=1\n");
+  assert.equal(git(a.source, "show", "FETCH_HEAD:half.txt"), "half");
+});
+
 test("when the code host cannot be reached, the folder stays with its work, said once", async () => {
   const { folder, a } = twoComputers();
   const copy = await started(a);

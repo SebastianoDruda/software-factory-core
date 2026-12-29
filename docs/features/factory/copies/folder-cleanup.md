@@ -26,6 +26,8 @@ goes too.
 - Programs running in the folder are stopped.
 - When the host cannot be reached or saving fails, the folder stays, and the log
   says why once.
+- Changes to settings files (`.env` …), deletions too, are not saved and never
+  keep a folder: one the project keeps in git stays as the project has it.
 - A prototype's folder stays while a program runs in it.
 - What git ignores, such as a local database or a build, goes with the folder.
 - A card the board no longer lists counts as closed only when the tracker says
