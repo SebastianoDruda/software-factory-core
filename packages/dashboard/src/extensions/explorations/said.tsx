@@ -4,7 +4,7 @@
 // it works its steps stay open, the newest shimmering; once it has said
 // more, two or more in a row fold into one line ("4 steps") that opens.
 // The server keeps a step in the words as `<!-- step: name | about -->`
-// (said-pieces.ts cuts them apart; the question box's step is never drawn).
+// (said-pieces.ts cuts them apart, and leaves out a step without words).
 
 import { useTranslation } from "react-i18next";
 
@@ -59,7 +59,7 @@ function Steps({ steps, live }: Readonly<{ steps: Step[]; live: boolean }>) {
             about={step.about}
             running={live && at === steps.length - 1}
           >
-            {words[step.name] ?? words["other"]}
+            {words[step.name]}
           </TaskItem>
         );
       })}

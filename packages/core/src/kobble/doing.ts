@@ -33,6 +33,16 @@ export const DOING_KINDS = [
   "draw-change",
   "draw-link",
   "draw-prototype",
+  // Doodle's other tools.
+  "look-board",
+  "write-plan",
+  "run-app",
+  "park",
+  "send",
+  "team-cards",
+  "expert",
+  "ask",
+  "drop",
   // Making a prototype.
   "edit",
   "write",
@@ -54,10 +64,20 @@ export type Stage = 0 | 1 | 2;
 
 const TOOL_PREFIX = "Using mcp__setup__";
 
-// The tools that put something on the map or board: the coach's `draw`, and
-// the explorer's (explorations/board-tools.ts).
-const DRAWING: Record<string, DoingKind> = {
+// The kobolds' own tools: the coach's `draw`, and the explorer's
+// (explorations/board-tools.ts).
+const TOOLS: Record<string, DoingKind> = {
   draw: "draw",
+  card: "draw",
+  look: "look-board",
+  write_plan: "write-plan",
+  run_app: "run-app",
+  park: "park",
+  send: "send",
+  team_cards: "team-cards",
+  call_expert: "expert",
+  ask: "ask",
+  drop: "drop",
   choice: "draw-choice",
   arrange: "draw-link",
   add_note: "draw-note",
@@ -69,10 +89,11 @@ const DRAWING: Record<string, DoingKind> = {
 };
 
 // The tool a line names: "Using add choice (setup)", as Claude Code's events
-// are put into words (activity.ts), or its full name.
+// are put into words (activity.ts), with what it was about after a colon, or
+// its full name.
 function toolOf(line: string): string | null {
   if (line.startsWith(TOOL_PREFIX)) return line.slice(TOOL_PREFIX.length);
-  const named = /^Using (.+) \(setup\)$/.exec(line);
+  const named = /^Using (.+?) \(setup\)(?:: .*)?$/.exec(line);
   return named ? (named[1] ?? "").replaceAll(" ", "_") : null;
 }
 
@@ -127,8 +148,8 @@ const RULES: [RegExp, (named: string) => DoingKind][] = [
 // kobold's own words, "Finished in 3 s"), which changes nothing. An action
 // that fits no kind is "unknown".
 export function doingOf(line: string): DoingKind | null {
-  const drawing = DRAWING[toolOf(line) ?? ""];
-  if (drawing) return drawing;
+  const tool = TOOLS[toolOf(line) ?? ""];
+  if (tool) return tool;
   for (const [pattern, kind] of RULES) {
     const found = pattern.exec(line);
     if (found) return kind(found[1] ?? "");
