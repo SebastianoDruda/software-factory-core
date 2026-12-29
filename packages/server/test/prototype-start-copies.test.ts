@@ -5,11 +5,12 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 
 import { until } from "./waiting.ts";
@@ -77,7 +78,7 @@ createServer((_, answer) => answer.end("ok")).listen(port, "127.0.0.1");
 async function startedIn(
   copy: string,
   beforeStop: () => Promise<void> = () => Promise.resolve(),
-): Promise<string> {
+): Promise<{ url: string; steps: string }> {
   const start = spawn(process.execPath, [START], {
     cwd: copy,
     env: {
@@ -87,7 +88,12 @@ async function startedIn(
       SOFTWARE_FACTORY_HOME: "the-owners",
       SOFTWARE_FACTORY_RESUME_PROJECTS: "{}",
     },
-    stdio: ["ignore", "pipe", "inherit"],
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let steps = "";
+  start.stderr.on("data", (chunk: Buffer) => {
+    steps += chunk.toString();
+    process.stderr.write(chunk);
   });
   try {
     const url = await new Promise<string>((done, fail) => {
@@ -102,7 +108,7 @@ async function startedIn(
       });
     });
     await beforeStop();
-    return url;
+    return { url, steps };
   } finally {
     start.kill("SIGTERM");
   }
@@ -110,7 +116,7 @@ async function startedIn(
 
 test("a copy from before make-environment.ts existed starts on its own demo", async () => {
   const copy = copyOfCore();
-  const url = await startedIn(copy);
+  const { url } = await startedIn(copy);
   assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\//);
   const demo = `${copy}-demo`;
   assert.ok(existsSync(join(demo, ".git")));
@@ -136,16 +142,40 @@ writeFileSync(process.argv[2] + "/made-by", "make-environment");
   assert.ok(!existsSync(join(`${copy}-demo`, ".git")));
 });
 
-test("the start deletes what was moved aside from an earlier demo, after it was made", async () => {
+// What an earlier start left is moved aside, never deleted before the server
+// starts: a file that cannot be deleted is in it, so a start that deleted
+// first would fail. The copy is of the older kind, without old-demo.ts.
+test("a second start moves what the first one left aside, and says its steps", async () => {
   const copy = copyOfCore();
-  file(
-    join(copy, "scripts", "demo-case", "old-demo.ts"),
-    readFileSync(join(START, "..", "demo-case", "old-demo.ts"), "utf8"),
-  );
-  const old = `${copy}-demo-old-1`;
-  file(join(old, "node_modules", "left"), "");
-  // Stopped only once the deleting is done.
-  await startedIn(copy, () => until(() => !existsSync(old)));
+  const home = `${copy}-home`;
+  const demo = `${copy}-demo`;
+  const copies = `${demo}-factory-copies`;
+  file(join(home, "locked", "left"), "");
+  file(join(demo, "locked", "left"), "");
+  file(join(copies, "left"), "");
+  chmodSync(join(home, "locked"), 0o500);
+  chmodSync(join(demo, "locked"), 0o500);
+  const aside = (folder: string) =>
+    readdirSync(dirname(folder))
+      .filter((one) => one.startsWith(`${basename(folder)}-old-`))
+      .map((one) => join(dirname(folder), one));
+
+  try {
+    const { url, steps } = await startedIn(copy, () =>
+      until(() => aside(copies).length === 0),
+    );
+
+    assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\//);
+    assert.match(steps, /Making the demo project\.[^]*Starting the server\./);
+    assert.ok(!existsSync(copies));
+    assert.ok(!existsSync(join(demo, "locked")));
+    assert.ok(!existsSync(join(home, "locked")));
+  } finally {
+    for (const folder of [home, demo])
+      for (const one of [folder, ...aside(folder)])
+        if (existsSync(join(one, "locked")))
+          chmodSync(join(one, "locked"), 0o700);
+  }
 });
 
 test("the demo's Kobble has a home of its own and is told nothing of the running one", async () => {
