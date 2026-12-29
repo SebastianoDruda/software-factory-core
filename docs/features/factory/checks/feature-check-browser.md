@@ -47,6 +47,17 @@ browser tools that can run long (waiting, and running a script in the page) say
 the limit, and Bolt's and Mimic's starting words say it too. The message after
 a restart repeats it.
 
+## When something else connects to the browser
+
+A second connection gets pages of its own and does not change the agent's.
+A [wait](../cards/waiting.md) picks the connection that last used a browser
+tool: merely connecting does not count, and one that has ended is forgotten.
+So a second connection that uses the browser just before a wait begins, and
+stays open, is the one read.
+
+Claude Code and Codex were each seen to open one connection per session
+([card 1458](../../../../factory/runs/issue-1458.md)).
+
 ## A picture is opened only once it is saved
 
 An agent often asks for a screenshot and for the picture in one go. In every

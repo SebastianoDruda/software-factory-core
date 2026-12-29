@@ -4,7 +4,7 @@
 // Looking changes nothing: every request of the page that would is answered
 // here and never reaches the server.
 
-import { errors } from "playwright-core";
+import { errors, type Page } from "playwright-core";
 
 import { openChromium } from "../../kobble/chromium.ts";
 
@@ -23,13 +23,63 @@ export type LookAtBoard = (asked: {
 
 const WINDOW = { width: 1600, height: 1000 };
 const LOAD_MS = 30_000;
-// Longer than the page waits before it stops a running card gone silent
-// (sketch-watch.ts), so such a card shows as stopped.
+// When not everything has shown it is ready: longer than the page waits before
+// it stops a running card gone silent (sketch-watch.ts), so such a card shows
+// as stopped.
 const SETTLE_MS = 7500;
+// A card says twice a second that it is alive. Heard this often since its
+// script began, the script came to its end.
+const ALIVE = 3;
+// Everything ready, what still moves comes to rest.
+const REST_MS = 500;
 const MOVE_MS = 600;
 const SHOT = { type: "jpeg", quality: 80 } as const;
 // A thing's id (note-1, card-12): anything else names nothing on the board.
 const ID = /^[a-z]+(?:-\d+)?$/;
+
+// Counts, in the page, how often each frame said it is alive
+// (interactive-sketch.ts).
+function countHeard(): void {
+  const heard = new Map<unknown, number>();
+  Object.assign(globalThis, { __heard: heard });
+  addEventListener("message", (event: MessageEvent<{ type?: string }>) => {
+    if (event.data.type !== "beat") return;
+    heard.set(event.source, (heard.get(event.source) ?? 0) + 1);
+  });
+}
+
+// Whether every card runs on, and every still drawing and picture is there. A
+// running app's frame says neither: with one on the board, never.
+function allReady(alive: number): boolean {
+  const { __heard: heard } = globalThis as unknown as {
+    __heard: Map<unknown, number>;
+  };
+  const board = document.querySelector(".react-flow");
+  if (!board || document.fonts.status !== "loaded") return false;
+  const ready = (frame: HTMLIFrameElement) =>
+    frame.matches('[data-sketch="running"] + iframe')
+      ? (heard.get(frame.contentWindow) ?? 0) >= alive
+      : frame.matches('[sandbox="allow-same-origin"]') &&
+        frame.contentDocument?.readyState === "complete";
+  return (
+    [...board.querySelectorAll("iframe")].every(ready) &&
+    [...board.querySelectorAll("img")].every((one) => one.complete)
+  );
+}
+
+// Until the board can be pictured: at once when all of it is ready, else
+// after SETTLE_MS as it is then.
+async function settled(page: Page): Promise<void> {
+  try {
+    await page.waitForFunction(allReady, ALIVE, {
+      timeout: SETTLE_MS,
+      polling: 100,
+    });
+    await page.waitForTimeout(REST_MS);
+  } catch (error) {
+    if (!(error instanceof errors.TimeoutError)) throw error;
+  }
+}
 
 export const lookAtBoard: LookAtBoard = async (asked) => {
   const browser = await openChromium();
@@ -43,6 +93,7 @@ export const lookAtBoard: LookAtBoard = async (asked) => {
         ? route.continue()
         : route.fulfill({ json: {} }),
     );
+    await page.addInitScript(countHeard);
     await page.goto(
       `${asked.page}/planning/${encodeURIComponent(asked.exploration)}`,
       { timeout: LOAD_MS },
@@ -61,7 +112,7 @@ export const lookAtBoard: LookAtBoard = async (asked) => {
       .catch((error: unknown) => {
         if (!(error instanceof errors.TimeoutError)) throw error;
       });
-    await page.waitForTimeout(SETTLE_MS);
+    await settled(page);
     const board = await page.locator(".react-flow").screenshot(SHOT);
     const id = asked.thing ?? "";
     const node = page.locator(`.react-flow__node[data-id="${id}"]`);

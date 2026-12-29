@@ -93,14 +93,20 @@ describe("waiting", () => {
     const pages = ["Building…", "Building…", "Done: 3 cards"];
     let at = 0;
     const look = async () => pages[Math.min(at++, 2)] ?? "";
-    const found = await waitFor({ words: "3 cards" }, { look, ...clock() });
+    const found = await waitFor(
+      { words: "3 cards" },
+      { watch: () => look, ...clock() },
+    );
     assert.match(found, /^It happened after 2 s/);
     at = 0;
-    const gone = await waitFor({ gone: "building" }, { look, ...clock() });
+    const gone = await waitFor(
+      { gone: "building" },
+      { watch: () => look, ...clock() },
+    );
     assert.match(gone, /^It happened/);
     const late = await waitFor(
       { words: "never", seconds: 3 },
-      { look, ...clock() },
+      { watch: () => look, ...clock() },
     );
     assert.match(late, /^Not yet after 3 s[\s\S]*Done: 3 cards/);
     await assert.rejects(waitFor({ words: "x" }, {}), /No page is open/);
@@ -120,7 +126,7 @@ describe("waiting", () => {
       );
     const said = await waitFor(
       { words: "Done", gone: "Stopped", seconds: 600 },
-      { look, apps: () => [app], ...time },
+      { watch: () => look, apps: () => [app], ...time },
     );
     // Both asked: either would end it, so both are still missing.
     assert.match(
@@ -141,7 +147,7 @@ describe("waiting", () => {
       ];
       const said = await waitFor(
         { words: "never", seconds: 300 },
-        { look, apps, ...time },
+        { watch: () => look, apps, ...time },
       );
       assert.match(said, /^Not yet after 300 s/);
     }
@@ -178,7 +184,7 @@ describe("waiting", () => {
     };
     const said = await waitFor(
       { words: "Done", seconds: 600 },
-      { look, apps: () => [app], ...clock() },
+      { watch: () => look, apps: () => [app], ...clock() },
     );
     assert.match(
       said,
@@ -196,14 +202,14 @@ describe("waiting", () => {
       return page;
     };
     assert.match(
-      await waitFor({ words: "done" }, { look, ...clock() }),
+      await waitFor({ words: "done" }, { watch: () => look, ...clock() }),
       /^It happened after 3 s/,
     );
     const lost = async (): Promise<string> => {
       throw new Error("gone");
     };
     assert.match(
-      await waitFor({ gone: "x" }, { look: lost, ...clock() }),
+      await waitFor({ gone: "x" }, { watch: () => lost, ...clock() }),
       /can no longer be read: gone\n\nIt saw nothing/,
     );
     const column = async () => {
@@ -263,7 +269,7 @@ describe("waiting", () => {
   it("brings what the apps wrote when a wait on the page gives up", async () => {
     const said = await waitFor(
       { words: "never", seconds: 1 },
-      { look: async () => "Building", apps: () => [app], ...clock() },
+      { watch: () => async () => "Building", apps: () => [app], ...clock() },
     );
     assert.match(said, /The page \(`page`\) last wrote:[\s\S]*find module/);
   });

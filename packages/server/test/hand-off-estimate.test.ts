@@ -167,6 +167,52 @@ test("the last built cards are read once, newest first, and none when the board 
   assert.deepEqual(await broken.list(), []);
 });
 
+test("the last built cards are waited for once: an old list is given at once and read again meanwhile", async () => {
+  let title = "Five";
+  let reads = 0;
+  let board = Promise.resolve();
+  const cards = {
+    list: async () => {
+      reads++;
+      await board;
+      return [{ number: reads, title, stage: "done", closed: true }];
+    },
+    show: () =>
+      Promise.resolve({
+        comments: [
+          note("started", "2026-11-20T10:00:00Z"),
+          note("review-ready", "2026-11-20T10:45:00Z"),
+        ],
+      }),
+  } as unknown as Cards;
+  let now = 0;
+  const past = new PastBuilds(
+    () => cards,
+    () => now,
+  );
+  const titles = async () => (await past.list()).map((one) => one.title);
+  // Asked twice at once: the board is read once.
+  assert.deepEqual(await Promise.all([titles(), titles()]), [
+    ["Five"],
+    ["Five"],
+  ]);
+  assert.deepEqual(await titles(), ["Five"]);
+  assert.equal(reads, 1);
+
+  now = 6 * 60_000;
+  title = "Six";
+  let answer = () => {};
+  board = new Promise((done) => {
+    answer = done;
+  });
+  // The board does not answer yet, and nobody waits for it.
+  assert.deepEqual(await titles(), ["Five"]);
+  answer();
+  await new Promise((done) => setImmediate(done));
+  assert.deepEqual(await titles(), ["Six"]);
+  assert.equal(reads, 2);
+});
+
 test("a hand-off within the limit goes to To do with its estimate on the card", async () => {
   const factory = await explorationsFactory();
   try {

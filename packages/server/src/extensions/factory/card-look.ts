@@ -14,7 +14,8 @@ import type { WorkView } from "../../api.ts";
 import { branchOf } from "../../cards/cards.ts";
 import { withoutStatus } from "./builder/build-status.ts";
 import { isFactory, stripMarker } from "./builder/protocol.ts";
-import { isRunFile, RUN_FOLDERS } from "./builder/run-folder.ts";
+import { RUN_FOLDERS } from "../../cards/run-files.ts";
+import { isRunFile } from "./builder/run-folder.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 
