@@ -12,6 +12,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
+import { until } from "./waiting.ts";
+
 // Kobble's own prototype start (scripts/kobble-prototype.mjs) is run from the
 // project's folder, in a prototype's copy of any age: a version cut on an
 // older main keeps that main's code until it is brought up to date. So the
@@ -72,7 +74,10 @@ createServer((_, answer) => answer.end("ok")).listen(port, "127.0.0.1");
   return copy;
 }
 
-async function startedIn(copy: string): Promise<string> {
+async function startedIn(
+  copy: string,
+  beforeStop: () => Promise<void> = () => Promise.resolve(),
+): Promise<string> {
   const start = spawn(process.execPath, [START], {
     cwd: copy,
     env: {
@@ -85,7 +90,7 @@ async function startedIn(copy: string): Promise<string> {
     stdio: ["ignore", "pipe", "inherit"],
   });
   try {
-    return await new Promise<string>((done, fail) => {
+    const url = await new Promise<string>((done, fail) => {
       let said = "";
       start.stdout.on("data", (chunk: Buffer) => {
         said += chunk.toString();
@@ -96,6 +101,8 @@ async function startedIn(copy: string): Promise<string> {
         fail(new Error(`It stopped before it said where it runs: ${said}`));
       });
     });
+    await beforeStop();
+    return url;
   } finally {
     start.kill("SIGTERM");
   }
@@ -127,6 +134,18 @@ writeFileSync(process.argv[2] + "/made-by", "make-environment");
     "make-environment",
   );
   assert.ok(!existsSync(join(`${copy}-demo`, ".git")));
+});
+
+test("the start deletes what was moved aside from an earlier demo, after it was made", async () => {
+  const copy = copyOfCore();
+  file(
+    join(copy, "scripts", "demo-case", "old-demo.ts"),
+    readFileSync(join(START, "..", "demo-case", "old-demo.ts"), "utf8"),
+  );
+  const old = `${copy}-demo-old-1`;
+  file(join(old, "node_modules", "left"), "");
+  // Stopped only once the deleting is done.
+  await startedIn(copy, () => until(() => !existsSync(old)));
 });
 
 test("the demo's Kobble has a home of its own and is told nothing of the running one", async () => {

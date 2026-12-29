@@ -221,6 +221,21 @@
     "far": "Wie weit es ist",
     "soFar": "seit {{time}}",
     "failed": "Es konnte nicht gelesen werden.",
+    "remove": {
+      "label": "{{title}} entfernen",
+      "title": "„{{title}}“ entfernen?",
+      "gone": {
+        "file": "Kobbles Kopie der Datei und ihre Worte werden gelöscht. Deine eigene Datei bleibt unberührt.",
+        "text": "Der Text wird gelöscht."
+      },
+      "stay": "Die Signale, die Sieve schon daraus entnommen hat, bleiben.",
+      "yes": {
+        "text": "Text entfernen",
+        "document": "Dokument entfernen",
+        "audio": "Aufnahme entfernen",
+        "video": "Video entfernen"
+      }
+    },
     "why": {
       "no-ffmpeg": {
         "mac": "ffmpeg fehlt, und Whisper braucht es, um den Ton zu lesen. Installiere es mit: brew install ffmpeg. Füge die Aufnahme dann erneut hinzu.",
@@ -270,7 +285,9 @@
     "withBolt": "Bei <bolt>Bolt</bolt>",
     "wentLabel": "Fehler, die von selbst weitergingen",
     "wentByItself": "Von selbst an <bolt>Bolt</bolt> gegangen",
-    "went": "Von selbst weitergegangen: Es bricht, was in {{place}} vereinbart ist"
+    "went": "Von selbst weitergegangen: Es bricht, was in {{place}} vereinbart ist",
+    "fixBugsAbout": "Ein Fehler geht von selbst an Bolt, wenn Doodles Plan klar ist.",
+    "wentPlain": "Von selbst weitergegangen: Doodles Plan ist klar"
   },
   "plan": {
     "title": "Doodles Plan",
@@ -306,7 +323,14 @@
     "question": "Frage {{number}}",
     "change": "Diese Antwort ändern: {{question}}",
     "enough": "Danke, mehr brauche ich nicht",
-    "planning": "Ich plane es jetzt. Danach wartet es oben auf dich."
+    "planning": "Ich plane es jetzt. Danach wartet es oben auf dich.",
+    "waits": {
+      "outside": "Von jemandem außerhalb des Teams geschrieben",
+      "elsewhere": "Das wird in einem anderen Projekt behoben",
+      "unsure": "Doodle ist sich der Ursache nicht sicher",
+      "unseen": "Es kam von Nutzern, und niemand hat es gesehen",
+      "untold": "Kobble kann nicht erkennen, wer es geschrieben hat"
+    }
   },
   "ways": {
     "title": "Wohin ein neues Signal geht",
@@ -324,7 +348,7 @@
     "small": {
       "ask": "Ist es klein, mit einer klaren Antwort?",
       "then": "Doodle plant es",
-      "end": "Wartet auf deinen Tipp"
+      "end": "Wartet auf deinen Klick; ein klarer Fehler kann an <bolt>Bolt</bolt> gehen"
     },
     "open": {
       "ask": "Gibt es zwei gute Antworten?",

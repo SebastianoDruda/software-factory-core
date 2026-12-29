@@ -243,6 +243,7 @@
       "folder-busy": "A program still runs in the card's old folder",
       "try-again": "Something went wrong: Kobble tries again",
       "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting",
+      "kobble-older": "this Kobble is older than the project's. Take the newest changes in the sidebar, or update and restart the Kobble you started",
       "download": "a download didn't come through"
     }
   },
@@ -336,6 +337,7 @@
     "redWith": "Red together with {{cards, list}}, now tested alone",
     "stop": "Stop",
     "download": "A download didn't come through. Tries again by itself.",
+    "behind": "This Kobble is older than the project's. Take the newest changes in the sidebar, or update and restart the Kobble you started.",
     "fixQueued": "Red: waiting for Bolt to fix the tests"
   },
   "halt": {

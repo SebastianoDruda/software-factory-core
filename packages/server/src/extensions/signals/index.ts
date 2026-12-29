@@ -78,6 +78,10 @@ function routesOf(
     "POST /api/kobble/interviews": (body) => ({
       interview: interviews.add(body),
     }),
+    "POST /api/kobble/interviews/remove": changingOf(host)((body) => {
+      interviews.remove(field(body, "id"));
+      return {};
+    }),
     ...liveRoutes(host, sync),
     ...buttonRoutes(host),
     ...groupRoutes(host, sorter),

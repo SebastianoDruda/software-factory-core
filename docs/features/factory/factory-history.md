@@ -41,7 +41,10 @@ Each step shows how long it took, or how long it runs so far. Under it, what it
 was at when that took more than 10 seconds: Bolt's or Mimic's session, a
 command (all tests, an install), the commit and push through the git hooks,
 GitHub not answering, the wait for its turn to merge, the copy's products
-starting.
+starting, and **Waiting for Claude**: the time Claude could not be reached.
+That wait happens inside a session, so it is left out of Bolt's or Mimic's time
+at work, while the step's time still counts all of it. Runs from before the wait
+was recorded show it as work.
 
 A minute or more that none of these explains says **Nothing recorded for …**.
 So does a minute or more **between steps**, or after the last one. A step that
@@ -90,4 +93,4 @@ It prints JSON, for your assistant.
   folder next to it.
 
 Checked by tests: `factory-run-history.test.ts`, `build-runs.test.ts`,
-`step-parts.test.ts` and `run-times.test.ts`.
+`step-parts.test.ts`, `claude-unreachable.test.ts` and `run-times.test.ts`.

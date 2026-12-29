@@ -39,6 +39,7 @@ export async function testGroup(
       base,
       cards,
       disk,
+      now,
       shell: keptShell(options, during),
       onActivity,
     });

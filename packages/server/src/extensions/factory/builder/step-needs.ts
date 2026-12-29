@@ -1,8 +1,9 @@
-// What a turn needs besides its prompt: a browser, and what its session is
-// told (env).
+// What a turn needs besides its prompt: a browser, what its session is told
+// (env), and where its waits are kept.
 
 import type { Apps } from "./app-lines.ts";
 import type { PhoneNeed } from "../phone/step.ts";
+import type { During } from "./step-parts.ts";
 
 export type StepNeeds = {
   browser: boolean;
@@ -11,4 +12,6 @@ export type StepNeeds = {
   phone?: PhoneNeed;
   // The apps the factory started for the turn, for what they wrote.
   apps?: Apps;
+  // Keeps the turn's waits for Claude in the card's run (step-parts.ts).
+  during?: During;
 };

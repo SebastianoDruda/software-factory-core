@@ -23,6 +23,8 @@ import {
 import { buildShared } from "./shared-builds.ts";
 import { reportOf } from "./check-report.ts";
 import { readFailures } from "../../../checks/test-marks.ts";
+import { waitForNewerKobble } from "./older-kobble.ts";
+import { gitIn } from "../../../base-branch.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { madeUpReport } from "./made-up.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
@@ -111,6 +113,8 @@ type CheckOptions = {
   earlier?: Earlier;
   // These instead of every check the change calls for (quick-checks.ts).
   only?: Check[];
+  // The time a wait is counted from; none: now.
+  now?: () => Date;
 };
 
 // The checks once, and, when they pass, the work published (committed and
@@ -167,6 +171,10 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     );
     checked = withReport(checked, recordsNamedReport(options.card, misnamed));
   }
+  // The project may have moved to a newer Kobble while the checks ran: then
+  // none of this Kobble's findings count, and nothing is pushed.
+  await gitIn(copy)(["fetch", "--quiet", "origin", base]);
+  await waitForNewerKobble(copy, base, options.now?.() ?? new Date());
   if (!checked.passed) return { ...checked, timedOut: onlyOutOfTime(checked) };
   if (!options.publish) return checked;
   const refused = await options.publish(checked.results ?? []);

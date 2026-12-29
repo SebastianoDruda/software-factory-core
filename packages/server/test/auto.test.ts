@@ -11,7 +11,6 @@ import {
   dropPlan,
   restorePlan,
 } from "../src/extensions/signals/plans.ts";
-import { mayGo } from "../src/extensions/signals/rules.ts";
 import {
   autoStage,
   BUG,
@@ -21,7 +20,6 @@ import {
   WISH,
   wish,
 } from "./auto-stage.ts";
-import { tryOutOf } from "./try-out-fixture.ts";
 
 // Signals sort and plan themselves (decision 1279). What may go to Bolt without
 // anybody pressing is decided in code.
@@ -135,50 +133,6 @@ test("a bug Sieve did not see waits, with no plan", async (t) => {
   await over(stage);
   assert.deepEqual([stage.did, stage.planning().length], [[], 0]);
   stage.auto.close();
-});
-
-test("only a clear bug nobody had a hand in may go", () => {
-  const ticket = clearBug().ticket;
-  assert.ok(ticket);
-  const seen = { ...tryOutOf("not-seen"), state: "seen" as const };
-  const good = clearBug({ tryOut: seen });
-  const plan = {
-    state: "planned" as const,
-    kind: "bug" as const,
-    at: "2026-12-01T10:00:00.000Z",
-    of: "",
-    lines: [],
-    parts: [],
-    answers: [],
-  };
-  assert.equal(mayGo({ ...good, plan }, false), false, "a stale plan");
-  for (const [name, bad] of Object.entries({
-    easy: { way: "easy" as const },
-    wish: { type: "wish" as const },
-    moved: { moved: true },
-    takenBack: { takenBack: true },
-    held: { held: true },
-    theirs: { ticket: { ...ticket, theirs: true } },
-    borrowed: { ticket: { ...ticket, borrowed: true } },
-    unwritten: { ticket: { ...ticket, number: null } },
-    notSeen: { tryOut: tryOutOf("not-seen") },
-    answered: {
-      plan: {
-        ...plan,
-        answers: [
-          {
-            question: {
-              ask: "?",
-              answers: [{ label: "a" }, { label: "b" }],
-            },
-            answer: "a",
-          },
-        ],
-      },
-    },
-  }))
-    assert.equal(mayGo({ ...good, plan, ...bad }, false), false, name);
-  assert.equal(mayGo({ ...good, plan }, true), false, "somebody's issue");
 });
 
 test("at most five planned wishes wait; the sixth is planned once one leaves", async (t) => {

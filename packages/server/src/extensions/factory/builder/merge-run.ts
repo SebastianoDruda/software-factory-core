@@ -137,7 +137,7 @@ async function gotStuck(
     return {};
   }
   if (error instanceof Paused) {
-    await waitedOn(parts.options.cards, card.number, error, {
+    await waitedOn(parts.options, card.number, error, {
       onActivity: on.onActivity,
       onPause: on.onPause,
     });
