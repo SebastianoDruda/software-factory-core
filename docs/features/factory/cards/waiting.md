@@ -7,6 +7,11 @@
 It comes back as soon as what was named happens, or after the time asked, and
 says what is there then.
 
+- **One page from start to end.** A wait for words reads the page of the browser
+  connection that last used a browser tool before the wait began. Another
+  connection that opens or closes meanwhile changes nothing. When that page is
+  lost (its connection ended, or the browser restarted), the wait ends and says
+  why; it never moves to another page.
 - **All quiet.** A wait for words also ends once neither the page nor the apps'
   lines have changed for 90 seconds, and says so. The agent looks, and waits
   again when the work goes on. A running clock or "3 min ago" is no change.

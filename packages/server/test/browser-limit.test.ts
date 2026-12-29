@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { waitFor } from "../src/extensions/factory/builder/wait-for.ts";
 import { limitedBrowser, type Running } from "../src/kobble/browser-limit.ts";
 import { shotsNamed } from "../src/kobble/shot-names.ts";
 import { call } from "./mcp-call.ts";
@@ -15,7 +16,7 @@ import { call } from "./mcp-call.ts";
 type Said = {
   id?: number;
   method?: string;
-  params?: { name?: string };
+  params?: { name?: string; arguments?: { url?: string } };
 };
 
 async function bodyOf(request: IncomingMessage): Promise<Said> {
@@ -30,32 +31,45 @@ const LISTED = [
 ];
 
 // A pretend browser: it names itself in every answer, knows only the
-// sessions it opened, and never answers the tool "hang".
+// sessions it opened and has not ended, and never answers the tool "hang".
+// Each session has a page of its own, opened by "browser_navigate"; without
+// one, the browser cannot say what its page holds.
 async function pretend(number: number, ended: number[]): Promise<Running> {
-  const sessions = new Set<string>();
+  const sessions = new Map<string, string | null>();
+  let opened = 0;
   const server = createServer((request, response) => {
     void bodyOf(request).then((said) => {
       const asked = request.headers["mcp-session-id"];
       if (said.method === "initialize") {
-        const id = `session-${String(number)}`;
-        sessions.add(id);
+        const id = `session-${String(number)}-${String(++opened)}`;
+        sessions.set(id, null);
         response.setHeader("mcp-session-id", id);
       } else if (typeof asked !== "string" || !sessions.has(asked)) {
         response.writeHead(404).end();
         return;
       } else response.setHeader("mcp-session-id", asked);
+      if (request.method === "DELETE") {
+        sessions.delete(String(asked));
+        response.writeHead(200).end();
+        return;
+      }
       if (said.id === undefined) {
         response.writeHead(202).end();
         return;
       }
       response.writeHead(200, { "content-type": "text/event-stream" });
       response.flushHeaders();
-      const { name } = said.params ?? {};
-      // It cannot say what its page holds.
+      const { name, arguments: args } = said.params ?? {};
+      const session = String(asked);
+      if (name === "browser_navigate" && args?.url)
+        sessions.set(session, args.url);
       if (name === "browser_snapshot") {
+        const page = sessions.get(session);
         const result = {
-          isError: true,
-          content: [{ type: "text", text: "### Error\nNo page to read" }],
+          isError: !page,
+          content: [
+            { type: "text", text: page ?? "### Error\nNo page to read" },
+          ],
         };
         response.end(
           `data: ${JSON.stringify({ jsonrpc: "2.0", id: said.id, result })}\n\n`,
@@ -189,12 +203,107 @@ test("a screenshot stopped at the limit says no picture was saved", async () => 
   }
 });
 
-test("what the browser cannot read is never taken for the page", async () => {
-  const browser = await limitedBrowser(() => pretend(1, []));
+const connect = async (url: string) =>
+  (await call(url, "", { id: 1, method: "initialize" })).id;
+
+const open = (url: string, session: string, page: string) =>
+  call(url, session, {
+    id: 2,
+    method: "tools/call",
+    params: { name: "browser_navigate", arguments: { url: page } },
+  });
+
+const end = (url: string, session: string) =>
+  fetch(url, { method: "DELETE", headers: { "mcp-session-id": session } });
+
+async function withBrowser(
+  run: (browser: Awaited<ReturnType<typeof limitedBrowser>>) => Promise<void>,
+  limitMs?: number,
+) {
+  let started = 0;
+  const browser = await limitedBrowser(() => pretend(++started, []), limitMs);
   try {
-    await call(browser.url, "", { id: 1, method: "initialize" });
-    await assert.rejects(browser.look(), /the browser says: No page to read/);
+    await run(browser);
   } finally {
     browser.close();
   }
-});
+}
+
+test("what the browser cannot read is never taken for the page", () =>
+  withBrowser(async (browser) => {
+    const agent = await connect(browser.url);
+    await call(browser.url, agent, tool(2, "browser_click"));
+    await assert.rejects(
+      browser.watch()(),
+      /the browser says: No page to read/,
+    );
+  }));
+
+test("a wait keeps to the agent's page while a second connection comes and goes", () =>
+  withBrowser(async (browser) => {
+    const agent = await connect(browser.url);
+    await open(browser.url, agent, "agent page");
+    let other = "";
+    let readings = 0;
+    const said = await waitFor(
+      { gone: "agent page", seconds: 60 },
+      {
+        watch: browser.watch,
+        now: () => readings * 1000,
+        wait: async () => {
+          readings += 1;
+          if (readings === 1) {
+            other = await connect(browser.url);
+            await open(browser.url, other, "other page");
+          }
+          if (readings === 2) await end(browser.url, other);
+          if (readings === 4) await open(browser.url, agent, "done");
+        },
+      },
+    );
+    assert.match(said, /^It happened after 4 s\. The page now:\ndone$/);
+  }));
+
+test("a connection that only opens is never read", () =>
+  withBrowser(async (browser) => {
+    const agent = await connect(browser.url);
+    await open(browser.url, agent, "agent page");
+    const other = await connect(browser.url);
+    await call(browser.url, other, { id: 3, method: "tools/list" });
+    assert.equal(await browser.watch()(), "agent page");
+  }));
+
+test("a connection that has ended is not picked again", () =>
+  withBrowser(async (browser) => {
+    const agent = await connect(browser.url);
+    await open(browser.url, agent, "agent page");
+    const other = await connect(browser.url);
+    await open(browser.url, other, "other page");
+    await end(browser.url, other);
+    assert.equal(await browser.watch()(), "agent page");
+  }));
+
+test("when the agent's connection ends, the wait does not move to another", () =>
+  withBrowser(async (browser) => {
+    const other = await connect(browser.url);
+    await open(browser.url, other, "other page");
+    const agent = await connect(browser.url);
+    await open(browser.url, agent, "agent page");
+    const read = browser.watch();
+    await end(browser.url, agent);
+    await assert.rejects(read(), /the connection to it has ended/);
+  }));
+
+test("a restarted browser ends a wait, and the next one reads the new page", () =>
+  withBrowser(async (browser) => {
+    const agent = await connect(browser.url);
+    await open(browser.url, agent, "old page");
+    const before = browser.watch();
+    await call(browser.url, agent, tool(3, "hang"));
+    await assert.rejects(before(), /it was restarted/);
+    // The client says something else first: still no page to read.
+    await call(browser.url, agent, { id: 4, method: "tools/list" });
+    assert.equal(await browser.watch()(), null);
+    await open(browser.url, agent, "new page");
+    assert.equal(await browser.watch()(), "new page");
+  }, 300));
