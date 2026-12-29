@@ -18,7 +18,7 @@ import {
 } from "@software-factory/core";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
-import { sessionEnvOf } from "./copy-env.ts";
+import { sessionEnvOf } from "./copy-addresses.ts";
 import { copyParts } from "./copy-servers.ts";
 
 // The products' copy settings as the copy runs them: the copy's folder, its

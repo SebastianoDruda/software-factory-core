@@ -98,11 +98,13 @@ export function settingsIn(folder: string): string[] {
 
 // A copy's own settings: made from the project's examples where it has none
 // yet, never the owner's; a product's copy settings (copyEnv) come on top.
-export function settingsFromExamples(folder: string): void {
-  for (const example of settingsIn(folder)) {
+// Gives back every file an example makes, as paths in the copy.
+export function settingsFromExamples(folder: string): string[] {
+  return settingsIn(folder).flatMap((example) => {
     const made = exampleOf(example);
-    if (!made) continue;
+    if (!made) return [];
     const own = join(folder, made);
     if (!existsSync(own)) copyFileSync(join(folder, example), own);
-  }
+    return [made];
+  });
 }

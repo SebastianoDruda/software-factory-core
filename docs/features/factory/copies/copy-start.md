@@ -18,7 +18,9 @@ Bolt and Mimic can ask for another product of the copy to be
 
 - **Every product with a port moves** to one of the copy's, also one of another
   kind.
-- **Products find each other:** one can point at another's moved port.
+- **Products find each other:** one can point at another's moved port, and
+  the usual local address of another in a
+  [settings file](copy-settings.md) becomes the copy's.
 - **Your own run** keeps the ports your settings say.
 - **A second port must be declared.** One that is not declared cannot be moved,
   so two copies can meet on it.
@@ -53,8 +55,9 @@ second time. Then:
   temporary folder, where tests' leftovers once held all 120.
 - **Another kind of product** gets its port as `PORT` too, which its start
   command reads.
-- **`copyEnv`** of a product is added in the copy, so `"{port:<id>}"` points at
-  another product's moved port.
+- **`copyEnv`** of a product is added in the copy, so `"{port:<id>}"` or
+  `"{address:<id>}"` points at another product's moved port. `checkEnv` takes
+  the same.
 - **A second port** is named in `product.json` under `extraPorts`, with the
   usual number: `{ "METRICS_PORT": 9100 }`. In a copy it gets its own number,
   given in that setting and written over the usual one in commands and

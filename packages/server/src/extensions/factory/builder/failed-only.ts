@@ -17,7 +17,7 @@ import {
 
 import { readFailures } from "../../../checks/test-marks.ts";
 import type { Check, CheckOutcome, CheckResult } from "./checks.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 
 // A check kept apart from its copy: folders and files from the copy's top, so
 // it can run in another copy, also after a restart.
@@ -86,7 +86,7 @@ export function checksOfParts(
       name,
       folder: join(copy, folder),
       command: quoted ? command.replace("{file}", quoted) : command,
-      ...(product ? { env: envOfCopy(copy, [checkEnvOf(product)]) } : {}),
+      ...(product ? { env: checkEnvIn(copy, available, [product]) } : {}),
       ...(files && testFile ? { testFile } : {}),
     };
   });

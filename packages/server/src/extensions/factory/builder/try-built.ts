@@ -14,7 +14,7 @@ import {
 } from "@software-factory/core";
 
 import type { Shell } from "./checks.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 import { installIfStale } from "./install.ts";
 import { realShell } from "../../../checks/shell.ts";
 import { alsoFolders, touchesAny } from "./touches.ts";
@@ -61,6 +61,7 @@ export async function checkBuilt(
   copy: string,
   products: Product[],
   options: {
+    available: Available;
     started: boolean;
     shell: Shell | undefined;
     onActivity: (line: string) => void;
@@ -74,7 +75,7 @@ export async function checkBuilt(
     const install = await installIfStale(copy, product.folder, shell);
     const said = install.ok
       ? await shell(product.folder, command, {
-          ...envOfCopy(copy, [checkEnvOf(product)]),
+          ...checkEnvIn(copy, options.available, [product]),
           ...(options.started ? { FACTORY_PRODUCTS_BUILT: "1" } : {}),
         })
       : install;

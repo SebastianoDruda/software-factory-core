@@ -103,14 +103,19 @@ async function builtOf(
 // The built version's check, when this turn starts with it: its failure is
 // the turn's answer, and nobody is asked to look.
 async function builtFailure(
-  { shell, onActivity }: LineTools,
+  { available, shell, onActivity }: LineTools,
   { check }: OwnTurn,
   copy: string,
   built: Product[],
   started: boolean,
 ): Promise<Answer | null> {
   if (!check) return null;
-  const report = await checkBuilt(copy, built, { started, shell, onActivity });
+  const report = await checkBuilt(copy, built, {
+    available,
+    started,
+    shell,
+    onActivity,
+  });
   return report === null
     ? null
     : { status: "back", text: report, builtFailed: true };

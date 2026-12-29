@@ -121,14 +121,15 @@ session in a working copy is told which copy it is in:
 | `FACTORY_PORT`        | the first of a hundred ports only this copy uses, from 20000 up |
 
 A product turns these into the settings its tests read with its `checkEnv`
-setting. `{port}`, `{port+1}`, `{number}` and `{copy}` are filled in:
+setting. `{port}`, `{port+1}`, `{number}`, `{copy}` and
+[another product's](../copies/copy-settings.md) are filled in:
 
 ```json
 "checkEnv": { "E2E_PORT": "{port}", "TEST_DATABASE_NAME": "shop-test-{number}" }
 ```
 
-Browser tests whose Playwright settings read `E2E_PORT` get it without this.
-The owner's own checkout gets none of these settings.
+Browser tests whose Playwright settings read `E2E_PORT` get it anyway. Your own
+checkout gets none of these.
 
 Before each round of checks, the factory also stops programs still running in
 that copy or its demo folders, never another copy's or the owner's. It does

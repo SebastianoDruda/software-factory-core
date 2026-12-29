@@ -13,7 +13,7 @@ import {
 
 import { type Near, nearRuns } from "../../../near-runs.ts";
 import type { Check, CheckResult } from "./checks.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 
 // Text and pictures: no test is missed for these.
 const NO_CODE = /\.(?:mdx?|txt|png|jpe?g|gif|svg|webp|ico)$/i;
@@ -51,7 +51,7 @@ export function quickChecks(
       folder: cwd,
       command,
       product: product.name,
-      env: envOfCopy(copy, [checkEnvOf(product)]),
+      env: checkEnvIn(copy, available, [product]),
       ...(testFile && what === "tests" ? { testFile } : {}),
     };
   });

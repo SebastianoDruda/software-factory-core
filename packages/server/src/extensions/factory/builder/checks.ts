@@ -10,7 +10,7 @@
 import { join } from "node:path";
 
 import type { Disk } from "./disk-pause.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { pastUnreliable } from "./unreliable.ts";
 import { alsoFolders, counts, touchesAny } from "./touches.ts";
@@ -212,7 +212,7 @@ export function checksFor(
       ...(!itself && reads.changed
         ? { because: becauseItReads(reads.changed) }
         : {}),
-      env: envOfCopy(copy, [checkEnvOf(product)]),
+      env: checkEnvIn(copy, available, [product]),
       ...(testFile ? { testFile } : {}),
     };
     if (typeof command === "string")

@@ -18,6 +18,8 @@ import {
   portOf,
 } from "@software-factory/core";
 
+import { movedPorts } from "../builder/copy-ports.ts";
+
 // Nothing listens there, on this computer or on the phone.
 const NOWHERE = "http://127.0.0.1:9";
 // The copy's own file, which Expo reads over every other.
@@ -112,26 +114,6 @@ function portsOf(parts: Part[], root: string): Set<string> {
       ),
       ...Object.values(part.extraPorts ?? {}).map(String),
     ]),
-  );
-}
-
-function movedPorts(
-  written: Part[],
-  parts: Part[],
-  root: string,
-): Map<string, string> {
-  return new Map(
-    written.flatMap((before) => {
-      const after = parts.find((one) => one.id === before.id);
-      if (!after) return [];
-      const main = [portOf(before, written, root), portOf(after, parts, root)];
-      const extra = Object.entries(before.extraPorts ?? {}).map(
-        ([setting, port]) => [port, after.extraPorts?.[setting] ?? null],
-      );
-      return [main, ...extra].flatMap(([from, to]) =>
-        from && to ? [[String(from), String(to)] as const] : [],
-      );
-    }),
   );
 }
 
