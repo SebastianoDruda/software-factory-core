@@ -48,7 +48,14 @@ export function ReasonDialog({
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onInteractOutside={(event) => {
+          // "OK" on the line saying why it was refused keeps the words.
+          const pressed = event.target as Element;
+          if (pressed.closest("[data-sonner-toaster]")) event.preventDefault();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-[15.5px]">
             <KoboldFaceOf who="explorer" size={30} />
