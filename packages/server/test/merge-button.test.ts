@@ -9,7 +9,7 @@ import { run } from "@software-factory/core";
 import { withPlan } from "../src/cards/cards.ts";
 import type { Cards } from "../src/cards/cards.ts";
 import type { PullRequest, PullRequests } from "../src/code-host.ts";
-import { onlyCatchesUp } from "../src/extensions/factory/builder/decide.ts";
+import { onlyCatchesUp } from "../src/extensions/factory/builder/catches-up.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import {
   markComment,

@@ -41,7 +41,10 @@ export const tryFolder = (project: string, number: number) =>
 
 // The card's version: what its pull request has on the code host (this
 // computer's branch when the host has none).
-async function versionOf(project: string, number: number): Promise<string> {
+export async function versionOf(
+  project: string,
+  number: number,
+): Promise<string> {
   const branch = branchOf(number);
   // Git never asks for a password here: a host it cannot reach is no host.
   await run(GIT, ["-C", project, "fetch", "origin", branch], {

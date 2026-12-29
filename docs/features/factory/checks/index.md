@@ -37,3 +37,6 @@
   a check that takes too much memory or processor time, and who repairs it?
 - [How much faster: timing a speed promise](speed-promise.md): how is a promised
   speed gain measured, so that Bolt and Mimic get the same answer?
+- [Run the checks: what is still open on a card, tried here](run-the-checks.md):
+  how does a card in Review get its open lines tried, on which computer, and
+  what can a person say of a line themselves?

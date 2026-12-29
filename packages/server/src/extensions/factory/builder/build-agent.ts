@@ -112,6 +112,7 @@ export async function buildAgent(
         },
         conversation: turn.conversation,
         prepared: true,
+        ...(turn.needs?.readOnly ? { readOnly: true } : {}),
         clashes: turn.clashes ?? [],
       }),
     );
@@ -131,6 +132,7 @@ const toolsFor = (
 ) =>
   startStepTools({
     step,
+    ...(needs?.report ? { report: needs.report } : {}),
     copy,
     card: card.number,
     ...(opened.browser?.look ? { look: opened.browser.look } : {}),

@@ -34,6 +34,12 @@ Mimic's other job is [Testing](../../testing/testing.md), where nobody tells it
 what to look for. **Try it** is something else: the button that opens a card's
 version for you ([Try it](try-it.md)).
 
+## What is still open
+
+A card can wait in Review with lines Mimic could not try.
+[Run the checks](run-the-checks.md) has Mimic try just those, on the computer
+where you press it, without building anything.
+
 ## How it ends
 
 | Mimic's word  | What happens to the card                                                                                                  |

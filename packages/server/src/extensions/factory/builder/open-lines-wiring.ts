@@ -1,0 +1,71 @@
+// The queue of Run the checks on a connected board: what a run is given (the
+// card as the board reads it, the jobs' steps), and the board told as it
+// goes. A run takes one of the builder's places, and none starts while Kobble
+// holds for a new version or waits for a limit to reset.
+
+import { runOpenLines } from "./open-lines-run.ts";
+import { basename, dirname, join } from "node:path";
+
+import { cardsOf, type MergeWiring } from "./merge-wiring.ts";
+import { hasPlace } from "./running.ts";
+import { OpenLinesQueue } from "./open-lines-queue.ts";
+
+// How many of a run's last lines the card's panel shows.
+const STEPS = 40;
+
+export type OpenWiring = Omit<MergeWiring, "trying"> & {
+  // The places the cards being mended take.
+  mending: () => number;
+  // Whether no job may start now.
+  blocked: () => boolean;
+};
+
+export function openLinesQueueFor(wiring: OpenWiring): OpenLinesQueue {
+  const { jobs } = wiring;
+  const { runs } = jobs.options;
+  return new OpenLinesQueue({
+    ...(jobs.options.project
+      ? { project: basename(jobs.options.project) }
+      : {}),
+    file: runs ? join(dirname(runs), "open-lines-jobs.json") : undefined,
+    onChange: wiring.onChange,
+    now: wiring.now,
+    canStart: (running) =>
+      !wiring.blocked() &&
+      hasPlace(wiring.running, "build", {
+        ...wiring,
+        mending: wiring.mending() + running,
+      }),
+    interrupt: (number, why) => {
+      jobs.holds.ask(number, why);
+    },
+    asked: (number, count) => {
+      jobs.status.trying(number, count);
+    },
+    done: (number) => {
+      jobs.status.tried(number);
+      wiring.refresh();
+    },
+    run: async (job, keep) => {
+      const [card] = await cardsOf(wiring, [job]);
+      if (!card) return {};
+      const steps: string[] = [];
+      try {
+        return await runOpenLines(jobs.mergeParts(), job, card, {
+          keep,
+          onPause: wiring.onPause,
+          onActivity: (line) => {
+            steps.push(line);
+            wiring.onActivity?.({
+              number: job.number,
+              activity: line,
+              steps: steps.slice(-STEPS),
+            });
+          },
+        });
+      } finally {
+        wiring.refresh();
+      }
+    },
+  });
+}

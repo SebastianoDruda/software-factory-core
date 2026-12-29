@@ -20,5 +20,37 @@
     "untried": "Nicht ausprobiert",
     "works": "Funktioniert"
   },
-  "page": "Mimics Seite"
+  "page": "Mimics Seite",
+  "open": {
+    "run": "Prüfungen ausführen",
+    "stop": "Stoppen",
+    "runningMac_one": "Mimic probiert {{count}} Sache auf diesem Mac aus",
+    "runningMac_other": "Mimic probiert {{count}} Sachen auf diesem Mac aus",
+    "running_one": "Mimic probiert {{count}} Sache auf diesem Computer aus",
+    "running_other": "Mimic probiert {{count}} Sachen auf diesem Computer aus",
+    "runningThere_one": "Mimic probiert {{count}} Sache auf {{computer}} aus",
+    "runningThere_other": "Mimic probiert {{count}} Sachen auf {{computer}} aus",
+    "waiting_one": "Wartet auf einen freien Platz, dann probiert Mimic {{count}} Sache aus",
+    "waiting_other": "Wartet auf einen freien Platz, dann probiert Mimic {{count}} Sachen aus",
+    "blocked": "„Zusammenführen“ und „Eine Änderung erbitten“ warten, bis Mimic fertig ist.",
+    "needs": {
+      "mac": "Braucht einen Mac",
+      "windows": "Braucht einen Windows-Computer",
+      "linux": "Braucht einen Linux-Computer"
+    },
+    "runLine": "Diese Prüfung ausführen",
+    "person": "Das kannst nur du ausprobieren.",
+    "works": "Funktioniert",
+    "failed": "Funktioniert nicht",
+    "seen": {
+      "mac": "Auf diesem Mac ausprobiert",
+      "here": "Auf diesem Computer ausprobiert",
+      "there": "Auf {{computer}} ausprobiert",
+      "ownerMac": "Vom Besitzer auf diesem Mac ausprobiert",
+      "ownerHere": "Vom Besitzer auf diesem Computer ausprobiert",
+      "ownerThere": "Vom Besitzer auf {{computer}} ausprobiert",
+      "commit": "bei {{commit}}",
+      "changed": "bei {{commit}}; seitdem hat sich der Code geändert"
+    }
+  }
 }
