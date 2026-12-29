@@ -24,3 +24,5 @@ Also worth knowing:
 - Texts that an earlier round already marked read this way are not brought back. Adding the text again gets it read.
 - An earlier try on this card ran one small round on Codex's default model, which used a little of the owner's Codex allowance.
 - A failed text's reason ends in two full stops ("access to it.."). This was so before and is left as it is.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
