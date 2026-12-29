@@ -20,8 +20,8 @@ import { BuildLine } from "./build-line.ts";
 import { cardLog } from "./card-log.ts";
 import type { LineTools } from "./line-tools.ts";
 import { recordedIn } from "./step-parts.ts";
-import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
+import { placeOf } from "./job-place.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly, withTryIt } from "./only-pull-request.ts";
@@ -103,10 +103,7 @@ export class Jobs {
     } catch (error) {
       return await this.waited(card, error, { onActivity, ...on });
     }
-    const at: Place = {
-      build: () => this.options.copies.build(card.number),
-      name: cardCopyName(card.number),
-    };
+    const at = placeOf(this.options.copies, card.number);
     return await withJobClaim(
       {
         folder: this.options.claims,
