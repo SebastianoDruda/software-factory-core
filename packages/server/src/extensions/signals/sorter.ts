@@ -26,9 +26,9 @@ import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
 import { planBody } from "./plan-card.ts";
 import type { Wait } from "./rules.ts";
-import type { SieveCard } from "./sieve-deps.ts";
+import { type SieveCard, textsWaiting } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
-import { Round, textsWaiting, unsortedOf } from "./sieve-round.ts";
+import { Round, unsortedOf } from "./sieve-round.ts";
 import { freshOf, type SortGroup, stillOpen } from "./sorter-helpers.ts";
 import {
   arranged,

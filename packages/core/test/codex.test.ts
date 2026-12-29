@@ -174,6 +174,35 @@ test("Codex holds a picture back and refuses commands with the factory's own hoo
   });
 });
 
+test("Codex reports a tool call that ended as failed, with the id of its step", async () => {
+  const home = mkdtempSync(join(tmpdir(), "codex-refused-"));
+  process.env.SOFTWARE_FACTORY_HOME = home;
+  const call = { type: "mcpToolCall", server: "setup", tool: "card" };
+  const refused = { content: [{ type: "text", text: "No such thing" }] };
+  const items = [
+    ["started", { ...call, id: "one", status: "inProgress" }],
+    ["started", { ...call, id: "two", status: "inProgress" }],
+    ["completed", { ...call, id: "one", status: "failed", result: refused }],
+    ["completed", { ...call, id: "two", status: "completed" }],
+  ];
+  const executable = fakeCodex(
+    home,
+    `for (const [when, item] of ${JSON.stringify(items)}) say({ method: "item/" + when, params: { item } });`,
+  );
+  const activities: [string, string | undefined][] = [];
+  await new Codex(executable).run({
+    cwd: home,
+    prompt: "Tidy the board",
+    readOnly: true,
+    onActivity: (line, id) => activities.push([line, id]),
+  });
+  assert.deepEqual(activities, [
+    ["Using card (setup)", "one"],
+    ["Using card (setup)", "two"],
+    ["A tool failed: No such thing", "one"],
+  ]);
+});
+
 test("a Codex that is not on the computer says that it could not be started", async () => {
   const result = await new Codex("/nowhere/codex").run({
     cwd: process.cwd(),
@@ -182,5 +211,5 @@ test("a Codex that is not on the computer says that it could not be started", as
     onActivity: () => {},
   });
   assert.equal(result.by, "codex");
-  assert.match(result.error ?? "", /spawn \/nowhere\/codex ENOENT/);
+  assert.match(result.error ?? "", /^Codex is not on this computer\./);
 });

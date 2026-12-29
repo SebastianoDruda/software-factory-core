@@ -15,6 +15,9 @@ export type ActivityEvent = {
       name?: string;
       text?: string;
       input?: Record<string, unknown>;
+      // A tool call's id, repeated by its answer.
+      id?: string;
+      tool_use_id?: string;
       is_error?: boolean;
       // A tool's answer: its words, or parts of them.
       content?: string | { type?: string; text?: string }[];
@@ -144,22 +147,46 @@ export function describeEvent(
   event: ActivityEvent,
   workspace: string,
 ): string[] {
+  return describeCalls(event, workspace).map(({ line }) => line);
+}
+
+// A line, with the id of the tool call it is about when there is one.
+export type Described = { line: string; call?: string };
+
+export function describeCalls(
+  event: ActivityEvent,
+  workspace: string,
+): Described[] {
+  if (event.type === "user") return describeFailures(event);
+  if (event.type === "assistant") return describeMessage(event, workspace);
+  return describeOther(event).map((line) => ({ line }));
+}
+
+function describeOther(event: ActivityEvent): string[] {
   if (event.type === "system" && event.subtype === "init")
     return ["Getting started"];
   if (event.type === "system" && outOfReach(event)) return [CLAUDE_UNREACHABLE];
   if (event.type === "result") return [describeResult(event)];
-  if (event.type === "user") return describeFailures(event);
-  if (event.type !== "assistant") return [];
-  return describeMessage(event, workspace);
+  return [];
 }
 
-function describeMessage(event: ActivityEvent, workspace: string): string[] {
-  const lines: string[] = [];
+const calledAs = (line: string, call: string | undefined): Described =>
+  call ? { line, call } : { line };
+
+function describeMessage(event: ActivityEvent, workspace: string): Described[] {
+  const lines: Described[] = [];
   for (const block of event.message?.content ?? []) {
     if (block.type === "text" && block.text?.trim())
-      lines.push(shorten(block.text.trim().replace(/\s+/g, " "), 160));
+      lines.push({
+        line: shorten(block.text.trim().replace(/\s+/g, " "), 160),
+      });
     if (block.type === "tool_use")
-      lines.push(describeTool(block.name ?? "", block.input ?? {}, workspace));
+      lines.push(
+        calledAs(
+          describeTool(block.name ?? "", block.input ?? {}, workspace),
+          block.id,
+        ),
+      );
   }
   return lines;
 }
@@ -169,16 +196,20 @@ function describeMessage(event: ActivityEvent, workspace: string): string[] {
 // failed.
 export const TOOL_FAILED = "A tool failed: ";
 
-function describeFailures(event: ActivityEvent): string[] {
-  const lines: string[] = [];
+function describeFailures(event: ActivityEvent): Described[] {
+  const lines: Described[] = [];
   for (const block of event.message?.content ?? []) {
     if (block.type !== "tool_result" || !block.is_error) continue;
     const said = Array.isArray(block.content)
       ? block.content.map((part) => part.text ?? "").join(" ")
       : (block.content ?? "");
-    lines.push(TOOL_FAILED + shorten(said.trim().replace(/\s+/g, " "), 160));
+    lines.push(calledAs(failureLine(said), block.tool_use_id));
   }
   return lines;
+}
+
+export function failureLine(said: string): string {
+  return TOOL_FAILED + shorten(said.trim().replace(/\s+/g, " "), 160);
 }
 
 function describeResult(event: ActivityEvent): string {

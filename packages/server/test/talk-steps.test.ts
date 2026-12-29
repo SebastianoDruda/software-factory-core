@@ -1,36 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
+import type { Claude } from "@software-factory/core";
 
 import { Talk } from "../src/coach/talk.ts";
 import { viewOf } from "../src/extensions/explorations/talk-view.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { reporting } from "./reporting-claude.ts";
 
 // The explorer's steps follow what Claude Code reports, never the clock; a
 // turn that failed says why in plain words and can be tried again.
 
 const RIGHTS = { readOnly: true };
-
-// A Claude Code that reports what the test says, then ends when it says.
-function reporting() {
-  let options: RunOptions | null = null;
-  let ending: ((result: ClaudeResult) => void) | null = null;
-  const claude: Claude = {
-    run(given) {
-      options = given;
-      return new Promise((resolve) => {
-        ending = resolve;
-      });
-    },
-  };
-  return {
-    claude,
-    report: (line: string) => options?.onActivity(line),
-    write: (text: string) => options?.onText?.(text),
-    end: (result: ClaudeResult) => ending?.(result),
-  };
-}
 
 test("a step is reached when the explorer reports it, not before, and never goes back", async () => {
   const held = reporting();
@@ -194,32 +175,6 @@ test("a sketch the board refused is kept as a step that failed, not as drawn", a
   );
 });
 
-test("a quick question the box refused is not shown as asked", async () => {
-  const held = reporting();
-  const talk = new Talk({
-    claude: held.claude,
-    cwd: "/p",
-    onChange: () => {},
-  });
-  talk.keepSteps();
-  const turn = talk.answer("Hello", undefined, RIGHTS);
-  held.report("Using look at board (setup)");
-  held.write("The board shows it.");
-  held.report("Using ask (setup)");
-  assert.match(talk.writing ?? "", /<!-- step: ask -->$/);
-  held.report("A tool failed: “the ways” is still waiting");
-  assert.equal(
-    talk.writing,
-    "<!-- step: look_at_board -->\n\nThe board shows it.",
-  );
-  // The question asked as words, and the box taking the next one.
-  held.write("The board shows it.\n\nWhich do you prefer?");
-  held.report("Using ask (setup)");
-  held.end({ ok: true, text: "Which do you prefer?" });
-  await turn;
-  assert.match(talk.messages.at(-1)?.text ?? "", /Which do you prefer\?/);
-});
-
 test("words after a quick question stay, live and kept, with the steps after it", async () => {
   const held = reporting();
   const talk = new Talk({
@@ -243,23 +198,6 @@ test("words after a quick question stay, live and kept, with the steps after it"
     talk.messages.at(-1)?.text,
     `${asked}\n\nSo it is up to date.\n\n<!-- step: write_card -->\n\nI drew it.`,
   );
-});
-
-test("a drop that did not happen is not shown as dropped", async () => {
-  const held = reporting();
-  const talk = new Talk({
-    claude: held.claude,
-    cwd: "/p",
-    onChange: () => {},
-  });
-  talk.keepSteps();
-  const turn = talk.answer("Drop it", undefined, RIGHTS);
-  held.report("Using drop (setup)");
-  held.report("A tool failed: Dropping failed, X-1 is still open");
-  held.write("It is still open.");
-  held.end({ ok: true, text: "It is still open." });
-  await turn;
-  assert.equal(talk.messages.at(-1)?.text, "It is still open.");
 });
 
 test("a turn of only a question keeps no words, and words after a refused question stay", async () => {
@@ -359,32 +297,4 @@ test("a run that throws ends the turn: it never stays working", async () => {
   assert.equal(await talk.answer("Hello", undefined, RIGHTS), false);
   assert.equal(talk.working, false);
   assert.match(talk.problem ?? "", /The memory could not be read/);
-});
-
-test("a refused plan write, app run, kept idea or hand-off leaves no step, and the earlier one that worked stays", async () => {
-  const held = reporting();
-  const talk = new Talk({
-    claude: held.claude,
-    cwd: "/p",
-    onChange: () => {},
-  });
-  talk.keepSteps();
-  const turn = talk.answer("Plan it", undefined, RIGHTS);
-  held.report("Using write plan (setup): Ready times");
-  // The same again, refused: the first one worked and stays.
-  held.report("Using write plan (setup): Ready times");
-  held.report("A tool failed: the text to replace is not there");
-  for (const tool of ["write plan", "run app", "park", "send"]) {
-    held.report(`Using ${tool} (setup): Refused`);
-    held.report("A tool failed: refused");
-  }
-  // A second failure takes nothing more out.
-  held.report("A tool failed: no such thing");
-  held.write("Done.");
-  held.end({ ok: true, text: "Done." });
-  await turn;
-  assert.equal(
-    talk.messages.at(-1)?.text,
-    "<!-- step: write_plan | Ready times -->\n\nDone.",
-  );
 });

@@ -4,7 +4,13 @@ import type { KobbleSignal } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { momentOf } from "./card-words.ts";
-import { groupOf, type SieveDeps, signalOf, touched } from "./sieve-deps.ts";
+import {
+  groupOf,
+  type SieveDeps,
+  signalOf,
+  textsWaiting,
+  touched,
+} from "./sieve-deps.ts";
 import { dismissedOf } from "./sorter-helpers.ts";
 
 const lines = (all: string[]): string => (all.length ? all.join("\n") : "none");
@@ -35,15 +41,12 @@ export function listSignals(deps: SieveDeps, all: boolean): string {
           !placed.has(one.id) &&
           !deps.elsewhere?.has(one.id)),
     );
-  const texts = deps.store
-    .all("interviews")
-    .filter((one) => one.state === "reading" && one.text)
-    .map((one) => {
-      const taken = one.signals.length
-        ? `${String(one.signals.length)} taken out so far`
-        : "nothing taken out yet";
-      return `${one.id}: ${one.title} (${taken})`;
-    });
+  const texts = textsWaiting(deps.store).map((one) => {
+    const taken = one.signals.length
+      ? `${String(one.signals.length)} taken out so far`
+      : "nothing taken out yet";
+    return `${one.id}: ${one.title} (${taken})`;
+  });
   return `${lines(signals.map(signalLine))}\n\nTexts to take signals out of:\n${lines(texts)}`;
 }
 

@@ -64,7 +64,9 @@ export type RunOptions = {
   cwd: string;
   prompt: string;
   readOnly: boolean;
-  onActivity: (line: string) => void;
+  // What it does, in a plain line; `call` is the id of the tool call the
+  // line is about, so a failure can be matched to the step it was.
+  onActivity: (line: string, call?: string) => void;
   // Only these built-in tools, for example ["Read", "Grep", "Glob"], and no
   // MCP server beyond `mcp`.
   tools?: string[];

@@ -1,7 +1,7 @@
 // What Codex says it does, told in the same words as Claude Code's steps
 // (activity.ts), and what its hook refused, as Claude Code lists refusals.
 
-import { describeEvent } from "./activity.ts";
+import { describeEvent, failureLine } from "./activity.ts";
 import { refusedIn } from "./codex-refusals.ts";
 import type { Refusal } from "./events.ts";
 import { commandsOf } from "./shell-commands.ts";
@@ -93,6 +93,22 @@ export function stepsOf(item: unknown, cwd: string): string[] {
     cwd,
   );
   return lines.map((line, at) => named(line, uses[at]));
+}
+
+type Ended = {
+  type?: string;
+  status?: string;
+  result?: { content?: { text?: string }[] } | null;
+  error?: { message?: string } | null;
+};
+
+// The line for a tool call that ended as failed (its answer said it was an
+// error, or it never got one), in the words Claude Code's failures have.
+export function failureOf(item: unknown): string | null {
+  const one = (item ?? {}) as Ended;
+  if (one.type !== "mcpToolCall" || one.status !== "failed") return null;
+  const answered = one.result?.content?.map((part) => part.text ?? "");
+  return failureLine(one.error?.message ?? answered?.join(" ") ?? "");
 }
 
 // What a hook's run refused, when it did.
