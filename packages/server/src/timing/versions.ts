@@ -4,7 +4,8 @@
 // them) or, where the lock file differs, `npm ci`.
 
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 import { run } from "@software-factory/core";
@@ -68,7 +69,7 @@ export async function prepare(
     readFileSync(ready, "utf8") === made
   )
     return null;
-  remove(folder);
+  await remove(folder);
   await run(GIT, [
     "clone",
     "--quiet",
@@ -89,9 +90,11 @@ export async function prepare(
   return null;
 }
 
-export function remove(folder: string): void {
-  rmSync(`${folder}.ready`, { force: true });
-  rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+// Never with a blocking call: a clone takes seconds to remove, and the holder
+// of the turn must go on answering whoever waits for it.
+export async function remove(folder: string): Promise<void> {
+  await rm(`${folder}.ready`, { force: true });
+  await rm(folder, { recursive: true, force: true, maxRetries: 3 });
 }
 
 // The packages of a clone: the copy's own where every lock file is the same,

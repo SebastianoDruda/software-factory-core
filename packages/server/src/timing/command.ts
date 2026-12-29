@@ -175,8 +175,8 @@ const versionsOf = (kept: Kept) =>
     { name: "card", commit: kept.card },
   ] as const;
 
-function removeVersions(place: Place): void {
-  for (const name of ["before", "card"]) remove(folderOf(place, name));
+async function removeVersions(place: Place): Promise<void> {
+  for (const name of ["before", "card"]) await remove(folderOf(place, name));
 }
 
 async function inTurns(at: At, kept: Kept, until: number): Promise<number> {
@@ -188,13 +188,13 @@ async function inTurns(at: At, kept: Kept, until: number): Promise<number> {
     });
     if (problem) {
       out(problem);
-      removeVersions(place);
+      await removeVersions(place);
       return 1;
     }
   }
   const ended = await runsLeft(at, kept, until);
   // Kept only for going on: a leftover clone would be checked with the copy.
-  if (ended !== GO_ON) removeVersions(place);
+  if (ended !== GO_ON) await removeVersions(place);
   if (ended !== 0) return ended;
   out(`${titleOf(kept)}\n${report(kept.runs, kept.promise, kept)}`);
   return 0;

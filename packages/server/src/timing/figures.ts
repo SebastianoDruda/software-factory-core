@@ -43,7 +43,8 @@ export function answerTo(runs: Runs, promise: number): Answer {
 }
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
-const percent = (value: number) => `${value.toFixed(0)}%`;
+// `|| 0`: a hair slower is "0%", not "-0%".
+const percent = (value: number) => `${String(Math.round(value) || 0)}%`;
 
 const SAYS: Record<Answer, string> = {
   works: "clearly reaches it. On the card's page: Works.",
