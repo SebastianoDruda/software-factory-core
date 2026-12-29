@@ -47,7 +47,6 @@ test("its frame runs scripts apart: no same origin, nothing loaded, no address t
         new: "New: {label}",
         here: "Look here: {label}",
         open: "? {label}",
-        hidden: false,
       },
     },
   );
@@ -85,7 +84,7 @@ test("a script error stops a sketch; a resize the browser could not tell of in t
         state: "null",
         says: false,
         width: 454,
-        notes: { new: "", here: "", open: "", hidden: false },
+        notes: { new: "", here: "", open: "" },
       },
     );
     await page.route("http://board.test/", (route) =>

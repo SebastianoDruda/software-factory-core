@@ -3,10 +3,11 @@
 // question-board.ts), a question only a sketch answers, or what the team will
 // get (ready), shown under its message. A tap sends a normal message of the person's, so the chat, its
 // conversation.md and Doodle's memory stay plain words; the question then
-// folds to what was picked. A question stays open while the person asks or
-// says something else, until it is tapped, Doodle asks another, or Doodle
-// says their words answered it; what they'll get folds with their words, so
-// an outdated Hand off never stays. Never answered twice.
+// folds to what was picked. What the person writes in the chat instead folds
+// it with Doodle's reply, unless Doodle says it is still open (they asked
+// something back, or spoke of something else); what they'll get folds with
+// their words at once, so an outdated Hand off never stays. Never answered
+// twice.
 // Each one shown and answered is in the usage log, for the study.
 
 import {
@@ -41,7 +42,7 @@ export const READY_SHOWN =
 export const ASKED_ALREADY =
   "It is shown already, under your message. Don't ask it again.";
 export const ONE_PER_ANSWER = "One question at a time: one is shown already.";
-export const ASK_FOLDED = "The open question is marked as answered.";
+export const ASK_STAYS = "The question stays open, to be tapped.";
 
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
@@ -52,6 +53,9 @@ export class Asking {
     string,
     { ask: Ask; from: number; settled?: string[] }
   >();
+  // What the person wrote in the chat while a question was open, which
+  // folds it once Doodle has replied.
+  private readonly written = new Map<string, string[]>();
   private readonly on: {
     store: () => KobbleStore;
     talk: (id: string) => Talk;
@@ -77,7 +81,7 @@ export class Asking {
   // Doodle then took it for a lost message, apologised and asked again (X-2
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
-    if (asked.kind === "answered") return this.foldAnswered(id);
+    if (asked.kind === "open") return this.keepOpen(id);
     const built = this.check(id, asked);
     const kept = this.asked.get(id);
     if (kept) {
@@ -139,19 +143,24 @@ export class Asking {
     return openQuestion(this.on.talk(id));
   }
 
-  // Doodle says the team's words answered the open question.
-  private foldAnswered(id: string): string {
-    if (this.unheard(id))
-      throw new Refused("They have said nothing since you asked it.");
-    this.foldInOwnWords(id);
-    this.on.onChange();
-    return ASK_FOLDED;
+  // Doodle says what the team wrote did not answer the open question.
+  private keepOpen(id: string): string {
+    this.written.delete(id);
+    return ASK_STAYS;
+  }
+
+  // Whether the team's words will fold the open question.
+  answering(id: string): boolean {
+    return this.written.has(id);
   }
 
   // What is still open folds as answered in their own words, and a question
   // answered so is something new to look at.
   private foldInOwnWords(id: string): void {
     const open = this.open(id);
+    const words = this.written.get(id)?.join("\n\n") ?? "";
+    this.written.delete(id);
+    answeredInOwnWords(this.at(id), isQuestion, words);
     answeredInOwnWords(this.at(id));
     if (open && isQuestion(open))
       this.on.decided?.(
@@ -172,11 +181,22 @@ export class Asking {
   }
 
   // A turn is over: its question goes under its answer; with no answer kept
-  // (it failed), it is dropped.
+  // (it failed), it is dropped. With no new question, what they wrote in the
+  // chat folds the open one, now that Doodle has replied.
   turnEnded(id: string, answered: boolean): void {
     const kept = this.asked.get(id);
     this.asked.delete(id);
-    if (!kept || !answered) return;
+    // Words whose reply never came must not fold it at some later reply.
+    if (!answered) {
+      this.written.delete(id);
+      return;
+    }
+    if (!kept) {
+      if (!this.written.has(id)) return;
+      this.foldInOwnWords(id);
+      this.on.onChange();
+      return;
+    }
     const talk = this.on.talk(id);
     const at = talk.messages.findLastIndex(
       (one, index) => index >= kept.from && one.from === "coach",
@@ -205,9 +225,13 @@ export class Asking {
     if (shown) this.on.point(id, shown);
   }
 
-  // The person typed or said something in the chat: what they'll get folds
-  // (a question stays open).
-  personSaid(id: string): void {
+  // The person typed or said something in the chat (`words`), or tapped a
+  // drawing: what they'll get folds at once. A question waits for Doodle's
+  // reply to what they wrote; "@Expert …" is not for it.
+  personSaid(id: string, words = ""): void {
+    const said = words.trim();
+    if (said && !/@expert\b/i.test(said) && this.open(id))
+      this.written.set(id, [...(this.written.get(id) ?? []), said]);
     answeredInOwnWords(this.at(id), (ask) => !isQuestion(ask));
   }
 
@@ -217,17 +241,25 @@ export class Asking {
     this.on.onChange();
   }
 
-  // A tap: checked, folded to what was picked, shown on the board, and any
-  // other open question folds as answered in their own words.
-  tapped(id: string, ask: string, picked: string[], change = false): void {
+  // A tap: checked, folded to what was picked (and what they wrote under
+  // the answers), shown on the board, and any other open question folds as
+  // answered in their own words.
+  tapped(
+    id: string,
+    ask: string,
+    picked: string[],
+    change = false,
+    words = "",
+  ): void {
     const question = openQuestion(this.on.talk(id));
-    answerAsk(this.at(id), ask, picked, change);
+    answerAsk(this.at(id), ask, picked, change, words);
+    this.written.delete(id);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
     if (question && isQuestion(question))
       this.on.decided?.(
         id,
-        `they answered “${question.question}” with “${picked.join(", ")}”`,
+        `they answered “${question.question}” with “${[...picked, words].filter(Boolean).join(", ")}”`,
       );
   }
 
@@ -235,6 +267,7 @@ export class Asking {
   sketchAnswered(id: string, thing: string, words: string): boolean {
     const asked = sketchAnswered(this.at(id), thing, words);
     if (asked) {
+      this.written.delete(id);
       answeredInOwnWords(this.at(id));
       this.on.onChange();
       this.on.decided?.(id, `they sent the sketch ${thing}: “${words}”`);
@@ -257,6 +290,7 @@ export class Asking {
       );
     // Sent with the Expert's question still open: nobody settled it.
     const left = this.open(id);
+    this.written.delete(id);
     answeredInOwnWords(this.at(id));
     if (left?.kind === "answers" && left.expert?.finding)
       setFinding(this.on.store(), id, left.expert.finding, { state: "left" });

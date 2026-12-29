@@ -7,7 +7,9 @@
 Each project has one memory: small Markdown files in `factory/memory/`, one
 subject each, which people and agents read, change and add to. It starts with
 `taste/` (how people like things decided), `facts/` (what is true), `rules/`
-(what must always hold) and a `README.md` that says what goes where. A new
+(what must always hold) and a `README.md` that says what goes where. The
+README also names `direction/` (where the product is heading and what it will
+not do, with why), which is made with its first line. A new
 subject is a new file or folder; Kobble needs no change to find it. The
 product's design pages are part of it and stay where they are: the pages
 `design` in `factory.json` names, and the other pages in the folders they stand
@@ -57,7 +59,12 @@ in the shared memory".
 How Doodle remembers stands in one page of its own,
 `packages/skills/doodle/docs/remember.md`, which the `plan` skill reads too:
 what goes where, that a decision about looks changes the design page itself
-(with its examples), and that it is written once the talk moves on. Its part
+(with its examples), and that what somebody says clearly is written at once and everything else once the
+talk moves on (a doubt or a question writes nothing). Where the product is
+heading and a clear “we won't do that” go to `direction/`, with why; a dropped
+idea or a way not picked does not. Before suggesting or planning an idea Doodle
+reads it, and when the idea goes against a line, asks whether that line still
+holds. Its part
 **At every message** also goes with each message.
 
 ## How it is shared
@@ -86,7 +93,7 @@ what goes where, that a decision about looks changes the design page itself
   lines main does not have are looked at, so its own example addresses hold
   nothing back.
 - In a public project (or one Kobble cannot tell), every folder but `taste/`
-  and `rules/`; and a folder the README marks `Private:`. A line
+  and `rules/` (so `direction/` stays until the team allows it); and a folder the README marks `Private:`. A line
   `May be shared: facts/` in the README shares it (`sharing.ts`).
 
 The chat says why, with Doodle's next answer.
@@ -108,14 +115,8 @@ Doodle is told of it and not to say it. It is kept in `conversation.md`.
 
 ## Private notes from before
 
-Once on each computer an agent reads what Claude Code had noted for the
-project and its copies, leaves out notes about a person (`type: user`), what
-is out of date or written down already, and carries the rest into the memory
-or `docs/lessons/` (`private-notes.ts`, `packages/skills/guides/private-notes.md`).
-The same agent rewrites the lines the upgrade carried over from Sieve's page
-into `taste/signals.md`, also when there is no private note.
-The notes are not changed. Doodle's panel says once what was carried over, in one
-line the agent writes in the language Kobble shows.
+Carried over once on each computer:
+[private notes from before](private-notes.md).
 
 ## Where it shows
 

@@ -100,9 +100,11 @@ test("a public project keeps facts/ and a folder somebody added here until it ma
   first.write("factory/memory/rules/phone.md", "# Phone first\n");
   first.write("factory/memory/facts/days.md", "# Busy on Mondays\n");
   first.write("factory/memory/competitors/one.md", "# One rival\n");
+  first.write("factory/memory/direction/heading.md", "# No phone app\n");
   first.write(PAGE, "# Buttons\n\nSquare.\n");
   await team.share(first);
   assert.ok(await team.shared(TASTE));
+  assert.equal(await team.shared("factory/memory/direction/heading.md"), null);
   assert.ok(await team.shared("factory/memory/rules/phone.md"));
   assert.match((await team.shared(PAGE)) ?? "", /Square/);
   assert.equal(await team.shared("factory/memory/facts/days.md"), null);
@@ -114,9 +116,13 @@ test("a public project keeps facts/ and a folder somebody added here until it ma
   );
 
   const readme = first.read("factory/memory/README.md") ?? "";
-  first.write("factory/memory/README.md", `${readme}\nMay be shared: facts/\n`);
+  first.write(
+    "factory/memory/README.md",
+    `${readme}\nMay be shared: facts/, direction/\n`,
+  );
   await team.share(first);
   assert.ok(await team.shared("factory/memory/facts/days.md"));
+  assert.ok(await team.shared("factory/memory/direction/heading.md"));
   assert.equal(await team.shared("factory/memory/competitors/one.md"), null);
 });
 
