@@ -32,7 +32,7 @@ changing the files.
 The tools (`sieve-mcp.ts`) are served to the run the way Doodle's board tools
 are: list signals, list tickets, read, take out a signal, search, write
 ticket, put away, remember. Sieve reads the product and changes nothing in it.
-There is no tool to hand off, explore or dismiss.
+There is no tool to hand off, explore or dismiss: what leaves by itself is decided in code.
 
 ## Promises the tools keep, whatever the files say
 
