@@ -3,7 +3,8 @@
 // tests and merges, and asks first as every Merge does (use-merge.tsx).
 // Where Kobble does not merge itself the button is Resolve: the same without
 // merging. The card then says where it is (merging-line.tsx). A card whose
-// merge stopped says it above the columns instead (halted-cards.tsx).
+// merge stopped says it above the columns instead (halted-cards.tsx), and so
+// does one that waits on a question (waiting-card.tsx).
 
 import {
   GitMerge,
