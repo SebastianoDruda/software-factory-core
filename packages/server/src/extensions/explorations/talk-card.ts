@@ -33,6 +33,11 @@ export function cardTools(
   },
 ): CardTools {
   const { id } = on;
+  // Read ahead while Doodle thinks, so its first words in the plan do not
+  // wait for the board.
+  on.pastBuilds?.().catch(() => {
+    // Asked again, and said, when the plan needs them.
+  });
   const pastBuilds = async () => {
     const past = await (on.pastBuilds?.() ?? Promise.resolve([]));
     const limit = askOverMinutes(on.root ?? "");

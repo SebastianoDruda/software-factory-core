@@ -28,7 +28,8 @@ read only; a running app shows its last picture, as on the ticket. Then:
    **To do**, or a new one. The board on the ticket is read only.
 2. It reads the board again first and refuses when the agreement changed.
 3. **The estimate** is a range from the last 30 cards Bolt built
-   (`past-builds.ts`). Over the team's limit (Settings › AI models, Builder,
+   (`past-builds.ts`), kept and read again in the background, so writing the
+   plan never waits for the board after the first read. Over the team's limit (Settings › AI models, Builder,
    "Ask before long cards") the card is made **Planned**
    ([planned cards](../factory/cards/planned-cards.md)). Only when the team asks to split it,
    two to five parts, each its own card and pull request (`split.ts`).
