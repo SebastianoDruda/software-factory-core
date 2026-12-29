@@ -55,3 +55,5 @@ The check of the built page failed once after it had passed: it deleted its temp
 For companies: nothing to do.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
