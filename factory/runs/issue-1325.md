@@ -35,3 +35,5 @@ I tried all of it in the demo, with the real AI for Sprocket, Doodle and the Kob
 One fault is left, outside this card: a signal with a ticket Sieve made can likely still get a second card through Sprocket or Fix. I read that in the code and did not try it. It is now #1426.
 
 In the demo I switched **Sort and plan** off on Signals and added test issues #921 to #924.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
