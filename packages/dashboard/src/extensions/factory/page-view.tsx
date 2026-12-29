@@ -79,7 +79,9 @@ function Line({ line }: Readonly<{ line: Page["lines"][number] }>) {
       </summary>
       <div className="grid grid-cols-1 gap-2 pl-6 text-muted-foreground">
         {line.body && <Markdown text={line.body} pictures />}
-        {line.seen && <SeenLine seen={line.seen} />}
+        {line.seen && line.result !== "untried" && (
+          <SeenLine seen={line.seen} />
+        )}
         <LineActions line={line} />
       </div>
     </details>

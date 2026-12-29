@@ -133,7 +133,9 @@ export function seenWords(seen: Seen): string {
 // The page as Markdown again, for the card's note.
 export function pageMarkdown(page: Page): string {
   const lines = page.lines.map((line) => {
-    const under = [line.body, line.seen ? seenWords(line.seen) : ""]
+    // A line nobody tried says of no place that it was tried there.
+    const seen = line.result === "untried" ? undefined : line.seen;
+    const under = [line.body, seen ? seenWords(seen) : ""]
       .filter(Boolean)
       .join("\n\n");
     const head = `- [${TICKS[line.result]}] ${line.text}`;

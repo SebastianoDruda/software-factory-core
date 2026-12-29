@@ -4,6 +4,7 @@
 // pull request, what the card asks for, and the small facts that are not on
 // the board card: the exploration it came from and whose factory builds it.
 
+import { useEffect, useRef } from "react";
 import {
   Bell,
   CircleCheck,
@@ -111,11 +112,7 @@ export function CardTab({
       {place === "done" && (
         <ProvenSign proven={panel.proven} verdict={panel.verdict} done />
       )}
-      <Outcome
-        panel={panel}
-        inReview={place === "review" && !card?.merging}
-        onSent={onSent}
-      />
+      <Outcome panel={panel} card={card} place={place} onSent={onSent} />
       {panel.about && (
         <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
@@ -136,10 +133,20 @@ export function CardTab({
 // can be run from the box and from each line.
 function Outcome({
   panel,
-  inReview,
+  card,
+  place,
   onSent,
-}: Readonly<{ panel: CardPanel; inReview: boolean; onSent: () => unknown }>) {
+}: Readonly<{
+  panel: CardPanel;
+  card: FactoryCard | null;
+  place: Place | null;
+  onSent: () => unknown;
+}>) {
+  const inReview = place === "review" && !card?.merging;
+  // Mimic on its open lines, as the board tells it.
+  const run = card?.openRun;
   const openLines = useOpenLines(panel.number, onSent);
+  useReadAgainOn(run ? `${run.phase} ${String(run.computer)}` : "", onSent);
   return (
     <>
       {inReview && <ReviewBox panel={panel} onSent={onSent} open={openLines} />}
@@ -148,6 +155,17 @@ function Outcome({
       </OpenLinesContext>
     </>
   );
+}
+
+// The opened card is read again once the board tells of a change: a run
+// that began, got its turn or ended puts it on the card.
+function useReadAgainOn(told: string, read: () => unknown) {
+  const last = useRef(told);
+  useEffect(() => {
+    if (last.current === told) return;
+    last.current = told;
+    void read();
+  }, [told, read]);
 }
 
 // The open question, answered right here.

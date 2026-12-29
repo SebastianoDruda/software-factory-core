@@ -42,6 +42,9 @@ test("the open lines are tried and merged into the page, nothing else changes", 
   assert.ok(person);
   assert.equal(person.result, "untried");
   assert.equal(person.person, true);
+  const note = stage.kept.get(2)?.comments.at(-1)?.body ?? "";
+  // Only the line that was tried says where.
+  assert.equal(note.match(/Tried by Mimic/g)?.length, 1);
   assert.equal(stage.reviewed().word, "needs you");
   assert.equal(stage.reviewed().say, "Try it in Safari.");
   assert.ok((stage.kept.get(2)?.comments.length ?? 0) > before);
