@@ -21,6 +21,7 @@ import {
   trying,
 } from "./auto-view.ts";
 import { nextJob } from "./next-job.ts";
+import { OwnTries } from "./own-tries.ts";
 import { type Wait, waitsBecause, wantsTryOut } from "./rules.ts";
 import type { Switches } from "./settings.ts";
 import { textsWaiting } from "./sieve-deps.ts";
@@ -50,12 +51,13 @@ export class Auto {
   // The tickets whose authors could not be told: asked again with the next
   // new signal, Start now or a switch.
   private readonly untold = new Set<string>();
-  // The try-outs it asked for itself, taken back when it is stopped.
-  private readonly asked = new Set<string>();
+  // The try-outs it asked for itself.
+  readonly tries: OwnTries;
 
   constructor(options: AutoOptions) {
     this.options = options;
     this.planner = new Planner(options);
+    this.tries = new OwnTries(options.tries);
   }
 
   private clock(): number {
@@ -183,7 +185,7 @@ export class Auto {
         `Until ${until.toISOString()}`,
       );
     this.pausedUntil = until.getTime();
-    this.stopTries();
+    this.tries.takeBack();
     this.options.changed();
     return true;
   }
@@ -205,7 +207,7 @@ export class Auto {
     this.once = false;
     this.options.sorter().stop();
     this.planner.stop("The team pressed Stop");
-    this.stopTries();
+    this.tries.stopAll();
     this.options.changed();
   }
 
@@ -219,14 +221,14 @@ export class Auto {
       this.once = false;
       if (this.rounds) this.options.sorter().stop();
       this.planner.stop("Signals no longer sort by themselves");
-      this.stopTries();
+      this.tries.takeBack();
     }
     this.options.changed();
   }
 
   // Somebody stopped its try-out: from now on it waits for a person.
   tryOutStopped(id: string): void {
-    this.asked.delete(id);
+    this.tries.forget(id);
     const store = this.options.store();
     if (!store) return;
     changeGroup(store, id, (group) => ({ ...group, held: true }));
@@ -236,11 +238,6 @@ export class Auto {
   answered(): void {
     this.halted = false;
     this.look();
-  }
-
-  private stopTries(): void {
-    for (const id of this.asked) this.options.tries.stop(id);
-    this.asked.clear();
   }
 
   atWork(): boolean {
@@ -266,10 +263,7 @@ export class Auto {
     const { groups } = this.options.sorter().state();
     if (this.switches().sortAndPlan || this.once)
       for (const group of groups)
-        if (wantsTryOut(group)) {
-          this.asked.add(group.id);
-          this.options.tries.start(group.id);
-        }
+        if (wantsTryOut(group)) this.tries.start(group.id);
     if (this.next()) this.work();
     // Start now is over once there is nothing left to do.
     else if (!this.working && !groups.some((one) => trying(one)))
