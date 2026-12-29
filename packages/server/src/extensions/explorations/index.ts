@@ -6,6 +6,7 @@
 // Testing's (`tests`), the builder's past build times (a hand-off's
 // estimate) from the Factory's (`work`).
 
+import { isEmptyExploration } from "./beginning.ts";
 import { defineExtension } from "@software-factory/core";
 
 import { keptAll, usageOf } from "../../kobble/records.ts";
@@ -203,7 +204,10 @@ function homeBlocks(host: Host): Record<string, unknown> {
   const all = host.records()?.all("explorations") ?? [];
   return {
     exploring: {
-      count: all.filter((one) => one.status === "exploring").length,
+      count: all.filter(
+        (one) =>
+          one.status === "exploring" && !isEmptyExploration(host.store(), one),
+      ).length,
     },
   };
 }

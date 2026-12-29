@@ -9,6 +9,7 @@
 //   explorations/X-1/card.json          the plan's versions and estimate
 //   explorations/X-1/conversation.md    the talk with the kobold
 //   explorations/X-1/handoff.md         written when it is handed off
+//   explorations/X-1/idea-picture.svg   the small drawing on its card
 //   explorations/X-1/world.json         the made-up world its prototypes share
 //   personas/<id>.json
 //   tests/T-0001.json    persona tests
@@ -40,7 +41,11 @@ import { z } from "zod";
 
 import { fromEarlier, fromVersions } from "./board-shape.ts";
 import { withoutGoal, withoutGoalCard } from "./goal-gone.ts";
-import { ideaCardFromProblem, ideaFromProblem } from "./idea-named.ts";
+import {
+  ideaCardFromProblem,
+  ideaFromProblem,
+  withHeard,
+} from "./idea-named.ts";
 import {
   KobbleRefused,
   readJson,
@@ -56,9 +61,11 @@ import {
   findOwnFile,
   type OwnFolder,
   readExplorationFile,
+  readPictureFile,
   readPlanFile,
   saveExplorationFile,
   saveOwnFile,
+  savePictureFile,
   savePlanFile,
 } from "./exploration-files.ts";
 import * as local from "./local-work.ts";
@@ -72,7 +79,6 @@ import {
   explorationSchema,
   type KobblePersona,
   kobblePersonaSchema,
-  type Heard,
   type KobbleSignal,
   kobbleSignalSchema,
 } from "./schemas.ts";
@@ -273,6 +279,15 @@ export class KobbleStore {
     return saveExplorationFile(this.root, id, WORLD_FILE, worldSchema, world);
   }
 
+  ideaPicture(id: string): string | null {
+    return readPictureFile(this.root, id);
+  }
+
+  saveIdeaPicture(id: string, svg: string): void {
+    this.explorationOrRefuse(id);
+    savePictureFile(this.root, id, svg);
+  }
+
   conversation(id: string): Conversation {
     const file = join(this.root, "explorations", id, TALK_FILE);
     return existsSync(file)
@@ -316,19 +331,6 @@ export class KobbleStore {
   saveHandoff(id: string, text: string): void {
     this.explorationOrRefuse(id);
     writeText(join(this.root, "explorations", id, "handoff.md"), text);
-  }
-
-  // An exploration written before it kept what it heard: its copy, from
-  // the signal files on this computer.
-  private withHeard(data: unknown): unknown {
-    if (typeof data !== "object" || data === null || "heard" in data)
-      return data;
-    const ids = (data as { signals?: unknown }).signals;
-    const heard = (Array.isArray(ids) ? ids : []).flatMap((id) => {
-      const signal = typeof id === "string" ? this.get("signals", id) : null;
-      return signal ? [heardOf(signal)] : [];
-    });
-    return { ...data, heard };
   }
 
   private explorationOrRefuse(id: string): void {
@@ -376,7 +378,9 @@ export class KobbleStore {
     const data = readJson(file, name);
     const parsed = SCHEMAS[kind].safeParse(
       kind === "explorations"
-        ? this.withHeard(ideaFromProblem(withoutGoal(data)))
+        ? withHeard(ideaFromProblem(withoutGoal(data)), (signal) =>
+            this.get("signals", signal),
+          )
         : data,
     );
     if (!parsed.success)
@@ -387,10 +391,4 @@ export class KobbleStore {
       throw new KobbleRefused(`${name} has the id of another ${NAMED[kind]}.`);
     return parsed.data;
   }
-}
-
-// A signal as an exploration keeps it.
-export function heardOf(signal: KobbleSignal): Heard {
-  const { id, type, source, persona, at, text, repro } = signal;
-  return { id, type, source, persona, at, text, ...(repro ? { repro } : {}) };
 }

@@ -1,174 +1,37 @@
-// Explorations: what is being explored (a card each, with a small preview
-// of its canvas, its personas and the question open in its talk), what waits (Start), what is kept for later (Build now, Keep
-// exploring), and one quiet line for what was handed off or
-// dropped, which opens. New exploration opens Sprocket's window at once, a chat
-// with the kobold where the team says its idea; the canvas comes when
-// something is drawn.
+// Planning: the box where an idea starts (idea-box.tsx), the ideas being
+// explored (a small card each, with one picture and its title), and one quiet
+// line for what was handed off or dropped, which opens.
 
-import { PageHead } from "@/components/layout/page-head";
-import { Link } from "react-router";
-import type { TFunction } from "i18next";
-import { ChevronDown, ChevronUp, Lightbulb, Plus, Radar } from "lucide-react";
+import { ChevronDown, ChevronUp, Radar } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
-import {
-  type ExplorationRow,
-  type ExplorationsView,
-  messageOf,
-  post,
-} from "@/api/client";
+import type { ExplorationRow, ExplorationsView } from "@/api/client";
 import { useExplorations } from "@/api/use-explorations";
-import { KoboldHead } from "@/components/kobold-face";
+import { PageHead } from "@/components/layout/page-head";
 import { ProblemBox } from "@/components/layout/problem-box";
-import { Button } from "@/components/ui/button";
-import { joinExploration } from "@/lib/join-exploration";
-import { cn } from "@/lib/utils";
 import { CARD, Chevron, ROW } from "@/components/page-bits";
-import { Markdown } from "@/components/markdown";
+import { Button } from "@/components/ui/button";
+import { titleShown } from "@/lib/exploration-title";
+import { cn } from "@/lib/utils";
 
-import { Faces, Preview } from "./bits";
-import { KINDS, whereItIs } from "./kinds";
+import { IdeaBox } from "./idea-box";
+import { IdeaCard } from "./idea-card";
 import { explorationPath } from "./paths";
 
 export function ExplorationsPage() {
   const t = useTranslation().t;
   const { data, problem } = useExplorations();
-  const [refused, setRefused] = useState<string | null>(null);
-  const adding = () => {
-    setRefused(null);
-    return post<{ exploration: { id: string } }>(
-      "/api/kobble/explorations/fresh",
-      {},
-    )
-      .then(({ exploration }) => {
-        joinExploration(exploration.id);
-      })
-      .catch((error: unknown) => {
-        setRefused(messageOf(error));
-      });
-  };
   return (
     <>
-      <PageHead
-        title={t("shell.pages.explore")}
-        actions={
-          <Button onClick={adding}>
-            <Plus aria-hidden strokeWidth={2.2} />
-            {t("explore.newExploration")}
-          </Button>
-        }
-      />
+      <PageHead title={t("shell.pages.explore")} />
+      <IdeaBox />
       {problem && (
         <ProblemBox title={t("explore.cannotReadAll")} text={problem} />
       )}
-      {refused && (
-        <ProblemBox title={t("explore.cannotStart")} text={refused} />
-      )}
-      {data &&
-        (isEmpty(data) ? <NothingYet onOwn={adding} /> : <Lists view={data} />)}
+      {data && <Lists view={data} />}
     </>
-  );
-}
-
-function Sub({ title, n }: Readonly<{ title: string; n: number }>) {
-  return (
-    <h2 className="mt-3 flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
-      {title}
-      <span className="text-[12.5px] font-normal text-muted-foreground">
-        {n}
-      </span>
-    </h2>
-  );
-}
-
-function isEmpty(view: ExplorationsView): boolean {
-  return view.exploring.length + view.done.length === 0;
-}
-
-// A board in small, for the picture of what an exploration is.
-function exampleOf(e: TFunction): ExplorationRow {
-  return {
-    id: "X-0",
-    title: "",
-    status: "exploring",
-    idea: "",
-    work: null,
-    personas: [],
-    signals: 0,
-    things: [
-      {
-        id: "idea",
-        kind: "idea",
-        agreed: false,
-        label: e("explore.example.idea"),
-      },
-      {
-        id: "choice",
-        kind: "choice",
-        agreed: false,
-        label: e("explore.example.choice"),
-      },
-      {
-        id: "a",
-        kind: "prototype",
-        agreed: false,
-        label: e("explore.example.a"),
-      },
-      {
-        id: "b",
-        kind: "prototype",
-        agreed: true,
-        label: e("explore.example.b"),
-      },
-    ],
-    picture: null,
-    links: [
-      { from: "idea", to: "choice" },
-      { from: "choice", to: "a" },
-      { from: "choice", to: "b" },
-    ],
-    line: null,
-    busy: null,
-    making: null,
-    planned: true,
-    handOff: null,
-  };
-}
-
-// Before anything is explored: what an exploration is, and two ways to
-// start one.
-function NothingYet({ onOwn }: Readonly<{ onOwn: () => Promise<unknown> }>) {
-  const t = useTranslation().t;
-  return (
-    <div
-      className={cn(
-        CARD,
-        "grid items-center gap-8 px-7 py-10 md:grid-cols-[minmax(0,1fr)_360px]",
-      )}
-    >
-      <div className="flex flex-col gap-3">
-        <div className="text-base font-semibold">{t("explore.nothingYet")}</div>
-        <p className="max-w-[440px] text-[14.5px] text-foreground-2">
-          {t("explore.whatItIs")}
-        </p>
-        <div className="mt-1.5 flex flex-wrap gap-2.5">
-          <Button asChild>
-            <Link to="/signals">
-              <Radar aria-hidden />
-              {t("explore.exploreSignal")}
-            </Link>
-          </Button>
-          <Button variant="ring" onClick={onOwn}>
-            <Lightbulb aria-hidden />
-            {t("explore.ownIdea")}
-          </Button>
-        </div>
-      </div>
-      <div className="opacity-90">
-        <Preview row={exampleOf(t)} />
-      </div>
-    </div>
   );
 }
 
@@ -176,61 +39,44 @@ function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
   const t = useTranslation().t;
   return (
     <>
-      <Sub title={t("explore.beingExplored")} n={view.exploring.length} />
-      {view.exploring.length > 0 && (
-        <div className="grid gap-4 md:grid-cols-2">
-          {view.exploring.map((row) => (
-            <Exploring key={row.id} row={row} />
-          ))}
-        </div>
+      {view.exploring.length === 0 ? (
+        <NothingYet />
+      ) : (
+        <>
+          <h2 className="mt-3 flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
+            {t("explore.beingExplored")}
+            <span className="text-[12.5px] font-normal text-muted-foreground">
+              {view.exploring.length}
+            </span>
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {view.exploring.map((row) => (
+              <IdeaCard key={row.id} row={row} />
+            ))}
+          </div>
+        </>
       )}
-      {view.exploring.length === 0 && (
-        <p className="text-[13px] text-muted-foreground">
-          {t("explore.nothingExplored")}
-        </p>
-      )}
-      <Done rows={view.done} />
+      {view.done.length > 0 && <Done rows={view.done} />}
     </>
   );
 }
 
-// One being explored: the board as it really is, in small, where it is
-// in its colour, and the kobold's question; a click opens it.
-function Exploring({ row }: Readonly<{ row: ExplorationRow }>) {
+// While nothing is explored: what an exploration is.
+function NothingYet() {
   const t = useTranslation().t;
-  const where = whereItIs(row, t);
   return (
-    <Link
-      to={explorationPath(row.id)}
-      className={cn(
-        CARD,
-        "flex flex-col gap-3 p-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_-14px_rgb(20_24_36/0.35)]",
-      )}
-    >
-      <Preview row={row} />
-      <span className="flex flex-wrap items-center gap-2 px-1">
-        <span className="text-base font-semibold">{row.title}</span>
-        {where && (
-          <span
-            className={cn(
-              "inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium",
-              KINDS[where.kind].tint,
-            )}
-          >
-            {where.text}
-          </span>
-        )}
-        <span className="ml-auto">
-          <Faces personas={row.personas} size={26} />
-        </span>
-      </span>
-      {row.line && (
-        <span className="flex items-start gap-2 rounded-[10px] bg-wash px-2.5 py-[9px] text-[13px] text-wash-foreground">
-          <KoboldHead size={18} />
-          <Markdown text={row.line} inline />
-        </span>
-      )}
-    </Link>
+    <div className="mt-3 flex flex-col items-start gap-3">
+      <div className="text-base font-semibold">{t("explore.nothingYet")}</div>
+      <p className="max-w-[520px] text-[14.5px] text-foreground-2">
+        {t("explore.whatItIs")}
+      </p>
+      <Button asChild variant="ring">
+        <Link to="/signals">
+          <Radar aria-hidden />
+          {t("explore.exploreSignal")}
+        </Link>
+      </Button>
+    </div>
   );
 }
 
@@ -262,7 +108,7 @@ function Done({ rows }: Readonly<{ rows: ExplorationRow[] }>) {
               to={explorationPath(row.id)}
               className={cn(ROW, "hover:bg-surface")}
             >
-              <span className="flex-1">{row.title}</span>
+              <span className="flex-1">{titleShown(row.title, t)}</span>
               <span className="text-[12.5px] text-muted-foreground">
                 {row.work ? `#${String(row.work)}` : t("explore.dropped")}
               </span>

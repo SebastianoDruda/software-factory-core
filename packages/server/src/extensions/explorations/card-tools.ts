@@ -12,7 +12,7 @@ import { type Change, PLAN_PART_KEYS } from "./plan-text.ts";
 type Estimated = { low: number; high: number; like: number[] };
 
 // The exploration's own name: a title's worth, and the idea in one line.
-export type Named = { title?: string; idea?: string };
+export type Named = { title?: string; idea?: string; picture?: string };
 
 export type PlanInput = {
   change?: Change;
@@ -39,7 +39,18 @@ const estimate = z.object({
 });
 
 const PLAN_INPUT = {
-  title: z.string().optional().describe("The exploration's name, a few words."),
+  title: z
+    .string()
+    .optional()
+    .describe(
+      "The exploration's name: in plain words what will be different, understood without opening it, at most about eight words (“The 'New' tag never covers words”).",
+    ),
+  picture: z
+    .string()
+    .optional()
+    .describe(
+      "What the small picture on its card shows, in one sentence. Give it when you first name the idea, and again only when the idea becomes another one.",
+    ),
   idea: z
     .string()
     .optional()
@@ -79,9 +90,15 @@ const PLAN_INPUT = {
     .optional(),
 } as const;
 
-function namedIn({ title, idea }: { title?: string; idea?: string }) {
-  if (!title && !idea) return {};
-  return { named: { ...(title ? { title } : {}), ...(idea ? { idea } : {}) } };
+function namedIn({ title, idea, picture }: Named) {
+  if (!title && !idea && !picture) return {};
+  return {
+    named: {
+      ...(title ? { title } : {}),
+      ...(idea ? { idea } : {}),
+      ...(picture ? { picture } : {}),
+    },
+  };
 }
 
 export function addPlanTool(server: McpServer, on: CardTools): void {

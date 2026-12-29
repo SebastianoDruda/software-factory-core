@@ -11,6 +11,7 @@ import type {
 } from "../api/client.ts";
 import type { SortGroup } from "../api/schemas/signals.ts";
 import { agoOf } from "./signals-view.ts";
+import { titleShown } from "./exploration-title.ts";
 import { kindOf, reasonOf } from "./stuck-view.ts";
 import { ENGLISH } from "../i18n/messages.ts";
 
@@ -179,9 +180,15 @@ function questionRows(
   return exploring
     .filter((row) => row.line && !row.busy && !shown.has(row.id))
     .map((row) =>
-      item("question", row.id, row.title, m("home.needs.question"), {
-        exploration: row.id,
-      }),
+      item(
+        "question",
+        row.id,
+        titleShown(row.title, m),
+        m("home.needs.question"),
+        {
+          exploration: row.id,
+        },
+      ),
     );
 }
 
@@ -213,7 +220,7 @@ function handOffRows(exploring: ExplorationRow[], m: Words): WaitingItem[] {
           item(
             "handoff",
             row.id,
-            row.title,
+            titleShown(row.title, m),
             row.handOff.running
               ? m("home.needs.finishing")
               : m("home.needs.unfinished", { count: row.handOff.parts }),

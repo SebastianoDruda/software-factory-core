@@ -16,6 +16,7 @@ import {
 } from "@software-factory/core";
 
 import type { TurnRights } from "../../coach/talk.ts";
+import { inLanguage } from "../../language.ts";
 import { writingMemory } from "../../memory/agents.ts";
 import { closedEnv, TRIAL_KEYS } from "../../outside/closed-copy.ts";
 import { homeOf } from "../../prototypes/copies.ts";
@@ -44,6 +45,8 @@ export function turnPrompt(
     situations: string;
     ourWay: string[];
     spokenIn?: string;
+    // Its card has no picture yet.
+    noPicture?: boolean;
   },
 ): string {
   const { making, notStarting, situations, ourWay, spokenIn } = now;
@@ -73,6 +76,7 @@ export function turnPrompt(
     ...ourWay,
     "",
     KEEP_UP,
+    ...(now.noPicture ? [NO_PICTURE] : []),
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
 }
@@ -91,6 +95,9 @@ function foundCard(number: number | undefined): string[] {
 // Nothing about how to answer: that is the talk's own.
 const KEEP_UP =
   "(As you go, keep the plan and the board in step with what you now know. A question with answers to pick goes in ask, not in your words.)";
+
+const NO_PICTURE =
+  "(Its card on the Planning page has no picture yet: with this answer, give write_plan the title and the picture.)";
 
 function sinceLines(words: string[], who: string): string[] {
   return words.length > 0
@@ -231,6 +238,20 @@ export const VOICE_RULES = [
   "- They can stop your voice by saying “stop”; anything else they say while you speak is not heard, so keep answers short.",
   "When they attach things from the board, their words end with “(They attached, from the board: …)”: those are the things they mean.)",
 ].join("\n");
+
+// What a turn of the talk may do and is told besides the team's words.
+export const turnRights = (
+  on: { root?: string; project: string },
+  id: string,
+  inWindow: boolean,
+): TurnRights => ({
+  ...doodleRights({
+    root: on.root ?? "",
+    project: on.project,
+    exploration: id,
+  }),
+  instructions: inLanguage(doodleInstructions(on, inWindow)),
+});
 
 // What Doodle is told besides the team's words, in every turn: its guides, the
 // product it sees, and where it works (the canvas, or Sprocket's window).

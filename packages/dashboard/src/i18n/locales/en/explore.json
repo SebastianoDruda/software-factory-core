@@ -1,21 +1,12 @@
 {
   "cannotStart": "A new exploration could not start",
-  "newExploration": "New exploration",
   "cannotReadAll": "The explorations cannot be read",
   "cannotRead": "This exploration cannot be read",
   "didNotWork": "That did not work",
-  "example": {
-    "idea": "Customers pay by card",
-    "choice": "How do they pay?",
-    "a": "A: Pay in the app",
-    "b": "B: A payment link"
-  },
   "nothingYet": "Nothing explored yet",
   "whatItIs": "An exploration is a board you work on with the kobold: your idea, a few ways it could work, and a prototype for each. The one you agree on goes to the factory.",
   "exploreSignal": "Explore a signal",
-  "ownIdea": "Start from your own idea",
   "beingExplored": "Being explored",
-  "nothingExplored": "Nothing being explored",
   "span": {
     "minutes": "{{low}}–{{high}} min",
     "hours": "{{low}}–{{high}} h",
@@ -101,7 +92,6 @@
     "noReason": "The explorer stopped: no reason given"
   },
   "more": "+{{n}} more",
-  "waysComeHere": "ways come here",
   "bigger": "Bigger",
   "openInTab": "Open in a new tab",
   "startOver": "Start over",
@@ -363,5 +353,14 @@
     "fromDesign": "From the design guide in Docs."
   },
   "onItsWay": "On its way to Bolt",
-  "handOffInterrupted": "Kobble was restarted before it was done."
+  "handOffInterrupted": "Kobble was restarted before it was done.",
+  "unnamed": "Not named yet",
+  "box": {
+    "ask": "What do you want to plan?",
+    "notSent": "That was not sent"
+  },
+  "row": {
+    "making": "Doodle is making prototype {{version}}",
+    "busy": "Doodle is thinking"
+  }
 }

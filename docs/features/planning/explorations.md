@@ -15,8 +15,8 @@ devil's advocate: it says the one thing that would hurt most, and never holds
 anything up. A **plan**, one text, grows while they talk and is what the
 builder gets.
 
-An exploration starts from a signal (Explore), from a sentence, from
-Sprocket, from the starting points setup found, or from an issue in the
+An exploration starts from a signal (Explore), from the box on the Planning
+page, from Sprocket, from the starting points setup found, or from an issue in the
 board's Backlog (a signal: Explore on it, see [Sieve](../signals/sieve.md)). A question
 of the builder's about a card's goal opens here too
 ([goal questions](goal-questions.md)). The page of open boards:

@@ -1,21 +1,12 @@
 {
   "cannotStart": "Non è stato possibile iniziare una nuova esplorazione",
-  "newExploration": "Nuova esplorazione",
   "cannotReadAll": "Non riesco a leggere le esplorazioni",
   "cannotRead": "Non riesco a leggere questa esplorazione",
   "didNotWork": "Non ha funzionato",
-  "example": {
-    "idea": "I clienti pagano con la carta",
-    "choice": "Come pagano?",
-    "a": "A: Pagare nell'app",
-    "b": "B: Un link di pagamento"
-  },
   "nothingYet": "Ancora niente di esplorato",
   "whatItIs": "Un'esplorazione è una lavagna su cui lavori con il kobold: la tua idea, qualche modo in cui può funzionare e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica.",
   "exploreSignal": "Esplora un segnale",
-  "ownIdea": "Parti da una tua idea",
   "beingExplored": "In esplorazione",
-  "nothingExplored": "Niente in esplorazione",
   "span": {
     "minutes": "{{low}}–{{high}} min",
     "hours": "{{low}}–{{high}} h",
@@ -102,7 +93,6 @@
     "noReason": "L’esploratore si è fermato: nessun motivo indicato"
   },
   "more": "+{{n}} altri",
-  "waysComeHere": "qui arrivano le strade",
   "bigger": "Più grande",
   "openInTab": "Apri in una nuova scheda",
   "startOver": "Ricomincia",
@@ -369,5 +359,14 @@
     "fromDesign": "Dalla guida di design nella documentazione."
   },
   "onItsWay": "In viaggio verso Bolt",
-  "handOffInterrupted": "Kobble è stato riavviato prima di finire."
+  "handOffInterrupted": "Kobble è stato riavviato prima di finire.",
+  "unnamed": "Ancora senza nome",
+  "box": {
+    "ask": "Cosa vuoi pianificare?",
+    "notSent": "Non è stato inviato"
+  },
+  "row": {
+    "making": "Doodle sta facendo il prototipo {{version}}",
+    "busy": "Doodle sta pensando"
+  }
 }

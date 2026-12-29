@@ -17,6 +17,8 @@ const NOT_LOGGED = new Set([
   "saveSorting",
   // The made-up rows the running app is used with, not what the team did.
   "saveWorld",
+  // The small drawing on a card, which the factory makes, not the team.
+  "saveIdeaPicture",
 ]);
 
 // The files of the explorations extension that write files themselves.

@@ -11,6 +11,7 @@ import {
   type Claude,
   closeLog,
   currentRun,
+  KobbleStore,
   LOG_EVENTS,
   logEvent,
   type LogEvent,
@@ -21,6 +22,10 @@ import {
 } from "@software-factory/core";
 
 import { askDoor, CARD_DOOR, withCardDoor } from "../src/cards/door.ts";
+import {
+  explorationForTalk,
+  removeIfEmpty,
+} from "../src/extensions/explorations/beginning.ts";
 import { runWatched } from "../src/extensions/signals/watched-run.ts";
 import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
@@ -344,6 +349,11 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
       codexFullAccess: true,
       onActivity: () => undefined,
     });
+  },
+  "exploration.removed": () => {
+    const store = new KobbleStore(mkdtempSync(join(home, "explorations-")));
+    const { id } = explorationForTalk(store);
+    assert.ok(removeIfEmpty(store, id, "nobody said anything in it"));
   },
   "database.unavailable": async () => {
     await new TestDatabases({
