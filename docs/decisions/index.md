@@ -52,7 +52,7 @@ one choice each, with the options considered and the reasons.
 - [0089: One Kobble serves several projects, each kept in its own folder](0089-one-kobble-serves-several-projects.md)
 - [0090: Every exploration has a made-up world, made from the product's data and general states](0090-every-exploration-has-a-world-made-from-general-states.md)
 - [0091: Prototype changes are kept every turn, and the card follows them](0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md)
-- [0092: What is wrong with Kobble itself goes to Kobble's repo, never a signal](0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md)
+- [0092: What is wrong with Kobble itself goes to Kobble's repo, never a signal](0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md) (partly superseded by 1000)
 - [0093: Doodle walks the journeys, digs from each step, and checks the plan before hand-off](0093-doodle-walks-the-journeys-and-checks-before-hand-off.md)
 - [0094: Explorations open up technical ways too, and can try them](0094-explorations-open-up-technical-ways-and-try-them.md)
 - [0095: A situation is offered only when the page shows it](0095-a-situation-is-offered-only-when-the-page-shows-it.md)
