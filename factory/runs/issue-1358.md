@@ -42,3 +42,12 @@ The demo stood in for GitHub. I added the time-out stop and the open lines to a 
 - The bold text on Home was not seen: the demo had no such line there. It uses the same part as the board.
 - The copy has no `.env` example for the page or the server. Adding one would help.
 - Nothing for a company to do.
+
+<!-- software-factory:untried dashboard,server -->
+## Changed, but not tried running
+
+The card changes these, and they were never started while it was tried:
+
+- Kobble's page
+- Kobble's server
+<!-- /software-factory:untried -->
