@@ -56,8 +56,10 @@ const runFolder = mkdtempSync(
 );
 for (const name of ["TMPDIR", "TEMP", "TMP"]) process.env[name] = runFolder;
 // A real browser's sockets are the exception: inside the run folder their
-// paths are too long for macOS, so they stay in the computer's own.
-process.env.PWTEST_SOCKETS_DIR = computer;
+// paths are too long for macOS, so they stay in the computer's own, or where
+// the caller already keeps them: in a builder step the temporary folder is the
+// step's own (step-temp.ts), itself too long for them.
+process.env.PWTEST_SOCKETS_DIR ??= computer;
 // At the very end, after every `after` below, also when one of them failed or
 // `--test-force-exit` ends the run.
 process.on("exit", () => {
