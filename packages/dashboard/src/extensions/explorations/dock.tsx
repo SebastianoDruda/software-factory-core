@@ -56,18 +56,7 @@ export function ExplorationDock({
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);
   if (size === "bar")
-    return (
-      <>
-        <Unsent words={draft.text} pictures={draft.pictures.pictures} />
-        <BarLine
-          page={data}
-          onOpen={() => {
-            onSize("window");
-          }}
-          onDone={onDone}
-        />
-      </>
-    );
+    return <Shrunk page={data} draft={draft} onSize={onSize} onDone={onDone} />;
   return (
     <BoardProblem value={setProblem}>
       <ShowOnBoardProvider>
@@ -113,6 +102,32 @@ export function ExplorationDock({
         </PlanShown>
       </ShowOnBoardProvider>
     </BoardProblem>
+  );
+}
+
+// In the bar: how far it is, and the box's unsent words and pictures marked.
+function Shrunk({
+  page,
+  draft,
+  onSize,
+  onDone,
+}: Readonly<{
+  page: ExplorationPage;
+  draft: ReturnType<typeof useTalkDraft>;
+  onSize: DockProps["onSize"];
+  onDone: () => void;
+}>) {
+  return (
+    <>
+      <Unsent words={draft.text} pictures={draft.pictures.pictures} />
+      <BarLine
+        page={page}
+        onOpen={() => {
+          onSize("window");
+        }}
+        onDone={onDone}
+      />
+    </>
   );
 }
 
