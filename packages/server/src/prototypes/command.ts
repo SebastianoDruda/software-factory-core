@@ -155,12 +155,15 @@ function list(project: string, out: Out): void {
 }
 
 // A card's copy (issue-<n>), or each version's copy in an idea's folder.
+// Installed packages and hidden folders (a Kobble's settings) are not copies.
 function linesFor(home: string, name: string): string[] {
+  if (name === "node_modules") return [];
   if (/^issue-\d+$/.test(name))
     return [`#${name.slice(6)}  factory/${name}  ${join(home, name)}`];
   const folder = join(home, name);
   if (!statSync(folder).isDirectory()) return [];
   return readdirSync(folder)
+    .filter((key) => !key.startsWith("."))
     .toSorted((a, b) => a.localeCompare(b))
     .map(
       (key) =>

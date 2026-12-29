@@ -19,8 +19,12 @@ export function storedThread(
   session: string,
   env: RunOptions["env"],
 ): string | undefined {
-  const path = threadFile(session, env);
-  if (!existsSync(path)) return undefined;
+  // Also in Kobble's own home: a conversation begun before the session got a
+  // home of its own (an agent in a copy) is found there.
+  const path = [threadFile(session, env), threadFile(session, {})].find(
+    (file) => existsSync(file),
+  );
+  if (!path) return undefined;
   try {
     const saved = JSON.parse(readFileSync(path, "utf8")) as {
       threadId?: unknown;

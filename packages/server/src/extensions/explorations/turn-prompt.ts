@@ -149,13 +149,17 @@ export function workAccess(
     "Write(**/.env*)",
     ...envFileCommands(),
   ];
+  // A Kobble tried here keeps its settings among these copies, never in the
+  // team's home folder. Its name is none a version can have.
+  const settings = { SOFTWARE_FACTORY_HOME: join(copies, ".kobble-home") };
   return {
     readOnly: true,
     tools: [...READING, "Edit", "Write", "Bash"],
     editFolder: copies,
     ...(holds
-      ? { shell: ownShell(on, copies), deny: secrets }
+      ? { shell: ownShell(on, copies, settings), deny: secrets }
       : {
+          env: settings,
           ownFolder: copies,
           allow: [
             ...BUILD_COMMANDS.map((command) => `Bash(${command} *)`),
@@ -174,6 +178,7 @@ export function workAccess(
 function ownShell(
   on: { project: string; exploration: string },
   copies: string,
+  settings: Record<string, string>,
 ): NonNullable<TurnRights["shell"]> {
   // The test accounts' keys a trial copy's server was given are not passed on.
   const trying = (process.env[TRIAL_KEYS] ?? "").split(",").filter(Boolean);
@@ -185,6 +190,7 @@ function ownShell(
     env: {
       ...Object.fromEntries(trying.map((name) => [name, ""])),
       ...closedEnv(copies, process.env),
+      ...settings,
       FACTORY_OWN_SHELL: "1",
     },
   };

@@ -58,6 +58,11 @@ A card that pauses while it is handed over keeps what it built. When the pause
 ends, the factory only hands it over: no new build. Tests run again only when the code
 has to change, for example because main moved.
 
+A finished **Build** or **Try it** is kept too when the hourly limit runs out
+right after it: the card goes on with the next step, and neither runs again.
+The factory asks GitHub for the main branch's name once per job, so noting the
+step as finished needs no answer.
+
 That holds only while you wrote nothing on the card since the factory's last
 note, and the branch is still where the checks passed. Otherwise the card walks
 the whole line.
@@ -72,6 +77,7 @@ Your own **Pause** is different: the card waits for **Resume**.
 | Trying again           | `codeHostCall` in `packages/server/src/code-host-calls.ts`                       |
 | Time limits            | `stopAfter` in `packages/server/src/time-limit.ts`; `realCli` in `github-cli.ts` |
 | The push               | `packages/server/src/push.ts`, used by cards and Kobble's upgrade                |
+| The card's folder      | `builder/job-place.ts`: looked up once per job                                   |
 | The pause              | `packages/server/src/extensions/factory/builder/usage-limit.ts` (`slowPause`)    |
 | Keeping what was built | `builder/build-runs.ts` (`pullRequestLeft`), `builder/only-pull-request.ts`      |
 
@@ -88,3 +94,5 @@ Your own **Pause** is different: the card waits for **Resume**.
 - `checks-github-silent.test.ts`: an answer or a push missed during the checks,
   and a push that never gets through.
 - `slow-github.test.ts`: the words that make a hiccup.
+- `github-limit-after-work.test.ts`: the limit running out as Build or Try it
+  ends.
