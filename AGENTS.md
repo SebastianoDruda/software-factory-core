@@ -105,13 +105,14 @@ here reach every company with its next upgrade, so they are made with care.
 
 ## Commands
 
-At the root: `npm install` once, then `npm run verify:all` (format, lint,
-type check, unused code, copy-paste, tests with coverage, the docs check).
-The factory and the git hooks run it too (the server's `product.json`:
-`verify`, `alsoChecks`), so an upgrade rewriting `npm run verify` cannot
-turn the checks off, as happened from 8 to 23 December.
-One test file: `npm run test:file -- packages/core/test/some.test.ts` (the
-same limits and setup as the full run).
+Run `npm install` once at root. `npm run verify:all` is for the
+factory, git hooks and people without the factory; the first two take it from
+the server's `product.json`, out of an upgrade's reach.
+For a card: `npx software-factory verify --near` (lint, format, types, then near
+tests). All tests run before merge.
+One test file, always
+`npm run test:file -- packages/core/test/some.test.ts`, never plain
+`node --test`, which never ends a file that leaves something open.
 
 Trying something with the real AI spends the owner's usage: few talks, and on
 Codex one or two at the end, not on its default model
