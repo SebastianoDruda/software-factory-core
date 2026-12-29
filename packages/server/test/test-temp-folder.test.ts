@@ -125,7 +125,8 @@ test(
       `const home = mkdtempSync(join(tmpdir(), "setup-" + process.pid + "-"));
   spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { cwd: home, stdio: "ignore", detached: true }).unref();`,
     );
-    // Judged by what it prints: the run's exit code stays 0.
+    // Node alone passes such a run, so it is judged by what it prints; the run
+    // scripts fail it (test-verdict.test.ts).
     const ran = run();
     assert.match(ran.stdout, /left programs running/);
     assert.deepEqual(left(temp), theirs);
