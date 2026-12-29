@@ -50,9 +50,11 @@ function DoneRow({
     <li className="flex flex-wrap items-center gap-x-3 py-1.5">
       <span className="min-w-0 flex-1 break-words">
         {one.title}
-        {one.auto && (
+        {one.auto !== undefined && (
           <span className="block text-[12.5px] text-muted-foreground">
-            {t("signals.auto.went", { place: one.auto })}
+            {one.auto
+              ? t("signals.auto.went", { place: one.auto })
+              : t("signals.auto.wentPlain")}
           </span>
         )}
       </span>

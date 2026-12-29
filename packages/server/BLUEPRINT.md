@@ -30,7 +30,7 @@
   never twice (`test/sieve.test.ts`, `test/backlog-buttons.test.ts`,
   `test/hand-off-on-board.test.ts`).
 - Signals sorting by themselves never send Bolt more than allowed
-  (`test/auto.test.ts`).
+  (`test/auto.test.ts`, `test/auto-bugs.test.ts`).
 - Exploration boards keep what people and Doodle add (`test/explorations.test.ts`), and a To
   do card is built on its branch, checked and waits in Review
   (`test/builder.test.ts`).

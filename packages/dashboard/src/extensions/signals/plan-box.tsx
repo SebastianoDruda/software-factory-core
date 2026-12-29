@@ -97,6 +97,11 @@ export function PlanBox({
         </Button>
       </div>
       <Seen group={group} onWhole={showWhole} />
+      {group.waits && (
+        <p className="m-0 mt-2 text-[13px] text-muted-foreground">
+          {t(`signals.plan.waits.${group.waits}`)}
+        </p>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#f1dcb4] pt-3">
         <PlanButtons group={group} acting={acting} />
         <Button

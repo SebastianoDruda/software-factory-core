@@ -14,7 +14,7 @@ export function finish(
   group: SortGroup,
   did: Done["did"],
   to: string | null,
-  // It went by itself: where what it breaks was agreed.
+  // It went by itself: where what it breaks was agreed ("" when nowhere).
   auto?: string,
 ): Done {
   // A thing dismissed keeps when, to know it when it is heard again; it and
@@ -23,7 +23,7 @@ export function finish(
     did,
     id: to,
     title: group.title,
-    ...(auto ? { auto } : {}),
+    ...(auto === undefined ? {} : { auto }),
     ...(did === "dismissed" || did === "card"
       ? { at: new Date().toISOString(), group }
       : {}),
