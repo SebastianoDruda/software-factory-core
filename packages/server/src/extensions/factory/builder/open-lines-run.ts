@@ -7,6 +7,7 @@
 
 import { passedOver } from "../../../log/passed-over.ts";
 import { randomUUID } from "node:crypto";
+import { basename } from "node:path";
 
 import { logEvent } from "@software-factory/core";
 
@@ -19,7 +20,7 @@ import type { MergeParts } from "./merge-run.ts";
 import type { OpenCopy } from "./open-lines-copy.ts";
 import { computerKind, type LineResult, targetsOf } from "./open-lines.ts";
 import { lookedNote } from "./open-lines-note.ts";
-import type { OpenJob, OpenRan } from "./open-lines-queue.ts";
+import { type OpenJob, type OpenRan, stopIfAsked } from "./open-lines-queue.ts";
 import { reviewedIn } from "./review-note.ts";
 import { TakenOver } from "./owned.ts";
 import type { LineReport } from "./step-tools.ts";
@@ -40,7 +41,6 @@ export type OpenWatch = {
 // runs, so another computer never takes it for one left behind.
 const CLAIM_EVERY_MS = 5 * 60_000;
 
-// How a run ended, for its note.
 export type Ending =
   | { kind: "done"; word: Verdict | null; say: string }
   | { kind: "stopped" }
@@ -129,7 +129,9 @@ function ended(
     what: "checks-run.ended",
     why,
     card,
-    project: parts.options.project,
+    ...(parts.options.project
+      ? { project: basename(parts.options.project) }
+      : {}),
     outcome,
   });
 }
@@ -140,7 +142,7 @@ async function tried(
   card: BoardCard,
   on: OpenWatch,
 ): Promise<OpenRan> {
-  if (job.stopped) throw new Held();
+  stopIfAsked(job, new Held());
   const { options } = parts;
   const page = reviewedIn(card.thread)?.page;
   const kind = computerKind();
@@ -156,6 +158,7 @@ async function tried(
       throw new Error("This factory cannot make a copy to try the card in.");
     const copy = await options.openCopies(card.number, on.onActivity);
     try {
+      stopIfAsked(job, new Held());
       ending = await turn(parts, job, card, on, { copy, left, page });
     } finally {
       await copy.remove().catch((error: unknown) => {

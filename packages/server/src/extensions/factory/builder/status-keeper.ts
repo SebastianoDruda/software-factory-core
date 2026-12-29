@@ -19,6 +19,8 @@ type Live = {
   since: string;
   // How many open lines Mimic tries (Run the checks); 0: none.
   trying: number;
+  // The job is Run the checks: its line says so, not that it builds.
+  checks: boolean;
   // Something was written for this job: signs of life carry on from it.
   written: boolean;
   timer: NodeJS.Timeout | null;
@@ -52,6 +54,7 @@ export class StatusKeeper {
       session: null,
       since: this.tools.now().toISOString(),
       trying: 0,
+      checks: false,
       written: false,
       timer: null,
       writing: Promise.resolve(),
@@ -84,6 +87,7 @@ export class StatusKeeper {
     const live = this.live.get(number);
     if (!live) return;
     live.trying = count;
+    live.checks = true;
     live.step = "Run the checks";
     this.write(number, live);
   }
@@ -134,7 +138,7 @@ export class StatusKeeper {
       session: live.session,
       since: live.since,
       last: at,
-      ...(live.trying ? { trying: live.trying } : {}),
+      ...(live.checks ? { trying: live.trying } : {}),
     };
     live.written = true;
     this.beating(number, live);

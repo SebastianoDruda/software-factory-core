@@ -99,6 +99,26 @@ test("Stop keeps what was seen before it", async () => {
   assert.equal(stage.work.openLines.of(2), null);
 });
 
+test("Stop while the copy is made starts no session", async () => {
+  const stage = await staged();
+  const make = stage.jobs.options.openCopies;
+  assert.ok(make);
+  stage.jobs.options.openCopies = async (...args) => {
+    const copy = await make(...args);
+    await stage.press("/stop", { number: 2 });
+    return copy;
+  };
+  await stage.press("", { number: 2 });
+  await over(stage.work);
+
+  assert.equal(stage.prompts.length, 0);
+  assert.deepEqual(stage.reviewed().page.lines, PAGE_LINES);
+  assert.match(
+    stage.kept.get(2)?.comments.at(-1)?.body ?? "",
+    /before Mimic had seen a line/,
+  );
+});
+
 test("a run that dies, and a line Mimic leaves out, keep what was there", async () => {
   const stage = await staged(PAGE_LINES, () =>
     Promise.reject(new Error("the session broke")),

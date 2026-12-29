@@ -60,6 +60,8 @@ function sayOf(word: Verdict | null, ending: Ending, before: Reviewed): string {
 
 function head(ending: Ending, count: number, computer: string): string {
   const lines = `${String(count)} ${count === 1 ? "line" : "lines"}`;
+  if (ending.kind === "stopped" && count === 0)
+    return `Stopped, as you asked, before Mimic had seen a line on ${computer}.`;
   if (ending.kind === "stopped")
     return `Stopped, as you asked: Mimic had tried ${lines} of the open ones on ${computer}.`;
   if (ending.kind === "failed")

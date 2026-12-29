@@ -22,6 +22,11 @@ export type OpenJob = {
   stopped?: boolean;
 };
 
+// Stop can come at any wait of a run: asked again after each.
+export function stopIfAsked(job: OpenJob, stop: Error): void {
+  if (job.stopped) throw stop;
+}
+
 export type OpenRan = {
   // It only waits (a usage limit): tried again then.
   retryAt?: Date;

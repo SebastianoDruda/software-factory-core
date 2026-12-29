@@ -17,7 +17,7 @@ export type BuildStatus = {
   // Since when it is in this step, and its last sign of life.
   since: string;
   last: string;
-  // Run the checks: how many open lines Mimic tries on the card.
+  // Run the checks: how many open lines Mimic tries on the card; 0: done.
   trying?: number;
 };
 
@@ -42,8 +42,12 @@ function stepWords(status: Pick<BuildStatus, "step" | "session">): string {
 // The comment: a line people can read on GitHub, and the status behind it.
 // `>` is escaped, so nothing in a name can close the hidden part early.
 export function statusComment(status: BuildStatus): string {
-  const where = `Building on ${status.computer}`;
-  const step = stepWords(status);
+  // Run the checks builds nothing.
+  const checks = status.trying !== undefined;
+  const where = checks
+    ? `Mimic's checks on ${status.computer}`
+    : `Building on ${status.computer}`;
+  const step = checks ? "" : stepWords(status);
   const doing = step ? `${where}: ${step}` : where;
   const line = `${doing}, since ${hhmm(status.since)} (last sign ${hhmm(status.last)}).`;
   const json = JSON.stringify(status).replaceAll(">", "\\u003e");

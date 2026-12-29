@@ -48,8 +48,10 @@ export function useOpenLines(number: number, onSent: () => unknown) {
       setProblem(null);
       post("/api/work/refresh").catch(() => undefined);
       await onSent();
+      return true;
     } catch (error) {
       setProblem(messageOf(error));
+      return false;
     }
   };
   return {
@@ -93,6 +95,8 @@ export function TryingLine({
 }>) {
   const t = useTranslation().t;
   const { count, computer, phase } = run;
+  // Ending the run takes a while: the press shows at once.
+  const [stopping, setStopping] = useState(false);
   const words = () => {
     if (computer !== null)
       return t("factory.review.open.runningThere", { count, computer });
@@ -109,7 +113,16 @@ export function TryingLine({
       <MimicFace size={20} className="flex-none motion-safe:animate-bob" />
       <span className="min-w-0 flex-1 break-words">{words()}</span>
       {computer === null && onStop && (
-        <Button size="sm" variant="ring" onClick={onStop}>
+        <Button
+          size="sm"
+          variant="ring"
+          disabled={stopping}
+          onClick={async () => {
+            setStopping(true);
+            // Not sent: it can be pressed again.
+            if ((await onStop()) === false) setStopping(false);
+          }}
+        >
           {t("factory.review.open.stop")}
         </Button>
       )}
