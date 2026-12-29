@@ -56,3 +56,5 @@ It did that in the demo with the real AI. The demo board is kept on this compute
 For a company there is nothing to do by hand. The reasoning is in decision 1327.
 
 In the demo project I added cards #921–924 and #929–931, moved #48 and #49 to Backlog, built #922, and switched the builder off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
