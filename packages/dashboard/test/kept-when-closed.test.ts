@@ -104,6 +104,11 @@ async function keepsWhatIsInTheBox({
   const words = "How do I add a card?";
   const kept = (reason: boolean) => {
     assert.equal(box().value, words);
+    assert.equal(
+      box().selectionStart,
+      words.length,
+      "the cursor is after them",
+    );
     if (pictures) assert.ok(picture());
     assert.equal(screen.queryByText(/Not let in/) !== null, reason);
   };

@@ -82,6 +82,13 @@ export function PromptInputTextarea({
     box.style.height = "auto";
     box.style.height = `${String(box.scrollHeight)}px`;
   }, [text, grow]);
+  // Words kept from before: typing goes on after them, not in front.
+  useEffect(() => {
+    const box = grow.current;
+    if (!box) return;
+    box.setSelectionRange(box.value.length, box.value.length);
+    box.scrollTop = box.scrollHeight;
+  }, [grow]);
   return (
     <InputGroupTextarea
       ref={grow}
