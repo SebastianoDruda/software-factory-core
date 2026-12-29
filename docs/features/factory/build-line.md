@@ -106,6 +106,7 @@ work reaches main only when the card is merged.
 A step that fails because something went wrong is
 [tried again](cards/stuck-and-paused-cards.md#something-went-wrong) before you
 are asked. A card that stops short of Review waits in Backlog, stuck, with why.
+Afterwards, see [where a card goes on](cards/where-a-card-goes-on.md).
 
 ## The same code is never tested twice
 

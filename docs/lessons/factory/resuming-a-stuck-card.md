@@ -14,6 +14,14 @@
   still reaches Implement. A card that failed after its rounds ran out is
   not "stopped" and still restarts at Implement: its answer usually asks for
   new work.
+- **A fixing step is not on the line.** Fixers are a list of their own
+  (`flow.fixers`), so the walk found nothing for a card paused at **Fix the
+  quick check** and ran Build again. `resumedAt` now sends such a card to the
+  check the fixer mends (`fixes.step`), which hands Bolt a fresh report. Keep:
+  whatever is read back as "the step it stopped at" may be a fixer. The
+  owner's Pause is a second way in: its run stays open, and their **Resume**
+  comment must not read as a new ask (`pausedAt`, `only-pull-request.ts`)
+  ([card 1445](../../../factory/runs/issue-1445.md)).
 - **A step that needs the products does not run without them.** The factory
   starts the copy's products before the check agent; when one does not
   answer, the agent is not run and the launcher's words and the last 15 lines
