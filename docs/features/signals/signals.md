@@ -14,7 +14,7 @@ title are a chip for each kind of source (tap one to see only the things
 from it; no counts) with **Add interviews or notes**, the page's one blue
 button, beside them. **Add interviews or notes** opens a popup that only throws things in:
 tiles for an interview's audio, a video call, a document or a message, files
-dropped on it or text pasted, and one button, **Add and let Sieve read**.
+dropped on it or text pasted, and one button, **Let Sieve read**.
 There is no sources tab and no setting for sources: every source is brought
 in about every 30 minutes, or on **Sync now** for the live app.
 

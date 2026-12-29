@@ -6,7 +6,7 @@ import { ProblemBox } from "@/components/layout/problem-box";
 
 import type { VoiceCall } from "@/lib/voice/voice-call";
 
-import { Answer } from "./answer-box";
+import { Answer, useAnswerDraft } from "./answer-box";
 import { CoachRouteContext } from "./route";
 
 type Attached = { id: string; name: string };
@@ -51,6 +51,7 @@ export function CoachStart({
 }: Readonly<{ coach: CoachView; call: VoiceCall }>) {
   const t = useTranslation().t;
   const { say, problem } = useSay([], () => undefined);
+  const draft = useAnswerDraft();
   return (
     <section
       aria-label={t("setup.coach.label")}
@@ -59,6 +60,7 @@ export function CoachStart({
       <Answer
         call={call}
         coach={coach}
+        draft={draft}
         onSay={say}
         placeholder={t("setup.coach.build")}
         className="glow-ring p-3 pl-5 text-base shadow-big"
