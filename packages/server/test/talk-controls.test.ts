@@ -250,3 +250,9 @@ test("why a turn failed ends with one full stop", () => {
     "The explorer stopped: The conversation was closed. Try again.",
   );
 });
+
+test("only Claude Code failing to start is called not installed", () => {
+  assert.match(problemOf("spawn claude ENOENT"), /not on this computer/);
+  const other = "ENOENT: no such file or directory, open '/tmp/notes.md'";
+  assert.ok(problemOf(other).includes(other));
+});

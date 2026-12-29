@@ -189,6 +189,7 @@
       "goBackHint": "This version becomes the prototype again, as a new version on top: nothing later is lost",
       "wentBack": "Went back to version {{n}}",
       "wentBackEarlier": "Went back to an earlier version",
+      "changedInChat": "Changed in the chat",
       "chose": "Chose {{kept}} over {{over}}",
       "pictureOfVersion": "Version {{n}}, as it looked"
     },

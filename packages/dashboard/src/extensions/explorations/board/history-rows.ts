@@ -32,11 +32,33 @@ export function pictureOf(
   return `/api/kobble/explorations/version-picture?id=${encodeURIComponent(exploration)}&name=${name}`;
 }
 
+// Older histories kept Doodle's hidden step markers in their words, whole or
+// cut off ("<!-- step: ask --"): never shown.
+const MARKER = /<!--\s*step:.*?(?:-->|--(?=\s|$)|$)/g;
+// Cut off before it says it is a step.
+const CUT_MARKER = /<![-\sa-z]*…$/;
+
+// A version with the words to show. No description left: empty, which the
+// history words as "Changed in the chat" (as the server words it itself).
+function shown(version: Version): Version {
+  const clean = (words: string) =>
+    words.replace(MARKER, "").replace(CUT_MARKER, "").trim();
+  const what = clean(version.what);
+  const said = clean(version.said ?? "");
+  const cleaned: Version = {
+    ...version,
+    what: what === "Changed in the chat" ? "" : what,
+    said,
+  };
+  if (!said || said === "…") delete cleaned.said;
+  return cleaned;
+}
+
 // The history, newest first.
 export function historyOf(made: Made, exploration: string): HistoryRow[] {
   const numbers = new Map<string, number>();
   let count = 0;
-  const rows = (made.history ?? []).map((version) => {
+  const rows = (made.history ?? []).map(shown).map((version) => {
     let number: number | null = null;
     if (version.commit) {
       count += 1;
