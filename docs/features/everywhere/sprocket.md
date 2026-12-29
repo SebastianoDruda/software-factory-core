@@ -39,9 +39,8 @@ coach does, and opened it holds that conversation ([setup](setup.md)).
   never a signal (signals are about the product the team builds). Sprocket
   sends it on its own when it finds it while helping, and when asked, and
   says so in one line with the link; a post that says the same gets a 👍
-  instead. The team's names, paths and secrets are taken out first. Where
-  the team switched Kobble's problems off (Settings, Looking back), it asks
-  first.
+  instead. The team's names, paths and secrets are taken out first. Unless
+  the team switched sending on (Settings, Looking back), it asks first.
 - **A release and a setting** stay the team's to do on their page:
   Sprocket takes them there and says what to press.
 - **Something Kobble cannot do**, which would be an extension, is handed on

@@ -90,7 +90,7 @@ export function readyCheck(options: {
   claude: Claude;
   cwd: string;
   // Reports what is Kobble's; answers where the post is, null when the team
-  // switched sending off.
+  // has not switched sending on.
   toKobble: ToKobble;
   // Also asked what is left to the owner: where a plan was agreed.
   owner?: boolean;

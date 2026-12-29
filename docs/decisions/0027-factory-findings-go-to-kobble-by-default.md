@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partly superseded by 1000
 date: 2026-12-04
 decision-makers: the maintainer
 ---
@@ -7,6 +7,10 @@ decision-makers: the maintainer
 # A retrospective's factory findings go to Kobble by default, in general words
 
 [Knowledge base](../index.md) · [Decisions](index.md)
+
+> Sending on by default is superseded by
+> [decision 1000](1000-five-stages-and-parcel.md): without a choice it is off.
+> General words only, and the check before sending, still hold.
 
 ## Context and Problem Statement
 
