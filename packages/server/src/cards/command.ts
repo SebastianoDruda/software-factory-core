@@ -10,9 +10,10 @@ import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
 import { type Claude, CORE_VERSION, findFactory } from "@software-factory/core";
 
-import { codeHostFor } from "../code-host.ts";
+import { codeHostFor, kobbleHome } from "../code-host.ts";
 import { MISUSED, readOptions } from "../command-line.ts";
 import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
+import { senderOf, type ToKobble } from "../feedback/sender.ts";
 import { Refused } from "../refused.ts";
 import type { Cards } from "./cards.ts";
 import { cardsFor } from "./cards-for.ts";
@@ -66,12 +67,13 @@ export async function cardCommand(
     return 0;
   }
   try {
-    const { cards, project, signedIn } = cardsHere(from, modules);
+    const { cards, project, signedIn, toKobble } = cardsHere(from, modules);
     await read.command.run(read.rest, read.values, {
       cards,
       project,
       signedIn,
       claude,
+      toKobble,
       out,
     });
     return 0;
@@ -136,6 +138,7 @@ export function cardsHere(
   cards: Cards;
   project: string;
   signedIn: () => Promise<string | null>;
+  toKobble: ToKobble;
 } {
   const root = findFactory(from);
   if (!root)
@@ -153,7 +156,13 @@ export function cardsHere(
     "problem" in host || !host.signedIn
       ? Promise.resolve(null)
       : host.signedIn();
-  return { cards: found.cards, project: dirname(root), signedIn };
+  const project = dirname(root);
+  const toKobble = senderOf({
+    project,
+    factory: root,
+    home: () => kobbleHome(slots.code, root),
+  });
+  return { cards: found.cards, project, signedIn, toKobble };
 }
 
 // What went wrong, in a line: what the factory refused, or anything else

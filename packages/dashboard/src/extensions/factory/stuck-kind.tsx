@@ -1,4 +1,4 @@
-// The four reasons a card waits for the owner, each with its icon and colour,
+// The reasons a card waits for the owner, each with its icon and colour,
 // so they tell apart at a glance.
 
 import {
@@ -7,6 +7,7 @@ import {
   KeyRound,
   type LucideIcon,
   MessageCircle,
+  Wrench,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -20,6 +21,7 @@ export const KIND: Record<
   need: { Icon: KeyRound, colour: "#e0a11a", ink: "#9a6412" },
   cant: { Icon: CircleX, colour: "#d9534f", ink: "#b3282d" },
   sessions: { Icon: Hourglass, colour: "#6b7280", ink: "#545a68" },
+  kobbles: { Icon: Wrench, colour: "#7c5cd6", ink: "#5b3fb0" },
 };
 
 export function KindChip({ kind }: Readonly<{ kind: StuckKind }>) {

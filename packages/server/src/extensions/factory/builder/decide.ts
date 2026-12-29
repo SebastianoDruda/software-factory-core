@@ -17,7 +17,7 @@ import type { BuildStatus } from "./build-status.ts";
 import { takenByAnother } from "./claim.ts";
 import { heldNow } from "./holds.ts";
 import type { Message } from "../../../code-host.ts";
-import { readFinish } from "./finish-mark.ts";
+import { readFinish } from "../../../cards/finish-mark.ts";
 import { readHalt } from "./halt-note.ts";
 import { leftOf } from "../../../cards/part-left.ts";
 import {

@@ -4,7 +4,8 @@
 // saw when it tried the bug out. The card gets no plan: Bolt plans it when it
 // builds it, unless Doodle planned it (plan-card.ts): then the plan goes as it
 // is, said to be nobody's when it goes by itself. It is labelled a bug. A thing with a ticket on the board is
-// that issue itself: it moves to To do as it is.
+// that issue itself: it moves to To do as it is. One that only Kobble can fix does
+// not go to To do: its card waits in the backlog (cards/readiness.ts).
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -13,6 +14,7 @@ import {
   type Cards,
   RECURRING_LABEL,
 } from "../../cards/cards.ts";
+import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
 import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
@@ -48,6 +50,8 @@ type On = {
   project: string;
   cards: () => Cards;
   alone?: boolean;
+  // Holds what only Kobble can fix; none: everything goes to To do.
+  ready?: ReadyCheck;
 };
 
 const planned = (group: SortGroup, alone: boolean): string =>
@@ -74,19 +78,29 @@ async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   if (group.card !== null)
     return await addedToCard(group, group.card, on, more);
   if (issues.length > 0) {
-    const { card } = await handOffToIssue(store, group.signals, cards, more);
+    const { card } = await handOffToIssue(
+      store,
+      group.signals,
+      cards,
+      more,
+      titled(group.title, on.ready),
+    );
     await cards().setType?.(card, "bug");
     return { did: "card", to: `#${String(card)}` };
   }
-  const [first] = await fixSignals(
-    store,
-    group.signals,
-    cards,
-    group.title,
+  const [first] = await fixSignals(store, group.signals, cards, {
+    title: group.title,
     more,
-  );
+    ...(on.ready ? { ready: on.ready } : {}),
+  });
   return { did: "card", to: first?.to ?? null };
 }
+
+// The check, told the thing's title too.
+const titled = (
+  title: string,
+  ready: ReadyCheck | undefined,
+): ReadyCheck | undefined => ready && ((text) => ready(`${title}\n\n${text}`));
 
 // Sends one, and marks the card of a bug that came back or went by itself.
 async function handOffGroup(group: SortGroup, on: On): Promise<HandedOff> {
@@ -136,7 +150,7 @@ async function addedToCard(
 async function handOffTicket(
   group: SortGroup,
   number: number,
-  on: { store: KobbleStore; cards: () => Cards },
+  on: On,
   more: string,
 ): Promise<HandedOff> {
   const { store } = on;
@@ -144,10 +158,12 @@ async function handOffTicket(
   const signals = group.signals.flatMap((id) => store.get("signals", id) ?? []);
   // A person's edit not on the issue yet: written before the card moves.
   await writeEdit(connected, group);
+  const said = [group.title, ...signals.map((one) => one.text), more];
+  const held = on.ready ? await on.ready(said.join("\n\n")) : null;
   // All it needs is on it before it moves: Bolt may take it at once.
   if (group.type === "bug") await connected.setType?.(number, "bug");
   if (more) await connected.comment(number, more);
-  await connected.move(number, "todo");
+  await toBuild(connected, number, held);
   for (const signal of signals)
     store.put("signals", {
       ...signal,
