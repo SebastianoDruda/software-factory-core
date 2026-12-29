@@ -79,3 +79,5 @@ After:
 
 - Not looked at in Firefox, Safari or on a real phone.
 - The trial runs left a few test ideas in this copy's demo project.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
