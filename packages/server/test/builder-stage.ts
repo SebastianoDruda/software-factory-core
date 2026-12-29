@@ -11,6 +11,7 @@ import {
 } from "@software-factory/core";
 
 import type { Stage } from "../src/api.ts";
+import { closeCutRuns } from "../src/extensions/factory/builder/close-cut.ts";
 import { finishing } from "./pretend-finish.ts";
 import {
   BoardWork,
@@ -244,6 +245,17 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
 }
 
 export { settled } from "./builder-waits.ts";
+
+// What a new start of Kobble does with the runs left open, before it takes a
+// card again: a test that leaves a run open is not yet a restart.
+export function closedByAStart(runs: string): void {
+  const at = new Date().toISOString();
+  closeCutRuns(runs, {
+    running: () => false,
+    endOf: () => ({ at, cause: "crashed", why: "it crashed" }),
+    now: new Date(at),
+  });
+}
 
 export function setUp(
   kept: Map<number, Kept>,
