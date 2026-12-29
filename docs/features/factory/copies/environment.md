@@ -68,7 +68,10 @@ inside it.
 - **A start never waits for the old demo.** `make-environment.ts` renames what
   an earlier start left (`<copy>-demo…-old-<time>`), and the start commands
   delete it in a process of their own, which says when that takes more than a
-  minute or fails (`scripts/demo-case/old-demo.ts`).
+  minute or fails (`scripts/demo-case/old-demo.ts`). The prototype start moves
+  the old demo and its home aside itself, also for a copy of an older code.
+- **Both start commands say each step as it begins** (on the error output), so
+  a slow one can be told from the others.
 - **The demo server's project** also has the factory's skills and guides, so a
   card built there can reach Review.
 - **In the demo, `npx software-factory` is the code of the checkout that made

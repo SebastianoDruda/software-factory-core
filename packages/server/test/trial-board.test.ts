@@ -249,6 +249,11 @@ test("the demo server tells its Kobble it is only a trial", () => {
   );
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(readFileSync(join(`${copy}-demo-server`, "told"), "utf8"), "1");
+  // Each step is said as it begins, so a slow one can be told apart.
+  assert.match(
+    ran.stderr,
+    /demo project \(Acme\)[^]*demo project \(Portal\)[^]*Starting the server/,
+  );
 });
 
 test("a start carries the old GitHub name over, except a factory's own check", () => {
