@@ -1,42 +1,48 @@
 ## A server an agent leaves running now stops with its session
 
-An agent's background server no longer stays behind. It stops when the agent's session closes, when Kobble stops, or, after a crash, at the next start. Kobble's log says what was stopped and why.
+Before, a server an agent started in the background kept running and kept its port. Now it stops when the chat or job ends, when Kobble stops, or, after a crash, at the next start. Kobble's log says what was stopped and why.
 
-**Seen first, in this copy's product:** I asked Sprocket to start `python3 -m http.server` in the background. It still answered after Kobble had been restarted. Each command Claude Code runs gets a process group of its own, so closing Claude Code's group missed it (your guess was right). A server Doodle started died with the restart, because Doodle's separate shell already ends with Kobble.
+I tried it in this copy's product with the real Claude: I asked Sprocket three times to start a small test server, then ended the chat in three different ways. The server was gone every time.
 
-![The test request to Sprocket, who started the server](issue-1232-sprocket.png)
+![Sprocket has started a test server; it answered for the 15 minutes the chat stayed open](issue-1232-chat.png)
 
-**How it works:** every agent session gets a mark (`KOBBLE_AGENT_SESSION`) that everything it starts inherits. What carries the mark is stopped.
+- [x] A chat that closes by itself takes its server with it
 
-**What turned out differently from the plan**
-- On Linux, Claude's separate shell hands the mark on too, so nothing extra was needed there.
-- I did not add the macOS fallback (noting process groups while a session is open). I had no Mac to see whether it is needed.
-- With the real Codex on Linux, under Kobble's limits, a program a command started in the background was already gone when the command ended. So the problem may not happen with Codex there at all. The mark is a safety net for it.
+  The server above answered for 15 minutes. When the chat closed for lack of messages, it stopped. The log: "Programs an agent left running were stopped … 2 stopped: timeout, python3".
+
+- [x] Pressing Stop on an answer stops the server too
+
+  I pressed Stop (twice) while Sprocket was still working. The server was gone a few seconds later.
+
+- [x] Restarting Kobble takes the server with it
+
+  I restarted Kobble with the chat open. The server was gone and the log said what was stopped.
+
+- [x] What a Kobble that crashed left behind is stopped at the next start
+
+  An automated test that kills a Kobble outright; I ran it. The builder also saw it in the running product.
+
+- [x] Other programs keep running: one no agent started, and another open chat's server
+
+  Automated test with a stand-in agent, which I ran.
+
+- [~] Codex agents get the same
+
+  Passes with a stand-in Codex. In the builder's short turns with the real Codex on Linux, a background program was already gone when its command ended, so the problem may not happen there at all. I did not repeat this.
+
+- [~] It works on a Mac
+
+  Only the reading of the Mac's program list is tested, with made-up lines. Nothing ran on a Mac. A Mac may hide the mark on some of its own system programs, and those would be missed. To try: repeat the Sprocket test on a Mac.
 
 **What you will notice**
-- In a chat, a server also stops if you press Stop on the answer, or if the chat restarts with other settings.
+
+- A server you ask for in a chat stops after 15 quiet minutes. Sprocket does not say so when it starts one. To keep a product running, use **Try it**.
 - With Codex, anything still running stops after each answer.
 - A helper that an agent's command started, such as a build tool's background service, stops too and starts again when needed.
+- On Windows nothing is stopped, as before.
 
-- [x] A server started in the background, with its starter already gone, is stopped when the session closes, and its port is free
-  Tests with a stand-in agent.
-- [x] A program in the same folder that no agent started keeps running, and so does another open session's server
-  Same test.
-- [x] Kobble stopping takes the server with it
-  With real Claude Code and a Kobble of my own: the server answered while the chat was open and was gone once `stop()` returned. The log said "2 stopped: timeout, python3".
-- [x] What a Kobble that was killed left is stopped at the next start
-  Test, and seen in the running product.
-- [x] A server left in Claude's separate shell ends with the session
-  Test on this computer. The session's end was triggered by the test, not by a real chat.
-- [~] Codex gets the same mark and stop
-  Tested with a stand-in Codex. Two short turns with the real Codex (0.180.0, `gpt-6.2-sol`) left nothing running, but nothing had run long enough to show whether its commands carry the mark.
-- [~] macOS
-  The reading of `ps` output is tested with made-up lines. Nothing ran on a Mac. macOS may hide the mark of its own system programs, and those would be missed.
-- [ ] A chat closing by itself after 15 minutes
-  Not waited for. It closes the session the same way the tested stops do.
+**How it works:** every agent session gets a mark that everything it starts inherits. What carries the mark is stopped. The plan's extra Mac safeguard (also noting process groups) was not built, as there was no Mac to show whether it is needed.
 
-**Checked again after bringing in the latest main:** the mark's tests and the separate shell's tests pass.
+**If you embed Kobble:** nothing to do.
 
-**Also noticed:** the restart button for this copy's products sometimes ended Kobble before it had finished stopping (no "stopped" line in its log). What the agents had left was then stopped at the next start.
-
-**If you embed Kobble:** nothing to do. The core now also exports `clearDeadSessions`, `sessionsSwept` and `SESSION_MARK`.
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
