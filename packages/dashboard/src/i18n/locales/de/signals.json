@@ -83,7 +83,7 @@
     },
     "newSignals_one": "{{count}} neues Signal",
     "newSignals_other": "{{count}} neue Signale",
-    "alreadyOn": "Schon auf #{{number}}. Bolt hat es dort geplant.",
+    "alreadyOn": "Schon auf #{{number}}. <bolt>Bolt</bolt> hat es dort geplant.",
     "notSorted": "Noch nicht sortiert",
     "step": "Schritt {{number}}",
     "voice": {
@@ -163,14 +163,6 @@
     "panel": {
       "about": "Liest, was gesagt wurde, und macht daraus Gruppen mit Tickets. Was damit passiert, entscheidest du.",
       "last": "Letztes Mal"
-    },
-    "byItself": {
-      "switch": "Klare Fehler von selbst an Bolt geben",
-      "means": "Sieve probiert jeden aus. Einer, den es gesehen hat, wird geplant und geht an Bolt. Du kannst ihn zurückholen, bis Bolt anfängt. Nur auf diesem Computer.",
-      "planning": "Die Behebung wird geplant, dann geht er an Bolt",
-      "asks": "Wartet auf dich: {{question}}",
-      "stopped": "Wartet auf dich: Das Ausprobieren wurde gestoppt",
-      "went": "Von selbst gegangen: verstößt gegen das Vereinbarte in {{place}}"
     },
     "ready": {
       "title_one": "{{count}} klarer Fehler, bereit zum Beheben",
@@ -254,5 +246,91 @@
     "send": "Mimic losschicken",
     "connect": "Live-App verbinden",
     "back": "Zurück"
+  },
+  "auto": {
+    "label": "Was gerade passiert",
+    "sorting": "Sieve sortiert",
+    "trying": "Sieve probiert einen Fehler aus",
+    "planningFix": "Doodle plant die Behebung",
+    "planningWish": "Doodle plant einen Wunsch",
+    "sending": "Die Behebung geht an <bolt>Bolt</bolt>",
+    "takeBackUntil": "Du kannst sie zurücknehmen, bis <bolt>Bolt</bolt> beginnt",
+    "paused": "An der Grenze der KI angehalten",
+    "pausedUntil": "Was fertig ist, bleibt. Weiter geht es nach {{time}}.",
+    "waits": "Sieve wartet auf dich",
+    "startsIn_one": "Sieve beginnt in {{count}} Minute, wenn nichts mehr hereinkommt",
+    "startsIn_other": "Sieve beginnt in {{count}} Minuten, wenn nichts mehr hereinkommt",
+    "lastSorted": "Zuletzt sortiert um {{time}}",
+    "nothingSorted": "Nichts Neues zu sortieren",
+    "startNow": "Jetzt beginnen",
+    "sortAndPlan": "Sortieren und planen",
+    "fixBugs": "Klare Fehler beheben",
+    "remember": "Doodle merkt sich:",
+    "forget": "Vergiss es",
+    "withBolt": "Bei <bolt>Bolt</bolt>",
+    "wentLabel": "Fehler, die von selbst weitergingen",
+    "wentByItself": "Von selbst an <bolt>Bolt</bolt> gegangen",
+    "went": "Von selbst weitergegangen: Es bricht, was in {{place}} vereinbart ist"
+  },
+  "plan": {
+    "title": "Doodles Plan",
+    "waiting": "Geplant, wartet auf dich",
+    "drop": "Plan verwerfen",
+    "whole": "Ganzen Plan ansehen",
+    "picture": "Doodles Skizze: {{about}}",
+    "part": {
+      "product": "Produkt",
+      "tech": "Technik",
+      "ux": "UI/UX",
+      "wrong": "Was schiefgeht",
+      "why": "Warum",
+      "fix": "Die Behebung",
+      "elsewhere": "Wo sie noch hilft",
+      "proof": "Woran wir sehen, dass es behoben ist"
+    },
+    "whatWrong": "Was passte am Plan nicht?",
+    "whyNot": "Warum nicht?",
+    "why": {
+      "tooMuch": "Zu viel",
+      "tooLittle": "Zu wenig",
+      "works": "Funktioniert anders",
+      "looks": "Sieht falsch aus",
+      "notNeeded": "Nicht nötig",
+      "notNow": "Jetzt nicht"
+    },
+    "ownWords": "Oder sag es in eigenen Worten",
+    "yourAnswer": "Deine eigene Antwort",
+    "send": "Senden",
+    "bringBack": "Plan zurückholen",
+    "questions": "Doodles Fragen",
+    "question": "Frage {{number}}",
+    "change": "Diese Antwort ändern: {{question}}",
+    "enough": "Danke, mehr brauche ich nicht",
+    "planning": "Ich plane es jetzt. Danach wartet es oben auf dich."
+  },
+  "ways": {
+    "title": "Wohin ein neues Signal geht",
+    "lead": "Sieve liest es, sieht sich die Tickets, den Code und das Vereinbarte an und fragt:",
+    "known": {
+      "ask": "Kennen wir es schon?",
+      "then": "Sieve hängt es an das Ticket oder legt es weg und sagt warum",
+      "end": "Nichts zu tun"
+    },
+    "broken": {
+      "ask": "Bricht es etwas Vereinbartes?",
+      "then": "Sieve probiert es aus und sieht es geschehen, Doodle plant die Behebung",
+      "end": "Geht an <bolt>Bolt</bolt>"
+    },
+    "small": {
+      "ask": "Ist es klein, mit einer klaren Antwort?",
+      "then": "Doodle plant es",
+      "end": "Wartet auf deinen Tipp"
+    },
+    "open": {
+      "ask": "Gibt es zwei gute Antworten?",
+      "then": "Sieve schreibt die Frage auf",
+      "end": "Mit Doodle erkunden"
+    },
+    "unsure": "Nicht sicher? Dann nimmt es den unteren Weg, damit du entscheidest."
   }
 }

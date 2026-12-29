@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  checkHtml,
-  spotAnswers,
-} from "../src/extensions/explorations/drawing-html.ts";
+import { checkHtml, spotAnswers } from "../src/drawing-html.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with a drawing besides Looks right: tap an open spot's

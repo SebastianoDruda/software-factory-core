@@ -18,7 +18,7 @@ import { z } from "zod";
 import { logged } from "../../kobble/logged-store.ts";
 import { Refused } from "../../refused.ts";
 import { thingOf, withThing } from "./board-things.ts";
-import { checkHtml, withoutScripts } from "./drawing-html.ts";
+import { checkHtml, withoutScripts } from "../../drawing-html.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 export const sendActSchema = z.object({

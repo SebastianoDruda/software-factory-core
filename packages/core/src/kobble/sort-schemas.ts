@@ -70,6 +70,80 @@ const ticketSchema = z.strictObject({
   theirs: z.boolean(),
 });
 
+// The parts of Doodle's plan: a wish's, then a bug's.
+export const WISH_PARTS = ["product", "tech", "ux"] as const;
+export const BUG_PARTS = ["wrong", "why", "fix", "elsewhere", "proof"] as const;
+
+// A question only the team can decide, with answers to tap; an answer may
+// lead to the next one, prepared with it, so it is there at once.
+export type PlanQuestion = {
+  ask: string;
+  answers: { label: string; hint?: string; next?: PlanQuestion }[];
+};
+
+export const planQuestionSchema: z.ZodType<PlanQuestion> = z.lazy(() =>
+  z.strictObject({
+    ask: text,
+    answers: z
+      .array(
+        z.strictObject({
+          label: text,
+          hint: z.string().optional(),
+          next: planQuestionSchema.optional(),
+        }),
+      )
+      .min(2)
+      .max(4),
+  }),
+);
+
+// Doodle's plan for a ticket, kept with it. asking: a question waits for the
+// team; due: they answered, and Doodle plans; planned: it waits to be built;
+// dropped: the team did not want it, and it is not planned again.
+export const ticketPlanSchema = z.strictObject({
+  state: z.enum(["asking", "due", "planned", "dropped"]),
+  kind: z.enum(["wish", "bug"]),
+  at: time,
+  // What of the ticket it was made from, to see when the ticket changed since.
+  of: z.string(),
+  // The few lines on the ticket's box, and its sketch in HTML.
+  lines: z.array(text),
+  picture: text.optional(),
+  parts: z.array(
+    z.strictObject({ part: z.enum([...WISH_PARTS, ...BUG_PARTS]), text }),
+  ),
+  // The question to answer next, and those answered, the first first.
+  question: planQuestionSchema.optional(),
+  answers: z.array(
+    z.strictObject({ question: planQuestionSchema, answer: text }),
+  ),
+});
+export type TicketPlan = z.infer<typeof ticketPlanSchema>;
+
+// What Doodle learnt from a plan dropped or a ticket dismissed: a line it
+// wrote in the shared memory or a design page, which can be taken back; or,
+// where a page says something else, the question which is right (ask), with
+// the line not changed yet.
+const learnedSchema = z.strictObject({
+  id: text,
+  path: text,
+  line: text,
+  was: text.optional(),
+  ask: text.optional(),
+});
+export type Learned = z.infer<typeof learnedSchema>;
+
+// A ticket kept by an earlier Kobble may have a `plan` of another shape: it is
+// read without it, and the rest of the file as ever.
+function withoutOldPlan(kept: unknown): unknown {
+  if (typeof kept !== "object" || kept === null || !("plan" in kept))
+    return kept;
+  if (ticketPlanSchema.safeParse(kept.plan).success) return kept;
+  return Object.fromEntries(
+    Object.entries(kept).filter(([name]) => name !== "plan"),
+  );
+}
+
 // Not strict: a thing kept by an earlier version also held Bolt's plan,
 // which is left out (Bolt plans when it builds).
 export const sortGroupSchema = z.object({
@@ -131,14 +205,10 @@ export const sortGroupSchema = z.object({
   recurs: z.array(z.number().int().positive()).optional(),
   // It went to the factory by itself and was taken back: not again.
   takenBack: z.boolean().optional(),
-  // Why it no longer goes to Bolt by itself, where clear bugs do: somebody
-  // stopped its try-out, or planning it left a question for the team.
-  held: z
-    .discriminatedUnion("why", [
-      z.strictObject({ why: z.literal("stopped") }),
-      z.strictObject({ why: z.literal("asks"), ask: text }),
-    ])
-    .optional(),
+  // Somebody stopped its try-out: it is not tried or sent by itself again.
+  held: z.boolean().optional(),
+  // Doodle's plan for it.
+  plan: ticketPlanSchema.optional(),
   // Its title and text before Sieve last rewrote them.
   before: z.strictObject({ title: text, detail: z.string() }).optional(),
   // Its ticket on the board; none: it stays on this computer (a thing from
@@ -169,7 +239,7 @@ export const sortingSchema = z.strictObject({
   // The signals it looked at then: a new signal not among them is not
   // gone through yet.
   sorted: z.array(text),
-  groups: z.array(sortGroupSchema),
+  groups: z.array(z.preprocess(withoutOldPlan, sortGroupSchema)),
   done: z.array(sortDoneSchema),
   // The tickets the team plans next, in order (ids).
   next: z.array(text).optional(),
@@ -187,6 +257,9 @@ export const sortingSchema = z.strictObject({
       }),
     )
     .optional(),
+  // What Doodle learnt from plans dropped and tickets dismissed, to be seen
+  // and taken back.
+  learned: z.array(learnedSchema).optional(),
   // Tickets joined into another: their issues wait to be closed on the board
   // with "Moved into #N".
   closing: z

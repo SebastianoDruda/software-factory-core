@@ -32,7 +32,7 @@ import { endLife, startLife } from "../src/log/life.ts";
 import { upgradeKobble } from "../src/updates/self-upgrade.ts";
 import { ProjectUpdates } from "../src/updates/project-updates.ts";
 import { Restarts } from "../src/updates/restarts.ts";
-import { bugStage, over } from "./by-itself-stage.ts";
+import { planDropped, signalsRun } from "./auto-stage.ts";
 import {
   type Kept,
   pretendClaude,
@@ -324,18 +324,15 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
     const { work } = setUp(kept, pretendClaude(() => "").claude, copy, []);
     work.hold("Another board is connected");
   },
-  "bug.sent": async () => {
-    const { byItself, tries } = bugStage();
-    byItself.switch(true);
-    await over(byItself, tries);
-  },
-  "bug.waits": async () => {
-    const { byItself, tries } = bugStage({
-      plan: '{"ask":"A day, or longer?"}',
-    });
-    byItself.switch(true);
-    await over(byItself, tries);
-  },
+  "bug.sent": () => signalsRun(true),
+  "bug.waits": () => signalsRun(true, { failing: true }),
+  "signals.started": () => signalsRun(false),
+  "signals.paused": () => signalsRun(false, { limited: true }),
+  "plan.made": () => signalsRun(false),
+  "plan.asks": () =>
+    signalsRun(false, { plans: [{ explore: "A page, or the order?" }] }),
+  "plan.failed": () => signalsRun(false, { plans: ["Hm."] }),
+  "plan.dropped": planDropped,
   refused,
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),
   "database.started": testDatabase,

@@ -5,7 +5,7 @@
 // title has the focus. A ticket given to Bolt stays, saying so.
 
 import { X } from "lucide-react";
-import type { DragEvent, KeyboardEvent, ReactNode, Ref } from "react";
+import { type DragEvent, type KeyboardEvent, type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -13,106 +13,57 @@ import type { SortGroup } from "@/api/schemas/signals";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { CaughtLine } from "./caught-line";
 import { MainButton } from "./main-button";
+import { ReasonDialog } from "./reason-dialog";
 import { KoboldFaceOf } from "./sieve-bits";
 import { ThingOpen, type Around, type WithBolt } from "./thing-open";
+import { ThingWords } from "./thing-words";
 import { TypeIcon } from "./thing-type";
 import { allowDrop, dragged, DRAGGED } from "./ticket-group";
-import { TryOutHintPill } from "./try-out-hint";
 import { useAskedOpen, useShownWhenAsked } from "./use-asked-open";
 import { type Doing, useThingAct } from "./use-thing-act";
-import { wouldOf } from "./way-out";
+import { isPlanned } from "./way-out";
 
-// The one line under the title: what Sieve would do, else what it says.
-const lineOf = (group: SortGroup): string =>
-  wouldOf(group) ?? (group.about || group.why);
-
-function ThingWords({
-  group,
-  signals,
-  open,
-  note,
-}: Readonly<{
-  group: SortGroup;
-  signals: SignalRow[];
-  open: boolean;
-  note: ReactNode;
-}>) {
-  const { t, i18n } = useTranslation();
-  return (
-    <span className="min-w-0 flex-1">
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span className="text-[15px] font-medium break-words">
-          {group.title}
-        </span>
-        {group.fresh.length > 0 && (
-          <span className="rounded-full bg-wash px-2 py-px text-[11.5px] font-semibold text-blue">
-            {t("signals.sieve.plusNew", { count: group.fresh.length })}
-          </span>
-        )}
-        {group.type === "bug" && <TryOutHintPill tryOut={group.tryOut} />}
-      </span>
-      {!open && (
-        <span className="line-clamp-1 text-[13px] break-words text-muted-foreground">
-          {lineOf(group)}
-        </span>
-      )}
-      <CaughtLine signals={signals} />
-      {group.again && (
-        <span className="block text-[12.5px] font-medium text-[#8a5a00]">
-          {t("signals.sieve.again", {
-            when: new Date(group.again.dismissed).toLocaleDateString(
-              i18n.language,
-              { day: "numeric", month: "short" },
-            ),
-            count: group.again.people,
-          })}
-        </span>
-      )}
-      {group.recurs?.length && (
-        <span className="block text-[12.5px] text-muted-foreground">
-          {t("signals.sieve.recurring", { count: group.recurs.length })}
-        </span>
-      )}
-      {note}
-      {group.failed && (
-        <span className="block text-[12.5px] font-medium text-[#8a5a00]">
-          {group.failed}
-        </span>
-      )}
-      {group.ticket?.number === null && (
-        <span className="block text-[12.5px] text-muted-foreground">
-          {t("signals.sieve.board.notYet")}
-        </span>
-      )}
-    </span>
-  );
-}
-
+// Dismissing drops the whole idea, so it asks why first; closing the question
+// keeps the ticket. Folded it is an ×, opened it says the word.
 function Dismiss({
   doing,
   disabled,
-  onClick,
+  open,
+  onDismiss,
 }: Readonly<{
   doing: Doing | null;
   disabled: boolean;
-  onClick: () => void;
+  open: boolean;
+  onDismiss: (why: string) => void;
 }>) {
   const t = useTranslation().t;
+  const [asking, setAsking] = useState(false);
+  const word = t("signals.sieve.menu.dismiss");
   return (
-    <Button
-      variant="ghost"
-      size="icon-sm"
-      title={t("signals.sieve.menu.dismiss")}
-      aria-label={t("signals.sieve.menu.dismiss")}
-      aria-busy={doing === "dismiss"}
-      disabled={disabled}
-      onClick={onClick}
-      className="text-faint max-sm:hidden"
-    >
-      <X aria-hidden />
-    </Button>
+    <>
+      <Button
+        variant="ghost"
+        size={open ? "sm" : "icon-sm"}
+        title={open ? undefined : word}
+        aria-label={open ? undefined : word}
+        busy={doing === "dismiss"}
+        disabled={disabled}
+        onClick={() => {
+          setAsking(true);
+        }}
+        className={open ? "text-muted-foreground" : "text-faint max-sm:hidden"}
+      >
+        <X aria-hidden />
+        {open && word}
+      </Button>
+      <ReasonDialog
+        about="idea"
+        open={asking}
+        onOpenChange={setAsking}
+        onReason={onDismiss}
+      />
+    </>
   );
 }
 
@@ -143,7 +94,6 @@ function TitleButton({
   signals,
   around,
   open,
-  note,
   onToggle,
 }: Readonly<{
   ref: Ref<HTMLButtonElement>;
@@ -151,7 +101,6 @@ function TitleButton({
   signals: SignalRow[];
   around: Around;
   open: boolean;
-  note: ReactNode;
   onToggle: () => void;
 }>) {
   const onKeyDown = (event: KeyboardEvent) => {
@@ -170,46 +119,57 @@ function TitleButton({
       onKeyDown={onKeyDown}
       className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
     >
-      <ThingWords group={group} signals={signals} open={open} note={note} />
+      <ThingWords group={group} signals={signals} open={open} />
     </button>
   );
 }
 
-// The button and the X, or that Bolt has it.
+// At the row's end: that Bolt has it; folded, its button and the ×; opened,
+// Dismiss. A planned one has no ×, and with a question no button either.
 function RowEnd({
   group,
   acting,
+  open,
   withBolt,
 }: Readonly<{
   group: SortGroup;
   acting: ReturnType<typeof useThingAct>;
+  open: boolean;
   withBolt: boolean;
 }>) {
   const t = useTranslation().t;
   const { busy, doing, leaving, act } = acting;
+  const disabled = busy || leaving;
   if (withBolt)
-    return (
+    return open ? null : (
       <span className="inline-flex h-7 flex-none items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <KoboldFaceOf who="builder" size={18} />
         <span className="max-sm:sr-only">{t("signals.sieve.withBolt")}</span>
       </span>
     );
+  const dismiss = (
+    <Dismiss
+      doing={doing}
+      disabled={disabled}
+      open={open}
+      onDismiss={(why) => {
+        act("dismiss", { why });
+      }}
+    />
+  );
+  if (open) return dismiss;
+  const planned = isPlanned(group);
+  if (planned && group.plan?.state !== "planned") return null;
   return (
     <>
       <MainButton
         group={group}
         doing={doing}
-        disabled={busy || leaving}
-        quiet
+        disabled={disabled}
+        quiet={!planned}
         act={act}
       />
-      <Dismiss
-        doing={doing}
-        disabled={busy || leaving}
-        onClick={() => {
-          act("dismiss");
-        }}
-      />
+      {!planned && dismiss}
     </>
   );
 }
@@ -221,7 +181,6 @@ export function ThingRow({
   around,
   asked,
   withBolt,
-  note,
   onShown,
   onSaid,
 }: Readonly<{
@@ -234,8 +193,6 @@ export function ThingRow({
   asked: boolean;
   // Bolt has it: it stays where it was, saying so.
   withBolt?: WithBolt;
-  // How it stands with going to Bolt by itself (by-itself.tsx).
-  note?: ReactNode;
   onShown: () => void;
   onSaid: (said: string) => void;
 }>) {
@@ -254,7 +211,12 @@ export function ThingRow({
         acting.leaving && "animate-thing-out",
       )}
     >
-      <div className="flex items-center gap-1 py-[11px] pr-2.5 pl-3.5">
+      <div
+        className={cn(
+          "flex items-center gap-1 py-[11px] pr-2.5 pl-3.5",
+          isPlanned(group) && !open && "max-sm:flex-wrap max-sm:justify-end",
+        )}
+      >
         <span className="mr-2 flex-none">
           <TypeIcon type={group.type} />
         </span>
@@ -264,18 +226,16 @@ export function ThingRow({
           signals={signals}
           around={around}
           open={open}
-          note={note}
           onToggle={() => {
             setOpen(!open);
           }}
         />
-        {!open && (
-          <RowEnd
-            group={group}
-            acting={acting}
-            withBolt={withBolt !== undefined}
-          />
-        )}
+        <RowEnd
+          group={group}
+          acting={acting}
+          open={open}
+          withBolt={withBolt !== undefined}
+        />
       </div>
       {open && (
         <ThingOpen
@@ -283,6 +243,7 @@ export function ThingRow({
           signals={signals}
           acting={acting}
           withBolt={withBolt}
+          onSaid={onSaid}
         />
       )}
     </article>

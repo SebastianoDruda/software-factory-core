@@ -30,6 +30,8 @@
 - Signals are kept, sorted and handed to the board, and so are explorations,
   never twice (`test/sieve.test.ts`, `test/backlog-buttons.test.ts`,
   `test/hand-off-on-board.test.ts`).
+- Signals sorting by themselves never send Bolt more than allowed
+  (`test/auto.test.ts`).
 - Exploration boards keep what people and Doodle add (`test/explorations.test.ts`), and a To
   do card is built on its branch, checked and waits in Review
   (`test/builder.test.ts`).
@@ -100,13 +102,13 @@ An extension alone reads and writes its own records.
 | Job                              | Library                                               | Why                                                      |
 | -------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
 | Schemas and their types          | **zod** (`zod`)                                       | the TypeScript package kit's: one schema, check and type |
-| The kobolds' tools               | **MCP SDK** (`@modelcontextprotocol/sdk`)             | the standard way Claude Code reaches tools               |
+| The kobolds' tools               | **MCP SDK** (`@modelcontextprotocol/sdk`)             | Claude Code's standard for tools                         |
 | A link's title and preview       | **open-graph-scraper** (`open-graph-scraper`)         | reads the page's Open Graph tags, refusing private nets  |
 | A theme's colours and its CSS    | **culori** (`culori`), **PostCSS** (`postcss`)        | reading colours and contrast, and parsing CSS            |
 | The core, kits and their checks  | the repository's own packages (`@software-factory/*`) | the factory's core, shared with every company            |
-| Reading GitHub's workflow files  | **yaml** (`yaml`)                                     | the widely used YAML parser                              |
-| A QR code for the page's address | **uqr** (`uqr`)                                       | small, no dependencies, draws the code as plain data     |
-| Pictures of a running page       | **Playwright** (`playwright-core`)                    | holds motion still; downloads no browser of its own      |
+| Reading GitHub's workflow files  | **yaml** (`yaml`)                                     | widely used                                              |
+| A QR code for the page's address | **uqr** (`uqr`)                                       | small, no dependencies                                   |
+| Pictures of a running page       | **Playwright** (`playwright-core`)                    | holds motion still; no browser download                  |
 
 ## Where it still differs
 

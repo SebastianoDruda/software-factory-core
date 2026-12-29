@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { frameDocument, interactiveDocument } from "@software-factory/core";
 
-import { checkHtml } from "../src/extensions/explorations/drawing-html.ts";
+import { checkHtml } from "../src/drawing-html.ts";
 import { browserOr } from "./sketch-browser.ts";
 
 // Controls made on demand (decision 0110): a sketch with its own script, kept

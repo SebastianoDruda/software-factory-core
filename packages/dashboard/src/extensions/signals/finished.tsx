@@ -52,7 +52,7 @@ function DoneRow({
         {one.title}
         {one.auto && (
           <span className="block text-[12.5px] text-muted-foreground">
-            {t("signals.sieve.byItself.went", { place: one.auto })}
+            {t("signals.auto.went", { place: one.auto })}
           </span>
         )}
       </span>

@@ -2,8 +2,8 @@
 // it is the same as (the issues among them moved into it), or the oldest issue
 // in it moved to To do (no new card), or a new card in To do; with what Sieve
 // saw when it tried the bug out. The card gets no plan: Bolt plans it when it
-// builds it. Only one that goes by itself (by-itself.ts) has the factory's
-// plan, said to be nobody's yet. It is labelled a bug. A thing with a ticket on the board is
+// builds it, unless Doodle planned it (plan-card.ts): then the plan goes as it
+// is, said to be nobody's when it goes by itself. It is labelled a bug. A thing with a ticket on the board is
 // that issue itself: it moves to To do as it is.
 
 import type { KobbleStore } from "@software-factory/core";
@@ -16,6 +16,7 @@ import {
 import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
+import { planForCard } from "./plan-card.ts";
 import { writeEdit } from "./issue-words.ts";
 import { recurringLine } from "./recurring.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
@@ -41,27 +42,26 @@ const untriedLine = ({ type, tryOut }: SortGroup): string => {
     : "Nobody has seen this one happen yet. Look for it in the running product yourself before you fix it.";
 };
 
-// What handing off works on. `plan`: it goes by itself, with this plan.
+// What handing off works on. `alone`: it goes by itself.
 type On = {
   store: KobbleStore;
   project: string;
   cards: () => Cards;
-  plan?: string;
+  alone?: boolean;
 };
 
-const planText = (plan: string | undefined): string =>
-  plan
-    ? `### The factory's plan\n\nThis bug came here by itself: Sieve saw it happen, and the factory planned the fix. Nobody has agreed to this plan. What should be true counts; prove the cause first, and choose a better way if there is one.\n\n${plan}`
-    : "";
+const planned = (group: SortGroup, alone: boolean): string =>
+  group.plan?.state === "planned" ? planForCard(group.plan, alone) : "";
 
 async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
+  const plan = planned(group, on.alone === true);
   const more = [
-    wouldLine(group),
+    plan ? "" : wouldLine(group),
     untriedLine(group),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
-    planText(on.plan),
+    plan,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -98,7 +98,7 @@ async function handOffGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const number = Number(handed.to?.slice(1));
   // The card is there already: a label that cannot be set undoes nothing.
   const labels = [
-    ...(on.plan ? [AUTO_FIX_LABEL] : []),
+    ...(on.alone ? [AUTO_FIX_LABEL] : []),
     ...(group.recurs?.length ? [RECURRING_LABEL] : []),
   ];
   if (labels.length > 0 && number)

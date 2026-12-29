@@ -25,11 +25,11 @@ export const signed = (title: string, by: Signed): string =>
 
 export class CardRefs {
   private readonly project: string;
-  private readonly kind: "claims" | "saved";
+  private readonly kind: "claims" | "saved" | "sorts";
   // A commit never changes: what each said, once read.
   private readonly read = new Map<string, RefSays>();
 
-  constructor(project: string, kind: "claims" | "saved") {
+  constructor(project: string, kind: "claims" | "saved" | "sorts") {
     this.project = project;
     this.kind = kind;
   }

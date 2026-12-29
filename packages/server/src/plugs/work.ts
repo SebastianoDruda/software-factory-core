@@ -43,6 +43,9 @@ export type WorkPlug = {
   hold: (why: string | null) => void;
   // True while the builder is at work on a card.
   busy: () => boolean;
+  // Takes these issues to sort on this computer: the ones another computer
+  // has already are answered, and left to it.
+  sortedElsewhere: (issues: number[]) => Promise<number[]>;
   // `use`, with a copy of the product on the newest main, its products with a
   // page started on the copy's own ports with made-up data, as the feature
   // check starts them; stopped and the copy tidied afterwards, whatever

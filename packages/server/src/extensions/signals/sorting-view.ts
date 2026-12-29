@@ -3,7 +3,7 @@
 
 import type { KobbleStore } from "@software-factory/core";
 
-import type { ByItselfView } from "./by-itself.ts";
+import type { AutoView } from "./auto-view.ts";
 import type { Progress } from "./sieve-round.ts";
 import type { SortGroup, Sorting } from "./sorter-helpers.ts";
 import type { Doing } from "./working.ts";
@@ -42,8 +42,10 @@ export type SortingView = {
   icons: Record<string, string>;
   // The signals put away, with why.
   putAway: { id: string; text: string; why: string }[];
-  // Whether clear bugs go to Bolt by themselves (by-itself.ts).
-  byItself: ByItselfView;
+  // What happens by itself (auto.ts).
+  auto: AutoView;
+  // What Doodle learnt from plans dropped and tickets dismissed (learn.ts).
+  learned: NonNullable<Sorting["learned"]>;
 };
 
 // What was done, as the page is told; dismissed ones can be put back, and a

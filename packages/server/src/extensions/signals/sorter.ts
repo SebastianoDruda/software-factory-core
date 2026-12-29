@@ -19,28 +19,29 @@ import { dismissSignals, exploreSignals } from "./actions.ts";
 import { closeTicket } from "./issue-acts.ts";
 import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
+import { type Done, finish } from "./done.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
-import type { ByItselfView } from "./by-itself.ts";
+import type { AutoView } from "./auto-view.ts";
+import { planForCard } from "./plan-card.ts";
 import type { SieveCard } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
 import { Round, textsWaiting, unsortedOf } from "./sieve-round.ts";
-import {
-  freshOf,
-  type SortGroup,
-  type Sorting,
-  stillOpen,
-} from "./sorter-helpers.ts";
+import { freshOf, type SortGroup, stillOpen } from "./sorter-helpers.ts";
 import { arranged, doneView, type SortingView } from "./sorting-view.ts";
 import { withReadiness } from "./ready.ts";
 import { heldSignals, WorkingThings } from "./working.ts";
 
 export type { SortingView };
 
-// How many done things Done keeps, the last ones.
-const DONE_KEPT = 30;
-
-type Done = Sorting["done"][number];
+const NOT_BY_ITSELF: AutoView = {
+  sortAndPlan: false,
+  fixBugs: false,
+  now: null,
+  startsAt: null,
+  pausedUntil: null,
+  planning: null,
+};
 
 type SorterOptions = {
   claude: Claude;
@@ -61,9 +62,11 @@ type SorterOptions = {
   changed: () => void;
   // Done before Sieve reads the signals (the board's Backlog read in).
   prepare?: () => Promise<void>;
-  byItself?: () => ByItselfView;
+  auto?: () => AutoView;
   // A round is over, however it ended.
   sorted?: () => void;
+  // The signals of issues another computer sorts.
+  elsewhere?: (signals: readonly string[]) => Promise<string[]>;
 };
 
 export class Sorter {
@@ -74,6 +77,8 @@ export class Sorter {
   private halted = false;
   private readonly options: SorterOptions;
   private readonly working: WorkingThings;
+  // New signals another computer has, left to it.
+  private theirs = new Set<string>();
 
   constructor(options: SorterOptions) {
     this.options = options;
@@ -87,6 +92,11 @@ export class Sorter {
   }
 
   view(): SortingView {
+    return { ...this.state(), auto: this.options.auto?.() ?? NOT_BY_ITSELF };
+  }
+
+  // The same, without what happens by itself (which reads this).
+  state(): Omit<SortingView, "auto"> {
     const store = this.options.store();
     const sorting = store?.sorting() ?? null;
     const working = this.working.list();
@@ -103,12 +113,12 @@ export class Sorter {
         : [],
       working,
       done: doneView(sorting),
-      unsorted: unsortedOf(store),
+      unsorted: unsortedOf(store).filter((id) => !this.theirs.has(id)),
       problem: this.problem,
       ...this.roundView(store),
       ...arranged(store, sorting),
       last: sorting?.last ?? [],
-      byItself: this.options.byItself?.() ?? { on: false, planning: null },
+      learned: sorting?.learned ?? [],
     };
   }
 
@@ -201,17 +211,23 @@ export class Sorter {
     void this.options.tickets?.sync();
   }
 
+  // Forgets why things did not go, so they are tried again.
+  forget(): void {
+    this.working.failed.clear();
+  }
+
   // Why a thing did not go, said on it while the server runs.
   failed(id: string, why: string): void {
     this.working.failed.set(id, why);
     this.options.changed();
   }
 
-  // Hand off (hand-off.ts). `alone`: it goes by itself, with this plan.
+  // Hand off (hand-off.ts), with Doodle's plan when it has one. `alone`: it
+  // goes by itself.
   async handOff(
     id: string,
     cards: () => Cards,
-    alone?: { plan: string },
+    alone?: { alone: boolean },
   ): Promise<Done> {
     const [done] = await this.handOffAll([id], cards, alone);
     if (!done) throw new Refused(`There is no thing “${id}”.`);
@@ -224,7 +240,7 @@ export class Sorter {
   async handOffAll(
     ids: readonly string[],
     cards: () => Cards,
-    alone?: { plan: string },
+    alone?: { alone: boolean },
   ): Promise<Done[]> {
     // A thing still waiting for its issue is written first.
     const unwritten = this.view().groups.some(
@@ -248,7 +264,7 @@ export class Sorter {
           },
           {
             done: (group, { did, to }) =>
-              this.finish(group, did, to, alone && group.agreed),
+              this.finish(group, did, to, alone ? group.agreed : undefined),
             failed: (group, why) => this.working.failed.set(group.id, why),
           },
         ),
@@ -262,7 +278,14 @@ export class Sorter {
       this.records(),
       group.signals,
       ideas,
-      { ...group, ticket: group.ticket?.number ?? null },
+      {
+        ...group,
+        why:
+          group.plan?.state === "planned"
+            ? `${group.why}\n\nDoodle's plan so far, to change:\n\n${planForCard(group.plan, false)}`
+            : group.why,
+        ticket: group.ticket?.number ?? null,
+      },
     );
     return this.finish(group, "exploration", exploration.id);
   }
@@ -285,39 +308,13 @@ export class Sorter {
     });
   }
 
-  // The thing leaves, and the Done line says what became of it.
   private finish(
     group: SortGroup,
     did: Done["did"],
     to: string | null,
-    // It went by itself: where what it breaks was agreed.
     auto?: string,
   ): Done {
-    // A thing dismissed keeps when, to know it when it is heard again; it and
-    // one that made a card are kept as they were, to come back.
-    const done: Done = {
-      did,
-      id: to,
-      title: group.title,
-      ...(auto ? { auto } : {}),
-      ...(did === "dismissed" || did === "card"
-        ? { at: new Date().toISOString(), group }
-        : {}),
-    };
-    const store = this.records();
-    const sorting = store.sorting();
-    if (did === "card")
-      done.place = sorting.groups.findIndex((one) => one.id === group.id);
-    store.saveSorting({
-      ...sorting,
-      groups: sorting.groups.filter((one) => one.id !== group.id),
-      done: [...sorting.done, done].slice(-DONE_KEPT),
-    });
-    // The ticket as it was is only kept, not told.
-    const told = { ...done };
-    delete told.group;
-    delete told.place;
-    return told;
+    return finish(this.records(), group, did, to, auto);
   }
 
   private change(next: (groups: SortGroup[]) => SortGroup[]): void {
@@ -331,7 +328,10 @@ export class Sorter {
     await this.options.prepare?.();
     const store = this.options.store();
     if (!store) return;
-    const round = new Round(store);
+    this.theirs = new Set(
+      (await this.options.elsewhere?.(unsortedOf(store))) ?? [],
+    );
+    const round = new Round(store, this.theirs);
     this.problem = null;
     this.halted = false;
     if (round.empty) return;
@@ -349,6 +349,7 @@ export class Sorter {
         history: (words) => historyOf(this.options.project, words),
         board: this.options.tickets !== undefined,
         saved: this.options.changed,
+        elsewhere: this.theirs,
       });
     } catch (error) {
       this.problem =

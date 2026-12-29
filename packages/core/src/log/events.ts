@@ -40,6 +40,12 @@ export const LOG_WORDS = {
   "database.unavailable": "No test database could be started",
   "bug.sent": "Bug handed off by itself",
   "bug.waits": "Bug waits for a person",
+  "signals.started": "Sieve started by itself",
+  "signals.paused": "Signals wait for Claude's usage limit",
+  "plan.made": "Doodle planned a ticket",
+  "plan.asks": "Doodle has a question",
+  "plan.failed": "Doodle could not plan",
+  "plan.dropped": "Doodle's plan was dropped",
   refused: "Refused",
   "passed-over": "Error passed over",
 } as const;

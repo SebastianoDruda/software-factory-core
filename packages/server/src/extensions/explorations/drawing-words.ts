@@ -3,7 +3,7 @@
 
 import type { Drawing, Thing } from "@software-factory/core";
 
-import { labelsOf, openSpots } from "./drawing-html.ts";
+import { labelsOf, openSpots } from "../../drawing-html.ts";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 

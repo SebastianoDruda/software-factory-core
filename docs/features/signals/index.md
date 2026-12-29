@@ -27,3 +27,6 @@
   signals, and where do its recording and words stay?
 - [Kobble's own errors](kobbles-errors.md): when does an error of Kobble itself
   come into Signals, and what does it say?
+- [By itself: sorting and planning](sieve-by-itself.md): when does Sieve start
+  by itself, what does Doodle plan, what may go to Bolt without a person, and
+  what does a plan look like?

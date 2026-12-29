@@ -2,11 +2,8 @@
 // sorter, and the interviews put in (interviews.ts).
 
 import type { BacklogSync } from "./backlog.ts";
-import { ByItself } from "./by-itself.ts";
-import {
-  bugsGoByThemselves,
-  chooseBugsByThemselves,
-} from "./by-itself-setting.ts";
+import { Auto } from "./auto.ts";
+import { switchSettings } from "./settings.ts";
 import type { Host } from "../../plugs/extension.ts";
 import { Interviews } from "./interviews.ts";
 import { signalsOffer } from "./offer.ts";
@@ -20,7 +17,7 @@ import { whisperTranscriber } from "./transcribe.ts";
 export function sortingOf(
   host: Host,
   backlog: BacklogSync,
-): { sorter: Sorter; tries: TryOuts; tickets: Tickets; byItself: ByItself } {
+): { sorter: Sorter; tries: TryOuts; tickets: Tickets; auto: Auto } {
   const tries = new TryOuts({
     claude: host.claude,
     project: host.project,
@@ -33,8 +30,9 @@ export function sortingOf(
       host.changed("signals");
     },
     ended: () => {
-      byItself.look();
+      auto.look();
     },
+    limited: (error) => auto.limited(error),
   });
   // The sorter and the tickets call each other once both are there.
   const tickets: Tickets = new Tickets({
@@ -48,21 +46,17 @@ export function sortingOf(
     changed: () => {
       host.changed("signals");
       // A ticket written to the board now may go.
-      byItself.look();
+      auto.look();
     },
   });
-  const byItself: ByItself = byItselfOf(host, tries, () => sorter);
-  const sorter: Sorter = sorterOf(host, { backlog, tickets, byItself });
-  return { sorter, tries, tickets, byItself };
+  const auto: Auto = autoOf(host, tries, () => sorter);
+  const sorter: Sorter = sorterOf(host, { backlog, tickets, auto });
+  return { sorter, tries, tickets, auto };
 }
 
-// Clear bugs that go to Bolt without anybody pressing (by-itself.ts).
-function byItselfOf(
-  host: Host,
-  tries: TryOuts,
-  sorter: () => Sorter,
-): ByItself {
-  return new ByItself({
+// What sorts and plans by itself (auto.ts).
+function autoOf(host: Host, tries: TryOuts, sorter: () => Sorter): Auto {
+  return new Auto({
     claude: host.claude,
     project: host.project,
     factory: host.factory,
@@ -70,12 +64,7 @@ function byItselfOf(
     cards: host.cards,
     sorter,
     tries,
-    setting: {
-      read: () => bugsGoByThemselves(host.factory),
-      save: (on) => {
-        chooseBugsByThemselves(host.factory, on);
-      },
-    },
+    setting: switchSettings(host.factory),
     changed: () => {
       host.changed("signals");
     },
@@ -84,15 +73,16 @@ function byItselfOf(
 
 function sorterOf(
   host: Host,
-  on: { backlog: BacklogSync; tickets: Tickets; byItself: ByItself },
+  on: { backlog: BacklogSync; tickets: Tickets; auto: Auto },
 ): Sorter {
-  const { backlog, tickets, byItself } = on;
+  const { backlog, tickets, auto } = on;
   return new Sorter({
     tickets,
-    byItself: () => byItself.view(),
+    auto: () => auto.view(),
     sorted: () => {
-      byItself.look();
+      auto.sorted();
     },
+    elsewhere: (signals) => elsewhereOf(host, signals),
     claude: host.claude,
     project: host.project,
     factory: host.factory,
@@ -136,4 +126,25 @@ export function interviewsOf(host: Host, sorter: Sorter): Interviews {
       host.changed("signals");
     },
   });
+}
+
+// The signals whose issue another computer of this board sorts. When that
+// cannot be told (no connection), its issues wait for the next round.
+async function elsewhereOf(
+  host: Host,
+  signals: readonly string[],
+): Promise<string[]> {
+  const store = host.records();
+  const work = host.plug("work");
+  if (!store || !work) return [];
+  const issues = signals.flatMap((id) => {
+    const number = store.get("signals", id)?.issue?.number;
+    return number ? [{ id, number }] : [];
+  });
+  const theirs = await work
+    .sortedElsewhere(issues.map((one) => one.number))
+    .catch(() => issues.map((one) => one.number));
+  return issues
+    .filter((one) => theirs.includes(one.number))
+    .map((one) => one.id);
 }

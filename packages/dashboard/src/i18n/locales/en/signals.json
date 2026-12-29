@@ -83,7 +83,7 @@
     },
     "newSignals_one": "{{count}} new signal",
     "newSignals_other": "{{count}} new signals",
-    "alreadyOn": "Already on #{{number}}. Bolt planned it there.",
+    "alreadyOn": "Already on #{{number}}. <bolt>Bolt</bolt> planned it there.",
     "notSorted": "Not sorted yet",
     "step": "step {{number}}",
     "voice": {
@@ -163,14 +163,6 @@
     "panel": {
       "about": "Reads what people said and turns it into groups with tickets. What happens with them is up to you.",
       "last": "Last time"
-    },
-    "byItself": {
-      "switch": "Let clear bugs go to Bolt by themselves",
-      "means": "Sieve tries each one out. One it saw happen is planned and goes to Bolt, and you can take it back until Bolt starts. On this computer only.",
-      "planning": "The fix is being planned, then it goes to Bolt",
-      "asks": "Waits for you: {{question}}",
-      "stopped": "Waits for you: its try-out was stopped",
-      "went": "Went by itself: it breaks what was agreed in {{place}}"
     },
     "ready": {
       "title_one": "{{count}} clear bug, ready to fix",
@@ -254,5 +246,91 @@
     "send": "Send Mimic in",
     "connect": "Connect the live app",
     "back": "Back"
+  },
+  "auto": {
+    "label": "What is being done",
+    "sorting": "Sieve is sorting",
+    "trying": "Sieve is trying out a bug",
+    "planningFix": "Doodle is planning the fix",
+    "planningWish": "Doodle is planning a wish",
+    "sending": "The fix goes to <bolt>Bolt</bolt>",
+    "takeBackUntil": "You can take it back until <bolt>Bolt</bolt> starts",
+    "paused": "Stopped at the AI's limit",
+    "pausedUntil": "What is done stays. It goes on after {{time}}.",
+    "waits": "Sieve waits for you",
+    "startsIn_one": "Sieve starts in {{count}} minute, when nothing more comes in",
+    "startsIn_other": "Sieve starts in {{count}} minutes, when nothing more comes in",
+    "lastSorted": "Last sorted at {{time}}",
+    "nothingSorted": "Nothing new to sort",
+    "startNow": "Start now",
+    "sortAndPlan": "Sort and plan",
+    "fixBugs": "Fix clear bugs",
+    "remember": "Doodle will remember:",
+    "forget": "Forget it",
+    "withBolt": "With <bolt>Bolt</bolt>",
+    "wentLabel": "Bugs that went by themselves",
+    "wentByItself": "Went to <bolt>Bolt</bolt> by itself",
+    "went": "Went by itself: it breaks what was agreed in {{place}}"
+  },
+  "plan": {
+    "title": "Doodle's plan",
+    "waiting": "Planned, waiting for you",
+    "drop": "Drop the plan",
+    "whole": "See the whole plan",
+    "picture": "Doodle's sketch: {{about}}",
+    "part": {
+      "product": "Product",
+      "tech": "Tech",
+      "ux": "UI/UX",
+      "wrong": "What goes wrong",
+      "why": "Why",
+      "fix": "The fix",
+      "elsewhere": "Where else it helps",
+      "proof": "How we know it's fixed"
+    },
+    "whatWrong": "What was wrong with the plan?",
+    "whyNot": "Why not?",
+    "why": {
+      "tooMuch": "Too much",
+      "tooLittle": "Too little",
+      "works": "Works differently",
+      "looks": "Looks wrong",
+      "notNeeded": "Not needed",
+      "notNow": "Not now"
+    },
+    "ownWords": "Or say it in your own words",
+    "yourAnswer": "Your own answer",
+    "send": "Send",
+    "bringBack": "Bring the plan back",
+    "questions": "Doodle's questions",
+    "question": "Question {{number}}",
+    "change": "Change this answer: {{question}}",
+    "enough": "Thanks, that's all I need",
+    "planning": "I'm planning it now. It then waits for you at the top."
+  },
+  "ways": {
+    "title": "Where a new signal goes",
+    "lead": "Sieve reads it, looks at the tickets, the code and what was agreed, and asks:",
+    "known": {
+      "ask": "Do we know it already?",
+      "then": "Sieve adds it to that ticket, or puts it away and says why",
+      "end": "Nothing to do"
+    },
+    "broken": {
+      "ask": "Does it break something agreed?",
+      "then": "Sieve tries it and sees it happen, Doodle plans the fix",
+      "end": "Goes to <bolt>Bolt</bolt>"
+    },
+    "small": {
+      "ask": "Is it small, with one obvious answer?",
+      "then": "Doodle plans it",
+      "end": "Waits for your tap"
+    },
+    "open": {
+      "ask": "Are there two good answers?",
+      "then": "Sieve writes down the question",
+      "end": "Explore with Doodle"
+    },
+    "unsure": "Not sure? Then it takes the lower one, so you decide."
   }
 }

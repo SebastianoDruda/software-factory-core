@@ -65,8 +65,8 @@ show in its place before launch.
 ## Sorting
 
 [**Sieve**](sieve.md), the sorter, makes [tickets](sieve.md) of the signals
-when the team presses **Go through them**, never on its own
-([decision 0052](../../decisions/0052-sieve-goes-through-them-when-asked.md)).
+by itself, ten minutes after the last new one, or on **Start now**
+([by itself](sieve-by-itself.md)).
 A signal also carries the **version** it was seen on, where its source knows
 it; without one it is empty (a persona test records the newest release in the
 code it ran on). A rule in code also says where a signal already
@@ -85,7 +85,7 @@ beside it.
   it, and the row then shows its column.
 - **Explore:** added to the exploration the check found, or a new open one,
   through Explorations' `ideas` plug.
-- **Dismiss.**
+- **Dismiss:** asks why.
 
 Sprocket can also send a signal on, to the builder or to Doodle.
 

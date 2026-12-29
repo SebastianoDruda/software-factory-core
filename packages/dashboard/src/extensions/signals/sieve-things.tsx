@@ -7,16 +7,17 @@ import { useTranslation } from "react-i18next";
 import type { SignalRow } from "@/api/client";
 import type { SortGroup, SortingView } from "@/api/schemas/signals";
 
-import { ByItselfLine } from "./by-itself";
 import { Finished } from "./finished";
 import { GroupIcon } from "./group-icon";
 import { withGone } from "./leaving";
+import { isPlanned } from "./way-out";
 import { aroundOf } from "./row-around";
 import { LeavingRow, useLeaving } from "./thing-leaving";
 import { ThingRow } from "./thing-row";
 import { onlyFrom, topicsOf } from "./thing-groups";
+import { PlannedSection, WithBoltList } from "./waiting-lists";
 import { TicketGroup } from "./ticket-group";
-import { arrangeWith } from "./use-arrange";
+import { type Arrange, arrangeWith } from "./use-arrange";
 import { cardOf, type Handed } from "./use-handed";
 
 type Props = Readonly<{
@@ -44,6 +45,26 @@ function useShown(sorting: SortingView, handed: readonly Handed[]) {
   };
 }
 
+// The tickets with a plan or a question of Doodle's, and the others.
+const splitPlanned = (groups: SortGroup[]) =>
+  [
+    groups.filter((one) => isPlanned(one)),
+    groups.filter((one) => !isPlanned(one)),
+  ] as const;
+
+// One given to Bolt: taken back while that is still possible.
+function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
+  const card = cardOf(sorting.done, group);
+  const at = card?.takeBack ? card.at : undefined;
+  return {
+    takeBack: at
+      ? () => {
+          void arrange.takeBack(at);
+        }
+      : null,
+  };
+}
+
 export function Things(props: Props) {
   const { sorting, byId, handed, source, asked, onShown, onSaid } = props;
   const t = useTranslation().t;
@@ -58,18 +79,8 @@ export function Things(props: Props) {
   const arrange = arrangeWith(onSaid);
   const doing = (id: string) =>
     sorting.working.find((one) => one.id === id)?.did ?? null;
-  const withBolt = (group: SortGroup) => {
-    if (!given.has(group.id)) return undefined;
-    const card = cardOf(sorting.done, group);
-    const at = card?.takeBack ? card.at : undefined;
-    return {
-      takeBack: at
-        ? () => {
-            void arrange.takeBack(at);
-          }
-        : null,
-    };
-  };
+  const withBolt = (group: SortGroup) =>
+    given.has(group.id) ? boltHas(sorting, group, arrange) : undefined;
   const row = (group: SortGroup, list: SortGroup[]) =>
     gone.has(group.id) ? (
       <LeavingRow key={group.id} group={group} />
@@ -82,18 +93,20 @@ export function Things(props: Props) {
         around={aroundOf({ group, list, arrange })}
         asked={asked === group.id}
         withBolt={withBolt(group)}
-        note={
-          withBolt(group) ? undefined : (
-            <ByItselfLine group={group} byItself={sorting.byItself} />
-          )
-        }
         onShown={onShown}
         onSaid={onSaid}
       />
     );
+  const [planned, others] = splitPlanned(onlyFrom(all, words, source));
   return (
     <>
-      {topicsOf(onlyFrom(all, words, source)).map((topic) => {
+      <PlannedSection
+        count={planned.filter((one) => !given.has(one.id)).length}
+      >
+        {planned.map((group) => row(group, planned))}
+      </PlannedSection>
+      <WithBoltList done={sorting.done} arrange={arrange} />
+      {topicsOf(others).map((topic) => {
         const name = topic.name ?? t("signals.sieve.notSorted");
         return (
           <TicketGroup

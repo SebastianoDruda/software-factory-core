@@ -12,7 +12,7 @@ one choice each, with the options considered and the reasons.
 <!-- Written from the records by `npx software-factory check-docs --write`. Numbered by card after 2026-12-24. -->
 
 - [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md) (partly superseded by 0052)
-- [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md)
+- [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md) (superseded by 1279)
 - [0053: Doodle follows up once Tinker is done: one question, or ready to hand off](0053-doodle-follows-up-once-tinker-is-done.md)
 - [0054: Unused prototype copies are taken away](0054-unused-prototype-copies-are-taken-away.md)
 - [0055: The factory makes and keeps a prototype setup for each product](0055-the-factory-keeps-a-prototype-setup.md)
@@ -87,7 +87,7 @@ one choice each, with the options considered and the reasons.
 - [1000: Five stages in the sidebar, and kobolds that do the preparing](1000-five-stages-and-parcel.md)
 - [1006: The usage log is on by default, while only test users use Kobble](1006-the-usage-log-is-on-by-default.md)
 - [1023: A line an agent reads stays only when it passes one test](1023-a-line-stays-only-when-it-passes-the-test.md)
-- [1025: Nothing leaves Signals without a person](1025-nothing-leaves-signals-without-a-person.md)
+- [1025: Nothing leaves Signals without a person](1025-nothing-leaves-signals-without-a-person.md) (partly superseded by 1279)
 - [1028: One shared memory, written while people talk](1028-one-shared-memory.md)
 - [1041: Try it's word decides whether a card merges](1041-try-its-word-decides-a-merge.md)
 - [1053: Merging does not hold up the factory: checks side by side, tested once, tested together](1053-merging-does-not-hold-up-the-factory.md)
@@ -97,7 +97,7 @@ one choice each, with the options considered and the reasons.
 - [1106: The pages a change concerns are those that name its files](1106-pages-that-name-what-changed.md)
 - [1125: An exploration is a short talk: one question at a time, the rest when asked](1125-an-exploration-is-a-short-talk.md) (Expert parts superseded by 1177)
 - [1131: Sieve says what it would do on a ticket that can be handed off](1131-sieve-says-what-it-would-do.md)
-- [1132: A ticket is simple, and Sieve tries nothing out by itself](1132-a-ticket-is-simple.md)
+- [1132: A ticket is simple, and Sieve tries nothing out by itself](1132-a-ticket-is-simple.md) (partly superseded by 1279)
 - [1133: What breaks only in a built page is found on the card, not before the release](1133-try-it-tries-the-built-page.md)
 - [1149: A hand-off is one card in the chat that changes](1149-a-hand-off-is-a-card-that-changes.md)
 - [1163: Tests run where they find something, on the cores that are free](1163-tests-run-where-they-find-something.md)
@@ -111,3 +111,4 @@ one choice each, with the options considered and the reasons.
 - [1251: All tests run once, in the merge line](1251-all-tests-run-once-in-the-merge-line.md)
 - [1266: Kobble finds what a product reads, and checks it when that changes](1266-kobble-finds-what-a-product-reads.md)
 - [1268: The owner's own browser needs no letting in](1268-the-owners-own-browser-needs-no-letting-in.md)
+- [1279: Signals sort themselves, and Doodle plans clear bugs and small wishes](1279-signals-sort-themselves.md)
