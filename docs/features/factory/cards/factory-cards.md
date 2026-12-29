@@ -14,19 +14,19 @@ the column heads.
 The type is a small coloured icon; its name shows on hover. The column names the
 stage, so a plain card says nothing else.
 
-| When                                | The card also shows                                                                             |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------- |
-| In Building                         | a [status sign](building-status.md) at the top right                                            |
-| Started, in To do or Building       | [on which computer](building-status.md#on-the-card)                                             |
-| This computer builds it             | a blue edge and Bolt, saying what he does now                                                   |
-| Mimic tries it                      | **Mimic is trying it**                                                                          |
-| It is paused                        | why, and when it carries on                                                                     |
-| In Review                           | Mimic's word, what was not tried and often a small **Merge** ([Review](card-page.md#in-review)) |
-| In Done, with lines not tried       | how many                                                                                        |
-| Its pull request clashes, in Review | **Clashes with main** with **Resolve** and **Merge**, and a red border                          |
-| It is being merged                  | where the [merge](../merging.md) is                                                             |
-| You answered its question           | "Your answer is with Bolt: …" (not in Review)                                                   |
-| In To do, waiting for other cards   | "Waits for #883"                                                                                |
+| When                                | The card also shows                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| In Building                         | a [status sign](building-status.md) at the top right                                           |
+| Started, in To do or Building       | [on which computer](building-status.md#on-the-card)                                            |
+| This computer builds it             | a blue edge and Bolt, saying what he does now                                                  |
+| Mimic tries it                      | **Mimic is trying it**                                                                         |
+| It is paused                        | why, and when it carries on                                                                    |
+| In Review                           | Mimic's word, what doesn't work and often a small **Merge** ([Review](card-page.md#in-review)) |
+| In Done, with lines not working     | how many, by result                                                                            |
+| Its pull request clashes, in Review | **Clashes with main** with **Resolve** and **Merge**, and a red border                         |
+| It is being merged                  | where the [merge](../merging.md) is                                                            |
+| You answered its question           | "Your answer is with Bolt: …" (not in Review)                                                  |
+| In To do, waiting for other cards   | "Waits for #883"                                                                               |
 
 When there is no sign of a build, the same corner can say **Clash**, **Hint
 sent**, **Waiting** (for the new Kobble) or **Not finished** (its hand-off

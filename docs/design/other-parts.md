@@ -16,6 +16,8 @@ that have neither.
 | `packages/dashboard/src/components/ai-elements/prompt-input.tsx`    | the box a person writes to a kobold in             |
 | `packages/dashboard/src/components/ai-elements/choices.tsx`         | the answers to tap under a kobold's question       |
 | `packages/dashboard/src/components/ai-elements/choices-several.tsx` | what is ticked, under answers where several may be |
+| `packages/dashboard/src/components/ai-elements/choices-own.tsx`     | their own idea, a field as the last answer         |
+| `packages/dashboard/src/components/ai-elements/choices-row.tsx`     | the frame, number and tick of an answer's row      |
 | `packages/dashboard/src/components/ai-elements/choice-icons.tsx`    | the small pictures an answer may have              |
 | `packages/dashboard/src/components/ai-elements/confirmation.tsx`    | a statement to confirm with a yes or a change      |
 | `packages/dashboard/src/components/chat-send.tsx`                   | the round send arrow of every chat                 |

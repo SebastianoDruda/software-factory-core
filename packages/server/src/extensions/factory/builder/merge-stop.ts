@@ -28,7 +28,10 @@ function haltOf(walked: Stopped, job: HaltView["job"]): HaltView {
       : halt("cant", job, walked.text);
   const { step, report } = walked;
   if (report.startsWith(INSTALL_REPORT)) return halt("install", job, report);
-  return halt(step.id === "checks" ? "tests" : "cant", job, report);
+  // A mend ends at its fix when Bolt changed nothing, or at its quick check
+  // (merge-mend.ts): the tests are what is still red.
+  const tests = ["checks", "fix-checks", "quick-check"].includes(step.id);
+  return halt(tests ? "tests" : "cant", job, report);
 }
 
 export const jobOf = (job: MergeJob): HaltView["job"] =>

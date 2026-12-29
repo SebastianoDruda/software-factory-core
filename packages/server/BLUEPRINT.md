@@ -21,9 +21,8 @@
   prototype and a trial copy it starts reach only this computer and the AI (a
   trial copy also services set up for trying), and a prototype gets none of the
   owner's keys but the AI's.
-- **Checks:** the core's `npm run verify` at the top of the repository,
-  with `npm run check:borders:server` (dependency-cruiser, its rules in
-  `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.
+- **Checks:** the core's `npm run verify` at the top, with `npm run check:borders:server` (dependency-cruiser, its rules in
+  `.dependency-cruiser.cjs`) and `test/record-owners.test.ts`.
 
 ## What must always work
 
@@ -35,7 +34,8 @@
 - Exploration boards keep what people and Doodle add (`test/explorations.test.ts`), and a To
   do card is built on its branch, checked and waits in Review
   (`test/builder.test.ts`).
-- A reviewed card is merged into main (`test/merge-job.test.ts`).
+- A reviewed card is merged into main, a red one mended beside
+  (`test/merge-job.test.ts`, `test/merge-red.test.ts`).
 - A new project gets through setup, and upgrades work (`test/setup-coach.test.ts`,
   `test/upgrade.test.ts`).
 - Kobble serves a project's page and records, also to other apps over the app

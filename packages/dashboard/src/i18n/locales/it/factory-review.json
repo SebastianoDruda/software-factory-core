@@ -1,0 +1,28 @@
+{
+  "title": "Il verdetto di Mimic",
+  "works": "Funziona",
+  "needsYou": "Serve una persona",
+  "brokenShort": "Non funziona",
+  "count": {
+    "failed_one": "{{count}} non riuscito",
+    "failed_other": "{{count}} non riusciti",
+    "failed_many": "{{count}} non riusciti",
+    "partly_one": "{{count}} provato in parte",
+    "partly_other": "{{count}} provati in parte",
+    "partly_many": "{{count}} provati in parte",
+    "untried_one": "{{count}} non provato",
+    "untried_other": "{{count}} non provati",
+    "untried_many": "{{count}} non provati"
+  },
+  "allTried_one": "{{count}} di {{count}} provato",
+  "allTried_other": "Tutti e {{count}} provati",
+  "allTried_many": "Tutti e {{count}} provati",
+  "yours": "Pronta: tocca a te",
+  "group": {
+    "failed": "Non riuscito",
+    "partly": "Provato in parte",
+    "untried": "Non provato",
+    "works": "Funziona"
+  },
+  "page": "La pagina di Mimic"
+}

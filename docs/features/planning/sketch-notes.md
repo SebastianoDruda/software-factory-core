@@ -19,8 +19,7 @@ parts that covers no words or other tag; with none, it is only Doodle's face,
 and with no room for that either, the line stands alone. The line is
 drawn once when a sketch appears or changes (at once with reduced motion).
 Doodle's words about a screen (the drawing's `note`) stand below it; a flow or
-a diagram keeps its words inside. Doodle's face in the card's bar hides the
-lines, tags and words and brings them back; one with none has no face.
+a diagram keeps its words inside. The notes are always shown.
 The board draws them into its frame from the page, and the hand-off's picture
 runs the same functions (`drawing-notes.ts` in the core); the picture's tags
 are in English, as the card is.

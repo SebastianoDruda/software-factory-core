@@ -23,6 +23,8 @@
   on the same card and its folder, and when does a card end without one?
 - [Merging](merging.md): when does a card's work go into main: on **Merge**, or
   by itself once Mimic says it works, and what happens when it clashes?
+- [A red card](red-cards.md): what happens to a card whose tests are red in the
+  merge line?
 - [Cards tested together](merging-together.md): what happens when several cards
   wait to be merged at once?
 - [When GitHub hiccups](github-hiccups.md): what does Bolt do when GitHub

@@ -127,7 +127,6 @@ function Example({ name, html }: Readonly<{ name: string; html: string }>) {
         new: t("sketch.notes.new", { label: "{label}" }),
         here: t("sketch.notes.here", { label: "{label}" }),
         open: t("sketch.notes.open", { label: "{label}" }),
-        hidden: false,
       },
     },
   );

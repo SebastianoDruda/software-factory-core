@@ -5,10 +5,15 @@ import { describe, it } from "node:test";
 
 import { readQuestion } from "../src/extensions/factory/builder/ask.ts";
 import {
+  forGitHub,
   provenOf,
   someProven,
   readPage,
 } from "../src/extensions/factory/builder/page.ts";
+import {
+  pageMark,
+  reviewedOf,
+} from "../src/extensions/factory/builder/review-note.ts";
 
 const PAGE = `# The sidebar is calm
 
@@ -37,10 +42,10 @@ describe("a card's page", () => {
     assert.equal(page.title, "The sidebar is calm");
     assert.match(page.intro, /^A kobold at work/);
     assert.deepEqual(
-      page.lines.map(({ ok, text }) => [ok, text]),
+      page.lines.map(({ result, text }) => [result, text]),
       [
-        [true, "The dot shows"],
-        [false, "It also works on a phone"],
+        ["works", "The dot shows"],
+        ["untried", "It also works on a phone"],
       ],
     );
     assert.equal(
@@ -53,7 +58,9 @@ describe("a card's page", () => {
   it("says how much is open, and nothing at all without ticks", () => {
     assert.deepEqual(provenOf(readPage(PAGE)), {
       total: 2,
-      open: ["It also works on a phone"],
+      failed: [],
+      partly: [],
+      untried: ["It also works on a phone"],
     });
     assert.equal(someProven(readPage(PAGE)), true);
     assert.equal(someProven(readPage("- [ ] Yes\n- [ ] Also")), false);
@@ -61,6 +68,43 @@ describe("a card's page", () => {
       assert.equal(provenOf(readPage(text)), null, text);
       assert.equal(someProven(readPage(text)), false, text);
     }
+  });
+
+  it("reads each of the four results", () => {
+    const page = readPage("- [x] A\n- [!] B\n- [~] C\n- [ ] D");
+    assert.deepEqual(provenOf(page), {
+      total: 4,
+      failed: ["B"],
+      partly: ["C"],
+      untried: ["D"],
+    });
+    assert.equal(someProven(readPage("- [!] B\n- [~] C")), false);
+  });
+
+  it("says Failed and Partly tried in words for GitHub", () => {
+    assert.equal(
+      forGitHub("- [x] A\n- [!] B\n- [~] C\n- [ ] D\n```\n- [!] E\n```"),
+      "- [x] A\n- **Failed:** B\n- **Partly tried:** C\n- [ ] D\n```\n- [!] E\n```",
+    );
+  });
+
+  it("keeps the results on a card's note, and reads an older note's", () => {
+    const page = readPage("- [x] A\n- [!] B\n- [~] C\n- [ ] D");
+    const kept = reviewedOf(pageMark({ page, word: "works" }));
+    assert.deepEqual(kept?.page.lines, page.lines);
+    const old = {
+      page: {
+        lines: [
+          { ok: true, text: "A" },
+          { ok: false, text: "B" },
+        ],
+      },
+    };
+    const mark = `<!-- software-factory:page ${encodeURIComponent(JSON.stringify(old))} -->`;
+    assert.deepEqual(
+      reviewedOf(mark)?.page.lines.map((line) => line.result),
+      ["works", "untried"],
+    );
   });
 });
 

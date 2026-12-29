@@ -23,7 +23,8 @@ A card merges by itself when all three are true:
 
 - **Auto-merge** is on. It is off until you switch it on.
 - Mimic said **Works**.
-- At least one line on [the card's page](cards/card-page.md) is ticked.
+- At least one line on [the card's page](cards/card-page.md) is marked as
+  working.
 
 Lines left open stop nothing. Any other card waits in Review for **Merge**,
 and says why.
@@ -45,8 +46,8 @@ with the newest main, it is merged at once. It stays in Review and says where it
 
 1. "Bringing in main".
 2. "Settling 2 files", when they clash: Bolt settles them.
-3. "Running all tests", and "Fixing the tests" while Bolt mends red ones, three
-   rounds at most.
+3. "Running all tests". Red: "Fixing the tests" while Bolt
+   [mends it](red-cards.md), three rounds at most.
 4. "Merging". The card is Done, and its note says what Bolt changed.
 
 Nothing is built again and Mimic does not try the card again.
@@ -70,17 +71,20 @@ A card that merges by itself joins the line once Mimic said it works. The
 build's **All tests** step then says "Not merged yet" and why, in the run's
 [history](factory-history.md).
 
-A red card on its own lets the cards behind it go first, once. Then Bolt fixes
-it, so nobody waits for that.
 The merge job is a run of its own, not a second
 try of the card.
 
-A merge needs no place in **Cards at once**, and runs while Bolt is switched
+A merge needs no place in **Cards at once** (mending a red card does), and runs while Bolt is switched
 off or waiting to restart. Kobble restarts only after it. A restart carries the
 line on, and another computer leaves the card alone. If Claude's usage limit is
 reached, the job waits and carries on by itself.
 
 While a card is being merged, **Ask for a change** and delete are refused.
+
+## A red card
+
+Bolt mends it beside the line, while the others are merged:
+[a red card](red-cards.md).
 
 ## Cards tested together
 
@@ -132,7 +136,8 @@ Backlog, to run the checks on main.
 | The **Merge** step of a build          | `builder/merge-step.ts`                            |
 | One merge job and its steps            | `builder/merge-run.ts`, `builder/merge-line.ts`    |
 | Why it stopped, and tried again        | `builder/merge-stop.ts`, `halt.ts`, `halt-note.ts` |
-| The line, kept in a file               | `builder/merge-queue.ts`                           |
+| Walking a merge job's steps            | `builder/merge-walk.ts`                            |
+| The line, kept in a file               | `builder/merge-queue.ts`, `builder/merge-jobs.ts`  |
 | Sprocket's `merge_card` and the others | `support-board-buttons.ts`                         |
 
 - The server refuses a **Needs you** or **Broken** card without `anyway`, so

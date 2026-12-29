@@ -112,3 +112,4 @@ one choice each, with the options considered and the reasons.
 - [1266: Kobble finds what a product reads, and checks it when that changes](1266-kobble-finds-what-a-product-reads.md)
 - [1268: The owner's own browser needs no letting in](1268-the-owners-own-browser-needs-no-letting-in.md)
 - [1279: Signals sort themselves, and Doodle plans clear bugs and small wishes](1279-signals-sort-themselves.md)
+- [1293: A red card is mended beside the merge line](1293-a-red-card-is-mended-beside-the-line.md)

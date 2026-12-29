@@ -101,8 +101,9 @@ export function explorationEvents(
 
 type Ask = NonNullable<Conversation["messages"][number]["ask"]>;
 
-// A quick question of Doodle's answered: what was picked, or the person's
-// own words instead (their words are their own message).
+// A quick question of Doodle's answered: what was picked, and whether the
+// person's own words were part of it or all of it (the words themselves are
+// their own message).
 export function askAnsweredEvent(
   ask: Ask,
   answer: NonNullable<Ask["answered"]>,
@@ -111,8 +112,17 @@ export function askAnsweredEvent(
     event: "ask-answered",
     ask: ask.id,
     kind: ask.kind,
-    ...("picked" in answer ? { picked: answer.picked } : answer),
+    ...answerFields(answer),
   };
+}
+
+function answerFields(answer: NonNullable<Ask["answered"]>) {
+  if ("picked" in answer)
+    return {
+      picked: answer.picked,
+      ...(answer.words ? { ownWords: true } : {}),
+    };
+  return "own" in answer ? { own: true } : answer;
 }
 
 // The team's house rules: each one proposed, confirmed or turned down.

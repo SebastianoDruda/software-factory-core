@@ -18,12 +18,19 @@ import { withRoom } from "./disk-pause.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { installIfStale } from "./install.ts";
 import { installReport, installStop } from "./install-stop.ts";
+import {
+  checksOfParts,
+  type Part,
+  type Red,
+  whatFailed,
+} from "./failed-only.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
 import { notKept, timedCodeHost } from "./step-parts.ts";
 import { onNewestMain } from "./newest-main.ts";
 import { lintBroke, quickChecks } from "./quick-checks.ts";
 import { realShell } from "../../../checks/shell.ts";
+import { runChecks } from "./run-checks.ts";
 import { type Outcome, outcomeOf } from "./walk.ts";
 
 // Bolt's turns within this step: the newest main clashes, a check got heavier.
@@ -42,6 +49,10 @@ export class ChecksStep {
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
+  // What failed, the last time all tests were red here.
+  red: Red | null = null;
+  // What failed before a card was mended: its quick check runs that again.
+  mended: Part[] | null = null;
   // The code the checks passed on, among what the card's run keeps.
   private readonly keeping: Keeping;
 
@@ -132,10 +143,29 @@ export class ChecksStep {
     }
     if (weight.heavier) return await this.lighter(copy, weight.heavier, quick);
     this.earlier = only ? undefined : redOf(outcome);
-    if (!outcome.passed) return { kind: "fail", report: outcome.report };
+    if (!outcome.passed)
+      return {
+        kind: "fail",
+        report: only ? outcome.report : await this.named(copy, outcome),
+      };
     const code = await codeOf(copy);
     this.keeping.set(only ? { quick: code } : { tested: code });
     return { kind: "pass" };
+  }
+
+  // The report of all tests, with what failed said first: the run's history
+  // keeps its first lines.
+  private async named(copy: string, outcome: CheckOutcome): Promise<string> {
+    const { available, shell } = this.tools;
+    const failed = await whatFailed(
+      { copy, available, runIn: (at, own) => runChecks(at, own, shell) },
+      outcome.results ?? [],
+    );
+    const report = [failed.what.join("\n"), outcome.report]
+      .filter(Boolean)
+      .join("\n\n");
+    this.red = { ...failed, report };
+    return report;
   }
 
   // What passed on this code already, in words.
@@ -149,11 +179,19 @@ export class ChecksStep {
   // merge has no merge line, so nothing would run them all later.
   private async near(copy: string, base: string) {
     const { available, codeHost, onActivity } = this.tools;
-    const only = codeHost.merge
-      ? quickChecks(copy, available, await changedFiles(copy, base), onActivity)
+    const near = codeHost.merge
+      ? quickChecks(
+          copy,
+          available,
+          await changedFiles(copy, base),
+          onActivity,
+          this.mended !== null,
+        )
       : null;
-    if (!only) onActivity("Running all tests now, before it is tried");
-    return only;
+    if (!near) onActivity("Running all tests now, before it is tried");
+    return near && this.mended
+      ? [...checksOfParts(copy, available, this.mended), ...near]
+      : near;
   }
 
   // What the checks cost, kept; what Bolt is told when this card made one

@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 
+import { provenSchema } from "./proven.ts";
 import { haltSchema } from "./halt.ts";
 import { buildSignSchema } from "./build-sign.ts";
 import { STAGES } from "../../../../server/src/api.ts";
@@ -49,6 +50,7 @@ export const mergingSchema = z.object({
   after: z.number().optional(),
   with: z.array(z.number()).optional(),
   redWith: z.array(z.number()).optional(),
+  queued: z.boolean().optional(),
   resolve: z.boolean(),
 });
 
@@ -79,10 +81,7 @@ export const cardViewSchema = z.object({
   waitsForHold: z.boolean().optional(),
   // Waiting in To do to be let in.
   planned: z.boolean().optional(),
-  proven: z
-    .object({ total: z.number(), open: z.array(z.string()) })
-    .nullable()
-    .optional(),
+  proven: provenSchema.nullable().optional(),
   verdict: z
     .object({
       word: z.enum(["works", "broken", "needs you"]),

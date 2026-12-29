@@ -12,14 +12,17 @@ right after, as the [quick check](../build-line.md#quick-check):
 
 - `software-factory verify --near` picks the test files that import a changed
   file (also through a file that passes it on, for what they use), else those one import
-  further, those that name a changed file or its folder by its path, in other
-  products too, and the changed tests. It runs them with each product's `testFile`
+  further, those that name a changed file or its folder by its path or, for a text
+  (`.md`, `.txt`, `.html`), the end of its path (the folder and the file's name), in other products too, and the changed tests. It runs them with each product's `testFile`
   command (or its package's `test` script), then the types, and lint and
   format of the changed files alone: linting a whole project takes minutes.
   Lint of single files works with ESLint, or with a `lint:files` script in
   the package; with another linter the whole product is linted. Named files
   run instead of the picked ones, which is the way for a product whose imports
   cannot be followed.
+- Whatever changed, every product's
+  [small checks of the whole project](checks-that-ran.md#small-checks-of-the-whole-project)
+  run too.
 - `software-factory verify --long` runs every check apart, for when Bolt has a
   reason to: it is not cut off after ten minutes, and the same command again
   gives the result.

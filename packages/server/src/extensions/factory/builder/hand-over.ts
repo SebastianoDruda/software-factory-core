@@ -21,6 +21,7 @@ import type { BoardCard } from "./decide.ts";
 import { codeOf } from "./kept.ts";
 import { uncheckedReason } from "./no-checks.ts";
 import { pageText } from "./page-file.ts";
+import { forGitHub } from "./page.ts";
 import { linkRepositoryFiles, type Note } from "./protocol.ts";
 import { type During, notKept } from "./step-parts.ts";
 import { openOrUpdate } from "./pull-requests.ts";
@@ -112,7 +113,7 @@ export async function openPullRequest(
       tools.say(
         [
           "Nothing to change: the builder made no change for this card, so there is no pull request.",
-          pageText(copy, card.number),
+          forGitHub(pageText(copy, card.number)),
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -142,7 +143,7 @@ export async function openPullRequest(
     publishBranch(copy, card, call),
   );
   if (refused !== null) return { kind: "fail", report: refused };
-  const page = await linkedPage(copy, card.number, codeHost);
+  const page = forGitHub(await linkedPage(copy, card.number, codeHost));
   // A card says "every check passes" only when checks ran.
   const none = uncheckedReason(copy, tools.available, changed);
   const closing = { left: tools.left(), was: leftOf(card.thread) };

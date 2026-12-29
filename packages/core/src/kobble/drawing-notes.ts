@@ -44,7 +44,6 @@ export type NoteOptions = {
   elapsed: number;
   // Finished at once, with nothing drawn step by step (a picture).
   still?: boolean;
-  hidden?: boolean;
   color: string;
   face: string;
 };
@@ -251,7 +250,6 @@ function addTag(
 // Draws the notes over the sketch, taking away those drawn before.
 export function drawNotes(doc: NoteDocument, options: NoteOptions): void {
   doc.querySelector("doodle-notes")?.remove();
-  if (options.hidden) return;
   const body = doc.body.getBoundingClientRect();
   const page = { width: body.right, height: body.bottom };
   const notes = markedParts(doc, page);
@@ -276,7 +274,7 @@ export function drawNotes(doc: NoteDocument, options: NoteOptions): void {
 // The same notes for a picture, finished, as a script of its own document.
 export function notesScript(
   // In a frame the page cannot reach into: the team's words, kept moving.
-  frame?: { words: NoteOptions["words"]; hidden: boolean },
+  frame?: { words: NoteOptions["words"] },
 ): string {
   const functions = [
     seeded,
@@ -298,7 +296,6 @@ export function notesScript(
       here: "Look here: {label}",
       open: "? {label}",
     },
-    hidden: frame?.hidden ?? false,
     elapsed: 0,
     still: true,
     color: DOODLE_COLOR,

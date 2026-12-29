@@ -1,6 +1,7 @@
-// How a question is answered (decisions 0029, 0110): a tap, checked and shown
-// on the board too, or the team's own words, which fold it once Doodle asks
-// another or says they answered it (asks.ts).
+// How a question is answered (decisions 0029, 0110): a tap, with the person's
+// own words under the answers if they wrote some, checked and shown on the
+// board too; or words in the chat's box, which fold it once Doodle replies
+// (asks.ts).
 
 import { type Ask, isQuestion, type KobbleStore } from "@software-factory/core";
 
@@ -62,41 +63,50 @@ export function answerAsk(
   id: string,
   picked: string[],
   change = false,
+  words = "",
 ): void {
   const all = messagesOf(on.talk).flatMap((one) => (one.ask ? [one.ask] : []));
   const ask = all.find((one) => one.id === id);
   if (!ask) throw new Refused("There is no such question in this chat.");
   if (ask.answered && !(change && all.findLast(isQuestion)?.id === id))
     throw new Refused("This question was answered already.");
-  checkPicked(ask, picked);
-  if (ask.kind === "answers" && ask.shows) {
+  checkPicked(ask, picked, words);
+  if (ask.kind === "answers" && ask.shows && picked.length > 0) {
     const board = on.store.board(on.exploration);
     on.store.saveBoard(on.exploration, tapped(board, ask, picked[0] as string));
   }
-  answered(on, (one) => one.id === id, { picked }, ask.answered !== undefined);
+  answered(
+    on,
+    (one) => one.id === id,
+    { picked, ...(words ? { words } : {}) },
+    ask.answered !== undefined,
+  );
 }
 
-function checkPicked(ask: Ask, picked: string[]): void {
+function checkPicked(ask: Ask, picked: string[], words: string): void {
   if (ask.kind === "sketch")
     throw new Refused("This is answered in the sketch, with Send.");
   if (ask.kind !== "answers") {
-    if (picked.length !== 1 || picked[0] !== "yes")
+    if (words || picked.length !== 1 || picked[0] !== "yes")
       throw new Refused("This is answered with yes.");
     return;
   }
   const labels = new Set(ask.chips.map((chip) => chip.label));
-  if (picked.length === 0 || picked.some((one) => !labels.has(one)))
+  if (picked.some((one) => !labels.has(one)) || (!words && picked.length === 0))
     throw new Refused("Pick one of the answers given.");
-  if (!ask.several && picked.length > 1) throw new Refused("Pick one answer.");
+  if (!ask.several && picked.length + (words ? 1 : 0) > 1)
+    throw new Refused("Pick one answer.");
 }
 
-// Every open question folds as answered in their own words, and what showed
-// it on the board waits no more. `which` narrows it.
+// Every open question folds as answered in their own words (`words`: what
+// they wrote in the chat), and what showed it on the board waits no more.
+// `which` narrows it.
 export function answeredInOwnWords(
   on: Chat,
   which: (ask: Ask) => boolean = () => true,
+  words = "",
 ): void {
-  answered(on, which, { own: true });
+  answered(on, which, { own: true, ...(words ? { words } : {}) });
 }
 
 function answered(
@@ -113,7 +123,7 @@ function answered(
       (one) => one.ask?.id === ask.id,
       (one) => ({ ...one, ask: { ...ask, answered: answer } as Ask }),
     );
-    if ("own" in answer && isQuestion(ask) && ask.shows)
+    if (inWords(answer) && isQuestion(ask) && ask.shows)
       on.store.saveBoard(
         on.exploration,
         settledInWords(on.store.board(on.exploration), ask),
@@ -128,8 +138,17 @@ function answered(
           ? { state: "left" }
           : {
               state: "settled",
-              how: "own" in answer ? OWN_WORDS : answer.picked.join(", "),
+              how:
+                "own" in answer
+                  ? OWN_WORDS
+                  : [...answer.picked, answer.words ?? ""]
+                      .filter(Boolean)
+                      .join(", "),
             },
       );
   }
 }
+
+// Whether nothing was tapped: only their own words answered it.
+const inWords = (answer: NonNullable<Ask["answered"]>) =>
+  "own" in answer || ("picked" in answer && answer.picked.length === 0);

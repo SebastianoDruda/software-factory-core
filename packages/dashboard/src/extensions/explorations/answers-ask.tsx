@@ -5,10 +5,10 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post } from "@/api/client";
 import { ChoiceIconOf } from "@/components/ai-elements/choice-icons";
 import { ChatStatus } from "@/components/ai-elements/chat";
-import { ANSWER, Choices, NUMBER } from "@/components/ai-elements/choices";
+import { Choices } from "@/components/ai-elements/choices";
+import { ANSWER, NUMBER } from "@/components/ai-elements/choices-row";
 import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
 import { memberOf } from "@/lib/kobolds";
@@ -27,24 +27,6 @@ type Answers = Extract<Ask, { kind: "answers" }>;
 
 const bolt = memberOf("builder");
 
-// "None of these": their own words, sent as a message.
-function useOwnWords(
-  id: string,
-  setSent: (sent: string[] | null) => void,
-  setFailed: (problem: string | null) => void,
-) {
-  return (text: string) => {
-    setFailed(null);
-    setSent([]);
-    post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
-      (error: unknown) => {
-        setSent(null);
-        setFailed(messageOf(error));
-      },
-    );
-  };
-}
-
 export function AnswersAsk({
   id,
   ask,
@@ -58,12 +40,10 @@ export function AnswersAsk({
   looking: Looking | null;
   last: boolean;
 }>) {
-  const { sent, problem, answer, setSent } = useAnswer(id, ask);
-  const [failed, setFailed] = useState<string | null>(null);
+  const { sent, sentOwn, problem, answer } = useAnswer(id, ask);
   const [changing, setChanging] = useState(false);
   const heard = useHeardInCall();
   const labels = ask.chips.map((chip) => chip.label);
-  const own = useOwnWords(id, setSent, setFailed);
   if (ask.answered && !changing)
     return (
       <Answered
@@ -94,17 +74,20 @@ export function AnswersAsk({
             : heardChoices(heard, labels, ask.several === true)
         }
         sent={sent}
+        sentOwn={sentOwn}
         choices={ask.chips.map((chip) => ({
           label: chip.label,
           line: chip.line,
           icon: chip.icon ? <ChoiceIconOf icon={chip.icon} /> : undefined,
           recommended: chip.label === ask.recommended,
         }))}
-        onAnswer={(picked) => {
-          answer(picked, pickedWords(ask, picked), changing);
+        onAnswer={(picked, words) => {
+          answer(picked, pickedWords(ask, picked, words), {
+            change: changing,
+            own: words,
+          });
         }}
-        onOwnWords={own}
-        noOwnRow
+        own
       />
       {sent === null && (
         <Under
@@ -112,12 +95,12 @@ export function AnswersAsk({
           ask={ask}
           looking={looking}
           answer={(picked, text, toBolt) => {
-            answer(picked, text, changing, toBolt);
+            answer(picked, text, { change: changing, toBolt });
           }}
         />
       )}
       <ExpertOn note={ask.note} looking={looking} />
-      <After busy={sent !== null && !working} problem={problem ?? failed} />
+      <After busy={sent !== null && !working} problem={problem} />
     </div>
   );
 }
@@ -215,7 +198,7 @@ function Question({ ask }: Readonly<{ ask: Answers }>) {
 }
 
 // Answered: the question stays readable, what was picked is green with a
-// tick, the others are gone.
+// tick, their own words one more row like it, the others are gone.
 function Answered({
   ask,
   last,
@@ -225,25 +208,24 @@ function Answered({
   // Ways are taken off once one is picked: there is nothing to go back to.
   const toBolt = ask.answered !== undefined && "bolt" in ask.answered;
   const changes = last && !toBolt && (ask.shows?.length ?? 0) <= 1;
-  let picked =
-    ask.answered && "picked" in ask.answered ? ask.answered.picked : [];
-  if (toBolt) picked = [t("expert.letBolt")];
+  const { picked, inChat } = shownAnswer(ask, t("expert.letBolt"));
   return (
     <div className="grid max-w-[440px] gap-[7px]">
       {ask.expert && <ExpertAsked note={ask.expert} />}
       <Question ask={ask} />
       {picked.map((label, at) => (
         <div
-          key={label}
+          // The same words may be a label and what they wrote.
+          key={`${String(at)} ${label}`}
           className={cn(ANSWER, "border-[#b9e4da] bg-[#e3f5ee]")}
         >
           <span className={cn(NUMBER, "bg-success text-white")}>
             <Check aria-hidden className="size-3.5" />
           </span>
-          <strong className="min-w-0 text-[13.5px] font-semibold break-words">
+          <strong className="min-w-0 text-[13.5px] font-semibold break-words whitespace-pre-wrap">
             {label}
           </strong>
-          {changes && at === 0 && (
+          {changes && !inChat && at === 0 && (
             <button
               type="button"
               className="ml-auto min-h-8 flex-none text-[13px] font-medium text-[#0b7a6d]"
@@ -254,7 +236,19 @@ function Answered({
           )}
         </div>
       ))}
-      {picked.length === 0 && <FoldedLine />}
+      {(inChat || picked.length === 0) && <FoldedLine />}
     </div>
   );
+}
+
+// The rows of an answered question, and whether they answered in the chat.
+function shownAnswer(ask: Answers, bolt: string) {
+  const answered = ask.answered;
+  if (!answered) return { picked: [], inChat: false };
+  if ("bolt" in answered) return { picked: [bolt], inChat: false };
+  const picked = "picked" in answered ? answered.picked : [];
+  return {
+    picked: answered.words ? [...picked, answered.words] : picked,
+    inChat: "own" in answered,
+  };
 }

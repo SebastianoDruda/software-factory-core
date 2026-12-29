@@ -158,11 +158,15 @@ store.put("cards", {
 });
 
 // Cards in Review, each with the page whoever tried it wrote: one with a
-// single line open of ten, one with three of six (long words that wrap), one
+// single line open of ten, one with every result among six lines (long words that wrap), one
 // with everything proven, one with nothing ticked, one that needs a person,
 // and one that is broken.
-const line = (ok: boolean, text: string, body = ""): PageLine => ({
-  ok,
+const line = (
+  result: PageLine["result"],
+  text: string,
+  body = "",
+): PageLine => ({
+  result,
   text,
   body,
 });
@@ -182,10 +186,13 @@ const reviewed: {
     intro: "The basket now shows when each product arrives, under its name.",
     lines: [
       ...Array.from({ length: 9 }, (_, at) =>
-        line(true, `Delivery promise ${String(at + 1)} shows in the basket.`),
+        line(
+          "works",
+          `Delivery promise ${String(at + 1)} shows in the basket.`,
+        ),
       ),
       line(
-        false,
+        "untried",
         "Picking another shipping option shows a different date.",
         "The demo page never reads the shipping options.\n\nOpen the basket, pick Express under Shipping, and read the date under each product.",
       ),
@@ -197,24 +204,24 @@ const reviewed: {
     title: "Let a shopper save a wish list that follows them to another device",
     intro: "A shopper can keep products for later with the heart button.",
     lines: [
-      line(true, "A shopper can add a product from the product page."),
+      line("works", "A shopper can add a product from the product page."),
       line(
-        false,
+        "failed",
         "The wish list is still there after signing in on another device, even when the shopper has been away for a month.",
-        "Needs two real devices and a month of waiting, so only the code was read.",
+        "Signing in on a second device showed an empty wish list.",
       ),
       line(
-        false,
+        "partly",
         "Removing a product on one device removes it on the other.",
         "The demo has one device only.",
       ),
-      line(true, "The wish list says how many products it holds."),
+      line("works", "The wish list says how many products it holds."),
       line(
-        false,
+        "untried",
         "A shopper who is not signed in is asked to sign in first.",
         "The demo has no sign-in. Sign out and press the heart on a product.",
       ),
-      line(true, "The wish list fits a phone's width."),
+      line("works", "The wish list fits a phone's width."),
     ],
     word: "needs you",
     say: "Look at the wish list on a second device: losing it would lose a shopper's saved products.",
@@ -223,7 +230,7 @@ const reviewed: {
     title: "Round prices to the cent",
     intro: "Prices always show two decimals.",
     lines: [
-      line(true, "A price of 4.999 shows as 5.00.", "Seen in the basket."),
+      line("works", "A price of 4.999 shows as 5.00.", "Seen in the basket."),
     ],
     word: "works",
   },
@@ -238,9 +245,9 @@ const reviewed: {
     title: "Show the shop's picture on a shared link",
     intro: "The shop page names its picture, so chats can show it.",
     lines: [
-      line(true, "The shop page names its picture."),
+      line("works", "The shop page names its picture."),
       line(
-        false,
+        "untried",
         "The picture shows on the page a shared link opens.",
         "No link was shared for real here. Share the shop's link in a chat and look at its preview.",
       ),
@@ -251,9 +258,9 @@ const reviewed: {
     title: "Keep a basket after signing out",
     intro: "A shopper's basket is kept with their account.",
     lines: [
-      line(true, "A basket is still there after signing in again."),
+      line("works", "A basket is still there after signing in again."),
       line(
-        false,
+        "failed",
         "A second basket on another device is not lost.",
         "It is emptied: fill a basket on two devices and sign in on both.",
       ),
@@ -284,14 +291,14 @@ store.put("cards", {
             title: "The basket total is off by one cent",
             intro: "The total now adds up the rounded prices.",
             lines: [
-              line(true, "The total matches the lines in the basket."),
+              line("works", "The total matches the lines in the basket."),
               line(
-                false,
+                "failed",
                 "It also matches with a discount code.",
                 "The demo has no discount codes. Enter one in the basket and add up the lines.",
               ),
               line(
-                false,
+                "partly",
                 "It matches in other currencies.",
                 "The demo sells in one currency only.",
               ),
@@ -316,7 +323,7 @@ reviewed.forEach(({ title, intro, lines, word, say, browserOnly }, index) => {
     after: "",
     ...(browserOnly ? { browserOnly } : {}),
   };
-  const open = lines.filter((one) => !one.ok).length;
+  const open = lines.filter((one) => one.result !== "works").length;
   const note = [
     "Built, and every check passes.",
     open ? `${String(open)} of ${String(lines.length)} not proven.` : "",

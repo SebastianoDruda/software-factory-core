@@ -101,7 +101,8 @@ export function observeCheck(
       ? line.text.includes(about)
       : about.test(line.text),
   );
-  const ticked = lines.length > 0 && lines.every((line) => line.ok);
+  const ticked =
+    lines.length > 0 && lines.every((line) => line.result === "works");
   const screenshot =
     events.includes("browser_take_screenshot completed") &&
     existsSync(join(directory, SHOT)) &&

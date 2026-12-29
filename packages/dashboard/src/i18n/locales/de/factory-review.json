@@ -1,0 +1,24 @@
+{
+  "title": "Mimics Urteil",
+  "works": "Funktioniert",
+  "needsYou": "Braucht dich",
+  "brokenShort": "Kaputt",
+  "count": {
+    "failed_one": "{{count}} fehlgeschlagen",
+    "failed_other": "{{count}} fehlgeschlagen",
+    "partly_one": "{{count}} teilweise ausprobiert",
+    "partly_other": "{{count}} teilweise ausprobiert",
+    "untried_one": "{{count}} nicht ausprobiert",
+    "untried_other": "{{count}} nicht ausprobiert"
+  },
+  "allTried_one": "{{count}} von {{count}} ausprobiert",
+  "allTried_other": "Alle {{count}} ausprobiert",
+  "yours": "Bereit, schau es dir an",
+  "group": {
+    "failed": "Fehlgeschlagen",
+    "partly": "Teilweise ausprobiert",
+    "untried": "Nicht ausprobiert",
+    "works": "Funktioniert"
+  },
+  "page": "Mimics Seite"
+}

@@ -1,5 +1,6 @@
 // Reading a card's page. Kobble reads three things from an agent and nothing
-// else: the word a step ends with, the ticks (`- [x]`, `- [ ]`) on the page,
+// else: the word a step ends with, the marked lines on the page (`- [x]` works,
+// `- [!]` failed, `- [~]` partly tried, `- [ ]` not tried),
 // and a question asked with `ask` (ask.ts). The rest is shown as written and
 // never judged.
 
@@ -8,9 +9,17 @@ import type {
   Page,
   PageLine,
   Proven,
+  Result,
 } from "../../../page-view.ts";
 
-const TICK = /^[-*] \[([ xX])\] (.*)$/;
+const TICK = /^[-*] \[([ xX!~])\] (.*)$/;
+const RESULT_OF: Record<string, Result> = {
+  x: "works",
+  X: "works",
+  "!": "failed",
+  "~": "partly",
+  " ": "untried",
+};
 const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^# (.*)$/;
 // The factory's own note that the phone app was tried without a simulator.
@@ -40,7 +49,7 @@ const dedented = (line: string) => line.replace(/^ {1,4}|^\t/, "");
 
 const joined = (lines: string[]) => lines.join("\n").trim();
 
-type Found = { ok: boolean; text: string; body: string[] };
+type Found = { result: Result; text: string; body: string[] };
 
 // A line that is under the one before it: blank, or indented.
 const under = (line: string) => line.trim() === "" || /^\s/.test(line);
@@ -48,7 +57,11 @@ const under = (line: string) => line.trim() === "" || /^\s/.test(line);
 function tickOf({ line, fenced }: Part, open: Found | null): Found | null {
   const tick = fenced && !open ? null : TICK.exec(line);
   if (!tick) return null;
-  return { ok: tick[1] !== " ", text: (tick[2] ?? "").trim(), body: [] };
+  return {
+    result: RESULT_OF[tick[1] ?? ""] ?? "untried",
+    text: (tick[2] ?? "").trim(),
+    body: [],
+  };
 }
 
 // The lines with their ticks, and the text before and after them.
@@ -77,7 +90,7 @@ export function readPage(written: string): Page {
   const { intro, found, after } = sorted(written.replace(MARK, ""));
   const heading = intro.find((one) => !one.fenced && HEADING.test(one.line));
   const lines: PageLine[] = found.map((one) => ({
-    ok: one.ok,
+    result: one.result,
     text: one.text,
     body: joined(one.body),
   }));
@@ -92,19 +105,40 @@ export function readPage(written: string): Page {
   };
 }
 
-// How much the page proves; null for one without ticks, which says nothing
-// was proven and is shown without a number.
+// What the page proves; null for one without marked lines, which says
+// nothing was proven and is shown without a number. The one place that counts
+// lines by their result.
 export function provenOf(page: Page | null): Proven | null {
   if (!page || page.lines.length === 0) return null;
+  const of = (result: Result) =>
+    page.lines.filter((one) => one.result === result).map((one) => one.text);
   return {
     total: page.lines.length,
-    open: page.lines.filter((one) => !one.ok).map((one) => one.text),
+    failed: of("failed"),
+    partly: of("partly"),
+    untried: of("untried"),
   };
 }
 
-// Whether at least one line is ticked: a card with no page, or with nothing
-// ticked, is never merged by itself, whatever Try it's word is.
+// Whether at least one line works: a card with no page, or with nothing that
+// works, is never merged by itself, whatever Try it's word is.
 export function someProven(page: Page | null): boolean {
-  const proven = provenOf(page);
-  return proven !== null && proven.open.length < proven.total;
+  return page?.lines.some((one) => one.result === "works") ?? false;
 }
+
+// GitHub shows `[!]` and `[~]` as plain text, so there such a line starts
+// with its result in a word. Lines in a code block are examples and stay.
+const SAID: Record<string, string> = { "!": "Failed", "~": "Partly tried" };
+
+export const forGitHub = (text: string): string =>
+  partsOf(text)
+    .map(({ line, fenced }) =>
+      fenced
+        ? line
+        : line.replace(
+            /^([-*]) \[([!~])\] /,
+            (_, dash: string, mark: string) =>
+              `${dash} **${SAID[mark] ?? ""}:** `,
+          ),
+    )
+    .join("\n");

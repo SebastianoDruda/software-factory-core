@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { FIELD_AREA } from "@/lib/field-style";
 import { cn } from "@/lib/utils";
 
+import { Counts } from "./proven-sign";
 import { TryItStatus } from "./try-it";
 import { useMerge } from "./use-merge";
 import { useTryIt } from "./use-try-it";
@@ -106,6 +107,11 @@ function Word({
         <Icon aria-hidden className="size-5 flex-none" />
         {sign?.words ?? t("factory.review.yours")}
       </h3>
+      {sign && sign.counts.length > 0 && (
+        <p className="flex flex-wrap gap-1">
+          <Counts counts={sign.counts} />
+        </p>
+      )}
       {verdict?.say && <p className="text-[13px] break-words">{verdict.say}</p>}
     </>
   );

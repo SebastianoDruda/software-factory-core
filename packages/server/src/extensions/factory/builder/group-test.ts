@@ -3,12 +3,19 @@
 
 import { realShell } from "../../../checks/shell.ts";
 import { costsFor } from "./check-costs.ts";
-import { type CheckOutcome, checkOnce } from "./checks.ts";
+import { type CheckOutcome, checkOnce, type Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
 import { weighToCard } from "./heavy-check.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import type { During } from "./step-parts.ts";
+
+// The checks' commands, each kept in the runs of the cards they are for.
+export function keptShell(options: JobsOptions, during: During): Shell {
+  const shell = options.shell ?? realShell;
+  return (folder, command, env) =>
+    during("command", command, () => shell(folder, command, env));
+}
 
 type Together = {
   copy: string;
@@ -25,7 +32,6 @@ export async function testGroup(
 ): Promise<CheckOutcome> {
   const { available, cards } = options;
   const disk = options.room ? { room: options.room, now } : {};
-  const shell = options.shell ?? realShell;
   const once = () =>
     checkOnce({
       copy,
@@ -33,8 +39,7 @@ export async function testGroup(
       base,
       cards,
       disk,
-      shell: (folder, command, env) =>
-        during("command", command, () => shell(folder, command, env)),
+      shell: keptShell(options, during),
       onActivity,
     });
   const outcome = await withRoom(disk, once, (one) => !one.passed);

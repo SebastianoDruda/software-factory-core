@@ -25,7 +25,15 @@ Kobble acts on three things from an agent, and does not judge the rest
 
 - **The word a step ends with.** Bolt says `ready` or `nothing to do`. Mimic
   says `works`, `broken` or `needs you`.
-- **The ticks** on the page: `- [x]` was tried, `- [ ]` was not.
+- **The marks** on the page, one for each line's result:
+
+  | Mark    | Result           | Means                                                     |
+  | ------- | ---------------- | --------------------------------------------------------- |
+  | `- [x]` | **Works**        | Mimic saw it work                                         |
+  | `- [!]` | **Failed**       | Mimic saw that it doesn't, or not fully, do what it says  |
+  | `- [~]` | **Partly tried** | what Mimic saw worked, but not all of it, or it's unclear |
+  | `- [ ]` | **Not tried**    | Mimic saw nothing of it                                   |
+
 - **A question** ([stuck cards](stuck-cards.md)).
 
 ## The tools of a step
@@ -57,33 +65,40 @@ Kobble. They are served on this computer, for that session only.
 
 ## The page
 
-It has a heading, what is different, pictures, and lines to tick, with details
+It has a heading, what is different, pictures, and lines to mark, with details
 indented below a line. It is saved on the card's branch.
 
 - Pictures are linked in the pushed commit, so they open where the code lives,
   also with a board kept on this computer. A tap shows one large.
 - The page becomes the pull request's description. A card built again gets the
   new page as a comment there.
+- GitHub shows `[!]` and `[~]` as plain text, so there such a line starts with
+  **Failed:** or **Partly tried:** instead.
 - A card that merged by itself keeps its page, so Done shows it too.
-- A page with nothing ticked proves nothing: such a card does not merge by
+- A page where no line works proves nothing: such a card does not merge by
   itself. You can still merge it.
 - If Mimic did not write the page, it is asked once. Then the card goes on with
   an empty page.
 
 ## In Review
 
-On the board, a card shows one sign:
+On the board, a card shows Mimic's word and how many lines don't work, by
+result: **Needs you**, **2 failed**, **3 partly tried**, **1 not tried**. A
+result with none is left out. Each result has its own icon and colour.
 
-| Sign                             | When                                                         |
-| -------------------------------- | ------------------------------------------------------------ |
-| **Works** (green)                | Mimic says it works; amber if nothing on the page was ticked |
-| **Works, 2 not tried**           | the same, with lines open                                    |
-| **Needs you** (amber)            | with a sentence saying what to decide or look at             |
-| **Broken** (red)                 | Mimic says it is broken                                      |
-| **All 3 tried**, **2 not tried** | no word from Mimic, only ticks                               |
+| Sign                  | When                                                    |
+| --------------------- | ------------------------------------------------------- |
+| **Works** (green)     | Mimic says it works; amber if no line on the page works |
+| **Needs you** (amber) | with a sentence saying what to decide or look at        |
+| **Broken** (red)      | Mimic says it is broken                                 |
+| **All 3 tried**       | no word from Mimic, and every line works                |
+| the counts alone      | no word from Mimic                                      |
 
-Below it are the open lines by name and, where Kobble merges here and the card
-has no clash, a small **Merge**. In Done, a card with lines open says how many.
+The word alone decides about the merge.
+
+Below it are the lines that don't work by name, failed first, and, where Kobble
+merges here and the card has no clash, a small **Merge**. In Done, a card with
+such lines says how many.
 
 The panel's **Card** tab has a box headed by the word (or **Ready for you to
 look**):
@@ -98,28 +113,29 @@ A comment on the pull request does not send the card back; Bolt reads it when
 it next works on the card. While a card is being
 merged, a change is refused: press **Stop** first.
 
-Below the box is the page as written, then **Not tried** and **Tried**; a line
-opens what is under it. If a phone app was tried without a
+Below the box is the page as written, then its lines in the groups **Failed**,
+**Partly tried**, **Not tried** and **Works**; a line opens what is under it. If a phone app was tried without a
 [simulator](../checks/phone-simulator.md), the page says so.
 
 ## For agents
 
-| What                        | Where (`packages/server/src/extensions/factory/`)                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------- |
-| Reading and saving the page | `builder/page.ts`, `builder/page-file.ts`                                                          |
-| The tools of a step         | `builder/step-tools.ts`                                                                            |
-| The first message           | `builder/first-message.ts`, `builder/step-message.ts`                                              |
-| Mimic's turn                | `builder/try-step.ts`                                                                              |
-| The word on the card's note | `builder/review-note.ts`                                                                           |
-| Opening the pull request    | `builder/hand-over.ts`, `builder/pull-requests.ts`                                                 |
-| Merge and Ask for a change  | `merge-routes.ts`, `factory-card.ts`                                                               |
-| The page in the app         | `packages/dashboard/src/extensions/factory/`: `review-box.tsx`, `page-view.tsx`, `verdict-sign.ts` |
+| What                        | Where (`packages/server/src/extensions/factory/`)                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Reading and saving the page | `builder/page.ts`, `builder/page-file.ts`                                                                                |
+| The tools of a step         | `builder/step-tools.ts`                                                                                                  |
+| The first message           | `builder/first-message.ts`, `builder/step-message.ts`                                                                    |
+| Mimic's turn                | `builder/try-step.ts`                                                                                                    |
+| The word on the card's note | `builder/review-note.ts`                                                                                                 |
+| Opening the pull request    | `builder/hand-over.ts`, `builder/pull-requests.ts`                                                                       |
+| Merge and Ask for a change  | `merge-routes.ts`, `factory-card.ts`                                                                                     |
+| The page in the app         | `packages/dashboard/src/extensions/factory/`: `review-box.tsx`, `page-view.tsx`, `verdict-sign.ts`, `lib/result-look.ts` |
 
 - The page is `factory/runs/issue-N.md`; its pictures lie beside it, named
   `issue-N-<what>.png`.
 - The page and the word ride on the card's review-ready or merged note as a
   hidden mark, so every computer shows them. A card from before pages shows its
-  old proof list, or its lines not proven, as lines with ticks.
+  old proof list, or its lines not proven, as lines that work or were not tried,
+  and so does a card from before the four results.
 - The server refuses a merge of a `needs you` or `broken` card without
   `anyway`.
 

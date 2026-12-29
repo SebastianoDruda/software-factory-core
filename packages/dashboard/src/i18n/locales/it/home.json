@@ -94,7 +94,7 @@
     "idea": "Idea",
     "question": "Domanda"
   },
-  "untriedNone": "Mimic ha potuto provare tutto nelle ultime schede unite.",
+  "untriedNone": "Nelle ultime schede unite Mimic ha visto funzionare tutto.",
   "systemNone": "Nessun prodotto da avviare.",
   "light": {
     "running": "In funzione",
@@ -140,7 +140,7 @@
     "per-day": "Due settimane in un grafico",
     "merged": "Le ultime quattro schede",
     "version": "Cosa è pronto da rilasciare",
-    "untried": "Unite, ma Mimic non ha potuto provarle",
+    "untried": "Unite, ma Mimic non ha visto funzionare tutto",
     "reported": "I ticket con più segnali",
     "system": "Il tuo prodotto, in funzione o no",
     "loop": "Da ciò che arriva a ciò che è fatto"
