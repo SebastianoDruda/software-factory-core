@@ -35,7 +35,9 @@
   },
   "language": {
     "about": "La lingua che Kobble e i suoi kobold parlano su questo computer.",
-    "browser": "Come il browser ({{name}})"
+    "browser": "Come il browser ({{name}})",
+    "unread": "La lingua salvata non si può leggere",
+    "unreadText": "{{reason}} Intanto Kobble usa la lingua del browser e continua a riprovare."
   },
   "updatesAbout": "Il lavoro unito arriva su questo computer da GitHub; le nuove versioni di Kobble arrivano come scheda per il costruttore.",
   "computerAbout": "Per chi non usa un terminale.",

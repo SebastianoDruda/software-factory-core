@@ -21,20 +21,20 @@ import { Button } from "@/components/ui/button";
 
 export function LanguageCard() {
   const t = useTranslation().t;
-  const { choice, choose } = useLanguage();
+  const { choice, unread, choose } = useLanguage();
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  // Anything but the factory's own answer is the browser's technical
+  // message for a request that never got there.
+  const reasonOf = (error: unknown) =>
+    error instanceof RequestProblem ? error.message : t("shell.noAnswer");
   const save = async (next: LanguageChoice) => {
     setProblem(null);
     setSaving(true);
     try {
       await choose(next);
     } catch (error) {
-      // Anything but the factory's own answer is the browser's technical
-      // message for a request that never got there.
-      setProblem(
-        error instanceof RequestProblem ? error.message : t("shell.noAnswer"),
-      );
+      setProblem(reasonOf(error));
     } finally {
       setSaving(false);
     }
@@ -45,6 +45,13 @@ export function LanguageCard() {
       title={t("settings.sections.language")}
       about={t("settings.language.about")}
     >
+      {unread && (
+        <ProblemBox
+          warning
+          title={t("settings.language.unread")}
+          text={t("settings.language.unreadText", { reason: reasonOf(unread) })}
+        />
+      )}
       <div className="flex flex-wrap gap-2">
         {CHOICES.map((one) => {
           const picked = one === choice;
