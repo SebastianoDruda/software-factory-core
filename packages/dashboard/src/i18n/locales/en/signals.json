@@ -221,6 +221,21 @@
     "far": "How far it is",
     "soFar": "{{time}} so far",
     "failed": "It could not be read.",
+    "remove": {
+      "label": "Remove {{title}}",
+      "title": "Remove “{{title}}”?",
+      "gone": {
+        "file": "Kobble’s copy of the file and its words are deleted. Your own file is not touched.",
+        "text": "The text is deleted."
+      },
+      "stay": "The signals Sieve already took from it stay.",
+      "yes": {
+        "text": "Remove text",
+        "document": "Remove document",
+        "audio": "Remove recording",
+        "video": "Remove video"
+      }
+    },
     "why": {
       "no-ffmpeg": {
         "mac": "ffmpeg is missing, and Whisper needs it to read the sound. Install it with: brew install ffmpeg. Then add the recording again.",

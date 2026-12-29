@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -17,6 +17,7 @@ import {
   type LogEvent,
   openLog,
   readLog,
+  run,
   type RunOptions,
   WarmClaude,
 } from "@software-factory/core";
@@ -244,6 +245,23 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
     const staged = setUp(kept, claude.claude, copy, []);
     staged.work.switch("build", true, "by the test");
     await settled(staged.work);
+  },
+  "card.kobble-older": async () => {
+    const { copy, source } = await project();
+    const git = (...args: string[]) => run("git", ["-C", source, ...args]);
+    const file = join(source, "factory", "factory.json");
+    const settings = JSON.parse(readFileSync(file, "utf8")) as object;
+    writeFileSync(file, JSON.stringify({ ...settings, core: "99.0.0" }));
+    await git("commit", "--quiet", "-am", "newer");
+    await git("push", "--quiet", "origin", "main");
+    const kept = new Map<number, Kept>([
+      [2, { title: "Greet", stage: "todo", body: "Hi.", comments: [] }],
+    ]);
+    const { claude } = pretendClaude(writes);
+    const staged = setUp(kept, claude, copy, [], 1, { project: source });
+    staged.work.switch("build", true, "by the test");
+    await settled(staged.work);
+    staged.work.stop();
   },
   "card.resumed": () =>
     build(writes, [], (runs) => {

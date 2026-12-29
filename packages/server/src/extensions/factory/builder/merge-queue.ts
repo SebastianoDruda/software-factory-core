@@ -182,8 +182,7 @@ export class MergeQueue {
     const job = this.live(number);
     if (!job) return null;
     const after = job.red ? null : this.after(number);
-    const download = this.timer !== null && this.paused === "download";
-    return waiting(job, after, download);
+    return waiting(job, after, this.timer !== null ? this.paused : null);
   }
 
   // The card's job that is not stopped.

@@ -59,6 +59,8 @@ test("Codex streams a reply, says what it does in words and keeps its thread", a
   const home = mkdtempSync(join(tmpdir(), "codex-home-"));
   process.env.SOFTWARE_FACTORY_HOME = home;
   const items = [
+    // What was sent to it: no sign that the model answers.
+    { type: "userMessage" },
     { type: "agentMessage" },
     { type: "commandExecution", command: "/bin/bash -lc 'npm test'" },
     {
@@ -75,6 +77,7 @@ test("Codex streams a reply, says what it does in words and keeps its thread", a
   );
   const chunks: string[] = [];
   const activities: string[] = [];
+  let answers = 0;
   const result = await new Codex(executable).run({
     cwd: home,
     prompt: "Say hello",
@@ -82,6 +85,7 @@ test("Codex streams a reply, says what it does in words and keeps its thread", a
     session: { id: "factory-test-session", resume: false },
     onText: (text) => chunks.push(text),
     onActivity: (line) => activities.push(line),
+    onAnswer: () => answers++,
   });
   assert.deepEqual(result, {
     ok: true,
@@ -90,6 +94,8 @@ test("Codex streams a reply, says what it does in words and keeps its thread", a
     refused: [{ tool: "Bash", path: "gh auth status" }],
   });
   assert.deepEqual(chunks, ["Codex answer"]);
+  // Three items of the model's and one part of its reply.
+  assert.equal(answers, 4);
   assert.deepEqual(activities, ["Running the tests", "Reading a.md"]);
 
   const edits = join(home, "edits");

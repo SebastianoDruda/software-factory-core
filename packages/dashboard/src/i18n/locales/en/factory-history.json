@@ -66,6 +66,7 @@
     "push": "Committing and pushing, with the git hooks",
     "github": "Waiting for GitHub",
     "merge-turn": "Waiting for its turn to merge",
-    "products": "Starting the copy's products"
+    "products": "Starting the copy's products",
+    "claude": "Waiting for Claude"
   }
 }

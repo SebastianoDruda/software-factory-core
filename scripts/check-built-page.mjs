@@ -79,6 +79,17 @@ async function answers(url, server) {
   throw new Error("The server did not answer.");
 }
 
+// Ends the server and waits until it has: it still writes into its home while
+// it stops, and the folder cannot be removed from under it.
+async function stop(server) {
+  if (server.exitCode !== null || server.signalCode !== null) return;
+  const ended = new Promise((done) => server.once("exit", done));
+  server.kill();
+  const tooLong = setTimeout(() => server.kill("SIGKILL"), 20_000);
+  await ended;
+  clearTimeout(tooLong);
+}
+
 const temp = mkdtempSync(join(tmpdir(), "built-page-check-"));
 let server;
 let browser;
@@ -126,6 +137,12 @@ try {
   } else process.stdout.write("The built page opens and works.\n");
 } finally {
   await browser?.close();
-  server?.kill();
-  rmSync(temp, { recursive: true, force: true });
+  if (server) await stop(server);
+  // What the server started may take a moment longer to end.
+  rmSync(temp, {
+    recursive: true,
+    force: true,
+    maxRetries: 10,
+    retryDelay: 200,
+  });
 }
