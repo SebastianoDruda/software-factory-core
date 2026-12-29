@@ -16,8 +16,22 @@ const LSOF = ["/usr/sbin/lsof", "/usr/bin/lsof"].find((path) =>
   existsSync(path),
 );
 
+// Set by a test in which no program is started: nothing is found, and nobody
+// looks.
+let nothingRuns = false;
+export function nothingIsStarted(): void {
+  nothingRuns = true;
+}
+
 // Every program whose folder this user may see, or only those named.
 export async function programFolders(
+  pids?: readonly number[],
+): Promise<ProgramFolder[]> {
+  return nothingRuns ? [] : await lookedUp(pids);
+}
+
+// The same, looked up whatever a test said.
+export async function lookedUp(
   pids?: readonly number[],
 ): Promise<ProgramFolder[]> {
   if (pids?.length === 0) return [];

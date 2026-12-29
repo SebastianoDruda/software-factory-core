@@ -1,7 +1,8 @@
 // A merge job tried out: cards built and waiting in Review, a code host that
 // merges for real, and a place to hold any step of the job still.
 
-import { writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { type Claude, run } from "@software-factory/core";
@@ -24,6 +25,7 @@ import {
   setUp,
 } from "./builder-stage.ts";
 import { aCard, merging, writesHello } from "./merge-stage.ts";
+import { copiesOf, copyProject } from "./copied-project.ts";
 import { finishing } from "./pretend-finish.ts";
 import { isRedTests, isClash } from "./step-prompts.ts";
 
@@ -133,14 +135,49 @@ export type StageOptions = {
   told?: Partial<BoardWorkOptions>;
 };
 
+// What building the cards leaves behind: the folders, the board, the pull
+// requests and the runs.
+type Built = {
+  folder: string;
+  kept: Map<number, Kept>;
+  made: ReturnType<typeof merging>["prs"]["made"];
+  runs: string | null;
+};
+
+// The cards are built once for a test file, and each test begins with a copy.
+// How cards are built is not what these tests are about (builder.test.ts is).
+const built = new Map<string, Promise<Built>>();
+
 // Cards built and waiting in Review, the builder switched off again.
 export async function inReview(options: StageOptions = {}) {
-  const { copy, folder } = await project(options.commands);
+  const { cards = [2], commands = {} } = options;
+  const same = JSON.stringify([cards, commands]);
+  const once =
+    built.get(same) ?? buildOnce({ cards, commands, places: cards.length });
+  built.set(same, once);
+  return await stageOf(options, await once);
+}
+
+async function buildOnce(options: StageOptions): Promise<Built> {
+  const { folder, kept, host, runs } = await stageOf(options, null);
+  return {
+    folder,
+    kept,
+    made: host.prs.made,
+    runs: existsSync(runs) ? readFileSync(runs, "utf8") : null,
+  };
+}
+
+async function stageOf(options: StageOptions, from: Built | null) {
+  const { copy, folder } = from
+    ? copied(from)
+    : await project(options.commands);
   const numbers = options.cards ?? [2];
-  const kept = aCard(...numbers);
+  const kept = from ? structuredClone(from.kept) : aCard(...numbers);
   const gates = new Gates();
   const { claude, prompts } = agent(gates, options);
   const host = merging(folder);
+  host.prs.made.push(...structuredClone(from?.made ?? []));
   const codeHost = {
     ...host.codeHost,
     merge: async (number: number) => {
@@ -176,9 +213,14 @@ export async function inReview(options: StageOptions = {}) {
     },
     options.told,
   );
-  stage.work.switch("build", true, "by the test");
-  await settled(stage.work);
-  stage.work.switch("build", false, "by the test");
+  if (from) {
+    if (from.runs !== null) writeFileSync(stage.runs, from.runs);
+    await stage.work.refresh();
+  } else {
+    stage.work.switch("build", true, "by the test");
+    await settled(stage.work);
+    stage.work.switch("build", false, "by the test");
+  }
   armed = true;
   prompts.length = 0;
 
@@ -206,6 +248,12 @@ export async function inReview(options: StageOptions = {}) {
   };
 
   return { ...stage, kept, folder, gates, prompts, host, trees, restart };
+}
+
+function copied(from: Built) {
+  const folder = mkdtempSync(join(tmpdir(), "builder-"));
+  copyProject(from.folder, folder);
+  return { folder, copy: copiesOf(folder) };
 }
 
 export async function treeOf(folder: string, ref: string): Promise<string> {

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -21,6 +21,7 @@ import {
   type JobsOptions,
 } from "../src/extensions/factory/builder/jobs.ts";
 import { cardCopyName } from "../src/extensions/factory/builder/card-folders.ts";
+import { nothingIsStarted } from "../src/program-folders.ts";
 import type { Message } from "../src/code-host.ts";
 import { type CodeHost } from "../src/code-host.ts";
 import { githubCodeHost } from "../src/extensions/github/code-host.ts";
@@ -52,68 +53,7 @@ const kit = defineKit({
 });
 export const available = { kits: [kit], extensions: [] };
 
-// `commands`: what the product's own product.json says (its prepare, say).
-export async function project(
-  commands: Record<string, unknown> = {},
-  // More of the product's description.
-  more: Record<string, unknown> = {},
-) {
-  const folder = mkdtempSync(join(tmpdir(), "builder-"));
-  const source = join(folder, "project");
-  await run("git", ["init", "--quiet", "--bare", join(folder, "origin.git")]);
-  await run("git", ["init", "--quiet", "-b", "main", source]);
-  const write = (path: string, text: string) => {
-    mkdirSync(join(source, path, ".."), { recursive: true });
-    writeFileSync(join(source, path), text);
-  };
-  write(
-    "factory/factory.json",
-    JSON.stringify({
-      name: "Co",
-      about: "A test.",
-      tracker: "github",
-      kits: ["web-kit"],
-      extensions: [],
-      // The product is described next to its code (0.6.0): the builder's own
-      // checks find it there.
-      products: ["app"],
-    }),
-  );
-  write(
-    "app/product.json",
-    JSON.stringify({
-      id: "app",
-      name: "App",
-      kind: "web-app",
-      about: "The app.",
-      commands,
-      ...more,
-    }),
-  );
-  write("app/README.md", "The app\n");
-  writeFileSync(join(source, ".gitignore"), "node_modules\n");
-  writeFileSync(join(source, "app", "package-lock.json"), "{}");
-  const git = (...args: string[]) => run("git", ["-C", source, ...args]);
-  await git("add", ".");
-  await git("commit", "--quiet", "-m", "start");
-  // Origin is the board's repository on GitHub, as the builder checks; git
-  // takes that name to the bare repository here.
-  await git("remote", "add", "origin", "https://github.com/o/r.git");
-  await git(
-    "config",
-    `url.${join(folder, "origin.git")}.insteadOf`,
-    "https://github.com/o/r.git",
-  );
-  await git("push", "--quiet", "origin", "main");
-  const copy = (name: string) =>
-    Promise.resolve(
-      new Workspace(
-        { source, workspaces: join(folder, "copies"), baseBranch: "main" },
-        name,
-      ),
-    );
-  return { folder, source, copy };
-}
+export { project } from "./copied-project.ts";
 
 let clock = 0;
 export const now = () =>
@@ -315,6 +255,8 @@ export function setUp(
   // What the work tells, besides the board's reading.
   told: Partial<BoardWorkOptions> = {},
 ) {
+  // The agents and the checks are stand-ins, so they leave nothing running.
+  nothingIsStarted();
   const board = pretendBoard(kept);
   const prs = pretendPullRequests();
   const checks: string[] = [];

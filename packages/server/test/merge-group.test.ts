@@ -50,9 +50,17 @@ const stages = (stage: Awaited<ReturnType<typeof waiting>>) =>
 const has = (folder: string, n: number) =>
   onMain(folder, `app/HELLO-${String(n)}.md`);
 
-test("three waiting cards: one run of all tests, all on main", async () => {
+test("three waiting cards: one run of all tests, shown on each, all on main", async () => {
   const stage = await waiting();
   assert.equal(stage.work.merges.of(3)?.phase, "waiting");
+  const second = stage.gates.close("tests");
+  stage.gates.open("tests");
+  await second;
+  assert.deepEqual(stage.work.merges.of(4), {
+    phase: "tests",
+    resolve: false,
+    with: [3, 5],
+  });
   await through(stage);
 
   assert.deepEqual(stages(stage), ["done", "done", "done", "done"]);
@@ -72,37 +80,10 @@ test("three waiting cards: one run of all tests, all on main", async () => {
   );
 });
 
-test("a group is shown on each card, with the others", async () => {
-  const stage = await waiting();
-  const second = stage.gates.close("tests");
-  stage.gates.open("tests");
-  await second;
-  assert.deepEqual(stage.work.merges.of(4), {
-    phase: "tests",
-    resolve: false,
-    with: [3, 5],
-  });
-  stage.gates.open("tests");
-  await settled(stage.work);
-});
-
 const redWith = (n: number) => (cwd: string) =>
   existsSync(join(cwd, `HELLO-${String(n)}.md`));
 
-test("one of three red: the others are merged, it is not", async () => {
-  const stage = await waiting({ redIn: redWith(4) });
-  await through(stage);
-
-  assert.equal(stage.kept.get(3)?.stage, "done");
-  assert.equal(stage.kept.get(5)?.stage, "done");
-  assert.equal(stage.kept.get(4)?.stage, "review", lastOf(stage.kept.get(4)));
-  assert.ok(!(await has(stage.folder, 4)));
-  assert.ok(await has(stage.folder, 5));
-  const merged = await mainTree(stage.folder);
-  assert.ok(stage.trees.includes(merged), "main holds tested code");
-});
-
-test("a red card is mended beside the line: the others are merged meanwhile", async () => {
+test("one of three red: the others are merged while it is mended beside the line, and it is not", async () => {
   const stage = await waiting({ redIn: redWith(4) });
   const fixing = stage.gates.close("fix");
   stage.gates.open("tests");
@@ -111,6 +92,14 @@ test("a red card is mended beside the line: the others are merged meanwhile", as
   assert.equal(stage.work.merges.of(4)?.phase, "fixing");
   stage.gates.open("fix");
   await settled(stage.work);
+
+  assert.equal(stage.kept.get(3)?.stage, "done");
+  assert.equal(stage.kept.get(5)?.stage, "done");
+  assert.equal(stage.kept.get(4)?.stage, "review", lastOf(stage.kept.get(4)));
+  assert.ok(!(await has(stage.folder, 4)));
+  assert.ok(await has(stage.folder, 5));
+  const merged = await mainTree(stage.folder);
+  assert.ok(stage.trees.includes(merged), "main holds tested code");
 });
 
 async function until(done: () => boolean) {

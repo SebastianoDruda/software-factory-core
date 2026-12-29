@@ -54,7 +54,16 @@ export function testVerdict(args: string[]) {
           "--test-reporter=tap",
           `--test-reporter-destination=${counts}`,
         ],
-    env: { ...process.env, KOBBLE_TEST_LEFT: note },
+    env: {
+      ...process.env,
+      KOBBLE_TEST_LEFT: note,
+      // Node keeps what it compiled between the test files, which all read
+      // the same code: about a third less work to start one. Not with
+      // coverage, which it makes less exact.
+      ...(args.includes("--coverage")
+        ? {}
+        : { NODE_COMPILE_CACHE: join(tmpdir(), "kobble-test-compiled") }),
+    },
     leftRunning: () => existsSync(note),
     // Says the last line and sets the run's exit code, from Node's own status.
     end(status: number | null) {
