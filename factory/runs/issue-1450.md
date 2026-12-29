@@ -62,3 +62,5 @@ The limit stays used up for two minutes. In the two "after" cases a stand-in ans
   The real Claude would be asked to continue a conversation only the stand-in had. I did not try it. It concerns only the demo.
 
 In the demo project I moved #48 and #49 to Backlog, merged one stand-in card, and switched Bolt off again. Sieve and Doodle also ran by themselves there with the real Claude.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
