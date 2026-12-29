@@ -73,7 +73,7 @@ const escape = () => {
 
 const backOn = (name: string) =>
   waitFor(() => {
-    assert.equal(screen.queryByRole("dialog"), null);
+    assert.equal(screen.queryAllByRole("dialog").length, 0);
     // The element itself: the page's body has the same text.
     assert.ok(document.activeElement === screen.getByRole("button", { name }));
   });
