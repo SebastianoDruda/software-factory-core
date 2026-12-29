@@ -1,6 +1,6 @@
 # Planning shows the right empty page
 
-With only finished explorations, Planning now shows the box and the line that counts them. "Nothing explored yet" shows no more. A project that never explored anything gets the shared empty page.
+With only finished explorations, Planning now shows the box and the line that counts them. "Nothing explored yet" is gone. A project that never explored anything gets the shared empty page. I saw both on the running server with real data.
 
 **Before** (only finished explorations)
 
@@ -16,21 +16,26 @@ With only finished explorations, Planning now shows the box and the line that co
 ![The empty page: Doodle with a small board, a title, text, Explore a signal](issue-1368-never.png)
 ![The same at a phone's width](issue-1368-never-phone.png)
 
-**Some open:** as before
+- [x] Never explored: the shared empty page under the box, no dark button
 
-![Four open explorations](issue-1368-open.png)
+  Seen at both widths, on a demo project with its explorations removed. **Explore a signal** opens Signals.
 
-- [x] Never explored: empty page, no dark button, "Explore a signal" quietly under the text (seen at both widths)
-- [x] Only handed off or dropped: the box and the quiet line, nothing else (seen at both widths)
+- [x] Only handed off or dropped: the box and the quiet line, nothing else
+
+  I dropped all four open explorations in the demo by hand. The page then showed "1 handed off, 5 dropped", which opens to the list. A double press on **Drop** dropped only the one.
+
 - [x] Some open: as before
-- [x] Loading, or the list could not be read: neither empty state (automated test)
-- [x] Title and text in English, Italian and German; the old words are gone
+- [x] Loading, or the list could not be read: neither empty state
+
+  Seen in the automated test only; the five tests pass.
+
+- [x] Title and text in English, Italian and German
+
+  Each seen on the page.
+
 - [~] The design page `patterns/empty.md` holds for every page and list, names the three kinds with live examples, and has no table
-      Its examples pass the automated check. I did not see the page drawn: the demo project has its own docs.
 
-After main was brought in, the near checks passed again and both states were seen again.
-
-In the screen pictures, the server's list of explorations was replaced in the browser to make the two states.
+  I read it, and the docs check passes. I did not see its examples drawn on the Docs page.
 
 **Other pages that don't follow the rule** (not changed, as agreed)
 
