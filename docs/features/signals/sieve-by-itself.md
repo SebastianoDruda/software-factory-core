@@ -11,7 +11,10 @@ builds (only trying out a bug waits for Bolt; while bugs only wait, the row on
 top says how many, and Sieve rests). A big pile takes several rounds
 of at most 20 minutes, and what is sorted is kept. At the AI's usage limit
 everything stops, keeps what is done and goes on after the reset. **Stop**
-ends what is at work.
+ends what is at work and takes the waiting bugs out of the line, also the
+try-outs somebody asked for by hand; none of them is held back for a person.
+Switching Sort and plan off, and the usage limit, take back only the try-outs
+Signals asked for itself.
 
 ## Two switches, per computer for the project
 

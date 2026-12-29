@@ -117,7 +117,6 @@ export function setup(
       return made;
     },
     changed: () => undefined,
-    sleep: () => new Promise((done) => setTimeout(done, 1)),
     waitMs: 1,
     ...(options.limitMs ? { limitMs: options.limitMs } : {}),
   });
