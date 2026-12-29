@@ -47,3 +47,12 @@ With only finished explorations, Planning now shows the box and the line that co
 The title "See your idea before it is built" is the one the plan proposed.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
+
+<!-- software-factory:untried dashboard,server -->
+## Changed, but not tried running
+
+The card changes these, and they were never started while it was tried:
+
+- Kobble's page
+- Kobble's server
+<!-- /software-factory:untried -->
