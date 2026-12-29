@@ -50,6 +50,7 @@ Every kind of event and its words are in
 - a program or download that hung and was stopped;
 - an agent's session begun and ended, with its exit code;
 - merges and releases, with their steps;
+- a wait that could no longer read its page or card, and why;
 - a test database started for an agent, removed (and why), or none possible;
 - Bolt switched on or off and from where, and a hold;
 - an empty exploration removed, and why;

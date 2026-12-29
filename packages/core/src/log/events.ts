@@ -36,6 +36,7 @@ export const LOG_WORDS = {
   "program.stopped": "A program that hung was stopped",
   "builder.switched": "Bolt switched",
   "builder.held": "Bolt holds",
+  "wait.failed": "A wait could not read what it waited for",
   "database.started": "Test database started",
   "database.removed": "Test database removed",
   "database.unavailable": "No test database could be started",

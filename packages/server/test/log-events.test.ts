@@ -30,6 +30,7 @@ import { runWatched } from "../src/extensions/signals/watched-run.ts";
 import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
+import { waitFor } from "../src/extensions/factory/builder/wait-for.ts";
 import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { keepRunning } from "../src/keep-running.ts";
 import { endLife, startLife } from "../src/log/life.ts";
@@ -313,6 +314,16 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "plan.dropped": planDropped,
   refused,
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),
+  "wait.failed": async () => {
+    await waitFor(
+      { words: "done" },
+      {
+        look: () => Promise.reject(new Error("Session not found")),
+        wait: async () => {},
+        about: { project: "shop", card: 7 },
+      },
+    );
+  },
   "database.started": testDatabase,
   "database.removed": testDatabase,
   "agent.card-failed": async () => {

@@ -18,3 +18,8 @@ says what is there then.
   1 minute; an app that is only slow to answer is waited for.
 - **What the apps last wrote** comes with a wait on a page or an address that
   gives up.
+- **A page or card that can no longer be read** (three readings in a row fail)
+  ends the wait with why and what it saw last. Kobble's log keeps why.
+- **A long wait** answers after the time asked, up to 10 minutes: agents wait
+  11 minutes for a tool before giving up. The browser's own `browser_wait_for`
+  waits at most 30 seconds.
