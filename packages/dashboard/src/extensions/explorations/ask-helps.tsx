@@ -35,11 +35,15 @@ export function AskHelps({
   const [problem, setProblem] = useState<string | null>(null);
   const say = (text: string) => {
     setProblem(null);
-    post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
-      (error: unknown) => {
-        setProblem(messageOf(error));
-      },
-    );
+    // Asking back is no answer: the question stays open.
+    post("/api/kobble/explorations/say", {
+      id,
+      text,
+      attached: [],
+      asksBack: true,
+    }).catch((error: unknown) => {
+      setProblem(messageOf(error));
+    });
   };
   return (
     <div className="grid max-w-[440px] justify-items-start gap-1.5">

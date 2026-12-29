@@ -42,7 +42,7 @@ test("one question waits at a time in the chat; an open choice of before holds n
   asking.noQuestionWaiting("X-6");
 });
 
-test("once the team said something, the open question holds nothing up; it folds when Doodle says so", () => {
+test("once the team said something, the open question holds nothing up; it can still be tapped", () => {
   const ask = {
     id: "ask-1",
     kind: "answers",
@@ -74,14 +74,10 @@ test("once the team said something, the open question holds nothing up; it folds
     onChange: () => undefined,
     point: () => undefined,
   });
-  // Nothing said yet: it waits, and Doodle cannot call it answered.
+  // Nothing said yet: it waits.
   assert.throws(() => {
     asking.refuseOpenQuestion("X-6");
   }, /still waiting/);
-  assert.throws(
-    () => asking.ask("X-6", { kind: "answered" }),
-    /said nothing since/,
-  );
   messages.push({ from: "owner", text: "Why those two?" });
   assert.equal(asking.waiting("X-6"), false);
   assert.equal(asking.open("X-6")?.id, "ask-1");
