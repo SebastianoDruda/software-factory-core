@@ -43,6 +43,8 @@ export async function runCodex(
   } finally {
     if (sessionKey) activeTurns.delete(sessionKey);
     server?.close();
+    // The answer comes once nothing it started runs any more.
+    await server?.swept();
   }
 }
 
