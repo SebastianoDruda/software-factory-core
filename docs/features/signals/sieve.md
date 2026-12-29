@@ -68,7 +68,8 @@ How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
 - Head: the title, **Sieve** and **Add**; below it the source chips.
 - One moving row that says what is done now and by whom (Sieve sorting or
   trying a bug, Doodle planning, a plan going to Bolt), with **Stop**, or at
-  rest **Start now** and when it last sorted.
+  rest **Start now** and when it last sorted. While bugs only wait to be tried
+  out, it says how many, and nothing on it moves.
 - Two switches: **Sort and plan** and **Fix clear bugs**.
 - The ready row; **Planned, waiting for you**; **With Bolt**, what went by
   itself. Then the other tickets, in groups, each with a name, an icon in its

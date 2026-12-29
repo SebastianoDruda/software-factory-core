@@ -7,7 +7,8 @@
 ## When it starts
 
 Ten minutes after the last new signal, or on **Start now**; also while Bolt
-builds (only trying out a bug waits for Bolt). A big pile takes several rounds
+builds (only trying out a bug waits for Bolt; while bugs only wait, the row on
+top says how many, and Sieve rests). A big pile takes several rounds
 of at most 20 minutes, and what is sorted is kept. At the AI's usage limit
 everything stops, keeps what is done and goes on after the reset. **Stop**
 ends what is at work.

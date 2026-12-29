@@ -266,6 +266,8 @@
     "label": "What is being done",
     "sorting": "Sieve is sorting",
     "trying": "Sieve is trying out a bug",
+    "waiting_one": "{{count}} bug waits until <bolt>Bolt</bolt> is free",
+    "waiting_other": "{{count}} bugs wait until <bolt>Bolt</bolt> is free",
     "planningFix": "Doodle is planning the fix",
     "planningWish": "Doodle is planning a wish",
     "sending": "The fix goes to <bolt>Bolt</bolt>",
