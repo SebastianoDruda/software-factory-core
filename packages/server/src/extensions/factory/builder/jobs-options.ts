@@ -9,6 +9,7 @@ import type {
 
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { Phones } from "../phone/phones.ts";
+import type { TaskBoards } from "../../../cards/cards-for.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { IdeasPlug } from "../../../plugs/ideas.ts";
@@ -31,6 +32,9 @@ export type Owning = {
 
 export type JobsOptions = {
   cards: Cards;
+  // The trackers' cards, to read a demo's board (card-column.ts); none: a
+  // session can wait for the team's cards only.
+  boards?: TaskBoards;
   // Where the code lives: branches and pull requests go there.
   codeHost: CodeHost;
   claude: Claude;

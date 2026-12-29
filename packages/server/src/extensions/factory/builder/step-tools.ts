@@ -145,6 +145,7 @@ const WAIT_ABOUT = [
   "Tell me when this is done: `words` appear on the open page or `gone` words leave it, a `card` reaches a `column`, or an `address` on this computer answers.",
   "Comes back as soon as it happens, when it goes wrong, or after `seconds`, and says what is there now.",
   `A wait for \`words\` or \`gone\` also comes back early when all is quiet: the page and the apps' lines have not changed for ${String(QUIET_S)} s.`,
+  "A `card` is one of the team's board. For a card of a demo you made beside your copy, give the demo project's folder as `demo`: without it only the team's board is known.",
   "Name the words of the good end; never made-up words to pass time.",
   "Calls sent together with a wait run after it: send with it only what needs its result.",
   `With only \`seconds\` it pauses, at most ${String(LONGEST_PAUSE_S)} of them: for example to let an app reload after a change before you look again.`,
@@ -167,6 +168,9 @@ function waiting(tools: McpServer, watched: Watched): void {
         address: optional("An address on this computer."),
         card: z.number().int().optional(),
         column: optional("To do, Building, Review or Done."),
+        demo: optional(
+          "With `card`, for a demo's card: the demo project's folder.",
+        ),
         seconds: z.number().max(LONGEST_S).optional(),
       },
     },

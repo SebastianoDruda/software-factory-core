@@ -29,3 +29,7 @@
   so a kobold there gets the commands the copy has. Elsewhere in this
   repository it stays the last release, and the copy's code is
   `software-factory-source`.
+- **Wait for a demo card with `demo`.** `wait_for` reads the team's board
+  unless it is given the demo project's folder (`demo: <copy>-demo-server`)
+  beside `card` and `column`
+  ([how a step waits](../../features/factory/cards/waiting.md)).
