@@ -24,3 +24,5 @@ Nothing in how Kobble behaves changed. The code was right: decision 1000 had tur
 While trying this, Sprocket said it had opened a file holding this Kobble's local access key. That has nothing to do with this change; it is now its own card, #1432.
 
 The upgrade keeps sending on for a team that had Retrospectives, as before. This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fadvanced%22%2C%22setUp%22%3A%22%22%7D -->
