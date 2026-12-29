@@ -1,25 +1,30 @@
 # A ticket you take back stays on Signals
 
-Taking a bug back from Bolt could make it disappear from Signals for good. It now stays. The cause was the one suspected: Signals went by an old reading of the board that still said **To do**, and counted the ticket as fixed. It now asks the card where it is before counting it as fixed.
+Taking a bug back from Bolt could make it disappear from Signals for good. Signals went by an older reading of the board that still had the card waiting for Bolt, and counted the bug as fixed. It now asks the card where it is before doing that.
 
-**Before the fix**, after taking it back and reloading, the misspelled-button ticket was gone:
+In the demo, after **Let Bolt fix it**, a double click on **Take back**, more than a minute's wait and a reload, the ticket is still there:
 
-![Signals after taking a ticket back, without the ticket](issue-1372-before.png)
+![Signals after taking the bug back, with it under Planned, waiting for you](issue-1372-after.png)
 
-**With the fix**, under the same conditions, the ticket is back under "Planned, waiting for you":
+- [x] A ticket you take back shows on Signals again and stays
 
-![Signals after taking a ticket back, with the ticket on it](issue-1372-after.png)
+  Works. I made the bug "The basket button says Chekout", let Sieve and Doodle sort and plan it, and handed it to Bolt with the builder off. I waited until Signals had counted it as fixed, then took it back. It returned, and was still there after the next checks and a reload. I did it twice.
 
-- [x] Reproduced in the running product before fixing: sent a bug to Bolt, waited until the board had been read with the card in To do, took it back with a double click, reloaded twice. The card was in Backlog and its signal said `fixed`.
-- [x] The same steps with the fix: the ticket stays and its signal stays new.
-- [x] A test: the reading says To do and the card is in Backlog or in no column, so the signal stays new. It failed before the fix.
-- [x] A card that cannot be asked is left for the next check, and a card really in To do is still marked fixed (both in the same test).
-- [x] The existing Backlog tests and the near checks pass.
-- [ ] Not tried on a GitHub board. The test imitates it.
+  To try it: on Signals, press **Let Bolt fix it**, wait a couple of minutes, open **Passed on and finished** and press **Take back**.
+
+- [x] A card that really is waiting for Bolt still counts as fixed
+
+  Seen while the bug was with Bolt.
+
+- [x] The test for this passes: a card taken back while the old reading still says To do keeps its signal; one that can't be asked waits for the next check
+
+- [ ] Not tried on a GitHub board
+
+  The demo keeps its board on this computer. The test imitates GitHub's older reading.
 
 **Good to know**
 
-- The double click was not the cause. It depends on whether the board was re-read while the card was in To do, which happens every 5 minutes. That is why your later take-backs were fine.
+- Build reports that it made the ticket vanish this way before changing the code. I did not run the old code again.
 - A ticket that already vanished this way does **not** come back by itself. The records can't tell it apart from one that is rightly fixed.
-- The check before marking a signal dismissed now asks the same way, so it also sees the card's current state.
-- Tried in the demo project with the real Claude: I made three bug cards there (#921, #926, #927) and had Sieve sort and Doodle plan them in three rounds. Bolt stayed off.
+- A double click on **Take back** works, but then says "There is nothing to take back." This was not changed here; it has its own card, #1455.
+- The demo project's real Claude sorted and planned. I left the test card #921 in its Backlog; the builder stayed off.
