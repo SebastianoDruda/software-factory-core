@@ -36,3 +36,5 @@ A browser that is not let in was imitated by refusing the requests in the test b
 Left alone: tapped example questions and card buttons for Sprocket can still fail without a line. Nothing typed is lost there.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fhome%22%2C%22setUp%22%3A%22%22%7D -->
