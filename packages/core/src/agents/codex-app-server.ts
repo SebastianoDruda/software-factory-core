@@ -60,6 +60,10 @@ export class CodexAppServer {
     child.stderr.on("data", (part: Buffer) => {
       this.errors += part.toString();
     });
+    // Not started at all (no such program): that is the reason, not the exit.
+    child.on("error", (error) => {
+      this.errors += error.message;
+    });
     child.on("close", (code) => {
       this.saidEnded(code);
       const error = new Error(

@@ -96,6 +96,18 @@ function Said({
           ),
       }}
       status={support.activity ?? t("support.thinking")}
+      stopped={
+        support.problem === null
+          ? undefined
+          : {
+              problem: support.problem,
+              onTryAgain: () => {
+                void post("/api/kobble/support/again", {}).catch(
+                  () => undefined,
+                );
+              },
+            }
+      }
       onSay={(text) =>
         post("/api/kobble/support", { text, page }).catch(() => undefined)
       }

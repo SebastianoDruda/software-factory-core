@@ -83,6 +83,7 @@ export function plugInto(
     go: (to: string) => void;
     join?: (exploration: string) => void;
     press?: Press;
+    did?: (what: string) => void;
     shown?: (shown: Shown) => void;
     hand?: (run: HandingOver) => string;
   },
@@ -109,6 +110,7 @@ export function plugInto(
       (args: unknown) =>
         toolAnswer(async () => {
           const done = await hand.run(args);
+          if (!hand.reads) on.did?.(`${hand.name} ${JSON.stringify(args)}`);
           if (done.shown) show(done.shown);
           if (done.handing && on.hand) {
             const { detail, run } = done.handing;

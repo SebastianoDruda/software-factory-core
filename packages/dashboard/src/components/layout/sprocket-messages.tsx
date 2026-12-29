@@ -18,7 +18,9 @@ import {
   ChatTurn,
 } from "@/components/ai-elements/chat";
 import { SentPictures } from "@/components/chat-pictures";
+import { ChatStopped } from "@/components/chat-stopped";
 import { Markdown } from "@/components/markdown";
+import { useKoboldName } from "@/lib/brand";
 import { type Did, partsOf, proposalsIn } from "@/lib/persona-proposal";
 import { waitingFrom } from "@/lib/waiting-words";
 
@@ -54,6 +56,7 @@ export function Messages({
   status,
   onSay,
   handOffs,
+  stopped,
 }: Readonly<{
   messages: Said[];
   // The answer so far; "" before its first words; null when not answering.
@@ -65,7 +68,10 @@ export function Messages({
   onSay?: (text: string) => Promise<unknown>;
   // What was handed to Bolt, as it goes, and how to try one again.
   handOffs?: HandOffs;
+  // Why it could not answer, and how to try again.
+  stopped: { problem: string; onTryAgain: () => void } | undefined;
 }>) {
+  const name = useKoboldName();
   // Sprocket's latest answer that proposed personas: its cards wait.
   const proposing = messages.findLastIndex(
     (message) => !message.mine && proposalsIn(message.text).length > 0,
@@ -115,6 +121,11 @@ export function Messages({
       {messages
         .slice(waitingAt)
         .map((message, at) => turn(message, waitingAt + at))}
+      {stopped && writing == null && (
+        <ChatTurn id="problem">
+          <ChatStopped {...stopped} name={name} />
+        </ChatTurn>
+      )}
     </Chat>
   );
 }

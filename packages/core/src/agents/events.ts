@@ -8,6 +8,8 @@ export type ClaudeResult = {
   // since (the last of them), where `text` is the whole turn's.
   latest?: string;
   error?: string;
+  // The program that ran, on a turn that failed and was not Claude Code's.
+  by?: "codex";
   // Claude's conversation id, to continue the same conversation later.
   session?: string;
   // What its permissions refused during the turn: the tool and the path (or
