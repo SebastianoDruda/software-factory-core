@@ -1,37 +1,31 @@
-# A signal on a ticket sends the ticket, but the message can be wrong
+# A signal on a ticket sends the ticket, and says truly where it went
 
-Fix, Explore and Sprocket on one signal now use Sieve's ticket for it, and no second card is made. **One thing has to go back:** when Sieve found an open card about the same thing, Kobble says that card "is in To do" although it is not.
+Fix, Explore and Sprocket on one signal use Sieve's ticket for it, and no second card is made.
 
-## What goes wrong
+**Put right after the first try:** when Sieve found an open card about the same thing, Fix and Sprocket claimed that card was in To do, and Sprocket did not know that other signals went along. Now both say the signals were **added to** that card, which stays where it is, and Sprocket names the others.
 
-In the demo, Sieve's ticket #924 (two signals) pointed to the older card #56, which was in Backlog. I asked Sprocket to send one of the two signals to the builder.
+![Sprocket: added to #56, which stays where it is, with S-0005](issue-1430-sprocket.png)
 
-- Sprocket said **"#56 is in To do."** It is still in Backlog, so nobody will build it. The ticket was closed into it and both signals left Signals.
-- Sprocket also said the second signal "is still waiting" and offered to send it too. It had already gone along.
-
-![Sprocket says #56 is in To do and that S-0005 is still waiting](issue-1430-sprocket.png)
-
-**Fix** does the same: it said "#8 is in the factory's To do" while #8 was in progress.
-
-![The message after Fix names To do, but #8 is in progress](issue-1430-toast.png)
-
-**What should happen:** both say that the signals were added to #56 (or #8), without claiming To do. Sprocket also says which other signals went along. Before this card, these two presses made a new card in To do, so the words were true.
-
-## What works
+![Fix on a signal whose open card #8 is in progress: "Added to #8"](issue-1430-toast.png)
 
 ![Fix on a signal with its own ticket: #923 goes to To do](issue-1430-after.png)
 
 - [x] Fix on a signal with a ticket moves the ticket to To do and makes no card
-  - Pressed twice quickly on the Pay button signal: #923 moved to To do, once.
-- [!] Sprocket's "send to the builder" does the same and shows where it went
-  - No second card. But it said "#56 is in To do" while #56 stayed in Backlog, as above.
-- [x] One of several signals on a ticket takes them all along
-  - S-0007 took S-0005 with it into #56. Sprocket did not know (see above).
-- [!] When Sieve found an open card about the same thing, the person is told the truth
-  - The signals are added to that card, as planned. The message wrongly says To do, after Fix and in Sprocket.
+- [x] Sprocket's "send to the builder" does the same and shows where it went
+  - Own ticket: tried before this correction. Open card: pressed again now with the real AI, and #56 stayed in Backlog.
+- [x] One of several signals on a ticket takes them all along, and Sprocket says which
+  - S-0007 took S-0005 with it.
+- [x] When Sieve found an open card about the same thing, the person is told the truth
+  - Sprocket (#56, in Backlog) and Fix (#8, in progress), both pressed.
 - [x] Explore on a signal with a ticket makes no second card at hand-off
-  - Pressed for real: exploration X-7 was tied to ticket #922, and "Send it to be built" filled in #922. It waits in Backlog with a question from Doodle.
 - [x] Refused while the board does not answer; Kobble-only problems stay in Backlog; signals without a ticket make one card
-  - Not pressed in the app: the card's tests on a pretend board pass (14 of 14, with the older Backlog tests).
+  - Tests on a pretend board, not pressed in the app.
 
-Tried in the demo project with its made-up board and the real AI. There I ran Sieve once, switched "Sort and plan" off, sent the signals above and left the builder off.
+**Left as it is:**
+- A card that stays with a backlog card added to it is built only when somebody moves it, as with the ticket's own button.
+- Fix (not Sprocket) on something only Kobble can fix still says "in the factory's To do" although it waits in Backlog. It did so before this card for new cards too.
+- "Add to" an existing exploration leaves the ticket in Backlog: card #1473.
+
+**In the demo project:** restarting rebuilt it, so instead of running Sieve again I restored its two tickets from a copy of Sieve's record, each with a new card (#921, #922; both now closed into #56 and #8). The builder stayed off.
+
+There is nothing a company has to do.
