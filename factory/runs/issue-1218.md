@@ -45,3 +45,5 @@ A new real turn with Doodle, tried after the build:
 Tried with the real Claude in the demo project: one turn in exploration X-3, which also kept the idea S-0012. For the saved-chat check I wrote a chat into X-3 by hand. The demo's made-up board and data stood in for real ones.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
