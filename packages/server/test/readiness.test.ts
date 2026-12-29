@@ -7,7 +7,8 @@ import { test } from "node:test";
 import type { Cli } from "../src/github-cli.ts";
 import { STUCK_LABEL, type Cards } from "../src/cards/cards.ts";
 import { cardCommand } from "../src/cards/command.ts";
-import { ownerCheck } from "../src/cards/readiness.ts";
+import { type ReadyCheck, readyCheck } from "../src/cards/readiness.ts";
+import type { ToKobble } from "../src/feedback/sender.ts";
 import {
   readAsk,
   readNote,
@@ -24,6 +25,12 @@ import { standIn } from "./pretend-claude.ts";
 // agreed (card agree, or a hand-off), a small judgement reads it, and ends
 // with READY or OWNER: <question>. A question goes on the card, which waits
 // in the backlog, stuck, for the owner's answer.
+
+const nothingSent: ToKobble = () => Promise.resolve(null);
+const ownerCheck = (
+  claude: ReturnType<typeof standIn>["claude"],
+  cwd: string,
+): ReadyCheck => readyCheck({ claude, cwd, toKobble: nothingSent });
 
 const OPEN_PLAN = "Step 1: the owner decides which currency to show.\n";
 const CLOSED_PLAN = "Show the totals in euros.\n";
@@ -110,7 +117,9 @@ test("the check reads the answer's last line only", async () => {
   ]);
   const check = ownerCheck(claude, "/tmp");
   assert.equal(await check(CLOSED_PLAN), null);
-  assert.equal(await check(CLOSED_PLAN), "Euros or dollars?");
+  assert.deepEqual(await check(CLOSED_PLAN), {
+    question: "Euros or dollars?",
+  });
   assert.equal(await check(CLOSED_PLAN), null);
 });
 

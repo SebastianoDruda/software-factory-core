@@ -8,6 +8,7 @@ import type { HandOffState, KobbleStore } from "@software-factory/core";
 import { z } from "zod";
 
 import type { Cards } from "../../cards/cards.ts";
+import type { ReadyCheck } from "../../cards/readiness.ts";
 import { button } from "../../kobble/support-buttons.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 import { detailOf } from "../../kobble/support-shown.ts";
@@ -20,6 +21,8 @@ const GUIDE = `**Signals** (\`/signals\`): what came in from the live app and fr
 export function signalsPlug(on: {
   store: () => KobbleStore;
   cards: () => Cards;
+  // Holds what only Kobble can fix before it goes to To do.
+  ready?: ReadyCheck;
   isOn: (extension: string) => boolean;
   // Explorations' plug: Doodle, while it is installed.
   ideas: () => IdeasPlug | null;
@@ -89,11 +92,23 @@ async function fixedFor(
   on: Parameters<typeof signalsPlug>[0],
   id: string,
 ): Promise<HandOffState> {
-  const fixed = await fixSignal(on.store(), id, on.cards);
+  const check = on.ready;
+  const seen = { kobbles: false };
+  const fixed = await fixSignal(
+    on.store(),
+    id,
+    on.cards,
+    check &&
+      (async (text) => {
+        const held = await check(text);
+        seen.kobbles = held !== null;
+        return held;
+      }),
+  );
   on.changed("signals");
   const card = Number(fixed.to?.slice(1));
   await on.placed(card).catch(() => undefined);
-  return { state: "done", card };
+  return { state: seen.kobbles ? "kobbles" : "done", card };
 }
 
 const SIGNAL_BUTTONS = [

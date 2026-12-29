@@ -30,7 +30,6 @@ import { runWatched } from "../src/extensions/signals/watched-run.ts";
 import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
-import { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
 import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { keepRunning } from "../src/keep-running.ts";
 import { endLife, startLife } from "../src/log/life.ts";
@@ -49,6 +48,7 @@ import { pretendClaude as pretendKobold } from "./pretend-claude.ts";
 import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
 import { killedKobble } from "./log-process.ts";
+import { gitFor, heldCard, merges } from "./log-stages.ts";
 import { aborting, crashProject } from "./upgrade-crash-stage.ts";
 
 // Every kind of event Kobble writes into its log, made to happen by the code
@@ -80,20 +80,6 @@ const writes = (options: RunOptions) => {
   return "Added a greeting.\nSTATUS: done";
 };
 
-function gitFor() {
-  let merged = 0;
-  return (args: string[]) => {
-    const line = args.join(" ");
-    let log: string[] = [];
-    if (line.startsWith("rev-list --count --first-parent"))
-      log = [merged === 0 ? "2" : "0"];
-    else if (line.startsWith("rev-list --count")) log = ["0"];
-    else if (line.startsWith("branch")) log = ["main"];
-    else if (line.startsWith("merge")) merged += 1;
-    return Promise.resolve({ ok: true, log });
-  };
-}
-
 async function update(after: () => Promise<void>) {
   const updates = new ProjectUpdates({
     root: join(home, "shop"),
@@ -102,20 +88,6 @@ async function update(after: () => Promise<void>) {
     after,
   });
   await updates.update().catch(() => undefined);
-}
-
-async function merges(run: () => Promise<Record<string, never>>) {
-  const queue = new MergeQueue({
-    file: undefined,
-    run: (_job, on) => {
-      on.phase("main");
-      return run();
-    },
-    interrupt: () => {},
-    onChange: () => {},
-  });
-  queue.add(3, true);
-  await setImmediate();
 }
 
 // An upgrade whose checks met a test file whose Node dies once.
@@ -314,6 +286,7 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
     closeRunsCutOff(join(home, "shop"), copies, new Date(), home);
   },
   "card.gave-up": () => build(writes, Array<boolean>(20).fill(false)),
+  "card.held": () => heldCard(join(home, "shop")),
   "agent.begun": claudeThatEnds,
   "agent.ended": claudeThatEnds,
   "merge.asked": () => merges(() => Promise.resolve({})),

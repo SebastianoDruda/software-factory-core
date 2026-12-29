@@ -23,11 +23,11 @@ import {
   startedCard,
 } from "./hand-off-cards.ts";
 import { partText } from "./parts.ts";
-import type { OwnerCheck, Waiting } from "../../cards/readiness.ts";
+import type { ReadyCheck, Waiting } from "../../cards/readiness.ts";
 
 // The agreed prototype's branch, and the reading of each part's plan for
-// what the owner still has to decide (readiness.ts).
-type SplitMore = { prototype?: string; mocks?: string; ready?: OwnerCheck };
+// what the owner still has to decide, or what is Kobble's (readiness.ts).
+type SplitMore = { prototype?: string; mocks?: string; ready?: ReadyCheck };
 
 // Handed off split: the parts' cards, made in the backlog, each waiting
 // for the one before, then put in To do (so the builder never sees one in

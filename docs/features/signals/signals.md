@@ -82,7 +82,9 @@ beside it.
   the `tasks` slot, with a bug's **How to reproduce** when a test recorded it
   ([testing](../testing/testing.md)) and the signal's id in a hidden mark. No plan is
   made: Bolt plans when building. A card is made once. The signal goes with
-  it, and the row then shows its column.
+  it, and the row then shows its column. What only Kobble can fix waits in
+  Backlog instead, reported to Kobble
+  ([ready cards](../factory/cards/ready-cards.md#when-it-is-kobbles)).
 - **Explore:** added to the exploration the check found, or a new open one,
   through Explorations' `ideas` plug.
 - **Dismiss:** asks why.
