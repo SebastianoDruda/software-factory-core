@@ -271,3 +271,52 @@ test("Whisper is not fed its earlier text as a hint (-mc 0), so a repeat cannot 
   await whisperTranscriber(tools)(join(models, "a.mp3"), () => undefined);
   assert.equal(args[args.indexOf("-mc") + 1], "0");
 });
+
+const DATA_URL = `data:audio/mpeg;base64,${Buffer.from("sound").toString("base64")}`;
+
+test("a failed one can be removed, with its record and its file's folder", async () => {
+  const { store } = acme();
+  const { interviews } = interviewsOn(store, {
+    transcribe: () => Promise.reject(new Why("no-sound", "No sound.")),
+  });
+  const added = interviews.add({ file: { name: "anna.mp3", data: DATA_URL } });
+  await done(interviews, added.id);
+  const folder = join(store.root, "signals", "interviews", "files", added.id);
+  assert.ok(existsSync(folder));
+  interviews.remove(added.id);
+  assert.equal(store.get("interviews", added.id), null);
+  assert.ok(!existsSync(folder));
+  assert.deepEqual(interviews.view(), []);
+});
+
+test("one cut off by a restart can be removed; one still being worked on cannot", async () => {
+  const { store } = acme();
+  // Never comes back: it stays worked on.
+  const { interviews } = interviewsOn(store, {
+    transcribe: () => new Promise(() => undefined),
+  });
+  const added = interviews.add({ file: { name: "anna.mp3", data: DATA_URL } });
+  assert.throws(() => {
+    interviews.remove(added.id);
+  }, /could not be read/);
+  // After a restart nothing works on it: the same stored state goes.
+  interviewsOn(store).interviews.remove(added.id);
+  assert.equal(store.get("interviews", added.id), null);
+});
+
+test("removing one keeps its signals, and the next gets a number they do not name", async () => {
+  const { store } = acme();
+  const { interviews } = interviewsOn(store, {
+    sort: () => Promise.resolve("No access."),
+  });
+  const added = interviews.add({ text: "The export is hidden." });
+  await done(interviews, added.id);
+  const [signal] = store.all("signals");
+  assert.ok(signal);
+  store.put("signals", { ...signal, interview: added.id });
+  interviews.remove(added.id);
+  assert.equal(store.get("signals", signal.id)?.interview, added.id);
+  // Also after a restart, when only the signal remembers the number.
+  const next = interviewsOn(store).interviews.add({ text: "Another." });
+  assert.ok(next.id > added.id);
+});

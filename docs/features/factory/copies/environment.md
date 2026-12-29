@@ -65,6 +65,10 @@ inside it.
 - **`makeEnvironment(demo, into)`** copies the demo and lays each product's kit
   starter under it. `openEnvironment(project)` makes it a git project with its
   board on this computer.
+- **A start never waits for the old demo.** `make-environment.ts` renames what
+  an earlier start left (`<copy>-demo…-old-<time>`), and the start commands
+  delete it in a process of their own, which says when that takes more than a
+  minute or fails (`scripts/demo-case/old-demo.ts`).
 - **The demo server's project** also has the factory's skills and guides, so a
   card built there can reach Review.
 - **In the demo, `npx software-factory` is the code of the checkout that made
