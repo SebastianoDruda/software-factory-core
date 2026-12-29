@@ -45,3 +45,13 @@ board stays in the window, and so does one Sprocket handed over, with its
 button to open the canvas at any time.
 
 [Sprocket](sprocket.md) says what the guide does and what plugs into it.
+
+## When it cannot answer
+
+The chat says why under the question (Claude Code or Codex missing or signed
+out, or the reason the AI gave) and offers **Try again**. That asks the last
+question once more, with its pictures and the page it was asked from, and
+without showing it twice. When Sprocket had already changed something before it
+stopped, it is told what, so that it does not do it again. The setup coach's
+chat does the same, and the setup's step also shows the line, so it is seen
+with the bar closed.

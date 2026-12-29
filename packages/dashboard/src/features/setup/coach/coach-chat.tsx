@@ -35,6 +35,12 @@ export function useSay(attached: Attached[], onSent: () => void) {
   return { say, problem };
 }
 
+// Asks Sprocket the same again, after it could not answer while Kobble is
+// set up; the page shows what comes of it.
+export function tryAgain() {
+  void post("/api/setup/again", {}).catch(() => undefined);
+}
+
 // Before the first answer: nothing but a box to answer the coach's first
 // question in (or Talk), under the welcome's head. Once the owner answers,
 // the guided setup's steps take over (the folder above), and what the

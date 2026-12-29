@@ -155,6 +155,9 @@ function routesFor(session: Session): Record<string, Route> {
     "GET /api/ai/models": () => aiModelCatalog(session.options.codex),
     "POST /api/setup/say": (body) =>
       session.coach.say(text(body, "text"), optionalText(body, "spokenIn")),
+    "POST /api/setup/again": () => {
+      void session.coach.again();
+    },
     "POST /api/setup/draft": (body) => {
       session.ownerChangesDraft(
         body as Parameters<Session["ownerChangesDraft"]>[0],

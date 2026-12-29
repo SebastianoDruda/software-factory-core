@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partly superseded by 1000
 date: 2026-12-15
 decision-makers: the maintainer
 ---
@@ -7,6 +7,11 @@ decision-makers: the maintainer
 # What is wrong with Kobble itself goes to Kobble's repo, never a signal
 
 [Knowledge base](../index.md) · [Decisions](index.md)
+
+> "Never chosen is on" is superseded by
+> [decision 1000](1000-five-stages-and-parcel.md): without a choice sending is
+> off. The switch is now in Settings, Advanced, under Looking back. The rest
+> still holds.
 
 ## Context and Problem Statement
 

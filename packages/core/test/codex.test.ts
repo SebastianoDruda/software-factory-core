@@ -202,3 +202,14 @@ test("Codex reports a tool call that ended as failed, with the id of its step", 
     ["A tool failed: No such thing", "one"],
   ]);
 });
+
+test("a Codex that is not on the computer says that it could not be started", async () => {
+  const result = await new Codex("/nowhere/codex").run({
+    cwd: process.cwd(),
+    prompt: "hi",
+    readOnly: true,
+    onActivity: () => {},
+  });
+  assert.equal(result.by, "codex");
+  assert.match(result.error ?? "", /spawn \/nowhere\/codex ENOENT/);
+});
