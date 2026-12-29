@@ -6,6 +6,7 @@ import type { Readable, Writable } from "node:stream";
 
 import { runBehind } from "../run-behind.ts";
 import { claudeCommand } from "./claude-command.ts";
+import { agentSession } from "./session-mark.ts";
 
 // The part of a child process used here, so checks can pretend.
 export type Child = {
@@ -13,6 +14,8 @@ export type Child = {
   stdout: Readable;
   stderr: Readable | null;
   kill(): boolean;
+  // Once what it started is stopped, after it ended (session-mark.ts).
+  swept?: () => Promise<void>;
   on(event: "close", listener: (code: number | null) => void): unknown;
   on(event: "error", listener: (error: Error) => void): unknown;
 };
@@ -50,18 +53,26 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 // Claude Code in a process group of its own (not on Windows), so closing
 // it ends what it started with it: a command it left running would
 // otherwise go on working in the copy while the next step (the checks)
-// already runs there (issue #406).
+// already runs there (issue #406). What it started in groups of their own
+// is stopped by the session's mark (session-mark.ts, issue #1232).
 export const startClaude: Start = (executable, args, cwd, env = {}) => {
   const group = process.platform !== "win32";
+  const session = agentSession(agentEnv({ ...process.env, ...env }));
   const child = spawn(claudeCommand(executable), args, {
     cwd,
     windowsHide: true,
     detached: group,
-    env: agentEnv({ ...process.env, ...env }),
+    env: session.env,
   });
   runBehind(child.pid);
+  const left = session.follow(child, cwd);
   return Object.assign(child, {
-    kill: () => (group ? endGroup(child) : child.kill()),
+    kill: () => {
+      const ended = group ? endGroup(child) : child.kill();
+      left.closing(group ? child.pid : undefined);
+      return ended;
+    },
+    swept: () => left.swept(),
   });
 };
 

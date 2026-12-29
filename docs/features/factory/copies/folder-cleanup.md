@@ -41,6 +41,21 @@ folders, where git ignores them. Never while a program runs in it or beside it.
 Programs left in a copy are stopped after each turn, before the checks, and
 before its products start, for Sieve's try-out and **Try it** too.
 
+Anywhere else, such as a chat in the project folder, **what an agent started is
+stopped when its session ends**, also a server it started in the background:
+
+- With Claude Code a chat's session ends after 15 minutes without a message,
+  after a one-off job, or when Kobble stops. It also ends when its turn is
+  stopped, or when it starts again with other settings.
+- With Codex it ends after each answer.
+- What a Kobble left that ended without stopping them, such as after a crash,
+  is stopped at the next start.
+
+Also a helper a command happened to start, such as a build tool's background
+service, stops; it starts again when next needed. To keep a product running,
+use **Try it**. [Kobble's log](../../../built/kobble-log.md) says what was
+stopped. On Windows nothing is stopped.
+
 ## Older folders and lost folders
 
 - **An older Kobble's folders** (`build`, `build-2`) go the same way, their
@@ -61,7 +76,8 @@ before its products start, for Sieve's try-out and **Try it** too.
 | What goes with it, the emptying | `card-folders.ts`                                            |
 | Merged and closed cards         | `finished-cards.ts`                                          |
 | A closed project (the hub)      | `closed-project.ts`                                          |
-| Programs left running           | `leftovers.ts`                                               |
+| Programs left in a copy         | `leftovers.ts`                                               |
+| Programs a session left         | `packages/core/src/agents/session-mark.ts`                   |
 | Waiting for a busy folder       | `folder-busy.ts`                                             |
 
 The hub does the merged and closed cards, and the emptying, for a project whose

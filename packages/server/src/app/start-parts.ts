@@ -3,7 +3,7 @@
 
 import type { Server } from "node:http";
 
-import { errorSaid, logEvent } from "@software-factory/core";
+import { errorSaid, logEvent, sessionsSwept } from "@software-factory/core";
 
 import type { Session } from "../session.ts";
 
@@ -64,6 +64,8 @@ export function stopper(
     } finally {
       for (const runner of runners) runner.stop?.(why);
     }
+    // And what the agents left running, before Kobble ends.
+    await sessionsSwept();
     server.closeAllConnections();
     await new Promise<void>((resolve) => {
       server.close(() => {
