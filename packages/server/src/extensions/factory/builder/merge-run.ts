@@ -25,6 +25,7 @@ import { waitedOn } from "./stopped-step.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import {
   ended,
+  say,
   sayHalt,
   stepRunner,
   type Walk,
@@ -88,7 +89,10 @@ export async function runMerge(
   let renew: NodeJS.Timeout | undefined;
   try {
     // A job stopped before it began has nothing to do for a card in Review.
-    if (on.stopped() && card.stage !== "doing") return {};
+    if (on.stopped() && card.stage !== "doing") {
+      await leftRed(parts, job);
+      return {};
+    }
     await owned.take(number, false);
     renew = setInterval(() => {
       void owned.take(number, false).catch(() => undefined);
@@ -109,6 +113,14 @@ export async function runMerge(
     if (renew) clearInterval(renew);
     claim?.release();
   }
+}
+
+// Stopped while it waited to be mended: the card still says that it is red.
+async function leftRed(parts: MergeParts, { number, red }: MergeJob) {
+  if (!red) return;
+  const words =
+    "Stopped, as you asked, before Bolt mended it: nothing was merged.";
+  await say(parts, number, [words, ...red.what].join("\n\n"), "mending");
 }
 
 // Another computer has the card (then it is theirs, wherever it is on the

@@ -102,3 +102,23 @@ test("Bolt finds nothing to change: the card stops, its code not tested again", 
   assert.equal(await mainTree(stage.folder), before);
   assert.equal(stage.work.merges.of(2), null);
 });
+
+test("Stop on a red card that waits for Bolt: the card still says what failed", async () => {
+  const stage = await inReview({
+    cards: [2, 3],
+    places: 1,
+    redIn: (cwd) => red(2)(cwd) || red(3)(cwd),
+  });
+  await mainMoves(stage.folder);
+  const fixing = stage.gates.close("fix");
+  stage.work.merges.add(2, true);
+  stage.work.merges.add(3, true);
+  await fixing;
+  await until(() => stage.work.merges.of(3)?.queued === true);
+  stage.work.merges.stop(3, "The owner pressed Stop on the merge");
+  stage.gates.open("fix");
+  await settled(stage.work);
+
+  assert.match(lastOf(stage.kept.get(3)), /before Bolt mended it/);
+  assert.equal(stage.kept.get(3)?.stage, "review");
+});

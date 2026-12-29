@@ -17,8 +17,9 @@ meanwhile.
 
 Three rounds at most. A mend takes one of Bolt's places in **Cards at once**.
 When none is free, or Claude's usage limit is reached, the card says "Red:
-waiting for Bolt to fix the tests" and holds up nobody. The card's history
-names what failed, such as "Dead code: old-helper.ts".
+waiting for Bolt to fix the tests" and holds up nobody. **Stop** then takes it
+out unmended, and its history says so. The card's history names what failed,
+such as "Dead code: old-helper.ts".
 
 Kobble names what failed from the output: single test files where the product
 has a `testFile` command, the parts of a `verify` list, and its
