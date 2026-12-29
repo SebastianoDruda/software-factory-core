@@ -38,6 +38,8 @@ export type SieveDeps = {
   doing: (words: string) => void;
   // Somebody pressed Stop.
   stopped: () => boolean;
+  // The signals another computer sorts: left to it.
+  elsewhere?: ReadonlySet<string>;
 };
 
 export function signalOf(store: KobbleStore, id: string): KobbleSignal {

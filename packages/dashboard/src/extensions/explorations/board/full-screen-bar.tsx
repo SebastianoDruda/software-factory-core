@@ -251,7 +251,7 @@ function TalkToggle({
     );
   return (
     <Button
-      variant="ring"
+      variant="ghost"
       size="sm"
       className="relative"
       onClick={() => {

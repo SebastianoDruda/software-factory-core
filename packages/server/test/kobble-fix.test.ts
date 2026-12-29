@@ -161,6 +161,15 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
           texts: 0,
           last: [],
           problem: null,
+          auto: {
+            sortAndPlan: true,
+            fixBugs: false,
+            now: null,
+            startsAt: null,
+            pausedUntil: null,
+            planning: null,
+          },
+          learned: [],
         },
       },
     );

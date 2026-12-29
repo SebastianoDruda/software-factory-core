@@ -72,7 +72,7 @@ const sortingViewSchema = z.object({
       // Missing from a factory that is not restarted yet.
       column: z.string().nullable().default(null),
       at: z.string().optional(),
-      // It went by itself (before a person handed bugs off): where what it breaks was agreed.
+      // It went by itself: where what it breaks was agreed.
       auto: z.string().optional(),
       // A dismissed one that can be put back.
       back: z.boolean().default(false),
@@ -103,6 +103,42 @@ const sortingViewSchema = z.object({
         how: z.enum(["new", "added", "away"]),
         title: z.string(),
         ticket: z.string().nullable(),
+      }),
+    )
+    .default([]),
+  // What happens by itself. Missing from a factory that is not restarted yet.
+  auto: z
+    .object({
+      sortAndPlan: z.boolean(),
+      fixBugs: z.boolean(),
+      now: z
+        .object({
+          doing: z.enum(["sorting", "trying", "planning", "sending"]),
+          title: z.string().nullable(),
+          kind: z.enum(["wish", "bug"]).nullable(),
+        })
+        .nullable(),
+      startsAt: z.string().nullable(),
+      pausedUntil: z.string().nullable(),
+      planning: z.string().nullable(),
+    })
+    .default({
+      sortAndPlan: false,
+      fixBugs: false,
+      now: null,
+      startsAt: null,
+      pausedUntil: null,
+      planning: null,
+    }),
+  // What Doodle learnt from plans dropped and tickets dismissed.
+  learned: z
+    .array(
+      z.object({
+        id: z.string(),
+        path: z.string(),
+        line: z.string(),
+        was: z.string().optional(),
+        ask: z.string().optional(),
       }),
     )
     .default([]),

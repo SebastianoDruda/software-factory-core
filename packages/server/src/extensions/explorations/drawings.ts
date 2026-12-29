@@ -11,7 +11,7 @@ import {
   type Thing,
 } from "@software-factory/core";
 import { Refused } from "../../refused.ts";
-import { saysOf, spotAnswers } from "./drawing-html.ts";
+import { saysOf, spotAnswers } from "../../drawing-html.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
 
 export type DrawingAct =

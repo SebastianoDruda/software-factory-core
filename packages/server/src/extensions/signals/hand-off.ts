@@ -2,15 +2,21 @@
 // it is the same as (the issues among them moved into it), or the oldest issue
 // in it moved to To do (no new card), or a new card in To do; with what Sieve
 // saw when it tried the bug out. The card gets no plan: Bolt plans it when it
-// builds it. It is labelled a bug. A thing with a ticket on the board is
+// builds it, unless Doodle planned it (plan-card.ts): then the plan goes as it
+// is, said to be nobody's when it goes by itself. It is labelled a bug. A thing with a ticket on the board is
 // that issue itself: it moves to To do as it is.
 
 import type { KobbleStore } from "@software-factory/core";
 
-import { type Cards, RECURRING_LABEL } from "../../cards/cards.ts";
+import {
+  AUTO_FIX_LABEL,
+  type Cards,
+  RECURRING_LABEL,
+} from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
+import { planForCard } from "./plan-card.ts";
 import { writeEdit } from "./issue-words.ts";
 import { recurringLine } from "./recurring.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
@@ -36,16 +42,26 @@ const untriedLine = ({ type, tryOut }: SortGroup): string => {
     : "Nobody has seen this one happen yet. Look for it in the running product yourself before you fix it.";
 };
 
-async function sendGroup(
-  group: SortGroup,
-  on: { store: KobbleStore; project: string; cards: () => Cards },
-): Promise<HandedOff> {
+// What handing off works on. `alone`: it goes by itself.
+type On = {
+  store: KobbleStore;
+  project: string;
+  cards: () => Cards;
+  alone?: boolean;
+};
+
+const planned = (group: SortGroup, alone: boolean): string =>
+  group.plan?.state === "planned" ? planForCard(group.plan, alone) : "";
+
+async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
+  const plan = planned(group, on.alone === true);
   const more = [
-    wouldLine(group),
+    plan ? "" : wouldLine(group),
     untriedLine(group),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
+    plan,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -72,11 +88,8 @@ async function sendGroup(
   return { did: "card", to: first?.to ?? null };
 }
 
-// Sends one, and marks the card of a bug that came back.
-async function handOffGroup(
-  group: SortGroup,
-  on: { store: KobbleStore; project: string; cards: () => Cards },
-): Promise<HandedOff> {
+// Sends one, and marks the card of a bug that came back or went by itself.
+async function handOffGroup(group: SortGroup, on: On): Promise<HandedOff> {
   if (group.ticket?.number === null && group.card === null)
     throw new Refused(
       "It is not on the board yet. Try again once the board answers.",
@@ -84,10 +97,14 @@ async function handOffGroup(
   const handed = await sendGroup(group, on);
   const number = Number(handed.to?.slice(1));
   // The card is there already: a label that cannot be set undoes nothing.
-  if (group.recurs?.length && number)
+  const labels = [
+    ...(on.alone ? [AUTO_FIX_LABEL] : []),
+    ...(group.recurs?.length ? [RECURRING_LABEL] : []),
+  ];
+  if (labels.length > 0 && number)
     await on
       .cards()
-      .addLabels?.(number, [RECURRING_LABEL])
+      .addLabels?.(number, labels)
       .catch(() => undefined);
   return handed;
 }
@@ -127,9 +144,10 @@ async function handOffTicket(
   const signals = group.signals.flatMap((id) => store.get("signals", id) ?? []);
   // A person's edit not on the issue yet: written before the card moves.
   await writeEdit(connected, group);
-  await connected.move(number, "todo");
+  // All it needs is on it before it moves: Bolt may take it at once.
   if (group.type === "bug") await connected.setType?.(number, "bug");
   if (more) await connected.comment(number, more);
+  await connected.move(number, "todo");
   for (const signal of signals)
     store.put("signals", {
       ...signal,
@@ -145,7 +163,7 @@ async function handOffTicket(
 // and says why, and the first failure is thrown once all were tried.
 export async function handOffGroups<Done>(
   groups: readonly SortGroup[],
-  on: { store: KobbleStore; project: string; cards: () => Cards },
+  on: On,
   finish: {
     done: (group: SortGroup, handed: HandedOff) => Done;
     failed: (group: SortGroup, why: string) => void;

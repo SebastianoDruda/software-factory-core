@@ -9,7 +9,7 @@ import {
   openSpots,
   saysOf,
   spotAnswers,
-} from "../src/extensions/explorations/drawing-html.ts";
+} from "../src/drawing-html.ts";
 import { ACME } from "./kobble-factory.ts";
 
 // Kobble's demo holds one exploration with every kind of board card in its

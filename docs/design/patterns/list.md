@@ -37,8 +37,8 @@
 
 ## Good and not
 
-```tsx good: 12 new signals, as one stack
-<div className="rounded-xl bg-card px-6 py-4 text-[13px] font-medium shadow-[4px_4px_0_var(--line-soft),8px_8px_0_var(--line-soft)]">
+```tsx good: 12 new signals, as one line
+<div className="rounded-xl bg-card px-6 py-4 text-[13px] font-medium shadow-card">
   12 new signals
 </div>
 ```

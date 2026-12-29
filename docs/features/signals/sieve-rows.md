@@ -9,10 +9,11 @@ Part of [Sieve](sieve.md). The rules for every list are in
 
 ## What a ticket shows
 
-One row: the round icon of its type, the title, one line (what Sieve would do,
-else what it says), a slim grey button with a kobold's face and one word
+One row: the round icon of its type, the title, one line (why it is where it
+is; with a question, Doodle's face and the question), a slim button with a kobold's face and one word
 (**Fix**, **Build** or **Explore**; its whole words are its name and show on
-hover) and a small **X** for Dismiss. A bug also shows what its
+hover) and a small **X** for Dismiss, which asks why. A planned ticket has one
+grey button with all its words and no X. A bug also shows what its
 [try-out](sieve-try-out.md) found. A row opens in place (see [Sieve](sieve.md)).
 On a phone only the face shows.
 
@@ -46,7 +47,7 @@ motion.
 
 ## Where it lives and what was checked
 
-`packages/dashboard/src/extensions/signals/`: `thing-row.tsx`, `thing-open.tsx`,
+`packages/dashboard/src/extensions/signals/`: `thing-row.tsx`, `thing-words.tsx`, `thing-open.tsx`, `plan-*.tsx`,
 `main-button.tsx`, `way-out.ts`, `ticket-group.tsx`, `use-handed.ts`,
 `use-hand-off-all.ts`, `ready-row.tsx`, `use-asked-open.ts`,
 `use-thing-act.ts`, `thing-leaving.tsx` and

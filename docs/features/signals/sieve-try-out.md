@@ -17,8 +17,8 @@ into a result), the guide `packages/skills/guides/try-out.md` and, on the page,
 
 ## When it runs
 
-- **Only when a person asks**, never by itself after a round
-  ([decision 1132](../../decisions/1132-a-ticket-is-simple.md)). A bug with
+- **When a person asks**, and by itself for a clear bug while **Sort and
+  plan** is on ([by itself](sieve-by-itself.md)). A bug with
   a result has **Let Sieve try it out again**. A wish or feedback is refused.
 - **One at a time, in the background.** The rest wait their turn, and all of
   them wait while the builder is at work on a card (`work` plug's `busy`), so a

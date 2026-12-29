@@ -21,9 +21,9 @@
 
 ## Good and not
 
-```tsx good: The stack moves while Sieve reads it
-<div className="animate-pulse rounded-xl bg-card px-6 py-4 text-[13px] shadow-[4px_4px_0_var(--line-soft),8px_8px_0_var(--line-soft)]">
-  Sieve is reading
+```tsx good: The row moves while Sieve sorts
+<div className="animate-pulse rounded-xl bg-card px-6 py-4 text-[13px] shadow-card">
+  Sieve is sorting
 </div>
 ```
 

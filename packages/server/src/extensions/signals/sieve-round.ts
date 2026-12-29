@@ -36,11 +36,16 @@ export class Round {
   private readonly signals: string[];
   private readonly texts: string[];
 
-  constructor(store: KobbleStore) {
+  private readonly theirs: ReadonlySet<string>;
+
+  // `theirs`: the signals another computer sorts.
+  constructor(store: KobbleStore, theirs: ReadonlySet<string> = new Set()) {
     this.store = store;
+    this.theirs = theirs;
     this.texts = textsWaiting(store).map((one) => one.id);
     const fromText = new Set(this.texts);
     this.signals = unsortedOf(store).filter((id) => {
+      if (this.theirs.has(id)) return false;
       const from = store.get("signals", id)?.interview;
       return !from || !fromText.has(from);
     });

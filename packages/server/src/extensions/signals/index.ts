@@ -19,6 +19,8 @@ import { field } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
 import { dismissSignal, exploreSignal, fixSignals } from "./actions.ts";
 import { arrangeRoutes } from "./arrange-routes.ts";
+import { autoRoutes, learnFrom } from "./auto-routes.ts";
+import { signalSettings } from "./settings.ts";
 import { BacklogSync } from "./backlog.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
@@ -40,6 +42,7 @@ export const extension = defineExtension({
   core: true,
   // A fix becomes a card on the board where work is tracked.
   slots: ["tasks"],
+  settings: [signalSettings],
   brings: {
     pages: ["signals"],
     blocks: ["signals", "reported"],
@@ -60,6 +63,30 @@ async function placedOn(host: Host, number: number): Promise<void> {
   if (work) work.placed([await host.cards().show(number)]);
 }
 
+// Every route Signals answers.
+function routesOf(
+  host: Host,
+  parts: ReturnType<typeof sortingOf> & {
+    sync: LiveSync;
+    backlog: BacklogSync;
+    interviews: ReturnType<typeof interviewsOf>;
+  },
+): Served["routes"] {
+  const { sync, sorter, backlog, interviews, tries, auto } = parts;
+  return {
+    ...readRoutes(host, { sync, sorter, backlog, interviews }),
+    "POST /api/kobble/interviews": (body) => ({
+      interview: interviews.add(body),
+    }),
+    ...liveRoutes(host, sync),
+    ...buttonRoutes(host),
+    ...groupRoutes(host, sorter),
+    ...arrangeRoutes(host, sorter),
+    ...tryOutRoutes(host, tries, auto),
+    ...autoRoutes(host, auto),
+  };
+}
+
 export function serve(host: Host): Served {
   const ideas = () => host.plug("ideas");
   const backlog = new BacklogSync({
@@ -71,7 +98,8 @@ export function serve(host: Host): Served {
       host.changed("signals");
     },
   });
-  const { sorter, tries, tickets } = sortingOf(host, backlog);
+  const sorting = sortingOf(host, backlog);
+  const { sorter, tries, tickets, auto } = sorting;
   const interviews = interviewsOf(host, sorter);
   const sync = new LiveSync({
     store: host.records,
@@ -82,18 +110,10 @@ export function serve(host: Host): Served {
   });
   return {
     atWork: () =>
-      tries.atWork() || sorter.busy().size > 0 ? { cards: [] } : null,
-    routes: {
-      ...readRoutes(host, { sync, sorter, backlog, interviews }),
-      "POST /api/kobble/interviews": (body) => ({
-        interview: interviews.add(body),
-      }),
-      ...liveRoutes(host, sync),
-      ...buttonRoutes(host),
-      ...groupRoutes(host, sorter),
-      ...arrangeRoutes(host, sorter),
-      ...tryOutRoutes(host, tries),
-    },
+      tries.atWork() || auto.atWork() || sorter.busy().size > 0
+        ? { cards: [] }
+        : null,
+    routes: routesOf(host, { ...sorting, sync, backlog, interviews }),
     offers: {
       signals: signalsFor(host, ideas),
       home: { blocks: () => ({ signals: { new: newSignals(host) } }) },
@@ -112,11 +132,13 @@ export function serve(host: Host): Served {
       sync.start();
       backlog.start();
       tickets.start();
+      auto.start();
     },
     stop: () => {
       sync.close();
       backlog.close();
       tickets.close();
+      auto.close();
     },
   };
 }
@@ -239,10 +261,6 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       void sorter.sort();
       return { sorting: sorter.view() };
     },
-    "POST /api/kobble/signals/stop": () => {
-      sorter.stop();
-      return { sorting: sorter.view() };
-    },
     // The things from before tickets, put on the board too.
     "POST /api/kobble/signals/tickets": changing(async () => {
       host.cards();
@@ -259,9 +277,16 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
     "POST /api/kobble/signals/group/explore": changing((body) => ({
       done: sorter.explore(id(body), host.plug("ideas")),
     })),
-    "POST /api/kobble/signals/group/dismiss": changing(async (body) => ({
-      done: await sorter.dismiss(id(body), host.cards),
-    })),
+    "POST /api/kobble/signals/group/dismiss": changing(async (body) => {
+      const why = (body as { why?: unknown } | null)?.why;
+      const done = await sorter.dismiss(id(body), host.cards);
+      if (typeof why === "string" && why.trim())
+        learnFrom(host, {
+          what: `The team dismissed the idea “${done.title}”: they do not want it.`,
+          why,
+        });
+      return { done };
+    }),
     "POST /api/kobble/signals/group/proposal": changing((body) => {
       const yes = (body as { yes?: unknown } | null)?.yes;
       if (typeof yes !== "boolean") throw new Refused("Say Yes or No.");

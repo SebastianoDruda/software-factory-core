@@ -96,7 +96,10 @@ All are small (`sm`, `icon-sm`), 28px, with the same corners as every
   button is `ring` ([settings card](settings-card.md)).
 - Always visible, never only on hover. On a phone they shrink to their icons.
 - On a ticket in Signals: a quiet button without a frame, a kobold's face
-  and one word, right beside the X.
+  and one word, right beside the X. A planned ticket has no X: one grey button,
+  Bolt's face and **Let Bolt build it**.
+- A button with a kobold's face is never outlined: grey for the first,
+  `ghost` for the others ([button](button.md)).
 - An action for all items is offered once for the whole page, and says how many.
 
 **See:** `packages/dashboard/src/extensions/signals/ready-row.tsx`,

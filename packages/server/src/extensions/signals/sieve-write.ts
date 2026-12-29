@@ -37,6 +37,8 @@ export type Asked = {
   agreed?: string;
   // Open: the question to decide.
   question?: string;
+  // Why it goes this way, in one line.
+  because?: string;
   // The signals to put on it.
   signals?: string[];
   // Recurring: the finished cards that fixed it before.
@@ -62,6 +64,8 @@ const WHY = {
 function waiting(deps: SieveDeps, ids: string[]): KobbleSignal[] {
   return ids.map((id) => {
     const signal = signalOf(deps.store, id);
+    if (deps.elsewhere?.has(id))
+      throw new Refused(`${id} is sorted on another computer; leave it.`);
     if (signal.status !== "new")
       throw new Refused(
         `${id} is already dealt with (${signal.status}); leave it.`,
@@ -154,7 +158,8 @@ function wayOf(before: SortGroup, asked: Asked) {
     kind,
     ...(way ? { way } : {}),
     ...namedBy(asked),
-    why: asked.question?.trim() || standard || before.why,
+    why:
+      asked.question?.trim() || asked.because?.trim() || standard || before.why,
   };
 }
 
