@@ -45,6 +45,30 @@ function DialogOverlay({
   );
 }
 
+// The content, which puts the focus back on what had it as the window opened.
+// The library only knows its own trigger, which most windows do not use. It
+// sits inside the portal, so it starts each time the window opens and reads
+// the focus before anything in the window (an autoFocus field) takes it.
+function ContentReturningFocus({
+  onCloseAutoFocus,
+  ...props
+}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  const [opener] = React.useState(() => document.activeElement);
+  return (
+    <DialogPrimitive.Content
+      {...props}
+      onCloseAutoFocus={(event) => {
+        onCloseAutoFocus?.(event);
+        // Gone, or nothing had it: left to the library.
+        if (event.defaultPrevented || opener === document.body) return;
+        if (!(opener instanceof HTMLElement) || !opener.isConnected) return;
+        event.preventDefault();
+        opener.focus();
+      }}
+    />
+  );
+}
+
 function DialogContent({
   className,
   children,
@@ -56,7 +80,7 @@ function DialogContent({
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
-      <DialogPrimitive.Content
+      <ContentReturningFocus
         data-slot="dialog-content"
         className={cn(
           "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
@@ -74,7 +98,7 @@ function DialogContent({
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
-      </DialogPrimitive.Content>
+      </ContentReturningFocus>
     </DialogPortal>
   );
 }
