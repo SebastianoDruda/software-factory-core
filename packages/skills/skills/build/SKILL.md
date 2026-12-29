@@ -49,6 +49,8 @@ Check cheapest first: lint, format and types, and fix what they find before any 
 
 The checks are part of what you build: keep them light. A test starts only what it needs, does slow work once, and stops what it started. What they cost here is in your first message, when it is known.
 
+After asking an AI or starting slow work, wait with `wait_for`: for `words` that show it is done, or `gone` for the sign that it is working. Never pause for a guessed time in a browser script.
+
 A fault that shows only on a busy computer: slow down the one page or program you test (the browser can slow its processor), never the whole computer with loops. Other cards are built on it, and a person works there.
 
 A key or test account from outside: `docs/keys.md`.
