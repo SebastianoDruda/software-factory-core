@@ -6,6 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { JSDOM } from "jsdom";
 import { createElement, type FunctionComponent, useState } from "react";
 import { I18nextProvider } from "react-i18next";
+import { toast } from "sonner";
 import { createServer, type ViteDevServer } from "vite";
 
 import { withoutSent } from "../src/lib/one-at-a-time.ts";
@@ -175,6 +176,43 @@ test("Sprocket's window keeps a refused question and its picture", async () => {
   });
   assert.equal(screen.queryByRole("img"), null);
   assert.equal(screen.queryByRole("alert"), null);
+});
+
+test("a tapped example question that is refused says why, until one is sent", async () => {
+  const at = server();
+  const feed = await load(
+    "/src/features/support/sprocket-input.tsx",
+    "AskFeed",
+  );
+  await shown(feed, () => ({
+    page: "home",
+    thread: { step: "ask", thinking: false, lines: [{}] },
+  }));
+  const tap = () => {
+    fireEvent.click(screen.getByText("What is a persona?"));
+  };
+  // No message box on the screen: the reason pops up.
+  tap();
+  at.refuse();
+  await waitFor(() => {
+    assert.equal(toast.getHistory().length, 1);
+  });
+
+  // The box says it once it is there, and drops it with the next send.
+  const Input = await load("/src/features/support/sprocket-input.tsx", "Input");
+  await shown(Input, (text, onText) => ({
+    page: "home",
+    thread: { step: "ask" },
+    text,
+    onText,
+  }));
+  assert.match(screen.getByRole("alert").textContent, /Not let in/);
+  tap();
+  at.accept();
+  await waitFor(() => {
+    assert.equal(screen.queryByRole("alert"), null);
+  });
+  assert.equal(toast.getHistory().length, 1);
 });
 
 test("the setup coach's box keeps a refused answer", async () => {
