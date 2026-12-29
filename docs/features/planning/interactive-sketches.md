@@ -43,6 +43,12 @@ It runs apart from everything
 ([decision 0110](../../decisions/0110-each-question-once-and-controls-made-on-demand.md)).
 A script that fails or never ends stops the sketch: its last picture stays,
 with the same look, and a line asking for the answer in words.
+Until it has said its first word a sketch gets 10 seconds (a busy computer is
+slow to start one), after that 5 seconds of silence stop it. So one whose
+script never ends from the start takes about 20 seconds to be stopped, and the
+board's other sketches may not respond until then.
+Each sketch is marked on the page, out of sight, as starting, running or
+stopped (`data-sketch`): the built page's check and `look` wait on it.
 The browser saying a resize came too late to be told, which a busy computer
 does, is no failure.
 A stop counts only for the Kobble that saw it: after an update the card runs

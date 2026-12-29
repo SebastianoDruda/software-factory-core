@@ -16,7 +16,7 @@ const PAGES = [
   "/settings",
 ];
 
-// Longer than the page waits before it stops a card gone silent.
+// Longer than the page waits before it stops a running card gone silent.
 const CARD_MS = 8000;
 const PAGE_MS = 1500;
 const WAIT_MS = 30_000;
@@ -140,22 +140,40 @@ async function pageProblems(page, address, say) {
   }
 }
 
-// A thing with a script runs while its frame still lets scripts run; a
-// stopped one is shown as a still picture instead.
-async function runs(page, id) {
-  const frame = node(page, id).locator('iframe[sandbox="allow-scripts"]');
-  return (await frame.count()) > 0;
+// What a thing with a script says of itself, out of sight: "starting",
+// "running" or "stopped"; "starting" too while it is not drawn at all.
+async function sketchState(page, id) {
+  const mark = node(page, id).locator("[data-sketch]");
+  if ((await mark.count()) === 0) return "starting";
+  return mark.first().getAttribute("data-sketch");
+}
+
+// Waits until none is starting, as long as anything here is waited for, then
+// long enough for one gone silent to be stopped.
+async function settle(page, ids) {
+  const until = Date.now() + WAIT_MS;
+  for (const id of ids)
+    while ((await sketchState(page, id)) === "starting" && Date.now() < until)
+      await page.waitForTimeout(250);
+  await page.waitForTimeout(CARD_MS);
+}
+
+// Whether it runs; if not, which of the two it is.
+async function runs(page, id, say) {
+  const state = await sketchState(page, id);
+  if (state === "running") return true;
+  say.problem(state === "stopped" ? "stopped" : "was not drawn yet");
+  return false;
 }
 
 async function boardProblems(page, address, say, sent) {
   say.where = "the board";
   await page.goto(`${address}/planning/${EXPLORATION}`);
   await node(page, "card-1").waitFor({ timeout: WAIT_MS });
-  await page.waitForTimeout(CARD_MS);
+  await settle(page, ["card-1", "drawing-1", "card-3"]);
 
   say.where = "the card with buttons";
-  if (!(await runs(page, "card-1"))) say.problem("stopped");
-  else {
+  if (await runs(page, "card-1", say)) {
     await sketch(page, "card-1")
       .getByRole("button", { name: "At home" })
       .click({ timeout: WAIT_MS });
@@ -165,14 +183,17 @@ async function boardProblems(page, address, say, sent) {
   }
 
   say.where = "the sketch with a control";
-  if (!(await runs(page, "drawing-1"))) say.problem("stopped");
-  else if (
-    (await sketch(page, "drawing-1").locator("doodle-notes").count()) === 0
-  )
-    say.problem("Doodle's notes are not drawn");
+  if (await runs(page, "drawing-1", say))
+    await sketch(page, "drawing-1")
+      .locator("doodle-notes")
+      .first()
+      .waitFor({ state: "attached", timeout: WAIT_MS })
+      .catch(() => say.problem("Doodle's notes are not drawn"));
 
   say.where = "the broken card";
-  if (await runs(page, "card-3")) say.problem("did not stop");
+  const broken = await sketchState(page, "card-3");
+  if (broken === "running") say.problem("did not stop");
+  else if (broken !== "stopped") say.problem("was not drawn yet");
   else {
     const still = await node(page, "card-3")
       .locator('iframe[sandbox="allow-same-origin"]')
