@@ -41,8 +41,15 @@ export function KoboldGroup({
   onGo?: () => void;
 }>) {
   const t = useTranslation().t;
-  const testing = Boolean(useReports().tester?.now);
-  const jobs = calmJobs(now, building, t, { card: trying, testing });
+  const reports = useReports();
+  const testing = Boolean(reports.tester?.now);
+  const jobs = calmJobs(
+    now,
+    building,
+    t,
+    { card: trying, testing },
+    { sorter: reports.sorter?.job },
+  );
   return (
     <nav
       aria-label={t("meet.title")}

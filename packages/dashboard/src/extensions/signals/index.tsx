@@ -26,15 +26,19 @@ function Count() {
   return <PageCount n={data?.counts.waiting ?? 0} badge />;
 }
 
-// Sieve: at work while it sorts the new signals; otherwise resting, with
-// what waits for a person.
+// Sieve: at work while it sorts the new signals or tries out a bug;
+// otherwise resting, with what waits for a person.
 function Watch() {
   const t = useTranslation().t;
   const { data } = useSignals();
   const sorting = data?.sorting;
-  const now = sorterNow(sorting?.sorting ? sorting.unsorted.length : 0, t);
+  const { now, job } = sorterNow(
+    sorting?.sorting ? sorting.unsorted.length : 0,
+    sorting?.groups.some((one) => one.tryOut?.state === "running") ?? false,
+    t,
+  );
   const last = sorterLast(data?.counts.waiting ?? 0, t);
-  useReport("sorter", now || last ? { now, last } : null);
+  useReport("sorter", now || last ? { now, last, job } : null);
   return null;
 }
 
