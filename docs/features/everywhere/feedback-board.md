@@ -33,7 +33,7 @@ here; a problem with the product the team builds stays a signal. The route
 paths, emails, addresses, keys, quoted code: `team-words.ts`), reads the
 board, and gives a 👍 to an open post whose title says the same
 (`report.ts`) instead of making a second one. Unless the team switched
-sending on (Settings, Looking back), Sprocket asks first.
+sending on (Settings, Advanced, Looking back), Sprocket asks first.
 
 **The builder** sends one too, when a build stops on a problem with Kobble
 itself ([stuck cards](../factory/cards/stuck-cards.md#how-a-step-ends)): the same
