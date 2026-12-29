@@ -125,7 +125,7 @@ test("ticked answers and their own idea go together, and count in Send", async (
 
 test("their own words alone can be sent, with one to pick and with several", async () => {
   const one = await open(false);
-  assert.equal(screen.queryByRole("button", { name: "Send" }), null);
+  assert.equal(screen.queryAllByRole("button", { name: "Send" }).length, 0);
   one.write("Neither");
   fireEvent.keyDown(one.field, { key: "Enter" });
   fireEvent.click(button(/^Send$/));
@@ -145,7 +145,7 @@ test("a number typed in the field picks nothing; its own number goes there", asy
   assert.equal(fireEvent.keyDown(at.field, { key: "2" }), true);
   assert.deepEqual(at.sent, []);
   fireEvent.keyDown(document.body, { key: "3" });
-  assert.equal(document.activeElement, at.field);
+  assert.ok(document.activeElement === at.field, "the field has the focus");
 });
 
 test("what was ticked and typed is still there after sending failed", async () => {

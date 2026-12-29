@@ -4,7 +4,11 @@
 
 import type { SortingView } from "@/api/schemas/signals";
 
-type Doing = NonNullable<SortingView["auto"]["now"]>["doing"];
+// Waiting has no picture: nothing is happening.
+type Doing = Exclude<
+  NonNullable<SortingView["auto"]["now"]>["doing"],
+  "waiting"
+>;
 
 export function ActivityArt({ doing }: Readonly<{ doing: Doing }>) {
   if (doing === "sorting")
