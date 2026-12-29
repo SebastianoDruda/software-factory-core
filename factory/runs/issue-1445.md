@@ -52,3 +52,5 @@ After **Carry on now**, the second attempt has no Build. It runs Quick check and
 After **Pause**, the card kept showing "Building" until I reloaded the page. It has its own card, #1488.
 
 Cards #921 and #922 are left in the demo project, and #48 and #49 were moved to Backlog there. The builder is switched off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
