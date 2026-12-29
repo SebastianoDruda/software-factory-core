@@ -8,9 +8,9 @@ The button at the bottom of "Add something for Sieve to read" has shorter words,
 | English | Add and let Sieve read | Let Sieve read |
 | Italian | Aggiungi e lascia leggere a Sieve | Fai leggere Sieve |
 
-The popup's title already says "add", and the plus icon stays. The button's look, what it does and the shared button part are unchanged. No new test: only words changed.
+The popup's title already says "add", and the plus icon stays. The button's look and what it does are unchanged.
 
-Before, German, 320 px (the button starts past the screen's left edge):
+Before, German, 320 px (the button starts past the screen's left edge; picture from Build):
 
 ![Before: the German button sticks out on the left](issue-1428-before.png)
 
@@ -18,15 +18,21 @@ Now:
 
 ![Now: the German button is inside the popup](issue-1428-de-320.png)
 
-- [x] The fault seen first: German at 320 px, the button was 285 px wide and started 6.5 px past the screen's left edge
-- [x] German, English and Italian at 320 px: inside the popup when empty, with pasted text, with a short-named file, and while sending with the spinner
-- [x] German at 390 px and at 1280 px: inside, at the bottom right
-- [x] The checks near the change pass
+- [x] German at 320 px: the button stays inside the popup
 
-![English at 320 px](issue-1428-en-320.png)
+  Empty, with pasted text, with a file, while sending and after a failed send. It is 156 px wide in a 288 px popup, 176 px with the spinner.
 
-![Italian at 320 px](issue-1428-it-320.png)
+  ![While sending, with the spinner](issue-1428-sending.png)
 
-**Tried in the demo project:** while measuring "sending", my first script did not hold the request, so a few one-letter test files (`a.txt`) were really added and the real Sieve started reading them. I pressed Stop. They are only in this copy's demo project, but used a little of the owner's Claude allowance.
+- [x] English and Italian at 320 px: inside too, in the same states
 
-The plan expected the button might stick out on the right since #1339; it still stuck out on the left.
+  ![English at 320 px](issue-1428-en-320.png)
+
+  ![Italian at 320 px](issue-1428-it-320.png)
+
+- [x] German at 390 px and on a computer (1280 px): inside, at the bottom right as before
+- [x] A double press while sending sends only once
+
+The fault itself was seen before the fix by Build, not again by me.
+
+**Tried in the demo project:** for sending, the request was held back and answered with a made-up error. My first script missed it, so one tiny test file (a long file name, content "a") was really added. Sieve read it and found nothing. It used a little of the owner's Claude allowance and exists only in this copy's demo project.
