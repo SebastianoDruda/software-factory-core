@@ -36,3 +36,5 @@ I made this happen on real runs with real Claude, on small made-up README cards:
   Not tried: I did not have their run records. Why the tool servers stopped answering is also not shown. A restart or stop of Kobble would explain it, but that is a guess.
 
 **Still counts as asking for more:** any other comment an agent writes on a card while building, because Kobble can't tell who wrote it.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
