@@ -55,4 +55,8 @@ a release reaches every factory with nobody doing anything
 The copy is made ready and taken away one at a time (`copy-turns.ts`), so
 tidying up the last upgrade never removes the folder of the next.
 
+A computer whose Kobble has not taken the upgrade yet does not build on with
+its old rules: its cards
+[wait until it is updated](../factory/cards/stuck-and-paused-cards.md#when-kobble-is-behind-the-project).
+
 Updates of the team's folder: [settings and updates](settings-and-updates.md#updates).

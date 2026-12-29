@@ -117,7 +117,8 @@ const UNTIL = /<!-- software-factory:until (\S+) -->/;
 const REASON = /<!-- software-factory:reason (\S+) -->/;
 
 // Why a card pauses: Claude's usage limit, GitHub's hourly limit, a full
-// disk and a program that cannot be run stop every card, the others only their own.
+// disk, a program that cannot be run and a Kobble older than the project's
+// stop every card, the others only their own.
 export const PAUSE_REASONS = [
   "usage-limit",
   "github-slow",
@@ -129,6 +130,8 @@ export const PAUSE_REASONS = [
   "folder-busy",
   // git or the agent's command cannot be run.
   "tool-missing",
+  // The project is on a newer Kobble than the one running.
+  "kobble-older",
   // Something went wrong: tried again in a little while (retries.ts).
   "try-again",
   // A download did not come through: tried again (halt.ts).

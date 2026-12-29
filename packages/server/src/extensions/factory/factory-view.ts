@@ -3,7 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
-import { fixMarks } from "../../cards/cards.ts";
+import { fixMarks } from "../../cards/fix-labels.ts";
 import type { BuildSign, StartedOn } from "../../build-sign-view.ts";
 import type {
   Asking,

@@ -96,6 +96,7 @@ function sorterOf(
     ready: kobblesHeld(host),
     tickets,
     auto: () => auto.view(),
+    waits: (group) => auto.waits(group),
     sorted: () => {
       auto.sorted();
     },

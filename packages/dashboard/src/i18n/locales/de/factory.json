@@ -243,6 +243,7 @@
       "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm",
       "try-again": "Etwas ist schiefgegangen: Kobble versucht es erneut",
       "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden",
+      "kobble-older": "dieses Kobble ist älter als das des Projekts. Hole die neuesten Änderungen in der Seitenleiste, oder aktualisiere das Kobble, das du gestartet hast, und starte es neu",
       "download": "Ein Download kam nicht an"
     }
   },
@@ -336,6 +337,7 @@
     "redWith": "Rot zusammen mit {{cards, list}}, wird jetzt einzeln getestet",
     "stop": "Anhalten",
     "download": "Ein Download kam nicht an. Wird von selbst erneut versucht.",
+    "behind": "Dieses Kobble ist älter als das des Projekts. Hole die neuesten Änderungen in der Seitenleiste, oder aktualisiere das Kobble, das du gestartet hast, und starte es neu.",
     "fixQueued": "Rot: wartet darauf, dass Bolt die Tests repariert"
   },
   "halt": {

@@ -7,7 +7,8 @@ import { basename, dirname } from "node:path";
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
-import { fixMarks, branchOf } from "../../cards/cards.ts";
+import { branchOf } from "../../cards/cards.ts";
+import { fixMarks } from "../../cards/fix-labels.ts";
 import {
   readStatus,
   tryingElsewhere,

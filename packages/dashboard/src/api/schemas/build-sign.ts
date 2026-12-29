@@ -15,6 +15,7 @@ export const pauseReasonSchema = z.enum([
   "folder-busy",
   "try-again",
   "tool-missing",
+  "kobble-older",
   "download",
 ]);
 

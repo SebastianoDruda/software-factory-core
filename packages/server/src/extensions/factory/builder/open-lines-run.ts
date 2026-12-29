@@ -102,7 +102,7 @@ async function broke(
     return {};
   }
   if (error instanceof Paused) {
-    await waitedOn(parts.options.cards, number, error, {
+    await waitedOn(parts.options, number, error, {
       onActivity: on.onActivity,
       onPause: on.onPause,
     });
