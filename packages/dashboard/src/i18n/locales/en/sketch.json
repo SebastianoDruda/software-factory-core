@@ -44,9 +44,7 @@
   "notes": {
     "new": "New: {{label}}",
     "here": "Look here: {{label}}",
-    "open": "? {{label}}",
-    "hide": "Hide {{name}}'s notes",
-    "show": "Show {{name}}'s notes"
+    "open": "? {{label}}"
   },
   "send": {
     "sends": "Sends:",

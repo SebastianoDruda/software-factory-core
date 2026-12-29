@@ -12,14 +12,20 @@ import type { Ask } from "./ask-words";
 export function useAnswer(id: string, ask: Ask) {
   const [sent, setSent] = useState<string[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [sentOwn, setSentOwn] = useState(false);
   const answer = (
     picked: string[],
     text: string,
-    change = false,
-    // Under the Expert's question: left to Bolt, not one of its answers.
-    toBolt = false,
+    {
+      change = false,
+      // Under the Expert's question: left to Bolt, not one of its answers.
+      toBolt = false,
+      // What they wrote under the answers.
+      own = "",
+    }: { change?: boolean; toBolt?: boolean; own?: string } = {},
   ) => {
     setSent(picked);
+    setSentOwn(own !== "");
     setProblem(null);
     post("/api/kobble/explorations/answer", {
       id,
@@ -28,10 +34,12 @@ export function useAnswer(id: string, ask: Ask) {
       text,
       change,
       ...(toBolt ? { bolt: true } : {}),
+      ...(own ? { own } : {}),
     }).catch((error: unknown) => {
       setSent(null);
+      setSentOwn(false);
       setProblem(messageOf(error));
     });
   };
-  return { sent, problem, answer, setSent };
+  return { sent, sentOwn, problem, answer };
 }

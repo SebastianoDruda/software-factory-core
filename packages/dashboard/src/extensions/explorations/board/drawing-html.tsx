@@ -27,12 +27,10 @@ export function HtmlDrawing({
   tokens,
   onNeed,
   sketch,
-  notesHidden,
   styles,
 }: Readonly<{
   // Which drawing this is, for its notes to be drawn step by step once.
   sketch: string;
-  notesHidden: boolean;
   html: string;
   tokens?: Record<string, string>;
   styles?: string;
@@ -66,7 +64,7 @@ export function HtmlDrawing({
       body.style.zoom = String(scale);
       setHeight(Math.ceil(body.getBoundingClientRect().height));
       // Doodle's notes go where the parts are now.
-      placeNotes(doc, { id: sketch, html }, notesHidden, t);
+      placeNotes(doc, { id: sketch, html }, t);
     };
     // What can move a part without changing the sketch's size.
     let next = 0;
@@ -89,7 +87,7 @@ export function HtmlDrawing({
       cancelAnimationFrame(next);
       for (const event of MOVES) doc.removeEventListener(event, moved, true);
     };
-  }, [loads, onNeed, sketch, html, notesHidden, t]);
+  }, [loads, onNeed, sketch, html, t]);
   useEffect(() => {
     const doc = frame.current?.contentDocument;
     if (!doc || !say) return;

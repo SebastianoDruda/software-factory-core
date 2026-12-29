@@ -26,7 +26,10 @@ test("the Expert's question stays open over a question back; sent with it open, 
   const factory = await explorationsFactory(
     [
       { calls: [answersAsk("F-1")], reply: "" },
-      { calls: [], reply: "Because the old one stays." },
+      {
+        calls: [["ask", { kind: "open" }]],
+        reply: "Because the old one stays.",
+      },
     ],
     undefined,
     () => found(GAP),
