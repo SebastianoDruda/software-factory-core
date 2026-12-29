@@ -9,7 +9,6 @@ import { Dashboard } from "./router";
 
 import { setBrand } from "@/lib/brand";
 
-import { ConnectNotice } from "./connect-notice";
 import { ProjectGate } from "./project-gate";
 import { StaleNotice } from "./stale-notice";
 import { TryingNotice } from "./trying-notice";
@@ -20,12 +19,9 @@ import { TryingNotice } from "./trying-notice";
 // factory answers (api/page-build.ts).
 export function App() {
   return (
-    <>
-      <ConnectNotice />
-      <ProjectGate>
-        <FactoryApp />
-      </ProjectGate>
-    </>
+    <ProjectGate>
+      <FactoryApp />
+    </ProjectGate>
   );
 }
 
