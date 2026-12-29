@@ -99,6 +99,12 @@ list and renames nothing
 A product's UI docs are its design pages (`design` in `factory.json`). Doodle,
 the builder and Mimic work from the same pages.
 
+Before Doodle plans or draws anything people see, it reads the overview and the
+pages for what changes, and checks each changed screen in every state they name.
+The plan points to the standard. A plan that goes against one without a reason
+is a mistake: Bolt follows the standard and says so on the card's page, and
+Mimic reports it.
+
 1. **Doodle** writes a correction that would hold on other screens into the
    page that covers it, while you talk (its edits there go out with
    [the shared memory](shared-memory.md)). A one-off changes that screen only.
