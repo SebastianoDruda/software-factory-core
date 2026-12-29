@@ -22,6 +22,7 @@ const largest = (run: CostRun) =>
     .join(", ");
 
 const LOOK_FOR =
+  "Time it with `npx software-factory time -- <command>`. " +
   "Look for what takes it: a test that starts more than it needs, repeats slow work or leaves programs running, a tool that holds the whole project in memory, too much side by side. Measure before and after. Every check still has to find what it finds now: never skip, loosen or remove one.";
 
 // What the checks usually cost, in Bolt's first message; empty when nothing

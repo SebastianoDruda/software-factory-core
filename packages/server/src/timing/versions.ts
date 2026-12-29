@@ -1,0 +1,117 @@
+// The two versions a timing compares, each set up the same way in a folder
+// of its own under factory/scratch/time/: a clone of the committed code,
+// with the copy's installed packages (copy-on-write, as prototype copies get
+// them) or, where the lock file differs, `npm ci`.
+
+import { spawn } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+import { run } from "@software-factory/core";
+import { GIT } from "@software-factory/knowledge-base";
+
+import { bringPackages } from "../prototypes/packages.ts";
+
+const LOCK = "package-lock.json";
+const SHOWN = 4000;
+
+export type Ran = { ok: boolean; ms: number; output: string };
+
+// A command line run in a folder, timed. It stays in this program's process
+// group, so whoever stops the timing stops the command with it.
+export function timed(
+  command: string,
+  cwd: string,
+  env: Record<string, string> = {},
+): Promise<Ran> {
+  return new Promise((resolve) => {
+    const started = performance.now();
+    let output = "";
+    const child = spawn(command, {
+      cwd,
+      shell: true,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, ...env, CI: "1", NO_COLOR: "1" },
+    });
+    const collect = (chunk: Buffer) => {
+      output = (output + chunk.toString()).slice(-SHOWN);
+    };
+    const done = (ok: boolean) => {
+      resolve({ ok, ms: performance.now() - started, output });
+    };
+    child.stdout.on("data", collect);
+    child.stderr.on("data", collect);
+    child.on("error", (error) => {
+      output += `\n${error.message}`;
+      done(false);
+    });
+    child.on("close", (code) => {
+      done(code === 0);
+    });
+  });
+}
+
+// The version of `commit` in `folder`, ready to time: made once, and kept
+// while a timing is unfinished. A problem in a line, or null.
+export async function prepare(
+  top: string,
+  folder: string,
+  commit: string,
+  setup: { command: string; in: string },
+): Promise<string | null> {
+  const ready = `${folder}.ready`;
+  const made = JSON.stringify([commit, setup]);
+  if (
+    existsSync(folder) &&
+    existsSync(ready) &&
+    readFileSync(ready, "utf8") === made
+  )
+    return null;
+  remove(folder);
+  await run(GIT, [
+    "clone",
+    "--quiet",
+    "--shared",
+    "--no-checkout",
+    top,
+    folder,
+  ]);
+  await run(GIT, ["-C", folder, "checkout", "--quiet", "--detach", commit]);
+  const problem = await install(top, folder);
+  if (problem) return problem;
+  if (setup.command) {
+    const ran = await timed(setup.command, join(folder, setup.in));
+    if (!ran.ok)
+      return `The setup command failed at ${commit.slice(0, 7)}:\n${ran.output}`;
+  }
+  writeFileSync(ready, made);
+  return null;
+}
+
+export function remove(folder: string): void {
+  rmSync(`${folder}.ready`, { force: true });
+  rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+}
+
+// The packages of a clone: the copy's own where every lock file is the same,
+// `npm ci` where they differ or could not be cloned.
+async function install(top: string, folder: string): Promise<string | null> {
+  const locks = (await run(GIT, ["-C", folder, "ls-files", "--", `*${LOCK}`]))
+    .split("\n")
+    .filter(Boolean);
+  const same = locks.every(
+    (lock) =>
+      existsSync(join(top, lock)) &&
+      readFileSync(join(top, lock), "utf8") ===
+        readFileSync(join(folder, lock), "utf8"),
+  );
+  if (same) await bringPackages(top, folder);
+  for (const lock of locks) {
+    const home = join(folder, dirname(lock));
+    if (existsSync(join(home, "node_modules"))) continue;
+    const ran = await timed("npm ci", home);
+    if (!ran.ok) return `\`npm ci\` failed:\n${ran.output}`;
+  }
+  return null;
+}

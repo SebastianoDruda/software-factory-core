@@ -28,6 +28,7 @@ import { checkKnowledge } from "./knowledge-check.ts";
 import { checkRecordsHere } from "./check-command.ts";
 import { LOG_COMMAND } from "./log/command.ts";
 import { toWindow } from "./log/window.ts";
+import { TIME_COMMAND } from "./timing/entry.ts";
 import { rulesHere } from "./rules-command.ts";
 import { SERVER_USAGE, serverCommand } from "./server-service/command.ts";
 import { DOCS_BY_TOPIC } from "./docs-by-topic/command.ts";
@@ -151,6 +152,7 @@ software-factory check-docs --changed        the pages that name what your branc
       answer: (from, rest, out) => checkSizeHere(from, rest, out),
     },
   ],
+  ["time", TIME_COMMAND],
   ["log", LOG_COMMAND],
   [
     "upgrade",
@@ -253,8 +255,11 @@ async function given(
   args: string[],
   { from, out, cards }: { from: string; out: Out; cards?: CardsOf },
 ): Promise<number | null> {
-  if (args.includes("--help") || args.includes("-h")) return help(out);
-  if (args.includes("--version") || args.includes("-v")) return version(out);
+  // After `--` stand another program's words, not ours.
+  const end = args.indexOf("--");
+  const ours = end === -1 ? args : args.slice(0, end);
+  if (ours.includes("--help") || ours.includes("-h")) return help(out);
+  if (ours.includes("--version") || ours.includes("-v")) return version(out);
   const misused = (problem: string) => {
     out(
       `${problem}\n\n${command.usage}\n\nAll the commands: software-factory help`,

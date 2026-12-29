@@ -16,32 +16,33 @@ ends with exit code 1 ([one session at a time](../features/factory/one-session.m
 
 ## The commands
 
-| Command                                        | What it does                                                                                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `software-factory [folder]`                    | starts the project's factory and opens it (`--port`, `--no-open`, `--local`)                                  |
-| `software-factory [folder] --headless`         | starts it without its page, for another app (`--port`, `--extensions <id,id>`)                                |
-| `software-factory --version`, `-v`, `version`  | prints the core's version                                                                                     |
-| `software-factory help`, `--help`, `-h`        | prints every command; `--help` after any command does the same                                                |
-| `software-factory new <name>`                  | makes a folder for a new idea and sets the factory up there                                                   |
-| `software-factory check [folder]`              | the checks of Kobble's files (`factory/kobble/`)                                                              |
-| `software-factory check-docs`                  | the knowledge base's checks (`docs/`)                                                                         |
-| `software-factory check-docs --changed`        | the pages that name what the branch [changed](../features/factory/nothing-untrue-or-lost.md)                  |
-| `software-factory docs-by-topic [--dry-run]`   | moves what is in the old folders of `docs/` to the ones by topic ([how](../guides/move-the-docs-by-topic.md)) |
-| `software-factory rules [product]`             | a product's kit: page and traps                                                                               |
-| `software-factory verify [file…] [--pushed]`   | each product's verify command, as the git hooks run it                                                        |
-| `software-factory verify --near [test…]`       | lint, format and types, then the tests near the change (or named), if those pass                              |
-| `software-factory verify --long [file…]`       | every check, run apart; the same command again gives the result                                               |
-| `software-factory check-format [file…]`        | each product's format check                                                                                   |
-| `software-factory check-size [file…]`          | files stay small: lines of code, words a page, characters a line                                              |
-| `software-factory upgrade`                     | brings the project's factory to this core's version                                                           |
-| `software-factory app-token [--new]`           | the token another program uses for the [app API](app-api.md)                                                  |
-| `software-factory owner-token [--new]`         | the token the owner's own assistant presses the page's buttons with ([owner token](owner-token.md))           |
-| `software-factory log`                         | what Kobble did and why ([its log](kobble-log.md))                                                            |
-| `software-factory server install [folder]`     | on a Linux server, the factory as a service ([how](../guides/run-the-factory-on-a-server.md))                 |
-| `software-factory server status\|logs\|remove` | whether the service runs, what it says, taking it away                                                        |
-| `software-factory card …`                      | the board's cards, for planning in a coding agent (`software-factory card help`)                              |
-| `software-factory prototype …`                 | a card's or an exploration's prototype (`software-factory prototype help`)                                    |
-| `software-factory kobble …`                    | the running factory, used by the owner's own assistant ([owner token](owner-token.md))                        |
+| Command                                        | What it does                                                                                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `software-factory [folder]`                    | starts the project's factory and opens it (`--port`, `--no-open`, `--local`)                                                                          |
+| `software-factory [folder] --headless`         | starts it without its page, for another app (`--port`, `--extensions <id,id>`)                                                                        |
+| `software-factory --version`, `-v`, `version`  | prints the core's version                                                                                                                             |
+| `software-factory help`, `--help`, `-h`        | prints every command; `--help` after any command does the same                                                                                        |
+| `software-factory new <name>`                  | makes a folder for a new idea and sets the factory up there                                                                                           |
+| `software-factory check [folder]`              | the checks of Kobble's files (`factory/kobble/`)                                                                                                      |
+| `software-factory check-docs`                  | the knowledge base's checks (`docs/`)                                                                                                                 |
+| `software-factory check-docs --changed`        | the pages that name what the branch [changed](../features/factory/nothing-untrue-or-lost.md)                                                          |
+| `software-factory docs-by-topic [--dry-run]`   | moves what is in the old folders of `docs/` to the ones by topic ([how](../guides/move-the-docs-by-topic.md))                                         |
+| `software-factory rules [product]`             | a product's kit: page and traps                                                                                                                       |
+| `software-factory verify [file…] [--pushed]`   | each product's verify command, as the git hooks run it                                                                                                |
+| `software-factory verify --near [test…]`       | lint, format and types, then the tests near the change (or named), if those pass                                                                      |
+| `software-factory verify --long [file…]`       | every check, run apart; the same command again gives the result                                                                                       |
+| `software-factory time -- <command>`           | times a command [before and after the card](../features/factory/checks/speed-promise.md) (`--promise`, `--setup`, `--again`); alone, the kept results |
+| `software-factory check-format [file…]`        | each product's format check                                                                                                                           |
+| `software-factory check-size [file…]`          | files stay small: lines of code, words a page, characters a line                                                                                      |
+| `software-factory upgrade`                     | brings the project's factory to this core's version                                                                                                   |
+| `software-factory app-token [--new]`           | the token another program uses for the [app API](app-api.md)                                                                                          |
+| `software-factory owner-token [--new]`         | the token the owner's own assistant presses the page's buttons with ([owner token](owner-token.md))                                                   |
+| `software-factory log`                         | what Kobble did and why ([its log](kobble-log.md))                                                                                                    |
+| `software-factory server install [folder]`     | on a Linux server, the factory as a service ([how](../guides/run-the-factory-on-a-server.md))                                                         |
+| `software-factory server status\|logs\|remove` | whether the service runs, what it says, taking it away                                                                                                |
+| `software-factory card …`                      | the board's cards, for planning in a coding agent (`software-factory card help`)                                                                      |
+| `software-factory prototype …`                 | a card's or an exploration's prototype (`software-factory prototype help`)                                                                            |
+| `software-factory kobble …`                    | the running factory, used by the owner's own assistant ([owner token](owner-token.md))                                                                |
 
 `--version` (`-v`) and `--help` (`-h`) work with every command, `card` and
 `prototype` too. Each card command takes only its own options (`card list
@@ -82,6 +83,7 @@ so neither Node's message nor a stack trace reaches the person.
 | 0    | done, or nothing wrong found                                                   |
 | 1    | the command ran and something failed (a check found problems, no factory here) |
 | 2    | the command was given wrongly: an unknown command or option, a missing value   |
+| 3    | not finished (`verify --long`, `time`): run the same command again             |
 
 ## Its words
 
