@@ -19,6 +19,7 @@ import {
   begun,
   ended,
   failedWhy,
+  together,
   unstarted,
   userLine,
   whenSwept,
@@ -315,17 +316,7 @@ export class WarmClaude {
   // An answer: the turn's, or the first of several when something was told
   // that Claude Code answers next.
   private answered(open: Open, turn: Turn, result: ClaudeResult): void {
-    const all: ClaudeResult = {
-      ...result,
-      text: [...turn.answered, result.text].join("\n\n"),
-      ...(turn.tookIn
-        ? {
-            latest: [...turn.answered.slice(turn.shown), result.text].join(
-              "\n\n",
-            ),
-          }
-        : {}),
-    };
+    const all = together(turn, result);
     if (!result.ok || !turn.told) {
       this.finish(open, all);
       return;

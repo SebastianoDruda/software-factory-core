@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
 import type { Child } from "./claude-process.ts";
+import type { ClaudeResult } from "./events.ts";
 
 export function begun(where: Ending["where"], resumed: boolean): void {
   logEvent({
@@ -62,4 +63,18 @@ export async function whenSwept<Result>(
 // folder too ("spawn claude ENOENT"), so the folder is named when it is gone.
 export function unstarted(cwd: string, error: Error): string {
   return existsSync(cwd) ? error.message : `The folder ${cwd} is not there.`;
+}
+
+// A turn's answer with the ones before it, when something told in its middle
+// was answered next; `latest`: those written since that was taken in.
+export function together(
+  turn: { answered: string[]; shown: number; tookIn: boolean },
+  result: ClaudeResult,
+): ClaudeResult {
+  const since = [...turn.answered.slice(turn.shown), result.text];
+  return {
+    ...result,
+    text: [...turn.answered, result.text].join("\n\n"),
+    ...(turn.tookIn ? { latest: since.join("\n\n") } : {}),
+  };
 }
