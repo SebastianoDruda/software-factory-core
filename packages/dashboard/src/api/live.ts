@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { seedActivity, takeActivity } from "./activity";
+import { askAgain } from "./page-key";
 import { messageOf, RequestProblem } from "./client";
 import { inProject, useCurrentProject } from "./project";
 import { followBuild, nextUpdate, type Update } from "./page-build";
@@ -65,6 +66,8 @@ export function useFactoryState(): {
     };
     events.onopen = () => {
       setConnected(true);
+      // Also after a restart or an update: asks again whether it may press.
+      void askAgain();
       void queryClient.invalidateQueries({ queryKey: STATE_KEY });
       void readAgain();
     };

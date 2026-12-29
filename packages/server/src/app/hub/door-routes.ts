@@ -46,16 +46,8 @@ const ROUTES: Record<string, (asked: Asked) => Promise<Answer> | Answer> = {
       (typeof ticket === "string" ? door.letIn(ticket) : null) ??
       ((await door.knows(incoming.socket.remotePort)) ? door.key() : null);
     return key === null
-      ? NO("This link was used already, or is too old. Connect again.")
+      ? NO("This link was used already, or is too old.")
       : { status: 200, body: { key } };
-  },
-  // The owner's own browser opened with a ticket. Anybody may ask: whoever
-  // asks learns nothing, and only the owner's browser gets in.
-  "POST open": async ({ incoming, door }) => {
-    if (!fromThisComputer(incoming)) return NO("Not here.");
-    const address = addressWithTicket(ownAddress(incoming), door);
-    const opened = await door.open(address);
-    return { status: 200, body: { opened } };
   },
   // The link itself, for the owner's command (software-factory kobble page).
   "POST link": ({ incoming, url, presser, door }) =>
@@ -79,7 +71,7 @@ export async function answeredDoor(
   const path = url.pathname.slice(PATH.length);
   // A Kobble that is only tried lets everybody press.
   if (!door) {
-    send(response, 200, { may: true, key: "1", opened: true });
+    send(response, 200, { may: true, key: "1" });
     return true;
   }
   const route = ROUTES[`${incoming.method ?? "GET"} ${path}`];
