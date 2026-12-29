@@ -37,7 +37,8 @@ import { useSay } from "./use-say";
 import { TalkCall } from "./talk-call";
 
 // What is in the box, and why it was refused. Held by whoever shows the chat:
-// in Sprocket's window it is still there after the window was closed.
+// in Sprocket's window it is still there after the window was closed, one for
+// each exploration (the dock is made anew for each, by its key).
 export function useTalkDraft() {
   const [text, setText] = useState("");
   const [refused, setRefused] = useState<string | null>(null);

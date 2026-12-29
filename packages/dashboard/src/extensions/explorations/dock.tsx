@@ -52,8 +52,6 @@ export function ExplorationDock({
     void navigate(`/planning/${encodeURIComponent(id)}`);
   };
   useChatFirst(id, chatFirst, data?.board.things, toCanvas);
-  // Doodle's box stays here while the window is closed. One for each
-  // exploration: the dock is made anew for each (its key).
   const draft = useTalkDraft();
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);

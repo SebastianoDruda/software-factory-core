@@ -8,7 +8,6 @@ import {
   fireEvent,
   load,
   send,
-  server,
   shown,
   waitFor,
   write,
