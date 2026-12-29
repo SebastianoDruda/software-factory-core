@@ -304,4 +304,13 @@ test("the home folder is written as ~, and only the home folder", () => {
     saidLine("Error: no /home/sam/x, /home/samuel/y", "/home/sam"),
     "Error: no ~/x, /home/samuel/y",
   );
+  // A full stop after the folder ends a sentence, not the folder's name.
+  assert.equal(
+    saidLine("Error: denied in /home/sam.", "/home/sam"),
+    "Error: denied in ~.",
+  );
+  assert.equal(
+    saidLine("Error: no /home/sam.old/x", "/home/sam"),
+    "Error: no /home/sam.old/x",
+  );
 });

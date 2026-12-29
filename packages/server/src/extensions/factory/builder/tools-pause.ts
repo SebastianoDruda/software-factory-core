@@ -58,7 +58,10 @@ export function saidLine(said: string, home: string = homedir()): string {
   if (home.length > 1)
     for (const folder of new Set([home, home.replaceAll("\\", "/")])) {
       const literal = folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      shown = shown.replace(new RegExp(`${literal}(?![\\w.-])`, "g"), "~");
+      shown = shown.replace(
+        new RegExp(`${literal}(?![\\w-]|\\.\\w)`, "g"),
+        "~",
+      );
     }
   // A backtick would end the code span the line is shown in.
   return (errorLineIn(shown.split("\n")) ?? "").replaceAll("`", "'");
