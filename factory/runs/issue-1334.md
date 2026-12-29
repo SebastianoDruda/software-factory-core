@@ -39,3 +39,5 @@ Sprocket says the same:
 - A Codex that ends in the middle of an answer still seems to leave the chat waiting. That is #1435 (from reading the code, not tried).
 - #1338 added a test expecting Codex's raw `spawn … ENOENT` words. It now expects the new "not on this computer" words, as this card's plan asks.
 - No real AI answered anything: made-up programs stood in for Codex, set by changing one line of the demo's start script, which is put back. The demo project got one card, #921 "Add a closing line", and two of its cards were moved to Backlog.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fai-models%22%2C%22setUp%22%3A%22%22%7D -->
