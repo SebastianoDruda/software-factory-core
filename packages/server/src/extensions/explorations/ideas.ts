@@ -68,7 +68,8 @@ function handedOffAs(store: KobbleStore, one: Exploration, work: number) {
 // A signal heard: added to the open exploration the "already" check found
 // for it, or a new exploration. The exploration
 // keeps its own copy of what the signal says, since the signal file stays
-// on this computer.
+// on this computer. A new one from a Backlog issue starts from that issue
+// (unless another has it already), so its hand-off fills it in.
 export function hearSignal(
   store: KobbleStore,
   signal: KobbleSignal,
@@ -80,6 +81,10 @@ export function hearSignal(
       : null;
   const open = found?.status === "exploring" ? found : null;
   const personas = signal.persona ? [signal.persona] : [];
+  const issue = signal.source === "backlog" ? signal.issue?.number : undefined;
+  const taken = store
+    .all("explorations")
+    .some((one) => one.issue === issue && one.status !== "dropped");
   return store.put(
     "explorations",
     open
@@ -99,6 +104,7 @@ export function hearSignal(
           idea: signal.text,
           created: now.toISOString(),
           work: null,
+          ...(issue && !taken ? { issue } : {}),
         },
   );
 }
