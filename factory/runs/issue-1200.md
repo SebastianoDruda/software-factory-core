@@ -10,6 +10,6 @@
 - [~] A demo card built by the builder, using a newer command
   Not tried: no AI run. The demo that was already running for this step was made before the change, so it still has the old behaviour until it is made afresh.
 
-**Different from the plan:** the plan's test said the demo's git shows no new files. A new demo already shows `factory/board.json` as new, which this change does not cause, so the test only checks that the link does not show up. I left that file as it is.
-
-The lesson on trying Kobble in a copy and the page on the demo environment now describe this.
+**Different from the plan:**
+- The plan's test said the demo's git shows no new files. A new demo already shows `factory/board.json` as new, which this change does not cause, so the test only checks that the link does not show up. I left that file as it is.
+- The lesson page was full, so the lessons about the demo project, including the new one, are now on their own page, "Trying Kobble on the demo project". The page on the demo environment describes the change too.
