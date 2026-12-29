@@ -78,6 +78,13 @@ export function PromptInputTextarea({
   useEffect(() => {
     if (grow.current) fit(grow.current);
   }, [text, grow]);
+  // Words kept from before: typing goes on after them, not in front.
+  useEffect(() => {
+    const box = grow.current;
+    if (!box) return;
+    box.setSelectionRange(box.value.length, box.value.length);
+    box.scrollTop = box.scrollHeight;
+  }, [grow]);
   // A new width wraps the words, or the question in the empty box, anew.
   useEffect(() => {
     const box = grow.current;

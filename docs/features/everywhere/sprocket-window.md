@@ -18,6 +18,12 @@ be pasted, dropped or chosen (kept in the factory's
 `kobble/support-pictures/`, which git ignores, and Sprocket looks at them),
 and the microphone starts a voice call with Sprocket.
 
+What is in the box, words and pictures, stays when the window closes, and is
+there when it is opened again, also after a refused send and why it was
+refused. The same holds for Doodle's box in the window, for each exploration,
+and for the setup coach's window. Reloading the page drops it: nothing is
+stored.
+
 A change to the product, small or large, Sprocket hands to Doodle at once,
 and it is planned in the same window
 ([decision 0062](../../decisions/0062-a-change-is-planned-in-sprockets-window.md)):
