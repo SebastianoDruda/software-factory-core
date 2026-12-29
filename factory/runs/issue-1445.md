@@ -1,30 +1,54 @@
-# A card paused while fixing red tests now carries on with the tests, not at Build
+# A card paused while Bolt fixes a red check now goes on at the check, not at Build
 
-I made it happen in the running product first, as you asked. A card's build went through, its quick check was red, and Claude's usage limit hit while Bolt was fixing it. After **Carry on now**, Build ran again:
+I tried it in the demo project, with the real Claude. The card's case works, and so do your own **Pause** and a question asked while fixing: **Build ran once in each.**
 
-![Before: after the pause, card #922 is at Build again](issue-1445-before.png)
+**Before the fix** (Build's own trial, the bug made to happen): after the pause the card was at Build again.
 
-The cause was the one Doodle read: Kobble looked for "Fix the quick check" only among the main steps, found nothing, and started over.
+![Before the fix: after the pause, the card is at Build again](issue-1445-before.png)
 
-With the fix, the same trial on a new card goes on at the quick check. Attempt 1 built the card. Attempt 2 has no Build:
+**Now:** Claude's usage limit hit while Bolt was fixing card #922, and it waited at **Fix the quick check**:
 
-![After: attempt 2 runs Quick check and then Mimic, without Build](issue-1445-after.png)
+![The card paused at Fix the quick check, with Carry on now](issue-1445-limit.png)
+
+After **Carry on now**, the second attempt has no Build. It runs Quick check and goes on fixing:
+
+![Attempt 2 runs Quick check and then Fix the quick check; only attempt 1 has Build](issue-1445-after.png)
 
 **What is different**
 - A card stopped while Bolt fixes a red check runs that check again. If it is still red, Bolt gets a fresh report, with three rounds anew.
-- **Also fixed, beyond the plan:** your own **Pause** followed by **Resume** ran Build again too, by another route. Resume now goes on where the card was paused. If you write something other than Resume on a paused card, Build still runs and reads it.
-- "Resolve conflicts" still leads to Build, as before.
+- **More than the plan asked:** your own **Pause** and then **Resume** also ran Build again. It now goes on where it was paused.
+- "Resolve conflicts" still leads to Build.
 
-**Tried**
-- [x] Usage limit while fixing, in the running product: after the pause, Build did not run again.
-- [x] Usage limit while fixing, red check after the pause: Bolt gets the fixing task again (test).
-- [x] Green check after the pause goes straight on to Mimic (running product and test).
-- [x] A question asked while fixing: the answer goes on at the check (test).
-- [x] Owner's Pause while fixing, then Resume (test; failed before the fix).
-- [ ] Not tried in the running product: the Pause button path, a question while fixing, and "Fix the checks" (All tests).
+**Lines**
+- [x] Usage limit while fixing: after the pause, Build does not run again
 
-**How it was tried**
-In the demo project, with the real Claude for Build. The usage limit was pretended by the demo's own stand-in, and the red check was a small script I put into the card's copy. Cards #921 to #923 are left over in the demo project, and #48 and #49 were moved to Backlog there.
+  Seen on card #922. The limit was pretended by the demo's stand-in, and the red check was a small failing test I put into the card's copy.
 
-**Not sure about**
-A Pause pressed at "Sync with main", on a card that had already skipped Build once, would still run Build again. I left it, because skipping Build there could miss a change.
+- [x] Still red after the pause: Bolt gets the fixing task again
+
+  Seen on #922: Quick check failed, Bolt looked at it again and asked whether to remove my test.
+
+- [x] Your Pause while fixing, then Resume, goes on at the check
+
+  Seen on card #921, with the buttons on the page. Pausing and resuming with a double click left one note each.
+
+- [x] A question asked while fixing: after your answer, the card goes on at the check
+
+  Seen on #921: answered, then Quick check, fix, Mimic, Review, without Build.
+
+- [x] A check that is green after the pause goes straight on to Mimic
+
+  Seen in the card's test, which I ran (5 of 5 pass). Build also saw it in the running product.
+
+- [~] The same for "Fix the checks" (all tests)
+
+  Only its test: it leads to "All tests". I did not make all tests fail in the running product.
+
+**Not changed, in case you want it to be**
+- **Back to To do** on a paused card still starts at Build. The button says the card is built again from its branch, so I left it. I read this in the code and did not try it.
+- A Pause pressed at "Sync with main", on a card that had already skipped Build once, would still run Build again (Build's note, not tried).
+
+**Found beside this card**
+After **Pause**, the card kept showing "Building" until I reloaded the page. It has its own card, #1488.
+
+Cards #921 and #922 are left in the demo project, and #48 and #49 were moved to Backlog there. The builder is switched off again.
