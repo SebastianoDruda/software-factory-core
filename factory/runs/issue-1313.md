@@ -1,31 +1,51 @@
 # A test run that did not pass now says so in its last line
 
-I saw the problem first, as asked. A test that passed but left a program running: run as one file, the run **counted as passed** (exit 0, "fail 0"). Run as two files, it failed, but with no closing word.
+This changes only what Kobble's own test commands print and whether they pass. There is no screen to see.
 
-**What is different now**
-- Programs left running always fail the run.
-- A run that did not pass ends with one line, one of these:
-  - `This test run did NOT pass: an error was not a part of any test. Programs were left running (listed above).`
-  - `This test run did NOT pass: tests failed (see above).`
-  - `This test run did NOT pass: too little of the code is tested.`
-  - `This test run did NOT pass: see the error above.`
-- A run that passes looks as before.
+**Before**, a test that passed but left a program running: the run **passed** (exit 0, "pass 1, fail 0"), with the complaint printed above the end.
 
-**What turned out differently from the plan**
-- With several files, the counts did show one failure for the leftover program. Only the one-file run counted as passed.
-- The rule that turns a run green when only the coverage report broke did not do so with leftovers in several files, because that failure was counted. It is guarded anyway.
-- Node also writes its counts to a small file, which the run reads. In the full run the coverage table can push the counts out of the part of the output the script keeps.
-- In Kobble's whole check (`verify:all`), the line closes the tests' part; that check then still adds its own "Failed: …" line.
+**Now** the same run fails, and this is its last line:
 
-**Checked** (new test `test-verdict.test.ts`, real runs of both run scripts)
-- [x] Leftover program, one file: the run fails and the last line says why
-- [x] Leftover program plus a failed test, one file and several: fails, and the factory does not pass it by running the failed file again alone
-- [x] Failed test: the last line says tests failed
-- [x] Clean run: passes with no extra line
-- [x] Full run with too little code tested: says so
-- [x] Full run with a broken coverage report: green as before when nothing else is wrong, still failed with a leftover program
-- [ ] Windows and macOS: not run (the leftover check is off on Windows)
+```
+  Error: The tests left programs running in their folders:
+  807628 in /home/…/setup-806955-RgOXrC
+      at …
 
-If somebody passes a test reporter of their own (`--test-reporter`), the run still fails as it should, but the last line can only say "see the error above" unless programs were left running.
+This test run did NOT pass: an error was not a part of any test. Programs were left running (listed above).
+```
 
-Nothing for a company to do: only Kobble's own test scripts changed.
+I made small test files (passing, failing, too slow, broken, leaving a program behind) and ran them with `npm run test:file`, alone and in pairs.
+
+- [x] A run with a program left running fails and says why last
+
+  Works with one file and with several. With one file the counts above still say "fail 0"; the last line now settles it. As before, only programs running in a test's own throwaway project folder are noticed.
+
+- [x] Leftover program plus a failed or too-slow test
+
+  Fails, and the last line names the leftover program. The test for the factory's "run the failed file again alone" shows it does not wave this through.
+
+- [x] A failed, too-slow or broken test file
+
+  Last line: `This test run did NOT pass: tests failed (see above).`
+
+- [x] A run that passes looks as before
+
+  Exit 0, no extra line.
+
+- [x] Too little code tested, and a broken coverage report
+
+  Tried only through the new tests, which run the full run's script in a made-up repository: "too little of the code is tested" is said; a broken report alone is still green; with a leftover program it stays red. I did not run all of Kobble's tests myself.
+
+- [x] Running with your own test reporter (`--test-reporter`)
+
+  A leftover program still fails the run and is named. A failed test only gets `see the error above.`, not "tests failed".
+
+- [ ] The whole check (`verify:all`)
+
+  Not run by me. From its code, the line closes the tests' part, and the check then adds its own "Failed: …" line after it.
+
+- [ ] Windows and macOS
+
+  Not run; this computer is Linux. The check for leftover programs is off on Windows.
+
+The related tests pass (18 of 18). Nothing for a company to do.
