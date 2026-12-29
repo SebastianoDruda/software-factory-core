@@ -23,7 +23,8 @@ Refused (a made-up refusal): the button comes back and says why.
   - The server queues the card before it answers, and the page waits for the card to be read again. The successful press was not watched in the app.
 - [~] Others fixed the same way
   - Start on Home; Not now (setup and phone); phone check; Let in; the Shipping page's connect and Run again; stop Try it; Jira's two steps; Sieve's Yes, No, Explore, Try it out and Add as a signal; Mimic's Send them in; the setup answer and live app forms; Sprocket's example questions and Try again.
-  - All page tests pass (627), but these were not each pressed in the app.
+  - All page tests passed before main was brought in (627). After it, the tests near the change and Sprocket's pass. These buttons were not each pressed in the app.
+  - Main meanwhile made a refused send to Sprocket say why. Both are kept: the message shows, and the promise is handed back.
 
 ## Left as they are
 
