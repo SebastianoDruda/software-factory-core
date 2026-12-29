@@ -159,6 +159,28 @@ function pausedAt(
   return resumed ? last.steps.at(-1) : undefined;
 }
 
+// Where the run before stopped: the step, when it stopped for the owner or was
+// paused by them; right after Build there is none to go on at, only that it is
+// built.
+function stoppedOrPaused(
+  last: CardRun | undefined,
+  card: Pick<BoardCard, "thread">,
+  stopped: string | null,
+): { step: string | null; afterBuild: boolean } {
+  const held = pausedAt(last, card);
+  const afterBuild = held?.step === "implement" && held.outcome === "passed";
+  return { step: held && !afterBuild ? held.step : stopped, afterBuild };
+}
+
+// Whether the factory closed, or the owner paused, on a job whose Build had
+// finished: its run is still open, or a start of Kobble closed it as cut off.
+function cutAfterBuild(last: CardRun | undefined, kept: Kept): boolean {
+  return (
+    (last?.ended === null || last?.cutOff !== undefined) &&
+    kept.built !== undefined
+  );
+}
+
 // The step of today's line where a run that stopped carries on. A run without
 // a quick check walked an older line, with all tests before Try it (before
 // 0.16.6, which kept nothing, after it).
@@ -201,8 +223,7 @@ export async function earlierRun(
   const held = pausedAt(last, card);
   // Paused right after Build: there is no step to go on at, only that it is
   // built.
-  const afterBuild =
-    held?.step === "implement" && held.outcome === "passed";
+  const afterBuild = held?.step === "implement" && held.outcome === "passed";
   const stopped =
     held && !afterBuild ? held.step : stoppedAtStep(runs, card.number);
   const passedBefore = passedBeforeStop(runs, card.number);
@@ -213,10 +234,7 @@ export async function earlierRun(
     opening,
     stoppedAt: carriesOnAt(stopped, last),
     kept,
-    // Its run is still open, or a start of Kobble closed it as cut off.
     builtBefore:
-      (last?.ended === null || last?.cutOff !== undefined) &&
-      kept.built !== undefined &&
-      (afterBuild || unchangedSinceLastNote(card)),
+      cutAfterBuild(last, kept) && (afterBuild || unchangedSinceLastNote(card)),
   };
 }
