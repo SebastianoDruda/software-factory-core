@@ -123,8 +123,9 @@
   and one answer can be both. Nothing is picked or sent by itself because it is
   suggested.
 - A kobold's question in a chat: each answer is a button of its own, its
-  number always showing, and own words are set apart. Answered, the question
-  stays readable with only the pick, green with a tick and **Change**.
+  number always showing, and the last one is a field for **Your own idea…**, an
+  answer like the others. Answered, the question stays readable with only the
+  pick and their own words, green with a tick, and **Change** after a tap.
 - What waits for an answer on a board has a blue ring and says
   **Waiting for you**, then **Answered**.
 - An answer that is tried out first (a slider, an order) has one line saying

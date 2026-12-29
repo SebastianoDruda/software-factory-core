@@ -11,8 +11,11 @@ import { available, project } from "./builder-stage.ts";
 // The build line's Quick check: the checks near a change, or none when they
 // cannot say enough about it, so all tests run in their place.
 
-async function copyWith(files: Record<string, string>) {
-  const { copy } = await project();
+async function copyWith(
+  files: Record<string, string>,
+  commands: Record<string, unknown> = {},
+) {
+  const { copy } = await project(commands);
   const made = await copy("card-2");
   await made.prepareSharedBranch("factory/issue-2");
   const { path } = made;
@@ -58,4 +61,25 @@ test("code no test imports: all tests", async () => {
 test("only a text: no test is missed", async () => {
   const path = await copyWith({ "app/README.md": "Hello" });
   assert.deepEqual(quick(path, ["app/README.md"]), []);
+});
+
+test("the small checks of the whole project run whatever changed", async () => {
+  const path = await copyWith(
+    { "app/README.md": "Hello" },
+    { quick: [{ name: "dead code", command: "npm run deadcode" }] },
+  );
+  assert.deepEqual(
+    quick(path, ["app/README.md"])?.map((one) => [one.name, one.command]),
+    [["App: dead code", "npm run deadcode"]],
+  );
+});
+
+test("a changed text that a test looks for: that test", async () => {
+  const path = await copyWith({
+    "app/package.json": PACKAGE,
+    "app/guides/ask/help.md": "Ask.",
+    "app/guides.test.ts": 'readFileSync(join(folder, "ask/help.md"));\n',
+  });
+  const checks = quick(path, ["app/guides/ask/help.md"]);
+  assert.match(checks?.[0]?.command ?? "", /guides\.test\.ts/);
 });

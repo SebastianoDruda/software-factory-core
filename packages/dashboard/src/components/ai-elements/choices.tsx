@@ -1,21 +1,26 @@
 // Answers to tap in a chat, each a button of its own with a little space
 // between (decisions 0044, 0110): its number (or an icon when it helps), the
 // answer, a plain line under it, and a frame with "Suggested" in words on the
-// one recommended. One answer is sent with a tap; with `several`, ticked ones are
-// sent together (or "None of these"). With one to pick, their own words are
-// set apart below and become a box to write in, right there (not where
-// the chat's own box is right below). With `keys`, 1
-// to 4 pick an answer while the person is not writing, and every number
-// shows. The same parts serve every chat: Doodle's questions, Sprocket's
-// replies.
+// one recommended. One answer is sent with a tap; with `several`, ticked ones
+// are sent together. With `own`, the last row is a field for their own idea
+// (choices-own.tsx): an answer like the others. With `keys`, 1 to 4 pick an
+// answer while the person is not writing, and every number shows. The same
+// parts serve every chat: Doodle's questions, Sprocket's replies.
 
 import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
-import { Loader2, PenLine } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Loader2 } from "lucide-react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
+import { OwnIdeaRow } from "./choices-own";
+import { ANSWER, RowStart, Tick } from "./choices-row";
 import { SeveralFoot } from "./choices-several";
 import { type ChoiceRow, choiceRows } from "./choices-sending";
 
@@ -32,10 +37,10 @@ export function Choices({
   keys = false,
   lit = null,
   sent = null,
+  sentOwn = false,
   disabled: stopped = false,
   onAnswer,
-  onOwnWords,
-  noOwnRow,
+  own = false,
   className,
 }: Readonly<{
   choices: Choice[];
@@ -47,20 +52,107 @@ export function Choices({
   // What was tapped and is on its way: those answers load, the others
   // wait, until the question folds (choices-sending.ts).
   sent?: string[] | null;
+  // Their own words are on their way.
+  sentOwn?: boolean;
   disabled?: boolean;
-  onAnswer: (picked: string[]) => void;
-  // Their own words, written in the last row; no row without it, or with
-  // `noOwnRow` (then only "None of these" says words).
-  onOwnWords?: (text: string) => void;
-  noOwnRow?: boolean;
+  // What was picked, and their own words when they wrote some.
+  onAnswer: (picked: string[], words?: string) => void;
+  // Whether the last row is a field for their own idea.
+  own?: boolean;
   className?: string;
 }>) {
-  const [ticked, setTicked] = useState<string[]>([]);
+  const { ticked, pick } = useTicks(several, onAnswer);
+  const [text, setText] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
+  const words = text.trim();
   const disabled = stopped || sent !== null;
   const rows = choiceRows(
     choices.map((choice) => choice.label),
     sent,
   );
+  // Ticked answers go with their own words; where one is picked, the words
+  // are the answer.
+  const send = () => {
+    onAnswer(ticked, words);
+  };
+  useNumberKeys(keys && !disabled, choices, pick, () => {
+    field.current?.focus();
+  });
+  // With several, the others step back once something is ticked or written.
+  const settles = several && (ticked.length > 0 || words !== "");
+  return (
+    <div role="group" className={cn("grid max-w-[440px] gap-[7px]", className)}>
+      {choices.map((choice, at) => (
+        <ChoiceRow
+          key={choice.label}
+          choice={choice}
+          number={numberAt(keys, lit, at)}
+          lit={heardAt(lit, at)}
+          ticked={tickOf(several, ticked, choice.label)}
+          settled={settles && !ticked.includes(choice.label)}
+          disabled={disabled}
+          state={stateAt(rows, at)}
+          onPick={() => {
+            pick(choice.label);
+          }}
+        />
+      ))}
+      <LastRows
+        own={own}
+        field={field}
+        text={text}
+        onText={setText}
+        number={numberAt(keys, lit, choices.length)}
+        several={several}
+        ticked={ticked}
+        disabled={disabled}
+        sending={sentOwn}
+        onSend={send}
+      />
+    </div>
+  );
+}
+
+// Under the answers: the field for their own idea, and, where several may be
+// picked, what is ticked with Send.
+function LastRows({
+  own,
+  ticked,
+  onSend,
+  ...row
+}: Readonly<
+  Omit<ComponentProps<typeof OwnIdeaRow>, "onSend"> & {
+    own: boolean;
+    ticked: string[];
+    onSend: () => void;
+  }
+>) {
+  const written = row.text.trim() !== "";
+  return (
+    <>
+      {own && (
+        <OwnIdeaRow
+          {...row}
+          onSend={() => {
+            if (!row.disabled && (written || ticked.length > 0)) onSend();
+          }}
+        />
+      )}
+      {row.several && (
+        <SeveralFoot
+          ticked={ticked}
+          own={written}
+          disabled={row.disabled}
+          onSend={onSend}
+        />
+      )}
+    </>
+  );
+}
+
+// A tap picks the answer, or ticks it where several may be picked.
+function useTicks(several: boolean, onAnswer: (picked: string[]) => void) {
+  const [ticked, setTicked] = useState<string[]>([]);
   const pick = (label: string) => {
     if (!several) {
       onAnswer([label]);
@@ -72,39 +164,7 @@ export function Choices({
         : [...was, label],
     );
   };
-  useNumberKeys(keys && !disabled, choices, pick);
-  return (
-    <div role="group" className={cn("grid max-w-[440px] gap-[7px]", className)}>
-      {choices.map((choice, at) => (
-        <ChoiceRow
-          key={choice.label}
-          choice={choice}
-          number={numberAt(keys, lit, at)}
-          lit={heardAt(lit, at)}
-          ticked={tickOf(several, ticked, choice.label)}
-          settled={ticked.length > 0 && !ticked.includes(choice.label)}
-          disabled={disabled}
-          state={stateAt(rows, at)}
-          onPick={() => {
-            pick(choice.label);
-          }}
-        />
-      ))}
-      {!noOwnRow && onOwnWords && !several && (
-        <OwnWordsRow disabled={disabled} onSend={onOwnWords} />
-      )}
-      {several && (
-        <SeveralFoot
-          ticked={ticked}
-          disabled={disabled}
-          onSend={() => {
-            onAnswer(ticked);
-          }}
-          onNone={onOwnWords}
-        />
-      )}
-    </div>
-  );
+  return { ticked, pick };
 }
 
 // Whether this answer is ticked (null: one is picked with a tap).
@@ -120,12 +180,6 @@ const stateAt = (rows: ChoiceRow[], at: number): ChoiceRow =>
 
 // Whether the answer at this place is the one heard (null: no call).
 const heardAt = (lit: number[] | null, at: number) => lit?.includes(at) ?? null;
-
-// The agreed look's measures (decision 0110), as drawn.
-export const ANSWER =
-  "flex min-h-12 w-full items-center gap-[11px] rounded-[11px] border px-3 py-2.5 text-left";
-export const NUMBER =
-  "grid size-6 flex-none place-items-center rounded-[7px] text-[12.5px] font-semibold";
 
 function ChoiceRow({
   choice,
@@ -187,112 +241,31 @@ function ChoiceRow({
   );
 }
 
-// The row's start: its number, else its icon.
-function RowStart({
-  number,
-  icon,
-  lit,
-}: Readonly<{ number: number | null; icon: ReactNode; lit: boolean | null }>) {
-  if (number !== null)
-    return (
-      <kbd
-        className={cn(
-          NUMBER,
-          "bg-ground font-sans text-[#475067] group-hover/row:bg-blue group-hover/row:text-white",
-          lit && "bg-blue text-white",
-        )}
-      >
-        {number}
-      </kbd>
-    );
-  if (!icon) return null;
-  return (
-    <span className="size-4 shrink-0 text-muted-foreground [&_svg]:size-4 [&_svg]:stroke-[1.8]">
-      {icon}
-    </span>
-  );
-}
-
-function Tick({ on }: Readonly<{ on: boolean }>) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-4 flex-none place-items-center rounded-[4px] border-[1.5px] transition-colors",
-        on ? "border-blue bg-blue" : "border-[#c4c7cf]",
-      )}
-    >
-      {on && (
-        <span className="h-1 w-2 -translate-y-px -rotate-45 border-b-2 border-l-2 border-white" />
-      )}
-    </span>
-  );
-}
-
-// Their own words, set apart below; it becomes a box to write in; Enter sends.
-function OwnWordsRow({
-  disabled,
-  onSend,
-}: Readonly<{ disabled: boolean; onSend: (text: string) => void }>) {
-  const t = useTranslation().t;
-  const [writing, setWriting] = useState(false);
-  const [text, setText] = useState("");
-  if (!writing)
-    return (
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => {
-          setWriting(true);
-        }}
-        className="min-h-10 justify-self-start px-1 py-2.5 text-left text-[13px] text-muted-foreground hover:text-foreground"
-      >
-        {t("chat.ask.ownWords")}
-      </button>
-    );
-  return (
-    <label className={cn(ANSWER, "border-[#d5d9e4] text-muted-foreground")}>
-      <PenLine aria-hidden className="size-4 stroke-[1.8]" />
-      <input
-        autoFocus
-        value={text}
-        disabled={disabled}
-        placeholder={t("chat.ask.ownPlaceholder")}
-        aria-label={t("chat.ask.ownWords")}
-        className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-faint"
-        onChange={(event) => {
-          setText(event.target.value);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setWriting(false);
-          if (event.key === "Enter" && text.trim()) onSend(text.trim());
-        }}
-      />
-    </label>
-  );
-}
-
-// 1 to 4 pick a row, unless the person is writing somewhere.
+// 1 to 4 pick a row, unless the person is writing somewhere; the number of
+// their own idea's row puts the cursor in it.
 function useNumberKeys(
   on: boolean,
   choices: Choice[],
   pick: (label: string) => void,
+  write: () => void,
 ): void {
   useEffect(() => {
     if (!on) return;
     const pressed = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isWriting(event.target)) return;
-      const choice = choices[Number(event.key) - 1];
-      if (!choice) return;
+      const at = Number(event.key) - 1;
+      const choice = choices[at];
+      if (choice) pick(choice.label);
+      else if (at === choices.length) write();
+      else return;
       event.preventDefault();
-      pick(choice.label);
     };
     globalThis.addEventListener("keydown", pressed);
     return () => {
       globalThis.removeEventListener("keydown", pressed);
     };
-  }, [on, choices, pick]);
+  }, [on, choices, pick, write]);
 }
 
 function isWriting(target: EventTarget | null): boolean {

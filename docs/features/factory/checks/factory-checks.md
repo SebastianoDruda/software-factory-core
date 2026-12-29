@@ -6,7 +6,8 @@
 
 In **All tests** the factory runs the checks itself, on the card's branch with
 the newest main in it. Green work is pushed. Red work goes to
-**Fix the checks**: Bolt, at most three times.
+**Fix the checks**: Bolt, at most three times,
+[beside the line](../red-cards.md).
 
 ```mermaid
 flowchart TD

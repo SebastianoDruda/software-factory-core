@@ -284,7 +284,12 @@ export class ExplorationTalks {
       store,
       id,
       said,
-      { did: news.words, expert, open: this.asking.open(id) },
+      {
+        did: news.words,
+        expert,
+        open: this.asking.open(id),
+        written: this.asking.answering(id),
+      },
       {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],

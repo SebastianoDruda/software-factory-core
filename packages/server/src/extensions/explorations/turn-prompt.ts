@@ -33,7 +33,8 @@ export function turnPrompt(
   store: KobbleStore,
   id: string,
   said: string,
-  since: { did: string[]; expert: string[]; open?: Ask },
+  // `written`: they wrote in the chat while that question was open.
+  since: { did: string[]; expert: string[]; open?: Ask; written?: boolean },
   // The prototypes Doodle builds now, those that do not start, whether the
   // product has situations (situationsNote), and the language the message
   // was spoken in, when it was said out loud.
@@ -54,7 +55,7 @@ export function turnPrompt(
     .messages.some((one) => one.from === "kobold");
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
-  const { did, expert, open } = since;
+  const { did, expert, open, written = false } = since;
   return [
     said,
     ...sinceLines(did, "they "),
@@ -70,7 +71,7 @@ export function turnPrompt(
     ")",
     ...(first ? foundCard(exploration.foundCard) : []),
     `(${planReading(store, id)})`,
-    ...(open ? [stillOpen(open)] : []),
+    ...(open ? [stillOpen(open, written)] : []),
     ...ourWay,
     "",
     KEEP_UP,

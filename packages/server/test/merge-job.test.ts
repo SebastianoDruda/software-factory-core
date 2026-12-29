@@ -89,10 +89,14 @@ test("tests red once: fixed in one round, then merged", async () => {
   await settled(stage.work);
 
   assert.equal(stage.kept.get(2)?.stage, "done");
+  // Out of the line, mended, then in the line again for all tests.
   assert.deepEqual(mergeSteps(stage.runs), [
     "sync",
     "checks",
+    "sync",
     "fix-checks",
+    "quick-check",
+    "sync",
     "checks",
     "merge",
   ]);

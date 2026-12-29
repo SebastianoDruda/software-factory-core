@@ -83,7 +83,7 @@ The files setup writes at the top of the project:
 | Making products     | `packages/server/src/create-products.ts`, `packages/server/src/write-factory.ts`                                                                |
 | The project's files | `packages/server/src/project-files.ts`, `packages/server/src/verify-command.ts`                                                                 |
 | Finding products    | `packages/core/src/setup/detect.ts`, each kit's `detect`                                                                                        |
-| Its guide           | `packages/skills/guides/setup-coach.md`                                                                                                         |
+| Its guides          | `packages/skills/guides/setup-coach.md`, `setup-look.md`                                                                                        |
 | The page            | `packages/dashboard/src/features/setup/`, connecting in `packages/dashboard/src/features/connect/`                                              |
 | Its frame           | `packages/dashboard/src/components/layout/` (`shell.tsx`, `sidebar.tsx`, `page-head.tsx`, `sprocket-dock.tsx`), shared with the factory's pages |
 | The files           | `factory/setup.json` (the setup conversation and its map)                                                                                       |

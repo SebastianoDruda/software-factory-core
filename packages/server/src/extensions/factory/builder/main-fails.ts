@@ -1,8 +1,8 @@
 // A check that fails in files the card did not change may be failing on main
 // too: then the card is not what broke it, and a builder fixing it in every
 // card (each spending the same twenty minutes) is waste. So the factory runs
-// that check once on main (kept per main commit and shared by every card
-// built here, main-result.ts). When main fails it in the same files, the card
+// what failed of that check (failed-only.ts) once on main (kept per main
+// commit and shared by every card built here, main-result.ts). When main fails it in the same files, the card
 // goes on past it, and one card tells the owner: "Main fails <check>".
 
 import { createHash } from "node:crypto";
@@ -16,6 +16,7 @@ import type { Cards } from "../../../cards/cards.ts";
 import { FAILING, reportOf, shownOutput } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
 import { realShell } from "../../../checks/shell.ts";
+import { checksOfParts, type Part, whatFailed } from "./failed-only.ts";
 import { type Disk, withRoom } from "./disk-pause.ts";
 import { Paused } from "./usage-limit.ts";
 import { buildShared } from "./shared-builds.ts";
@@ -85,7 +86,8 @@ async function leftForMain(
   for (const result of candidates) {
     let main: MainResult;
     try {
-      main = await onMain(options, sha, result);
+      const { parts, complete } = await whatFailed(options, [result]);
+      main = await onMain(options, sha, result, complete ? parts : null);
     } catch (error) {
       if (error instanceof Paused) throw error;
       // Main could not be checked: it is not known to fail.
@@ -175,11 +177,16 @@ function onMain(
   options: MainOptions,
   sha: string,
   failed: Check,
+  parts: Part[] | null,
 ): Promise<MainResult> {
   const { onActivity } = options;
+  // What failed, run alone, is another question than the whole check.
+  const asked = (parts ?? []).map(
+    ({ name, files }) => `${name} ${(files ?? []).join(" ")}`,
+  );
   return mainResultOf(
     sha,
-    failed.name,
+    [failed.name, ...asked].join(" "),
     async () => {
       onActivity(
         `Checking ${failed.name} on main (${sha.slice(0, 7)}) too, as it fails in files this card did not change`,
@@ -187,7 +194,7 @@ function onMain(
       // What fails there on a full disk is not kept as main's answer.
       const ran = await withRoom(
         options.disk ?? {},
-        () => runOnMain(options, sha, failed),
+        () => runOnMain(options, sha, failed, parts),
         (one) => !one.passed,
       );
       const main: MainResult = {
@@ -216,6 +223,7 @@ async function runOnMain(
   options: MainOptions,
   sha: string,
   failed: Check,
+  parts: Part[] | null,
 ): Promise<{ passed: boolean; output: string; root: string }> {
   const { copy, available, shell } = options;
   const main = await mainCopy(copy, sha);
@@ -228,9 +236,11 @@ async function runOnMain(
     ...(one.product ? { product: one.product } : {}),
     ...(one.after ? { after: inMain(one.after) } : {}),
   });
-  const check = inMain(failed);
+  const checks = parts
+    ? checksOfParts(main, available, parts)
+    : [inMain(failed)];
   await buildShared(main, available, shell ?? realShell, () => undefined);
-  const ran = await options.runIn(main, [check]);
+  const ran = await options.runIn(main, checks);
   return {
     passed: ran.passed,
     output: (ran.results ?? []).map((r) => r.output).join("\n"),

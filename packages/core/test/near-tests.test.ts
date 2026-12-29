@@ -89,3 +89,23 @@ test("a deleted file is passed over, not read", () => {
     "packages/web/test/order.test.ts",
   ]);
 });
+
+test("a test that names the end of a changed file's path is near it", () => {
+  const more = {
+    "packages/skills/doodle/docs/in-kobble.md": "Talk.",
+    "packages/skills/doodle/only.md": "Alone.",
+    "packages/server/test/guides.test.ts": `join(folder, "docs/in-kobble.md");`,
+    "packages/server/test/joined.test.ts": `join(folder, "docs", "in-kobble.md");`,
+    "packages/server/test/alone.test.ts": `read("only.md");`,
+    // A name that many files have says nothing.
+    "packages/server/test/many.test.ts": `read("package.json");`,
+  };
+  assert.deepEqual(near(["packages/skills/doodle/docs/in-kobble.md"], more), [
+    "packages/server/test/guides.test.ts",
+    "packages/server/test/joined.test.ts",
+  ]);
+  assert.deepEqual(near(["packages/skills/doodle/only.md"], more), [
+    "packages/server/test/alone.test.ts",
+  ]);
+  assert.deepEqual(near(["package.json"], more), []);
+});

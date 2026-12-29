@@ -8,13 +8,13 @@
 import type { NodeProps } from "@xyflow/react";
 import type { TFunction } from "i18next";
 import { Check } from "lucide-react";
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
-import { DoodleNote, NotesToggle } from "./drawing-notes";
+import { DoodleNote } from "./drawing-notes";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
 import { InteractiveSketch } from "./interactive-sketch";
 import { isInteractive, waitingOf } from "./question";
@@ -25,7 +25,6 @@ import { FLUSH } from "./flush";
 import { Frame } from "./frame";
 import { isOpenWay, type Thing, type ThingNode } from "./nodes";
 import { SketchWidthsContext } from "./sketch-widths";
-import { hasNotes } from "../../../../../core/src/kobble/drawing-notes.ts";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type Drawing = DrawingThing["drawing"];
@@ -38,7 +37,6 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   // answer from: nothing in it is clicked but Pick this way. The ways are
   // also all as wide as the widest.
   const waiting = isOpenWay(thing);
-  const [notesHidden, setNotesHidden] = useState(false);
   const onNeed = useCallback(
     (need: number) => {
       say(thing.id, { need, way: waiting });
@@ -60,30 +58,12 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       title={thing.title}
       tag={tag}
       waiting={waitingOf(data.page, thing)}
-      action={
-        <>
-          {thing.drawing.form === "html" &&
-            hasNotes(thing.drawing.html, thing.drawing.note) && (
-              <NotesToggle
-                hidden={notesHidden}
-                toggle={() => {
-                  setNotesHidden(!notesHidden);
-                }}
-              />
-            )}
-          {thing.reaction === "yes" && <Agreed />}
-        </>
-      }
+      action={thing.reaction === "yes" && <Agreed />}
     >
       {/* A drawing of before is only read: nothing in it is tapped. */}
       <div inert className="contents [&_[data-slot=button]]:hidden">
         <SketchLook value={data.page.look}>
-          <Body
-            thing={thing}
-            notesHidden={notesHidden}
-            onNeed={onNeed}
-            open={false}
-          />
+          <Body thing={thing} onNeed={onNeed} open={false} />
         </SketchLook>
       </div>
     </Frame>
@@ -104,26 +84,17 @@ function tagOf(t: TFunction, thing: DrawingThing): string | undefined {
 // The drawing itself: an interactive sketch, one in HTML, or an older form.
 function Body({
   thing,
-  notesHidden,
   onNeed,
   open,
 }: Readonly<{
   thing: DrawingThing;
-  notesHidden: boolean;
   onNeed: (need: number) => void;
   open: boolean;
 }>) {
   const { drawing } = thing;
   if (drawing.form !== "html") return <DrawingBody drawing={drawing} />;
   if (!drawing.interactive)
-    return (
-      <HtmlBody
-        sketch={thing.id}
-        notesHidden={notesHidden}
-        drawing={drawing}
-        onNeed={onNeed}
-      />
-    );
+    return <HtmlBody sketch={thing.id} drawing={drawing} onNeed={onNeed} />;
   return (
     <>
       <InteractiveSketch
@@ -134,12 +105,11 @@ function Body({
         sent={thing.sent ?? null}
         starts={drawing.starts}
         open={open}
-        notesHidden={notesHidden}
         onNeed={onNeed}
         say={null}
         send={() => undefined}
       />
-      {drawing.note && !notesHidden && <DoodleNote note={drawing.note} />}
+      {drawing.note && <DoodleNote note={drawing.note} />}
     </>
   );
 }
@@ -209,12 +179,10 @@ function DrawingBody({
 // spot's answers.
 function HtmlBody({
   sketch,
-  notesHidden,
   drawing,
   onNeed,
 }: Readonly<{
   sketch: string;
-  notesHidden: boolean;
   drawing: Extract<Drawing, { form: "html" }>;
   onNeed: (need: number) => void;
 }>) {
@@ -223,12 +191,11 @@ function HtmlBody({
       <HtmlDrawing
         sketch={sketch}
         styles={FLUSH}
-        notesHidden={notesHidden}
         html={drawing.html}
         tokens={drawing.tokens}
         onNeed={onNeed}
       />
-      {drawing.note && !notesHidden && <DoodleNote note={drawing.note} />}
+      {drawing.note && <DoodleNote note={drawing.note} />}
       <SpotAnswers html={drawing.html} />
     </>
   );

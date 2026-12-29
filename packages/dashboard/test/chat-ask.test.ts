@@ -37,13 +37,25 @@ test("a tap sends “about: answer” as the person's message", () => {
   );
 });
 
+test("their own words go in the same message, as a paragraph of their own", () => {
+  assert.equal(
+    pickedWords(ask, ["When to refill"], "There is more to it"),
+    "Who it's for: When to refill\n\nThere is more to it",
+  );
+  assert.equal(
+    pickedWords(ask, [], "Neither of these"),
+    "Who it's for: Neither of these",
+  );
+});
+
 test("a folded question says it was answered, in every language", () => {
   const en = messagesIn("en");
   assert.equal(foldedWords(en), "Answered");
   for (const locale of LOCALES) {
     const t = messagesIn(locale);
     for (const key of [
-      "chat.ask.ownWords",
+      "chat.ask.ownIdea",
+      "chat.ask.ownIdeaName",
       "chat.ask.whatYouGet",
       "chat.ask.handOff",
       "chat.ask.changeSomething",

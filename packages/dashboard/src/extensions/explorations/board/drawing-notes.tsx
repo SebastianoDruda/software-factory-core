@@ -1,13 +1,11 @@
 // Doodle's notes on a sketch, on the board: the line and tag drawn into the
-// frame from the page (core: drawing-notes.ts), Doodle's face in the card's
-// bar that hides and shows them, and Doodle's words below the screen.
+// frame from the page (core: drawing-notes.ts), and Doodle's words below the
+// screen.
 
 import type { TFunction } from "i18next";
-import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
 import { memberOf } from "@/lib/kobolds";
-import { cn } from "@/lib/utils";
 
 import {
   DOODLE_COLOR,
@@ -23,7 +21,6 @@ const drawn = new Map<string, { html: string; at: number }>();
 export function placeNotes(
   doc: Document,
   sketch: Readonly<{ id: string; html: string }>,
-  hidden: boolean,
   t: TFunction,
 ) {
   const now = performance.now();
@@ -37,7 +34,6 @@ export function placeNotes(
       open: t("sketch.notes.open", { label: "{label}" }),
     },
     elapsed: Math.round(now - first),
-    hidden,
     color: DOODLE_COLOR,
     face: DOODLE_FACE,
   });
@@ -47,31 +43,6 @@ const doodle = memberOf("explorer");
 
 function Face({ size }: Readonly<{ size: number }>) {
   return <KoboldHead size={size} hat={doodle.hat} color={doodle.color} />;
-}
-
-export function NotesToggle({
-  hidden,
-  toggle,
-}: Readonly<{ hidden: boolean; toggle: () => void }>) {
-  const t = useTranslation().t;
-  const words = t(hidden ? "sketch.notes.show" : "sketch.notes.hide", {
-    name: doodle.name,
-  });
-  return (
-    // nokey: Space presses it, rather than starting to pan the board.
-    <button
-      type="button"
-      aria-label={words}
-      title={words}
-      className={cn(
-        "nodrag nokey tap-target relative grid size-6 place-items-center rounded-full transition-opacity duration-200 hover:bg-hover",
-        hidden && "opacity-40 grayscale",
-      )}
-      onClick={toggle}
-    >
-      <Face size={20} />
-    </button>
-  );
 }
 
 // Doodle's words about a screen, set apart below it: a line drawn by hand in

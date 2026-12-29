@@ -16,6 +16,7 @@ import { leftOf } from "../../../cards/part-left.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { ALREADY_DONE } from "./answer.ts";
 import { ChecksStep } from "./checks-step.ts";
+import type { Part, Red } from "./failed-only.ts";
 import { startCard } from "./claim.ts";
 import { openPullRequest, type Said } from "./hand-over.ts";
 import { costsFact } from "./heavy-check.ts";
@@ -126,6 +127,16 @@ export class BuildLine {
     const during = tools.during ?? notKept;
     this.call = timedCodeHost(during, calls);
     this.openCall = timedCodeHost(during, { ...calls, within: OPEN_WITHIN_MS });
+  }
+
+  // What failed, when all tests were last red (failed-only.ts).
+  red(): Red | null {
+    return this.checksStep.red;
+  }
+
+  // The card is being mended: its quick check runs again what failed.
+  mending(parts: Part[]): void {
+    this.checksStep.mended = parts;
   }
 
   // The step's work, by what it is.

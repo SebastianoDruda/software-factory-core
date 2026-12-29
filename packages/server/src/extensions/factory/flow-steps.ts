@@ -94,7 +94,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "quick-check",
     name: "Quick check",
     about:
-      "Before anybody tries it: merges main again if it moved, runs the tests near the change, the types, and lint and format of the changed files, and pushes. When no test can be named for a change, or the code host can't merge, all tests run here already.",
+      "Before anybody tries it: merges main again if it moved, runs the tests near the change, the types, lint and format of the changed files and the products' small checks, and pushes. When no test can be named for a change, or the code host can't merge, all tests run here already.",
     code: [
       "packages/server/src/extensions/factory/builder/quick-checks.ts",
       "packages/server/src/extensions/factory/builder/checks-step.ts",
@@ -104,7 +104,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     icon: "checks",
     does: [
       "git merge origin/main, if main moved",
-      "The tests near the change, types, lint and format",
+      "The tests near the change, types, lint, format and small checks",
       "The reports: library, extensions, knowledge, records",
       "git push",
     ],
@@ -215,7 +215,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "fix-checks",
     name: "Fix the checks",
     about:
-      "Only when the checks are red: Bolt fixes the cause, and the runner runs the checks again.",
+      "Only when the checks are red: Bolt fixes the cause beside the merge line, the quick check runs what failed, and the card joins the line again.",
     code: [
       "packages/server/src/extensions/factory/builder/checks-step.ts",
       "packages/server/src/extensions/factory/builder/prompts.ts",

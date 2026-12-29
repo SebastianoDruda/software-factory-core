@@ -60,3 +60,5 @@
   to the people who make Kobble, and how do the makers hear it?
 - [Connected browsers](connected-browsers.md): which browsers may press the
   page's buttons, and how is one let in?
+- [Private notes from before](private-notes.md): what happens to what Claude
+  Code had noted privately for a project before the shared memory?

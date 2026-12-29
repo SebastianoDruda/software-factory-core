@@ -1,8 +1,8 @@
 // Doodle's question box under its message (decisions 0029, 0044, 0110): the
 // question, then two or three short answers to tap (Choices), or what they'll
 // get (Confirmation, with Hand off and Change something, which puts the
-// cursor in the chat's box). Their own words are written in the chat's box;
-// "None of these" is sent as a message. A tap sends a normal message of the person's; the question then
+// cursor in the chat's box). Their own words are written under the answers,
+// or in the chat's box. A tap sends a normal message of the person's; the question then
 // stays readable with what was picked, which the last question lets them
 // change. A question only a sketch answers has no box here.
 
