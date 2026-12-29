@@ -36,6 +36,10 @@ How it works: [after an update](../../features/everywhere/after-an-update.md).
   parent is gone, and what carries it is stopped
   (`packages/core/src/agents/session-mark.ts`). Not the folder, which would
   catch the owner's programs, nor the family tree, which loses orphans.
+- **Codex under its limits did not keep a background program.** Tried on Linux
+  with Codex 0.180.0: what one command started with `setsid … &` was gone once
+  the command ended. Keep: don't try a leftover with a real Codex turn and take
+  "nothing left" as proof that the mark stopped it.
 - **A closed port is not the only sign of a stale relay.** The orphan of the
   15 Dec incident pointed at a port that was alive. Keep: a relay is also stale
   when its parent is process 1 (nothing started it any more). A system that
