@@ -5,7 +5,7 @@
 - `software-factory verify --near` now runs format, lint and types first. While one of them fails, no test starts, and it says so.
 - The texts Bolt reads say the same: the Build guide, the rules file every project gets, Kobble's own `AGENTS.md` and conventions, the two web starters' READMEs, the shared product rules, and the guide for adding an extension.
 - An upgrade adds two lines to a project's `factory/AGENTS.md`. A team's own "run everything before you finish" sentence is named under "Needs you", with its file and line. The `upgrade-factory` skill then rewrites it.
-- The near check no longer picks tests in a folder installed on its own, such as a web starter. It names them as left out. They made the check red before (card #1306, fixed here).
+- The near check no longer picks tests in a folder installed on its own, such as a web starter. It names them as left out. They made the check red before (card #1306, fixed here). `npm run test:file` leaves them out too, because the factory building this card still picks them with its released version.
 - One thing beyond the plan: it proposed only a step in the skill's text. I also added a small one-time upgrade step (0.16.16), because an automatic upgrade may never run the skill.
 
 **Full test runs in this build: 0.**
@@ -19,7 +19,7 @@
 - [x] The hooks and the merge still run everything they ran before
   `verify`, `verify:all` and the git hooks are unchanged.
 
-`verify --near` on this branch is green: 98 tests, with types, lint, format and the small checks.
+`verify --near` on this branch is green: 102 tests, with types, lint, format and the small checks. These three starter tests were not run here, and the full run never ran them either.
 
 **Still open**
 
