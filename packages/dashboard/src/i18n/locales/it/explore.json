@@ -190,6 +190,7 @@
       "goBackHint": "Questa versione torna a essere il prototipo, come nuova versione in cima: non si perde nulla di quello che è venuto dopo",
       "wentBack": "Tornati alla versione {{n}}",
       "wentBackEarlier": "Tornati a una versione precedente",
+      "changedInChat": "Modificato in chat",
       "chose": "Scelta {{kept}} invece di {{over}}",
       "pictureOfVersion": "La versione {{n}}, com'era"
     },

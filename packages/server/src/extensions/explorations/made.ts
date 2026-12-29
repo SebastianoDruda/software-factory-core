@@ -3,7 +3,7 @@
 // stopped, and told to who listens (the Expert's moments, the plan's steps).
 // Doodle built it in its own turn, so it knows what it made.
 
-import { type Workspace, runningName } from "@software-factory/core";
+import { type Workspace, run, runningName } from "@software-factory/core";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { commitWords, notShared, stopped } from "./making-words.ts";
@@ -66,27 +66,34 @@ export async function finishMaking(on: {
   failed: Failed;
   // Started when it is not running, and its page asked, once it is made.
   runs: () => Promise<Runs>;
-  // The version it made, kept in the prototype's history.
+  // The version it made, kept in the prototype's history (none when the
+  // prototype holds nothing new).
   versioned?: (version: {
     commit: string;
     said: string;
     runs: boolean;
-  }) => void;
+  }) => Promise<void>;
   // The factory opens every state before the prototype is called ready
   // (states-held.ts): whether it is, and why not for good when it is not.
   opened?: () => Promise<Opened>;
 }): Promise<void> {
   const { mode, workspace, exploration, made, change, result } = on;
-  const commit = await workspace.commitAll(
-    commitWords(exploration, made, change, result.text),
-  );
+  // Nothing changed, nothing committed.
+  const commit =
+    (await workspace.uncommitted()).length > 0
+      ? await workspace.commitAll(
+          commitWords(exploration, made, change, result.text),
+        )
+      : await run("git", ["-C", workspace.path, "rev-parse", "HEAD"]).then(
+          (head) => head.trim(),
+        );
   // Shared with the team while its page is asked: neither waits for the
   // other.
   const [pushed, runs] = await Promise.all([
     workspace.pushBranch(made.branch),
     on.runs(),
   ]);
-  on.versioned?.({
+  await on.versioned?.({
     commit,
     said: result.text.slice(-3000),
     runs: Boolean(runs.page),
