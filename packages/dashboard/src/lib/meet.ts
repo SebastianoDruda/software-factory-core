@@ -8,7 +8,8 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import type { KoboldId } from "./kobolds.ts";
 
-export type Report = { now: string | null; last: string | null };
+// job: the kobold's own few words in the sidebar, in place of its usual job.
+export type Report = { now: string | null; last: string | null; job?: string };
 
 type Reports = Partial<Record<KoboldId, Report | undefined>>;
 type Panel = { open: boolean; focus: KoboldId | null; ready: number };
@@ -31,7 +32,12 @@ function subscribe(listener: () => void) {
 // its words away (the extension is gone).
 export function report(id: KoboldId, said: Report | null): void {
   const was = reports[id];
-  if (was?.now === said?.now && was?.last === said?.last) return;
+  if (
+    was?.now === said?.now &&
+    was?.last === said?.last &&
+    was?.job === said?.job
+  )
+    return;
   reports = { ...reports, [id]: said ?? undefined };
   emit();
 }
@@ -41,13 +47,14 @@ export function report(id: KoboldId, said: Report | null): void {
 export function useReport(id: KoboldId, said: Report | null): void {
   const now = said?.now ?? null;
   const last = said?.last ?? null;
+  const job = said?.job;
   const has = said !== null;
   useEffect(() => {
-    report(id, has ? { now, last } : null);
+    report(id, has ? { now, last, job } : null);
     return () => {
       report(id, null);
     };
-  }, [id, has, now, last]);
+  }, [id, has, now, last, job]);
 }
 
 export const reportsNow = (): Reports => reports;

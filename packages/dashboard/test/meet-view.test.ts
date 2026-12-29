@@ -55,11 +55,30 @@ test("the live line of each kobold, and none when it rests", () => {
   assert.equal(testerNow(["Mia"], en), "Living a few days as Mia");
   assert.equal(testerNow(["Mia", "Omar"], en), "Testing with 2 personas");
   // Sieve is at work only while a sort runs; then what waits is said.
-  assert.equal(sorterNow(3, en), "Sorting 3 new signals");
-  assert.equal(sorterNow(0, en), null);
+  assert.deepEqual(sorterNow(3, false, en), { now: "Sorting 3 new signals" });
+  assert.deepEqual(sorterNow(0, false, en), { now: null });
   assert.equal(sorterLast(0, en), null);
   assert.equal(sorterLast(1, en), "1 waits for you on Signals");
   assert.equal(sorterLast(4, en), "4 wait for you on Signals");
+});
+
+test("Sieve is at work while it tries out a bug, and says so", () => {
+  const sidebar = (count: number, trying: boolean) => {
+    const { now, job } = sorterNow(count, trying, en);
+    const jobs = calmJobs(now ? { sorter: now } : {}, null, en, undefined, {
+      sorter: job,
+    });
+    return [jobs.sorter, atWorkLine(jobs, en)];
+  };
+  assert.deepEqual(sidebar(0, true), ["Trying out a bug", "1 at work"]);
+  // A bug that only waits its turn is no try-out running.
+  assert.deepEqual(sidebar(0, false), [undefined, "All resting"]);
+  // Sorting is said first, as on Signals.
+  assert.deepEqual(sidebar(3, true), ["Sorting signals", "1 at work"]);
+  for (const locale of LOCALES) {
+    const key = "meet.calm.sorterTrying";
+    assert.notEqual(messagesIn(locale)(key), key);
+  }
 });
 
 test("the row of faces has everybody", () => {

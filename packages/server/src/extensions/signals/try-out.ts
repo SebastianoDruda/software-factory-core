@@ -10,6 +10,7 @@
 // data.
 
 import { randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 
 import {
   type Claude,
@@ -58,7 +59,6 @@ export type TryOutOptions = {
   // Claude's usage limit: true, and the ticket is left to be tried later.
   limited?: (error: string) => boolean;
   now?: () => Date;
-  sleep?: (ms: number) => Promise<void>;
   waitMs?: number;
   limitMs?: number;
 };
@@ -70,6 +70,8 @@ export class TryOuts {
   private readonly options: TryOutOptions;
   private readonly queue: string[] = [];
   private draining: Promise<void> | null = null;
+  // Ends the wait for the builder, while there is one.
+  private wake: (() => void) | null = null;
   // The thing at work now, and the conversation to stop.
   private at: { id: string; session: string } | null = null;
   private readonly stopped = new Set<string>();
@@ -133,7 +135,7 @@ export class TryOuts {
 
   // Stop: takes it out of the line, or ends the try-out at work; the thing
   // shows what it did before.
-  stop(id: string): void {
+  stop(id: string, why = "Trying it out was stopped"): void {
     const group = this.group(id);
     if (!group || !tryingOut(group.tryOut)) return;
     this.stopped.add(id);
@@ -141,13 +143,24 @@ export class TryOuts {
     if (at !== -1) {
       this.queue.splice(at, 1);
       this.give(id);
+      this.wake?.();
       return;
     }
     if (this.at?.id === id)
-      this.options.claude.interrupt?.(
-        this.at.session,
-        "Trying it out was stopped",
-      );
+      this.options.claude.interrupt?.(this.at.session, why);
+  }
+
+  // Stops all that is being tried out or waits, however it was started: the
+  // waiting ones first, so that none moves up and starts.
+  stopAll(why: string): void {
+    const store = this.options.store();
+    if (!store) return;
+    const groups = store
+      .sorting()
+      .groups.filter((one) => tryingOut(one.tryOut));
+    for (const state of ["waiting", "running"])
+      for (const one of groups)
+        if (one.tryOut?.state === state) this.stop(one.id, why);
   }
 
   // What it showed before this try-out began.
@@ -195,16 +208,39 @@ export class TryOuts {
 
   private drain(): void {
     this.draining ??= (async () => {
-      for (let id = this.queue.shift(); id; id = this.queue.shift())
-        await this.one(id);
+      // start() answers with "waiting" before the first one begins.
+      await Promise.resolve();
+      while (this.queue.length > 0) {
+        // Never slows a build: all wait while the builder is at work.
+        if (this.options.work()?.busy()) {
+          await this.untilNextLook();
+          continue;
+        }
+        const id = this.queue.shift();
+        if (id) await this.one(id);
+      }
     })().finally(() => {
       this.draining = null;
     });
   }
 
+  // Waits before it looks at the builder again; Stop ends the wait at once.
+  private async untilNextLook(): Promise<void> {
+    const woken = new AbortController();
+    this.wake = () => {
+      woken.abort();
+    };
+    await delay(this.options.waitMs ?? BUILDER_WAIT_MS, undefined, {
+      signal: woken.signal,
+    }).catch((error: unknown) => {
+      if (!woken.signal.aborted) throw error;
+    });
+    this.wake = null;
+  }
+
   private async one(id: string): Promise<void> {
     try {
-      if (await this.untilBuilderIsFree(id)) await this.work(id);
+      await this.work(id);
       if (this.stopped.has(id)) this.give(id);
     } catch (error) {
       if (this.stopped.has(id) || this.options.limited?.(whyOf(error)))
@@ -225,18 +261,6 @@ export class TryOuts {
     const result = await this.tryIt(id, this.at.session);
     if (this.stopped.has(id)) return;
     this.set(id, result);
-  }
-
-  // Never slows a build: it waits while the builder is at work.
-  private async untilBuilderIsFree(id: string): Promise<boolean> {
-    const sleep =
-      this.options.sleep ??
-      ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
-    while (this.options.work()?.busy()) {
-      if (this.stopped.has(id)) return false;
-      await sleep(this.options.waitMs ?? BUILDER_WAIT_MS);
-    }
-    return !this.stopped.has(id);
   }
 
   private async tryIt(id: string, session: string): Promise<TryOut> {

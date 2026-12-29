@@ -8,8 +8,10 @@
 import type { FlowLine } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
+import { isNoticedComment } from "../../../cards/noticed.ts";
 import {
   type CardRun,
+  lastRunThatGotOn,
   passedBeforeStop,
   type PullRequestLeft,
   pullRequestLeftBy,
@@ -61,7 +63,9 @@ export function withTryIt(line: FlowLine, whole: FlowLine): FlowLine {
 // asked for nothing else, so what was built is what is opened.
 function unchangedSinceLastNote(card: Pick<BoardCard, "thread">): boolean {
   const last = card.thread.findLastIndex((m) => readNote(m.body) !== null);
-  return card.thread.slice(last + 1).every((m) => readNote(m.body) !== null);
+  return card.thread
+    .slice(last + 1)
+    .every((m) => readNote(m.body) !== null || isNoticedComment(m.body));
 }
 
 // Whether only the pull request is left: the owner said nothing since, and
@@ -172,7 +176,8 @@ export async function earlierRun(
   const left = pullRequestLeftBy(runs, card.number);
   // A merge job's run says nothing about where a build carries on, but what
   // it tested counts.
-  const last = runs.findLast((one) => one.card === card.number && !one.merge);
+  // Nor does one that only waited before reaching the work.
+  const last = lastRunThatGotOn(runs, card.number);
   const tested = runs.findLast((one) => one.card === card.number)?.kept?.tested;
   const opening = (await onlyPullRequestLeft(card, left, at)) ? left : null;
   const stopped = stoppedAtStep(runs, card.number);
@@ -184,8 +189,9 @@ export async function earlierRun(
     opening,
     stoppedAt: carriesOnAt(stopped, last),
     kept,
+    // Its run is still open, or a start of Kobble closed it as cut off.
     builtBefore:
-      last?.ended === null &&
+      (last?.ended === null || last?.cutOff !== undefined) &&
       kept.built !== undefined &&
       unchangedSinceLastNote(card),
   };
