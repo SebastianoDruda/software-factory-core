@@ -20,9 +20,13 @@
 - **A tool the board refused is not a step done.** The chat showed "Drew a
   sketch" for a drawing the board refused, because the step is written when
   the tool is called. Keep: a tool's error answer is a line of its own
-  (`TOOL_FAILED`), and the step before it is kept as failed
-  ("Couldn't draw the sketch"), or taken out (`REFUSED` in `kept-steps.ts`).
-  A refused repeat has no line of its own, so it takes nothing back
+  (`TOOL_FAILED`), and its step is kept as failed ("Couldn't draw the
+  sketch"), or taken out (`REFUSED` in `kept-steps.ts`). **A new tool that
+  changes or claims something goes into that list**: `card` and `arrange`
+  were left out, and their refusals showed as done (card #1329). A refusal is
+  matched to its own step by the call's id, never "the newest": several steps
+  can start before the first answers. A step that also stands for a repeat
+  which worked stays
   ([card 514](../../../runs/issue-514-sketches-with-quoted-fonts.md)).
 - **A sketch's frame never scrolls, and its card grows first.** The frame's
   page hides overflow. `HtmlDrawing` measures what the sketch needs at the
