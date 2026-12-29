@@ -179,7 +179,7 @@
     "held": "Pausiert",
     "tried": "Du hast es ausprobiert: es funktioniert",
     "halted": "Nicht zusammengeführt",
-    "mending": "Rot beim Zusammenführen: Bolt repariert"
+    "mending": "Rot beim Zusammenführen"
   },
   "change": {
     "title": "Eine Änderung erbitten",

@@ -79,7 +79,7 @@ async function mend(
     await say(
       parts,
       card.number,
-      ["Red in the merge line: Bolt mends it beside the line.", ...red.what]
+      ["Bolt mends it beside the line.", ...red.what]
         .filter(Boolean)
         .join("\n\n"),
       "mending",
@@ -94,7 +94,11 @@ async function mend(
     await say(
       parts,
       card.number,
-      ["Mended: it joins the merge line again.", short(at.changed)]
+      [
+        "Mended: it joins the merge line again.",
+        // A list's marks read as noise in the middle of a sentence.
+        short(at.changed).replaceAll(/(^| )- (\[[ x]\] )?/g, "$1"),
+      ]
         .filter(Boolean)
         .join(" "),
       "mending",

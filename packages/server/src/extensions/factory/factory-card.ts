@@ -108,7 +108,7 @@ const STATUS: Partial<Record<Note, string>> = {
   paused: "Paused; it carries on by itself",
   held: "Paused by you: resume it, or put it back in To do",
   halted: "Not merged yet: nothing is asked of you",
-  mending: "Red in the merge line: Bolt mends it",
+  mending: "Red in the merge line",
 };
 
 export function factoryCardRoutes(
