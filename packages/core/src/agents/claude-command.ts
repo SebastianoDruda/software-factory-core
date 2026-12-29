@@ -70,7 +70,7 @@ type Failed = Error & {
 
 function failedSaying(command: string, failed: Failed, ms: number): string {
   // ENOENT for a file that is there: what its first line names is missing.
-  if (failed.code === "ENOENT" && !there(command)) return `${command}${ABSENT}`;
+  if (failed.code === "ENOENT" && !commandThere(command)) return `${command}${ABSENT}`;
   const said = text(failed.stderr) || text(failed.stdout);
   if (said) return said;
   if (failed.killed)
@@ -88,7 +88,7 @@ function text(output: unknown): string {
 
 // Whether the command names a file that exists: a path as it is, a plain
 // name in a folder of the PATH.
-function there(command: string): boolean {
+export function commandThere(command: string): boolean {
   if (/[\\/]/.test(command)) return existsSync(command);
   const names =
     process.platform === "win32" ? [command, `${command}.exe`] : [command];
