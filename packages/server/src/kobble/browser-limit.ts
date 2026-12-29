@@ -113,7 +113,7 @@ function pageSaid(status: number, said: string): string | null {
 
 function unread(why: string): Error {
   const plain = why.replace("### Error", "").replace(/\s+/g, " ").trim();
-  return new Error(`the browser says: ${plain.slice(0, 200)}`);
+  return new Error(`the browser says: ${plain.slice(0, 500)}`);
 }
 
 // The message in an answer: an event of a stream, or plain JSON.
