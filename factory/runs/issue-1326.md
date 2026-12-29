@@ -1,22 +1,26 @@
 # The waiting tool can now wait for a demo card
 
-When an agent gives `wait_for` the demo project's folder (`demo`), the card is read from that demo's board, every second. Without it, the team's board is read as before. Nothing changes on screen, and a company has nothing to do.
+An agent can now give `wait_for` the demo project's folder (`demo`). The card is then read from that demo's board, every second. Without it, the team's board is read as before. Nothing changes on screen, and a company has nothing to do.
 
-**The problem, seen again:** demo card #901 and the team's card #901 are different cards. The demo's was in Review, the team's in Backlog. A wait without `demo` watched the team's, and now says so: "The card is in Backlog on the team's board."
+**How it was tried:** the waiting tool from this copy was started and called the way an agent calls it, against this copy's demo board (made-up cards), while a second program moved a card. The demo cards are back where they were.
 
-**How it was tried:** the copy's real waiting tool was called the way an agent calls it, against this copy's running demo board, while a second process moved a demo card.
+- [x] A wait on a demo card ends when the card arrives
 
-- [x] A wait on a demo card ends when the card moves
-  Demo card #50 was moved after 3 s to To do, and the wait ended at 6 s. Moved back to Backlog, the wait ended at 7 s. It is back where it was.
-- [x] When both boards have the same card number, the demo's card is read
-  #901: Review on the demo's board, Backlog on the team's.
+  Demo card #50 was moved from Backlog to To do and back while the wait ran. Each time the wait ended within about a second of the move: "The card is in To do on the demo's board." A card that never arrives gives "Not yet", with the column it is in.
+- [x] When both boards have a card with the same number, the demo's card is read
+
+  #901 was "in Review on the demo's board" with `demo`. Without it, the answer was "in Backlog on the team's board", from a stand-in for the team's board.
 - [x] A folder that isn't your own demo is refused, and the message says how to wait instead
-  Tried another folder and an empty one. A link leading out of a demo is covered by a test.
-- [x] A missing card, or a folder without a board, says how to wait instead
-  A card missing from the team's board also says to name the demo.
-- [x] Without a demo, the team's board is read as before
-  Every 15 seconds, so a wait of 3 s answered after 15 s. That is unchanged.
-- [ ] A Build or Mimic session using `demo` by itself
-  It takes effect once this is merged and Kobble is updated.
 
-**Worth knowing:** the column names are "To do" and "Building", while the command-line list calls them "Ready" and "In progress". A wait for "Ready" never ends by itself, but each answer says which column the card is in. The team's board already behaved this way.
+  Tried a misspelt name, another card's demo, the copy itself, the demo's home folder and an empty value. A bare folder name without `../` or the full path is refused too.
+- [x] A missing card, or a folder without a board, says how to wait instead
+
+  A card missing from the team's board also says to name the demo.
+- [~] Without a demo, the team's board is read as before
+
+  Seen with the stand-in only: I did not read the real GitHub board. As before, it looks every 15 seconds, so a 3-second wait answers after 15.
+- [ ] A Build or Mimic session using `demo` by itself
+
+  Not tried: no agent session was started in the demo. It takes effect once this is merged and Kobble is updated.
+
+**Worth knowing:** the tool and the demo's page call the columns "To do" and "Building", while the command-line card list says "Ready" and "In progress". A wait for "In progress" does not end by itself, but its answer says "The card is in Building".
