@@ -8,6 +8,8 @@
 // also has cards paused for each reason
 // (kobble-demo-board.ts). Its own address serves the page built as in a
 // release, so what only breaks in the built page shows when a copy is tried.
+// Each step is said on the error output as it begins, so a slow one can be
+// told from the others.
 
 import { spawn, spawnSync } from "node:child_process";
 import {
@@ -30,6 +32,7 @@ const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${repo}-demo-server`;
 // The second demo project (seedDemo).
 const portal = `${repo}-demo-server-portal`;
+const say = (step) => process.stderr.write(`${step}\n`);
 
 // A GitHub project named the old way moves to Needs setup. Not for the
 // factory's own check of a card, which never reads the owner's settings.
@@ -60,6 +63,7 @@ if (!preserve) {
 function seedDemo() {
   // The demo project is Kobble's own environment (examples/acme made a project
   // next to the repository, so the example stays untouched).
+  say("Making the demo project (Acme).");
   const made = spawnSync(
     process.execPath,
     [
@@ -77,6 +81,7 @@ function seedDemo() {
   // stopped, a folder with no factory yet. Its list lives in a home folder of
   // the demo's own: the owner's list of projects is never touched.
   const notes = `${repo}-demo-server-notes`;
+  say("Making the second demo project (Portal).");
   const portalMade = spawnSync(
     process.execPath,
     [
@@ -118,6 +123,7 @@ function seedDemo() {
   );
 
   if (process.env.KOBBLE_STAND_IN_BOARD) {
+    say("Filling the demo's board.");
     const seeded = spawnSync(
       process.execPath,
       [
@@ -148,6 +154,7 @@ function buildPage() {
   const dist = join(dashboard, "dist");
   // A tree without the page (a test's copy of the scripts) has none to build.
   if (!existsSync(join(dashboard, "vite.config.ts"))) return null;
+  say("Building the page, while the server starts.");
   const building = join(dashboard, "node_modules", ".page-build");
   rmSync(dist, { recursive: true, force: true });
   const build = spawn(
@@ -164,12 +171,18 @@ function buildPage() {
     { cwd: dashboard, stdio: "inherit" },
   );
   build.on("exit", (code) => {
-    if (code === 0) renameSync(building, dist);
+    if (code === 0) {
+      renameSync(building, dist);
+      say("The page is built.");
+    } else if (code !== null) {
+      say(`The page could not be built (exit ${String(code)}).`);
+    }
   });
   return build;
 }
 
 const page = buildPage();
+say("Starting the server.");
 const server = spawn(
   process.execPath,
   [
