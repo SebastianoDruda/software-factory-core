@@ -31,43 +31,60 @@ export type Running = { url: string; close: () => void; kill: () => void };
 
 type Message = { id?: unknown; method?: string };
 
+// One page, read again and again: null when there was none to begin with.
+export type PageReader = () => Promise<string | null>;
+
 export async function limitedBrowser(
   start: () => Promise<Running>,
   limitMs: number = CALL_LIMIT_MS,
 ): Promise<{
   url: string;
   close: () => void;
-  // What the page the client has open says now; null when it has none.
-  look: () => Promise<string | null>;
+  // Takes the page the client has open now, to read it from then on: the
+  // one of the connection that used a tool last.
+  watch: () => PageReader;
 }> {
   const browser = restartable(start);
   const { server } = await browser.current();
   const sessions = sessionsKept(limitMs);
-  const proxy = await mcpProxy(new URL(server.url), async (body, headers) => {
-    const message = messageOf(body);
-    const now = await browser.current();
-    const passing = await sessions.passing(headers["mcp-session-id"], {
-      body,
-      method: message.method,
-      url: now.server.url,
-      number: now.number,
-    });
-    if (message.method === "tools/list")
-      return { ...passing, change: (said) => limitTold(said, limitMs) };
-    return message.method === "tools/call" && message.id !== undefined
-      ? { ...passing, ...browser.limited(now.number, message.id, limitMs) }
-      : passing;
-  });
+  const proxy = await mcpProxy(
+    new URL(server.url),
+    async (body, ...request) => {
+      const [headers, verb] = request;
+      const message = messageOf(body);
+      const now = await browser.current();
+      const passing = await sessions.passing(headers["mcp-session-id"], {
+        body,
+        method: message.method,
+        url: now.server.url,
+        number: now.number,
+      });
+      // The client ends its connection: its page is never picked again.
+      if (verb === "DELETE") sessions.ended(headers["mcp-session-id"]);
+      if (message.method === "tools/list")
+        return { ...passing, change: (said) => limitTold(said, limitMs) };
+      return message.method === "tools/call" && message.id !== undefined
+        ? { ...passing, ...browser.limited(now.number, message.id, limitMs) }
+        : passing;
+    },
+  );
   return {
     url: proxy.url,
     close: () => {
       proxy.close();
       browser.close();
     },
-    look: async () => {
-      const now = await browser.current();
-      const id = await sessions.latest(now.number);
-      return id ? await snapshotOf(now.server.url, id, limitMs) : null;
+    watch: () => {
+      const chosen = sessions.lastUsed(browser.number());
+      return async () => {
+        if (!chosen) return null;
+        const now = await browser.current();
+        if (now.number !== chosen.number)
+          throw unread("it was restarted, and the page is lost");
+        const id = await chosen.id();
+        if (!id) throw unread("the connection to it has ended");
+        return await snapshotOf(now.server.url, id, limitMs);
+      };
     },
   };
 }
@@ -192,6 +209,7 @@ function restartable(start: () => Promise<Running>) {
   };
   return {
     current,
+    number: () => number,
     // What makes one call end at the limit, and restart the server.
     limited(of: number, id: unknown, limitMs: number) {
       const call = new AbortController();
@@ -226,22 +244,40 @@ function restartable(start: () => Promise<Running>) {
 
 const SESSION = "mcp-session-id";
 
-// A conversation the client has with the browser: its first words, and the
-// session it has on the server of that number.
-type Session = { hello: Buffer; number: number; id: Promise<string> };
+// A conversation the client has with the browser: its first words, the
+// session it has on the server of that number, and when it last used a tool
+// (counted over all of them; 0: never).
+type Session = {
+  hello: Buffer;
+  number: number;
+  id: Promise<string>;
+  used: number;
+};
+
+// The session that used a tool last, on the server of that number. Its `id`
+// is null once it has ended.
+function lastUsedOf(kept: Map<string, Session>, number: number) {
+  const [last] = [...kept]
+    .filter(([, one]) => one.number === number && one.used > 0)
+    .sort(([, a], [, b]) => b.used - a.used);
+  if (!last) return null;
+  const [asked, session] = last;
+  return {
+    number,
+    id: async () => (kept.has(asked) ? await session.id : null),
+  };
+}
 
 // The client keeps the session id it was first given; a restarted server
 // does not know it, so the factory says the first words again and passes
 // each message on under the new one.
 function sessionsKept(limitMs: number) {
   const kept = new Map<string, Session>();
+  let uses = 0;
   return {
-    // The last session opened, on the server of that number.
-    async latest(number: number): Promise<string | null> {
-      const session = [...kept.values()].findLast(
-        (one) => one.number === number,
-      );
-      return session ? await session.id : null;
+    lastUsed: (number: number) => lastUsedOf(kept, number),
+    ended(asked: string | undefined) {
+      if (asked) kept.delete(asked);
     },
     async passing(
       asked: string | undefined,
@@ -261,12 +297,18 @@ function sessionsKept(limitMs: number) {
           heard: (answer) => {
             const id = answer.get(SESSION);
             if (id)
-              kept.set(id, { hello: body, number, id: Promise.resolve(id) });
+              kept.set(id, {
+                hello: body,
+                number,
+                id: Promise.resolve(id),
+                used: 0,
+              });
             return {};
           },
         };
       const session = asked ? kept.get(asked) : undefined;
       if (!asked || !session) return { body, to };
+      if (method === "tools/call") session.used = ++uses;
       if (session.number !== number) {
         session.number = number;
         session.id = openAgain(to, session.hello, limitMs);

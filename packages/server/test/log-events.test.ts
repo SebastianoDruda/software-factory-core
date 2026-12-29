@@ -333,7 +333,7 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
     await waitFor(
       { words: "done" },
       {
-        look: () => Promise.reject(new Error("Session not found")),
+        watch: () => () => Promise.reject(new Error("Session not found")),
         wait: async () => {},
         about: { project: "shop", card: 7 },
       },

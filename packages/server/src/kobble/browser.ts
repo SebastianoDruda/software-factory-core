@@ -16,7 +16,11 @@ import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
 import { killTree } from "../processes.ts";
 import { NPX } from "../programs.ts";
-import { limitedBrowser, type Running } from "./browser-limit.ts";
+import {
+  limitedBrowser,
+  type PageReader,
+  type Running,
+} from "./browser-limit.ts";
 import { freePort } from "./free-port.ts";
 import { picturesHeld } from "./picture-wait.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
@@ -25,12 +29,12 @@ import { shotsNamed } from "./shot-names.ts";
 // A reason a test cannot go on, said in plain words.
 export class TestProblem extends Error {}
 
-// A browser a kobold uses through MCP, at its address. `look`: what its
-// open page says now (the accessibility snapshot).
+// A browser a kobold uses through MCP, at its address. `watch`: takes its
+// open page, to read what it says (the accessibility snapshot).
 export type Browser = {
   url: string;
   close: () => void;
-  look?: () => Promise<string | null>;
+  watch?: () => PageReader;
   // Where a picture an agent opens is held until the browser is done.
   pictureHold?: string;
 };
@@ -157,7 +161,7 @@ export async function playwrightBrowser(
   const browser = await picturesHeld(
     {
       url: limited.url,
-      look: limited.look,
+      watch: limited.watch,
       close: () => {
         limited.close();
         removeOwn();
