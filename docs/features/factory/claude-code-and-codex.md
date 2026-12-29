@@ -53,6 +53,13 @@ list`, `show` and `new` run through Kobble (`server/src/cards/door.ts`).
 - A commit in a copy prints that it cannot lock `packed-refs`; it is made.
 - On Windows Bolt's Codex has no sandbox, as before; the hook still refuses.
 
+## A Codex that cannot be started
+
+A conversation then fails at once, with words that say whether Codex is not on
+this computer, is there but does not start, or its folder is gone
+(`codex-app-server.ts`). One that stops reading what it is sent is stopped, and
+what was asked of it fails.
+
 ## A Codex that knows other settings
 
 Codex ignores a setting it does not know. So each shape of settings is first

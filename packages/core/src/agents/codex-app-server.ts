@@ -3,11 +3,14 @@
 import { logEvent, whereOf } from "../log/log.ts";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
+import { existsSync } from "node:fs";
 
 import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
+import { commandThere } from "./claude-command.ts";
 import { hooksOf } from "./codex-hooks.ts";
 import { agentSession, type AgentSession } from "./session-mark.ts";
 import { runBehind } from "../run-behind.ts";
+import { unstarted } from "./warm-lines.ts";
 
 export type Wire = {
   id?: number;
@@ -16,6 +19,10 @@ export type Wire = {
   result?: Record<string, unknown>;
   error?: { message?: string };
 };
+
+// The program never ran, or reads nothing, without a word of its own: nothing
+// about its settings or sign-in is known.
+export class CodexOutOfReach extends Error {}
 
 type Pending = {
   resolve(value: Wire): void;
@@ -28,6 +35,10 @@ export class CodexAppServer {
   private readonly listeners = new Set<(message: Wire) => void>();
   private requestId = 0;
   private errors = "";
+  // Why nothing more can be said to it, once a write to it failed.
+  private deaf: string | null = null;
+  // Why nothing more comes from it, once it ended.
+  private gone: Error | null = null;
   // Why Kobble closed it; none: it stopped by itself.
   why: string | null = null;
   // The folder a turn runs in, for the log; none for a look at the models.
@@ -60,15 +71,31 @@ export class CodexAppServer {
     child.stderr.on("data", (part: Buffer) => {
       this.errors += part.toString();
     });
-    // Not started at all (no such program): that is the reason, not the exit.
+    // A write to a program that reads no more: unheard, it ends Kobble. It
+    // is stopped, and what it asked fails once it has ended, with its own
+    // words when it said any.
+    child.stdin.on("error", (error: NodeJS.ErrnoException) => {
+      this.deaf ??= `Codex stopped reading what Kobble sends it (${error.code ?? error.name}).`;
+      this.why ??= "Codex stopped reading what Kobble sends it";
+      // A conversation says so as it ends; the look before it has no line.
+      if (!this.where) logEvent({ what: "agent.ended", why: this.why });
+      child.kill("SIGKILL");
+    });
+    // A failed start never gets here (`spawned`). A later error, such as a
+    // stop that fails, must not end Kobble either: it is told as the reason.
     child.on("error", (error) => {
       this.errors += error.message;
     });
     child.on("close", (code) => {
       this.saidEnded(code);
-      const error = new Error(
-        this.errors.trim() || `Codex app-server exited (${code ?? "unknown"}).`,
-      );
+      const said = this.errors.trim();
+      const error =
+        !said && this.deaf
+          ? new CodexOutOfReach(this.deaf)
+          : new Error(
+              said || `Codex app-server exited (${code ?? "unknown"}).`,
+            );
+      this.gone = error;
       for (const pending of this.pending.values()) pending.reject(error);
       this.pending.clear();
     });
@@ -84,11 +111,7 @@ export class CodexAppServer {
     const args = argsFor(options);
     if (strict) args.splice(1, 0, "--strict-config");
     const session = agentSession({ ...process.env, ...options?.env });
-    const child = spawn(executable, args, {
-      ...(options ? { cwd: options.cwd } : {}),
-      stdio: ["pipe", "pipe", "pipe"],
-      env: session.env,
-    });
+    const child = await spawned(executable, args, session, options?.cwd);
     runBehind(child.pid);
     const server = new CodexAppServer(child, session, options?.cwd);
     if (options && !strict) {
@@ -119,6 +142,10 @@ export class CodexAppServer {
 
   request(method: string, params: Record<string, unknown>): Promise<Wire> {
     return new Promise((resolve, reject) => {
+      if (this.gone) {
+        reject(this.gone);
+        return;
+      }
       const id = ++this.requestId;
       this.pending.set(id, { resolve, reject });
       this.write({ method, id, params });
@@ -147,6 +174,8 @@ export class CodexAppServer {
   }
 
   private write(message: Record<string, unknown>): void {
+    // Closed: what still waits for an answer fails when it ends.
+    if (this.child.stdin.writableEnded) return;
     this.child.stdin.write(`${JSON.stringify(message)}\n`);
   }
 
@@ -172,6 +201,52 @@ export class CodexAppServer {
       );
     else pending.resolve(message);
   }
+}
+
+// The program once it runs. A start that fails is told in words of its own,
+// with neither Node's (the chat reads "spawn … ENOENT" as Claude Code
+// missing) nor the program's path, which can hold a person's name.
+async function spawned(
+  executable: string,
+  args: string[],
+  session: AgentSession,
+  cwd?: string,
+): Promise<ChildProcessWithoutNullStreams> {
+  try {
+    const child = spawn(executable, args, {
+      ...(cwd === undefined ? {} : { cwd }),
+      stdio: ["pipe", "pipe", "pipe"],
+      env: session.env,
+    });
+    // Some failures are thrown by spawn itself, the others come after.
+    if (child.pid === undefined)
+      await new Promise((_resolve, reject) => child.once("error", reject));
+    return child;
+  } catch (error) {
+    const failed = error as NodeJS.ErrnoException;
+    const code = failed.code ?? failed.name;
+    logEvent({
+      what: "agent.ended",
+      why: `Codex could not be started (${code})`,
+      ...(cwd === undefined ? {} : whereOf(cwd)),
+    });
+    throw new CodexOutOfReach(whyUnstarted(executable, code, failed, cwd), {
+      cause: error,
+    });
+  }
+}
+
+function whyUnstarted(
+  executable: string,
+  code: string,
+  error: Error,
+  cwd?: string,
+): string {
+  // A missing folder is blamed on the program.
+  if (cwd !== undefined && !existsSync(cwd)) return unstarted(cwd, error);
+  if (code === "ENOENT" && !commandThere(executable))
+    return "Codex is not on this computer. Install it, or set CODEX_PATH to where it is and restart Kobble.";
+  return `Codex is there but could not be started (${code}). Run \`codex --version\` in a terminal to see why.`;
 }
 
 function argsFor(options?: RunOptions): string[] {

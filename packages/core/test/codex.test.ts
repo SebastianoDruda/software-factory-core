@@ -211,5 +211,5 @@ test("a Codex that is not on the computer says that it could not be started", as
     onActivity: () => {},
   });
   assert.equal(result.by, "codex");
-  assert.match(result.error ?? "", /spawn \/nowhere\/codex ENOENT/);
+  assert.match(result.error ?? "", /^Codex is not on this computer\./);
 });
