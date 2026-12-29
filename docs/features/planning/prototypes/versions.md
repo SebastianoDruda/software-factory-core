@@ -9,6 +9,11 @@
 - **History.** Every version is kept with the prototype on the board (its
   `history`, oldest first, the newest 60): each build (a commit on its
   branch: when, what was asked, Doodle's own line) and each going back. A
+  build is kept as a version only when it changed one of the prototype's
+  files: a turn that only asked something commits nothing and adds none (a new
+  prototype that is still the untouched app has no version yet), and newer main
+  merged into the branch does not count. Doodle's hidden step markers are
+  never part of a version's words or commit message. A
   version keeps what the card said then (where it opens and its addresses) and
   the version it was made on (`on`).
 - **Go back** (the arrow in the card's head) makes the version before the

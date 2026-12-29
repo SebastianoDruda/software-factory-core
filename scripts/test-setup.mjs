@@ -1,5 +1,11 @@
 import { setDefaultResultOrder } from "node:dns";
-import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import {
+  appendFileSync,
+  mkdtempSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -144,6 +150,12 @@ process.env.SOFTWARE_FACTORY_HOME = mkdtempSync(
   join(tmpdir(), "kobble-home-test-"),
 );
 
+// Where the run script reads what was left running (test-verdict.ts): only it
+// sees that the run fails, as Node's own result may be a pass. Taken out of
+// the settings, so a test run that a test starts never writes in this one's.
+const leftNote = process.env.KOBBLE_TEST_LEFT;
+delete process.env.KOBBLE_TEST_LEFT;
+
 // A test that starts programs stops them, also when it fails: programs left
 // running in a test factory's folder (`setup-<this run>-…`, test/stage.ts)
 // pile up across runs, each holding a port. At the end of the run, any still
@@ -159,11 +171,11 @@ after(async () => {
       // Already gone.
     }
   }
-  throw new Error(
-    `The tests left programs running in their folders:\n${left
-      .map(({ pid, folder }) => `${String(pid)} in ${folder}`)
-      .join("\n")}`,
-  );
+  const said = `The tests left programs running in their folders:\n${left
+    .map(({ pid, folder }) => `${String(pid)} in ${folder}`)
+    .join("\n")}`;
+  if (leftNote) appendFileSync(leftNote, `${said}\n`);
+  throw new Error(said);
 });
 
 // The programs whose folder is in one of this run's test factories, after

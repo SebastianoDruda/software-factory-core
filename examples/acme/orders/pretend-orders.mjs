@@ -2,8 +2,9 @@
 // a pretend of the service that answers with the made-up world's everyday
 // situation, so it needs no packages, no Docker and no database. `/health`
 // answers at once, as the kit's backends do once their database answers, and
-// `/api/<table>` gives the rows of a table of the world. The real service of
-// a company starts with its kit's own command; this is the demo's.
+// `/api/<table>` gives the rows of a table of the world; `/api/items`, which
+// the shop's front page asks for, gives them as `{ items }`. The real service
+// of a company starts with its kit's own command; this is the demo's.
 //
 // As the kit's backends do in a trial copy: an order (`POST /api/orders`)
 // writes a confirmation email that is never sent, read on `/api/outside`, and
@@ -53,6 +54,8 @@ const server = createServer((request, response) => {
   if (path === "/health") return send(response, 200, { status: "ok" });
   if (path === "/api/outside")
     return send(response, 200, outside(), "text/plain");
+  if (path === "/api/items")
+    return send(response, 200, { items: world.tables.items });
   if (request.method === "POST") {
     if (path === "/api/orders") return order(response);
     const key = /^\/api\/situation\/([a-z-]+)$/.exec(path)?.[1];
