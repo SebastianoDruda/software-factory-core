@@ -20,6 +20,7 @@ export const LOG_WORDS = {
   "card.step-ended": "Step ended",
   "card.waiting": "Card waiting",
   "card.paused": "Card paused",
+  "card.kobble-older": "Card waits: Kobble is older than the project's",
   "card.resumed": "Card picked up again",
   "card.cut-off": "Card cut off",
   "card.retried": "Card tried again",

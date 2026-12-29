@@ -170,7 +170,7 @@ export class Jobs {
   }
 
   private async waited(card: BoardCard, error: unknown, job: Waiting) {
-    return await waitedOn(this.options.cards, card.number, error, job);
+    return await waitedOn(this.options, card.number, error, job);
   }
 
   // The cards another factory got a moment ago: not tried here yet.
