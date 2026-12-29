@@ -9,6 +9,7 @@ import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
 import { newExploration, startExploration } from "./actions.ts";
+import { isEmptyExploration } from "./beginning.ts";
 import { keepIdea } from "./parking.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 import { detailOf } from "../../kobble/support-shown.ts";
@@ -26,7 +27,7 @@ const idea = {
 
 export const exploreAt = (id: string) => `/planning/${encodeURIComponent(id)}`;
 
-const GUIDE = `**Explorations** (\`/planning\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Doodle builds prototypes of it itself, and the one the team agrees on is handed off to the Factory as a card. A change or new idea for the team's product, small or large (also a team's own extension, when Kobble cannot do something): \`explore_with_doodle\` right away, with a short title and the idea in their words: Doodle plans it with them in your window, where they are, and nothing is built until they hand it off, so it needs no yes. Never plan it yourself. An idea only to keep for later: \`add_exploration\` keeps it as a signal in Signals (say its number), where the team decides what to do with it; it is never an exploration. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
+const GUIDE = `**Explorations** (\`/planning\`): an idea thought through with Doodle, the explorer kobold, on a whiteboard; Doodle builds prototypes of it itself, and the one the team agrees on is handed off to the Factory as a card. A change or new idea for the team's product, small or large (also a team's own extension, when Kobble cannot do something): \`explore_with_doodle\` right away, with a short title and the idea in their words: Doodle plans it with them in your window, where they are, and nothing is built until they hand it off, so it needs no yes. Never plan it yourself. Asked for a new exploration without an idea yet: \`new_exploration\`. An idea only to keep for later: \`add_exploration\` keeps it as a signal in Signals (say its number), where the team decides what to do with it; it is never an exploration. Something to tell Doodle about an exploration there is (find it with \`list_explorations\`): \`tell_doodle\`. A prototype is asked for with Doodle, in the exploration.`;
 
 type On = {
   store: () => KobbleStore;
@@ -49,6 +50,7 @@ export function explorationsPlug(on: On): SupportPlug {
     guide: GUIDE,
     handOffs: [
       listExplorations(on),
+      openIdeaBox(),
       exploreWithDoodle(on),
       parkIdeaTool(on),
       tellDoodle(on),
@@ -62,7 +64,10 @@ function listExplorations(on: On) {
     reads: true,
     description: "The explorations there are: id, title, where they are.",
     run: () => {
-      const all = on.store().all("explorations");
+      const store = on.store();
+      const all = store
+        .all("explorations")
+        .filter((one) => !isEmptyExploration(store, one));
       return {
         said:
           all.length === 0
@@ -72,6 +77,17 @@ function listExplorations(on: On) {
                 .join("\n"),
       };
     },
+  });
+}
+
+// A new exploration asked for with no idea said yet: none is made; the
+// person writes it in the Planning page's box.
+function openIdeaBox() {
+  return handOff({
+    name: "new_exploration",
+    description:
+      "Takes them to the Planning page with the cursor in its box, where they write their idea. For a new exploration asked for without saying what it is about.",
+    run: () => ({ said: "They can write it there.", to: "/planning?idea" }),
   });
 }
 

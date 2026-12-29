@@ -36,6 +36,8 @@ export type ToolsOn = {
   } & CardSources &
     TeamCardsSources;
   talk: Talk;
+  // Draws the card's picture beside the talk (idea-picture.ts).
+  draw: (what: string) => void;
   asking: Asking;
   expert: ExpertInChat;
   makers: () => Makers;
@@ -118,6 +120,8 @@ function namedCards(on: ToolsOn, id: string) {
       if (named) {
         renameExploration(options.store(), id, named);
         options.onChange();
+        // Drawn beside the talk, never waited for.
+        if (named.picture) on.draw(named.picture);
       }
       return await tools.plan(input);
     },

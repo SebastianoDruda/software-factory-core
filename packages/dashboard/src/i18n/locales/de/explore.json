@@ -1,21 +1,12 @@
 {
   "cannotStart": "Eine neue Erkundung konnte nicht beginnen",
-  "newExploration": "Neue Erkundung",
   "cannotReadAll": "Die Erkundungen können nicht gelesen werden",
   "cannotRead": "Diese Erkundung kann nicht gelesen werden",
   "didNotWork": "Das hat nicht geklappt",
-  "example": {
-    "idea": "Kunden zahlen mit Karte",
-    "choice": "Wie zahlen sie?",
-    "a": "A: In der App zahlen",
-    "b": "B: Ein Zahlungslink"
-  },
   "nothingYet": "Noch nichts erkundet",
   "whatItIs": "Eine Erkundung ist ein Board, an dem du mit dem Kobold arbeitest: deine Idee, ein paar Wege, wie sie gehen kann, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik.",
   "exploreSignal": "Ein Signal erkunden",
-  "ownIdea": "Mit deiner eigenen Idee anfangen",
   "beingExplored": "In Erkundung",
-  "nothingExplored": "Nichts wird erkundet",
   "span": {
     "minutes": "{{low}}–{{high}} Min.",
     "hours": "{{low}}–{{high}} Std.",
@@ -101,7 +92,6 @@
     "noReason": "Der Explorer hat angehalten: kein Grund angegeben"
   },
   "more": "+{{n}} weitere",
-  "waysComeHere": "hier kommen die Wege hin",
   "bigger": "Größer",
   "openInTab": "In neuem Tab öffnen",
   "startOver": "Neu beginnen",
@@ -363,5 +353,14 @@
     "fromDesign": "Aus dem Design-Leitfaden in der Doku."
   },
   "onItsWay": "Unterwegs zu Bolt",
-  "handOffInterrupted": "Kobble wurde neu gestartet, bevor es fertig war."
+  "handOffInterrupted": "Kobble wurde neu gestartet, bevor es fertig war.",
+  "unnamed": "Noch ohne Namen",
+  "box": {
+    "ask": "Was möchtest du planen?",
+    "notSent": "Das wurde nicht gesendet"
+  },
+  "row": {
+    "making": "Doodle macht Prototyp {{version}}",
+    "busy": "Doodle denkt nach"
+  }
 }

@@ -51,6 +51,18 @@ export function saveExplorationFile<T>(
   return parsed.data;
 }
 
+// The small drawing on its card (SVG).
+const PICTURE_FILE = "idea-picture.svg";
+
+export function readPictureFile(root: string, id: string): string | null {
+  const file = join(root, "explorations", id, PICTURE_FILE);
+  return existsSync(file) ? readFileSync(file, "utf8") : null;
+}
+
+export function savePictureFile(root: string, id: string, svg: string): void {
+  writeText(join(root, "explorations", id, PICTURE_FILE), svg);
+}
+
 const PLAN_FILE = "plan.md";
 
 export function readPlanFile(root: string, id: string): string | null {

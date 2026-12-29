@@ -14,8 +14,9 @@
   work, and how does a team change them?
 - [Sending an exploration to be built](hand-off.md): what happens when a plan is
   sent to be built?
-- [The Planning page](explorations-page.md): what does the Planning page list,
-  and what became of the Waiting and Later lists?
+- [The Planning page](explorations-page.md): how does an idea start on the
+  Planning page, what does the page list, and what became of the Waiting and
+  Later lists?
 - [Quick questions in an exploration](exploration-questions.md): how does Doodle
   ask the team a quick question in an exploration's chat, how is it answered
   with a tap, and why does only one question wait at a time?

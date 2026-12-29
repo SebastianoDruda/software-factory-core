@@ -1,6 +1,7 @@
 // The loop on Home: from what came in to what is done, each stage with its
 // count and its latest two.
 
+import { titleShown } from "./exploration-title.ts";
 import type { TFunction } from "i18next";
 
 import type { HomeInput } from "./home-view.ts";
@@ -92,7 +93,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       name: pages("shell.pages.explore"),
       count: input.exploring.length,
       says: m("home.stages.exploring"),
-      items: two(input.exploring.map((row) => row.title)),
+      items: two(input.exploring.map((row) => titleShown(row.title, m))),
       href: "/planning",
     },
     {

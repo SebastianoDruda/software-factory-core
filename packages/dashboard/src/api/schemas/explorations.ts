@@ -78,6 +78,8 @@ const explorationRowSchema = z.object({
     .object({ name: z.string(), at: z.string() })
     .nullable()
     .default(null),
+  // Doodle's small drawing of the idea, an SVG.
+  drawing: z.string().nullable().default(null),
   line: z.string().nullable(),
   busy: z.string().nullable(),
   making: z

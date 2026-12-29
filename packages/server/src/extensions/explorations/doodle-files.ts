@@ -21,6 +21,7 @@ import {
   instructionsOf,
   writeGuide,
 } from "../../skill-folder.ts";
+import { PICTURE_STYLE } from "./idea-picture.ts";
 
 export const doodleFiles = (factory: string): GuideFile[] =>
   guideFiles(factory, "doodle");
@@ -39,7 +40,10 @@ export function doodleInstructionFiles(factory: string): string {
   const files = doodleFiles(factory);
   return [
     TOOL_NAMES,
-    instructionsOf(files.filter((one) => !isCard(one))),
+    instructionsOf(
+      // The picture's style goes to the turn that draws it (idea-picture.ts).
+      files.filter((one) => !isCard(one) && one.name !== PICTURE_STYLE),
+    ),
     examplesList(factory, files.filter(isCard)),
     kitsSuggest(factory),
   ]

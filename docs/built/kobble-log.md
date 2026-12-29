@@ -52,6 +52,7 @@ Every kind of event and its words are in
 - merges and releases, with their steps;
 - a test database started for an agent, removed (and why), or none possible;
 - Bolt switched on or off and from where, and a hold;
+- an empty exploration removed, and why;
 - what was refused, and errors passed over.
 
 ## What is never in it

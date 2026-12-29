@@ -46,6 +46,7 @@ export const LOG_WORDS = {
   "plan.asks": "Doodle has a question",
   "plan.failed": "Doodle could not plan",
   "plan.dropped": "Doodle's plan was dropped",
+  "exploration.removed": "Empty exploration removed",
   refused: "Refused",
   "passed-over": "Error passed over",
 } as const;

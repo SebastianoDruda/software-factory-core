@@ -15,33 +15,9 @@ import {
   opensIn,
   shownAddress,
 } from "../src/extensions/explorations/versions.ts";
-import { explorationsFactory } from "./explorations-factory.ts";
 
-// A new exploration opened at once, and a prototype with variants, switched
-// outside the app, opened on the page the change is on.
-
-test("New exploration opens a fresh one at once, waits for the idea, and opens the untouched one again", async () => {
-  const factory = await explorationsFactory();
-  try {
-    const first = (await factory.press("/fresh")).body.exploration as {
-      id: string;
-      status: string;
-      idea: string;
-      title: string;
-    };
-    assert.equal(first.status, "exploring");
-    assert.equal(first.idea, "");
-    assert.equal(first.title, "New idea");
-    await factory.press("/start", { id: first.id });
-    assert.equal(factory.seen.length, 0);
-    const again = (await factory.press("/fresh")).body.exploration as {
-      id: string;
-    };
-    assert.equal(again.id, first.id);
-  } finally {
-    await factory.close();
-  }
-});
+// A prototype with variants, switched outside the app, opened on the page
+// the change is on.
 
 test("the page a prototype opens on and the variant shown make its address", () => {
   assert.equal(opensIn("Done.\n\nOpens at: /fuel/planner"), "/fuel/planner");

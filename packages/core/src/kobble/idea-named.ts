@@ -4,6 +4,8 @@
 // were, the card becomes the Idea card, and arrows to or from it follow it;
 // the next save writes them the new way.
 
+import type { Heard, KobbleSignal } from "./schemas.ts";
+
 type Loose = Record<string, unknown>;
 
 const isObject = (data: unknown): data is Loose =>
@@ -37,4 +39,25 @@ export function ideaCardFromProblem(data: unknown): unknown {
         : link,
     ),
   };
+}
+
+// A signal as an exploration keeps it.
+export function heardOf(signal: KobbleSignal): Heard {
+  const { id, type, source, persona, at, text, repro } = signal;
+  return { id, type, source, persona, at, text, ...(repro ? { repro } : {}) };
+}
+
+// An exploration written before it kept what it heard: its copy, from the
+// signal files on this computer.
+export function withHeard(
+  data: unknown,
+  signalOf: (id: string) => KobbleSignal | null,
+): unknown {
+  if (!isObject(data) || "heard" in data) return data;
+  const ids = Array.isArray(data.signals) ? data.signals : [];
+  const heard = ids.flatMap((id: unknown) => {
+    const signal = typeof id === "string" ? signalOf(id) : null;
+    return signal ? [heardOf(signal)] : [];
+  });
+  return { ...data, heard };
 }

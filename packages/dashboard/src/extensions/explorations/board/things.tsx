@@ -4,6 +4,7 @@
 // one to pick it; choice-node.tsx), a concept explained in a few lines and
 // a picture a person put there. A diagram is drawn in diagram-node.tsx.
 
+import { titleShown } from "@/lib/exploration-title";
 import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 
@@ -21,7 +22,7 @@ export function IdeaNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const { exploration, personas } = data.page;
   return (
-    <Frame data={data} title={exploration.title}>
+    <Frame data={data} title={titleShown(exploration.title, t)}>
       <div className="text-[13.5px] leading-[1.45]">
         <Markdown text={exploration.idea || t("explore.board.ideaHere")} />
       </div>

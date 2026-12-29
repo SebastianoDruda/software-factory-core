@@ -3,9 +3,17 @@
 // it is written, what Doodle does, how far it got, why it could not answer,
 // and what it points at.
 
-import type { DoingKind, KobbleStore, Said } from "@software-factory/core";
+import { randomUUID } from "node:crypto";
+
+import type {
+  Conversation,
+  DoingKind,
+  KobbleStore,
+  Said,
+} from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
+import { EMPTY } from "../../coach/map.ts";
 import type { Step, Talk } from "../../coach/talk.ts";
 import { unmarked } from "../../coach/talk-parts.ts";
 import { saidSoFar } from "../../kobble/logged-store.ts";
@@ -77,9 +85,18 @@ export function keptAs(message: CoachMessage): Spoken {
   return { ...message, from: KEPT[message.from] };
 }
 
-export function inTalk(message: Said): CoachMessage {
-  return { ...message, from: IN_TALK[message.from] };
-}
+export const inTalk = (message: Said): CoachMessage => ({
+  ...message,
+  from: IN_TALK[message.from],
+});
+
+// The conversation a talk goes on with, as it was kept.
+export const keptFor = (kept: Conversation) => ({
+  conversation: kept.session ?? randomUUID(),
+  started: kept.session !== null,
+  messages: kept.messages.map(inTalk),
+  map: EMPTY,
+});
 
 // The team's words are in the usage log when said, not once the turn is over:
 // shown to the log whenever a talk under way has a new line.

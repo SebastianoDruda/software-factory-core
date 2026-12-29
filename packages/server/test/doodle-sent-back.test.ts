@@ -24,6 +24,9 @@ async function inTalks(
   const stopped: string[] = [];
   const claude: Claude = {
     run: (options) => {
+      // The card's picture, drawn beside the talk, is not one of its turns.
+      if (options.instructions?.startsWith("# The picture of an idea"))
+        return Promise.resolve({ ok: false, text: "" });
       prompts.push(options.prompt);
       return Promise.resolve(
         answers[prompts.length - 1] ?? { ok: true, text: "Done." },

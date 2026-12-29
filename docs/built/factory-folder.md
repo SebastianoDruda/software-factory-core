@@ -78,7 +78,7 @@ design system, its design values and `packages/dashboard/src/index.css`.
 | Records          | Where in `factory/kobble/`                                                                                                     | In git                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
 | Signals          | `signals/S-0001.json`                                                                                                          | no: they stay on this computer |
-| Explorations     | `explorations/X-1/` (`exploration.json`, `board.json`, `conversation.md`, `pictures/`, `handoff.md`)                           | yes                            |
+| Explorations     | `explorations/X-1/` (`exploration.json`, `board.json`, `conversation.md`, `pictures/`, `idea-picture.svg`, `handoff.md`)       | yes                            |
 | Personas         | `personas/<id>.json`                                                                                                           | yes                            |
 | Tests            | `tests/T-0001.json`                                                                                                            | yes                            |
 | The Expert       | `explorations/X-<n>/expert.json` (what it found), `reviewers/house-rules.json`; `decisions.json` and `settings.json` of before | yes                            |
