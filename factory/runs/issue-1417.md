@@ -8,6 +8,8 @@ Type something, close the window and open it again: your words and pictures are 
 
 **What turned out differently from the plan:** I made the bug happen first: words and picture were gone after Escape, and so was a refused question with its reason. A refused send no longer emptied the box even before this card. Only closing the window lost it.
 
+**Newer work brought in:** main had changed the same files (how Sprocket says why a send was refused, and how the box grows when its width changes). Both are kept. The pictures and the by-hand checks below were made before this; after it, only the automatic checks ran.
+
 - [x] Sprocket: words and picture stay after the cross, ⌘J (Ctrl+J here), a click outside, Escape and changing pages
   - Also at phone size in the computer's browser. No real phone was used.
 - [x] Sprocket: a refused question stays, with its reason, after closing and opening
@@ -15,7 +17,7 @@ Type something, close the window and open it again: your words and pictures are 
 - [x] The chat beside the canvas still empties on an accepted send and keeps a refused one
 - [x] Setup coach's window: words and refusal reason stay. It takes no pictures.
   - The setup screen, and every refused or accepted send above, were faked in the browser, so no AI was asked.
-- [x] Tests close and reopen all three boxes; they fail on the old code
+- [x] After bringing in main: tests close and reopen all three boxes, and main's new test for a tapped example question passes
 - [x] Lint, types and the near tests
 
 **Good to know**
