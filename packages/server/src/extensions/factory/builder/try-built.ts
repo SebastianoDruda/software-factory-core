@@ -13,10 +13,10 @@ import {
   type Product,
 } from "@software-factory/core";
 
-import type { Shell } from "./checks.ts";
+import { problemsOf } from "./built-problems.ts";
+import { alsoWithout, type WithoutCard } from "./built-without-card.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { installIfStale } from "./install.ts";
-import { realShell } from "../../../checks/shell.ts";
 import { alsoFolders, touchesAny } from "./touches.ts";
 
 // The last lines of a failed check, sent back to Build.
@@ -54,33 +54,82 @@ export function builtSection(products: Product[]): string {
     : "";
 }
 
-// The products' checks, one after the other: what the first that fails said,
-// as the report Build gets; null when all pass. `started`: the copy's
-// products run, started with their `tryBuilt` settings.
+export type BuiltChecked = {
+  // What Build gets; null when nothing failed that is the card's own.
+  report: string | null;
+  // What fails without the card's change too, said to Try it.
+  outside: string[];
+};
+
+// The products' checks, one after the other, until one fails because of the
+// card. A failure is run again, then without the card's change
+// (built-without-card.ts). `started`: the copy's products run, started with
+// their `tryBuilt` settings.
 export async function checkBuilt(
-  copy: string,
   products: Product[],
-  options: {
-    started: boolean;
-    shell: Shell | undefined;
-    onActivity: (line: string) => void;
-  },
-): Promise<string | null> {
-  const shell = options.shell ?? realShell;
+  options: WithoutCard & { started: boolean },
+): Promise<BuiltChecked> {
+  const outside: string[] = [];
   for (const product of products) {
     const command = product.tryBuilt?.check;
     if (!command) continue;
     options.onActivity(`Checking the built ${product.name}: ${command}`);
-    const install = await installIfStale(copy, product.folder, shell);
-    const said = install.ok
-      ? await shell(product.folder, command, {
-          ...envOfCopy(copy, [checkEnvOf(product)]),
-          ...(options.started ? { FACTORY_PRODUCTS_BUILT: "1" } : {}),
-        })
-      : install;
-    if (!said.ok) return reportOf(product, command, said.output);
+    let said = await runCheck(product, command, options);
+    if (said.ok) continue;
+    options.onActivity(
+      `The check of the built ${product.name} failed; running it again`,
+    );
+    said = await runCheck(product, command, options);
+    if (said.ok) {
+      options.onActivity(
+        `The check of the built ${product.name} passed the second time`,
+      );
+      continue;
+    }
+    const problems = problemsOf(said.output);
+    const others = await alsoWithout(options, product, problems);
+    if (others.length === 0)
+      return { report: reportOf(product, command, said.output), outside };
+    const lines = others.map((one) => one.line);
+    outside.push(...lines);
+    const own = problems.filter(
+      (one) => !others.some((other) => other.same === one.same),
+    );
+    if (own.length > 0) {
+      const report = reportOf(
+        product,
+        command,
+        own.map((one) => one.line).join("\n"),
+      );
+      return {
+        report: `${report}\n\nThese fail without the card's change too, so they are not this card's: leave them.\n\n\`\`\`\n${lines.join("\n")}\n\`\`\``,
+        outside,
+      };
+    }
+    options.onActivity(
+      `The built ${product.name} fails the same way without the card's change; the card carries on`,
+    );
   }
-  return null;
+  return { report: null, outside };
+}
+
+async function runCheck(
+  product: Product,
+  command: string,
+  { copy, shell, started }: WithoutCard & { started: boolean },
+) {
+  const install = await installIfStale(copy, product.folder, shell);
+  if (!install.ok) return install;
+  return await shell(product.folder, command, {
+    ...envOfCopy(copy, [checkEnvOf(product)]),
+    ...(started ? { FACTORY_PRODUCTS_BUILT: "1" } : {}),
+  });
+}
+
+export function outsideSection(lines: string[]): string {
+  return lines.length > 0
+    ? `## Not this card's\n\nThe factory's check of the built version fails this way without the card's change too, and the owner has a card for it. Do not send this card back for it:\n\n\`\`\`\n${lines.join("\n")}\n\`\`\``
+    : "";
 }
 
 function reportOf(product: Product, command: string, output: string): string {

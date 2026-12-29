@@ -29,9 +29,16 @@ export type MainResult = {
   card?: number;
 };
 
-export type Wait = { folder?: string; pollMs?: number; onWait?: () => void };
+export type Wait = {
+  folder?: string;
+  pollMs?: number;
+  onWait?: () => void;
+  // Whether a kept answer is this caller's answer too; one that is not is
+  // made again and replaces it. Every kept answer is, when left out.
+  fits?: (kept: MainResult) => boolean;
+};
 
-// The answer for this commit and check: the kept one, else the one made by
+// The answer for this commit and check: the kept one (that fits), else the one made by
 // `make` (run by this caller alone, however many ask at once). Never throws
 // for what is stored; `make` failing gives its claim back and throws.
 export async function mainResultOf(
@@ -46,7 +53,7 @@ export async function mainResultOf(
   let waited = false;
   for (;;) {
     const kept = await read(`${stem}.json`);
-    if (kept) return kept;
+    if (kept && (wait.fits?.(kept) ?? true)) return kept;
     const claim = claimFile(`${stem}.claim`);
     if (claim) {
       try {
