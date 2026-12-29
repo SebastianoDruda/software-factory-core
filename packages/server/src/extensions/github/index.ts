@@ -21,6 +21,7 @@ import {
 } from "../../plugs/extension.ts";
 import type { Route } from "../../http.ts";
 import { githubCards, type GitHubBoard } from "./cards.ts";
+import { mayWrite } from "./may-write.ts";
 import { SeenBoard } from "./seen-board.ts";
 import { GitHub } from "./github.ts";
 import {
@@ -71,6 +72,7 @@ export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
           await removeIssueLabels(cli, board.repository, number, labels);
           read.labelled(number, [], labels);
         },
+        mayWrite: (login: string) => mayWrite(cli, board.repository, login),
         describeLabel: (label: string, about: string) =>
           describeLabel(cli, board.repository, label, about),
         labelAbout: (label: string) => labelAbout(cli, board.repository, label),

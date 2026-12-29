@@ -287,7 +287,9 @@
     "withBolt": "Bei <bolt>Bolt</bolt>",
     "wentLabel": "Fehler, die von selbst weitergingen",
     "wentByItself": "Von selbst an <bolt>Bolt</bolt> gegangen",
-    "went": "Von selbst weitergegangen: Es bricht, was in {{place}} vereinbart ist"
+    "went": "Von selbst weitergegangen: Es bricht, was in {{place}} vereinbart ist",
+    "fixBugsAbout": "Ein Fehler geht von selbst an Bolt, wenn Doodles Plan klar ist.",
+    "wentPlain": "Von selbst weitergegangen: Doodles Plan ist klar"
   },
   "plan": {
     "title": "Doodles Plan",
@@ -323,7 +325,14 @@
     "question": "Frage {{number}}",
     "change": "Diese Antwort ändern: {{question}}",
     "enough": "Danke, mehr brauche ich nicht",
-    "planning": "Ich plane es jetzt. Danach wartet es oben auf dich."
+    "planning": "Ich plane es jetzt. Danach wartet es oben auf dich.",
+    "waits": {
+      "outside": "Von jemandem außerhalb des Teams geschrieben",
+      "elsewhere": "Das wird in einem anderen Projekt behoben",
+      "unsure": "Doodle ist sich der Ursache nicht sicher",
+      "unseen": "Es kam von Nutzern, und niemand hat es gesehen",
+      "untold": "Kobble kann nicht erkennen, wer es geschrieben hat"
+    }
   },
   "ways": {
     "title": "Wohin ein neues Signal geht",
@@ -341,7 +350,7 @@
     "small": {
       "ask": "Ist es klein, mit einer klaren Antwort?",
       "then": "Doodle plant es",
-      "end": "Wartet auf deinen Tipp"
+      "end": "Wartet auf deinen Klick; ein klarer Fehler kann an <bolt>Bolt</bolt> gehen"
     },
     "open": {
       "ask": "Gibt es zwei gute Antworten?",

@@ -16,34 +16,62 @@ ends what is at work.
 ## Two switches, per computer for the project
 
 - **Sort and plan** (on at first): Sieve sorts, tries clear bugs, Doodle plans.
-- **Fix clear bugs** (off at first, and off while the first is off): a clear
-  bug goes to Bolt by itself. Off, it is still planned and waits for a tap.
+- **Fix clear bugs** (off at first, and off while the first is off): a bug
+  goes to Bolt by itself when Doodle's plan for it is clear. Off, it is still
+  planned and waits for a tap.
 
 ## Where a signal goes
 
 | Way                            | What happens                                |
 | ------------------------------ | ------------------------------------------- |
 | Known already                  | Joins its ticket, or put away with a reason |
-| Breaks something agreed        | Sieve tries it; seen, Doodle plans the fix  |
-| Small, with one obvious answer | Doodle plans it; it waits for a tap         |
+| Breaks something agreed        | Sieve tries it, then Doodle plans the fix   |
+| Small, with one obvious answer | Doodle plans it                             |
 | Really open                    | Explore with Doodle                         |
 
-When unsure, the more careful way. A bug Sieve did not see waits for a person.
-At most five planned wishes wait; the next is planned when one leaves.
+When unsure, the more careful way. A clear bug Sieve did not see is not
+planned and waits for a person; one it could not try is planned. A planned
+wish waits for a tap; a planned bug goes by the rule below. At most five
+planned wishes wait; the next is planned when one leaves.
 
 ## What may leave without a person
 
-Decided in code (`rules.ts`), never in a team's text: the switch is on, the
-way is clear, Sieve saw it happen, the plan needed no questions, the words have
-not changed since, and no person had a hand in the ticket. An issue somebody
-else wrote never goes by itself.
+Decided in code (`rules.ts`), never in a team's text
+([decision 1327](../../decisions/1327-a-clear-plan-sends-a-bug.md)). A bug goes
+by itself when the switch is on, Doodle planned it without a question and did
+not say it is to be explored, the plan knows the cause or says how Bolt can
+check its guess, the fix belongs to this project, and the ticket's words have
+not changed since (changed, it is planned again first). Sieve's "clear" or
+"small" makes no difference, and Sieve need not have seen it: then the card
+tells Bolt to make it happen first, and to stop if it can't.
+
+It waits for a person when:
+
+- it is a wish or feedback;
+- Doodle asks, or asked, a question, or it is to be explored;
+- Sieve tried it and did not see it, or is trying it now;
+- a person edited or moved the ticket, took it back, dropped its plan, or it
+  is held;
+- the fix belongs somewhere else;
+- somebody outside the team wrote an issue it came from, or who wrote it
+  cannot be told. The team is the account signed in on this computer and
+  whoever may write to the repository, as the code host says (`authors.ts`),
+  never as an issue says;
+- it came only from what users of the product said or did, and Sieve has not
+  seen it happen.
+
+Where the ticket does not already show it, the plan says why in one line. A
+plan made before Kobble asked how sure it is sends nothing: with the switch on,
+the bug is planned once more.
 
 ## The plan
 
 Doodle plans in one read-only run (`plan-run.ts`, the guide
 `packages/skills/guides/plan-ahead.md`). A wish: **Product**, **Tech**,
 **UI/UX**. A bug: **What goes wrong**, **Why**, **The fix**, **Where else it
-helps**, **How we know it's fixed**. With it a few lines and, where there is
+helps**, **How we know it's fixed**, and beside them how sure the cause is
+(known, a guess with a check, not known) and whether the fix belongs to this
+project. With it a few lines and, where there is
 something to draw, a sketch of the product's own screen, shown in a frame that
 runs nothing and reaches nothing. No names, and nothing anybody said word for
 word: the board may be public.

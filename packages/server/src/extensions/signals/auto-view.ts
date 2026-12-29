@@ -45,6 +45,9 @@ export type AutoOptions = {
   now?: () => number;
 };
 
+export const isoAt = (at: number | null): string | null =>
+  at === null ? null : new Date(at).toISOString();
+
 export const trying = (group: SortGroup): boolean =>
   group.tryOut?.state === "running" || group.tryOut?.state === "waiting";
 

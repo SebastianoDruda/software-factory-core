@@ -42,7 +42,9 @@ export function WithBoltList({
   arrange,
 }: Readonly<{ done: SortingView["done"]; arrange: Arrange }>) {
   const t = useTranslation().t;
-  const went = done.filter((one) => one.auto && one.column !== "Done");
+  const went = done.filter(
+    (one) => one.auto !== undefined && one.column !== "Done",
+  );
   if (went.length === 0) return null;
   return (
     <section>

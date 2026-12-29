@@ -1,0 +1,17 @@
+// The person on this computer, who writes what a local board holds.
+
+import { userInfo } from "node:os";
+
+// Something said, signed by them (what the builder says carries its own mark
+// in the text: builder/protocol.ts).
+export function said(text: string) {
+  return { author: whoIsHere(), body: text, at: new Date().toISOString() };
+}
+
+export function whoIsHere(): string {
+  try {
+    return userInfo().username;
+  } catch {
+    return "you";
+  }
+}

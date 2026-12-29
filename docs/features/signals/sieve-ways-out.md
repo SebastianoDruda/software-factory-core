@@ -21,8 +21,9 @@ Sieve next goes through the signals.
 
 ## When a bug is ready
 
-A clear bug leaves by itself only where **Fix clear bugs** is on
-([by itself](sieve-by-itself.md)); else it waits for a tap. A bug is **ready**
+A bug leaves by itself only where **Fix clear bugs** is on, by
+[a rule of its own](sieve-by-itself.md#what-may-leave-without-a-person); else
+it waits for a tap. A bug is **ready** for the one-press row
 when code says so (`ready.ts`): clear, naming where it was agreed, on the
 board, no card or exploration about it, never taken back, and not tried with
 "Not seen" or being tried now. A try-out is not needed for a tap. When nobody

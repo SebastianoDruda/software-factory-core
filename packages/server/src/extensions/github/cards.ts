@@ -136,7 +136,7 @@ class GitHubCards {
   async show(number: number, listed?: Card): Promise<CardDetail> {
     const card =
       listed ?? this.seen.card(number) ?? (await this.onBoardOrIssue(number));
-    const read = await this.issue<IssueText>(number, "body,comments");
+    const read = await this.issue<IssueText>(number, "body,author,comments");
     const related = await relationsOf(this.cli, this.board.repository, number);
     return detailOf(card, read, related);
   }
