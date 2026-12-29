@@ -23,10 +23,13 @@ import { fileURLToPath } from "node:url";
 
 import { markDemo } from "./demo-case/demo.ts";
 import { carryOver } from "./demo-case/github-named.ts";
+import { deleteInBackground } from "./demo-case/old-demo.ts";
 import { pretendEnv } from "./demo-case/pretend.ts";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${repo}-demo-server`;
+// The second demo project (seedDemo).
+const portal = `${repo}-demo-server-portal`;
 
 // A GitHub project named the old way moves to Needs setup. Not for the
 // factory's own check of a card, which never reads the owner's settings.
@@ -73,7 +76,6 @@ function seedDemo() {
   // opens), a second made-up project with a board of its own, and one that is
   // stopped, a folder with no factory yet. Its list lives in a home folder of
   // the demo's own: the owner's list of projects is never touched.
-  const portal = `${repo}-demo-server-portal`;
   const notes = `${repo}-demo-server-notes`;
   const portalMade = spawnSync(
     process.execPath,
@@ -186,9 +188,16 @@ const server = spawn(
     env: { ...process.env, ...pretendEnv(folder) },
   },
 );
+// The demos of earlier starts, deleted while the server comes up: no start
+// waits for them.
+const deleting = deleteInBackground([folder, portal]);
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () => {
     page?.kill(signal);
+    deleting?.kill(signal);
     server.kill(signal);
   });
-server.on("exit", (code) => process.exit(code ?? 0));
+server.on("exit", (code) => {
+  deleting?.kill("SIGTERM");
+  process.exit(code ?? 0);
+});

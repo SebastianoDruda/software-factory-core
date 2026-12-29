@@ -29,3 +29,9 @@
   so a kobold there gets the commands the copy has. Elsewhere in this
   repository it stays the last release, and the copy's code is
   `software-factory-source`.
+- **Deleting a used demo takes long, so no start waits for it.** A second
+  start deleted the demo's card copies, installed packages and all, before it
+  did anything else, and on one Linux computer never finished. Keep: move old
+  folders aside and delete them after the server started. After making the demo
+  by hand, `…-old-<time>` folders stay until a start command runs
+  ([card 1192](../../../factory/runs/issue-1192.md)).
