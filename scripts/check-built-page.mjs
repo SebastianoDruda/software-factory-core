@@ -8,9 +8,10 @@
 // start just did, FACTORY_PRODUCTS_BUILT), starts this copy's server on a
 // demo project and opens the main pages, a card with buttons, a sketch with
 // controls, a prototype's frame, the microphone's worklet, and on a phone in
-// each language the marketplace and the Add popup with a long file name. A
-// script error, a stopped card, a phone page that scrolls sideways or a popup
-// too wide for it fails it, and it says which. No AI, no GitHub: nothing
+// each language the marketplace, the heading of Signals and the Add popup with
+// a long file name. A script error, a stopped card, a phone page that scrolls
+// sideways, a covered heading or a popup too wide for it fails it, and it says
+// which. No AI, no GitHub: nothing
 // the page would change reaches the server.
 //
 // A card that adds a page or a new kind of drawing adds it here

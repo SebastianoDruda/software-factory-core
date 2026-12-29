@@ -240,8 +240,21 @@ const LONG_FILE = {
   buffer: Buffer.from("Said."),
 };
 
-async function addPopupOverflow(page, address) {
+// How far Signals' heading sticks out of its own space, and so under the
+// button beside it (#1354).
+async function headingOverflow(page, address) {
   await page.goto(`${address}/signals`);
+  await page
+    .locator("main header button:has(svg.lucide-plus)")
+    .waitFor({ timeout: WAIT_MS });
+  await page.evaluate(() => document.fonts.ready);
+  return page
+    .locator("main header h1")
+    .evaluate((heading) => heading.scrollWidth - heading.clientWidth);
+}
+
+// On the Signals page that headingOverflow left open.
+async function addPopupOverflow(page) {
   await page.locator("main button:has(svg.lucide-plus)").first().click({
     timeout: WAIT_MS,
   });
@@ -264,8 +277,11 @@ async function phoneProblems(browser, address, say) {
     );
     if (wide > PHONE.width)
       say.problem(`scrolls sideways by ${wide - PHONE.width}px`);
+    say.where = `the heading of Signals on a phone, ${locale}`;
+    const out = await headingOverflow(page, address);
+    if (out > 0) say.problem(`is covered: ${out}px stick out of its space`);
     say.where = `the Add popup with a long file name on a phone, ${locale}`;
-    const over = await addPopupOverflow(page, address);
+    const over = await addPopupOverflow(page);
     if (over > 0) say.problem(`is ${over}px too wide`);
     await context.close();
   }
