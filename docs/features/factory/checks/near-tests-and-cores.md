@@ -14,12 +14,15 @@ right after, as the [quick check](../build-line.md#quick-check):
   file (also through a file that passes it on, for what they use), else those one import
   further, those that name a changed file or its folder by its path or, for a text
   (`.md`, `.txt`, `.html`), the end of its path (the folder and the file's name), in other products too, and the changed tests. It runs them with each product's `testFile`
-  command (or its package's `test` script), then the types, and lint and
+  command (or its package's `test` script), with the types, and lint and
   format of the changed files alone: linting a whole project takes minutes.
   Lint of single files works with ESLint, or with a `lint:files` script in
   the package; with another linter the whole product is linted. Named files
   run instead of the picked ones, which is the way for a product whose imports
   cannot be followed.
+- Format, lint and types run first. While one of them fails, no test starts.
+- Tests in a folder with a lockfile of its own, inside a product (a kit's
+  starter, say), are left out: no command of the project can start them.
 - Whatever changed, every product's
   [small checks of the whole project](checks-that-ran.md#small-checks-of-the-whole-project)
   run too.

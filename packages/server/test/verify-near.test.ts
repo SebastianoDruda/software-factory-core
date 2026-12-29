@@ -155,6 +155,20 @@ test("--near runs what is named, and says when nothing imports the change", asyn
   assert.match(near(project, ["shared.test.ts"]).said, /run them yourself/);
 });
 
+test("--near leaves out the tests of a folder installed apart, and says so", async () => {
+  const { project, app, write } = await branched();
+  mkdirSync(join(app, "starter"));
+  write("app/starter/package-lock.json", "{}\n");
+  write("app/starter/copy.test.ts", `import "../price.ts";\n`);
+  write("app/price.ts", "export const price = 2;\n");
+  const found = near(project);
+  assert.equal(found.ran.at(-1), `run "${join(app, "price.test.ts")}"`);
+  assert.match(
+    found.said,
+    /installed apart:\n {2}app\/starter\/copy\.test\.ts/,
+  );
+});
+
 test("without a testFile command, the package's own test script gets them", async () => {
   const { project, app } = await branched();
   const file = join(app, "product.json");

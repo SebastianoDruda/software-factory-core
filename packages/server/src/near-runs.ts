@@ -24,6 +24,8 @@ export type Near = {
   tests: string[];
   // The tests no product's command runs.
   unrun: string[];
+  // Near, but of a folder installed apart: left out.
+  apart: string[];
   runs: NearRun[];
 };
 
@@ -40,21 +42,58 @@ export function nearRuns(
   changed: string[],
   named: string[] = [],
 ): Near {
-  const tests = named.length
-    ? named
+  const found = named.length
+    ? []
     : nearTests(treeOf(project), changed).filter(
         (file) => !CLICK_THROUGH.test(file),
       );
+  const apart = found.filter((file) => installedApart(project, products, file));
+  const tests = named.length
+    ? named
+    : found.filter((file) => !apart.includes(file));
   const { runs, unrun } = testRuns(project, products, tests);
   return {
     tests,
     unrun,
+    apart,
     runs: [
       ...runs,
       ...typesAndLint(project, products, changed),
       ...(changed.length > 0 ? smallChecks(products) : []),
     ],
   };
+}
+
+const LOCKS = [
+  "package-lock.json",
+  "npm-shrinkwrap.json",
+  "pnpm-lock.yaml",
+  "yarn.lock",
+  "bun.lock",
+  "bun.lockb",
+];
+
+// A folder with a lockfile of its own, below the products' folders and those
+// they also check (a kit's starter, say): its packages are installed apart,
+// so no command of the project can start its tests.
+function installedApart(
+  project: string,
+  products: Product[],
+  test: string,
+): boolean {
+  const own = new Set([
+    project,
+    ...products.flatMap((product) => [
+      product.folder,
+      ...(product.alsoChecks ?? []).map((f) => resolve(project, f)),
+    ]),
+  ]);
+  for (let at = dirname(join(project, test)); at.startsWith(project);) {
+    if (own.has(at)) return false;
+    if (LOCKS.some((lock) => existsSync(join(at, lock)))) return true;
+    at = dirname(at);
+  }
+  return false;
 }
 
 const smallChecks = (products: Product[]): NearRun[] =>

@@ -25,7 +25,7 @@ export function verifyNear(
     return 1;
   }
   const project = dirname(factory);
-  const { tests, unrun, runs } = nearRuns(
+  const { tests, unrun, apart, runs } = nearRuns(
     project,
     findProducts(factory).products,
     changedSinceMain(project),
@@ -34,6 +34,13 @@ export function verifyNear(
   if (tests.length === 0)
     out(
       "No test imports what changed: name the ones to run, software-factory verify --near <test file>.",
+    );
+  if (apart.length > 0)
+    out(
+      [
+        "Left out, as their folder is installed apart:",
+        ...apart.map((file) => "  " + file),
+      ].join("\n"),
     );
   if (unrun.length > 0)
     out(
