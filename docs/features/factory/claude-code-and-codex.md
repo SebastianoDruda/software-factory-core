@@ -32,6 +32,7 @@ The Expert has Doodle's access in a copy of its own
 | Internet and web search                     | its shell (judged) and web tools        | network in its sandbox, live web search                            |
 | Refused commands (`gh`, `git push`, a rule) | permission rules and a hook             | a hook before each command, with the same rules                    |
 | `.env` files and test keys                  | rules; in Doodle's shell, not there     | its sandbox: not there                                             |
+| Kobble's tokens and connected keys          | rules; in Doodle's shell, not there     | its sandbox: not there                                             |
 | Sign-ins for GitHub and SSH                 | in Doodle's shell, not there            | its sandbox: not there, for every agent                            |
 | Writing only where given                    | a hook; in Doodle's shell, the computer | its sandbox                                                        |
 | The note after writing in the memory        | a hook                                  | words put into the turn                                            |
@@ -42,6 +43,17 @@ Codex's sandbox holds also inside a script. On Claude Code only Doodle's and
 the Expert's own shell does (Linux with `bubblewrap`); elsewhere its rules
 read the command's words and auto mode judges the rest, so a script can read
 what a rule names and push.
+
+Kobble's tokens and connected keys are `owner-token`, `app-token` and every
+`.env` file in `factory/settings/`, of the project and of every other project
+this Kobble serves. No agent reads them, and one that only reads does not run
+`software-factory owner-token` or `app-token` either. A throwaway demo or
+trial project that is not on the projects' list keeps its own readable, so
+Bolt can try Kobble with it.
+
+On Claude Code, outside a shell of its own, these rules and those for `.env`
+files catch a command only when it names the file: `grep -r` over the folder
+or `cat factory/settings/*` still prints it.
 
 ## What is different
 

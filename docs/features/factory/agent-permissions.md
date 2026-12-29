@@ -22,8 +22,9 @@ started go through.
 ## What stays refused
 
 The agent's instructions name each with what to do instead
-(`packages/core/src/agents/own-folder.ts`): pushing and `gh`, `.env` files and
-the keys set up for trying, folders outside its own, stopping programs it did
+(`packages/core/src/agents/own-folder.ts`): pushing and `gh`, `.env` files,
+Kobble's own tokens and keys ([which](claude-code-and-codex.md)) and the keys
+set up for trying, folders outside its own, stopping programs it did
 not start, and these two, which a hook judges before the command runs
 (`command-guard.ts`, `command-rules.ts`):
 

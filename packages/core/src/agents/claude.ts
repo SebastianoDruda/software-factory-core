@@ -7,8 +7,8 @@ import { guards, sessionSettings } from "./claude-settings.ts";
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
 import { REFUSED_NOTE } from "./own-folder.ts";
-import { type OwnShell, shellLimits } from "./own-shell.ts";
-import { DISALLOWED, READ_ONLY } from "./rights.ts";
+import { factorySecrets, type OwnShell, shellLimits } from "./own-shell.ts";
+import { deniedRules, READ_ONLY } from "./rights.ts";
 
 // What every agent may run without Claude Code's auto mode judging it:
 // reading the board's cards, which its guides ask for. Its judge refused a
@@ -230,14 +230,25 @@ function mcpArgs(servers: Mcp[]) {
 // that folder too, and a prototype could not be finished.
 function disallowedFor(options: RunOptions): string[] {
   const deny = [
-    ...DISALLOWED,
-    ...(options.shell ? hiddenRules(options.shell) : []),
-    ...(options.deny ?? []),
+    ...new Set([
+      ...deniedRules(options),
+      ...factorySecrets(options.cwd).map((path) => `Read(${fullPath(path)})`),
+      ...(options.shell ? hiddenRules(options.shell) : []),
+    ]),
   ];
   if (!options.readOnly) return deny;
   if (guards(options)) return [...deny, "NotebookEdit"];
   if (!options.editFolder) return [...deny, ...READ_ONLY];
   return [...deny, "NotebookEdit", `Edit(/${options.cwd}/**)`];
+}
+
+// A file by its full path, as Claude Code's rules name it: "//" first, and
+// on Windows the drive as a folder ("//c/Users/…").
+export function fullPath(path: string): string {
+  const fromRoot = path
+    .replace(/^([A-Za-z]):/, (_, drive: string) => "/" + drive.toLowerCase())
+    .replaceAll("\\", "/");
+  return `/${fromRoot}`;
 }
 
 // What a shell of its own does not have, Claude Code's reading tools (which
