@@ -203,7 +203,7 @@ test("the check: situations that fit, keep the same tables, one key once; person
     /^orders: The situation bare does not fit/,
     /^orders: The situation broken cannot be read/,
     /^shop: the situation everyday is offered by another product too/,
-    /^orders: the situation fewer has the tables orders, but everyday has basket_lines, customers, orders, products/,
+    /^orders: the situation fewer has the tables orders, but everyday has basket_lines, customers, items, orders, products/,
   ];
   assert.equal(problems.length, expected.length, problems.join("\n"));
   for (const pattern of expected)

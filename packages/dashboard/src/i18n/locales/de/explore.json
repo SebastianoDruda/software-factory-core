@@ -189,6 +189,7 @@
       "goBackHint": "Diese Version wird wieder zum Prototyp, als neue Version obendrauf: Nichts Späteres geht verloren",
       "wentBack": "Zurück zu Version {{n}}",
       "wentBackEarlier": "Zurück zu einer früheren Version",
+      "changedInChat": "Im Chat geändert",
       "chose": "{{kept}} statt {{over}} gewählt",
       "pictureOfVersion": "Version {{n}}, wie sie aussah"
     },
