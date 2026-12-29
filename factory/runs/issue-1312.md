@@ -1,42 +1,42 @@
 # A Kobble behind the project now waits instead of failing cards
 
-When the project on main records a newer Kobble version than the one running, cards wait with their work kept, and say what to do. Any newer version counts, a small one too.
+When the project's main branch records a newer Kobble version than the one running, cards wait with their work kept, and say what to do. Any newer version counts, a small one too.
 
-A card not yet taken, opened from To do:
+A card in To do, after Bolt was switched on:
 
 ![A card in To do saying this Kobble is older than the project's](issue-1312-todo.png)
 
-A card you pressed Merge on, in Review:
+A card after pressing Merge:
 
 ![A card in Review waiting to merge, saying this Kobble is older](issue-1312-merge.png)
 
-## Fixed while trying it
+The same card five minutes later, once the project was no longer ahead. Nothing was pressed:
 
-A card waiting to merge only said "Waiting to merge" and "Paused, it carries on by itself". Nobody would have known to update Kobble. It now says so, as in the second picture (also in German and Italian). The card's note on GitHub already had the message.
+![The same card, now Done](issue-1312-merged.png)
 
 ## Checked
 
 - [x] A card in To do waits before Bolt takes it, and says so once
 
-  Tried in the demo (card #48). Bolt did not start on it.
-- [x] Merging one card waits the same way, also after a restart of Kobble
+  Seen in the demo with card #48.
+- [x] Merging one card waits the same way
 
-  Tried in the demo (card #922, pressed Merge twice in a row: one merge ran).
-- [x] After Kobble is updated, the card carries on by itself
+  Seen with card #922. Merge was pressed twice in a row and one merge was asked.
+- [x] The waiting card carries on by itself
 
-  I raised this copy's version to the project's and restarted: #922 merged and went to Done with no press. That stands in for a real update through the sidebar, which I did not press.
+  #922 merged and went to Done at its next look. To stand in for updating Kobble, I pointed the demo back to a main without the newer version. I did not press the update in the sidebar.
 - [~] The project moves ahead while the checks run: the card waits and Bolt gets no findings
 
-  Covered by a test, not seen in the running app.
+  Its test passes. Not seen in the running app.
 - [~] Several cards merged together wait too
 
-  Covered by tests, not seen in the running app.
+  Their tests pass. Not seen in the running app.
 - [~] With the same, an older or no recorded version, docs faults are reported as before
 
-  Covered by a test. In the app I only saw a merge go through at the same version.
+  Their tests pass. In the app I only saw merges go through with no version recorded.
 - [x] Kobble's log says why
 
-  Seen: "Card waits: Kobble is older than the project's … (0.16.16) … (0.16.17)".
+  Seen: "Card waits: Kobble is older than the project's … this Kobble (0.16.16) is older than the project's (0.16.17)".
 
 ## Not covered
 
@@ -45,8 +45,6 @@ A card waiting to merge only said "Waiting to merge" and "Paused, it carries on 
 - A Kobble already running without this fix cannot warn.
 - I did not run the old version to see the original fault. The builder reports reproducing it before the fix.
 
-## To try it yourself
+## What stood in
 
-The demo and a local git stood in for GitHub. In this copy's demo, #48 waits while Bolt is on, because the demo's main records 0.16.17. Bolt is switched off again.
-
-<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
+The demo project, its made-up board and a local git stood in for GitHub. The demo's main was given the version 0.16.17 by hand. Bolt is switched off again.
