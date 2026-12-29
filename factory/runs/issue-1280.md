@@ -41,3 +41,5 @@ I tried it on the demo project's made-up board, which stood in for GitHub.
   Not tried. To check: switch Bolt off on a project with a stuck card and look at the Factory page.
 
 Also changed: with Bolt off, a card that hasn't changed isn't read from GitHub again each time.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
