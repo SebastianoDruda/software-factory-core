@@ -34,3 +34,5 @@ To try it yourself: on Signals, open a bug, press **Let Sieve try it out**, and 
 I used the demo project with the real Claude: one sort and three short try-outs on made-up bugs.
 
 Doodle may have the same gap while it plans a ticket. I have not tried that; it is card #1452.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
