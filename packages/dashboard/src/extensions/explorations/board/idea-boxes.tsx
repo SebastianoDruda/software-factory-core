@@ -56,7 +56,7 @@ export function ideaName(box: LaneBox, made: Made): string {
   const named = idea
     ? newestOf(idea).version.variants?.find((one) => one.key === idea.key)
     : made.variants?.find((one) => one.key === box.variant);
-  const words = named?.name ?? (idea ? idea.rows[0].version.what : made.name);
+  const words = named?.name ?? (idea?.rows[0].version.what || made.name);
   return box.variant ? `${box.variant}: ${words}` : words;
 }
 
