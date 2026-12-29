@@ -225,6 +225,8 @@ for (const when of ["before", "while"] as const)
       );
       assert.equal(pr?.state, "OPEN", "not merged");
     }
+    // In Review, where no sign shows: the merge's own line says why.
+    assert.equal(stage.work.merges.of(3)?.behind, true);
     // Kept for later: nothing a restart of Kobble waits for.
     assert.ok(!stage.work.busy());
     stage.work.stop();

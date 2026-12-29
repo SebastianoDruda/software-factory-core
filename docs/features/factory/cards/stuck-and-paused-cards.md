@@ -108,6 +108,8 @@ every card waits instead, with its work kept. The card says once:
 > this computer: take the newest changes in the sidebar, or update and
 > restart the Kobble you started. The card carries on by itself.
 
+A card waiting to merge says it in its merge line too.
+
 Kobble looks before a card is taken, before each step, when a step fails,
 while cards are merged, alone or together, and once more when the checks have
 run: the project may have moved ahead meanwhile, and then no finding reaches

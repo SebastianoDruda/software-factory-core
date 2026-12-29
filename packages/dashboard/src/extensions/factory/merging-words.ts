@@ -19,6 +19,7 @@ export function mergingWords(
     return t(`factory.merging.${phase}`);
   }
   if (merging.download) return t("factory.merging.download");
+  if (merging.behind) return t("factory.merging.behind");
   if (after === undefined)
     return t(
       resolve

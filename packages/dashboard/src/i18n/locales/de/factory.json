@@ -337,6 +337,7 @@
     "redWith": "Rot zusammen mit {{cards, list}}, wird jetzt einzeln getestet",
     "stop": "Anhalten",
     "download": "Ein Download kam nicht an. Wird von selbst erneut versucht.",
+    "behind": "Dieses Kobble ist älter als das des Projekts. Hole die neuesten Änderungen in der Seitenleiste, oder aktualisiere das Kobble, das du gestartet hast, und starte es neu.",
     "fixQueued": "Rot: wartet darauf, dass Bolt die Tests repariert"
   },
   "halt": {

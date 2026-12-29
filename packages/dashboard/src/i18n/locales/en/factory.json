@@ -337,6 +337,7 @@
     "redWith": "Red together with {{cards, list}}, now tested alone",
     "stop": "Stop",
     "download": "A download didn't come through. Tries again by itself.",
+    "behind": "This Kobble is older than the project's. Take the newest changes in the sidebar, or update and restart the Kobble you started.",
     "fixQueued": "Red: waiting for Bolt to fix the tests"
   },
   "halt": {
