@@ -235,6 +235,21 @@
     "far": "A che punto è",
     "soFar": "da {{time}}",
     "failed": "Non è stato possibile leggerlo.",
+    "remove": {
+      "label": "Rimuovi {{title}}",
+      "title": "Rimuovere “{{title}}”?",
+      "gone": {
+        "file": "La copia del file in Kobble e le sue parole vengono eliminate. Il tuo file non viene toccato.",
+        "text": "Il testo viene eliminato."
+      },
+      "stay": "I segnali che Sieve ne ha già ricavato restano.",
+      "yes": {
+        "text": "Rimuovi testo",
+        "document": "Rimuovi documento",
+        "audio": "Rimuovi registrazione",
+        "video": "Rimuovi video"
+      }
+    },
     "why": {
       "no-ffmpeg": {
         "mac": "Manca ffmpeg, che serve a Whisper per leggere l'audio. Installalo con: brew install ffmpeg. Poi aggiungi di nuovo la registrazione.",

@@ -77,6 +77,9 @@ export type RunOptions = {
   once?: boolean;
   // The reply so far, while it is being written.
   onText?: (text: string) => void;
+  // Claude answered: called at each sign of it, never for what Claude Code
+  // says itself about a request that failed. It ends a wait for Claude.
+  onAnswer?: () => void;
   // Words told in the turn (`tell`) were taken in, `count` of them: what
   // was written before is complete, the reply from here on follows them.
   onTakenIn?: (count: number) => void;

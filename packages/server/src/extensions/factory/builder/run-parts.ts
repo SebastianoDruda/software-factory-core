@@ -10,6 +10,7 @@ export const PART_KINDS = [
   "github",
   "merge-turn",
   "products",
+  "claude",
 ] as const;
 export type PartKind = (typeof PART_KINDS)[number];
 

@@ -221,6 +221,21 @@
     "far": "Wie weit es ist",
     "soFar": "seit {{time}}",
     "failed": "Es konnte nicht gelesen werden.",
+    "remove": {
+      "label": "{{title}} entfernen",
+      "title": "„{{title}}“ entfernen?",
+      "gone": {
+        "file": "Kobbles Kopie der Datei und ihre Worte werden gelöscht. Deine eigene Datei bleibt unberührt.",
+        "text": "Der Text wird gelöscht."
+      },
+      "stay": "Die Signale, die Sieve schon daraus entnommen hat, bleiben.",
+      "yes": {
+        "text": "Text entfernen",
+        "document": "Dokument entfernen",
+        "audio": "Aufnahme entfernen",
+        "video": "Video entfernen"
+      }
+    },
     "why": {
       "no-ffmpeg": {
         "mac": "ffmpeg fehlt, und Whisper braucht es, um den Ton zu lesen. Installiere es mit: brew install ffmpeg. Füge die Aufnahme dann erneut hinzu.",

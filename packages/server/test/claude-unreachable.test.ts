@@ -4,8 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { type Claude, type RunOptions, run } from "@software-factory/core";
+import {
+  type Claude,
+  CLAUDE_UNREACHABLE,
+  type RunOptions,
+  run,
+} from "@software-factory/core";
 
+import {
+  BuildRun,
+  readRuns,
+} from "../src/extensions/factory/builder/build-runs.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import {
@@ -188,4 +197,101 @@ test("what counts as Claude out of reach", () => {
     undefined,
   ])
     assert.equal(unreachable(error), false, String(error));
+});
+
+// The wait is kept in the card's run, apart from the time at work. A pretend
+// Claude says what Claude Code says on each try; the clock moves as it does.
+type Tried = "failed" | "silent tries, then an answer" | "answer";
+
+async function runOf(tries: Tried[]) {
+  const build = await copy();
+  let clock = Date.parse("2026-12-14T22:00:00Z");
+  const file = join(build.path, ".git", "runs.json");
+  const record = new BuildRun(file, 7, () => new Date(clock));
+  record.begin("implement");
+  const after = (minutes: number) => {
+    clock += minutes * 60_000;
+  };
+  const claude: Claude = {
+    run: async (options) => {
+      const how = tries.shift() ?? "failed";
+      options.onActivity("Getting started");
+      after(1);
+      if (how !== "answer") options.onActivity(CLAUDE_UNREACHABLE);
+      after(3);
+      if (how === "failed") {
+        options.onActivity("API Error: Connection refused (ECONNREFUSED)");
+        options.onActivity("Stopped with an error after 3 min 0 s");
+        return {
+          ok: false,
+          text: "",
+          error: "API Error: Connection refused (ECONNREFUSED)",
+        };
+      }
+      options.onAnswer?.();
+      // The record closes the wait before the clock moves on.
+      await new Promise((next) => setImmediate(next));
+      after(2);
+      return { ok: true, text: "Built.\nSTATUS: done" };
+    },
+  };
+  await record
+    .during("agent", "build", () =>
+      withFinish(build.path, (tools) =>
+        builderTurn({
+          claude: finishing(claude),
+          tools,
+          copy: build,
+          card: CARD,
+          prompt: "Build it.",
+          onActivity: () => {},
+          model: undefined,
+          timeLimitMs: 60_000,
+          host: {
+            originProblem: () => Promise.resolve(null),
+            fileLink: () => "",
+          },
+          now: new Date(clock),
+          unreachableWaitsMs: [0, 0, 0],
+          conversation: { id: "conversation-7", resume: true },
+          during: record.during,
+        }),
+      ),
+    )
+    .catch((error: unknown) => {
+      assert.ok(error instanceof Paused);
+    });
+  const parts = readRuns(file)[0]?.steps[0]?.parts ?? [];
+  // In minutes from the start of the step.
+  const minute = (at = "") =>
+    (Date.parse(at) - Date.parse("2026-12-14T22:00:00Z")) / 60_000;
+  return parts.map((one) => [one.what, minute(one.at), minute(one.ended)]);
+}
+
+test("tries that fail and then one that answers are one wait for Claude", async () => {
+  assert.deepEqual(
+    await runOf(["failed", "failed", "silent tries, then an answer"]),
+    [
+      ["agent", 0, 14],
+      ["claude", 1, 12],
+    ],
+  );
+});
+
+test("Claude Code's own tries are a wait until Claude answers", async () => {
+  assert.deepEqual(await runOf(["silent tries, then an answer"]), [
+    ["agent", 0, 6],
+    ["claude", 1, 4],
+  ]);
+});
+
+test("a Claude that never answers is waited for until the session ends", async () => {
+  assert.deepEqual(await runOf([]), [
+    ["agent", 0, 16],
+    ["claude", 1, 16],
+  ]);
+});
+
+test("a session with no outage keeps no wait", async () => {
+  assert.deepEqual(await runOf(["answer"]), [["agent", 0, 6]]);
 });
