@@ -68,6 +68,26 @@ of `npm run verify:all`, and its `alsoChecks` names the shared packages, the
 page, `scripts`, `examples` and the root settings. A card that changes only
 `docs/` or `factory/`, for example, runs no product's check, and says so.
 
+## Small checks of the whole project
+
+A product can name checks that look at the whole project and take seconds, such
+as dead code or import borders, in its `product.json`:
+
+```json
+"commands": {
+  "quick": [{ "name": "dead code", "command": "npm run deadcode" }]
+}
+```
+
+- Each runs in the product's folder, in the
+  [quick check](../build-line.md#quick-check) and `verify --near`, whatever
+  changed.
+- Name only what `verify` runs too: All tests does not run the list.
+- A product without the list is checked as before.
+
+Kobble's server names dead code, the borders of both halves, records, docs and
+docs-follow.
+
 ## A check of parts
 
 `verify` is one command, or a list of named parts that run side by side:

@@ -3,7 +3,8 @@
 // command; the types of the products changed; and lint and format of the
 // changed files alone, as a whole project's lint takes minutes. Used by
 // `software-factory verify --near` (verify-near.ts) and by the build line's
-// Quick check (builder/quick-checks.ts).
+// Quick check (builder/quick-checks.ts). The small checks of the whole project
+// each product names (`commands.quick`) run with them, whatever changed.
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -15,7 +16,9 @@ import { treeOf } from "./project-tree.ts";
 type Run = { command: string; cwd: string };
 export type NearRun = Run & {
   product: Product;
-  what: "tests" | "types" | "lint" | "format";
+  what: "tests" | "types" | "lint" | "format" | "small";
+  // A small check's own name ("dead code").
+  name?: string;
 };
 export type Near = {
   tests: string[];
@@ -46,9 +49,24 @@ export function nearRuns(
   return {
     tests,
     unrun,
-    runs: [...runs, ...typesAndLint(project, products, changed)],
+    runs: [
+      ...runs,
+      ...typesAndLint(project, products, changed),
+      ...(changed.length > 0 ? smallChecks(products) : []),
+    ],
   };
 }
+
+const smallChecks = (products: Product[]): NearRun[] =>
+  products.flatMap((product) =>
+    (product.commands.quick ?? []).map(({ name, command }) => ({
+      product,
+      what: "small" as const,
+      name,
+      command,
+      cwd: product.folder,
+    })),
+  );
 
 // Each product's tests in one command: its `testFile` with them in place of
 // `{file}`, else its package's `test` script with them after it. The test's

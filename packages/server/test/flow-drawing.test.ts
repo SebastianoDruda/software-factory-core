@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { run } from "@software-factory/core";
+import { type Claude, run } from "@software-factory/core";
 
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
@@ -26,7 +26,7 @@ import {
   writesHello,
 } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
-import { isBuild, isTry } from "./step-prompts.ts";
+import { isBuild, isRedTests, isTry } from "./step-prompts.ts";
 
 // The drawing is the logic: every ending of every step is walked with
 // stand-ins. Each move of a card must be an arrow of the flow, and every
@@ -107,6 +107,12 @@ async function walk(
     }
   }
   for (const run of readRuns(runs)) {
+    // A mend is the fix of red checks, done beside the line in a run of its
+    // own: from the checks, and back to them.
+    if (run.merge && run.steps.some((one) => one.step === "fix-checks")) {
+      walked.add("checks > fix-checks").add("fix-checks > checks");
+      continue;
+    }
     for (const [at, record] of run.steps.entries()) {
       const next = run.steps[at + 1];
       if (next && record.outcome !== "stopped")
@@ -116,10 +122,19 @@ async function walk(
   return set;
 }
 
-// A card per walk, its copy and origin fresh.
+// A card per walk, its copy and origin fresh. Bolt's fix for red tests is a
+// file of its own.
 async function stage(said: (prompt: string) => string | null = () => null) {
   const made = await project();
-  return { ...made, kept: aCard(), ...writesHello(said) };
+  const { claude: building, ...pretend } = writesHello(said);
+  const claude: Claude = {
+    run: async (options) => {
+      if (isRedTests(options.prompt))
+        writeFileSync(join(options.cwd, "app", "FIX.md"), "Fixed");
+      return await building.run(options);
+    },
+  };
+  return { ...made, ...pretend, kept: aCard(), claude };
 }
 
 const on = { mergeOnGreen: () => true };

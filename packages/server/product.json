@@ -46,7 +46,24 @@
   "commands": {
     "start": "node ../../scripts/kobble-demo-server.mjs",
     "verify": "npm --prefix ../.. run verify:all",
-    "testFile": "npm --prefix ../.. run test:file -- {file}"
+    "testFile": "npm --prefix ../.. run test:file -- {file}",
+    "quick": [
+      { "name": "dead code", "command": "npm --prefix ../.. run deadcode" },
+      {
+        "name": "server borders",
+        "command": "npm --prefix ../.. run check:borders:server"
+      },
+      {
+        "name": "dashboard borders",
+        "command": "npm --prefix ../.. run check:borders:dashboard"
+      },
+      { "name": "records", "command": "npm --prefix ../.. run check:records" },
+      { "name": "docs", "command": "npm --prefix ../.. run check:docs" },
+      {
+        "name": "docs follow",
+        "command": "npm --prefix ../.. run check:docs-follow"
+      }
+    ]
   },
   "alsoChecks": [
     "packages/core",

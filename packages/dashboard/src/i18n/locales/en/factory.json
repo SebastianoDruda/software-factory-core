@@ -178,7 +178,8 @@
     "other": "Update",
     "held": "Paused",
     "tried": "You tried it: it works",
-    "halted": "Not merged"
+    "halted": "Not merged",
+    "mending": "Red in the merge line"
   },
   "change": {
     "title": "Ask for a change",
@@ -333,7 +334,8 @@
     "testsWith": "Running all tests, together with {{cards, list}}",
     "redWith": "Red together with {{cards, list}}, now tested alone",
     "stop": "Stop",
-    "download": "A download didn't come through. Tries again by itself."
+    "download": "A download didn't come through. Tries again by itself.",
+    "fixQueued": "Red: waiting for Bolt to fix the tests"
   },
   "halt": {
     "title": {

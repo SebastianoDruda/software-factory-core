@@ -181,7 +181,8 @@
     "other": "Aggiornamento",
     "held": "In pausa",
     "tried": "L'hai provata: funziona",
-    "halted": "Non unita"
+    "halted": "Non unita",
+    "mending": "Rossa in fase di unione"
   },
   "change": {
     "title": "Chiedi una modifica",
@@ -338,7 +339,8 @@
     "testsWith": "Eseguo tutti i test, insieme a {{cards, list}}",
     "redWith": "Test rossi insieme a {{cards, list}}: ora si prova da sola",
     "stop": "Ferma",
-    "download": "Un download non è arrivato. Riprova da sola."
+    "download": "Un download non è arrivato. Riprova da sola.",
+    "fixQueued": "Rossa: in attesa che Bolt corregga i test"
   },
   "halt": {
     "title": {

@@ -59,8 +59,9 @@ way, with [each product's kit and journeys](what-must-always-work.md).
 ## Quick check
 
 Kobble merges main again if it moved and runs the tests near the change, the
-types, and lint and format of the changed files, with
-[the factory's own checks](checks/checks-that-ran.md#the-factorys-own-checks).
+types, lint and format of the changed files, and each product's
+[small checks of the whole project](checks/checks-that-ran.md#small-checks-of-the-whole-project),
+with [the factory's own checks](checks/checks-that-ran.md#the-factorys-own-checks).
 Then it pushes the branch. Red goes to **Fix the quick check**, up to three
 rounds.
 
@@ -85,7 +86,8 @@ with the cards that wait there too. Kobble merges main again if it moved, runs t
 [checks](checks/factory-checks.md) on what the card changed, with
 [the factory's own](checks/checks-that-ran.md#the-factorys-own-checks), and
 pushes through the repository's git hooks. Red goes to **Fix the checks**, up
-to three rounds. Only work that passes reaches main.
+to three rounds, [beside the line](red-cards.md). Only work that
+passes reaches main.
 
 A card in Review has been tried, but not fully tested: it says "all tests run
 when you press Merge". Merged on the code host's own page, it skips them.

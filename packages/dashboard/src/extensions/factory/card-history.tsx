@@ -22,6 +22,7 @@ import {
   Undo2,
   UserRound,
   GitMerge,
+  Wrench,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -66,6 +67,7 @@ const ICONS: Record<string, LucideIcon> = {
   tried: CircleCheck,
   part: CircleHelp,
   halted: CirclePause,
+  mending: Wrench,
 };
 
 // A heading with its small icon: one for each part of the panel.
@@ -177,9 +179,9 @@ function Dot({
 }
 
 // The notes whose text is read here too, not only their line: what stopped
-// the copy's products, with what they wrote, and what of a card is still to
-// do. Any other note shows one line, whatever text its comment holds.
-const IN_FULL = new Set(["not-started", "part"]);
+// the copy's products, with what they wrote, what of a card is still to do,
+// and what failed in the merge line. Any other note shows one line, whatever text its comment holds.
+const IN_FULL = new Set(["not-started", "part", "mending"]);
 
 // A builder step: an icon, one line, the time at the right. No name.
 function Step({ said, at }: Readonly<{ said: Said[]; at: number }>) {

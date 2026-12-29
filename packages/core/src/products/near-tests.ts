@@ -1,5 +1,5 @@
 // The tests near a change: those that import a changed file or name it by its
-// path, and the changed tests themselves. `software-factory verify --near` runs these while a card
+// path or the end of its path, and the changed tests themselves. `software-factory verify --near` runs these while a card
 // is built; all tests come right after (decision 1163). Near, not everything
 // a change can reach: by all it is built on, a change reaches most tests.
 //
@@ -10,7 +10,7 @@
 
 import { posix } from "node:path";
 
-import { filesAndFolders, pathsNamed } from "./named-paths.ts";
+import { endsNamed, filesAndFolders, pathsNamed } from "./named-paths.ts";
 
 // The project's files, from its top folder, with "/" between folders.
 export type Tree = {
@@ -73,13 +73,15 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
   const direct = new Set(
     changed.flatMap((file) => [file, posix.dirname(file)]),
   );
-  const own = tests.filter(
-    (test) =>
-      wanted.has(test) ||
-      pathsNamed(test, look(test).text.replace(IMPORT_PATHS, ""), there).some(
-        (path) => direct.has(path),
-      ),
-  );
+  const named = endsNamed(changed, tree.files);
+  const own = tests.filter((test) => {
+    if (wanted.has(test)) return true;
+    const text = look(test).text.replace(IMPORT_PATHS, "");
+    return (
+      pathsNamed(test, text, there).some((path) => direct.has(path)) ||
+      named(text)
+    );
+  });
   let near = tests.filter((test) =>
     used(test, test).some((file) => wanted.has(file)),
   );

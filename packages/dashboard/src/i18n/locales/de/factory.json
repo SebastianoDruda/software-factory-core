@@ -178,7 +178,8 @@
     "other": "Neuigkeit",
     "held": "Pausiert",
     "tried": "Du hast es ausprobiert: es funktioniert",
-    "halted": "Nicht zusammengeführt"
+    "halted": "Nicht zusammengeführt",
+    "mending": "Rot beim Zusammenführen"
   },
   "change": {
     "title": "Eine Änderung erbitten",
@@ -333,7 +334,8 @@
     "testsWith": "Alle Tests laufen, zusammen mit {{cards, list}}",
     "redWith": "Rot zusammen mit {{cards, list}}, wird jetzt einzeln getestet",
     "stop": "Anhalten",
-    "download": "Ein Download kam nicht an. Wird von selbst erneut versucht."
+    "download": "Ein Download kam nicht an. Wird von selbst erneut versucht.",
+    "fixQueued": "Rot: wartet darauf, dass Bolt die Tests repariert"
   },
   "halt": {
     "title": {

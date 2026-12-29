@@ -45,7 +45,7 @@ export type SetupCoachOptions = {
   installables: Installable[];
   // Whether the factory it builds is there yet.
   made: () => boolean;
-  // The coach's instructions (guides/setup-coach.md in the skills package).
+  // The coach's instructions (guides/setup-coach.md and setup-look.md in the skills package).
   guide: string;
   onChange: () => void;
   // The project being set up, where Claude Code starts; it reads the code

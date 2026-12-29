@@ -58,6 +58,8 @@ export const NOTES = [
   "halted",
   // Whether parts of the card are still to do (cards/part-left.ts).
   "part",
+  // Red in the merge line: Bolt mends it beside the line (merge-mend.ts).
+  "mending",
 ] as const;
 export type Note = (typeof NOTES)[number];
 
@@ -69,6 +71,7 @@ export const REPORTS: readonly Note[] = [
   "held",
   "replied",
   "part",
+  "mending",
 ];
 export const OWNING_NOTES: readonly Note[] = NOTES.filter(
   (note) => !REPORTS.includes(note),

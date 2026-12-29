@@ -36,6 +36,10 @@ export function logGroup(
   }
 }
 
+export const logMended = (project: string | undefined, card: number): void => {
+  mergeLog(project, "merge.step", card, "Mended: it joins the line again");
+};
+
 // The job's turn is over: for good, or until a pause ends.
 export function logTurn(
   project: string | undefined,

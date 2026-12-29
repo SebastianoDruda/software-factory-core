@@ -58,8 +58,9 @@ export class Gates {
 export type Checks = { trees: string[]; red: (run: number) => boolean };
 
 // The agent: builds a greeting, settles a clash keeping both, fixes red
-// tests. `cannotSettle` asks instead.
-function agent(gates: Gates, cannotSettle: boolean | string) {
+// tests with a file of its own. `cannotSettle` asks instead.
+function agent(gates: Gates, stage: StageOptions) {
+  const cannotSettle = stage.cannotSettle ?? false;
   const { claude } = writesHello();
   const prompts: string[] = [];
   const own = pretendClaude((options) => {
@@ -79,12 +80,20 @@ function agent(gates: Gates, cannotSettle: boolean | string) {
     }
     return null;
   });
+  let fixes = 0;
   const wrapped: Claude = {
     run: async (options) => {
       prompts.push(options.prompt);
       const { prompt } = options;
       if (isClash(prompt)) await gates.pass("settle");
-      if (isRedTests(prompt)) await gates.pass("fix");
+      if (isRedTests(prompt)) {
+        await gates.pass("fix");
+        if (!stage.fixesNothing)
+          writeFileSync(
+            join(options.cwd, "app", `FIX-${String(++fixes)}.md`),
+            "",
+          );
+      }
       if (isClash(prompt)) {
         const settled = await own.claude.run(options);
         if (cannotSettle === false) await commitMerge(options.cwd);
@@ -108,6 +117,12 @@ export type StageOptions = {
   // Or red by what the copy holds.
   redIn?: (cwd: string) => boolean;
   cannotSettle?: boolean | string;
+  // Bolt changes nothing when the tests are red.
+  fixesNothing?: boolean;
+  // The product's own commands (product.json), and what each other than its
+  // tests says when it fails in a copy.
+  commands?: Record<string, unknown>;
+  fails?: (cwd: string, command: string) => string | null;
   // Runs as each of those test runs does (main moving, say).
   during?: (n: number, folder: string) => Promise<void>;
   more?: Partial<JobsOptions>;
@@ -118,11 +133,11 @@ export type StageOptions = {
 
 // Cards built and waiting in Review, the builder switched off again.
 export async function inReview(options: StageOptions = {}) {
-  const { copy, folder } = await project();
+  const { copy, folder } = await project(options.commands);
   const numbers = options.cards ?? [2];
   const kept = aCard(...numbers);
   const gates = new Gates();
-  const { claude, prompts } = agent(gates, options.cannotSettle ?? false);
+  const { claude, prompts } = agent(gates, options);
   const host = merging(folder);
   const codeHost = {
     ...host.codeHost,
@@ -135,6 +150,8 @@ export async function inReview(options: StageOptions = {}) {
   let runs = 0;
   const trees: string[] = [];
   const shell = async (cwd: string, command: string) => {
+    const said = armed ? (options.fails?.(cwd, command) ?? null) : null;
+    if (said !== null) return { ok: false, output: said };
     if (command !== "npm test") return { ok: true, output: "" };
     if (!armed) return { ok: true, output: "" };
     const n = ++runs;
