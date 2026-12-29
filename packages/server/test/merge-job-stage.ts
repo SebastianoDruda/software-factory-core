@@ -116,6 +116,8 @@ export type StageOptions = {
   red?: (n: number) => boolean;
   // Or red by what the copy holds.
   redIn?: (cwd: string) => boolean;
+  // What a red test run says.
+  says?: string;
   cannotSettle?: boolean | string;
   // Bolt changes nothing when the tests are red.
   fixesNothing?: boolean;
@@ -159,7 +161,7 @@ export async function inReview(options: StageOptions = {}) {
     await options.during?.(n, folder);
     await gates.pass("tests");
     const failed = Boolean(options.red?.(n) || options.redIn?.(cwd));
-    return { ok: !failed, output: "1 test failed" };
+    return { ok: !failed, output: options.says ?? "1 test failed" };
   };
   const stage = setUp(
     kept,

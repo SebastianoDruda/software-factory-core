@@ -91,41 +91,21 @@ Bolt mends it beside the line, while the others are merged:
 When more than one card waits, they are tested and merged as one group:
 [cards tested together](merging-together.md).
 
-## Resolve
+## A clash
 
-**Resolve**, on a clashing card, is the same job without the merge: it brings
-main in, settles the clash and runs all tests. Pressing **Merge** while it runs
-merges afterwards.
+A clashing card has one button, **Merge**: it brings main in, settles the
+clash, runs all tests and merges. It asks first like every other **Merge**.
+Where Kobble does not merge itself (the code host's own button does), the one
+button is **Resolve**.
+
+**Resolve** is the same job without the merge. Sprocket can press it too, and
+a stopped one says **Resolve again**. Pressing **Merge** while it runs merges
+afterwards.
 
 ## When it stops
 
-A stop that asks you something has an answer box. Any other stop says one
-sentence, such as "Not merged yet: a download didn't come through.", with the
-button that helps and npm's or git's own words behind **Show details**
-([what it looks like](../../design/patterns/stuck.md)). The comment on the card has
-the sentence first and the log folded.
-
-- **It has a question:** Bolt asks how a clash or red tests should be settled.
-  The card waits in Review. Answer there, then press **Merge** again.
-- **A download doesn't come through** while the packages are installed (the
-  network, or a server that does not answer): the job pauses and is tried
-  again by itself, three times within about ten minutes. Only then does it
-  stop, naming the server.
-- **The packages don't install for another reason**, such as a lock file that
-  does not fit: Bolt gets all npm said and fixes it, without waiting.
-- **You press Stop:** it works until the merge itself. What was settled is
-  kept, and a test run already going finishes first.
-- **Main moves every time:** the card goes back to the tests three times, then
-  waits in Review.
-- **The code host cannot merge, or refuses:** the card waits in Review.
-- **Something else breaks:** nothing is merged, and the error is in the details.
-
-A card that was merging by itself and stops goes to Review, so Bolt does not
-take it up again.
-
-When another computer merged in between and main now differs from what was
-tested, the card stays merged. A stuck card "Check main: …" appears in
-Backlog, to run the checks on main.
+A merge that cannot get through says why, once, and the card waits:
+[when a merge stops](merge-stops.md).
 
 ## For agents
 

@@ -353,7 +353,8 @@
       "cant": "Bolt could not finish it.",
       "moved": "main moved on every time.",
       "error": "something went wrong.",
-      "start": "the app didn't start."
+      "start": "the app didn't start.",
+      "timeout": "the tests ran out of time."
     },
     "download": "Nothing is wrong with the card. Kobble tried {{times}} times in {{minutes}} minutes; the server {{server}} did not answer.",
     "downloadUnnamed": "Nothing is wrong with the card. Kobble tried {{times}} times in {{minutes}} minutes; a server did not answer.",
@@ -369,6 +370,10 @@
     "show": "Show details",
     "hide": "Hide details",
     "log": "What the programs said",
-    "answer": "Try again."
+    "answer": "Try again.",
+    "clashToo": {
+      "merge": "Main has changed since, and Merge settles that too.",
+      "resolve": "Main has changed since, and Resolve settles that too."
+    }
   }
 }

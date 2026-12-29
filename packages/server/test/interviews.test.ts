@@ -48,7 +48,7 @@ async function done(interviews: Interviews, id: string) {
     if (found && ["read", "failed"].includes(found.state)) return found;
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
-  throw new Error("The interview did not settle.");
+  throw new Error("Timed out waiting: the interview did not settle.");
 }
 
 test("pasted text is kept, and Sieve goes through it, taking out what was said", async () => {

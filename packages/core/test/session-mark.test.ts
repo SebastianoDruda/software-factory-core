@@ -42,7 +42,7 @@ async function until(done: () => boolean | Promise<boolean>): Promise<void> {
   const end = Date.now() + 60_000;
   while (!(await done()) && Date.now() < end)
     await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.ok(await done(), "did not happen in time");
+  assert.ok(await done(), "Timed out waiting: did not happen in time");
 }
 
 const free = (port: number) =>

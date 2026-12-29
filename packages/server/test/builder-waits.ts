@@ -14,7 +14,8 @@ export async function until(
     await new Promise((again) => setTimeout(again, 25));
     if (await done()) return;
   }
-  throw new Error(what);
+  // The first words say it ran out of time (checks/test-marks.ts).
+  throw new Error(`Timed out waiting: ${what}`);
 }
 
 export async function settled(work: BoardWork) {

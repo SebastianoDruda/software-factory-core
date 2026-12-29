@@ -27,7 +27,7 @@ export function waitTime(): () => boolean {
 export async function until(done: () => boolean): Promise<void> {
   for (const inTime = waitTime(); inTime() && !done();)
     await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.ok(done(), "did not happen in time");
+  assert.ok(done(), "Timed out waiting: did not happen in time");
 }
 
 // The same, for something that is asked for.
@@ -36,5 +36,5 @@ export async function untilAnswer(done: () => Promise<boolean>): Promise<void> {
     if (await done()) return;
     await new Promise((resolve) => setTimeout(resolve, 5));
   }
-  assert.fail("did not happen in time");
+  assert.fail("Timed out waiting: did not happen in time");
 }

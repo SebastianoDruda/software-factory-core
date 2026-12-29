@@ -21,6 +21,8 @@ import {
   mocksReport,
 } from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
+import { reportOf } from "./check-report.ts";
+import { readFailures } from "../../../checks/test-marks.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { madeUpReport } from "./made-up.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
@@ -79,6 +81,9 @@ export type CheckOutcome = {
   head?: string;
   // Each check that ran, with what it said.
   results?: CheckResult[];
+  // Red only by tests that ran out of time: nothing else failed, and each
+  // failure could be read.
+  timedOut?: boolean;
 };
 // The round before: what failed in it and the commit it ran on.
 export type Earlier = { failed: string[]; head: string };
@@ -162,9 +167,24 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     );
     checked = withReport(checked, recordsNamedReport(options.card, misnamed));
   }
-  if (!checked.passed || !options.publish) return checked;
+  if (!checked.passed) return { ...checked, timedOut: onlyOutOfTime(checked) };
+  if (!options.publish) return checked;
   const refused = await options.publish(checked.results ?? []);
   return refused === null ? checked : { passed: false, report: refused };
+}
+
+// Whether the tests that ran out of time are all there is to the report:
+// decided on each failed check's full output, not on the report's cut one.
+function onlyOutOfTime({ failed, results, report }: CheckOutcome): boolean {
+  const red = (results ?? []).filter(
+    (one) => !one.ok && (failed ?? []).includes(one.name),
+  );
+  return (
+    red.length > 0 &&
+    // No report of another kind was added to theirs.
+    report === reportOf(red) &&
+    red.every((one) => readFailures(one.output).outOfTime)
+  );
 }
 
 // Of these files, the ones main has never held. A record main had before and

@@ -74,7 +74,7 @@ async function mend(
   const spent = job.mends ?? 0;
   const flow = mendFlow(whole, roundsOf(whole, "fix-checks") - spent - 1);
   // What is no smaller than all tests is left to the line, which runs them.
-  at.line.mending(red.narrow ? red.parts : []);
+  at.line.mending(red.narrow ? red.parts : [], red.timedOut === true);
   return await walking(at, async () => {
     await say(
       parts,

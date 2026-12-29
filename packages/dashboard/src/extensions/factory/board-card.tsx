@@ -6,8 +6,9 @@
 // computer is building has a blue edge and Bolt saying what he does now
 // (card-building.tsx; the step by step is in the card's panel). The
 // exploration it came from and the account are in its panel, not here.
-// In Review: what was proven and Merge (card-review.tsx), Merge and Resolve when
-// it clashes with main, and while it is merged a line saying where the merge is.
+// In Review: what was proven and Merge (card-review.tsx), one button when it
+// clashes with main (conflict-box.tsx), and while it is merged a line saying
+// where the merge is.
 
 import { createContext, memo, use } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,7 +28,7 @@ import { chipOf } from "./card-chip";
 import { boltWords, buildsHere, whereLine } from "./card-where";
 import { useActivity } from "@/api/activity";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
-import { ReviewOnCard } from "./card-review";
+import { MergesHere, ReviewOnCard, StoppedCards } from "./card-review";
 import { FixMarks } from "./fix-marks";
 import { MergingLine } from "./merging-line";
 import { MimicTrying } from "./mimic";
@@ -174,15 +175,21 @@ export const OpenCard = createContext<(number: number) => void>(
   () => undefined,
 );
 
-// A clash with main (Merge and Resolve) in Review; while merged, where the
-// merge is. A card an older Kobble sent back to settle a clash says so quietly.
+// A clash with main in Review; while merged, where the merge is. A card an
+// older Kobble sent back to settle a clash says so quietly. One whose merge
+// stopped keeps its red border and Clash sign alone: the message above the
+// columns says it.
 function Clashing({
   card,
   building,
 }: Readonly<{ card: FactoryCard; building: boolean }>) {
+  const merges = use(MergesHere);
+  const stopped = use(StoppedCards).has(card.number);
+  const clashes =
+    card.conflict && !building && !stopped && !card.merging && !card.resolving;
   return (
     <>
-      {card.conflict && !building && <ConflictBox number={card.number} />}
+      {clashes && <ConflictBox card={card} merges={merges} />}
       {card.merging && (
         <MergingLine number={card.number} merging={card.merging} />
       )}

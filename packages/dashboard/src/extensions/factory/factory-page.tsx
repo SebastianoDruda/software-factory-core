@@ -11,7 +11,7 @@
 
 import { Link } from "react-router";
 import { LoaderCircle, Plug } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type FactoryState, messageOf, post } from "@/api/client";
@@ -28,7 +28,7 @@ import type { BuildNext } from "./card-menu";
 import { Builder } from "./builder-pill";
 import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
-import { MergesHere } from "./card-review";
+import { MergesHere, StoppedCards } from "./card-review";
 import { HowItBuilds } from "./flow-dialog";
 import { HaltedCards } from "./halted-cards";
 import { HoldLine } from "./hold-line";
@@ -39,6 +39,12 @@ import { useTodoOrder } from "./todo-order";
 import { SetupList } from "./setup-keys";
 import { StuckBar } from "./stuck-bar";
 import { WaitingCards } from "./waiting-card";
+
+// The cards the message above the columns is about.
+function useStopped(view: FactoryView | null | undefined) {
+  const halted = view?.halted;
+  return useMemo(() => new Set(halted?.map((one) => one.number)), [halted]);
+}
 
 export function FactoryPage({
   state,
@@ -65,6 +71,7 @@ export function FactoryPage({
     );
   };
   const order = useTodoOrder(data);
+  const stopped = useStopped(order.view);
   const press = (path: string, body: object = {}) => {
     say(null);
     post(path, body).catch((error: unknown) => {
@@ -86,14 +93,16 @@ export function FactoryPage({
       <RefreshNote failed={stale === true} />
       <OpenCard value={setOpen}>
         <MergesHere value={order.view?.merges === true}>
-          {order.view && (
-            <Board
-              view={without(order.view, gone)}
-              products={state.products}
-              move={order.move}
-              problem={order.problem}
-            />
-          )}
+          <StoppedCards value={stopped}>
+            {order.view && (
+              <Board
+                view={without(order.view, gone)}
+                products={state.products}
+                move={order.move}
+                problem={order.problem}
+              />
+            )}
+          </StoppedCards>
         </MergesHere>
       </OpenCard>
       {open !== null && (

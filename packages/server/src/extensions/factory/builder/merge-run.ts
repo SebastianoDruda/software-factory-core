@@ -192,6 +192,7 @@ function handingToBolt(
     red = line.red() ?? {
       report,
       parts: [],
+      timedOut: line.timedOut(),
       complete: true,
       narrow: true,
       what: [],

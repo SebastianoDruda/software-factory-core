@@ -1,7 +1,8 @@
 // A card in Review on the board: what the person should decide, the lines
 // left open by name and, where Kobble merges itself, a small Merge. A card
-// that clashes with main has its Merge on the clash line instead
-// (conflict-box.tsx).
+// that clashes with main has its button on the clash line instead
+// (conflict-box.tsx); one whose merge stopped, on the message above the
+// columns (halted-cards.tsx).
 
 import { GitMerge } from "lucide-react";
 import { createContext, use } from "react";
@@ -11,6 +12,7 @@ import type { FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { openLines, RESULT_LOOK } from "@/lib/result-look";
+import { CardLine } from "@/components/card-line";
 
 import { useMerge } from "./use-merge";
 import { askBeforeMerge, type Ask } from "./verdict-sign";
@@ -18,15 +20,21 @@ import { askBeforeMerge, type Ask } from "./verdict-sign";
 // Whether Kobble merges a pull request itself here.
 export const MergesHere = createContext(false);
 
+// The cards whose merge or Resolve stopped: the message above the columns
+// says it, with the one button.
+export const StoppedCards = createContext<ReadonlySet<number>>(new Set());
+
 export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
   const t = useTranslation().t;
   const merges = use(MergesHere);
+  const stopped = use(StoppedCards).has(card.number);
   const open = openLines(card.proven);
   const canMerge =
     merges &&
     card.pullRequestState === "open" &&
     !card.conflict &&
-    !card.merging;
+    !card.merging &&
+    !stopped;
   return (
     <>
       {card.verdict?.say && (
@@ -45,7 +53,9 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
                   aria-label={t(`factory.review.group.${result}`)}
                   className={cn("mt-0.5 size-3 flex-none", icon)}
                 />
-                <span className="min-w-0">{text}</span>
+                <span className="min-w-0">
+                  <CardLine text={text} />
+                </span>
               </li>
             );
           })}

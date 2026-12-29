@@ -14,8 +14,11 @@ export function HaltBox({
   mark = false,
   action,
   dialog = false,
+  also,
 }: Readonly<{
   halt: Halt;
+  // One more line under it: what else the button settles.
+  also?: string | null;
   mark?: boolean;
   action?: ReactNode;
   // In a dialog its buttons are normal, like the ones under them; the
@@ -39,6 +42,7 @@ export function HaltBox({
           <p className="text-[13px] text-muted-foreground">
             {haltText(halt, t)}
           </p>
+          {also && <p className="text-[13px] text-muted-foreground">{also}</p>}
         </div>
       </div>
       <Details detail={halt.detail} action={action} dialog={dialog} />
