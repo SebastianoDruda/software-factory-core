@@ -261,3 +261,12 @@ test("only Claude Code failing to start is called not installed", () => {
   const other = "ENOENT: no such file or directory, open '/tmp/notes.md'";
   assert.ok(problemOf(other).includes(other));
 });
+
+test("Codex failing to start is not called Claude Code missing", () => {
+  const said = problemOf(
+    "Codex is not on this computer. Install it, or set CODEX_PATH to where it is and restart Kobble.",
+    "Doodle",
+  );
+  assert.match(said, /^Doodle stopped: Codex is not on this computer/);
+  assert.doesNotMatch(said, /Claude/);
+});
