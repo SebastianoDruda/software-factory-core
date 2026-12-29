@@ -9,11 +9,11 @@ import { Button } from "@/components/ui/button";
 
 import { KoboldFaceOf } from "./sieve-bits";
 import type { Doing } from "./use-thing-act";
-import { wayOf } from "./way-out";
+import { isDropped, wayOf } from "./way-out";
 
 function useMainWords(group: SortGroup, doing: Doing | null) {
   const t = useTranslation().t;
-  if (wayOf(group) === "open")
+  if (wayOf(group) === "open" || isDropped(group))
     return {
       route: "explore",
       who: "explorer" as const,
@@ -51,7 +51,7 @@ export function MainButton({
   return (
     <Button
       size="sm"
-      variant={quiet ? "ghost" : "default"}
+      variant={quiet ? "ghost" : "grey"}
       busy={doing === "handoff"}
       disabled={disabled}
       aria-label={quiet ? words : undefined}

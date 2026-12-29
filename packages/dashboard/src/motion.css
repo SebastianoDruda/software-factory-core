@@ -300,3 +300,64 @@
     transform: scale(0.3);
   }
 }
+
+/* What Signals do by themselves, each while it happens (activity-art.tsx). */
+@theme inline {
+  --animate-slip-in: slip-in 0.9s ease-out infinite;
+  @keyframes slip-in {
+    0% {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+    30%,
+    65% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  --animate-poke: poke 1.6s ease-in-out infinite;
+  @keyframes poke {
+    0%,
+    100% {
+      transform: none;
+    }
+    40% {
+      transform: translate(18px, 2px) scale(0.6);
+    }
+    70% {
+      transform: translate(8px, 12px);
+    }
+  }
+  --animate-write: write 2.4s ease-out infinite both;
+  @keyframes write {
+    0% {
+      transform: scaleX(0);
+    }
+    30%,
+    90% {
+      transform: none;
+    }
+    100% {
+      transform: scaleX(0);
+    }
+  }
+  --animate-sheet-across: sheet-across 1.3s ease-in-out infinite;
+  @keyframes sheet-across {
+    0% {
+      opacity: 0;
+      transform: none;
+    }
+    20%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(22px, 4px) rotate(6deg);
+    }
+  }
+}

@@ -8,6 +8,7 @@ import {
   reasonOf,
   stripMarker,
 } from "../src/extensions/factory/builder/protocol.ts";
+import { usageLimitUntil } from "../src/claude-limit.ts";
 import {
   clockOf,
   overLimitPause,
@@ -16,7 +17,6 @@ import {
   pauseOn,
   pausedText,
   slowPause,
-  usageLimitUntil,
 } from "../src/extensions/factory/builder/usage-limit.ts";
 
 const now = new Date("2026-11-18T15:00:00Z"); // 16:00 in Rome

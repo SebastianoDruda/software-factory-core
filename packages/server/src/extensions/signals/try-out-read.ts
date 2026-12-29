@@ -41,7 +41,7 @@ export const COULD_NOT_READ =
   "Sieve's answer after trying it out could not be read, so nothing is shown as seen or not seen. Try again.";
 
 // The JSON in what Sieve said, or null.
-function jsonIn(said: string): unknown {
+export function jsonIn(said: string): unknown {
   try {
     return JSON.parse(said.slice(said.indexOf("{"), said.lastIndexOf("}") + 1));
   } catch {

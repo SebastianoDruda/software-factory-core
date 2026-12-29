@@ -14,7 +14,7 @@ import {
 
 import { Refused } from "../../refused.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
-import { checkCardHtml } from "./drawing-html.ts";
+import { checkCardHtml } from "../../drawing-html.ts";
 
 export type CardFormat = (typeof CARD_FORMATS)[number];
 

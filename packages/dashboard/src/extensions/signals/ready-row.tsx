@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { KoboldFaceOf } from "./sieve-bits";
 import { useHandOffAll } from "./use-hand-off-all";
 import { useThingAct } from "./use-thing-act";
+import { isPlanned } from "./way-out";
 import { Would } from "./would";
 
 function ForBolt({
@@ -34,7 +35,7 @@ function ForBolt({
   return (
     <Button
       size="sm"
-      variant="ring"
+      variant="grey"
       busy={busy}
       disabled={disabled}
       aria-describedby={describedBy}
@@ -111,7 +112,8 @@ export function ReadyRow({
     setOpen(true);
     onSaid(said);
   });
-  const ready = sorting.groups.filter((one) => one.ready);
+  // One with a plan is in the list of the planned.
+  const ready = sorting.groups.filter((one) => one.ready && !isPlanned(one));
   if (ready.length < 2 && !all.busy) return null;
   const workingOf = (group: SortGroup) =>
     sorting.working.find((one) => one.id === group.id)?.did ??

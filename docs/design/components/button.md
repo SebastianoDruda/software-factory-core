@@ -33,6 +33,10 @@ box, a dark fill. A press answers at once: while it works it spins and takes no
 second press, and then you see that it happened, on the page or in a toast with
 a link.
 
+A button with a kobold on it is grey, or transparent beside a stronger one,
+with the kobold's face in front of the words. Never blue or dark, also in a
+dialog.
+
 ## Examples
 
 ```tsx example: Dark, for the main action
@@ -181,6 +185,24 @@ a link.
 <Button variant="ring">
   <Send />
   Hand off all 2 ready
+</Button>
+```
+
+```tsx good: A kobold on it: grey, with transparent beside it
+<Button variant="grey" size="sm">
+  <KoboldHead size={18} />
+  Let Bolt build it
+</Button>
+<Button variant="ghost" size="sm">
+  <KoboldHead size={18} />
+  Explore with Doodle
+</Button>
+```
+
+```tsx not: The same button in blue
+<Button variant="blue" size="sm">
+  <KoboldHead size={18} />
+  Let Bolt build it
 </Button>
 ```
 
