@@ -1,6 +1,7 @@
 // A question before something that changes the factory: a title, a few
 // lines, and what to press instead of cancelling.
 
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ export type Question = {
   title: string;
   lines: string[];
   yes: string;
+  // Beside the yes's words.
+  icon?: ReactNode;
   // A promise back: the dialog stays, its button spinning, until it settles.
   onYes: () => unknown;
 };
@@ -41,7 +44,9 @@ export function Confirm({
       }}
     >
       <DialogContent className="sm:max-w-[440px]">
-        <DialogTitle>{question?.title}</DialogTitle>
+        <DialogTitle className="min-w-0 break-words">
+          {question?.title}
+        </DialogTitle>
         <DialogDescription className="grid gap-1">
           {question?.lines.map((line) => (
             <span key={line}>{line}</span>
@@ -52,6 +57,7 @@ export function Confirm({
             {t("market.cancel")}
           </Button>
           <Button onClick={() => answer(question, onClose)}>
+            {question?.icon}
             {question?.yes}
           </Button>
         </div>
