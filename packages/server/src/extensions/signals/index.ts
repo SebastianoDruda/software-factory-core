@@ -15,10 +15,12 @@ import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
-import { field } from "../../asked.ts";
+import { field, on } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
 import { dismissSignal, exploreSignal, fixSignals } from "./actions.ts";
 import { arrangeRoutes } from "./arrange-routes.ts";
+import type { ByItself } from "./by-itself.ts";
+import { bugSettings } from "./by-itself-setting.ts";
 import { BacklogSync } from "./backlog.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
@@ -40,6 +42,7 @@ export const extension = defineExtension({
   core: true,
   // A fix becomes a card on the board where work is tracked.
   slots: ["tasks"],
+  settings: [bugSettings],
   brings: {
     pages: ["signals"],
     blocks: ["signals", "reported"],
@@ -71,7 +74,7 @@ export function serve(host: Host): Served {
       host.changed("signals");
     },
   });
-  const { sorter, tries, tickets } = sortingOf(host, backlog);
+  const { sorter, tries, tickets, byItself } = sortingOf(host, backlog);
   const interviews = interviewsOf(host, sorter);
   const sync = new LiveSync({
     store: host.records,
@@ -82,7 +85,9 @@ export function serve(host: Host): Served {
   });
   return {
     atWork: () =>
-      tries.atWork() || sorter.busy().size > 0 ? { cards: [] } : null,
+      tries.atWork() || byItself.atWork() || sorter.busy().size > 0
+        ? { cards: [] }
+        : null,
     routes: {
       ...readRoutes(host, { sync, sorter, backlog, interviews }),
       "POST /api/kobble/interviews": (body) => ({
@@ -92,7 +97,8 @@ export function serve(host: Host): Served {
       ...buttonRoutes(host),
       ...groupRoutes(host, sorter),
       ...arrangeRoutes(host, sorter),
-      ...tryOutRoutes(host, tries),
+      ...tryOutRoutes(host, tries, byItself),
+      ...byItselfRoutes(host, byItself),
     },
     offers: {
       signals: signalsFor(host, ideas),
@@ -112,6 +118,7 @@ export function serve(host: Host): Served {
       sync.start();
       backlog.start();
       tickets.start();
+      byItself.look();
     },
     stop: () => {
       sync.close();
@@ -225,6 +232,16 @@ function idsOf(body: unknown): string[] {
   )
     return ids;
   return [field(body, "id")];
+}
+
+// The switch: clear bugs go to Bolt by themselves.
+function byItselfRoutes(host: Host, byItself: ByItself): Record<string, Route> {
+  return {
+    "POST /api/kobble/signals/by-itself": changingOf(host)((body) => {
+      byItself.switch(on(body));
+      return { byItself: byItself.view() };
+    }),
+  };
 }
 
 const handOffAllSchema = z.object({ groups: z.array(z.string()).min(1) });

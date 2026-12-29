@@ -161,6 +161,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
           texts: 0,
           last: [],
           problem: null,
+          byItself: { on: false, planning: null },
         },
       },
     );

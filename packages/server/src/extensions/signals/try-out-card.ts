@@ -21,7 +21,7 @@ export const numbered = (steps: string[]): string[] =>
   steps.map((step, at) => `${String(at + 1)}. ${step}`);
 
 // What a seen bug says besides its steps: what happened and what should.
-function saw(tryOut: TryOut): string[] {
+export function saw(tryOut: TryOut): string[] {
   return [
     `What happened: ${tryOut.happened}`,
     ...(tryOut.expected ? [`What should happen: ${tryOut.expected}`] : []),

@@ -12,6 +12,7 @@ import type { SortingView } from "@/api/schemas/signals";
 import { agentFileSchema, AgentPanel } from "@/components/agent-panel";
 import { SourceIcon } from "@/components/page-bits";
 
+import { ByItselfSwitch } from "./by-itself";
 import { PutOnBoard } from "./put-on-board";
 import { resultOf } from "./result-words";
 import { SieveFace } from "./sieve-bits";
@@ -47,6 +48,7 @@ export function SievePanel({
       open={open}
       onOpenChange={onOpenChange}
     >
+      <ByItselfSwitch on={sorting.byItself.on} onSaid={onSaid} />
       {sorting.last.length > 0 && (
         <section>
           <h3 className="m-0 mb-1.5 text-[14px] font-semibold">

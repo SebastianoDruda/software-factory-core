@@ -48,7 +48,14 @@ function DoneRow({
   const t = useTranslation().t;
   return (
     <li className="flex flex-wrap items-center gap-x-3 py-1.5">
-      <span className="min-w-0 flex-1 break-words">{one.title}</span>
+      <span className="min-w-0 flex-1 break-words">
+        {one.title}
+        {one.auto && (
+          <span className="block text-[12.5px] text-muted-foreground">
+            {t("signals.sieve.byItself.went", { place: one.auto })}
+          </span>
+        )}
+      </span>
       <DoneWhere one={one} />
       {one.takeBack && one.at && (
         <button

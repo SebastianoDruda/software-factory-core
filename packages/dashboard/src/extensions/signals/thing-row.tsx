@@ -5,7 +5,7 @@
 // title has the focus. A ticket given to Bolt stays, saying so.
 
 import { X } from "lucide-react";
-import type { DragEvent, KeyboardEvent, Ref } from "react";
+import type { DragEvent, KeyboardEvent, ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -32,7 +32,13 @@ function ThingWords({
   group,
   signals,
   open,
-}: Readonly<{ group: SortGroup; signals: SignalRow[]; open: boolean }>) {
+  note,
+}: Readonly<{
+  group: SortGroup;
+  signals: SignalRow[];
+  open: boolean;
+  note: ReactNode;
+}>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
@@ -69,6 +75,7 @@ function ThingWords({
           {t("signals.sieve.recurring", { count: group.recurs.length })}
         </span>
       )}
+      {note}
       {group.failed && (
         <span className="block text-[12.5px] font-medium text-[#8a5a00]">
           {group.failed}
@@ -136,6 +143,7 @@ function TitleButton({
   signals,
   around,
   open,
+  note,
   onToggle,
 }: Readonly<{
   ref: Ref<HTMLButtonElement>;
@@ -143,6 +151,7 @@ function TitleButton({
   signals: SignalRow[];
   around: Around;
   open: boolean;
+  note: ReactNode;
   onToggle: () => void;
 }>) {
   const onKeyDown = (event: KeyboardEvent) => {
@@ -161,7 +170,7 @@ function TitleButton({
       onKeyDown={onKeyDown}
       className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
     >
-      <ThingWords group={group} signals={signals} open={open} />
+      <ThingWords group={group} signals={signals} open={open} note={note} />
     </button>
   );
 }
@@ -212,6 +221,7 @@ export function ThingRow({
   around,
   asked,
   withBolt,
+  note,
   onShown,
   onSaid,
 }: Readonly<{
@@ -224,6 +234,8 @@ export function ThingRow({
   asked: boolean;
   // Bolt has it: it stays where it was, saying so.
   withBolt?: WithBolt;
+  // How it stands with going to Bolt by itself (by-itself.tsx).
+  note?: ReactNode;
   onShown: () => void;
   onSaid: (said: string) => void;
 }>) {
@@ -252,6 +264,7 @@ export function ThingRow({
           signals={signals}
           around={around}
           open={open}
+          note={note}
           onToggle={() => {
             setOpen(!open);
           }}

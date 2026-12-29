@@ -131,6 +131,14 @@ export const sortGroupSchema = z.object({
   recurs: z.array(z.number().int().positive()).optional(),
   // It went to the factory by itself and was taken back: not again.
   takenBack: z.boolean().optional(),
+  // Why it no longer goes to Bolt by itself, where clear bugs do: somebody
+  // stopped its try-out, or planning it left a question for the team.
+  held: z
+    .discriminatedUnion("why", [
+      z.strictObject({ why: z.literal("stopped") }),
+      z.strictObject({ why: z.literal("asks"), ask: text }),
+    ])
+    .optional(),
   // Its title and text before Sieve last rewrote them.
   before: z.strictObject({ title: text, detail: z.string() }).optional(),
   // Its ticket on the board; none: it stays on this computer (a thing from

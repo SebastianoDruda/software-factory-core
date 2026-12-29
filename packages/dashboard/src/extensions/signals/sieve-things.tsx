@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { SignalRow } from "@/api/client";
 import type { SortGroup, SortingView } from "@/api/schemas/signals";
 
+import { ByItselfLine } from "./by-itself";
 import { Finished } from "./finished";
 import { GroupIcon } from "./group-icon";
 import { withGone } from "./leaving";
@@ -81,6 +82,11 @@ export function Things(props: Props) {
         around={aroundOf({ group, list, arrange })}
         asked={asked === group.id}
         withBolt={withBolt(group)}
+        note={
+          withBolt(group) ? undefined : (
+            <ByItselfLine group={group} byItself={sorting.byItself} />
+          )
+        }
         onShown={onShown}
         onSaid={onSaid}
       />
