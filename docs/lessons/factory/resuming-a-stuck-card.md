@@ -69,9 +69,10 @@
   its commits and then their revert, so an "Again" card finds its old work
   gone. Keep: revert the revert (`git revert <the revert>`), settle what main
   changed since, and read why main failed: later cards may have fixed it. The
-  old run file comes back too: name it after the new card (`git mv`) and fix
-  its links, or the checks refuse it
-  ([card 890](../../../factory/runs/issue-890-drop-again.md)).
+  old run file comes back too and keeps its name: the checks take a record the
+  main branch has held before
+  ([card 890](../../../factory/runs/issue-890-drop-again.md),
+  [card 959](../../../factory/runs/issue-959.md)).
 - **What is kept is not what this job did.** Reading the kept words back made a
   Resolve comment repeat the card's description and an old proof. Keep: the
   whole card's words (the description) and this round's (the comment) are
