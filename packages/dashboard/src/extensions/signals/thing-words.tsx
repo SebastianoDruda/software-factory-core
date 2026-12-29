@@ -8,11 +8,9 @@ import type { SortGroup } from "@/api/schemas/signals";
 import { CaughtLine } from "./caught-line";
 import { KoboldFaceOf } from "./sieve-bits";
 import { TryOutHintPill } from "./try-out-hint";
-import { wouldOf } from "./way-out";
 
 // The one line under the title: why it is where it is.
-const lineOf = (group: SortGroup): string =>
-  group.why || (wouldOf(group) ?? group.about);
+const lineOf = (group: SortGroup): string => group.why || group.about;
 
 // With a question of Doodle's before the plan, the row asks it.
 function Line({ group }: Readonly<{ group: SortGroup }>) {

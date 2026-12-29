@@ -27,12 +27,6 @@ export type HandedOff = {
   to: string | null;
 };
 
-// What Sieve would do, as the card gets it: beside the goal, not part of it.
-const wouldLine = ({ way, would }: SortGroup): string =>
-  would && way !== "open"
-    ? `**Sieve's suggestion** (one way, not part of the goal: Bolt plans the details, may choose a better way and then says so): ${would}`
-    : "";
-
 // A bug nobody has seen happen: Bolt looks for itself before fixing. One
 // that went by itself is not fixed on a guess.
 const untriedLine = ({ type, tryOut }: SortGroup, alone: boolean): string => {
@@ -61,7 +55,6 @@ async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
   const plan = planned(group, on.alone === true);
   const more = [
-    plan ? "" : wouldLine(group),
     untriedLine(group, on.alone === true),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),

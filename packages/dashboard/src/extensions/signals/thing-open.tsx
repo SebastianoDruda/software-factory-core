@@ -1,7 +1,7 @@
 // A ticket opened in place: its description and what people said, then
-// Doodle's plan in a box of its own (plan-box.tsx), or what Sieve would do and
-// one button that says who does what and, quietly at the right, what is
-// rarely needed (Dismiss stands beside the title, thing-row.tsx). A ticket given to Bolt says
+// Doodle's plan in a box of its own (plan-box.tsx), or one
+// button that says who does what and, quietly at the right, what is rarely
+// needed (Dismiss stands beside the title, thing-row.tsx). A ticket given to Bolt says
 // so instead, with Take back while Bolt has not started. Without the signals
 // on this computer, the words are not there: only how many there are.
 
@@ -22,7 +22,6 @@ import { BacklogFrom, KoboldFaceOf } from "./sieve-bits";
 import { MainButton } from "./main-button";
 import { PlanBox } from "./plan-box";
 import { sendPost } from "./send-post";
-import { Would } from "./would";
 import { placeOf, voiceOf, whenOf } from "./thing-groups";
 import { TryOutResult } from "./try-out-result";
 import { tryOutButton } from "./try-out-words";
@@ -59,7 +58,6 @@ export function ThingOpen({
         <Markdown text={group.detail || group.why} />
       </div>
       <Said group={group} signals={signals} />
-      {!isPlanned(group) && <Would group={group} />}
       {group.ticket?.number != null && group.ticket.url && (
         <a
           href={group.ticket.url}

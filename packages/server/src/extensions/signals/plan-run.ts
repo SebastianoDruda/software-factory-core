@@ -106,9 +106,6 @@ function promptOf({ group, others }: PlanOn): string {
     `Plan this ${planKind(group) === "bug" ? "bug's fix" : "wish"}: ${group.title}`,
     group.detail || group.about || group.why,
     group.agreed ? `What it breaks was agreed in: ${group.agreed}` : "",
-    group.would
-      ? `What Sieve would do (one way, not agreed): ${group.would}`
-      : "",
     recurred(group),
     seen(group),
     answeredSoFar(group),

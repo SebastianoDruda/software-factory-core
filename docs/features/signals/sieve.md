@@ -10,9 +10,8 @@ Signals is a **backlog of tickets**. A ticket is a title and free text in
 markdown, with what people said below it, in a group. Sieve, the sorter
 kobold, turns what waits into tickets by itself, and Doodle plans the clear
 bugs and small wishes: [by itself](sieve-by-itself.md).
-A ticket says what should be true and why, never how to build it. Beside
-that, one that can go to Bolt says **what Sieve would do**
-([decision 1131](../../decisions/1131-sieve-says-what-it-would-do.md)).
+A ticket says what should be true and why, never how to build it
+([decision 1376](../../decisions/1376-sieve-says-no-way-to-solve-it.md)).
 
 Sieve is an open agent: a goal and tools, no fixed steps
 ([why](../../built/agents-as-a-core-and-texts.md),
@@ -60,7 +59,7 @@ signals". The sidebar, Home and the project picker show the same one
 
 ## Giving a ticket to Bolt
 
-How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
+How a ticket leaves, and when a bug is ready: see
 [Sieve's ways out](sieve-ways-out.md).
 
 ## The page
@@ -77,7 +76,7 @@ How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
 - A ticket is one row: its kind, title, one line (why it is where it is), a
   slim button with a kobold's face and dismiss. A planned one has one grey
   button and no ×. Opened: the description and **What people said**, with
-  source and version, then Doodle's plan or **What I'd do** and the buttons.
+  source and version, then Doodle's plan or the buttons.
 - A ticket is dragged between groups and into another order; without a mouse,
   **Alt** with the arrow keys reorders.
 - The **Sieve** button's panel also has a picture of the four ways, what came

@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Features](../index.md) · [Sieve](sieve.md)
 
-**Type:** Reference · Answers: how does a ticket leave Signals, what does Sieve say it would do, when is a bug ready for Bolt, and how is it taken back?
+**Type:** Reference · Answers: how does a ticket leave Signals, when is a bug ready for Bolt, and how is it taken back?
 
 ## The way out
 
@@ -11,13 +11,10 @@ Each ticket says how it leaves: **clear** (it breaks something agreed),
 ticket has **Let Bolt fix it** (a wish: **Let Bolt build it**); an open one
 **Explore with Doodle**.
 
-A clear or easy ticket has one line under its description, "What I'd do: …":
-what would change for people, in plain words, naming no card. When Sieve knows
-no good way it says so and suggests exploring. A ticket to explore has none.
-The line goes to the card as Sieve's suggestion, not part of the goal: Bolt
-plans the details and may choose better. Sieve writes it again when it writes
-new words or a new way. A ticket from before the line existed gets it when
-Sieve next goes through the signals.
+A ticket says what is wrong and what should be true. How to solve it is not
+on it: Doodle plans that ([by itself](sieve-by-itself.md)), and Bolt when it
+builds it
+([decision 1376](../../decisions/1376-sieve-says-no-way-to-solve-it.md)).
 
 ## When a bug is ready
 

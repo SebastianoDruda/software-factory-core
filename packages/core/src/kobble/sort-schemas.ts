@@ -200,9 +200,6 @@ export const sortGroupSchema = z.object({
   // The way out Sieve gave it: clear (it breaks something agreed, written
   // at `agreed`), easy (one obvious answer) or open (two or more).
   way: z.enum(["clear", "easy", "open"]).optional(),
-  // What Sieve would do, for a ticket that can be handed off: a suggestion,
-  // never part of the goal.
-  would: text.optional(),
   agreed: text.optional(),
   // Why Sieve suggests it for Next, while it is there.
   nextWhy: text.optional(),
