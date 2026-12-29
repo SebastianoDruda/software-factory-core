@@ -20,6 +20,14 @@ the traps met building it ([card 572](../../../factory/runs/issue-572-multi-proj
   gives each test run a home of its own (`SOFTWARE_FACTORY_HOME`); a test that
   needs a second home makes a folder of its own, and the demo Kobble
   (`scripts/kobble-demo-server.mjs`) keeps its three projects in one too.
+- **A Kobble has one settings folder.** `startHub` took a `home` for the list
+  of projects only, while the language, the AI models and the notes on what
+  runs looked the folder up again (`kobbleHome`), so a test could name a safe
+  folder and write into the team's
+  ([card 1332](../../../factory/runs/issue-1332.md)). Keep: `startHub` names a
+  given home in `SOFTWARE_FACTORY_HOME` for the whole process, and in a card's
+  copy `kobbleHome` falls back to `<copy>-home`. A script that takes away both
+  settings and gives no home still reaches the computer's own folder.
 - **A request handler of the hub must not reject.** The hub answers with
   `void answer(…)`, so a failed `fetch` to a project that stopped a moment
   before became an unhandled rejection that could end the process for every

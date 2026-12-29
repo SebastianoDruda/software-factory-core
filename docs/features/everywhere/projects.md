@@ -53,7 +53,8 @@ choices, later ones never change them.
 ## How it works
 
 - **The list** (`packages/core/src/projects/`): `projects.json` in Kobble's
-  home folder (`SOFTWARE_FACTORY_HOME` moves it, as the tests do), each
+  home folder (`SOFTWARE_FACTORY_HOME` moves it, as the tests do; in a card's
+  copy without it, the folder is `<copy>-home`), each
   project's id, name (its company's, else its folder's), folder, colour and
   whether it was stopped. A folder is on it once.
 - **The hub** (`packages/server/src/app/hub/`): `startHub` puts the project the
