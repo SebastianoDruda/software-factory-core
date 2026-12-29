@@ -62,6 +62,8 @@ Doodle's notes failing to draw does not stop a card.
 Doodle's `look` gives a picture of the board and of one card, taken from the
 running page in a browser of its own that changes nothing
 (`board-look.ts`), so it sees a card that stopped, is cut off or has no look.
+It is taken once every card has said a few times that it is alive. With a card
+that has not, or a running app on the board, it waits 7.5 seconds.
 
 ## Where it lives
 
