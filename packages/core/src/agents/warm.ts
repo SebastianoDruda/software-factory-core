@@ -15,7 +15,15 @@ import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import { shellNow } from "./own-shell.ts";
-import { begun, ended, failedWhy, userLine, unstarted } from "./warm-lines.ts";
+import {
+  begun,
+  ended,
+  failedWhy,
+  together,
+  unstarted,
+  userLine,
+  whenSwept,
+} from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
@@ -248,7 +256,7 @@ export class WarmClaude {
         open.idle = setTimeout(() => {
           this.close(id, "No turn for a while");
         }, this.idleMs);
-      return done;
+      return whenSwept(options.once ? open.child : null, done);
     });
   }
 
@@ -308,17 +316,7 @@ export class WarmClaude {
   // An answer: the turn's, or the first of several when something was told
   // that Claude Code answers next.
   private answered(open: Open, turn: Turn, result: ClaudeResult): void {
-    const all: ClaudeResult = {
-      ...result,
-      text: [...turn.answered, result.text].join("\n\n"),
-      ...(turn.tookIn
-        ? {
-            latest: [...turn.answered.slice(turn.shown), result.text].join(
-              "\n\n",
-            ),
-          }
-        : {}),
-    };
+    const all = together(turn, result);
     if (!result.ok || !turn.told) {
       this.finish(open, all);
       return;
