@@ -18,6 +18,7 @@ function Tile({
   tint,
   faces,
   name,
+  about,
   on,
   disabled = false,
   onChange,
@@ -26,6 +27,7 @@ function Tile({
   tint: string;
   faces: KoboldId[];
   name: string;
+  about?: string;
   on: boolean;
   disabled?: boolean;
   onChange: (on: boolean) => void;
@@ -52,6 +54,9 @@ function Tile({
         </span>
       </span>
       <span className="mt-1 block text-[14.5px] font-semibold">{name}</span>
+      {about && (
+        <span className="block text-[13px] text-muted-foreground">{about}</span>
+      )}
       <Switch
         id={id}
         className="absolute top-4 right-4"
@@ -91,6 +96,7 @@ export function Switches({
         tint="text-[#d13b4a]"
         faces={["builder"]}
         name={t("signals.auto.fixBugs")}
+        about={t("signals.auto.fixBugsAbout")}
         on={auto.fixBugs}
         disabled={!auto.sortAndPlan}
         onChange={(fixBugs) => {

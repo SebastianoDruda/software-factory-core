@@ -1,17 +1,21 @@
 // The next thing to do by itself: a plan a person answered for, a bug to send,
 // then bugs and wishes to plan. Picked here, done by auto.ts.
 
+import type { KobbleSignal } from "@software-factory/core";
+
 import {
-  MOST_WISHES,
+  couldGo,
   mayGo,
+  MOST_WISHES,
   planKind,
+  plansAgain,
   waitingWishes,
   wantsPlan,
-  wordsKey,
 } from "./rules.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 
-export type Job = { do: "plan" | "send"; group: SortGroup };
+// ask: who wrote the issues a bug came from, before it may be sent.
+export type Job = { do: "plan" | "send" | "ask"; group: SortGroup };
 
 export type Looked = {
   groups: readonly (SortGroup & { failed?: string })[];
@@ -20,45 +24,46 @@ export type Looked = {
   // Sort and plan (or somebody pressed Start now), and Fix clear bugs.
   planning: boolean;
   fixBugs: boolean;
-  // Whether a ticket holds an issue somebody wrote.
-  issuesIn: (group: SortGroup) => boolean;
+  // The ticket's signals.
+  signalsOf: (group: SortGroup) => KobbleSignal[];
+  // The tickets whose authors could not be told.
+  untold: ReadonlySet<string>;
 };
 
-// Also one that may go by itself but changed since it was planned.
-function unplanned(group: SortGroup, fixBugs: boolean): boolean {
-  const { plan } = group;
-  if (!plan) return wantsPlan(group);
-  if (!fixBugs || plan.state !== "planned" || plan.answers.length > 0)
-    return false;
-  return (
-    group.way === "clear" &&
-    group.tryOut?.state === "seen" &&
-    plan.of !== wordsKey(group)
-  );
-}
+// Also one that may go by itself once it is planned again.
+const unplanned = (group: SortGroup, looked: Looked): boolean => {
+  if (!group.plan) return wantsPlan(group);
+  return looked.fixBugs && plansAgain(group, looked.signalsOf(group));
+};
 
-function toPlan(
-  free: SortGroup[],
-  groups: readonly SortGroup[],
-  fixBugs: boolean,
-): SortGroup | undefined {
+function toPlan(free: SortGroup[], looked: Looked): SortGroup | undefined {
   const bug = free.find(
-    (one) => planKind(one) === "bug" && unplanned(one, fixBugs),
+    (one) => planKind(one) === "bug" && unplanned(one, looked),
   );
-  if (bug || waitingWishes(groups) >= MOST_WISHES) return bug;
+  if (bug || waitingWishes(looked.groups) >= MOST_WISHES) return bug;
   return free.find((one) => planKind(one) === "wish" && wantsPlan(one));
 }
 
+// A bug to send, or one whose authors are to be asked about first.
+function toBolt(free: SortGroup[], looked: Looked): Job | null {
+  const { signalsOf, untold } = looked;
+  for (const group of free) {
+    const signals = signalsOf(group);
+    if (mayGo(group, signals)) return { do: "send", group };
+    if (couldGo(group, signals) && !untold.has(group.id))
+      return { do: "ask", group };
+  }
+  return null;
+}
+
 export function nextJob(looked: Looked): Job | null {
-  const { groups, planning, fixBugs, issuesIn } = looked;
+  const { groups, planning, fixBugs } = looked;
   const busy = new Set(looked.working.map((one) => one.id));
   const free = groups.filter((one) => !one.failed && !busy.has(one.id));
   const due = free.find((one) => one.plan?.state === "due");
   if (due) return { do: "plan", group: due };
-  const go = fixBugs
-    ? free.find((one) => mayGo(one, issuesIn(one)))
-    : undefined;
-  if (go) return { do: "send", group: go };
-  const one = planning ? toPlan(free, groups, fixBugs) : undefined;
+  const go = fixBugs ? toBolt(free, looked) : null;
+  if (go) return go;
+  const one = planning ? toPlan(free, looked) : undefined;
   return one ? { do: "plan", group: one } : null;
 }
