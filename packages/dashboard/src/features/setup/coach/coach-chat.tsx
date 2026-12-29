@@ -12,19 +12,25 @@ import { CoachRouteContext } from "./route";
 type Attached = { id: string; name: string };
 
 // Sending the owner's words to the coach, with the pieces of the canvas
-// they are about; why it failed, if it did.
+// they are about. Says whether it was accepted, and why not, if not.
 export function useSay(attached: Attached[], onSent: () => void) {
   const route = use(CoachRouteContext);
   const [problem, setProblem] = useState<string | null>(null);
   const say = (text: string) => {
     setProblem(null);
-    onSent();
     return post(route.say, {
       ...route.with,
       text: text + aboutLine(attached),
-    }).catch((error: unknown) => {
-      setProblem(messageOf(error));
-    });
+    }).then(
+      () => {
+        onSent();
+        return true;
+      },
+      (error: unknown) => {
+        setProblem(messageOf(error));
+        return false;
+      },
+    );
   };
   return { say, problem };
 }

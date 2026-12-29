@@ -162,8 +162,8 @@ export function followBrowser(
 }
 
 // Somebody was told this browser can't press. Once it is let in, that line has
-// to go: the page loads again, unless something typed would be lost (then the
-// next press, which works, takes it away).
+// to go: the page loads again, unless something typed, or a picture waiting to
+// be sent, would be lost (then the next press, which works, takes it away).
 let toldCannot = false;
 export const saidCannot = (): void => {
   toldCannot = true;
@@ -174,10 +174,13 @@ export function clearsTheLine(
 ): void {
   if (!toldCannot) return;
   toldCannot = false;
-  const typed = [
+  // What has no value is a mark for something unsent.
+  const unsent = [
     ...page.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-      'textarea, input:not([type]), input[type="text"]',
+      'textarea, input:not([type]), input[type="text"], [data-unsent]',
     ),
-  ].some((field) => field.value.trim() !== "");
-  if (!typed) reload();
+  ].some(
+    (field) => typeof field.value !== "string" || field.value.trim() !== "",
+  );
+  if (!unsent) reload();
 }

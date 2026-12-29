@@ -57,9 +57,8 @@ export function PlanQuestions({
   const t = useTranslation().t;
   const question = group.plan?.question;
   const answers = group.plan?.answers ?? [];
-  const answer = (said: string) => {
-    void sendPost("plan/answer", { group: group.id, answer: said }, onSaid);
-  };
+  const answer = (said: string) =>
+    sendPost("plan/answer", { group: group.id, answer: said }, onSaid);
   return (
     <section
       aria-label={t("signals.plan.questions")}
@@ -99,7 +98,10 @@ export function PlanQuestions({
       )}
       {question ? (
         <>
-          <Choices choices={question.answers} onPick={answer} />
+          <Choices
+            choices={question.answers}
+            onPick={(said) => void answer(said)}
+          />
           <OwnWords label={t("signals.plan.yourAnswer")} onSend={answer} />
         </>
       ) : (

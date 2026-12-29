@@ -5,17 +5,40 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf } from "@/api/client";
-import { chosenLocale, CHOICES, OWN_NAME } from "@/i18n/locale";
+import { RequestProblem } from "@/api/client";
+import {
+  chosenLocale,
+  CHOICES,
+  type LanguageChoice,
+  OWN_NAME,
+} from "@/i18n/locale";
 import { useLanguage } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
 
+import { ProblemBox } from "@/components/layout/problem-box";
 import { Topic } from "@/components/settings-card";
+import { Button } from "@/components/ui/button";
 
 export function LanguageCard() {
   const t = useTranslation().t;
   const { choice, choose } = useLanguage();
   const [problem, setProblem] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const save = async (next: LanguageChoice) => {
+    setProblem(null);
+    setSaving(true);
+    try {
+      await choose(next);
+    } catch (error) {
+      // Anything but the factory's own answer is the browser's technical
+      // message for a request that never got there.
+      setProblem(
+        error instanceof RequestProblem ? error.message : t("shell.noAnswer"),
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
   const browser = OWN_NAME[chosenLocale("browser", navigator.languages)];
   return (
     <Topic
@@ -26,35 +49,28 @@ export function LanguageCard() {
         {CHOICES.map((one) => {
           const picked = one === choice;
           return (
-            <button
+            <Button
               key={one}
-              type="button"
+              variant="ring"
               aria-pressed={picked}
+              disabled={saving}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px]",
                 picked
-                  ? "border-foreground bg-card font-medium"
-                  : "border-border text-foreground-2 hover:bg-hover",
+                  ? "border-foreground"
+                  : "font-normal text-foreground-2 hover:bg-hover",
               )}
-              onClick={() => {
-                setProblem(null);
-                choose(one).catch((error: unknown) => {
-                  setProblem(messageOf(error));
-                });
-              }}
+              onClick={() => save(one)}
             >
               {picked && <Check aria-hidden className="size-3.5" />}
               {one === "browser"
                 ? t("settings.language.browser", { name: browser })
                 : OWN_NAME[one]}
-            </button>
+            </Button>
           );
         })}
       </div>
       {problem && (
-        <p role="alert" className="text-[13px] text-destructive">
-          {problem}
-        </p>
+        <ProblemBox title={t("settings.form.notSaved")} text={problem} />
       )}
     </Topic>
   );

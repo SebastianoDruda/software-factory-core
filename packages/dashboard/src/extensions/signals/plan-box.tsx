@@ -125,7 +125,7 @@ export function PlanBox({
         open={asking}
         onOpenChange={setAsking}
         onReason={(why) =>
-          void sendPost("plan/drop", { group: group.id, why }, onSaid)
+          sendPost("plan/drop", { group: group.id, why }, onSaid)
         }
       />
     </section>

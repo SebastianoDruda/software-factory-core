@@ -6,7 +6,8 @@ import { Toaster as Sonner, type ToasterProps } from "sonner";
 function Toaster(props: ToasterProps) {
   return (
     <Sonner
-      className="toaster group"
+      // Pressable also while a dialog holds the rest of the page.
+      className="toaster group pointer-events-auto"
       style={
         {
           "--normal-bg": "var(--popover)",
