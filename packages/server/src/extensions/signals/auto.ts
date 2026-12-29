@@ -23,7 +23,7 @@ import {
 import { nextJob } from "./next-job.ts";
 import { type Wait, waitsBecause, wantsTryOut } from "./rules.ts";
 import type { Switches } from "./settings.ts";
-import { textsWaiting } from "./sieve-round.ts";
+import { textsWaiting } from "./sieve-deps.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 
 // How long after the last new signal Sieve starts.
