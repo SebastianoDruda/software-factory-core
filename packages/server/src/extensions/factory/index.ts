@@ -218,9 +218,12 @@ function workOffer(
     // The copy Sieve tries a bug out in: a folder of its own beside the
     // builder's, on the newest main (try-copy.ts).
     inCopy: async (use, onActivity) => {
-      const copyOf = copyMaker(host.project, copiesFolder(host.project), {
-        baseBranch: () => baseBranchFor(host.project, work.hostOrNull()),
-      });
+      const copyOf = copyMaker(
+        host.project,
+        copiesFolder(host.project),
+        { baseBranch: () => baseBranchFor(host.project, work.hostOrNull()) },
+        host.available,
+      );
       // One session at a time in the copy, between two Kobbles too.
       const held = await claimAll(
         claimsIn(copiesFolder(host.project)),

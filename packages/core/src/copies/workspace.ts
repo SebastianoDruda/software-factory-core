@@ -38,6 +38,9 @@ export type CopySettings = {
   // Said when a copy that lost its link to git was remade: the copy, and
   // where its old folder was kept. By default a line on the server's log.
   onRemade?: (copy: string, kept: string) => void;
+  // Run each time the copy's settings files were made from the examples, so
+  // the factory can fill in what only it knows (the copy's own ports).
+  onSettings?: (copy: string) => void;
 };
 
 // All copies share one git store. Downloading into
@@ -358,6 +361,7 @@ export class Workspace {
     for (const file of settingsIn(this.path).filter(leftOut))
       rmSync(join(this.path, file), { force: true });
     settingsFromExamples(this.path);
+    this.settings.onSettings?.(this.path);
   }
 
   private async git(...args: string[]): Promise<string> {

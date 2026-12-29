@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { computerName, KobbleStore, run } from "@software-factory/core";
+import { allKits } from "@software-factory/kits";
 
 import { branchOf } from "../../packages/server/src/cards/cards.ts";
 import {
@@ -29,6 +30,7 @@ import { writePage } from "../../packages/server/src/extensions/factory/builder/
 import { readPage } from "../../packages/server/src/extensions/factory/builder/page.ts";
 import { markComment } from "../../packages/server/src/extensions/factory/builder/protocol.ts";
 import { pageMark } from "../../packages/server/src/extensions/factory/builder/review-note.ts";
+import { KOBBLE_EXTENSIONS } from "../../packages/server/src/app/modules.ts";
 import {
   copiesFolder,
   copyMaker,
@@ -58,6 +60,8 @@ type Making = {
   // in a clone there, so the demo project's folder is never touched.
   scratch: string;
 };
+
+const available = { extensions: KOBBLE_EXTENSIONS, kits: allKits };
 
 const git = (folder: string, ...args: string[]) =>
   run("git", [
@@ -271,6 +275,7 @@ async function unfinished(
     project,
     copies,
     localCodeHost(home, () => store),
+    available,
   )(`card-${String(number)}`);
   undo.push(async () => {
     rmSync(copy.path, { recursive: true, force: true });
@@ -327,6 +332,7 @@ export async function endInterrupted(project: string): Promise<number[]> {
       project,
       copies,
       localCodeHost(home, () => store),
+      available,
     )(`card-${String(number)}`);
     rmSync(copy.path, { recursive: true, force: true });
     await git(project, "worktree", "prune");

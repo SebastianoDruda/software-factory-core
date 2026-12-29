@@ -15,7 +15,7 @@ import {
 
 import { problemsOf } from "./built-problems.ts";
 import { alsoWithout, type WithoutCard } from "./built-without-card.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 import { installIfStale } from "./install.ts";
 import { alsoFolders, touchesAny } from "./touches.ts";
 
@@ -116,12 +116,12 @@ export async function checkBuilt(
 async function runCheck(
   product: Product,
   command: string,
-  { copy, shell, started }: WithoutCard & { started: boolean },
+  { copy, available, shell, started }: WithoutCard & { started: boolean },
 ) {
   const install = await installIfStale(copy, product.folder, shell);
   if (!install.ok) return install;
   return await shell(product.folder, command, {
-    ...envOfCopy(copy, [checkEnvOf(product)]),
+    ...checkEnvIn(copy, available, [product]),
     ...(started ? { FACTORY_PRODUCTS_BUILT: "1" } : {}),
   });
 }

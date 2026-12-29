@@ -7,7 +7,8 @@
 // hundred ports only this copy uses). A product's `checkEnv` (product.json)
 // turns them into the settings its own tests read: "{port}", "{port+1}" …,
 // "{number}" and "{copy}". Browser tests that read E2E_PORT (the React web
-// app starter's playwright.config.ts) get "{port}" without one. The owner's
+// app starter's playwright.config.ts) get "{port}" without one. Another
+// product is named as in `copyEnv` ("{port:<id>}", "{address:<id>}"). The owner's
 // own checkout gets none of these, so it keeps the product's defaults.
 //
 // A place is a file in the computer's temporary folder holding the copy's
@@ -27,9 +28,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
-  type Available,
+  envOf,
   FACTORY_FOLDER,
-  loadFactory,
+  type Part,
   type Product,
 } from "@software-factory/core";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
@@ -117,6 +118,8 @@ export function envOfCopy(
   copy: string,
   checkEnvs: Record<string, string>[] = [],
   folder?: string,
+  // The copy's parts (copyParts), for settings that name another product.
+  parts: Part[] = [],
 ): Record<string, string> {
   const place = placeOf(copy, folder);
   // A Kobble started in a copy never reads the owner's list of projects, and
@@ -137,8 +140,19 @@ export function envOfCopy(
     ...own,
     FACTORY_COPY_NUMBER: String(place.number),
     FACTORY_PORT: String(place.port),
-    ...Object.fromEntries(filled),
+    ...withProducts(Object.fromEntries(filled), copy, parts),
   };
+}
+
+// "{port:<id>}" and the like, filled in as the launcher does for `copyEnv`.
+function withProducts(
+  env: Record<string, string>,
+  copy: string,
+  parts: Part[],
+): Record<string, string> {
+  if (parts.length === 0) return env;
+  const root = join(copy, FACTORY_FOLDER);
+  return envOf({ env } as unknown as Part, parts, root) ?? env;
 }
 
 function filledIn(value: string, copy: string, place: CopyPlace): string {
@@ -148,17 +162,6 @@ function filledIn(value: string, copy: string, place: CopyPlace): string {
     )
     .replaceAll("{number}", String(place.number))
     .replaceAll("{copy}", copy);
-}
-
-// What the builder's session in the copy is told: the copy's place and
-// every product's settings, for the tests it runs itself.
-export function sessionEnvOf(
-  copy: string,
-  available: Available,
-): Record<string, string> {
-  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
-  const products = "problem" in loaded ? [] : loaded.products;
-  return envOfCopy(copy, products.map(checkEnvOf));
 }
 
 // A product's settings for checks in a copy: its own `checkEnv`, and

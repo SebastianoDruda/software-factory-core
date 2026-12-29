@@ -6,11 +6,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import {
-  type Available,
-  run,
-  settingsFromExamples,
-} from "@software-factory/core";
+import { type Available, run } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { bringPackages } from "../../../prototypes/packages.ts";
@@ -18,6 +14,7 @@ import { Refused } from "../../../refused.ts";
 import { versionOf } from "../try-it/copy.ts";
 import { removeCardFolder } from "./card-folders.ts";
 import type { Shell } from "./checks.ts";
+import { settingsForCopy } from "./copy-addresses.ts";
 import { stopLeftovers } from "./leftovers.ts";
 import { readyCopy } from "./shared-builds.ts";
 
@@ -65,7 +62,7 @@ export function openCopies({
     ]);
     try {
       await bringPackages(project, path);
-      settingsFromExamples(path);
+      settingsForCopy(path, available);
       const made = await readyCopy(path, {
         available,
         onActivity,

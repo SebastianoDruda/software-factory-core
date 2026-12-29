@@ -20,7 +20,7 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { Shell } from "./checks.ts";
 import { type Problem, problemsOf } from "./built-problems.ts";
 import { shownOutput } from "./check-report.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 import { type Disk, withRoom } from "./disk-pause.ts";
 import { installIfStale } from "./install.ts";
 import { fileMainCard, mainCopy } from "./main-fails.ts";
@@ -124,7 +124,7 @@ async function checkWithout(
       return await shell(
         product.folder,
         command,
-        envOfCopy(main, [checkEnvOf(product)]),
+        checkEnvIn(main, available, [product]),
       );
     },
     (one) => !one.ok,
