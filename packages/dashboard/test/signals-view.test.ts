@@ -205,6 +205,11 @@ test("what a button did, in words", () => {
     doneWords("fix", row(), { signal: { to: null } }),
     "S-0001 is in the factory's To do",
   );
+  // Only added to an open card: not said to be in To do.
+  assert.equal(
+    doneWords("fix", row(), { signal: { to: "#8" }, added: true }),
+    "Added to #8",
+  );
   assert.equal(doneWords("dismiss", row(), {}), "Dismissed");
   assert.equal(
     doneWords("explore", row(), { exploration: { id: "X-2" } }),

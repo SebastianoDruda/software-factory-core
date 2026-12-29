@@ -3,14 +3,21 @@
 // before a run, Codex is started once strictly (an unknown setting is an
 // error) with that run's settings, in an empty home of its own, so that
 // nothing of the person's own settings is judged. Once for each shape of
-// settings while Kobble runs.
+// settings while Kobble runs. When that fails, the same is tried once more
+// without the strict mode: only what fails strictly alone is a setting it
+// does not know.
 
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
-import { CodexAppServer, CodexOutOfReach } from "./codex-app-server.ts";
+import { logEvent, whereOf } from "../log/log.ts";
+import {
+  CodexAppServer,
+  CodexDoesNotRun,
+  CodexOutOfReach,
+} from "./codex-app-server.ts";
 import { type CodexLimits, PROFILE } from "./codex-limits.ts";
 
 const known = new Set<string>();
@@ -26,8 +33,10 @@ const shapeOf = (executable: string, { config }: CodexLimits) =>
     Boolean(config.shell_environment_policy),
   ]);
 
-const UNKNOWN =
-  "This Codex does not know a setting Kobble needs to keep its protections, so nothing is started: update Codex.";
+export const CODEX_UNKNOWN_SETTING =
+  "This Codex does not know a setting Kobble needs";
+
+const UNKNOWN = `${CODEX_UNKNOWN_SETTING} to keep its protections, so nothing is started: update Codex.`;
 
 export async function checkSettings(
   executable: string,
@@ -37,33 +46,89 @@ export async function checkSettings(
   const shape = shapeOf(executable, limits);
   if (known.has(shape)) return;
   const home = mkdtempSync(join(tmpdir(), "codex-check-"));
-  let server: CodexAppServer | undefined;
+  const attempt = (strict: boolean) =>
+    startOnce(executable, options, limits, home, strict);
   try {
-    server = await CodexAppServer.start(
-      executable,
-      {
-        ...options,
-        mcp: undefined,
-        alsoMcp: undefined,
-        env: { ...options.env, CODEX_HOME: home },
-      },
-      { strict: true },
-    );
+    await attempt(true);
+    known.add(shape);
+  } catch (strictly) {
+    // Missing, cannot be started or stops reading: nothing to compare.
+    if (
+      strictly instanceof CodexOutOfReach &&
+      !(strictly instanceof CodexDoesNotRun)
+    )
+      throw strictly;
+    const failed = await whyNot(strictly, () => attempt(false));
+    logEvent({
+      what: "agent.ended",
+      why: kindOf(failed),
+      ...whereOf(options.cwd),
+    });
+    throw failed;
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+}
+
+// One start with this run's settings, in the empty home; no conversation.
+async function startOnce(
+  executable: string,
+  options: RunOptions,
+  limits: CodexLimits,
+  home: string,
+  strict: boolean,
+): Promise<void> {
+  const server = await CodexAppServer.start(
+    executable,
+    {
+      ...options,
+      mcp: undefined,
+      alsoMcp: undefined,
+      env: { ...options.env, CODEX_HOME: home },
+    },
+    { strict, check: true },
+  );
+  try {
     await server.request("thread/start", {
       cwd: options.cwd,
       approvalPolicy: "never",
       config: limits.config,
       ...(limits.profile ? { permissions: PROFILE } : {}),
     });
-    known.add(shape);
-  } catch (error) {
-    if (error instanceof CodexOutOfReach) throw error;
-    throw new Error(
-      `${UNKNOWN} (${error instanceof Error ? error.message : String(error)})`,
-      { cause: error },
-    );
   } finally {
-    server?.close();
-    rmSync(home, { recursive: true, force: true });
+    server.close();
   }
+}
+
+// The reason to give, after the strict try failed with `strictly`.
+async function whyNot(
+  strictly: unknown,
+  without: () => Promise<void>,
+): Promise<Error> {
+  const reason =
+    strictly instanceof CodexDoesNotRun ? strictly.said : textOf(strictly);
+  const unknown = () =>
+    new Error(`${UNKNOWN} (${reason})`, { cause: strictly });
+  try {
+    await without();
+  } catch (error) {
+    if (error instanceof CodexOutOfReach) return error;
+    // It answers, with an error either way: the advice only for one that
+    // names something it does not know.
+    return /unknown|unrecognized|unexpected argument/i.test(textOf(error))
+      ? unknown()
+      : new Error(textOf(error), { cause: error });
+  }
+  return unknown();
+}
+
+const textOf = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+// For the log: which kind of failure, without what Codex printed.
+function kindOf(failed: Error): string {
+  if (failed instanceof CodexDoesNotRun) return "Codex does not run";
+  if (failed.message.startsWith(UNKNOWN))
+    return "Codex does not know a setting Kobble needs";
+  return "Codex refused the look before a conversation";
 }
