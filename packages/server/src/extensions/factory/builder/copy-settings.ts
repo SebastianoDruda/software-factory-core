@@ -3,8 +3,9 @@
 // from the examples the project keeps, and a product's copy settings
 // (`copyEnv`) come on top. The session gets those too, so a script the
 // builder runs (a seed script, a migration) reaches the copy's own database,
-// not the owner's, all but the port settings, which it is told instead; and when a product ignores a settings file the copy has
-// no example for, the builder is told, so it never looks for the owner's.
+// not the owner's. All but the port settings: those it is told instead. And
+// when a product ignores a settings file the copy has no example for, the
+// builder is told, so it never looks for the owner's.
 
 import { existsSync } from "node:fs";
 import { join, relative } from "node:path";
