@@ -12,18 +12,22 @@ Three made-up ideas, sent through the box to the real Doodle, which named and dr
 
 ## What I tried
 
-- [x] Sending "Let people print the orders of a day" opened the exploration with those words in the chat and Doodle answering, and added one card.
-- [x] Three real ideas got the titles "The orders of a day can be printed", "The 'New' tag never covers dish names" and "Customers hear when their order is ready", each with a drawing.
-- [x] A send that fails keeps the words in the box, with the reason under it.
+It does what the card asks, as far as I could see. I used the built page and the real Doodle, on the demo project.
+
+- [x] Typing without sending makes nothing, and a box with only spaces cannot be sent.
+- [x] A double press on Send made one exploration, not two. Doodle answered, named it "The orders of a day can be printed" (despite my typo) and drew a printer.
+- [x] A picture alone starts one too. It said "Not named yet" until Doodle named it.
+- [x] A send that fails keeps the words or picture in the box, with the reason under it, and sending again works.
 
   ![The words still in the box after a failed send](issue-1284-not-sent.png)
 
-- [x] A call that ends leaves nothing behind. The browser here cannot run speech, so the call said why, and closing it removed the empty one.
+- [x] A call without a word leaves nothing behind. The browser here cannot run speech, so the call only said why.
 
   ![The call saying why it cannot run here, on an exploration not named yet](issue-1284-talking.png)
 
+- [x] After a restart, an old empty "New idea" was gone and one with a talk was still there.
 - [x] "New idea" on Home opens Planning with the cursor in the box.
-- [x] Beside Signals and Factory, and at a phone's width.
+- [x] Beside Signals and Factory, at a phone's width, and in Italian and German. Idea titles stay in the language they were written in.
 
   ![The Signals page](issue-1284-beside-signals.png)
 
@@ -31,17 +35,23 @@ Three made-up ideas, sent through the box to the real Doodle, which named and dr
 
   ![Planning on a phone](issue-1284-phone.png)
 
-- [x] Tests cover: nothing made before sending, sending twice makes one, a picture alone, a call without a word, old empty "New idea" ones removed while one with a single message stays, and a failed drawing holding up nothing.
-- [ ] Talking with a real microphone, up to Doodle's answer: not tried, there is none here.
-- [ ] Italian and German on screen: the words are there, I only looked at English.
+- [ ] Talking with a real microphone, up to Doodle's answer: not tried, there is none here. To check: press the microphone in the box, say an idea, and see it become a card.
+- [ ] Asking Sprocket for a new exploration without saying what about takes you to the box: not tried by me.
+
+## What I fixed
+
+- Reloading the page right after starting a call from the box started the call, and so the microphone, again. It no longer does.
+- An old "New idea" that had a talk in it was still shown as "New idea". It now shows as "Not named yet" until Doodle names it. The saved file is not changed.
 
 ## Good to know
 
+- **Words typed and not sent are lost** when you leave the page. The card says nothing is saved before sending, so I left it.
 - **Ideas open already** have no picture yet. They get one, and a clearer title, with Doodle's next answer.
 - **Each new drawing is one extra, small run of the AI**, beside the talk.
-- **Sprocket had no "New exploration" button** (only the docs still said so). Asked for a new exploration without saying what about, it now takes you to the box.
-- **Home's open explorations show the drawings too**, since they use the same picture.
-- **A prototype's picture** no longer carries the small "Prototype · updated 2 min ago" label on its card.
-- **Persona faces** are no longer on the Planning cards; the plan's card has only picture, title and one line.
+- **A drawing that is slow or fails** holds up nothing; this is covered by tests, I did not force it.
+- **Sprocket had no "New exploration" button** (only the docs still said so).
+- **Home's open explorations show the drawings too.**
+- **A prototype's picture** no longer carries the "Prototype · updated 2 min ago" label on its card.
+- **Persona faces** are no longer on the Planning cards.
 - **Doodle's style for the drawings** is in `packages/skills/doodle/picture.md`; a team's own `factory/doodle/picture.md` wins over it.
-- Your copy has no `.env` files and no example to make them from; an example file for the page and the server would help.
+- The page and the server have no example `.env` file; adding one to each would help the next copy.
