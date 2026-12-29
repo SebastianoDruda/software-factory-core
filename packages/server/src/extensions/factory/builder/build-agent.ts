@@ -21,7 +21,11 @@ import {
   turnBrowser,
   withScreenshots,
 } from "./copy-products.ts";
-import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
+import {
+  builderEnvOf,
+  withMissingSettings,
+  withPortSettings,
+} from "./copy-settings.ts";
 import { prepareCopyTools } from "./copy-tools.ts";
 import type { BoardCard } from "./decide.ts";
 import type { StepNeeds } from "./step-needs.ts";
@@ -174,8 +178,8 @@ const phoneFor = (
   });
 
 // What the turn is told: its task, with the card's explorations, drawings and
-// screenshots saved where the session reads them, and the settings its copy
-// lacks.
+// screenshots saved where the session reads them, its copy's port settings
+// and the settings files it lacks.
 async function toldOf(
   { cards, project, available }: JobsOptions,
   card: BoardCard,
@@ -201,5 +205,6 @@ async function toldOf(
     picturesSection(found),
     guide,
   ].filter(Boolean);
-  return await withMissingSettings(parts.join("\n\n"), copy, available);
+  const told = withPortSettings(parts.join("\n\n"), copy, available);
+  return await withMissingSettings(told, copy, available);
 }
