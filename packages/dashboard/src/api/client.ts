@@ -57,7 +57,7 @@ export { faceFrom } from "../../../core/src/kobble/face.ts";
 export { CORE_VERSION, RELEASE_SOURCE } from "../../../core/src/version.ts";
 import { compareVersions, CORE_VERSION } from "../../../core/src/version.ts";
 
-import { pageHeader } from "./page-key.ts";
+import { pageHeader, pressed, refusedForKey, saidCannot } from "./page-key.ts";
 
 // Reads the server answers only for a browser that may press.
 const OWNERS_READS = new Set(["/api/kobble/factory/history", "/api/lan"]);
@@ -73,6 +73,11 @@ export class RequestProblem extends Error {
 }
 
 async function answerOf<T>(response: Response): Promise<T> {
+  // Still refused after asking to be let in again: this browser is not known.
+  if (await refusedForKey(response)) {
+    saidCannot();
+    throw new RequestProblem(i18n.t("shell.cannotPress"));
+  }
   const body = (await response.json().catch(() => ({}))) as unknown;
   if (!response.ok) {
     const error = (body as { error?: unknown }).error;
@@ -98,10 +103,11 @@ export async function getWithCore(
   path: string,
 ): Promise<{ body: unknown; core: string | null }> {
   const owners = OWNERS_READS.has(path.split("?")[0] ?? "");
-  const response = await fetch(
-    inProject(path),
-    owners ? { headers: pageHeader() } : undefined,
-  );
+  // The key is read at each send: the second one has the new one.
+  const address = inProject(path);
+  const response = owners
+    ? await pressed(() => fetch(address, { headers: pageHeader() }))
+    : await fetch(address);
   return {
     body: await answerOf<unknown>(response),
     core: response.headers.get(CORE_HEADER),
@@ -128,12 +134,16 @@ export function unreadable(
 }
 
 export async function post<T>(path: string, body: unknown = {}): Promise<T> {
+  const address = inProject(path);
+  const sent = JSON.stringify(body);
   return answerOf<T>(
-    await fetch(inProject(path), {
-      method: "POST",
-      headers: { "content-type": "application/json", ...pageHeader() },
-      body: JSON.stringify(body),
-    }),
+    await pressed(() =>
+      fetch(address, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...pageHeader() },
+        body: sent,
+      }),
+    ),
   );
 }
 

@@ -6,8 +6,9 @@ import { createRoot } from "react-dom/client";
 import { inProject, onProjectChange } from "@/api/project";
 import { ownBuild } from "@/api/page-build";
 import {
-  followOtherTabs,
-  knock,
+  askAgain,
+  clearsTheLine,
+  followBrowser,
   mayPressNow,
   onMayPress,
 } from "@/api/page-key";
@@ -37,10 +38,14 @@ watchFailedFiles({
 // Whether this browser may press the buttons; what only such a browser reads
 // is asked for again once it may.
 onMayPress(() => {
-  if (mayPressNow()) void queryClient.invalidateQueries();
+  if (!mayPressNow()) return;
+  void queryClient.invalidateQueries();
+  clearsTheLine(document, () => {
+    window.location.reload();
+  });
 });
-followOtherTabs();
-void knock();
+followBrowser();
+void askAgain();
 
 // Light only, also for the company's theme once it has loaded; its logo
 // as the tab's icon.
