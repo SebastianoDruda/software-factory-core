@@ -93,6 +93,8 @@ export type ExplorationPage = {
   // What it heard, from its own copy, with each persona's name and face.
   heard: (Heard & { personaName: string | null; personaFace: Face | null })[];
   board: Board;
+  // Doodle's small drawing of the idea (SVG), on the idea's card.
+  drawing: string | null;
   runs: VersionRun[];
   // Whether a prototype can run here (the project names a start command):
   // without one, the board does not start its prototype by itself.
@@ -265,6 +267,7 @@ export function explorationPage(
     personas: tagsOf(more.personas, exploration.personas),
     heard: heardWith(exploration, more.personas),
     board,
+    drawing: store.ideaPicture(exploration.id),
     runs: more.runs,
     canRun: more.canRun,
     canStartOver: more.canStartOver,
