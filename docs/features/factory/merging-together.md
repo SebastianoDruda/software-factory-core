@@ -11,8 +11,9 @@ main, then each card in the line's order, then all tests once. Each says
 | What happens                               | What follows                                                                                      |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | All tests pass                             | Main moves straight to the tested state, never only part of a group. Every card is Done.          |
-| Tests are red, two cards                   | Each is tested alone, and says "Red together with #12, now tested alone".                         |
-| Tests are red, three or more               | They go on in two halves, until the card at fault is found. The others merge.                     |
+| Tests are red, and what failed can be run  | Each card alone runs only that. The card where it fails goes to Bolt, the others go on together.  |
+| Tests are red, otherwise, two cards        | Each is tested alone, and says "Red together with #12, now tested alone".                         |
+| Tests are red, otherwise, three or more    | They go on in two halves, until the card at fault is found. The others merge.                     |
 | A card clashes with main                   | The others go first. Then it is settled on its own branch, and it lets others go first only once. |
 | A card clashes with an earlier one of them | It goes in a later round.                                                                         |
 | You press **Stop** on one                  | It is taken out, and the others start again without it.                                           |
@@ -20,8 +21,14 @@ main, then each card in the line's order, then all tests once. Each says
 | GitHub is not ready to merge them yet      | Each says "Waiting for GitHub", for about two minutes; **Stop** works meanwhile.                  |
 | GitHub cannot merge them                   | Each card's run says why, and they go one by one.                                                 |
 
+"Can be run" means the failed test files, checks or `verify` parts can be run
+without the rest ([a red card](red-cards.md)). The others are then
+tested again as a new group, with all tests. When it fails with no card alone,
+it goes on as in the other rows.
+
 When the first half merged, the second is halved at once: together they were
-red, so the fault is in it. No agent fixes a group. A card that joins the line meanwhile waits for the next
+red, so the fault is in it. No agent fixes a group: the card at fault is
+mended beside the line. A card that joins the line meanwhile waits for the next
 one, and a **Resolve** never joins. A restart goes on with the same cards, and
 each card keeps a run of its own in the history.
 
@@ -34,6 +41,7 @@ rebase, or a code host that cannot merge a group, cards merge one by one.
 | ------- | ------------------------------------------------- |
 | A group | `builder/merge-group.ts`, `builder/group-copy.ts` |
 | Halves  | `builder/merge-halves.ts`                         |
+| Culprit | `builder/merge-culprits.ts`                       |
 
 - On GitHub a group goes onto the last card's branch, and that pull request is
   merged with a merge commit, which marks the others merged too. Without GitHub,
@@ -45,7 +53,7 @@ rebase, or a code host that cannot merge a group, cards merge one by one.
   ends at once, and the branch is put back. Stop and a moved main or branch are
   looked for before each try (`Together.check`).
 
-Tests: `merge-group.test.ts` and `merge-together.test.ts` in `packages/server/test/`.
+Tests: `merge-group.test.ts`, `merge-red.test.ts` and `merge-together.test.ts` in `packages/server/test/`.
 
 **Why:** [merging does not hold up the factory](../../decisions/1053-merging-does-not-hold-up-the-factory.md).
 See also [the merge line](merging.md#the-merge-line).

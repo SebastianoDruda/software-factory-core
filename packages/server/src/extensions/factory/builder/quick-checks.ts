@@ -1,6 +1,7 @@
 // The build line's Quick check: what can be known of a change in a minute or
-// so, before Mimic tries it (near-runs.ts): the tests near it, the types, and
-// lint and format of its files. All tests run once, in the merge line.
+// so, before Mimic tries it (near-runs.ts): the tests near it, the types,
+// lint and format of its files, and the project's small checks. All tests run
+// once, in the merge line.
 
 import { join } from "node:path";
 
@@ -18,12 +19,15 @@ import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 const NO_CODE = /\.(?:mdx?|txt|png|jpe?g|gif|svg|webp|ico)$/i;
 
 // The checks near the change; null when they cannot say enough about it: code
-// changed that no test imports, or a test nothing here can run alone.
+// changed that no test imports, or a test nothing here can run alone. `partly`
+// takes what there is even then: a mended card, which all tests check again in
+// the merge line.
 export function quickChecks(
   copy: string,
   available: Available,
   changed: string[],
   onActivity: (line: string) => void,
+  partly = false,
 ): Check[] | null {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return null;
@@ -36,11 +40,14 @@ export function quickChecks(
     return null;
   }
   const code = changed.some((file) => !NO_CODE.test(file));
-  if (near.unrun.length > 0 || (code && near.tests.length === 0)) return null;
-  return near.runs.map(({ product, what, command, cwd }) => {
+  const unsure = near.unrun.length > 0 || (code && near.tests.length === 0);
+  if (unsure && !partly) return null;
+  return near.runs.map(({ product, what, command, cwd, name }) => {
     const { testFile } = product.commands;
     return {
-      name: `${product.name}: ${what} near the change`,
+      name: name
+        ? `${product.name}: ${name}`
+        : `${product.name}: ${what} near the change`,
       folder: cwd,
       command,
       product: product.name,

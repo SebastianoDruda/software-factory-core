@@ -54,7 +54,7 @@ export const available = { kits: [kit], extensions: [] };
 
 // `commands`: what the product's own product.json says (its prepare, say).
 export async function project(
-  commands: Record<string, string> = {},
+  commands: Record<string, unknown> = {},
   // More of the product's description.
   more: Record<string, unknown> = {},
 ) {

@@ -9,6 +9,8 @@ export type Merging = {
   files?: number;
   // Waiting to try a download again.
   download?: boolean;
+  // Red, and waiting for a place of Bolt's (or for Claude's limit).
+  queued?: boolean;
   // The card it waits for.
   after?: number;
   // The cards it is tested with now, and those it was red with: it goes alone.

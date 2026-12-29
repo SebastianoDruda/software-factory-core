@@ -104,11 +104,9 @@ export class BoardWork {
     this.on = { chat: false, build: options.building === true };
     if (options.building === false) logLeftOff(options.project);
     this.merges = mergeQueueFor({
-      jobs: options.jobs,
-      cards: options.cards,
+      ...options,
+      running: this.running,
       snapshot: (listed) => this.snapshot(listed),
-      onChange: options.onChange,
-      onActivity: options.onActivity,
       onPause: (pause) => {
         this.wait.set(pause, () => void this.refresh());
       },
@@ -339,8 +337,8 @@ export class BoardWork {
     if (this.holding.note(decision.jobs, skipped)) this.options.onChange();
     for (const next of paused || this.holding.words ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
-      const places = this.options.places?.() ?? 1;
-      if (card && !skipped(next) && hasPlace(this.running, next.lane, places))
+      const at = { ...this.options, mending: this.merges.mending() };
+      if (card && !skipped(next) && hasPlace(this.running, next.lane, at))
         this.begin(next, card);
     }
   }

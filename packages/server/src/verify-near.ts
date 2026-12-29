@@ -47,7 +47,7 @@ export function verifyNear(
   });
   if (failed.length === 0) {
     out(
-      `Near the change: ${String(tests.length - unrun.length)} test file(s), with types, lint and format. All tests run before the merge.`,
+      `Near the change: ${String(tests.length - unrun.length)} test file(s), with types, lint, format and the small checks. All tests run before the merge.`,
     );
     return 0;
   }

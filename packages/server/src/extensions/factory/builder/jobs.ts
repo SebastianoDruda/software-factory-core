@@ -42,6 +42,7 @@ import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
 import type { MergeJob, Ran, GroupRan } from "./merge-queue.ts";
 import { runGroup } from "./merge-group.ts";
 import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
+import { runMend } from "./merge-mend.ts";
 import { endStoppedStep, type Waiting, waitedOn } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
@@ -141,9 +142,10 @@ export class Jobs {
   }
 
   // A merge or Resolve the owner asked for, or one a build handed on
-  // (merge-run.ts).
+  // (merge-run.ts); a red one is mended beside the line (merge-mend.ts).
   async merge(job: MergeJob, card: BoardCard, on: MergeWatch): Promise<Ran> {
-    return await runMerge(this.mergeParts(), job, card, on);
+    const how = job.red && !on.stopped() ? runMend : runMerge;
+    return await how(this.mergeParts(), job, card, on);
   }
 
   // Cards that wait to be merged, tested together (merge-group.ts).

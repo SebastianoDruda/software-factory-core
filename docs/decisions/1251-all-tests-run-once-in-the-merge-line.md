@@ -34,7 +34,9 @@ Chosen: the third. **Build → Quick check → Mimic tries it → All tests → 
 - All tests run in the merge line, for the cards that wait there together. A
   red group goes on in halves, so the good cards merge and one goes to Bolt.
 - A red card alone lets the others go first, once, before Bolt fixes it. It
-  gets three rounds there, as it did before Mimic.
+  gets three rounds there, as it did before Mimic. Since
+  [decision 1293](1293-a-red-card-is-mended-beside-the-line.md) it is mended
+  beside the line at once.
 - A check that got heavier gets a card of its own: nobody waits in the line for
   it.
 

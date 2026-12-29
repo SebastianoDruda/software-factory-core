@@ -1,8 +1,10 @@
 // Cards that wait to be merged together (merge-queue.ts): the newest main,
 // each card in the line's order, then all tests once on the result. Green,
 // main goes to it in one step (the code host's `together`), and every card is
-// Done with a note of its own. Red, they go on in halves (merge-halves.ts), or
-// one by one when two are left or no group can be made. No agent fixes a group. A card that
+// Done with a note of its own. Red, the card at fault is found by running only
+// what failed on each alone (merge-culprits.ts) and leaves to be mended; the
+// others go on. Found none, they go on in halves (merge-halves.ts), or one by
+// one when two are left or no group can be made. No agent fixes a group. A card that
 // clashes with main is settled first, as alone; one that clashes with another
 // card of the group goes in a later round.
 
@@ -20,6 +22,8 @@ import { Held } from "./holds.ts";
 import { cardClaim, claimAll } from "./job-claims.ts";
 import { noteLeft, noteMerged, noteStopped, others } from "./group-notes.ts";
 import { GroupRecords } from "./group-records.ts";
+import type { CheckOutcome } from "./checks.ts";
+import { findCulprits } from "./merge-culprits.ts";
 import { testGroup } from "./group-test.ts";
 import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
@@ -201,7 +205,7 @@ class Group {
       onActivity: this.on.onActivity,
     });
     this.stopIfAsked();
-    if (!outcome.passed) return this.red(tested);
+    if (!outcome.passed) return await this.red(copy, base, tested, outcome);
     return await this.parts.inMergeTurn(async () => {
       if (await movedOn(copy, base, combined)) return this.movedOn();
       return await this.merge(copy, base, combined);
@@ -213,15 +217,30 @@ class Group {
     this.records.begin(step, cards);
   }
 
-  private red(tested: BoardCard[]): GroupRan {
+  private async red(
+    copy: string,
+    base: string,
+    tested: BoardCard[],
+    outcome: CheckOutcome,
+  ): Promise<GroupRan> {
     const numbers = tested.map((card) => `#${String(card.number)}`).join(", ");
+    this.on.onActivity(`Red together (${numbers}): looking for the fault`);
+    this.records.endAll("failed", `Red together (${numbers}).`, "check-failed");
+    const atFault = await findCulprits({
+      options: this.parts.options,
+      records: this.records,
+      copy,
+      base,
+      tested,
+      outcome,
+      onActivity: this.on.onActivity,
+      stopIfAsked: () => {
+        this.stopIfAsked();
+      },
+    });
+    if (atFault) return { done: this.done, later: this.later, atFault };
     const next = tested.length > 2 ? "in halves" : "alone";
     this.on.onActivity(`Red together (${numbers}), now tested ${next}`);
-    this.records.endAll(
-      "failed",
-      `Red together (${numbers}), now tested ${next}.`,
-      "check-failed",
-    );
     return this.alone(tested, true);
   }
 
