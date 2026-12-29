@@ -139,9 +139,11 @@ function useAskedFor(box: React.RefObject<HTMLTextAreaElement | null>) {
 }
 
 // Doodle holding a small sheet with a checklist: this box is for planning.
+// Lifted a little: the head is drawn low in its square, and it is the drawing
+// that has to sit on the words' middle line.
 function Planner() {
   return (
-    <span aria-hidden className="relative flex-none">
+    <span aria-hidden className="relative -top-[3px] flex-none">
       <KoboldHead size={42} hat="beret" color="#e9a23b" />
       <svg
         viewBox="0 0 20 24"
