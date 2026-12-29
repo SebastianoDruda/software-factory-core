@@ -255,6 +255,7 @@ function turnResult(
     ok: false,
     text,
     error: turn?.error?.message ?? `Codex turn ${turn?.status ?? "failed"}.`,
+    by: "codex",
     session,
   };
 }
@@ -277,6 +278,7 @@ function timeLimit(
         ok: false,
         text: output.text,
         error: "Codex reached the time limit.",
+        by: "codex",
         session: active.threadId,
       });
     }, 3_000);
@@ -298,5 +300,5 @@ function promptFor(options: RunOptions): string {
 
 function failure(error: unknown): ClaudeResult {
   const message = error instanceof Error ? error.message : String(error);
-  return { ok: false, text: "", error: message };
+  return { ok: false, text: "", error: message, by: "codex" };
 }

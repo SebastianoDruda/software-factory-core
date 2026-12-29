@@ -173,3 +173,14 @@ test("Codex holds a picture back and refuses commands with the factory's own hoo
     ours1: { trusted_hash: "yes" },
   });
 });
+
+test("a Codex that is not on the computer says that it could not be started", async () => {
+  const result = await new Codex("/nowhere/codex").run({
+    cwd: process.cwd(),
+    prompt: "hi",
+    readOnly: true,
+    onActivity: () => {},
+  });
+  assert.equal(result.by, "codex");
+  assert.match(result.error ?? "", /^Codex is not on this computer\./);
+});

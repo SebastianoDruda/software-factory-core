@@ -81,6 +81,11 @@ export class CodexAppServer {
       if (!this.where) logEvent({ what: "agent.ended", why: this.why });
       child.kill("SIGKILL");
     });
+    // A failed start never gets here (`spawned`). A later error, such as a
+    // stop that fails, must not end Kobble either: it is told as the reason.
+    child.on("error", (error) => {
+      this.errors += error.message;
+    });
     child.on("close", (code) => {
       this.saidEnded(code);
       const said = this.errors.trim();

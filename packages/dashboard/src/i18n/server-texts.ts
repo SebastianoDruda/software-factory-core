@@ -100,13 +100,25 @@ export function problemTitle(title: string, t: TFunction): string {
   return title;
 }
 
-// Why the explorer could not answer, as the server says it (coach/talk.ts):
-// the reason alone, and what to do about it. Anything else the server
-// wrote stays as it was, without its last full stop.
+// Why a kobold could not answer, as the server says it (coach/talk.ts):
+// the reason alone, and what to do about it. `name` says who stopped (the
+// explorer without one). Anything else the server wrote stays as it was,
+// without its last full stop.
 export function stopWords(
   problem: string,
   t: TFunction,
+  name?: string,
 ): { reason: string; how: string } {
+  if (/^Codex is not on this computer\./.test(problem))
+    return {
+      reason: t("explore.stopped.codexMissing"),
+      how: t("explore.stopped.codexMissingHow"),
+    };
+  if (/^Codex is not signed in\./.test(problem))
+    return {
+      reason: t("explore.stopped.codexSignedOut"),
+      how: t("explore.stopped.codexSignedOutHow"),
+    };
   if (/^Claude Code is not on this computer\./.test(problem))
     return {
       reason: t("explore.stopped.missing"),
@@ -120,11 +132,16 @@ export function stopWords(
   const found = /^.+ stopped: ([\s\S]*)\. Try again\.$/.exec(problem);
   if (found) {
     const said = found[1] ?? "";
+    const unsaid = said === "no reason given";
+    let reason = unsaid
+      ? t("explore.stopped.noReason")
+      : t("explore.stopped.other", { reason: said });
+    if (name)
+      reason = unsaid
+        ? t("explore.stopped.namedNoReason", { name })
+        : t("explore.stopped.namedOther", { name, reason: said });
     return {
-      reason:
-        said === "no reason given"
-          ? t("explore.stopped.noReason")
-          : t("explore.stopped.other", { reason: said }),
+      reason,
       how: t("explore.talk.tryAgain"),
     };
   }

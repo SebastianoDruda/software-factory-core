@@ -5,8 +5,6 @@
 // (expert-said.tsx); the kobold's reply while it writes, with what it is
 // doing, and why it could not answer; the Expert's face while it looks.
 
-import { useTranslation } from "react-i18next";
-
 import type { ExplorationPage } from "@/api/client";
 import {
   Chat,
@@ -16,7 +14,7 @@ import {
   ChatTurn,
 } from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
-import { stopWords } from "@/i18n/server-texts";
+import { ChatStopped } from "@/components/chat-stopped";
 import { waitingFrom } from "@/lib/waiting-words";
 
 import { isQuestion } from "../../../../core/src/kobble/ask.ts";
@@ -255,29 +253,13 @@ function Problem({
   refused: string | null;
   onTryAgain: () => void;
 }>) {
-  const t = useTranslation().t;
   if (!problem)
     return (
       <p role="alert" className="text-xs text-destructive">
         {refused}
       </p>
     );
-  // The way out: how to fix it, and Try again, as a button.
-  const again = t("explore.talk.tryAgain");
-  const words = stopWords(problem, t);
-  const how = words.how === again ? "" : words.how;
-  return (
-    <p role="alert" className="text-xs text-destructive">
-      {[words.reason, how].filter(Boolean).join(". ")}.{" "}
-      <button
-        type="button"
-        className="font-medium underline underline-offset-2 hover:no-underline"
-        onClick={onTryAgain}
-      >
-        {again}
-      </button>
-    </p>
-  );
+  return <ChatStopped problem={problem} onTryAgain={onTryAgain} />;
 }
 
 // The kobold's answer while it writes, or what it is doing before it does.

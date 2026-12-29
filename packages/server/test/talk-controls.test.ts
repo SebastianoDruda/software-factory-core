@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
 
-import { problemOf, Talk } from "../src/coach/talk.ts";
+import { Talk } from "../src/coach/talk.ts";
+import { problemOf } from "../src/coach/talk-parts.ts";
 
 // The chat controls every kobold's conversation has: words said while it
 // answers steer that answer, and Stop ends it.
@@ -253,6 +254,10 @@ test("why a turn failed ends with one full stop", () => {
 
 test("only Claude Code failing to start is called not installed", () => {
   assert.match(problemOf("spawn claude ENOENT"), /not on this computer/);
+  assert.match(
+    problemOf("spawn codex ENOENT", "Sprocket", "codex"),
+    /^Codex is not on this computer/,
+  );
   const other = "ENOENT: no such file or directory, open '/tmp/notes.md'";
   assert.ok(problemOf(other).includes(other));
 });

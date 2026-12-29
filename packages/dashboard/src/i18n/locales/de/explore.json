@@ -91,7 +91,13 @@
     "missing": "Claude Code ist nicht auf diesem Computer",
     "missingHow": "Installiere es von claude.com/code und melde dich an, versuche es dann nochmal",
     "other": "Der Explorer hat angehalten: {{reason}}",
-    "noReason": "Der Explorer hat angehalten: kein Grund angegeben"
+    "noReason": "Der Explorer hat angehalten: kein Grund angegeben",
+    "namedOther": "{{name}} hat angehalten: {{reason}}",
+    "namedNoReason": "{{name}} hat angehalten: kein Grund angegeben",
+    "codexMissing": "Codex ist nicht auf diesem Computer",
+    "codexMissingHow": "Installiere es und melde dich an, versuche es dann nochmal",
+    "codexSignedOut": "Codex ist nicht angemeldet",
+    "codexSignedOutHow": "Führe codex login in einem Terminal aus, um dich anzumelden, und versuche es dann nochmal"
   },
   "more": "+{{n}} weitere",
   "bigger": "Größer",

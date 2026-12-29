@@ -11,12 +11,14 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
 
 import type { State } from "@/api/client";
+import { ChatStopped } from "@/components/chat-stopped";
 import { PageHead } from "@/components/layout/page-head";
 import { Shell } from "@/components/layout/shell";
 import { Sidebar } from "@/components/layout/sidebar";
+import { useKoboldName } from "@/lib/brand";
 
 import { useCoachCall } from "./coach/coach-call";
-import { CoachStart } from "./coach/coach-chat";
+import { CoachStart, tryAgain } from "./coach/coach-chat";
 import { CoachSprocket } from "./coach/coach-sprocket";
 import { KoboldSays } from "./kobold-says";
 import { SetupStep, setupWords } from "./setup-step";
@@ -36,6 +38,7 @@ function stepIn(pathname: string): number {
 
 export function GuidedSetup({ state }: Readonly<{ state: SetupState }>) {
   const t = useTranslation().t;
+  const name = useKoboldName();
   const { coach } = state;
   const steps = stepsOf(coach.draft);
   const at = stepIn(useLocation().pathname);
@@ -83,6 +86,13 @@ export function GuidedSetup({ state }: Readonly<{ state: SetupState }>) {
           )
         }
       />
+      {coach.problem !== null && !coach.working && (
+        <ChatStopped
+          problem={coach.problem}
+          name={name}
+          onTryAgain={tryAgain}
+        />
+      )}
       {coach.started ? (
         <StepBody state={state} step={step} />
       ) : (
