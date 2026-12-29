@@ -25,7 +25,12 @@ import { readBody, type Route, send } from "../../http.ts";
 import { type DevPage, devPageOf } from "../dev-page.ts";
 import { statusOf } from "../../refused.ts";
 import { PageFiles, sendFile } from "../page-build.ts";
-import { type AsksToPress, asksToPress, mayPress } from "../presser.ts";
+import {
+  type AsksToPress,
+  asksToPress,
+  mayPress,
+  KEY_REFUSAL,
+} from "../presser.ts";
 import {
   admit,
   fromThisComputer,
@@ -201,7 +206,7 @@ async function answerRoute(
     asksToPress(incoming, url) &&
     !mayPress(incoming, url, ownerReach(context))
   ) {
-    send(response, 403, { error: "Only the factory's page may." });
+    send(response, 403, KEY_REFUSAL);
     return;
   }
   try {

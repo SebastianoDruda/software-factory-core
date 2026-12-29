@@ -31,7 +31,7 @@ import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
 import { PageFiles, sendFile, UPDATING } from "./page-build.ts";
 import type { RestartSeat } from "../updates/session-updates.ts";
-import { asksToPress, mayPress } from "./presser.ts";
+import { asksToPress, mayPress, KEY_REFUSAL } from "./presser.ts";
 import {
   admit,
   fromThisComputer,
@@ -283,7 +283,7 @@ async function answerApi(
     asksToPress(incoming, url) &&
     !mayPress(incoming, url, { factory: appReach.factory, door: reach.door })
   ) {
-    send(response, 403, { error: "Only the factory's page may." });
+    send(response, 403, KEY_REFUSAL);
     return;
   }
   try {
