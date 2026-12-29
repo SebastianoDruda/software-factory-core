@@ -35,19 +35,67 @@ export function claudeCommand(
   return usual.find((file) => existsSync(file)) ?? "claude";
 }
 
+const ABSENT = " was not found";
+
 // Why `<command> --version` does not run, in the program's own words; null
-// when it runs.
-export async function commandProblem(command: string): Promise<string | null> {
+// when it runs. `commandNotFound` tells a program that is not there from one
+// that is there and does not start.
+export async function commandProblem(
+  command: string,
+  timeoutMs: number = VERSION_MS,
+): Promise<string | null> {
   try {
     await exec(command, ["--version"], {
-      timeout: VERSION_MS,
+      timeout: timeoutMs,
       windowsHide: true,
     });
     return null;
   } catch (error) {
-    const failed = error as { code?: unknown; stderr?: unknown };
-    if (failed.code === "ENOENT") return `${command} was not found`;
-    const said = typeof failed.stderr === "string" ? failed.stderr.trim() : "";
-    return said || (error instanceof Error ? error.message : String(error));
+    return failedSaying(command, error as Failed, timeoutMs);
   }
+}
+
+// True for `commandProblem`'s answer when there is no such program.
+export function commandNotFound(problem: string): boolean {
+  return problem.endsWith(ABSENT) && !problem.includes("\n");
+}
+
+type Failed = Error & {
+  code?: unknown;
+  stderr?: unknown;
+  stdout?: unknown;
+  killed?: boolean;
+  signal?: unknown;
+};
+
+function failedSaying(command: string, failed: Failed, ms: number): string {
+  // ENOENT for a file that is there: what its first line names is missing.
+  if (failed.code === "ENOENT" && !there(command)) return `${command}${ABSENT}`;
+  const said = text(failed.stderr) || text(failed.stdout);
+  if (said) return said;
+  if (failed.killed)
+    return `it did not answer within ${String(ms / 1000)} seconds`;
+  if (typeof failed.code === "number")
+    return `it ended with exit code ${String(failed.code)} and said nothing`;
+  if (typeof failed.signal === "string")
+    return `it was ended by ${failed.signal} and said nothing`;
+  return failed.message;
+}
+
+function text(output: unknown): string {
+  return typeof output === "string" ? output.trim() : "";
+}
+
+// Whether the command names a file that exists: a path as it is, a plain
+// name in a folder of the PATH.
+function there(command: string): boolean {
+  if (/[\\/]/.test(command)) return existsSync(command);
+  const names =
+    process.platform === "win32" ? [command, `${command}.exe`] : [command];
+  return (process.env.PATH ?? process.env.Path ?? "")
+    .split(delimiter)
+    .some(
+      (folder) =>
+        folder !== "" && names.some((name) => existsSync(join(folder, name))),
+    );
 }

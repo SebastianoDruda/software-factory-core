@@ -4,8 +4,15 @@
 // step fails, since the program may have stopped working while it ran. Every
 // card waits, with its work kept, and carries on by itself once both run.
 
-import { type Claude, commandProblem } from "@software-factory/core";
+import { homedir } from "node:os";
 
+import {
+  type Claude,
+  commandNotFound,
+  commandProblem,
+} from "@software-factory/core";
+
+import { errorLineIn } from "../../../prototypes/start-errors.ts";
 import { saidAlready } from "./disk-pause.ts";
 import { readNote } from "./protocol.ts";
 import { clockOf, Paused } from "./usage-limit.ts";
@@ -23,8 +30,14 @@ export async function toolsMissing(claude: Claude): Promise<Missing | null> {
   return {
     program: "the agent's command",
     said: agent,
-    fix: "Install Claude Code (https://claude.com/claude-code; with Codex chosen, install Codex), or set CLAUDE_PATH (CODEX_PATH) to where it is and restart the factory.",
+    fix: agentFix(agent),
   };
+}
+
+function agentFix(said: string): string {
+  return commandNotFound(said)
+    ? "Install Claude Code (https://claude.com/claude-code; with Codex chosen, install Codex), or set CLAUDE_PATH (CODEX_PATH) to where it is and restart the factory."
+    : "The program is there but does not start: run `claude --version` (`codex --version` with Codex) in a terminal to see why.";
 }
 
 function gitFix(said: string): string {
@@ -32,7 +45,23 @@ function gitFix(said: string): string {
     return "Accept Apple's licence: open Terminal and run `sudo xcodebuild -license accept`.";
   if (/xcode-select|active developer path/i.test(said))
     return "Install Apple's command line tools: open Terminal and run `xcode-select --install`.";
-  return "Install git (https://git-scm.com/downloads), or repair it until `git --version` works in a terminal.";
+  return commandNotFound(said)
+    ? "Install git (https://git-scm.com/downloads), or add it to the PATH and restart the factory."
+    : "git is there but does not start: run `git --version` in a terminal to see why.";
+}
+
+// The one line of what the program printed that says what went wrong, fit
+// for a note that may be public: the home folder, which often holds the
+// person's account name, is written as `~`.
+export function saidLine(said: string, home: string = homedir()): string {
+  let shown = said;
+  if (home.length > 1)
+    for (const folder of new Set([home, home.replaceAll("\\", "/")])) {
+      const literal = folder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      shown = shown.replace(new RegExp(`${literal}(?![\\w.-])`, "g"), "~");
+    }
+  // A backtick would end the code span the line is shown in.
+  return (errorLineIn(shown.split("\n")) ?? "").replaceAll("`", "'");
 }
 
 export function toolsPause(
@@ -41,8 +70,7 @@ export function toolsPause(
   thread: readonly { body: string }[],
 ): Paused {
   const until = new Date(now.getTime() + TOOLS_WAIT_MS);
-  const said = missing.said.split("\n")[0] ?? "";
-  const what = `Waiting: ${missing.program} cannot be run on this computer (\`${said}\`).`;
+  const what = `Waiting: ${missing.program} cannot be run on this computer (\`${saidLine(missing.said)}\`).`;
   const pause = new Paused(
     until,
     [
