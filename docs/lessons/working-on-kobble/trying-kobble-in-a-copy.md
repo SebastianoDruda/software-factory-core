@@ -4,6 +4,8 @@
 
 **Type:** Reference · Answers: how does a build session look at Kobble's own page in its copy, and which traps did that show?
 
+The demo project (`<copy>-demo-server`) has [its own page](trying-kobble-on-the-demo.md).
+
 - **The copy's server serves the built page.** Kobble's
   server (`packages/server/product.json`, port 4300, started by
   `scripts/kobble-demo-server.mjs` on a fresh copy of `examples/acme`) builds
@@ -19,9 +21,6 @@
   by the saved process id at the end worked. Keep: look at the screen when
   the factory named no address, and stop only what you started
   ([card 467](../../../runs/issue-467-doodle-builds-the-prototype.md)).
-- **The demo project has no app**, so a prototype made there ends with
-  "could not get your app to start". That is the demo, not a defect; a
-  running prototype under the situation switch needs a real project.
 - **A piece that needs a running prototype can be looked at on its own.**
   Bigger needs an exploration with a live prototype, which the demo has none
   of. A throwaway second entry page (`harness.html` with a small `harness.tsx`
@@ -53,15 +52,6 @@
   server was started with `PORT=… nohup node scripts/kobble-demo-server.mjs &`
   in one command and stopped by its process id
   ([card 487](../../../runs/issue-487-explorations-open-up-then-narrow-down.md)).
-- **The demo project can be made and started by hand on a port of your own.**
-  `node --experimental-strip-types scripts/make-environment.ts ../<copy>-demo-server`
-  makes it once; edit a board in it, then start the server on the folder with
-  `--port <your port> --no-open` (`kobble-demo-server.mjs` would make it fresh
-  again and wipe the board). The page of an exploration is `/explorations/X-1`.
-  Stop it by the saved process id. A test that creates an exploration expects
-  the next free id after the example's own (`examples/acme` holds X-1 to X-5
-  now, and `explorations.test.ts` still expects X-4: that failure was there
-  before card 530).
 - **A state the demo cannot make is shown by patching the server's answer in
   the browser.** A hold for the new Kobble needs a card under way and an
   update, so the screenshot came from `scripts/kobble-prototype.mjs` (the
@@ -100,12 +90,5 @@
   before `stage()` (its `pageFiles` argument), not after it
   ([card 561](../../../factory/runs/issue-561-update-page-and-server.md),
   [decision 0087](../../decisions/0087-the-factory-serves-the-page-it-started-with.md)).
-- **The demo project has the factory's skills, and a card built there can reach
-  Review.** `scripts/make-environment.ts` installs them before the first
-  commit; a real builder took a one-line card from To do to Review in a few
-  minutes ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).
-  A card made with `card new` is not on the page until "Read it again" (it
-  has no event); the builder's own moves are. The browser keeps the window
-  size an earlier command set, so resize it before a screenshot.
 - A throwaway copy gets its own `npm ci`, never links into another copy's
   `node_modules`: an install in the throwaway one empties packages in the other.

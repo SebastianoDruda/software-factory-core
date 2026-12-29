@@ -35,3 +35,5 @@
   everything that tests?
 - [What a check costs the computer](check-costs.md): how does the factory notice
   a check that takes too much memory or processor time, and who repairs it?
+- [How much faster: timing a speed promise](speed-promise.md): how is a promised
+  speed gain measured, so that Bolt and Mimic get the same answer?
