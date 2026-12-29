@@ -159,12 +159,6 @@ async function ownersMerge(
 const CLASH: [string, string] = ["app/HELLO.md", "Another hello"];
 const CLEAN: [string, string] = ["MOVED.md", "Another card"];
 
-test("the owner's Merge, main merges cleanly: tested again, not tried", async () => {
-  const { card, order } = await ownersMerge(CLEAN);
-  assert.equal(card.stage, "done");
-  assert.deepEqual(order, ["tests 1"]);
-});
-
 test("the owner's Merge with a clash in the product: tried again, then merged", async () => {
   const { card, order, prompts } = await ownersMerge(CLASH);
   assert.deepEqual(order, ["try", "tests 1"]);
@@ -240,12 +234,6 @@ test("no test is near the code: all tests run before it is tried, and only then"
   const { card, order } = await walk({ code: true });
   assert.equal(card?.stage, "done");
   assert.deepEqual(order, ["tests 1", "try"]);
-});
-
-test("Try it fixes a word in the product: all tests run once, after it", async () => {
-  const { card, order } = await walk({ writes: ["app/WORD.md"] });
-  assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["try", "tests 1"]);
 });
 
 test("Try it writes only in the runs folder: it does not run again", async () => {

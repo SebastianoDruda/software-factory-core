@@ -117,3 +117,4 @@ one choice each, with the options considered and the reasons.
 - [1327: A clear plan sends a bug to Bolt, whatever Sieve called it](1327-a-clear-plan-sends-a-bug.md)
 - [1362: Run the checks tries only what is open, and never merges](1362-run-the-checks-tries-only-what-is-open.md)
 - [1376: Sieve says no way to solve a ticket: that is Doodle's part](1376-sieve-says-no-way-to-solve-it.md)
+- [9999: A test costs what it proves](9999-a-test-costs-what-it-proves.md)

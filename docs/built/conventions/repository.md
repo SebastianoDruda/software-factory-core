@@ -27,7 +27,7 @@ and types first, then the tests near the change. All tests run before the merge.
 
 At the root: `npm install` once. `npm run verify` runs every check: the page's build,
 format, lint, type check, unused code, copy-paste, the import rules of both
-halves, tests with coverage, the example company's records, the docs check,
+halves, all tests, the example company's records, the docs check,
 and the docs following the code. The pre-push hook runs it; the pre-commit
 hook checks what is staged: format, file size, the docs' pages and copies left
 behind by a merge.
@@ -55,6 +55,9 @@ A run that did not pass says so in its last line, with why: programs left
 running, failed tests, too little code tested, or the error above. Programs a
 test leaves running fail the run, though Node alone may pass it: the setup
 notes them for the run script, which decides (`scripts/test-verdict.ts`).
+
+How a test is written so that the full run stays quick:
+[tests that cost what they prove](../../lessons/testing/tests-that-cost-what-they-prove.md).
 
 One test file:
 `npm run test:file -- packages/core/test/some.test.ts` (it refuses to run

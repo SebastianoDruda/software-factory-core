@@ -18,6 +18,10 @@ factory releases like any other.
    (`upgrade.test.ts`), so the change that adds one raises it.
 2. **Merge what is to ship.** `npm run verify`, commit on a branch and open
    a pull request; work reaches main only through one. Merge it.
+   Then run `npm run test:coverage` on main: it fails when too little code is
+   tested. Cards do not check that
+   ([decision 9999](../decisions/9999-a-test-costs-what-it-proves.md)), and
+   Ship does not either.
 3. **The number.** Nothing to do by hand: `CORE_VERSION` in
    `packages/core/src/version.ts` is raised by Release itself (step 4), by
    the rule in [versions](../built/versions.md#which-number-to-raise).

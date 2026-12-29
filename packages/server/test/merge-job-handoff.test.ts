@@ -52,7 +52,7 @@ function onAdd(queue: MergeQueue, then: (number: number) => void) {
   };
 }
 
-test("main moved under a build that merges by itself: merged by a merge job", async () => {
+test("main moved under a build that merges by itself: merged by a merge job, and its runs say so", async () => {
   const stage = await handedOff();
   const added: number[] = [];
   onAdd(stage.work.merges, (number) => added.push(number));
@@ -62,15 +62,9 @@ test("main moved under a build that merges by itself: merged by a merge job", as
   assert.deepEqual(added, [2]);
   assert.equal(stage.kept.get(2)?.stage, "done");
   assert.ok(await onMain(stage.folder, "app/HELLO-2.md"));
-});
 
-// Its last step passed without merging: read later (History, looking back),
-// the merge job must not look like the card done twice.
-test("a handed-off card's runs say it was not merged yet, and are no second try", async () => {
-  const stage = await handedOff();
-  stage.work.switch("build", true, "by the test");
-  await settled(stage.work);
-
+  // The build's last step passed without merging: read later (History, looking
+  // back), the merge job must not look like the card done twice.
   const [build, merge, ...more] = readRuns(stage.runs);
   assert.equal(more.length, 0);
   const handedOn = build?.steps.at(-1);

@@ -13,7 +13,7 @@ import { after } from "node:test";
 
 import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
 import { runBehind } from "../packages/core/src/run-behind.ts";
-import { programFolders } from "../packages/server/src/program-folders.ts";
+import { lookedUp } from "../packages/server/src/program-folders.ts";
 import { holdPlaces } from "./test-ports.ts";
 import { keepTempOutsideFactories } from "./test-temp.ts";
 
@@ -181,9 +181,12 @@ after(async () => {
 // The programs whose folder is in one of this run's test factories, after
 // a moment for the ones being stopped to end.
 async function leftRunning() {
-  const mark = join(realpathSync(tmpdir()), `setup-${String(process.pid)}-`);
+  const name = `setup-${String(process.pid)}-`;
+  // Most test files make no such factory, and looking is slow on a Mac.
+  if (!readdirSync(tmpdir()).some((one) => one.startsWith(name))) return [];
+  const mark = join(realpathSync(tmpdir()), name);
   for (let tries = 0; ; tries++) {
-    const found = (await programFolders()).filter(
+    const found = (await lookedUp()).filter(
       ({ pid, folder }) => pid !== process.pid && folder.startsWith(mark),
     );
     if (found.length === 0 || tries >= 6) return found;

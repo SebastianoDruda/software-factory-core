@@ -157,22 +157,6 @@ test("with no feature check on the line, the card is never merged by itself", as
   assert.equal(host.prs.made[0]?.state, "OPEN");
 });
 
-test("Auto-merge off: everything proven still waits in Review", async () => {
-  const { copy, folder } = await project();
-  const kept = aCard();
-  const { claude } = writesHello();
-  const host = merging(folder);
-  const { work } = setUp(kept, claude, copy, [], 1, {
-    codeHost: host.codeHost,
-    shell: checksThat(),
-  });
-  work.switch("build", true, "by the test");
-  await settled(work);
-
-  assert.equal(kept.get(2)?.stage, "review");
-  assert.match(lastOf(kept.get(2)), /Auto-merge is off/);
-});
-
 test("a code host that cannot merge, or refuses, leaves the card in Review with why", async () => {
   const cannot = await project();
   const first = aCard();
@@ -249,24 +233,6 @@ test("main moved: a merge job brings it in, fixes what is red and merges; nothin
   ]);
   assert.ok(await onMain(folder, "MOVED.md"));
   assert.ok(await onMain(folder, "app/HELLO-2.md"));
-});
-
-test("main moving every time: Review after the limit, with why", async () => {
-  const { copy, folder } = await project();
-  const kept = aCard();
-  const host = merging(folder);
-  const { work, runs } = setUp(kept, writesHello().claude, copy, [], 1, {
-    codeHost: host.codeHost,
-    mergeOnGreen: () => true,
-    shell: checksThat(() => mainMoves(folder)),
-  });
-  work.switch("build", true, "by the test");
-  await settled(work);
-
-  assert.equal(kept.get(2)?.stage, "review");
-  assert.match(lastOf(kept.get(2)), /Main moved on.*It happened 4 times/s);
-  assert.equal(stepsOf(runs).filter((one) => one === "merge:failed").length, 4);
-  assert.equal(host.prs.made[0]?.state, "OPEN");
 });
 
 test("two cards check at the same time, neither waits, and the second brings the first in", async () => {

@@ -78,7 +78,7 @@ For this scratch change, close it instead of merging, and delete the branch.
 ## What "done" means here
 
 - `npm run verify` passes: format, lint, types, unused code, copy-paste, the
-  import rules, tests with coverage, the records, the docs.
+  import rules, all tests, the records, the docs.
 - Every word is in three languages.
 - The docs say what is true now, or a commit says why none changed.
 - The change is in a pull request, with a message that says what a company

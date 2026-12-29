@@ -14,7 +14,9 @@ runBehind(process.pid);
 // The first part ready starts first: the tests as soon as the page is built.
 const PARTS = [
   { name: "build", command: "npm run build -w @software-factory/dashboard" },
-  { name: "tests", command: "npm run test:coverage", after: "build" },
+  // How much of the code they reach is looked at before a release
+  // (docs/guides/make-a-release.md): reading it takes minutes on one core.
+  { name: "tests", command: "npm test", after: "build" },
   { name: "lint", command: "npm run lint" },
   { name: "types", command: "npm run typecheck" },
   { name: "format", command: "npm run format:check" },

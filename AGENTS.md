@@ -105,11 +105,12 @@ here reach every company with its next upgrade, so they are made with care.
 
 ## Commands
 
-Run `npm install` once at root. `npm run verify:all` is for the
+Run `npm install` once. `npm run verify:all` is for the
 factory, git hooks and people without the factory; the first two take it from
 the server's `product.json`, out of an upgrade's reach.
 For a card: `npx software-factory verify --near` (lint, format, types, then near
-tests). All tests run before merge.
+tests). All tests run before merge:
+[think before writing one](docs/lessons/testing/tests-that-cost-what-they-prove.md).
 One test file, always
 `npm run test:file -- packages/core/test/some.test.ts`, never plain
 `node --test`, which never ends a file that leaves something open.
