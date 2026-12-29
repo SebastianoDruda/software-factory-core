@@ -242,6 +242,21 @@ test("folders, ports and times do not tell two failures apart", () => {
   );
 });
 
+test("two different build breaks are not the same failure", () => {
+  const broken = (why: string) =>
+    problemsOf(
+      `error during build:\n[vite:esbuild] Transform failed with 1 error:\n/a/b/page.tsx:3:6: ERROR: ${why}\n`,
+    ).map((one) => one.same);
+  assert.notDeepEqual(broken("Expected identifier"), broken("Unexpected end"));
+  // A crash after the build's warnings lists nothing of the check's own.
+  assert.deepEqual(
+    problemsOf(
+      "(!) Some chunks are large. Consider:\n- Use chunks: see the guide\n- Adjust the limit: see there\nError: The server did not answer.\n",
+    ).map((one) => one.same),
+    ["Error: The server did not answer."],
+  );
+});
+
 test("the built version's settings are only there when it is tried", () => {
   const copy = copyWithShop();
   const built = [{ id: "shop", tryBuilt: { env: { SERVE_BUILT: "1" } } }];

@@ -1,9 +1,9 @@
 // What a failed check of a built version names, so that the failure on a
 // card can be compared with the one without the card's change: the problem
 // lines it lists (`- where: what`) and its error line, else its first line
-// that says something failed. Folders, ports,
-// times and the build's file names are left out, as they differ from run to
-// run.
+// that says something failed. An error line that ends in `:` only announces
+// the error, so the lines it announces belong to it. A build's warnings,
+// folders, ports, times and the build's file names are left out.
 
 import { stripVTControlCharacters } from "node:util";
 
@@ -20,7 +20,9 @@ const LISTED = /^- \S.*?: \S/;
 const ERROR = /^\s*(?:Uncaught )?[\w.]*Error\b[^:]*:|^\s*error\b/i;
 
 export function problemsOf(output: string): Problem[] {
-  const lines = output.split("\n").map((line) => line.trimEnd());
+  const lines = withoutWarnings(
+    output.split("\n").map((line) => stripVTControlCharacters(line).trimEnd()),
+  );
   // The check's own list is the last one: a build's warnings come before it,
   // under a heading of their own.
   const heading = lines.findLastIndex(
@@ -32,12 +34,34 @@ export function problemsOf(output: string): Problem[] {
   const listed = lines.slice(heading + 1).filter((line) => LISTED.test(line));
   // An error beside the list counts too: the check may have crashed after
   // saying something that reads like a list.
-  const error = lines.find((line) => ERROR.test(line))?.trim();
+  const error = errorIn(lines);
   const said = error ? [...listed, error] : listed;
   const failing = lines.find((line) => FAILING.test(line))?.trim();
   if (said.length === 0 && failing) said.push(failing);
   const problems = new Map(said.map((line) => [steady(line), line]));
   return [...problems].map(([same, line]) => ({ line, same }));
+}
+
+// A build's warning starts with `(!)` and may go on with a list of its own.
+function withoutWarnings(lines: string[]): string[] {
+  let warning = false;
+  return lines.filter((line) => {
+    warning = line.startsWith("(!)") || (warning && line.startsWith("- "));
+    return !warning;
+  });
+}
+
+// "error during build:" reads the same for every break: what it announces
+// tells them apart.
+function errorIn(lines: string[]): string | undefined {
+  const from = lines.findIndex((line) => ERROR.test(line));
+  if (from < 0) return undefined;
+  let said = "";
+  for (const line of lines.slice(from)) {
+    said = `${said} ${line.trim()}`.trim();
+    if (line !== "" && !line.endsWith(":")) break;
+  }
+  return said;
 }
 
 const CHANGES: [RegExp, string][] = [
@@ -56,9 +80,6 @@ const CHANGES: [RegExp, string][] = [
 ];
 
 const steady = (line: string): string =>
-  CHANGES.reduce(
-    (text, [found, instead]) => text.replace(found, instead),
-    stripVTControlCharacters(line),
-  )
+  CHANGES.reduce((text, [found, instead]) => text.replace(found, instead), line)
     .replace(/\s+/g, " ")
     .trim();

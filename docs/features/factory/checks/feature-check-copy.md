@@ -73,7 +73,8 @@ the card is blamed:
 4. What fails only with the card goes back to Bolt, without the rest.
 
 "The same way" means the same problem lines (`- where: what`) and error line,
-leaving out folders, ports, times and the build's file names. Cards that need
+leaving out warnings, folders, ports, times and the build's file names. An error
+line that only announces the error is read with what follows it. Cards that need
 the same answer wait for one run. Only a failure is kept; after a pass, main is
 checked again next time. If main cannot be checked, the failure stays the
 card's.
