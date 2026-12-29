@@ -4,11 +4,13 @@
 // it.
 
 import { ChevronRight } from "lucide-react";
+import { use } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CardPanel } from "@/api/schemas/factory";
 import { Markdown } from "@/components/markdown";
 import { BrowserOnly } from "./browser-only";
+import { LineActions, OpenLinesContext, SeenLine } from "./open-lines";
 import { cn } from "@/lib/utils";
 
 import { RESULT_LOOK, SHOWN_ORDER } from "@/lib/result-look";
@@ -62,7 +64,10 @@ function Line({ line }: Readonly<{ line: Page["lines"][number] }>) {
       </span>
     </>
   );
-  if (!line.body) return <p className="flex items-start gap-2">{words}</p>;
+  const open = use(OpenLinesContext) !== null && line.result !== "works";
+  const actions = open && line.result !== "failed";
+  if (!line.body && !line.seen && !actions)
+    return <p className="flex items-start gap-2">{words}</p>;
   return (
     <details className="group grid grid-cols-1 gap-1.5">
       <summary className="flex cursor-pointer list-none items-start gap-2">
@@ -72,8 +77,12 @@ function Line({ line }: Readonly<{ line: Page["lines"][number] }>) {
           className="mt-0.5 size-4 flex-none text-muted-foreground transition-transform group-open:rotate-90"
         />
       </summary>
-      <div className="pl-6 text-muted-foreground">
-        <Markdown text={line.body} pictures />
+      <div className="grid grid-cols-1 gap-2 pl-6 text-muted-foreground">
+        {line.body && <Markdown text={line.body} pictures />}
+        {line.seen && line.result !== "untried" && (
+          <SeenLine seen={line.seen} />
+        )}
+        <LineActions line={line} />
       </div>
     </details>
   );

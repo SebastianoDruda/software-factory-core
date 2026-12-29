@@ -24,7 +24,7 @@ import type { LineTools } from "./line-tools.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { readPage } from "./page.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
-import { pageMark, reviewedIn } from "./review-note.ts";
+import { pageMark, reviewedIn, withRunResults } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
 export type MergeStepTools = ProvenTools &
@@ -133,8 +133,9 @@ export async function keptPage(
 ): Promise<string> {
   const page = await linkedPage(copy, card.number, codeHost);
   if (!page) return "";
-  const said = word?.() ?? reviewedIn(card.thread)?.word ?? null;
-  return pageMark({ page: readPage(page), word: said });
+  const found = withRunResults(readPage(page), card.thread);
+  const said = found.word ?? word?.() ?? reviewedIn(card.thread)?.word ?? null;
+  return pageMark({ page: found.page, word: said });
 }
 
 // Downloads from origin. The cards' copies share one git store, so another

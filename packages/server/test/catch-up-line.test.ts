@@ -7,7 +7,7 @@ import { catchUpFlow, orderFlow } from "@software-factory/core";
 
 import type { Message } from "../src/code-host.ts";
 import { extension as factory } from "../src/extensions/factory/index.ts";
-import { onlyCatchesUp } from "../src/extensions/factory/builder/decide.ts";
+import { onlyCatchesUp } from "../src/extensions/factory/builder/catches-up.ts";
 import {
   markComment,
   type Note,

@@ -9,6 +9,7 @@ import type {
 
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { Phones } from "../phone/phones.ts";
+import type { TaskBoards } from "../../../cards/cards-for.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { IdeasPlug } from "../../../plugs/ideas.ts";
@@ -18,6 +19,7 @@ import { runsFileIn } from "./build-runs.ts";
 import { costsFileIn, costsFor } from "./check-costs.ts";
 import type { Shell } from "./checks.ts";
 import { claimsIn } from "./job-claims.ts";
+import type { OpenCopies } from "./open-lines-copy.ts";
 import type { BuildCopy } from "./turn.ts";
 
 // One card, one owner (card-copies.ts): takes the card, or says which
@@ -31,12 +33,17 @@ export type Owning = {
 
 export type JobsOptions = {
   cards: Cards;
+  // The trackers' cards, to read a demo's board (card-column.ts); none: a
+  // session can wait for the team's cards only.
+  boards?: TaskBoards;
   // Where the code lives: branches and pull requests go there.
   codeHost: CodeHost;
   claude: Claude;
   available: Available;
   // Each card's own working copy ("card-7").
   copies: { build: (number: number) => Promise<BuildCopy> };
+  // The copies Run the checks tries a card in; none: it is refused.
+  openCopies?: OpenCopies;
   // None: every card is this factory's, and nothing is saved.
   owning?: Owning;
   shell?: Shell;

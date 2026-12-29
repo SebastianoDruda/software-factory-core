@@ -17,6 +17,10 @@ type Live = {
   step: string | null;
   session: { n: number; of: number } | null;
   since: string;
+  // How many open lines Mimic tries (Run the checks); 0: none.
+  trying: number;
+  // The job is Run the checks: its line says so, not that it builds.
+  checks: boolean;
   // Something was written for this job: signs of life carry on from it.
   written: boolean;
   timer: NodeJS.Timeout | null;
@@ -49,6 +53,8 @@ export class StatusKeeper {
       step: null,
       session: null,
       since: this.tools.now().toISOString(),
+      trying: 0,
+      checks: false,
       written: false,
       timer: null,
       writing: Promise.resolve(),
@@ -71,6 +77,28 @@ export class StatusKeeper {
     if (!live) return;
     live.session = { n, of };
     this.write(number, live);
+  }
+
+  // Run the checks was asked: the other computers see that Mimic tries it,
+  // until `tried`.
+  trying(number: number, count: number): void {
+    if (this.live.get(number)?.trying === count) return;
+    this.begin(number);
+    const live = this.live.get(number);
+    if (!live) return;
+    live.trying = count;
+    live.checks = true;
+    live.step = "Run the checks";
+    this.write(number, live);
+  }
+
+  tried(number: number): void {
+    const live = this.live.get(number);
+    if (!live?.trying) return;
+    live.trying = 0;
+    live.step = null;
+    this.write(number, live);
+    this.end(number);
   }
 
   // The job ends (finished, paused, stopped): no more signs of life.
@@ -110,6 +138,7 @@ export class StatusKeeper {
       session: live.session,
       since: live.since,
       last: at,
+      ...(live.checks ? { trying: live.trying } : {}),
     };
     live.written = true;
     this.beating(number, live);

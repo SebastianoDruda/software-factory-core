@@ -3,6 +3,7 @@
 
 import type { Hold } from "./hold.ts";
 import type { MergeQueue } from "./merge-queue.ts";
+import type { OpenLinesQueue } from "./open-lines-queue.ts";
 import type { ReviewSays } from "./review-cards.ts";
 import type { CardView } from "../../../api.ts";
 import {
@@ -87,6 +88,7 @@ export function withMarks(
     inReview: ReadonlyMap<number, ReviewSays>;
     holding: Pick<Hold, "keeps">;
     merges: Pick<MergeQueue, "of">;
+    openLines: Pick<OpenLinesQueue, "of">;
   },
 ): CardView[] {
   return cards.map((card) => ({
@@ -99,5 +101,9 @@ export function withMarks(
     verdict: marks.inReview.get(card.number)?.verdict ?? null,
     waitsForHold: marks.holding.keeps(card.number),
     merging: marks.merges.of(card.number),
+    openRun:
+      marks.openLines.of(card.number) ??
+      marks.inReview.get(card.number)?.openRun ??
+      null,
   }));
 }

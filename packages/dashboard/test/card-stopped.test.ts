@@ -235,6 +235,6 @@ test("a clashing card Mimic says needs you asks before it merges", async () => {
 test("an open line shows its bold, and a link in it is words", async () => {
   await board({});
   assert.equal(document.querySelector("li strong")?.textContent, "Try it");
-  assert.equal(document.querySelector("li a"), null);
+  assert.equal(document.querySelectorAll("li a").length, 0);
   assert.doesNotMatch(document.body.innerHTML, /\*\*/);
 });

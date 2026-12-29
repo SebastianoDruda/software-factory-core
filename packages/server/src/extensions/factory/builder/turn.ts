@@ -82,6 +82,8 @@ export type TurnOptions = {
   // With a prepared copy, the files its merge of main left clashing: the
   // turn settles them, and what it leaves clashing stops the card.
   clashes?: string[];
+  // Nothing the turn leaves is committed (Run the checks changes no code).
+  readOnly?: boolean;
   // What its session is told about the copy (copy-env.ts).
   env?: Record<string, string>;
   // How long to wait before each new try when Claude cannot be reached.
@@ -130,7 +132,7 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
   await stopLeftoversIn(copy.path, options.onActivity);
   const left = await leftClashing(copy, clashes, result.ok);
   options.beforeCommit?.();
-  const refused = await commitTurn(copy.path, card, options.onActivity);
+  const refused = await committed(options);
   if (refused && !left && isFinished(options.tools, result))
     result = await fixRefused(options, turn, refused);
   if (!result.ok) pauseOn(result.error, options.now);
@@ -146,6 +148,17 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
     ...answer,
     text: await linkedIn(options.host, copy.path, answer.text),
   };
+}
+
+// What the turn left, committed; null when the hooks took it or nothing is to
+// be committed.
+async function committed({
+  copy,
+  card,
+  onActivity,
+  readOnly,
+}: TurnOptions): Promise<string | null> {
+  return readOnly ? null : await commitTurn(copy.path, card, onActivity);
 }
 
 // A turn that tries again while Claude cannot be reached, with that wait
