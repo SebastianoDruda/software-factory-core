@@ -25,3 +25,5 @@ After, on a computer and on a phone width:
 Nothing a company has to do: only the example company changes.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsystem%22%2C%22setUp%22%3A%22%22%7D -->
