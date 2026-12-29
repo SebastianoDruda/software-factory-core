@@ -39,6 +39,8 @@ export const BUG = {
       elsewhere: "Nothing else.",
       proof: "It is still there after a reload.",
     },
+    cause: "known",
+    here: true,
   },
 };
 
@@ -77,6 +79,9 @@ type Options = {
   // What Doodle answers when it remembers, after writing.
   learns?: (run: RunOptions) => string;
   theirs?: number[];
+  // Who opened each issue, and which accounts may write.
+  authors?: Record<number, string>;
+  writers?: string[];
   // The board refuses what is written to it.
   down?: boolean;
 };
@@ -111,6 +116,10 @@ export function autoStage(options: Options = {}) {
   const runs: RunOptions[] = [];
   const cards = {
     list: () => Promise.resolve([]),
+    show: (number: number) =>
+      Promise.resolve({ author: options.authors?.[number] }),
+    mayWrite: (login: string) =>
+      Promise.resolve(options.writers?.includes(login) ?? false),
     move: (number: number, to: string) => {
       did.push(`move ${String(number)} ${to}`);
       return Promise.resolve();
