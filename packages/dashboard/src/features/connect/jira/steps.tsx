@@ -48,7 +48,7 @@ export function JiraSteps({
               className="justify-self-start"
               disabled={busy || !login.site || !login.email || !login.token}
               onClick={() =>
-                void run(async () => {
+                run(async () => {
                   setFound(
                     await post<Projects>("/api/add-ons/jira/projects", login),
                   );
@@ -132,7 +132,7 @@ function ProjectStep({
         className="justify-self-start"
         disabled={!project || busy}
         onClick={() =>
-          void run(async () => {
+          run(async () => {
             const { message } = await post<{ message: string }>(
               "/api/add-ons/jira/connect",
               { ...login, project, label, stages },

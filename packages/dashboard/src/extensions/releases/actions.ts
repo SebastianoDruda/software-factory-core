@@ -14,7 +14,7 @@ export function useAction() {
   const ask = (path: string, body: object, done?: () => void) => {
     setWorking(true);
     say(null);
-    void post(path, body)
+    return post(path, body)
       .then(
         () => {
           done?.();

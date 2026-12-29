@@ -46,7 +46,7 @@ export function PlanCard({
           <Button variant="ghost" size="sm" onClick={planning.cancel}>
             {t("testing.plan.cancel")}
           </Button>
-          <Button size="sm" disabled={busy} onClick={planning.send}>
+          <Button size="sm" busy={busy} onClick={planning.send}>
             <Send aria-hidden className="size-[15px]" />
             {plan.people.length > 1 || !first
               ? t("testing.plan.sendAll")

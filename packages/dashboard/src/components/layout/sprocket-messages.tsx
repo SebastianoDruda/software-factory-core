@@ -69,7 +69,7 @@ export function Messages({
   // What was handed to Bolt, as it goes, and how to try one again.
   handOffs?: HandOffs;
   // Why it could not answer, and how to try again.
-  stopped: { problem: string; onTryAgain: () => void } | undefined;
+  stopped: { problem: string; onTryAgain: () => unknown } | undefined;
 }>) {
   const name = useKoboldName();
   // Sprocket's latest answer that proposed personas: its cards wait.

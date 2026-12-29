@@ -21,8 +21,8 @@ export type TryIt = {
   // The tab could not be opened by the browser (a blocked pop-up).
   blocked: boolean;
   problem: string | null;
-  press: () => void;
-  stop: () => void;
+  press: () => unknown;
+  stop: () => unknown;
   touch: () => void;
 };
 
@@ -60,16 +60,18 @@ export function useTryIt(number: number, enabled: boolean): TryIt {
         return;
       }
       // Blocked: the card starts it, and offers Open it again.
-      post<TryItView>("/api/kobble/factory/try-it", { number }).then((next) => {
-        queryClient.setQueryData([path], next);
-      }, said);
-    },
-    stop: () => {
-      post("/api/kobble/factory/try-it/stop", { number }).then(
-        () => queryClient.invalidateQueries({ queryKey: [path] }),
+      return post<TryItView>("/api/kobble/factory/try-it", { number }).then(
+        (next) => {
+          queryClient.setQueryData([path], next);
+        },
         said,
       );
     },
+    stop: () =>
+      post("/api/kobble/factory/try-it/stop", { number }).then(
+        () => queryClient.invalidateQueries({ queryKey: [path] }),
+        said,
+      ),
     touch: () => {
       post("/api/kobble/factory/try-it/touch", { number }).catch(
         () => undefined,

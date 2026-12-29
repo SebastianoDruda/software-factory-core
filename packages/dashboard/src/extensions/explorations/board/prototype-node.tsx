@@ -155,7 +155,7 @@ function playOf(
 ): { acts: VersionActs; tip: Tip } {
   const acts: VersionActs = {
     can: on.open,
-    onGoBack: (commit) => void act("go-back", { key: made.key, commit }),
+    onGoBack: (commit) => act("go-back", { key: made.key, commit }),
   };
   const pick =
     on.open && on.variants.length > 1

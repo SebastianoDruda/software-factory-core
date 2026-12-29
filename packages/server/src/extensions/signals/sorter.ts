@@ -20,7 +20,7 @@ import { dismissSignals, exploreSignals } from "./actions.ts";
 import { closeTicket } from "./issue-acts.ts";
 import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
-import { type Done, finish } from "./done.ts";
+import { type Done, finish, type Handed, type Into } from "./done.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
@@ -230,7 +230,7 @@ export class Sorter {
     id: string,
     cards: () => Cards,
     alone?: { alone: boolean },
-  ): Promise<Done> {
+  ): Promise<Handed> {
     const [done] = await this.handOffAll([id], cards, alone);
     if (!done) throw new Refused(`There is no thing “${id}”.`);
     return done;
@@ -243,7 +243,7 @@ export class Sorter {
     ids: readonly string[],
     cards: () => Cards,
     alone?: { alone: boolean },
-  ): Promise<Done[]> {
+  ): Promise<Handed[]> {
     // A thing still waiting for its issue is written first.
     const unwritten = this.view().groups.some(
       (one) => ids.includes(one.id) && one.ticket?.number === null,
@@ -279,9 +279,10 @@ export class Sorter {
     );
   }
 
-  explore(id: string, ideas: IdeasPlug | null): Done {
+  // `into`: an open exploration to add it to, before the one Sieve found.
+  explore(id: string, ideas: IdeasPlug | null, into?: Into): Done {
     this.working.free(id);
-    const group = this.thing(id);
+    const group = { ...this.thing(id), ...into };
     const { exploration } = exploreSignals(
       this.records(),
       group.signals,

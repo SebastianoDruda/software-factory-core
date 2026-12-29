@@ -100,19 +100,95 @@ test(
   },
 );
 
+const notRunning = (said: string) =>
+  `Codex is there but does not run: it ended right after starting. Run \`codex --version\` in a terminal to see why, and install Codex again if it fails there too. ${said}`;
+
 test(
-  "a Codex that does not know a setting is still told to be updated",
+  "a Codex that ends at once is told as not running, not as needing an update",
   { skip },
   async () => {
-    const old = answering(
-      "codex-old",
-      `if (process.argv.includes("--strict-config")) {
-  console.error("unknown configuration field");
-  process.exit(1);
-}`,
+    const broken = program(
+      "codex-broken",
+      "#!/bin/sh\necho 'Cannot find module x' >&2\nexit 1\n",
     );
-    const [answer] = await talks({ codex: old });
-    assert.match(errorOf(answer), /update Codex.*unknown configuration field/);
+    const silent = program("codex-silent", "#!/bin/sh\nexit 3\n");
+    const [printed, ...mute] = await talks(
+      { codex: broken },
+      { codex: silent },
+      { codex: silent },
+      { codex: silent },
+    );
+    assert.equal(errorOf(printed), notRunning("It said: Cannot find module x"));
+    for (const answer of mute)
+      assert.equal(errorOf(answer), notRunning("It ended with exit code 3."));
+  },
+);
+
+const strictOnly = (
+  end: string,
+) => `if (process.argv.includes("--strict-config")) {
+  ${end}
+  process.exit(1);
+}`;
+
+test(
+  "a Codex that runs again answers, without restarting Kobble",
+  { skip },
+  async () => {
+    // Ends at once on its first two starts: the strict look and the other.
+    const starts = join(folder, "starts");
+    const repaired = answering(
+      "codex-repaired",
+      `const fs = require("node:fs");
+fs.appendFileSync(${JSON.stringify(starts)}, ".");
+if (fs.readFileSync(${JSON.stringify(starts)}, "utf8").length < 3) process.exit(1);`,
+    );
+    const [broken, next] = await talks(
+      { codex: repaired },
+      { codex: repaired },
+    );
+    assert.match(errorOf(broken), /does not run/);
+    assert.equal(next?.ok, true, errorOf(next));
+  },
+);
+
+test(
+  "only a Codex that fails in the strict mode alone is told to update",
+  { skip },
+  async () => {
+    // The second stands for one so old that it does not know the mode itself.
+    const [setting, mode] = await talks(
+      {
+        codex: answering(
+          "codex-old",
+          strictOnly('console.error("unknown configuration field");'),
+        ),
+      },
+      {
+        codex: answering(
+          "codex-older",
+          strictOnly('console.error("unexpected argument --strict-config");'),
+        ),
+      },
+    );
+    assert.match(errorOf(setting), /update Codex.*unknown configuration field/);
+    assert.match(errorOf(mode), /update Codex.*unexpected argument/);
+  },
+);
+
+test(
+  "an error Codex answers with is told in its own words",
+  { skip },
+  async () => {
+    const always = program(
+      "codex-full",
+      `#!/bin/sh
+read line
+echo '{"id":1,"error":{"message":"no room left"}}'
+`,
+    );
+    const [full] = await talks({ codex: always });
+    assert.equal(errorOf(full), "no room left");
   },
 );
 
