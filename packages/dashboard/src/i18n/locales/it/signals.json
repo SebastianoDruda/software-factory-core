@@ -285,7 +285,9 @@
     "withBolt": "Con <bolt>Bolt</bolt>",
     "wentLabel": "Errori andati da soli",
     "wentByItself": "Andato a <bolt>Bolt</bolt> da solo",
-    "went": "Andato da solo: viola ciò che è stato concordato in {{place}}"
+    "went": "Andato da solo: viola ciò che è stato concordato in {{place}}",
+    "fixBugsAbout": "Un bug va da solo a Bolt quando il piano di Doodle è chiaro.",
+    "wentPlain": "Andato da solo: il piano di Doodle è chiaro"
   },
   "plan": {
     "title": "Il piano di Doodle",
@@ -321,7 +323,14 @@
     "question": "Domanda {{number}}",
     "change": "Cambia questa risposta: {{question}}",
     "enough": "Grazie, mi basta questo",
-    "planning": "Ora lo pianifico. Poi ti aspetta in alto."
+    "planning": "Ora lo pianifico. Poi ti aspetta in alto.",
+    "waits": {
+      "outside": "Scritto da qualcuno fuori dal team",
+      "elsewhere": "Si corregge in un altro progetto",
+      "unsure": "Doodle non è sicuro della causa",
+      "unseen": "Viene dagli utenti e nessuno l’ha visto succedere",
+      "untold": "Kobble non riesce a capire chi l’ha scritto"
+    }
   },
   "ways": {
     "title": "Dove va un nuovo segnale",
@@ -339,7 +348,7 @@
     "small": {
       "ask": "È piccolo, con una risposta ovvia?",
       "then": "Doodle lo pianifica",
-      "end": "Aspetta il tuo tocco"
+      "end": "Aspetta il tuo tocco; un bug chiaro può andare a <bolt>Bolt</bolt>"
     },
     "open": {
       "ask": "Ci sono due buone risposte?",
