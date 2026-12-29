@@ -220,12 +220,11 @@ export async function earlierRun(
   const last = lastRunThatGotOn(runs, card.number);
   const tested = runs.findLast((one) => one.card === card.number)?.kept?.tested;
   const opening = (await onlyPullRequestLeft(card, left, at)) ? left : null;
-  const held = pausedAt(last, card);
-  // Paused right after Build: there is no step to go on at, only that it is
-  // built.
-  const afterBuild = held?.step === "implement" && held.outcome === "passed";
-  const stopped =
-    held && !afterBuild ? held.step : stoppedAtStep(runs, card.number);
+  const { step: stopped, afterBuild } = stoppedOrPaused(
+    last,
+    card,
+    stoppedAtStep(runs, card.number),
+  );
   const passedBefore = passedBeforeStop(runs, card.number);
   const kept = await keptBy(last, opening, stopped, at);
   if (tested) kept.tested = tested;
