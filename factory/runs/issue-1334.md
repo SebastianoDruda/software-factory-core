@@ -29,6 +29,7 @@ With Codex chosen, a chat now says what is wrong with the program instead of tel
 **Good to know**
 
 - A company has nothing to do.
-- Sprocket's chat showing nothing is #1338, marked done, but not part of this copy, so I did not try Sprocket again.
+- Sprocket's chat showing nothing is #1338, which has since been merged and is now brought into this card. I did not try Sprocket in the running product again.
+- #1338 added a test expecting Codex's raw `spawn … ENOENT` words. It now expects the new "not on this computer" words, as this card's plan asks.
 - A Codex that ends in the middle of an answer still seems to leave the chat waiting. That is another cause, now #1435 (from reading the code, not tried).
 - To try it, I pointed the demo at a made-up Codex path by changing one line of its start script, and put it back. No real AI answered anything.
