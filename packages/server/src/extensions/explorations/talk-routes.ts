@@ -26,7 +26,9 @@ export function talkRoutes(
       if (!words.trim() && !hasPictures(body))
         throw new Refused("Say something first.");
       const pictures = savedChatPictures(store(), id(body), body);
-      talks.asking.personSaid(id(body));
+      // A help under a question ("What do you mean?") asks back.
+      if ((body as { asksBack?: unknown } | null)?.asksBack !== true)
+        talks.asking.personSaid(id(body), words);
       void talks.say(
         id(body),
         words,
@@ -42,10 +44,20 @@ export function talkRoutes(
         ? asked.picked.filter((one): one is string => typeof one === "string")
         : [];
       const words = field(body, "text");
+      // What they wrote under the answers, a part of the answer.
+      const own = (body as { own?: unknown } | null)?.own;
+      const written = typeof own === "string" ? own.trim() : "";
       const change = (body as { change?: unknown } | null)?.change === true;
       if ((body as { bolt?: unknown } | null)?.bolt === true)
         talks.asking.bolt(id(body), field(body, "ask"));
-      else talks.asking.tapped(id(body), field(body, "ask"), picked, change);
+      else
+        talks.asking.tapped(
+          id(body),
+          field(body, "ask"),
+          picked,
+          change,
+          written,
+        );
       void talks.say(id(body), words);
     }),
     "POST /api/kobble/explorations/forget": button((body) => {
