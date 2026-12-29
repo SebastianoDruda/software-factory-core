@@ -87,7 +87,7 @@
     "newSignals_one": "{{count}} nuovo segnale",
     "newSignals_many": "{{count}} nuovi segnali",
     "newSignals_other": "{{count}} nuovi segnali",
-    "alreadyOn": "Già su #{{number}}. Bolt l'ha pianificato lì.",
+    "alreadyOn": "Già su #{{number}}. <bolt>Bolt</bolt> l'ha pianificato lì.",
     "notSorted": "Non ancora ordinati",
     "step": "passo {{number}}",
     "voice": {
@@ -171,7 +171,7 @@
       "away": "Messo da parte:"
     },
     "panel": {
-      "about": "Legge cosa è stato detto e ne fa gruppi di ticket. Cosa farne lo decidi tu.",
+      "about": "Legge ciò che è stato detto e ne fa gruppi con ticket. Gli errori chiari e i piccoli desideri vengono poi pianificati; il resto lo decidi tu.",
       "last": "L’ultima volta"
     },
     "ready": {
@@ -260,5 +260,92 @@
     "send": "Manda Mimic a provarla",
     "connect": "Collega l'app online",
     "back": "Indietro"
+  },
+  "auto": {
+    "label": "Che cosa si sta facendo",
+    "sorting": "Sieve sta smistando",
+    "trying": "Sieve sta provando un errore",
+    "planningFix": "Doodle sta pianificando la correzione",
+    "planningWish": "Doodle sta pianificando un desiderio",
+    "sending": "La correzione va a <bolt>Bolt</bolt>",
+    "takeBackUntil": "Puoi riprenderla finché <bolt>Bolt</bolt> non inizia",
+    "paused": "Fermo al limite dell'IA",
+    "pausedUntil": "Quello che è fatto resta. Riprende dopo le {{time}}.",
+    "waits": "Sieve ti aspetta",
+    "startsIn_one": "Sieve inizia tra {{count}} minuto, se non arriva altro",
+    "startsIn_many": "Sieve inizia tra {{count}} minuti, se non arriva altro",
+    "startsIn_other": "Sieve inizia tra {{count}} minuti, se non arriva altro",
+    "lastSorted": "Ultimo smistamento alle {{time}}",
+    "nothingSorted": "Niente di nuovo da smistare",
+    "startNow": "Inizia ora",
+    "sortAndPlan": "Smista e pianifica",
+    "fixBugs": "Correggi gli errori chiari",
+    "remember": "Doodle si ricorderà:",
+    "forget": "Dimenticalo",
+    "withBolt": "Con <bolt>Bolt</bolt>",
+    "wentLabel": "Errori andati da soli",
+    "wentByItself": "Andato a <bolt>Bolt</bolt> da solo",
+    "went": "Andato da solo: viola ciò che è stato concordato in {{place}}"
+  },
+  "plan": {
+    "title": "Il piano di Doodle",
+    "waiting": "Pianificati, aspettano te",
+    "drop": "Scarta il piano",
+    "whole": "Vedi tutto il piano",
+    "picture": "Lo schizzo di Doodle: {{about}}",
+    "part": {
+      "product": "Prodotto",
+      "tech": "Tecnica",
+      "ux": "UI/UX",
+      "wrong": "Che cosa va storto",
+      "why": "Perché",
+      "fix": "La correzione",
+      "elsewhere": "Dove altro aiuta",
+      "proof": "Come sappiamo che è corretto"
+    },
+    "whatWrong": "Che cosa non andava nel piano?",
+    "whyNot": "Perché no?",
+    "why": {
+      "tooMuch": "Troppo",
+      "tooLittle": "Troppo poco",
+      "works": "Funziona diversamente",
+      "looks": "L'aspetto è sbagliato",
+      "notNeeded": "Non serve",
+      "notNow": "Non ora"
+    },
+    "ownWords": "Oppure dillo con parole tue",
+    "yourAnswer": "La tua risposta",
+    "send": "Invia",
+    "bringBack": "Riporta il piano",
+    "questions": "Le domande di Doodle",
+    "question": "Domanda {{number}}",
+    "change": "Cambia questa risposta: {{question}}",
+    "enough": "Grazie, mi basta questo",
+    "planning": "Ora lo pianifico. Poi ti aspetta in alto."
+  },
+  "ways": {
+    "title": "Dove va un nuovo segnale",
+    "lead": "Sieve lo legge, guarda i ticket, il codice e ciò che è stato concordato, e chiede:",
+    "known": {
+      "ask": "Lo conosciamo già?",
+      "then": "Sieve lo aggiunge a quel ticket, o lo mette da parte e dice perché",
+      "end": "Niente da fare"
+    },
+    "broken": {
+      "ask": "Viola qualcosa di concordato?",
+      "then": "Sieve lo prova e lo vede succedere, Doodle pianifica la correzione",
+      "end": "Va a <bolt>Bolt</bolt>"
+    },
+    "small": {
+      "ask": "È piccolo, con una risposta ovvia?",
+      "then": "Doodle lo pianifica",
+      "end": "Aspetta il tuo tocco"
+    },
+    "open": {
+      "ask": "Ci sono due buone risposte?",
+      "then": "Sieve scrive la domanda",
+      "end": "Esplora con Doodle"
+    },
+    "unsure": "Non è chiaro? Allora prende la via più bassa, così decidi tu."
   }
 }

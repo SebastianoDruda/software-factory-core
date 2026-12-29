@@ -56,7 +56,7 @@ Taking the things out is part of Sieve's one run (`take out a signal`; how, in
 `packages/skills/sieve/docs/interviews.md`). The tool refuses words that are
 not in the text (spaces and line breaks aside). Each becomes a signal from the
 source `interview` that names the interview. **Stop** leaves an unread
-interview waiting with the rest; no second round starts by itself.
+interview waiting with the rest; a later round takes it ([by itself](sieve-by-itself.md)).
 
 A card made from an interview's signals carries Sieve's summary and says it
 is from an interview. It never carries the person's name or words, nor the

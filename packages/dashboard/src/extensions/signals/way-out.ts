@@ -13,3 +13,12 @@ export const wayOf = (group: Pick<SortGroup, "way" | "type">): Way =>
 export const wouldOf = (
   group: Pick<SortGroup, "way" | "type" | "would">,
 ): string | undefined => (wayOf(group) === "open" ? undefined : group.would);
+
+// Doodle has a plan for it, or a question before one: it waits for a person,
+// at the top.
+export const isPlanned = (group: Pick<SortGroup, "plan">): boolean =>
+  group.plan !== undefined && group.plan.state !== "dropped";
+
+// Its plan was dropped: it is an ordinary ticket, to be explored.
+export const isDropped = (group: Pick<SortGroup, "plan">): boolean =>
+  group.plan?.state === "dropped";

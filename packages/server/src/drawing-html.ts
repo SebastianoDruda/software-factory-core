@@ -8,7 +8,7 @@
 
 import { HTML_DRAWING_MAX } from "@software-factory/core";
 
-import { Refused } from "../../refused.ts";
+import { Refused } from "./refused.ts";
 
 // What can run or reach out: scripts, handlers, frames, forms, outside
 // styles and anything fetched from an address.

@@ -28,7 +28,13 @@ export function listSignals(deps: SieveDeps, all: boolean): string {
   const placed = new Set(deps.store.sorting().groups.flatMap((g) => g.signals));
   const signals = deps.store
     .all("signals")
-    .filter((one) => all || (one.status === "new" && !placed.has(one.id)));
+    .filter(
+      (one) =>
+        all ||
+        (one.status === "new" &&
+          !placed.has(one.id) &&
+          !deps.elsewhere?.has(one.id)),
+    );
   const texts = deps.store
     .all("interviews")
     .filter((one) => one.state === "reading" && one.text)

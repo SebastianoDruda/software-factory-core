@@ -1,10 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  checkHtml,
-  saysOf,
-} from "../src/extensions/explorations/drawing-html.ts";
+import { checkHtml, saysOf } from "../src/drawing-html.ts";
 
 // A spot in a sketch that says something when it is clicked (data-say): the
 // words go to Doodle as the team's message, like a tapped answer.

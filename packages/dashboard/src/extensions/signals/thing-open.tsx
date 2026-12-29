@@ -1,6 +1,7 @@
-// A ticket opened in place: its description, what Sieve would do, then one
-// button that says who does what and, quietly at the right, what is rarely
-// needed. What people said is folded under it. A ticket given to Bolt says
+// A ticket opened in place: its description and what people said, then
+// Doodle's plan in a box of its own (plan-box.tsx), or what Sieve would do and
+// one button that says who does what and, quietly at the right, what is
+// rarely needed (Dismiss stands beside the title, thing-row.tsx). A ticket given to Bolt says
 // so instead, with Take back while Bolt has not started. Without the signals
 // on this computer, the words are not there: only how many there are.
 
@@ -15,15 +16,18 @@ import { SourceIcon } from "@/components/page-bits";
 import { Button } from "@/components/ui/button";
 import { issueWords } from "@/lib/signals-view";
 
+import { BoltName } from "./bolt-name";
 import { CaughtLine } from "./caught-line";
 import { BacklogFrom, KoboldFaceOf } from "./sieve-bits";
 import { MainButton } from "./main-button";
+import { PlanBox } from "./plan-box";
+import { sendPost } from "./send-post";
 import { Would } from "./would";
 import { placeOf, voiceOf, whenOf } from "./thing-groups";
 import { TryOutResult } from "./try-out-result";
 import { tryOutButton } from "./try-out-words";
 import type { ThingActing } from "./use-thing-act";
-import { wayOf } from "./way-out";
+import { isDropped, isPlanned, wayOf } from "./way-out";
 
 // What a row needs from the list it is in.
 export type Around = {
@@ -39,12 +43,14 @@ export function ThingOpen({
   signals,
   acting,
   withBolt,
+  onSaid,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
   // The row's own (use-thing-act.ts), so one press at a time.
   acting: ThingActing;
   withBolt?: WithBolt;
+  onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
   return (
@@ -52,7 +58,8 @@ export function ThingOpen({
       <div className="text-[14px] leading-relaxed break-words">
         <Markdown text={group.detail || group.why} />
       </div>
-      <Would group={group} />
+      <Said group={group} signals={signals} />
+      {!isPlanned(group) && <Would group={group} />}
       {group.ticket?.number != null && group.ticket.url && (
         <a
           href={group.ticket.url}
@@ -65,7 +72,11 @@ export function ThingOpen({
       )}
       {group.card !== null && !withBolt && (
         <p className="m-0 text-[13px] text-muted-foreground">
-          {t("signals.sieve.alreadyOn", { number: group.card })}
+          <Trans
+            i18nKey="signals.sieve.alreadyOn"
+            values={{ number: group.card }}
+            components={{ bolt: <BoltName /> }}
+          />
         </p>
       )}
       {withBolt ? (
@@ -76,10 +87,13 @@ export function ThingOpen({
             <TryOutResult group={group} acting={acting} />
           )}
           <Proposals group={group} acting={acting} />
-          <Foot group={group} acting={acting} />
+          {isPlanned(group) ? (
+            <PlanBox group={group} acting={acting} onSaid={onSaid} />
+          ) : (
+            <Foot group={group} acting={acting} onSaid={onSaid} />
+          )}
         </>
       )}
-      <Said group={group} signals={signals} />
     </div>
   );
 }
@@ -133,10 +147,10 @@ function Said({
       </p>
     );
   return (
-    <details>
-      <summary className="cursor-pointer py-1 text-[13.5px] font-medium">
+    <section>
+      <h3 className="m-0 py-1 text-[13.5px] font-medium">
         {t("signals.sieve.said", { count: group.signals.length })}
-      </summary>
+      </h3>
       <div className="mt-1 grid gap-2">
         {signals.map((signal) => (
           <Quote
@@ -151,7 +165,7 @@ function Said({
           </p>
         )}
       </div>
-    </details>
+    </section>
   );
 }
 
@@ -201,22 +215,37 @@ function Proposals({
   ));
 }
 
-// One main button, "Explore first" beside it, and at the right end what is
-// rarely needed. On a phone the right ones stand on a line of their own.
+// One main button, "Explore first" beside it (or the dropped plan to bring
+// back), and at the right end what is rarely needed. On a phone the right ones
+// stand on a line of their own.
 function Foot({
   group,
   acting,
-}: Readonly<{ group: SortGroup; acting: ThingActing }>) {
+  onSaid,
+}: Readonly<{
+  group: SortGroup;
+  acting: ThingActing;
+  onSaid: (said: string) => void;
+}>) {
   const t = useTranslation().t;
   const { busy, doing, act } = acting;
   const tryOut = tryOutButton(group);
   return (
     <div className="flex flex-wrap items-center gap-2">
       <MainButton group={group} doing={doing} disabled={busy} act={act} />
-      {wayOf(group) !== "open" && (
+      {isDropped(group) && (
         <Button
           size="sm"
-          variant="ring"
+          variant="ghost"
+          onClick={() => sendPost("plan/restore", { group: group.id }, onSaid)}
+        >
+          {t("signals.plan.bringBack")}
+        </Button>
+      )}
+      {wayOf(group) !== "open" && !isDropped(group) && (
+        <Button
+          size="sm"
+          variant="ghost"
           disabled={busy}
           onClick={() => {
             act("explore");
@@ -245,18 +274,6 @@ function Foot({
             {t(`signals.sieve.tryOut.${tryOut.words}`)}
           </Button>
         )}
-        <Button
-          size="sm"
-          variant="ring"
-          busy={doing === "dismiss"}
-          disabled={busy}
-          onClick={() => {
-            act("dismiss");
-          }}
-        >
-          <X aria-hidden />
-          {t("signals.sieve.menu.dismiss")}
-        </Button>
       </span>
     </div>
   );

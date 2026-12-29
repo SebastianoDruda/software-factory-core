@@ -13,6 +13,8 @@
 
 - A person sees on Home what waits for them and opens it.
 - The team sorts what came into Signals and hands a ticket off to the Factory.
+- A planned ticket waits at the top of Signals, one tap from Bolt, and
+  dropping its plan or dismissing it asks why first.
 - The owner sends a card to be built and reviews what came of it.
 - A new project gets through setup to its first page.
 - A new project's empty Signals page says what it is for, and its one button

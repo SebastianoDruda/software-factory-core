@@ -5,6 +5,7 @@
 // installed, and offers the board work through its plug (`work`): the page's
 // state, Sprocket, Explorations and Signals reach it there.
 
+import { sortedElsewhere } from "./builder/sort-claims.ts";
 import { CORE_VERSION, defineExtension } from "@software-factory/core";
 
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -217,6 +218,8 @@ function workOffer(
       work.hold(why);
     },
     busy: () => work.builder()?.busy() ?? false,
+    sortedElsewhere: (issues) =>
+      sortedElsewhere(host.project, copiesFolder(host.project), issues),
     // The copy Sieve tries a bug out in: a folder of its own beside the
     // builder's, on the newest main (try-copy.ts).
     inCopy: async (use, onActivity) => {

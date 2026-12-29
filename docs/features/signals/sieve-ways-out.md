@@ -17,21 +17,21 @@ no good way it says so and suggests exploring. A ticket to explore has none.
 The line goes to the card as Sieve's suggestion, not part of the goal: Bolt
 plans the details and may choose better. Sieve writes it again when it writes
 new words or a new way. A ticket from before the line existed gets it when
-somebody presses **Go through them**.
+Sieve next goes through the signals.
 
-## A clear bug waits for a person
+## When a bug is ready
 
-Nothing leaves Signals without a person
-([decision 1025](../../decisions/1025-nothing-leaves-signals-without-a-person.md)).
-A bug is **ready** when code says so (`ready.ts`): clear, naming where it was
-agreed, on the board, no card or exploration about it, never taken back, and
-not tried with "Not seen" or being tried now. A try-out is not needed. When
-nobody has seen the bug, the card says so and Bolt looks for it first.
+A clear bug leaves by itself only where **Fix clear bugs** is on
+([by itself](sieve-by-itself.md)); else it waits for a tap. A bug is **ready**
+when code says so (`ready.ts`): clear, naming where it was agreed, on the
+board, no card or exploration about it, never taken back, and not tried with
+"Not seen" or being tried now. A try-out is not needed for a tap. When nobody
+has seen the bug, the card says so and Bolt looks for it first.
 
-Two or more ready ones are one row, "3 clear bugs, ready to fix", with one
-**Let Bolt fix all 3**. It takes the bugs it shows when pressed. Opened, it
-shows each bug, where what it breaks was agreed and its own button; a tap on a
-bug opens its ticket. The tickets stay in their groups too.
+Two or more ready ones without a plan are one row, "3 clear bugs, ready to
+fix", with one **Let Bolt fix all 3**. It takes the bugs it shows when
+pressed. Opened, it shows each bug, where what it breaks was agreed and its
+own button; a tap on a bug opens its ticket.
 
 ## Take back
 

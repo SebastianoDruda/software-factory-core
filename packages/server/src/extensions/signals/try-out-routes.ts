@@ -9,6 +9,7 @@ import { asked, field } from "../../asked.ts";
 import { FileAnswer, type Route } from "../../http.ts";
 import type { Host } from "../../plugs/extension.ts";
 import { Refused } from "../../refused.ts";
+import type { Auto } from "./auto.ts";
 import { changingOf } from "./changing.ts";
 import type { TryOuts } from "./try-out.ts";
 
@@ -21,6 +22,7 @@ const PICTURE_TYPES: Record<string, string> = {
 export function tryOutRoutes(
   host: Host,
   tries: TryOuts,
+  auto: Pick<Auto, "tryOutStopped">,
 ): Record<string, Route> {
   const changing = changingOf(host);
   const group = (body: unknown) => field(body, "group");
@@ -30,6 +32,7 @@ export function tryOutRoutes(
     })),
     "POST /api/kobble/signals/group/tryout/stop": changing((body) => {
       tries.stop(group(body));
+      auto.tryOutStopped(group(body));
       return {};
     }),
     "POST /api/kobble/signals/group/tryout/add": changing((body) => ({

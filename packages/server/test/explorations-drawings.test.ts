@@ -3,11 +3,7 @@ import { test } from "node:test";
 
 import { drawingSchema, HTML_DRAWING_MAX } from "@software-factory/core";
 
-import {
-  checkHtml,
-  labelsOf,
-  openSpots,
-} from "../src/extensions/explorations/drawing-html.ts";
+import { checkHtml, labelsOf, openSpots } from "../src/drawing-html.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Drawings: Doodle draws freely in HTML or SVG (a screen, a flow, a scene, a

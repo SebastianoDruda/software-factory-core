@@ -1,5 +1,6 @@
-// Sieve tries a bug out (card #674): only when somebody asks (Let Sieve try
-// it out), never by itself. It opens the product in a copy of its own, does
+// Sieve tries a bug out (card #674) when somebody asks (Let Sieve try it out),
+// and each clear bug while Signals sort by themselves (auto.ts). It opens the
+// product in a copy of its own, does
 // what the person did, and writes down what it found (guide try-out.md). One
 // at a time, in the
 // background, and never while the builder is at work. The result is kept on
@@ -52,6 +53,10 @@ export type TryOutOptions = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // The page's state changed.
   changed: () => void;
+  // A try-out is over, however it ended.
+  ended?: () => void;
+  // Claude's usage limit: true, and the ticket is left to be tried later.
+  limited?: (error: string) => boolean;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
   waitMs?: number;
@@ -202,13 +207,15 @@ export class TryOuts {
       if (await this.untilBuilderIsFree(id)) await this.work(id);
       if (this.stopped.has(id)) this.give(id);
     } catch (error) {
-      if (this.stopped.has(id)) this.give(id);
+      if (this.stopped.has(id) || this.options.limited?.(whyOf(error)))
+        this.give(id);
       else this.set(id, couldNot(whyOf(error), this.now()));
     } finally {
       this.at = null;
       this.before.delete(id);
       this.stopped.delete(id);
     }
+    this.options.ended?.();
   }
 
   // The try-out itself, once it is its turn.
