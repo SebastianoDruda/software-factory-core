@@ -31,6 +31,9 @@ export function useFirstCall(call: VoiceCall, id: string) {
         .catch(() => undefined);
     };
     call.start();
+    // Asked for once: a reload of this page starts no call by itself.
+    const history = window.history.state as object | null;
+    window.history.replaceState({ ...history, usr: null }, "");
     const stop = call.subscribe(() => {
       // Looked at a moment later: an effect run twice ends and starts it.
       if (!showsVoice(call.current())) setTimeout(leave);
