@@ -33,3 +33,5 @@ After Escape or Close, the keyboard is back on the project switcher, so you can 
   It passes, and fails with the fix taken out.
 
 Tried in this copy's built page on the made-up demo projects, in Chromium. The design page for dialogs now says what to do for a window opened from a list that closes with it.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
