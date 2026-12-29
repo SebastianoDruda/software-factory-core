@@ -2,36 +2,43 @@
 
 Under every question with answers to tap, Doodle's and the Expert's, the last row is now a field: **Your own idea…**. "None of these" is gone.
 
-![The row with words in it, one to pick](issue-1285-writing.png)
+I tried it with the real Doodle and Expert, in a new exploration, "Pick-up reminder". I found one fault, fixed it and checked the fix.
 
-![Several can be ticked: an answer and your own words, sent together](issue-1285-several.png)
+![Several can be ticked: an answer and your own words](issue-1285-several.png)
 
-![Answered: both stay, also after a reload](issue-1285-answered.png)
+![One to pick: your words, ready to send](issue-1285-writing.png)
 
-- [x] Several to pick: writing ticks the row, emptying it takes the tick off, one **Send** sends both in one message. With the real Doodle, one tick plus "I think there is more to it" got a reply that took up both.
-- [x] One to pick: Enter or the row's send button sends your words. Tried on the Expert's question.
-- [x] Only own words, with nothing ticked, can be sent in both kinds.
-- [x] Typing "2" in the field writes a 2 and ticks nothing. The row's own number puts the cursor in it.
-- [x] When sending fails, ticks and words stay.
-- [x] Answering in the chat's box: three answers in different words each showed **Answered** and are still kept with their questions after a reload.
+- [x] Several to pick: writing ticks the row, emptying it takes the tick off, and one **Send** sends both as one message
+  Doodle's reply took up both, the email and "2 reminders is plenty".
+- [x] One to pick: Enter sends your words, and pressing it twice sends them once
+  The row's number puts the cursor in it, and Shift+Enter makes a new line.
+  ![Answered, still so after a reload](issue-1285-answered.png)
+- [x] Typing "2" in the field writes a 2 and ticks nothing
+- [x] When sending fails, the words stay
+- [x] Answering in the chat's box shows **Answered** with your words, also after a reload
+  Tried in three ways, one in German, under Doodle's and under the Expert's question.
   ![Answered in the chat](issue-1285-chat-answered.png)
-- [x] "What do you mean by coming back?" and a change of subject left the question open.
-- [x] Drawings show their notes and no Doodle button, on the board and opened large.
-  ![A card opened large](issue-1285-large.png)
-  Before: ![The board before](issue-1285-before-board.png)
+- [x] Asking back keeps the question open
+  Both a typed "what would the list of waiting orders even be?" and the **What do you mean?** button.
+- [x] Fixed: after Stop, asking back no longer marks the question answered with the stopped words
+  If Doodle's reply to typed words failed or was stopped, the next **What do you mean?** filled those words in as the answer. It now stays open. A test covers it, and all checks passed after the fix.
+- [x] Drawings show their notes and no Doodle button, on the board and opened large
+  ![A drawing opened large](issue-1285-large.png)
+- [x] German on a narrow window, and Italian
+  Long words make the row grow.
+  ![German, narrow window](issue-1285-german.png)
+- [ ] Speaking an answer by voice
+  Not tried: there is no microphone here. Start a call on a question and say a number or your own idea.
 
-**Choices I made**
-- With several to pick, Enter in the field sends everything, like Send. Shift+Enter makes a new line.
-- The helps under a question ("What do you mean?") never fold it.
-- A question answered in the chat has no **Change**, as before.
+**Choices made while building**
+- With several to pick, Enter in the field sends everything, like Send.
+- A question answered in the chat has no **Change**.
 
-**What to watch**
-- Whether a question stays open now depends on Doodle saying so. If Doodle forgets after you ask something back in your own words, the question folds as answered with those words.
+**Worth knowing**
+- Whether a question stays open after you type depends on Doodle saying so. If Doodle forgets when you ask something back, it shows as answered.
+- Closing the chat drops what you typed in the field, as it does in the chat's box.
 - If Kobble restarts while Doodle is replying to your words, that question stays open.
-- Words typed while Doodle is busy, which cannot join its answer, may fold the open question before Doodle has replied to them.
 
-**Not tried:** Italian and German on screen, and speaking by voice.
+**For the pull request:** a question's saved answer can now hold the words, and the core's sketch settings lose `hidden`. Nobody has anything to change by hand.
 
-**Left in the demo project:** the talk in the exploration about guests' orders (X-3), with one remembered note about the delivery day. By a wrong click I also asked the Expert once about a drawing on the Board gallery.
-
-**For the pull request:** a question's saved answer can now hold the words, the core's sketch settings lose `hidden`, and nobody has anything to change by hand.
+**Left in the demo project:** the exploration "Pick-up reminder", and an earlier talk in the one about guests' orders.
