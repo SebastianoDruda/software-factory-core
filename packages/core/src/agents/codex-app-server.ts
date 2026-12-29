@@ -25,6 +25,28 @@ export type Wire = {
 // about its settings or sign-in is known.
 export class CodexOutOfReach extends Error {}
 
+export const CODEX_DOES_NOT_RUN = "Codex is there but does not run";
+
+// It ended before it answered the first message: broken, or (strictly
+// started) not knowing a setting, which codex-check.ts tells apart.
+export class CodexDoesNotRun extends CodexOutOfReach {
+  // What it printed, or how it ended.
+  readonly said: string;
+
+  constructor(printed: string, exit: number | null) {
+    const how =
+      exit === null
+        ? "without saying anything"
+        : `with exit code ${String(exit)}`;
+    const said = printed || `Codex ended ${how}.`;
+    const ended = printed ? `It said: ${printed}` : `It ended ${how}.`;
+    super(
+      `${CODEX_DOES_NOT_RUN}: it ended right after starting. Run \`codex --version\` in a terminal to see why, and install Codex again if it fails there too. ${ended}`,
+    );
+    this.said = said;
+  }
+}
+
 type Pending = {
   resolve(value: Wire): void;
   reject(error: Error): void;
@@ -40,6 +62,7 @@ export class CodexAppServer {
   private deaf: string | null = null;
   // Why nothing more comes from it, once it ended.
   private gone: Error | null = null;
+  private exit: number | null = null;
   // Why Kobble closed it; none: it stopped by itself.
   why: string | null = null;
   // The folder a turn runs in, for the log; none for a look at the models.
@@ -97,6 +120,7 @@ export class CodexAppServer {
               said || `Codex app-server exited (${code ?? "unknown"}).`,
             );
       this.gone = error;
+      this.exit = code;
       for (const pending of this.pending.values()) pending.reject(error);
       this.pending.clear();
     });
@@ -105,9 +129,9 @@ export class CodexAppServer {
   static async start(
     executable: string,
     options?: RunOptions,
-    // A check that every setting is one it knows (codex-check.ts): no
-    // conversation, so nothing in the log.
-    { strict = false } = {},
+    // A look before a conversation (codex-check.ts), so nothing in the log as
+    // one; `strict`: a setting it does not know is an error.
+    { strict = false, check = false } = {},
   ): Promise<CodexAppServer> {
     const args = argsFor(options);
     if (strict) args.splice(1, 0, "--strict-config");
@@ -115,7 +139,7 @@ export class CodexAppServer {
     const child = await spawned(executable, args, session, options?.cwd);
     runBehind(child.pid);
     const server = new CodexAppServer(child, session, options?.cwd);
-    if (options && !strict) {
+    if (options && !check) {
       server.where = whereOf(options.cwd);
       logEvent({
         what: "agent.begun",
@@ -137,8 +161,15 @@ export class CodexAppServer {
       return server;
     } catch (error) {
       server.close();
-      throw error;
+      throw server.startFailure(error);
     }
+  }
+
+  // Ended without an answer, rather than answering with an error.
+  private startFailure(error: unknown): unknown {
+    return this.gone
+      ? new CodexDoesNotRun(this.errors.trim(), this.exit)
+      : error;
   }
 
   request(method: string, params: Record<string, unknown>): Promise<Wire> {

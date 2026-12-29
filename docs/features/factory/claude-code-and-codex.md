@@ -60,12 +60,24 @@ this computer, is there but does not start, or its folder is gone
 (`codex-app-server.ts`). One that stops reading what it is sent is stopped, and
 what was asked of it fails.
 
+One that ends before it answers at all (a broken install) is told as not
+running, with what to do and what it printed, or its exit code.
+
 ## A Codex that knows other settings
 
 Codex ignores a setting it does not know. So each shape of settings is first
-tried strictly, in an empty Codex home; an unknown setting, a limit Codex
-says it leaves out, or a hook it does not list stops the run with words that
-say to update Codex (`codex-check.ts`).
+tried strictly, in an empty Codex home. A limit Codex says it leaves out, or a
+hook it does not list, stops the run with words that say to update Codex.
+
+When the strict try itself fails, the same is tried once more without the
+strict mode, to find out why; no conversation starts either way
+(`codex-check.ts`):
+
+| Without the strict mode | What is said                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| works                   | update Codex, with the reason from the strict try                       |
+| ends at once            | Codex does not run                                                      |
+| answers with an error   | that error; update Codex only if it names something Codex does not know |
 
 ## For agents
 

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
+import {
+  type Claude,
+  type ClaudeResult,
+  CODEX_DOES_NOT_RUN,
+  type RunOptions,
+} from "@software-factory/core";
 
 import { Talk } from "../src/coach/talk.ts";
 import { problemOf } from "../src/coach/talk-parts.ts";
@@ -249,6 +254,14 @@ test("why a turn failed ends with one full stop", () => {
   assert.equal(
     problemOf("The conversation was closed.", "The explorer"),
     "The explorer stopped: The conversation was closed. Try again.",
+  );
+});
+
+test("a Codex that does not run is told so, whatever words it printed", () => {
+  const broken = `${CODEX_DOES_NOT_RUN}: see why. It said: auth: spawn node ENOENT`;
+  assert.equal(
+    problemOf(broken, "Sprocket", "codex"),
+    `Sprocket stopped: ${broken}. Try again.`,
   );
 });
 
