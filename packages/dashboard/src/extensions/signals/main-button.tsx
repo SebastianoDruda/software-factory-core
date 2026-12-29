@@ -45,7 +45,7 @@ export function MainButton({
   disabled: boolean;
   // In a row of the list.
   quiet?: boolean;
-  act: (route: string) => void;
+  act: (route: string) => unknown;
 }>) {
   const { route, who, words, short } = useMainWords(group, doing);
   return (
@@ -61,9 +61,7 @@ export function MainButton({
           ? "flex-none px-2 text-muted-foreground hover:text-foreground"
           : "flex-none"
       }
-      onClick={() => {
-        act(route);
-      }}
+      onClick={() => act(route)}
     >
       <KoboldFaceOf who={who} size={18} />
       <span className={quiet ? "max-sm:sr-only" : undefined}>

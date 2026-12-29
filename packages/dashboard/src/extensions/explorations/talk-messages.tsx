@@ -46,7 +46,7 @@ export function Messages({
   refused: string | null;
   // Puts the cursor in the chat's box, to answer in their own words.
   onOwnWords: () => void;
-  onTryAgain: () => void;
+  onTryAgain: () => unknown;
 }>) {
   const { talk } = page;
   const anchor = useNewestOwnTurn(talk.messages);
@@ -251,7 +251,7 @@ function Problem({
 }: Readonly<{
   problem: string | null;
   refused: string | null;
-  onTryAgain: () => void;
+  onTryAgain: () => unknown;
 }>) {
   if (!problem)
     return (

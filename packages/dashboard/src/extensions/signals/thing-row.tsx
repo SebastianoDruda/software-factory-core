@@ -71,7 +71,7 @@ function Dismiss({
 const dragProps = (
   group: SortGroup,
   still: boolean,
-  onPlaceBefore: (ticket: string) => void,
+  onPlaceBefore: (ticket: string) => unknown,
 ) => ({
   draggable: !still,
   onDragStart: (event: DragEvent) => {

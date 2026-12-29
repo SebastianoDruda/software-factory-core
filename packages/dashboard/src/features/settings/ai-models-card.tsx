@@ -81,7 +81,7 @@ export function AIModelsCard({ group }: Readonly<{ group: GroupView }>) {
         <ProblemBox title={t("settings.form.notSaved")} text={problem} />
       )}
       <div className="flex items-center gap-3">
-        <Button onClick={() => void save()} disabled={!changed}>
+        <Button onClick={save} disabled={!changed}>
           <Check aria-hidden />
           {t("settings.form.save")}
         </Button>

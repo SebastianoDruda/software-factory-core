@@ -22,9 +22,7 @@ export function PlanButtons({
         variant="grey"
         busy={doing === "handoff"}
         disabled={busy}
-        onClick={() => {
-          act("handoff");
-        }}
+        onClick={() => act("handoff")}
       >
         <KoboldFaceOf who="builder" size={18} />
         {group.type === "bug"
@@ -35,9 +33,7 @@ export function PlanButtons({
         size="sm"
         variant="ghost"
         disabled={busy}
-        onClick={() => {
-          act("explore");
-        }}
+        onClick={() => act("explore")}
       >
         <KoboldFaceOf who="explorer" size={18} />
         {t("signals.sieve.exploreWith")}

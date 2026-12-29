@@ -72,7 +72,7 @@ export function ReasonDialog({
               variant="grey"
               onClick={() => {
                 onOpenChange(false);
-                void onReason(why);
+                return onReason(why);
               }}
             >
               {why}

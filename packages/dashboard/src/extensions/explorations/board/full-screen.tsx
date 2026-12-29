@@ -125,7 +125,7 @@ function useVersionSteps(
     busy: going || run?.making === true,
     onVersion: (commit: string) => {
       setGoing(true);
-      void act("go-back", { key: card.key, commit }).finally(() => {
+      return act("go-back", { key: card.key, commit }).finally(() => {
         setGoing(false);
       });
     },

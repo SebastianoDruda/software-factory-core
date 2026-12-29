@@ -30,12 +30,12 @@ import { isDropped, isPlanned, wayOf } from "./way-out";
 
 // What a row needs from the list it is in.
 export type Around = {
-  onPlaceBefore: (ticket: string) => void;
-  onStep: (step: -1 | 1) => void;
+  onPlaceBefore: (ticket: string) => unknown;
+  onStep: (step: -1 | 1) => unknown;
 };
 
 // A ticket Bolt has now: take back, while it is still possible.
-export type WithBolt = { takeBack: (() => void) | null };
+export type WithBolt = { takeBack: (() => unknown) | null };
 
 export function ThingOpen({
   group,
@@ -191,9 +191,7 @@ function Proposals({
         size="sm"
         variant="grey"
         disabled={busy}
-        onClick={() => {
-          answer(one.id, true);
-        }}
+        onClick={() => answer(one.id, true)}
       >
         <Check aria-hidden className="size-3.5" />
         {t("signals.sieve.yes")}
@@ -202,9 +200,7 @@ function Proposals({
         size="sm"
         variant="ring"
         disabled={busy}
-        onClick={() => {
-          answer(one.id, false);
-        }}
+        onClick={() => answer(one.id, false)}
       >
         <X aria-hidden className="size-3.5" />
         {t("signals.sieve.no")}
@@ -245,9 +241,7 @@ function Foot({
           size="sm"
           variant="ghost"
           disabled={busy}
-          onClick={() => {
-            act("explore");
-          }}
+          onClick={() => act("explore")}
         >
           <KoboldFaceOf who="explorer" size={18} />
           {t("signals.sieve.exploreFirst")}
@@ -260,9 +254,7 @@ function Foot({
             variant="ghost"
             className="text-muted-foreground"
             disabled={busy}
-            onClick={() => {
-              act(tryOut.route);
-            }}
+            onClick={() => act(tryOut.route)}
           >
             {tryOut.words === "stop" ? (
               <Square aria-hidden />

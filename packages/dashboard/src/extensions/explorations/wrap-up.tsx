@@ -48,6 +48,7 @@ export function WrapUp({
         {top && (
           <Button
             size="sm"
+            busy={top.pending === "hand-off"}
             disabled={missing !== null || top.pending !== null}
             title={missing ? missingWords(t, missing) : undefined}
             onClick={() => {

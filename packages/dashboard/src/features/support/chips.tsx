@@ -12,7 +12,7 @@ export function Chips({
   align = "end",
 }: Readonly<{
   choices: string[];
-  onPick: (choice: string) => void;
+  onPick: (choice: string) => unknown;
   align?: "start" | "end";
 }>) {
   return (
