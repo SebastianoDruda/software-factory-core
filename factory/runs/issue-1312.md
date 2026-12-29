@@ -48,3 +48,5 @@ The same card five minutes later, once the project was no longer ahead. Nothing 
 ## What stood in
 
 The demo project, its made-up board and a local git stood in for GitHub. The demo's main was given the version 0.16.17 by hand. Bolt is switched off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
