@@ -308,14 +308,17 @@ function sessionsKept(limitMs: number) {
         };
       const session = asked ? kept.get(asked) : undefined;
       if (!asked || !session) return { body, to };
-      if (method === "tools/call") session.used = ++uses;
       if (session.number !== number) {
         session.number = number;
+        // Its page went with the old server: no wait reads it until it is
+        // used again.
+        session.used = 0;
         session.id = openAgain(to, session.hello, limitMs);
         session.id.catch(() => {
           session.number = -1;
         });
       }
+      if (method === "tools/call") session.used = ++uses;
       return {
         body,
         to,

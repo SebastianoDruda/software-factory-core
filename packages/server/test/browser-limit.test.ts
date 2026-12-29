@@ -301,6 +301,8 @@ test("a restarted browser ends a wait, and the next one reads the new page", () 
     const before = browser.watch();
     await call(browser.url, agent, tool(3, "hang"));
     await assert.rejects(before(), /it was restarted/);
+    // The client says something else first: still no page to read.
+    await call(browser.url, agent, { id: 4, method: "tools/list" });
     assert.equal(await browser.watch()(), null);
     await open(browser.url, agent, "new page");
     assert.equal(await browser.watch()(), "new page");
