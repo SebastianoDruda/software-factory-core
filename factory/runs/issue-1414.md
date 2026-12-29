@@ -45,3 +45,5 @@
 
 - While the browser tab is hidden, the retries wait; they go on when it is shown again (from the code, not tried).
 - The demo's saved language is back to "As the browser".
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fthis-computer%22%2C%22setUp%22%3A%22%22%7D -->
