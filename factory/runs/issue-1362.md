@@ -52,3 +52,5 @@ Also fixed while trying: the status comment a run leaves on the card said "Build
 Two limits: the pull request's description keeps the page from the build (the new page is on the card), and pictures from such a run are not kept.
 
 The demo now has the made-up card #921. Bolt stayed switched off there.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
