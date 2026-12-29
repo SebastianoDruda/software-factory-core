@@ -78,7 +78,7 @@ export function addAskTool(server: McpServer, on: AskTool): void {
         "Check every line against the latest decisions in the chat and on the board first; fix a line that contradicts one.",
         "It shows Hand off and Change something.",
         "The first time, the Expert reads the plan first and may give you findings instead.",
-        "Only after you have walked through it as them. Refused while a question is open.",
+        "Only once Product, Tech and UI/UX are each covered and you have walked through it as them. Refused while a question is open.",
       ].join(" "),
       inputSchema: ASKED,
     },

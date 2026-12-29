@@ -144,11 +144,12 @@ test("plan is Doodle's talk in a chat, in the plan's three parts, and only a yes
   const plan = words("plan", "SKILL.md");
   assert.match(plan, /You work by Doodle's own guide/);
   assert.match(plan, /`doodle\/guide\.md`/);
+  assert.match(plan, /`doodle\/docs\/think-further\.md`/);
+  assert.match(plan, /`doodle\/docs\/remember\.md`/);
+  assert.match(plan, /`design` in `factory\/factory\.json`/);
+  assert.match(plan, /\*\*What I'll remember:\*\*/);
   assert.match(plan, /`factory\/doodle\/`/);
-  assert.match(
-    plan,
-    /\*\*what it does\*\*, \*\*what people see\*\*, \*\*behind the scenes\*\*/,
-  );
+  assert.match(plan, /\*\*Product\*\*, \*\*Tech\*\*, \*\*UI\/UX\*\*/);
   assert.match(plan, /the Expert +\| not here/);
   assert.match(plan, /make it on their yes/);
   assert.match(plan, /Only on their yes to that question/);

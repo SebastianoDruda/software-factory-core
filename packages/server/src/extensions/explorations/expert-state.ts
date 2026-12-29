@@ -125,7 +125,7 @@ export function leaveToBolt(store: KobbleStore, id: string): string[] {
     store,
     id,
     changed(planNow(store, id), {
-      part: "behind",
+      part: "tech",
       text: `${LEFT_TO_BOLT}\n\n${points}`,
     }),
     "kobold",

@@ -6,8 +6,9 @@ import { test } from "node:test";
 import { doodleFolder, skillsFolder } from "@software-factory/skills";
 
 // How a team's correction becomes a design rule: Doodle writes it into the
-// design page as people talk (card 1028), the builder writes what comes up
-// later (card 850), and the feature check reads the same pages.
+// design page once the talk has settled it (cards 1028 and 1278), the builder
+// writes what comes up later (card 850), and the feature check reads the same
+// pages.
 
 const flat = (text: string) => text.replace(/\s+/g, " ");
 const skill = (name: string) =>
@@ -15,11 +16,11 @@ const skill = (name: string) =>
 
 test("Doodle writes a correction into its design page and asks only on a clash", () => {
   const page = flat(
-    readFileSync(join(doodleFolder, "docs/in-kobble.md"), "utf8"),
+    readFileSync(join(doodleFolder, "docs/remember.md"), "utf8"),
   );
-  assert.match(page, /goes into the design page that covers it/);
-  assert.match(page, /as you talk, not into the plan/);
-  assert.match(page, /only when it clashes/);
+  assert.match(page, /how a part looks [^|]*\| that part's design page/);
+  assert.match(page, /not after every sentence/);
+  assert.match(page, /When their words go against what is written .*, ask/);
 });
 
 test("the builder writes design rules only from the team's words, and says each on the card's page", () => {

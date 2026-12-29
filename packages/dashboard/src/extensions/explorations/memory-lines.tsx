@@ -3,7 +3,8 @@
 // "Remembered: …"; pressed, it shows the whole line with its why and Forget
 // it. A folder or a file that stays on this computer is said the same way.
 // What was carried over or changed on two computers is in Doodle's panel
-// (memory-panel.tsx), not here.
+// (memory-panel.tsx), not here. With what they'll get, the lines stand
+// together as What I'll remember, each to take out.
 
 import { NotebookPen } from "lucide-react";
 import { useState } from "react";
@@ -14,6 +15,7 @@ import type { ExplorationPage } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { memoryWords, readableLine } from "./memory-words";
+import type { Remembered } from "./remembered.ts";
 
 type Note = NonNullable<
   ExplorationPage["talk"]["messages"][number]["memory"]
@@ -35,6 +37,66 @@ export function MemoryLines({
   );
 }
 
+export function WillRemember({
+  exploration,
+  notes,
+}: Readonly<{ exploration: string; notes: Remembered[] }>) {
+  const { t } = useTranslation();
+  if (notes.length === 0) return null;
+  return (
+    <div className="grid basis-full gap-1 pt-1.5">
+      <p className="text-xs font-medium text-muted-foreground">
+        {t("explore.memory.will")}
+      </p>
+      <ul aria-label={t("explore.memory.will")} className="grid gap-1">
+        {notes.map((note) => (
+          <li
+            key={`${note.path} ${note.line}`}
+            className="flex items-start justify-between gap-3 text-[13px]"
+          >
+            <span className="min-w-0 break-words">
+              {readableLine(note.line)}
+            </span>
+            <Forget exploration={exploration} note={note} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Forget({
+  exploration,
+  note,
+}: Readonly<{ exploration: string; note: Remembered }>) {
+  const { t } = useTranslation();
+  const [problem, setProblem] = useState<string | null>(null);
+  return (
+    <span className="flex-none text-xs">
+      <button
+        type="button"
+        className="font-medium text-foreground underline underline-offset-2"
+        onClick={() => {
+          post("/api/kobble/explorations/forget", {
+            id: exploration,
+            path: note.path,
+            line: note.line,
+          }).catch((error: unknown) => {
+            setProblem(messageOf(error));
+          });
+        }}
+      >
+        {t("explore.memory.forget")}
+      </button>
+      {problem && (
+        <span role="alert" className="block text-destructive">
+          {problem}
+        </span>
+      )}
+    </span>
+  );
+}
+
 const NOTE =
   "w-fit max-w-full rounded-md bg-ground px-2 py-1 text-xs text-muted-foreground";
 
@@ -44,7 +106,6 @@ function MemoryLine({
 }: Readonly<{ exploration: string; note: Note }>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
   if (note.kind === "remembered" && note.forgotten)
     return <p className={NOTE}>{t("explore.memory.forgotten")}</p>;
   const words = memoryWords(note, t);
@@ -64,26 +125,9 @@ function MemoryLine({
         </span>
       </button>
       {open && note.kind === "remembered" && (
-        <button
-          type="button"
-          className="mt-0.5 ml-5 font-medium text-foreground underline underline-offset-2"
-          onClick={() => {
-            post("/api/kobble/explorations/forget", {
-              id: exploration,
-              path: note.path,
-              line: note.line,
-            }).catch((error: unknown) => {
-              setProblem(messageOf(error));
-            });
-          }}
-        >
-          {t("explore.memory.forget")}
-        </button>
-      )}
-      {problem && (
-        <p role="alert" className="pl-5 text-destructive">
-          {problem}
-        </p>
+        <div className="mt-0.5 ml-5">
+          <Forget exploration={exploration} note={note} />
+        </div>
       )}
     </div>
   );

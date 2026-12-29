@@ -79,6 +79,7 @@
       "name": "il nome di una persona"
     },
     "remembered": "Ricordato: {{line}}",
+    "will": "Cosa mi ricorderò",
     "forget": "Dimenticalo",
     "forgotten": "Dimenticato"
   },

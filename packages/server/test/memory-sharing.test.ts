@@ -183,3 +183,36 @@ test("an empty, missing or odd file breaks nothing", async (t) => {
   assert.equal(await team.shared("factory/memory/taste/binary.md"), null);
   assert.equal(await team.shared("factory/memory/taste/huge.md"), null);
 });
+
+// Every page of the design docs counts (the pages of the parts): a computer
+// that does not count one, on an older version, never takes it away, and an
+// example address main has already does not hold a change back.
+test("the pages of the parts are shared, also with an example address main has, and are never taken away", async (t) => {
+  const team = await computers();
+  t.after(team.remove);
+  const { first, second } = team;
+  const part = "docs/ui/parts/field.md";
+  first.write(part, "# Field\n\nname@company.com\n");
+  await first.git("add", part);
+  await first.git("commit", "--quiet", "-m", "field");
+  await first.git("push", "--quiet", "origin", "main");
+  await second.git("pull", "--quiet", "origin", "main");
+  await team.share(first);
+  await team.look(second);
+
+  first.write(part, "# Field\n\nname@company.com\n\nGrey.\n");
+  await team.share(first);
+  assert.match((await team.shared(part)) ?? "", /Grey\./);
+  await team.look(second);
+  assert.match(second.read(part) ?? "", /Grey\./);
+
+  // As an older computer would push it: without the page.
+  second.write(
+    "factory/factory.json",
+    JSON.stringify({ name: "Acme", design: [] }),
+  );
+  second.write("factory/memory/taste/days.md", "# Mondays\n");
+  await team.share(second);
+  await team.look(first);
+  assert.match(first.read(part) ?? "", /Grey\./);
+});
