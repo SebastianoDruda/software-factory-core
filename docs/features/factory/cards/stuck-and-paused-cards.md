@@ -27,10 +27,12 @@ The work is saved ([working copies](../copies/build-copies.md)), and the card
 no longer counts toward **Cards at once**. A note says where it stopped, such
 as "Paused at **Build**". Then you choose:
 
-| Button            | What happens                                              |
-| ----------------- | --------------------------------------------------------- |
-| **Resume**        | Bolt carries on from the branch. A comment does the same. |
-| **Back to To do** | The card is in line again.                                |
+| Button            | What happens                                         |
+| ----------------- | ---------------------------------------------------- |
+| **Resume**        | Goes on [where it stopped](where-a-card-goes-on.md). |
+| **Back to To do** | The card is in line again.                           |
+
+A comment carries on too.
 
 ## When a card waits by itself
 

@@ -21,6 +21,7 @@ import {
 import { headOf } from "../../../push.ts";
 import type { BoardCard } from "./decide.ts";
 import { codeOf, type Kept } from "./kept.ts";
+import { RESUME_ASK } from "./holds.ts";
 import { readNote } from "./protocol.ts";
 
 // The line of that job: taking the card (it is in progress already), then
@@ -141,6 +142,45 @@ async function keptBy(
   return kept;
 }
 
+// The last step of a job the owner paused, when Resume is all they said since:
+// its run stays open (holds.ts), so it says where to go on. Anything else they
+// wrote may ask for work, which the whole line hears.
+function pausedAt(
+  last: CardRun | undefined,
+  card: Pick<BoardCard, "thread">,
+): CardRun["steps"][number] | undefined {
+  if (!last || (last.ended !== null && !last.cutOff)) return undefined;
+  const at = card.thread.findLastIndex((m) => readNote(m.body) !== null);
+  const note = card.thread[at];
+  const resumed =
+    note !== undefined &&
+    readNote(note.body) === "held" &&
+    card.thread.slice(at + 1).every((m) => m.body.trim() === RESUME_ASK);
+  return resumed ? last.steps.at(-1) : undefined;
+}
+
+// Where the run before stopped: the step, when it stopped for the owner or was
+// paused by them; right after Build there is none to go on at, only that it is
+// built.
+function stoppedOrPaused(
+  last: CardRun | undefined,
+  card: Pick<BoardCard, "thread">,
+  stopped: string | null,
+): { step: string | null; afterBuild: boolean } {
+  const held = pausedAt(last, card);
+  const afterBuild = held?.step === "implement" && held.outcome === "passed";
+  return { step: held && !afterBuild ? held.step : stopped, afterBuild };
+}
+
+// Whether the factory closed, or the owner paused, on a job whose Build had
+// finished: its run is still open, or a start of Kobble closed it as cut off.
+function cutAfterBuild(last: CardRun | undefined, kept: Kept): boolean {
+  return (
+    (last?.ended === null || last?.cutOff !== undefined) &&
+    kept.built !== undefined
+  );
+}
+
 // The step of today's line where a run that stopped carries on. A run without
 // a quick check walked an older line, with all tests before Try it (before
 // 0.16.6, which kept nothing, after it).
@@ -180,7 +220,11 @@ export async function earlierRun(
   const last = lastRunThatGotOn(runs, card.number);
   const tested = runs.findLast((one) => one.card === card.number)?.kept?.tested;
   const opening = (await onlyPullRequestLeft(card, left, at)) ? left : null;
-  const stopped = stoppedAtStep(runs, card.number);
+  const { step: stopped, afterBuild } = stoppedOrPaused(
+    last,
+    card,
+    stoppedAtStep(runs, card.number),
+  );
   const passedBefore = passedBeforeStop(runs, card.number);
   const kept = await keptBy(last, opening, stopped, at);
   if (tested) kept.tested = tested;
@@ -189,10 +233,7 @@ export async function earlierRun(
     opening,
     stoppedAt: carriesOnAt(stopped, last),
     kept,
-    // Its run is still open, or a start of Kobble closed it as cut off.
     builtBefore:
-      (last?.ended === null || last?.cutOff !== undefined) &&
-      kept.built !== undefined &&
-      unchangedSinceLastNote(card),
+      cutAfterBuild(last, kept) && (afterBuild || unchangedSinceLastNote(card)),
   };
 }

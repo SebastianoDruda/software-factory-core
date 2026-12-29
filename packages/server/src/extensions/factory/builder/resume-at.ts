@@ -5,11 +5,19 @@ import type { FlowLine } from "@software-factory/core";
 import type { earlierRun } from "./only-pull-request.ts";
 
 // Where the walk goes on: the agent's steps before it did their work already.
+// A card that stopped at a fixing step goes on at the step it fixes, which
+// runs again and hands its fixer a fresh report: the walk only knows the steps
+// of the line (walk.ts). Resolving a clash leads to the sync with main, before
+// Build, so Build runs.
 export function resumedAt(
   flow: FlowLine,
   earlier: Awaited<ReturnType<typeof earlierRun>>,
 ): string | null {
-  if (earlier.stoppedAt !== null) return earlier.stoppedAt;
+  const stopped = earlier.stoppedAt;
+  if (stopped !== null)
+    return (
+      flow.fixers.find((one) => one.id === stopped)?.fixes?.step ?? stopped
+    );
   if (!earlier.builtBefore) return null;
   const built = flow.line.findIndex((one) => one.id === "implement");
   return flow.line[built + 1]?.id ?? null;

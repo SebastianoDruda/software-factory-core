@@ -32,3 +32,5 @@
   that another computer's factory holds to this computer's factory, and what
   does it check?
 - [How a step waits](waiting.md): when does an agent's `wait_for` come back?
+- [Where a card goes on](where-a-card-goes-on.md): after a pause, a question or
+  a fault, which step of the build line does a card go on at?
