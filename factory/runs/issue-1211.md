@@ -49,3 +49,5 @@ I cut Claude off again, once during a Build and once during a Mimic session on a
 - To cut Claude off, a temporary switch in my copy pointed its `claude` at a closed address. It is removed and not committed.
 - The stand-in board stood in for GitHub. I made two small demo cards there (#921 and #922), which used a little of your Claude usage. Bolt is switched off again.
 - One thing beside this card: at a restart, Kobble could not remove #921's finished copy because of a `shop/.env` file. I wrote a card for it.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%2Fflow%22%2C%22setUp%22%3A%22%22%7D -->
