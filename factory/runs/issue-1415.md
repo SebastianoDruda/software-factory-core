@@ -42,3 +42,5 @@ Sends were refused by the real server (I left the page's key off them). Where a 
 - Doodle's plan missed one place that threw the reason away, closing a finished plan. It is covered too.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
