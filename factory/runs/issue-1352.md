@@ -31,3 +31,5 @@ There is nothing new on screen. I tried it in the demo project with real git, on
 **Good to know** (from reading the code, as the plan intends): if a card and main both changed the same settings file and the clash is solved while the merge is still open, Kobble's commit takes main's version.
 
 **Already on its own card:** #1438, preparing a card's copy removes settings files the project keeps in git. This card does not change that.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
