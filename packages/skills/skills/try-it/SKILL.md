@@ -11,6 +11,8 @@ A quick check has passed; all tests run after you, before the merge. Look at wha
 
 **Use it like a person would** (`docs/like-a-person.md`). When there is nothing to see, read the change and its tests instead. You decide what to try and how deep: a changed word needs one look, a new way of working needs more.
 
+**Does it look right?** Take a close-up of each part that changed, and put it beside the same kind of part elsewhere in the product. Same sizes, gaps, colours and lines? Does everything in a row sit on one middle line? Correct what is off, even when everything works.
+
 Of what must always work (the list in the product's `BLUEPRINT.md`), try the journeys the card touches, not all of them.
 
 Where the product's built version is checked before you look (`tryBuilt` in

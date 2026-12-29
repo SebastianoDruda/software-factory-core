@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { claimFile } from "./job-claims.ts";
 
 // The tests keep theirs in a folder of their own (KOBBLE_MAIN_CHECKS).
-const folderOf = () =>
+export const mainChecksFolder = () =>
   process.env.KOBBLE_MAIN_CHECKS ?? join(tmpdir(), "kobble-main-checks");
 const POLL_MS = 1_000;
 const SLUG = 80;
@@ -47,7 +47,7 @@ export async function mainResultOf(
   make: () => Promise<MainResult>,
   wait: Wait = {},
 ): Promise<MainResult> {
-  const folder = wait.folder ?? folderOf();
+  const folder = wait.folder ?? mainChecksFolder();
   const stem = join(folder, `${commit}-${slug(check)}`);
   await mkdir(folder, { recursive: true });
   let waited = false;

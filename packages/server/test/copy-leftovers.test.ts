@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -9,6 +15,7 @@ import {
   programsIn,
   stopLeftovers,
 } from "../src/extensions/factory/builder/leftovers.ts";
+import { stepTemp } from "../src/extensions/factory/builder/step-temp.ts";
 import { alive, until } from "./waiting.ts";
 
 // What a turn left running in its copy is stopped by the factory; another
@@ -80,6 +87,28 @@ test(
       left.kill("SIGKILL");
       demo.kill("SIGKILL");
       neighbour.kill("SIGKILL");
+    }
+  },
+);
+
+test(
+  "what still runs in a step's temporary folder is stopped before it goes",
+  { skip: process.platform === "win32" },
+  async () => {
+    const temp = await stepTemp(
+      join(mkdtempSync(join(tmpdir(), "c-")), "card-7"),
+    );
+    const child = spawn(
+      process.execPath,
+      ["-e", "setTimeout(() => {}, 60_000)"],
+      { cwd: temp.folder, stdio: "ignore", detached: true },
+    );
+    try {
+      await temp.end();
+      await until(() => !alive(child.pid ?? 0));
+      assert.equal(existsSync(temp.folder), false);
+    } finally {
+      child.kill("SIGKILL");
     }
   },
 );
