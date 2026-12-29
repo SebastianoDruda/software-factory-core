@@ -44,3 +44,12 @@ In a demo copy of Kobble, built as in a release. Refusals were stood in for in t
 This card is a bug.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fthis-computer%22%2C%22setUp%22%3A%22Settings%2C%20This%20computer%2C%20with%20%5C%22As%20the%20browser%5C%22%20chosen%20under%20Language%22%7D -->
+
+<!-- software-factory:untried dashboard,server -->
+## Changed, but not tried running
+
+The card changes these, and they were never started while it was tried:
+
+- Kobble's page
+- Kobble's server
+<!-- /software-factory:untried -->
