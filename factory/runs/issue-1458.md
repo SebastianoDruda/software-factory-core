@@ -1,37 +1,39 @@
 # #1458 A wait now reads the agent's own page
 
-**What is different:** `wait_for` picks one browser connection when it starts, the one that last used a browser tool, and keeps it until it ends. A connection that has ended is forgotten. If that page is lost, the wait ends and says why.
+**What is different:** `wait_for` picks one browser connection when it starts, the one that last used a browser tool, and keeps it until it ends. If that page is lost, the wait ends and says why. There is nothing new on screen.
 
-## Made to happen first
+## Before and after, with a real agent
 
-Before any change, with the real Playwright browser and the real `wait_for` tool from this copy. A script acted as the agent and opened, used and ended a second connection during a wait.
+A real Claude Code agent (Haiku) opened a page and called the real `wait_for`, in the real browser. While it waited, a script opened a second connection, went to another page and closed it. I ran this on main's code and on this card's.
 
-- **Waiting for words:** ended with "the browser says: it answered 404: Session not found". The agent's page was open and showed the words.
-- **Waiting for words to go:** said "It happened after 3 s", reading the other page. The agent's page still showed the words.
+| The wait was for | main | this card |
+| --- | --- | --- |
+| words to appear | "404: Session not found", showing the **other** page | found them after 7 s, on the agent's page |
+| words to go | "It happened after 2 s", although they had **not** gone | waited until they went, 7 s |
 
-After the fix, the same script ends both waits with the agent's own page. It ran the copy's code directly, not through a card built in the demo project.
+So the fault is real and this fixes it. I ran the tools directly, not through a whole card built in the demo project.
 
-## How many connections each program opens
+## One thing I fixed
 
-One each, so neither causes this today in a session like this: open a page, wait, click, take a snapshot.
-
-- Claude Code 2.1.358 (Haiku): 1
-- Codex 0.180.0 (gpt-6.2-sol): 1
-
-Subagents inside a session were not counted. The earlier card with the same message is **not explained** by this.
+After Kobble restarted a stuck browser, a wait started before the agent opened its page again read a blank page. A wait for words to go would then have said it happened. Main did this too. It now says "No page is open: open it first, then wait". I saw that with the real browser, and added it to a test.
 
 ## Checks
 
 - [x] A wait keeps the agent's page while a second connection uses the browser and closes
-- [x] A connection that only opens is never read
 - [x] A closed connection is not picked again
-- [x] When the agent's own connection ends, the wait says so and does not switch
-- [x] After a browser restart, the old wait ends and the next one reads the new page
-    The five tests above fail on the old code and pass now.
-- [x] With real Claude Code and Codex, a wait finds the words on their page after the fix
-- [x] Lint, types and the near tests pass
+    After the only other connection ended, the next wait did not read its page.
+- [x] When the agent's own connection ends during a wait, the wait says so and does not switch
+    Real browser: "the page can no longer be read: the browser says: the connection to it has ended".
+- [x] After a browser restart, the old wait ends, and the next one reads the new page
+    Real browser, with a call left hanging for the 2 minutes until Kobble restarted it.
+- [x] With no page open, a wait says to open one first
+- [x] A connection that only opens is never read
+    Seen in its test, which passes.
+- [x] Claude Code and Codex each open one browser connection per session
+    I counted again: Claude Code 2.1.358 (Haiku) 1, Codex (gpt-6.2-sol) 1. Subagents were not counted. So neither causes this in a simple session, and the earlier card with the same message is **not explained** by this.
 
-## What is left as a limit
+## A limit that stays, as planned
 
-- A second connection that uses the browser just before a wait begins, and stays open, is the one read. The check did not show this in real work.
-- As in the plan, nothing for a company to do.
+If a second connection uses the browser just before a wait begins and stays open, the wait reads that one. In the runs above neither program opened a second connection.
+
+Nothing for a company to do.
