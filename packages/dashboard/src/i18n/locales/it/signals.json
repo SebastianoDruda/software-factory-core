@@ -281,6 +281,7 @@
     "sorting": "Sieve sta smistando",
     "trying": "Sieve sta provando un errore",
     "waiting_one": "{{count}} errore aspetta che <bolt>Bolt</bolt> sia libero",
+    "waiting_many": "{{count}} errori aspettano che <bolt>Bolt</bolt> sia libero",
     "waiting_other": "{{count}} errori aspettano che <bolt>Bolt</bolt> sia libero",
     "planningFix": "Doodle sta pianificando la correzione",
     "planningWish": "Doodle sta pianificando un desiderio",
