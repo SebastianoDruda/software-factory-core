@@ -10,8 +10,8 @@ reached the builder as its labels, and nothing asked.
 
 ## At hand-off
 
-The card is the plan's text (What it does, What people see, What happens
-behind the scenes, ending with the same, exact, for Bolt:
+The card is the plan's text (Product, Tech and UI/UX, ending with the same,
+exact, for Bolt:
 [the plan](explorations.md#the-plan)). A picture in it that points at a card
 is drawn from that card and fixed as it is sent. The Expert has read the plan
 before that, and what nobody settled stands in it as left to Bolt

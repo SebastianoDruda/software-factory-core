@@ -22,6 +22,8 @@ import type { Ask } from "./ask-words";
 import { ExpertHead } from "./expert/expert-head";
 import type { Looking } from "./expert/expert-looking";
 import { FoldedLine } from "./folded-line";
+import { WillRemember } from "./memory-lines";
+import type { Remembered } from "./remembered.ts";
 import { useHeardInCall } from "./talk-call";
 import { useAnswer } from "./use-answer";
 
@@ -31,6 +33,7 @@ export function AskWidget({
   working = false,
   looking = null,
   last = false,
+  remembered = [],
   onOwnWords,
 }: Readonly<{
   id: string;
@@ -41,6 +44,8 @@ export function AskWidget({
   looking?: Looking | null;
   // The last question asked: its answer may still be changed.
   last?: boolean;
+  // What the talk wrote down, listed with what they'll get.
+  remembered?: Remembered[];
   onOwnWords: () => void;
 }>) {
   // Answered in the sketch: there is nothing to tap here.
@@ -59,7 +64,14 @@ export function AskWidget({
     );
   if (ask.answered) return <Folded ask={ask} />;
   if (ask.kind === "ready")
-    return <ReadyAsk id={id} ask={ask} onOwnWords={onOwnWords} />;
+    return (
+      <ReadyAsk
+        id={id}
+        ask={ask}
+        remembered={remembered}
+        onOwnWords={onOwnWords}
+      />
+    );
   // Older chats: a statement to confirm, or a result with picks, nobody
   // answers any more.
   return null;
@@ -72,10 +84,12 @@ export function AskWidget({
 function ReadyAsk({
   id,
   ask,
+  remembered,
   onOwnWords,
 }: Readonly<{
   id: string;
   ask: Extract<Ask, { kind: "ready" }>;
+  remembered: Remembered[];
   onOwnWords: () => void;
 }>) {
   const t = useTranslation().t;
@@ -89,6 +103,7 @@ function ReadyAsk({
         title={<ResultLines lines={ask.lines} />}
       />
       {ask.read && <ReadByExpert left={ask.read.left} />}
+      <WillRemember exploration={id} notes={remembered} />
       <ConfirmationActions>
         <ConfirmationAction
           kind="send"

@@ -5,6 +5,8 @@
 // root: pages, and style files whose CSS variables are the product's design
 // tokens). When none are named, the usual places are looked in: pages of
 // docs/ called design*, and pages in a ui/, brand/ or design/ folder there.
+// A named page brings the other pages of its folder along (the pages of the
+// parts), so naming the index is enough.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -47,6 +49,40 @@ function depth(path: string): number {
 // What a factory's settings say about its design pages.
 export type DesignSettings = { design?: string[] };
 
+// The Markdown pages in the folder a named page stands in: a design folder
+// (ui/, brand/ or design/, and what is under it), or any other folder of its
+// own in docs/. A page that stands in docs/ itself or in one of its general
+// parts counts alone, so its neighbours about other things are not taken.
+const GENERAL = new Set([
+  "built",
+  "features",
+  "guides",
+  "decisions",
+  "lessons",
+]);
+
+function folderOf(page: string): string | null {
+  const parts = page.split("/").slice(0, -1);
+  const design = parts.findIndex((part) => FOLDERS.has(part));
+  if (design >= 0) return parts.slice(0, design + 1).join("/");
+  const [docs, part] = parts;
+  return docs === "docs" && part && !GENERAL.has(part) ? parts.join("/") : null;
+}
+
+// The named pages, each followed by the others of its folder.
+function withNeighbours(project: string, listed: string[]): string[] {
+  const all = listed.flatMap((path) => {
+    const folder = isStyle(path) ? null : folderOf(path);
+    return folder && existsSync(join(project, folder))
+      ? [
+          path,
+          ...pagesIn(project, folder, true).sort((a, b) => a.localeCompare(b)),
+        ]
+      : [path];
+  });
+  return [...new Set(all)];
+}
+
 // The pages Doodle reads and the tokens a drawing borrows: the pages the
 // settings name (those that are there), else the usual places' (an empty
 // list is the team's word that the product has none; a list whose pages
@@ -62,7 +98,7 @@ export function designOf(
       ? named
       : findDesignPages(project);
   return {
-    pages: listed.filter((path) => !isStyle(path)),
+    pages: withNeighbours(project, listed).filter((path) => !isStyle(path)),
     tokens: designTokens(project, listed),
   };
 }

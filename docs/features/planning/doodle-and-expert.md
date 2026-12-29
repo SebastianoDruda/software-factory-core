@@ -10,8 +10,15 @@ Doodle and the Expert are each a few readable files (`packages/skills/doodle/`,
 `packages/skills/expert/`): how it works (`SKILL.md`), its tools, its pages and
 example cards. A project's own in `factory/doodle/` or `factory/expert/` wins,
 file by file, and an upgrade never touches it. `docs/our-way.md` in each is
-where a team says how it wants things ("Start with what happens behind the
-scenes.", "No Expert before I ask."), or tells Doodle.
+where a team says how it wants things ("Start with Tech.", "No Expert before I
+ask."), or tells Doodle.
+
+Two pages of `docs/` always hold. `think-further.md`: two or three really
+different ways, ideas of its own, one at a time, and Product, Tech and UI/UX all
+covered before the hand-off is offered; small changes stay small.
+`remember.md`: where what is decided in a talk is kept
+([the shared memory](../everywhere/shared-memory.md)). The `plan` skill works
+from the same files, so a talk in a chat goes the same way.
 
 Doodle's instructions hold `SKILL.md`, `tools.md` and the pages of `docs/`
 whole. An example card in `cards/`, a team's own too, is only named there,
