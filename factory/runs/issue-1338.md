@@ -43,3 +43,5 @@ I used the built page and the real Claude. To make it fail, I gave Sprocket a mo
 - Try again is gone after Kobble restarts, like the reason itself.
 - With the setup chat open, the line shows twice: once on the step and once in the chat.
 - I used the real AI a few times in the demo and the throwaway project, then cleared the chat and put Sprocket's model back.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fhome%22%2C%22setUp%22%3A%22%22%7D -->
