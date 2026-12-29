@@ -2,7 +2,7 @@
 // session ended (step-tools.ts). Only the word and a question are read.
 
 import { pageText } from "./page-file.ts";
-import { finishBlock } from "./finish-mark.ts";
+import { finishBlock } from "../../../cards/finish-mark.ts";
 import type { Answer } from "./line-tools.ts";
 import { askMark } from "./protocol.ts";
 import type { Ended } from "./step-tools.ts";

@@ -27,6 +27,8 @@ flowchart TD
 - The card's branch is open by hand in a folder that is not the factory's, also
   when it was opened after Bolt took the card.
 - Its [plan still leaves a decision to you](ready-cards.md).
+- [Only Kobble can fix it](ready-cards.md#when-it-is-kobbles): held before Bolt
+  takes it.
 
 Something that only waits (a full disk, no internet, the AI's limit) is a
 [pause](stuck-and-paused-cards.md), and the card stays in Building. What Bolt
@@ -37,12 +39,13 @@ did so far is saved ([working copies](../copies/build-copies.md)).
 The bar is there only while a card waits. It says how many wait for you, with
 one tile each: its kind, how long it has waited and its title.
 
-| Kind                    | When                                         |
-| ----------------------- | -------------------------------------------- |
-| Your decision (blue)    | there is something for you to decide         |
-| Needs something (amber) | a key, a login, an access, or a held branch  |
-| Could not finish (red)  | it cannot be done, or failed again and again |
-| Out of sessions (grey)  | Bolt used its five sessions                  |
+| Kind                     | When                                         |
+| ------------------------ | -------------------------------------------- |
+| Your decision (blue)     | there is something for you to decide         |
+| Needs something (amber)  | a key, a login, an access, or a held branch  |
+| Could not finish (red)   | it cannot be done, or failed again and again |
+| Out of sessions (grey)   | Bolt used its five sessions                  |
+| Kobble's to fix (violet) | only Kobble can fix it                       |
 
 A stuck card still in Building or Review is listed too, when Bolt's last word
 on it is a stop.
@@ -62,8 +65,8 @@ A small popup shows the question, why in a sentence or two, and the rest behind
 - **A ready answer:** a tap sends it. The pick of whoever asked is first, marked
   **Suggested**.
 - **Your own words:** write them and press **Send answer**.
-- **Let it try again:** for a card out of sessions, or one that could not
-  finish and offers no answer.
+- **Let it try again:** for a card out of sessions, one that could not
+  finish and offers no answer, or one held as Kobble's.
 - **Ask Sprocket:** opens a conversation with Sprocket about the card.
   Once you agree on the words, Sprocket sends your answer.
 - **Close card:** choose **Already done** or **Not needed**. The card is closed

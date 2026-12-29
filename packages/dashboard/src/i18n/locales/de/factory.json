@@ -179,7 +179,8 @@
     "held": "Pausiert",
     "tried": "Du hast es ausprobiert: es funktioniert",
     "halted": "Nicht zusammengeführt",
-    "mending": "Rot beim Zusammenführen"
+    "mending": "Rot beim Zusammenführen",
+    "kobbles": "Zurückgehalten: Sache von Kobble"
   },
   "change": {
     "title": "Eine Änderung erbitten",

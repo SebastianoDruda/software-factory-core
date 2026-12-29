@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { answerOf } from "../src/extensions/factory/builder/answer.ts";
 import { readQuestion } from "../src/extensions/factory/builder/ask.ts";
-import { readFinish } from "../src/extensions/factory/builder/finish-mark.ts";
+import { readFinish } from "../src/cards/finish-mark.ts";
 import { reportFactoryProblem } from "../src/extensions/factory/builder/problem-signal.ts";
 import type { ReportInput } from "../src/feedback/report.ts";
 import type { NewSignal } from "../src/plugs/signals.ts";

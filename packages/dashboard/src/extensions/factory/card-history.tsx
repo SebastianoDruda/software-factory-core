@@ -64,6 +64,7 @@ const ICONS: Record<string, LucideIcon> = {
   "did-it-work": CircleHelp,
   "by-hand": UserRound,
   "nothing-to-change": CircleCheck,
+  kobbles: Wrench,
   tried: CircleCheck,
   part: CircleHelp,
   halted: CirclePause,

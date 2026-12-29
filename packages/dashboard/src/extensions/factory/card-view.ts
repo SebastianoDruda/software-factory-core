@@ -94,6 +94,7 @@ type NoteKey =
   | "part"
   | "halted"
   | "mending"
+  | "kobbles"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   question: "question",
@@ -119,6 +120,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   part: "part",
   halted: "halted",
   mending: "mending",
+  kobbles: "kobbles",
 };
 
 type StatusKey =

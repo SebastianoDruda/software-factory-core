@@ -360,3 +360,31 @@ test("a run that throws ends the turn: it never stays working", async () => {
   assert.equal(talk.working, false);
   assert.match(talk.problem ?? "", /The memory could not be read/);
 });
+
+test("a refused plan write, app run, kept idea or hand-off leaves no step, and the earlier one that worked stays", async () => {
+  const held = reporting();
+  const talk = new Talk({
+    claude: held.claude,
+    cwd: "/p",
+    onChange: () => {},
+  });
+  talk.keepSteps();
+  const turn = talk.answer("Plan it", undefined, RIGHTS);
+  held.report("Using write plan (setup): Ready times");
+  // The same again, refused: the first one worked and stays.
+  held.report("Using write plan (setup): Ready times");
+  held.report("A tool failed: the text to replace is not there");
+  for (const tool of ["write plan", "run app", "park", "send"]) {
+    held.report(`Using ${tool} (setup): Refused`);
+    held.report("A tool failed: refused");
+  }
+  // A second failure takes nothing more out.
+  held.report("A tool failed: no such thing");
+  held.write("Done.");
+  held.end({ ok: true, text: "Done." });
+  await turn;
+  assert.equal(
+    talk.messages.at(-1)?.text,
+    "<!-- step: write_plan | Ready times -->\n\nDone.",
+  );
+});

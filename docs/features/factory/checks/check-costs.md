@@ -64,3 +64,4 @@ only when the check became lighter and heavy again, or heavier still.
 - Tests: `packages/server/test/check-costs.test.ts`, `program-costs.test.ts`.
 
 The checks it is part of: [All tests](factory-checks.md).
+A time gain on a card is measured with [`software-factory time`](speed-promise.md).

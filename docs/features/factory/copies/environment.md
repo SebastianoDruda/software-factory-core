@@ -67,6 +67,8 @@ inside it.
   board on this computer.
 - **The demo server's project** also has the factory's skills and guides, so a
   card built there can reach Review.
+- **In the demo, `npx software-factory` is the code of the checkout that made
+  it**, also in its card and prototype copies, never a release.
 - **`checkEnvironment(demo)`** fails when a demo file copies one of the
   starter's (but the theme, blueprint and world), the theme lacks a token of the
   kit's, the records do not hold, a column has no card or the prototype setup is

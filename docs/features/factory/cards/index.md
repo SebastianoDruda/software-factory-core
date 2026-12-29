@@ -18,7 +18,8 @@
 - [A card's steps, live](live-steps.md): how does a running card's line reach
   the page, and why does nothing else on the page draw again?
 - [Ready cards](ready-cards.md): when does a card go to Ready, and what happens
-  to a plan that still leaves a decision to the owner?
+  to a plan that still leaves a decision to the owner, or that only Kobble can
+  fix?
 - [Planned cards](planned-cards.md): what is a Planned card, who makes one, and
   how does Bolt come to build it?
 - [The order of To do](to-do-order.md): which card does Bolt take next, and how
