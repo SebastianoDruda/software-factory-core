@@ -7,8 +7,8 @@
 - **A guessed wait is mostly lost time.** Waits for words that could no longer
   come, and fixed pauses, took hours in a week of sessions. The factory's
   `wait_for` now ends once the page and the apps' lines have been still for 90
-  seconds. Tried with Doodle: while answering, the page was still for 14
-  seconds at most. A page or log that changes on its own in another
+  seconds. Tried with Doodle: while answering, the page was still for up to 34
+  seconds. A page or log that changes on its own in another
   way than a clock or a time passed (a poll that writes a line each time)
   waits the full time ([card 1302](../../../factory/runs/issue-1302.md)).
 - **A waiting round that ends with nothing looks like a failure.** Agents wait
