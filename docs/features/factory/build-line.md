@@ -122,7 +122,8 @@ shared memory are not code, so changing them calls for no new tests.
 Going back to the check is a normal step, not a failure. After three times the
 card waits for you. A card says "every check passes" only when checks ran on it.
 
-**Merge** and **Resolve** never make Mimic try the card again. After a restart,
+**Merge** and **Resolve** never make Mimic try the card again. Only you do, with
+[Run the checks](checks/run-the-checks.md), for the lines still open. After a restart,
 a finished Build is not run again.
 
 ## For agents

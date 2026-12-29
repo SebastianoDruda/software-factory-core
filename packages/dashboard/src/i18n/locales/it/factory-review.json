@@ -24,5 +24,41 @@
     "untried": "Non provato",
     "works": "Funziona"
   },
-  "page": "La pagina di Mimic"
+  "page": "La pagina di Mimic",
+  "open": {
+    "run": "Esegui le verifiche",
+    "stop": "Ferma",
+    "runningMac_one": "Mimic sta provando {{count}} cosa su questo Mac",
+    "runningMac_many": "Mimic sta provando {{count}} cose su questo Mac",
+    "runningMac_other": "Mimic sta provando {{count}} cose su questo Mac",
+    "running_one": "Mimic sta provando {{count}} cosa su questo computer",
+    "running_many": "Mimic sta provando {{count}} cose su questo computer",
+    "running_other": "Mimic sta provando {{count}} cose su questo computer",
+    "runningThere_one": "Mimic sta provando {{count}} cosa su {{computer}}",
+    "runningThere_many": "Mimic sta provando {{count}} cose su {{computer}}",
+    "runningThere_other": "Mimic sta provando {{count}} cose su {{computer}}",
+    "waiting_one": "Aspetta un posto libero, poi Mimic prova {{count}} cosa",
+    "waiting_many": "Aspetta un posto libero, poi Mimic prova {{count}} cose",
+    "waiting_other": "Aspetta un posto libero, poi Mimic prova {{count}} cose",
+    "blocked": "«Unisci» e «Chiedi una modifica» aspettano che Mimic finisca.",
+    "needs": {
+      "mac": "Serve un Mac",
+      "windows": "Serve un computer Windows",
+      "linux": "Serve un computer Linux"
+    },
+    "runLine": "Esegui questa verifica",
+    "person": "Solo tu puoi provarlo.",
+    "works": "Funziona",
+    "failed": "Non funziona",
+    "seen": {
+      "mac": "Provato su questo Mac",
+      "here": "Provato su questo computer",
+      "there": "Provato su {{computer}}",
+      "ownerMac": "Provato dal proprietario su questo Mac",
+      "ownerHere": "Provato dal proprietario su questo computer",
+      "ownerThere": "Provato dal proprietario su {{computer}}",
+      "commit": "al commit {{commit}}",
+      "changed": "al commit {{commit}}; da allora il codice è cambiato"
+    }
+  }
 }

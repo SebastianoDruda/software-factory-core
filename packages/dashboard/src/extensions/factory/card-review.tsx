@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { openLines, RESULT_LOOK } from "@/lib/result-look";
 
+import { TryingLine } from "./open-lines";
 import { useMerge } from "./use-merge";
 import { askBeforeMerge, type Ask } from "./verdict-sign";
 
@@ -26,7 +27,8 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
     merges &&
     card.pullRequestState === "open" &&
     !card.conflict &&
-    !card.merging;
+    !card.merging &&
+    !card.openRun;
   return (
     <>
       {card.verdict?.say && (
@@ -51,6 +53,7 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
           })}
         </ul>
       )}
+      {card.openRun && <TryingLine run={card.openRun} kind={null} />}
       {canMerge && (
         <SmallMerge
           number={card.number}

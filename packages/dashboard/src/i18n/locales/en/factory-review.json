@@ -20,5 +20,37 @@
     "untried": "Not tried",
     "works": "Works"
   },
-  "page": "Mimic’s page"
+  "page": "Mimic’s page",
+  "open": {
+    "run": "Run the checks",
+    "stop": "Stop",
+    "runningMac_one": "Mimic is trying {{count}} thing on this Mac",
+    "runningMac_other": "Mimic is trying {{count}} things on this Mac",
+    "running_one": "Mimic is trying {{count}} thing on this computer",
+    "running_other": "Mimic is trying {{count}} things on this computer",
+    "runningThere_one": "Mimic is trying {{count}} thing on {{computer}}",
+    "runningThere_other": "Mimic is trying {{count}} things on {{computer}}",
+    "waiting_one": "Waits for a free place, then Mimic tries {{count}} thing",
+    "waiting_other": "Waits for a free place, then Mimic tries {{count}} things",
+    "blocked": "Merge and Ask for a change wait until Mimic is done.",
+    "needs": {
+      "mac": "Needs a Mac",
+      "windows": "Needs a Windows computer",
+      "linux": "Needs a Linux computer"
+    },
+    "runLine": "Run this check",
+    "person": "Only you can try this.",
+    "works": "Works",
+    "failed": "Doesn’t work",
+    "seen": {
+      "mac": "Tried on this Mac",
+      "here": "Tried on this computer",
+      "there": "Tried on {{computer}}",
+      "ownerMac": "Tried by the owner on this Mac",
+      "ownerHere": "Tried by the owner on this computer",
+      "ownerThere": "Tried by the owner on {{computer}}",
+      "commit": "at {{commit}}",
+      "changed": "at {{commit}}; the code has changed since"
+    }
+  }
 }

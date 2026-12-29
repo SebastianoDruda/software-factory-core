@@ -25,8 +25,10 @@ import { ownerWords } from "./answered.ts";
 import { type BoardWorkOptions, EVERY_MS } from "./board-work-options.ts";
 import { logHold, logLeftOff, logSwitch } from "./board-log.ts";
 import { Hold } from "./hold.ts";
-import { mergeQueueFor } from "./merge-wiring.ts";
 import type { MergeQueue } from "./merge-queue.ts";
+import { runJob } from "./run-job.ts";
+import { sideQueues } from "./side-queues.ts";
+import type { OpenLinesQueue } from "./open-lines-queue.ts";
 import {
   askingIfItWorked,
   cardViewsOf,
@@ -39,8 +41,6 @@ import { JustPlaced } from "./just-placed.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
 import {
-  addStep,
-  startJob,
   hasPlace,
   coachViewOf,
   type Running,
@@ -49,7 +49,7 @@ import {
 import { messageOf } from "./message-of.ts";
 import { ReviewWords, tellIfNew, watchedWhileOff } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
-import { SharedWait } from "./usage-limit.ts";
+import { type Pause, SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
 import { BuildSigns } from "./build-sign.ts";
 
@@ -98,21 +98,30 @@ export class BoardWork {
   private readonly holding = new Hold();
   // The merges and Resolves the owner asked for (merge-queue.ts).
   readonly merges: MergeQueue;
+  // Run the checks on cards in Review (open-lines-queue.ts).
+  readonly openLines: OpenLinesQueue;
+  private readonly side: ReturnType<typeof sideQueues>;
 
   constructor(options: BoardWorkOptions) {
     this.options = options;
     this.on = { chat: false, build: options.building === true };
     if (options.building === false) logLeftOff(options.project);
-    this.merges = mergeQueueFor({
+    const shared = {
       ...options,
       running: this.running,
-      snapshot: (listed) => this.snapshot(listed),
-      onPause: (pause) => {
+      snapshot: (listed: Card[]) => this.snapshot(listed),
+      onPause: (pause: Pause) => {
         this.wait.set(pause, () => void this.refresh());
       },
       refresh: () => void this.refresh(),
       now: this.now,
-    });
+    };
+    this.side = sideQueues(
+      shared,
+      () => this.wait.words(this.now()) !== null || this.holding.words !== null,
+    );
+    this.merges = this.side.merges;
+    this.openLines = this.side.openLines;
   }
 
   view(): WorkView {
@@ -120,10 +129,7 @@ export class BoardWork {
       on: this.on.build,
       problem:
         this.laneProblem ?? this.holding.words ?? this.wait.words(this.now()),
-      hold: this.holding.view([
-        ...this.running.keys(),
-        ...this.merges.numbers(),
-      ]),
+      hold: this.holding.view([...this.running.keys(), ...this.side.numbers()]),
     });
     const waiting = this.waiting();
     return {
@@ -136,6 +142,7 @@ export class BoardWork {
         inReview: this.says.marks(),
         holding: this.holding,
         merges: this.merges,
+        openLines: this.openLines,
       }),
       problem: this.problem,
       read: this.read,
@@ -186,7 +193,7 @@ export class BoardWork {
 
   // True while a job is under way on a card, a merge too.
   busy(): boolean {
-    return this.running.size > 0 || this.merges.working();
+    return this.running.size > 0 || this.side.working();
   }
 
   // Cards just put on the board show at once; the board is read again.
@@ -206,7 +213,7 @@ export class BoardWork {
     this.stop();
     void this.refresh();
     this.every(this.options.everyMs ?? EVERY_MS);
-    this.merges.resume();
+    this.side.resume();
   }
 
   // How often the board is read from now on: less often while GitHub's
@@ -220,7 +227,7 @@ export class BoardWork {
   }
 
   stop(): void {
-    this.merges.stopWaiting();
+    this.side.stopWaiting();
     this.wait.forget();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
@@ -237,7 +244,7 @@ export class BoardWork {
   // after the next: that one may have listed the board before the change.
   async refresh(): Promise<void> {
     if (this.limit.resting(this.now())) return;
-    this.merges.wake();
+    this.side.wake();
     if (this.reading) {
       this.next ??= this.reading.then(() => {
         this.next = null;
@@ -282,7 +289,7 @@ export class BoardWork {
     return new Set([
       ...this.running.keys(),
       ...this.endedWhileReading,
-      ...this.merges.numbers(),
+      ...this.side.numbers(),
     ]);
   }
 
@@ -305,7 +312,12 @@ export class BoardWork {
   // what the page still says is read (watchedWhileOff).
   private async watch(listed: Card[]): Promise<void> {
     const board = await this.snapshot(listed.filter(watchedWhileOff));
-    this.asking = this.says.readReview(listed, board, this.asking);
+    this.asking = this.says.readReview(
+      listed,
+      board,
+      this.asking,
+      this.options.builder,
+    );
     this.signs.note(board);
     this.stuck = await withCleanCopies(stuckCards(board));
     ({ hinted: this.hinted, answered: this.answered } = ownerWords(board));
@@ -324,7 +336,7 @@ export class BoardWork {
     tellIfNew(before, this.asking, this.options);
     this.stuck = await withCleanCopies(stuckCards(board));
     ({ hinted: this.hinted, answered: this.answered } = ownerWords(board));
-    this.says.note(board);
+    this.says.note(board, this.options.builder);
     const busy = new Set([...this.taken(), ...this.options.jobs.justLost()]);
     const decision = this.unplaced.settle(
       decide(board, busy, this.now(), this.options.builder),
@@ -337,43 +349,28 @@ export class BoardWork {
     if (this.holding.note(decision.jobs, skipped)) this.options.onChange();
     for (const next of paused || this.holding.words ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
-      const at = { ...this.options, mending: this.merges.mending() };
+      const taken = this.side.places();
+      const at = { ...this.options, mending: taken };
       if (card && !skipped(next) && hasPlace(this.running, next.lane, at))
         this.begin(next, card);
     }
   }
 
   private begin(job: Job, card: BoardCard): void {
-    const { running, stepped } = startJob(this.running, job, card.title);
-    this.options.onChange();
     const again = () => void this.refresh();
-    void this.options.jobs
-      .run(
-        card,
-        (line) => {
-          // Only this card's line changed: sent on its own, not as the
-          // whole state.
-          this.options.onActivity?.(addStep(running, line));
+    runJob(
+      {
+        options: this.options,
+        running: this.running,
+        again,
+        wait: this.wait,
+        failed: (problem) => {
+          this.laneProblem = problem;
         },
-        {
-          // Set at once, before the card's note goes: a reading meanwhile
-          // starts no other card that could not run either.
-          onPause: (pause) => {
-            this.wait.set(pause, again);
-          },
-          // The card may have moved (taking it) and no event of a board on
-          // this computer says so: it is read again at each step.
-          onStep: stepped(again),
-        },
-      )
-      .catch((error: unknown) => {
-        this.laneProblem = `#${String(job.number)}: ${messageOf(error)}`;
-      })
-      .finally(() => {
-        this.running.delete(job.number);
-        this.endedWhileReading.add(job.number);
-        this.options.onChange();
-        again();
-      });
+        ended: (number) => this.endedWhileReading.add(number),
+      },
+      job,
+      card,
+    );
   }
 }

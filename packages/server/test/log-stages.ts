@@ -1,10 +1,17 @@
 // What log-events.test.ts stages to make some of its events happen.
 
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 
 import type { Cards } from "../src/cards/cards.ts";
 import { toBuild } from "../src/cards/readiness.ts";
 import { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
+import { OpenLinesQueue } from "../src/extensions/factory/builder/open-lines-queue.ts";
+import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
+import { openLinesRoutes } from "../src/extensions/factory/open-lines-routes.ts";
+import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
+import type { Page } from "../src/page-view.ts";
 
 const done = () => Promise.resolve();
 
@@ -48,4 +55,70 @@ export async function merges(run: () => Promise<Record<string, never>>) {
   });
   queue.add(3, true);
   await setImmediate();
+}
+
+// Run the checks on a card: asked, and a run that ends.
+export async function checksRun() {
+  const queue = new OpenLinesQueue({
+    file: undefined,
+    run: () => Promise.reject(new Error("the session broke")),
+    canStart: () => true,
+    interrupt: () => {},
+    asked: () => {},
+    done: () => {},
+    onChange: () => {},
+  });
+  queue.add(3, ["One"]);
+  await setImmediate();
+}
+
+// The owner's own result on a line only a person can try.
+export async function ownerTried() {
+  const line = { result: "untried", text: "One", body: "", person: true };
+  const page = { title: null, intro: "", lines: [line], after: "" } as Page;
+  const body = `x\n\n${pageMark({ page, word: "needs you" })}\n\n<!-- software-factory:review-ready -->`;
+  const card = { stage: "review", comments: [{ body }] };
+  const routes = openLinesRoutes(() => ({
+    cards: {
+      show: () => Promise.resolve(card),
+      comment: done,
+    } as unknown as Cards,
+    openLines: {
+      queue: {
+        has: () => false,
+        add: () => {},
+        of: () => null,
+        stop: () => {},
+      },
+      me: "me",
+      computer: "This computer",
+    },
+    merging: () => false,
+    take: done,
+  }));
+  await routes["POST /api/kobble/factory/open-lines/result"]?.(
+    { number: 3, line: "One", works: true },
+    new URL("https://x/"),
+  );
+}
+
+// A release's hook, run in a folder under `home`.
+export async function releaseHook(home: string) {
+  const folder = join(home, "released");
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(
+    join(folder, "factory.json"),
+    JSON.stringify({ name: "Co", hooks: { "release.after": "true" } }),
+  );
+  mkdirSync(join(folder, "factory"), { recursive: true });
+  writeFileSync(
+    join(folder, "factory", "hooks.yml"),
+    "release.after: 'true'\n",
+  );
+  const hook = new ReleaseHook({ project: folder, changed: () => {} });
+  // The folder is no git repository, so the hook's copy cannot be made: it
+  // runs, and says it failed.
+  hook.declared = () => true;
+  hook.start("1.0.0");
+  while (hook.shown()?.state === "running") await setImmediate();
 }

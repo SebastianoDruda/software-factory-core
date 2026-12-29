@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
-import { setImmediate } from "node:timers/promises";
 
 import {
   type Child,
@@ -28,7 +27,6 @@ import {
   removeIfEmpty,
 } from "../src/extensions/explorations/beginning.ts";
 import { runWatched } from "../src/extensions/signals/watched-run.ts";
-import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
 import { waitFor } from "../src/extensions/factory/builder/wait-for.ts";
@@ -50,7 +48,14 @@ import { pretendClaude as pretendKobold } from "./pretend-claude.ts";
 import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
 import { killedKobble, leftBehind } from "./log-process.ts";
-import { gitFor, heldCard, merges } from "./log-stages.ts";
+import {
+  checksRun,
+  gitFor,
+  heldCard,
+  merges,
+  ownerTried,
+  releaseHook,
+} from "./log-stages.ts";
 import { aborting, crashProject } from "./upgrade-crash-stage.ts";
 
 // Every kind of event Kobble writes into its log, made to happen by the code
@@ -98,26 +103,6 @@ async function upgradePastCrash() {
     tests: (marker) => ({ "a.test.js": aborting(marker("a"), 1) }),
   });
   await upgradeKobble("0.11.1", "0.12.0", where.steps);
-}
-
-async function releaseHook() {
-  const folder = join(home, "released");
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(
-    join(folder, "factory.json"),
-    JSON.stringify({ name: "Co", hooks: { "release.after": "true" } }),
-  );
-  mkdirSync(join(folder, "factory"), { recursive: true });
-  writeFileSync(
-    join(folder, "factory", "hooks.yml"),
-    "release.after: 'true'\n",
-  );
-  const hook = new ReleaseHook({ project: folder, changed: () => {} });
-  // The folder is no git repository, so the hook's copy cannot be made: it
-  // runs, and says it failed.
-  hook.declared = () => true;
-  hook.start("1.0.0");
-  while (hook.shown()?.state === "running") await setImmediate();
 }
 
 function claudeThatEnds() {
@@ -312,9 +297,12 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "merge.asked": () => merges(() => Promise.resolve({})),
   "merge.step": () => merges(() => Promise.resolve({})),
   "merge.ended": () => merges(() => Promise.resolve({})),
+  "checks-run.asked": checksRun,
+  "checks-run.ended": checksRun,
+  "checks-run.own": ownerTried,
   "update.test-again": upgradePastCrash,
-  "release.step": releaseHook,
-  "release.ended": releaseHook,
+  "release.step": () => releaseHook(home),
+  "release.ended": () => releaseHook(home),
   "builder.switched": oneBuild,
   "builder.held": async () => {
     const { copy } = await project();

@@ -53,6 +53,8 @@ Every kind of event and its words are in
   left running that were stopped;
 - merges and releases, with their steps;
 - a wait that could no longer read its page or card, and why;
+- Run the checks on a card: asked for, ended (and how), and a line a person
+  tried themselves;
 - a test database started for an agent, removed (and why), or none possible;
 - Bolt switched on or off and from where, and a hold;
 - an empty exploration removed, and why;

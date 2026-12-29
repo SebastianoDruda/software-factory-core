@@ -12,7 +12,13 @@ import type {
   TryWord,
   Verdict,
 } from "../../../page-view.ts";
-import { BROWSER_ONLY, RESULTS, VERDICTS } from "../../../page-view.ts";
+import {
+  BROWSER_ONLY,
+  COMPUTERS,
+  RESULTS,
+  VERDICTS,
+} from "../../../page-view.ts";
+import type { Seen } from "../../../page-view.ts";
 import { LEFT_MARKS } from "../../../cards/part-left.ts";
 import { provenOf } from "./page.ts";
 import { readNote } from "./protocol.ts";
@@ -31,7 +37,13 @@ const PROOF = /<!-- software-factory:proof (\S+) -->/;
 const NOT_PROVEN = /<!-- software-factory:not-proven (\S+) -->/;
 // Every hidden mark of a review note, past and present.
 const MARKS =
-  /<!-- software-factory:(?:page|proof|not-proven|not-checked|learned|answer) \S+ -->/g;
+  /<!-- software-factory:(?:page|proof|not-proven|not-checked|learned|answer) \S+ -->|<!-- software-factory:looked -->/g;
+
+// A hand-over that adds what was tried on an open line after the card was
+// built (open-lines-note.ts): read as the latest word like any other, but it
+// is no build.
+export const LOOKED_MARK = "<!-- software-factory:looked -->";
+export const isLooked = (body: string): boolean => body.includes(LOOKED_MARK);
 
 export const withoutReviewMarks = (text: string) =>
   text.replace(MARKS, "").replace(LEFT_MARKS, "");
@@ -70,7 +82,29 @@ function lineOf(one: Record<string, unknown>): PageLine {
   const result =
     RESULTS.find((known) => known === one.result) ??
     (one.ok === true ? "works" : "untried");
-  return { result, text: text(one.text), body: text(one.body) };
+  const needs = COMPUTERS.find((known) => known === one.needs);
+  const seen = seenOf(one.seen);
+  return {
+    result,
+    text: text(one.text),
+    body: text(one.body),
+    ...(needs ? { needs } : {}),
+    ...(one.person === true ? { person: true as const } : {}),
+    ...(seen ? { seen } : {}),
+  };
+}
+
+function seenOf(value: unknown): Seen | null {
+  if (typeof value !== "object" || value === null) return null;
+  const one = value as Record<string, unknown>;
+  if (one.by !== "mimic" && one.by !== "owner") return null;
+  return {
+    by: one.by,
+    computer: text(one.computer),
+    kind: COMPUTERS.find((known) => known === one.kind) ?? null,
+    ...(text(one.commit) ? { commit: text(one.commit) } : {}),
+    ...(one.changed === true ? { changed: true as const } : {}),
+  };
 }
 
 function browserOnlyOf(value: unknown): Pick<Page, "browserOnly"> {
@@ -151,4 +185,30 @@ export function shownOf(thread: Thread): Shown {
       ? { word: reviewed.word, say: reviewed.say ?? "" }
       : null,
   };
+}
+
+// What was tried on open lines since the card was built, put onto the page of
+// its branch (which does not hold it): for the lines still open there, the
+// result, words and place of the run. Nothing once the card was built again.
+export function withRunResults(
+  page: Page,
+  thread: Thread,
+): { page: Page; word: Verdict | null } {
+  const at = thread.findLastIndex(
+    (m) => readNote(m.body) === "review-ready" && isLooked(m.body),
+  );
+  const builtSince = thread
+    .slice(at + 1)
+    .some((m) => readNote(m.body) === "started");
+  const looked =
+    at < 0 || builtSince ? null : reviewedOf(thread[at]?.body ?? "");
+  if (!looked) return { page, word: null };
+  const lines = page.lines.map((line) => {
+    if (line.result !== "partly" && line.result !== "untried") return line;
+    const found = looked.page.lines.find(
+      (one) => one.text === line.text && one.seen,
+    );
+    return found ?? line;
+  });
+  return { page: { ...page, lines }, word: looked.word };
 }
