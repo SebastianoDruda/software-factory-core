@@ -10,7 +10,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { RunOptions } from "@software-factory/core";
+import {
+  closeLog,
+  openLog,
+  readLog,
+  type RunOptions,
+} from "@software-factory/core";
 
 import { removeCardFolder } from "../src/extensions/factory/builder/card-folders.ts";
 import {
@@ -105,5 +110,24 @@ test("A folder left by a step that never ended goes with the next one, or with t
   assert.deepEqual(
     readdirSync(tmpdir()).filter((one) => next.folder.endsWith(one)),
     [],
+  );
+});
+
+test("The log names what was left, never a cache Node or Playwright keeps", async () => {
+  const home = mkdtempSync(join(tmpdir(), "step-log-"));
+  openLog({ home });
+  const caches = await stepTemp(copyIn());
+  mkdirSync(join(caches.folder, "node-compile-cache"));
+  await caches.end();
+  const left = await stepTemp(copyIn());
+  mkdirSync(join(left.folder, "node-compile-cache"));
+  writeFileSync(join(left.folder, "notes.txt"), "");
+  await left.end();
+  closeLog();
+  assert.deepEqual(
+    readLog(home)
+      .filter((line) => line.what === "step.temp-removed")
+      .map((line) => line.why),
+    ["The step left these behind: notes.txt"],
   );
 });

@@ -25,6 +25,9 @@ import { mainChecksFolder } from "./main-result.ts";
 // Names said in the log, at most, and each no longer than this.
 const NAMES = 10;
 const NAME_LENGTH = 60;
+// What Node and Playwright keep there by themselves: removed like the rest,
+// but not something a step left, or nearly every step would say it did.
+const CACHES = /^(node-compile-cache|playwright-transform-cache-.*)$/;
 
 // The same whether the copy is still there or not, and however it was named.
 function prefixOf(copy: string): string {
@@ -63,7 +66,7 @@ async function remove(folder: string, copy: string): Promise<void> {
   try {
     await stopLeftovers(folder);
     if (!statSync(folder, { throwIfNoEntry: false })) return;
-    const left = readdirSync(folder);
+    const left = readdirSync(folder).filter((name) => !CACHES.test(name));
     rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
     if (left.length > 0)
       logEvent({
