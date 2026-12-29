@@ -44,3 +44,11 @@ The last thing it saw. The page then:
 - Both reports said "after about 3 minutes". The late-reply fault can happen at any moment, so it may not explain all of what they saw.
 - Kobble's page did not start in this copy (no answer within 60 seconds). This change does not touch its screens.
 - The team could add example settings files (`.env.example`) for the server and the page.
+
+<!-- software-factory:untried server -->
+## Changed, but not tried running
+
+The card changes these, and they were never started while it was tried:
+
+- Kobble's server
+<!-- /software-factory:untried -->
