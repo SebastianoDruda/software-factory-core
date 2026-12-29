@@ -143,6 +143,7 @@ function seedDemo() {
 markDemo(folder, {
   url: `http://127.0.0.1:${process.env.PORT ?? "4300"}/`,
   project: "acme",
+  home,
 });
 
 // The page, built afresh at each start (the server keeps what it read, so an

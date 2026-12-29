@@ -98,7 +98,12 @@ export async function makeCase(project: string, name: string): Promise<Made> {
       `The demo in ${project} was made before there were cases. Start the demo anew, then try again.`,
     );
   const store = new KobbleStore(join(project, "factory"));
-  const number = Number(store.nextId("cards"));
+  // Never the number of a card `end` took away: the builder's runs and the
+  // pull request kept under it would be taken for the new card's.
+  const number = Math.max(
+    Number(store.nextId("cards")),
+    takenAway(project) + 1,
+  );
   const title = `${one.title} (${one.name.replaceAll("-", " ")})`;
   const scratch = mkdtempSync(join(tmpdir(), "demo-case-"));
   const making: Making = { demo, store, number, title, undo: [], scratch };
@@ -316,6 +321,15 @@ function keepMade(project: string, number: number): void {
   );
 }
 
+// The highest number among the cards `end` took away.
+const takenFile = (project: string) =>
+  join(project, ".git", "kobble-demo-taken");
+
+const takenAway = (project: string): number =>
+  existsSync(takenFile(project))
+    ? Number(readFileSync(takenFile(project), "utf8"))
+    : 0;
+
 // Takes the interrupted cards away, with their copies and claims.
 export async function endInterrupted(project: string): Promise<number[]> {
   const { home } = await demoAt(project);
@@ -342,6 +356,10 @@ export async function endInterrupted(project: string): Promise<number[]> {
     await claims.release(number);
     store.remove("cards", String(number));
   }
+  writeFileSync(
+    takenFile(project),
+    String(Math.max(takenAway(project), ...numbers)),
+  );
   rmSync(madeFile(project), { force: true });
   return numbers;
 }
