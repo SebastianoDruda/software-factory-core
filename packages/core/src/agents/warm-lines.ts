@@ -1,6 +1,8 @@
 // What the warm Claude Code is told and tells, line by line, and its end in
 // the log.
 
+import { existsSync } from "node:fs";
+
 import { errorSaid } from "../log/blank.ts";
 import { logEvent } from "../log/log.ts";
 import type { Child } from "./claude-process.ts";
@@ -54,4 +56,10 @@ export async function whenSwept<Result>(
 ): Promise<Result> {
   await child?.swept?.();
   return result;
+}
+
+// Why Claude Code could not be started. Node blames the program for a missing
+// folder too ("spawn claude ENOENT"), so the folder is named when it is gone.
+export function unstarted(cwd: string, error: Error): string {
+  return existsSync(cwd) ? error.message : `The folder ${cwd} is not there.`;
 }

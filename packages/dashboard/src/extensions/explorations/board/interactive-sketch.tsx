@@ -3,9 +3,10 @@
 // messages come back. Nothing is sent while it is tried; Send under it gives
 // the answer, and the sketch keeps what was sent. One whose script fails or
 // never ends is stopped: its last picture stays, and the answer is given in
-// words.
+// words. Each is marked, out of sight, as starting, running or stopped, for
+// whoever looks at the page from outside (the built page's check, Doodle).
 
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { HTML_FRAME_WIDTH } from "../../../../../core/src/kobble/drawing-document.ts";
@@ -132,9 +133,14 @@ function useWatch(
     picture: { current: string | undefined };
   },
   stop: () => void,
-): { picture?: string } | null {
+): {
+  held: { picture?: string } | null;
+  running: boolean;
+  setRunning: (on: true) => void;
+} {
   const { frame, heard, picture } = refs;
   const [held, setHeld] = useState<{ picture?: string } | null>(null);
+  const [running, setRunning] = useState(false);
   const latest = useRef(stop);
   useEffect(() => {
     latest.current = stop;
@@ -144,8 +150,10 @@ function useWatch(
     return sketchSuspects.join({
       hold: (now) => {
         heard.current = 0;
+        setRunning(false);
         setHeld(now ? { picture: picture.current } : null);
       },
+      started: () => heard.current > 0,
       alive: () => Date.now() - heard.current < 1200,
       focused: () =>
         frame.current !== null &&
@@ -162,7 +170,7 @@ function useWatch(
       sketchSuspects.silent();
     });
   }, [stopped, held, document, heard]);
-  return held;
+  return { held, running, setRunning };
 }
 
 export function InteractiveSketch(props: Props) {
@@ -184,7 +192,6 @@ function Sketch({
   styles,
   onStopped,
 }: Props) {
-  const t = useTranslation().t;
   const frame = useRef<HTMLIFrameElement>(null);
   const heard = useRef(0);
   const picture = useRef(sent?.html);
@@ -199,9 +206,12 @@ function Sketch({
     styles,
   });
 
+  const watch = useWatch(stopped, built, { frame, heard, picture }, stop);
+
   useSketch(frame, {
     beat: () => {
       heard.current = Date.now();
+      watch.setRunning(true);
     },
     failed: stop,
     escape: () => {
@@ -220,22 +230,18 @@ function Sketch({
       if (atOnce) send(withPicture({ words, state }, picture.current));
     },
   });
-  const held = useWatch(stopped, built, { frame, heard, picture }, stop);
-
-  const drawing = { sketch, tokens, styles, onNeed };
-  if (stopped) return <Stopped {...drawing} html={stopped.picture ?? html} />;
-  // Held for a moment while the one at fault is found: its last picture.
-  if (held) return <HtmlDrawing {...drawing} html={held.picture ?? html} />;
+  const still = stopped ?? watch.held;
+  if (still)
+    return (
+      <Still
+        {...{ sketch, tokens, styles, onNeed }}
+        html={still.picture ?? html}
+        stopped={stopped !== null}
+      />
+    );
   return (
     <>
-      <iframe
-        ref={frame}
-        title={t("sketch.frame")}
-        sandbox={SKETCH_SANDBOX}
-        srcDoc={built.doc}
-        className="nodrag nowheel block w-full rounded-[10px] border-0"
-        style={{ height }}
-      />
+      <Frame {...{ frame, height }} doc={built.doc} running={watch.running} />
       {!atOnce && (
         <SketchSend
           answer={answer}
@@ -256,17 +262,55 @@ const withPicture = (answer: SketchAnswer, html?: string): SentAnswer => ({
   ...(html ? { html } : {}),
 });
 
-// Stopped: its last picture, still, and a way to answer in words.
-function Stopped(
-  drawing: Pick<Props, "sketch" | "html" | "tokens" | "styles" | "onNeed">,
-) {
+function Frame({
+  frame,
+  doc,
+  height,
+  running,
+}: Readonly<{
+  frame: RefObject<HTMLIFrameElement | null>;
+  doc: string;
+  height: number;
+  running: boolean;
+}>) {
   const t = useTranslation().t;
   return (
     <>
+      <Mark state={running ? "running" : "starting"} />
+      <iframe
+        ref={frame}
+        title={t("sketch.frame")}
+        sandbox={SKETCH_SANDBOX}
+        srcDoc={doc}
+        className="nodrag nowheel block w-full rounded-[10px] border-0"
+        style={{ height }}
+      />
+    </>
+  );
+}
+
+function Mark({ state }: Readonly<{ state: string }>) {
+  return <span hidden data-sketch={state} />;
+}
+
+// Its last picture, still: stopped, with a way to answer in words, or held
+// for a moment while the one at fault is found.
+function Still({
+  stopped,
+  ...drawing
+}: Pick<Props, "sketch" | "html" | "tokens" | "styles" | "onNeed"> & {
+  stopped: boolean;
+}) {
+  const t = useTranslation().t;
+  return (
+    <>
+      <Mark state={stopped ? "stopped" : "starting"} />
       <HtmlDrawing {...drawing} />
-      <p role="alert" className="text-[12.5px] text-muted-foreground">
-        {t("sketch.send.stopped")}
-      </p>
+      {stopped && (
+        <p role="alert" className="text-[12.5px] text-muted-foreground">
+          {t("sketch.send.stopped")}
+        </p>
+      )}
     </>
   );
 }

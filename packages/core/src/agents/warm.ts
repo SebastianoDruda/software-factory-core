@@ -15,7 +15,14 @@ import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import { shellNow } from "./own-shell.ts";
-import { begun, ended, failedWhy, userLine, whenSwept } from "./warm-lines.ts";
+import {
+  begun,
+  ended,
+  failedWhy,
+  unstarted,
+  userLine,
+  whenSwept,
+} from "./warm-lines.ts";
 import {
   addsText,
   addsThinking,
@@ -207,7 +214,7 @@ export class WarmClaude {
     });
     child.on("error", (error) => {
       open.why ??= `Claude could not be run: ${errorSaid(error)}`;
-      gone(error.message, null);
+      gone(unstarted(options.cwd, error), null);
     });
     return open;
   }
