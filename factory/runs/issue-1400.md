@@ -2,39 +2,59 @@
 
 **What is different:** each step Bolt or Mimic takes on a card gets its own temporary folder. Kobble removes it when the step ends, also when the step failed or was stopped, and its log names what was left in it. You have nothing to set up.
 
-## Seen happening first
+## Tried on the demo, with the real Claude, on Linux
 
-I made it happen on the demo before changing anything. A small card (#921) asked for a script that keeps a copy of the README in a `mktemp -d` folder. After Build and the feature check, `/tmp/tmp.O5gnUsgdEE` was still on the computer.
+- [x] A card that leaves temporary folders leaves nothing behind
 
-It was not quite the plan's story: Bolt first **asked** whether it could write outside its copy, and made the folder once I said yes. That rule is only words. Which command made your original stray folder is still unknown.
+  Demo card #921 asked for one folder made with `mktemp -d` and one with Node, and not to remove them. Both landed in the step's folder. They were gone after Build, and again after the feature check. The log said: `The step left these behind: shop-XzbaiK, tmp.9yxNRKzOBf`.
 
-## Tried
+  ![The demo card after its feature check, naming the folders it made, which are now gone](issue-1400-demo-card.png)
 
-- [x] The same demo card on the new code (#926) left nothing behind
-  Build's step folder was gone when the card reached Review. The log said: `The step left these behind: node-compile-cache, tmp.iCiG9sIvk4`. Node makes `node-compile-cache` by itself, so I then left such caches out of that line (checked by a test, not by a third demo card).
-  The feature check marked "the kept copy is there for comparing" as failed, which is right: that card asked for a temporary folder to be kept, and Kobble now removes it.
-- [x] Codex: a command got the step's folder, and `mktemp -d` landed in it
-  One short run on Linux, on `gpt-6.2-sol`.
-- [x] A test browser starts with its temporary folder set as a step sets it
-- [x] A failed step, another card's folder, a program still running, and a folder left after a crash (tests)
+- [x] Stopping a card in the middle of a step removes its folder too
+
+  Demo card #922: I saw its `tmp.` folder on disk, then pressed Pause twice quickly. The card was held, the folder was gone, and the log named it.
+
+- [x] Kobble's own tests and test browser run inside a step
+
+  One test failed at first: the screenshot test's browser did not start, because the step's folder made a path too long. I fixed it (one line in the tests' setup), and then all tests passed with a step's folder and settings.
+
+- [x] Other cards' folders, programs still running, and folders left after a crash
+
+  Checked by the tests only, which passed.
+
+- [x] Codex gets the step's folder too
+
+  Seen by the builder, not repeated by me: one short run on Linux.
+
+## Not tried
+
 - [ ] A Mac
-  A plain `mktemp -d` there may ignore `TMPDIR`. If it does, those folders are still left behind, and nothing here covers it.
+  <!-- software-factory:needs mac -->
+
+  Two things could go wrong there. A plain `mktemp -d` may ignore `TMPDIR`, so those folders would still be left behind. And a Mac's temporary folder already has a long path: by my count, a product whose tests start the **full** Chromium (not the usual headless one) would not start it inside a step.
+
 - [ ] Windows
+  <!-- software-factory:needs windows -->
+
+## Seen happening first (by the builder)
+
+A demo card left `/tmp/tmp.O5gnUsgdEE` behind on the old code. Bolt first asked whether it could write outside its copy, and did so once allowed. Which command made your original stray folder is still unknown.
 
 ## Good to know
 
 - A path written out in full, such as `/tmp/name`, is still not caught.
-- The step's folder also wins over a temporary folder set in your own Claude Code settings. This computer has one, which is why the folder is passed to Claude Code in two places.
+- The step's folder also wins over a temporary folder set in your own Claude Code settings.
 - Not included: Doodle, Sieve, the Expert, the personas, and Kobble's own run of a product's checks. They work as before.
+- On Kobble itself, the log will often name `kobble-test-compiled`. That is a cache of its own tests, now rebuilt in each step.
 
-## Left on your computer by my trials
+## Left on your computer
 
-I may not delete outside my copy, so these are still there. All are safe to delete:
+The builder could not delete these from its trials. All are safe to delete:
 
-- `/tmp/tmp.O5gnUsgdEE` (the reproduction)
+- `/tmp/tmp.O5gnUsgdEE`
 - in `~/.cache/claude-tmp/`: `tmp.Zrx48Aek5j`, `tmp.5W83ltAlLc`, `kobble-trial-gM1dfU`
 
-In the demo project I made cards #921 and #926, and moved #48 and #49 to Backlog. Bolt is switched off there again.
+In the demo project I made cards #921 (in Review) and #922 (held), and moved #48 and #49 to Backlog. Bolt is switched off there again.
 
 ## For the pull request
 
