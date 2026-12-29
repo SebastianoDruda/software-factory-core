@@ -29,3 +29,5 @@ The price: a sketch whose script never ends from the start now takes about 20 se
 **Not seen by me:** the fault on the version before this change. I also don't know which of the two causes hit the run that once failed; the check will tell them apart if it happens again.
 
 To try these cases I swapped test cards into the demo board inside the browser, or used a throwaway demo project. Nothing was saved.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%2FX-6%22%2C%22setUp%22%3A%22%22%7D -->
