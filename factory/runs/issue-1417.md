@@ -29,3 +29,5 @@ All of this was tried on the finished version, after main was brought in. The re
 - From Build, not tried by me: if another exploration takes over the window, the words for the earlier one are gone, and the page no longer reloads by itself over words waiting in a closed window.
 - Beside this card: on a phone, "Start over" breaks into two lines in Sprocket's window. It has its own card, #1470.
 - In the demo project this left one Sprocket chat and one new exploration, "Customers can leave a delivery note at checkout".
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
