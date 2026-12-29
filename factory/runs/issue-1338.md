@@ -1,35 +1,45 @@
 # Sprocket now says why it could not answer
 
-When Sprocket's chat cannot answer, the reason shows under your question, with **Try again**.
+When Sprocket's chat cannot answer, the reason now shows under your question, with **Try again**. Before, the question stayed there alone.
 
 ![Sprocket's chat with the reason and Try again under a question](issue-1338-why.png)
 
-- **Try again** asks your last question once more. It shows only once, and keeps its pictures.
-- If Sprocket had already changed something before it stopped, it is told not to do it again.
-- The chat during setup does the same. The setup step shows the line too, so you see it with the chat closed.
-- With Codex, the line now names Codex. A missing Codex used to be reported as "update Codex".
+After switching back to a model that works, Try again answered. The question is there once and the red line is gone:
 
-The cause was the one on the card: the typed chat never showed the reason the server sent.
+![The same chat after Try again, with the answer](issue-1338-again.png)
 
-## Checked
+## What I tried
 
-- [x] A question too long for the AI: the chat said "Sprocket stopped: Prompt is too long", with Try again
-  Tried in the running copy. The long text was swapped in as a short question left the browser. A million characters went through fine, so it took about 5.7 million.
-- [x] Try again asked once more, the question stayed there once, and a new short question made the line go away
-- [x] Try again after Sprocket had changed something tells it not to do it twice
-  In a test with a pretend AI, not with a real one.
-- [x] The chat during setup, and the setup step on the very first question, show the reason and Try again
-  In page tests only.
-- [x] A missing Codex is reported as not on this computer
-  Run with a program path that does not exist.
-- [ ] Claude Code missing or signed out, by hand
-  It cannot be removed from this computer. The page test uses the server's words for it.
-- [ ] A signed-out Codex, by hand
-- [ ] German and Italian wording on screen
+I used the built page and the real Claude. To make it fail, I gave Sprocket a model that does not exist, and in the setup I sent an answer far too long to take.
+
+- [x] Sprocket's chat says why it could not answer, with Try again
+
+  It stays after reloading the page, fits a narrow window, and shows in German ("Sprocket hat angehalten: … Nochmal versuchen") and Italian ("Sprocket si è fermato: … Riprova"). The reason itself is in English, as Claude says it.
+
+- [x] Try again asks the last question once more, and it shows only once
+
+  I pressed it twice quickly: still one question, one answer.
+
+- [x] The chat during setup does the same, and the setup step shows the line with the chat closed
+
+  Tried on a throwaway project, which I removed afterwards. The line is long here because it is Claude's own wording. Try again fails the same way for a message that is too long.
+
+  ![The setup step with the reason and Try again](issue-1338-setup.png)
+
+- [~] If Sprocket had already changed something before it stopped, Try again does not do it twice
+
+  I did not see this with a real AI, since I could not make it stop right after a change. The automated test with a pretend AI passes: the retry is told what was already done.
+
+- [~] With Codex, the line names Codex
+
+  I did not see it on screen. The test that starts a Codex which is not there passes.
+
+- [ ] Claude Code missing or signed out
+
+  Claude cannot be removed from this computer. The page tests use the server's words for it.
 
 ## Good to know
 
 - Try again is gone after Kobble restarts, like the reason itself.
-- Where the message is too long, Try again fails the same way. Start over, or ask something shorter.
-- For developers: a failed Codex turn now carries `by: "codex"`, and there are two new routes, `/api/kobble/support/again` and `/api/setup/again`. Nothing for a company to do.
-- I asked the real AI three short or oversized questions in the demo, then cleared the chat.
+- With the setup chat open, the line shows twice: once on the step and once in the chat.
+- I used the real AI a few times in the demo and the throwaway project, then cleared the chat and put Sprocket's model back.
