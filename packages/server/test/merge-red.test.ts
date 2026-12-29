@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { setTimeout } from "node:timers/promises";
+
+import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
+import { settled } from "./builder-stage.ts";
+import {
+  inReview,
+  lastOf,
+  mainTree,
+  type StageOptions,
+} from "./merge-job-stage.ts";
+import { mainMoves } from "./merge-stage.ts";
+
+// A red card is found earlier, mended at once and never holds up the others:
+// it is mended beside the merge line, the card at fault in a red group is
+// found with only what failed, and the same red code is never tested again.
+
+const holds = (cwd: string, card: number) =>
+  existsSync(join(cwd, `HELLO-${String(card)}.md`)) ||
+  existsSync(join(cwd, "app", `HELLO-${String(card)}.md`));
+// Bolt's fix is a file of its own.
+const fixed = (cwd: string) =>
+  [cwd, join(cwd, "app")].some(
+    (folder) =>
+      existsSync(folder) &&
+      readdirSync(folder).some((file) => file.startsWith("FIX-")),
+  );
+const red = (card: number) => (cwd: string) => holds(cwd, card) && !fixed(cwd);
+
+const DEAD: StageOptions = {
+  commands: { quick: [{ name: "dead code", command: "dead-code" }] },
+  redIn: red(4),
+  fails: (cwd, command) =>
+    command === "dead-code" && red(4)(cwd) ? "app/HELLO-4.md" : null,
+};
+
+async function until(done: () => boolean) {
+  while (!done()) await setTimeout(20);
+}
+
+const comments = (stage: Awaited<ReturnType<typeof inReview>>, n: number) =>
+  (stage.kept.get(n)?.comments ?? []).map((one) => one.body).join("\n");
+
+test("two cards wait and the first is red: it is mended while the second is merged", async () => {
+  const stage = await inReview({ cards: [2, 3], places: 2, redIn: red(2) });
+  await mainMoves(stage.folder);
+  const tests = stage.gates.close("tests");
+  const fixing = stage.gates.close("fix");
+  stage.work.merges.add(2, true);
+  await tests;
+  stage.work.merges.add(3, true);
+  stage.gates.open("tests");
+  await fixing;
+  await until(() => stage.kept.get(3)?.stage === "done");
+
+  assert.deepEqual(stage.work.merges.of(2), {
+    phase: "fixing",
+    resolve: false,
+  });
+  stage.gates.open("fix");
+  await settled(stage.work);
+  assert.equal(stage.kept.get(2)?.stage, "done");
+  assert.equal(stage.trees.at(-1), await mainTree(stage.folder));
+});
+
+test("a red group: the card at fault is found with only what failed, the other merges after one run", async () => {
+  const stage = await inReview({ cards: [2, 3, 4], places: 3, ...DEAD });
+  await mainMoves(stage.folder);
+  const tests = stage.gates.close("tests");
+  stage.work.merges.add(2, true);
+  await tests;
+  stage.work.merges.add(3, true);
+  stage.work.merges.add(4, true);
+  stage.gates.open("tests");
+  await settled(stage.work);
+
+  assert.equal(stage.kept.get(3)?.stage, "done", lastOf(stage.kept.get(3)));
+  assert.equal(stage.kept.get(4)?.stage, "done", lastOf(stage.kept.get(4)));
+  // All tests: card 2, the group, card 3, and card 4 once it was mended.
+  assert.equal(stage.trees.length, 4);
+  assert.match(comments(stage, 4), /Dead code: HELLO-4\.md/);
+  assert.doesNotMatch(comments(stage, 3), /Dead code/);
+  const notes = readRuns(stage.runs)
+    .filter((one) => one.card === 4)
+    .flatMap((one) => one.steps.map((step) => step.note ?? ""));
+  assert.ok(notes.some((note) => note.startsWith("Dead code: HELLO-4.md")));
+});
+
+test("Bolt finds nothing to change: the card stops, its code not tested again", async () => {
+  const stage = await inReview({ redIn: red(2), fixesNothing: true });
+  await mainMoves(stage.folder);
+  const before = await mainTree(stage.folder);
+  stage.work.merges.add(2, true);
+  await settled(stage.work);
+
+  assert.equal(stage.kept.get(2)?.stage, "review");
+  assert.match(lastOf(stage.kept.get(2)), /still red after Bolt.s fix/);
+  assert.equal(stage.trees.length, 1);
+  assert.equal(await mainTree(stage.folder), before);
+  assert.equal(stage.work.merges.of(2), null);
+});

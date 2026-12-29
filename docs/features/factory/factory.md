@@ -76,6 +76,7 @@ Without a board the page says "No board is connected yet." and offers
 - [How it builds](how-it-builds.md): the steps a card walks.
 - [Bolt's checks](checks/factory-checks.md): how tests run, and what a
   refused push says.
+- [A red card](red-cards.md): mended beside the merge line.
 - [Merging](merging.md): by **Merge**, or by itself when **Auto-merge** is on
   and Mimic says it works.
 - [Reading the board](board-reading.md): how often, and at what cost.

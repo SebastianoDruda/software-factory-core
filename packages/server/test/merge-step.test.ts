@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { reviewedIn } from "../src/extensions/factory/builder/review-note.ts";
 import { test } from "node:test";
 
-import { narrowFlow } from "@software-factory/core";
+import { type Claude, narrowFlow } from "@software-factory/core";
 
 import { STUCK_LABEL } from "../src/cards/cards.ts";
 import { FACTORY_LINE } from "../src/extensions/factory/builder/factory-line.ts";
@@ -29,7 +29,7 @@ import {
   writesHello,
 } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
-import { isBuild, isTry } from "./step-prompts.ts";
+import { isBuild, isRedTests, isTry } from "./step-prompts.ts";
 import { waitTime } from "./waiting.ts";
 
 // The end of the line: merged only when Try it says it works and the checked
@@ -205,7 +205,15 @@ test("a code host that cannot merge, or refuses, leaves the card in Review with 
 test("main moved: a merge job brings it in, fixes what is red and merges; nothing is built or tried again", async () => {
   const { copy, folder } = await project();
   const kept = aCard();
-  const { claude, prompts } = writesHello();
+  // Bolt's fix for red tests is a file of its own.
+  const { claude: building, prompts } = writesHello();
+  const claude: Claude = {
+    run: async (options) => {
+      if (isRedTests(options.prompt))
+        writeFileSync(join(options.cwd, "app", "FIX.md"), "Fixed");
+      return await building.run(options);
+    },
+  };
   const host = merging(folder);
   const stages: string[] = [];
   const { work, runs } = setUp(kept, claude, copy, [], 1, {
@@ -227,11 +235,15 @@ test("main moved: a merge job brings it in, fixes what is red and merges; nothin
   assert.equal(kept.get(2)?.stage, "done");
   assert.deepEqual(stages, ["doing", "doing", "doing"]);
   assert.ok(prompts.some((one) => one.includes("1 test failed")));
-  assert.deepEqual(stepsOf(runs).slice(-6), [
+  assert.deepEqual(stepsOf(runs).slice(-9), [
     "checks:passed",
     "merge:failed",
     "checks:failed",
+    // Mended beside the line, then all tests again.
+    "sync:passed",
     "fix-checks:passed",
+    "quick-check:passed",
+    "sync:passed",
     "checks:passed",
     "merge:passed",
   ]);

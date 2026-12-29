@@ -6,9 +6,6 @@ import type { FlowLine } from "@software-factory/core";
 import { publishBranch } from "./branches.ts";
 import type { BoardCard } from "./decide.ts";
 import type { LineTools } from "./line-tools.ts";
-import type { MergeJob } from "./merge-queue.ts";
-import type { MergeWatch } from "./merge-run.ts";
-import type { RunStep } from "./walk.ts";
 
 const SETTLING = new Set(["sync", "resolve-conflicts"]);
 
@@ -28,18 +25,4 @@ export async function pushed(
   if (refused === null) return true;
   await refusedBy(refused);
   return false;
-}
-
-// Fixing red tests takes an agent minutes: while other cards wait, they go
-// first, once.
-export function lettingOthersGo(job: MergeJob, on: MergeWatch, step: RunStep) {
-  let later = false;
-  const run: RunStep = async (one, input) => {
-    if (one.id !== "fix-checks" || job.later || !on.othersWait?.())
-      return await step(one, input);
-    later = true;
-    on.onActivity("Red: the others go first, then Bolt fixes it");
-    return { kind: "left" };
-  };
-  return { run, gaveWay: () => later };
 }

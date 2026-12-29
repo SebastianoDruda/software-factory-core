@@ -12,6 +12,7 @@ export function mergingWords(
   const { phase, files, after, resolve } = merging;
   const group = groupWords(merging, t);
   if (group !== null) return group;
+  if (merging.queued) return t("factory.merging.fixQueued");
   if (phase !== "waiting") {
     if (phase === "settling" && files)
       return t("factory.merging.settlingFiles", { count: files });

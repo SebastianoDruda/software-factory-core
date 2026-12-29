@@ -72,13 +72,15 @@ export function inLane(
   return [...running.values()].filter((one) => one.job.lane === lane);
 }
 
-// Whether the lane can take one more card (it takes at least one).
+// Whether the lane can take one more card (it takes at least one). Each card
+// being mended (merge-mends.ts) holds one of the builder's places too.
 export function hasPlace(
   running: ReadonlyMap<number, Running>,
   lane: Lane,
-  places: number,
+  { places, mending }: { places?: () => number; mending: number },
 ): boolean {
-  return inLane(running, lane).length < Math.max(1, places);
+  const others = lane === "build" ? mending : 0;
+  return inLane(running, lane).length + others < Math.max(1, places?.() ?? 1);
 }
 
 // What the Factory page says of the builder.

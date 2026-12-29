@@ -7,6 +7,7 @@ import type { ActivityView } from "../../../api.ts";
 import type { Card, Cards } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Jobs } from "./jobs.ts";
+import { hasPlace, type Running } from "./running.ts";
 import { type MergeJob, MergeQueue, type MergeRun } from "./merge-queue.ts";
 import type { Pause } from "./usage-limit.ts";
 
@@ -19,7 +20,10 @@ export type MergeWiring = {
   // The listed cards as the rules need them (snapshot.ts).
   snapshot: (listed: Card[]) => Promise<BoardCard[]>;
   onChange: () => void;
-  onActivity: ((activity: ActivityView) => void) | undefined;
+  // The builder's jobs and places: a card being mended takes one of them.
+  running: ReadonlyMap<number, Running>;
+  places?: () => number;
+  onActivity?: (activity: ActivityView) => void;
   onPause: (pause: Pause) => void;
   // The board is read again.
   refresh: () => void;
@@ -40,6 +44,19 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
     onChange: wiring.onChange,
     now: wiring.now,
     run: async (job, on) => {
+      const [card] = await cardsOf(wiring, [job]);
+      if (!card) return {};
+      try {
+        return await jobs.merge(job, card, watched(wiring, [job], on));
+      } finally {
+        wiring.refresh();
+      }
+    },
+    canMend: (mending) => {
+      const at = { ...wiring, mending };
+      return hasPlace(wiring.running, "build", at);
+    },
+    mend: async (job, on) => {
       const [card] = await cardsOf(wiring, [job]);
       if (!card) return {};
       try {

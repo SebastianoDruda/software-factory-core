@@ -83,3 +83,81 @@ test("Merge again after Stop: a new job, which merges", async () => {
   assert.equal(queue.of(3)?.after, 2);
   assert.deepEqual(ran, [false, true]);
 });
+
+const RED = {
+  report: "red",
+  parts: [],
+  complete: true,
+  narrow: true,
+  what: [],
+};
+
+test("a red card with no place to be mended holds nobody up, and is mended later", async () => {
+  const kept = file();
+  let places = 0;
+  const ran: string[] = [];
+  const queue = new MergeQueue({
+    file: kept,
+    run: (job) => {
+      ran.push(`line ${String(job.number)}`);
+      return Promise.resolve(
+        job.number === 2 && !job.mends ? { red: RED } : {},
+      );
+    },
+    canMend: (mending) => mending < places,
+    mend: (job) => {
+      ran.push(`mend ${String(job.number)}`);
+      return Promise.resolve({ mended: { mends: 1 } });
+    },
+    interrupt: () => {},
+    onChange: () => {},
+  });
+  queue.add(2, true);
+  queue.add(3, true);
+  await setImmediate();
+  await setImmediate();
+  assert.deepEqual(ran, ["line 2", "line 3"]);
+  assert.deepEqual(queue.of(2), {
+    phase: "fixing",
+    queued: true,
+    resolve: false,
+  });
+  assert.equal(queue.working(), false, "a restart waits for no one");
+
+  places = 1;
+  queue.wake();
+  await setImmediate();
+  await setImmediate();
+  assert.deepEqual(ran, ["line 2", "line 3", "mend 2", "line 2"]);
+  assert.equal(queue.has(2), false);
+});
+
+test("Claude's limit while a card is mended: the others go on, and the restart keeps it red", async () => {
+  const kept = file();
+  const ran: string[] = [];
+  const options = {
+    file: kept,
+    run: (job: { number: number }) => {
+      ran.push(`line ${String(job.number)}`);
+      return Promise.resolve(job.number === 2 ? { red: RED } : {});
+    },
+    mend: (job: { number: number }) => {
+      ran.push(`mend ${String(job.number)}`);
+      return Promise.resolve({ retryAt: new Date(Date.now() + 3_600_000) });
+    },
+    interrupt: () => {},
+    onChange: () => {},
+  };
+  const queue = new MergeQueue(options);
+  queue.add(2, true);
+  await setImmediate();
+  queue.add(3, true);
+  await setImmediate();
+  await setImmediate();
+  assert.deepEqual(ran, ["line 2", "mend 2", "line 3"]);
+  queue.stopWaiting();
+
+  new MergeQueue(options).resume();
+  await setImmediate();
+  assert.deepEqual(ran.slice(3), ["mend 2"], "not tested as it is");
+});

@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { setTimeout } from "node:timers/promises";
 
 import { run } from "@software-factory/core";
 
@@ -101,17 +102,20 @@ test("one of three red: the others are merged, it is not", async () => {
   assert.ok(stage.trees.includes(merged), "main holds tested code");
 });
 
-test("a red card lets the others go first, then Bolt fixes it", async () => {
+test("a red card is mended beside the line: the others are merged meanwhile", async () => {
   const stage = await waiting({ redIn: redWith(4) });
-  let othersDone = false;
-  const fixing = stage.gates.close("fix").then(() => {
-    othersDone = [3, 5].every((n) => stage.kept.get(n)?.stage === "done");
-    stage.gates.open("fix");
-  });
-  await through(stage);
+  const fixing = stage.gates.close("fix");
+  stage.gates.open("tests");
   await fixing;
-  assert.ok(othersDone, "Bolt starts when no other card waits");
+  await until(() => [3, 5].every((n) => stage.kept.get(n)?.stage === "done"));
+  assert.equal(stage.work.merges.of(4)?.phase, "fixing");
+  stage.gates.open("fix");
+  await settled(stage.work);
 });
+
+async function until(done: () => boolean) {
+  while (!done()) await setTimeout(20);
+}
 
 test("the fault in the second half: the first is merged together, the second not tested again as one", async () => {
   const stage = await waiting({ cards: [2, 3, 4, 5, 6], redIn: redWith(6) });

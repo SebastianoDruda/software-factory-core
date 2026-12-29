@@ -334,7 +334,9 @@ function sessionFor(
     onChange,
     coach: {
       claude,
-      guide: readFileSync(join(guidesFolder, "setup-coach.md"), "utf8"),
+      guide: ["setup-coach.md", "setup-look.md"]
+        .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
+        .join("\n"),
       ideaGuide: readFileSync(join(guidesFolder, "idea-coach.md"), "utf8"),
       // The setup plug: each tracker add-on's own setup.
       trackers: setupsOf(modules),

@@ -1,0 +1,122 @@
+// A red card mended in its own copy, beside the merge line (merge-mends.ts):
+// main brought in, Bolt fixes what failed, and what failed runs again with the
+// checks near the change before the new commit is pushed. All tests run when
+// it is back in the line. Three rounds at most, counted across the whole merge.
+
+import type { FlowLine } from "@software-factory/core";
+
+import type { BoardCard } from "./decide.ts";
+import { FACTORY_LINE } from "./factory-line.ts";
+import { codeOf } from "./kept.ts";
+import type { MergeJob, Ran } from "./merge-queue.ts";
+import {
+  type MergeParts,
+  type MergeWatch,
+  roundsOf,
+  runMerge,
+} from "./merge-run.ts";
+import {
+  ended,
+  say,
+  stepRunner,
+  type Walk,
+  walking,
+  walkTools,
+} from "./merge-walk.ts";
+import { short } from "./merge-tools.ts";
+import { type RunStep, walkLine } from "./walk.ts";
+
+export async function runMend(
+  parts: MergeParts,
+  job: MergeJob,
+  card: BoardCard,
+  on: MergeWatch,
+): Promise<Ran> {
+  return await runMerge(parts, job, card, on, mend);
+}
+
+// The card's own steps: sync with main, the fix, and the quick check that
+// publishes what Bolt changed.
+function mendFlow(flow: FlowLine, left: number): FlowLine {
+  const placed = [...flow.line, ...flow.fixers];
+  const step = (id: string) => {
+    const found = placed.find((one) => one.id === id);
+    if (!found) throw new Error(`The build line has no step "${id}".`);
+    return found;
+  };
+  // The fix as a step of its own, not as what fixes a red one.
+  const fix = { ...step("fix-checks") };
+  delete fix.fixes;
+  delete fix.fail;
+  const again = step("fix-quick-check");
+  return {
+    line: [step("sync"), fix, step("quick-check")],
+    fixers: [
+      step("resolve-conflicts"),
+      {
+        ...again,
+        fixes: { step: "quick-check", when: "red", rounds: left },
+      },
+    ],
+  };
+}
+
+async function mend(
+  parts: MergeParts,
+  job: MergeJob,
+  card: BoardCard,
+  on: MergeWatch,
+): Promise<Ran> {
+  const at = { parts, job, card, on, ...walkTools(parts, job, card, on) };
+  const { red } = job;
+  if (!red) return { mended: { mends: job.mends ?? 0 } };
+  const whole = parts.options.flow?.(card.labels) ?? FACTORY_LINE;
+  const spent = job.mends ?? 0;
+  const flow = mendFlow(whole, roundsOf(whole, "fix-checks") - spent - 1);
+  // What is no smaller than all tests is left to the line, which runs them.
+  at.line.mending(red.narrow ? red.parts : []);
+  return await walking(at, async () => {
+    await say(
+      parts,
+      card.number,
+      ["Red in the merge line: Bolt mends it beside the line.", ...red.what]
+        .filter(Boolean)
+        .join("\n\n"),
+      "mending",
+    );
+    const counted = counting(at, spent, red.report, stepRunner(at));
+    const walked = await walkLine(flow, counted.run);
+    if (walked.kind !== "done") {
+      if (walked.kind !== "end" && walked.kind !== "left")
+        await ended(at, walked);
+      return {};
+    }
+    await say(
+      parts,
+      card.number,
+      ["Mended: it joins the merge line again.", short(at.changed)]
+        .filter(Boolean)
+        .join(" "),
+      "mending",
+    );
+    return { mended: { mends: counted.mends() } };
+  });
+}
+
+// Each of Bolt's turns counts; one that changes nothing leaves the card red,
+// as the same code is never tested again.
+function counting({ at }: Walk, spent: number, report: string, step: RunStep) {
+  let mends = spent;
+  const code = async () => await codeOf((await at.build()).path);
+  const run: RunStep = async (one, input) => {
+    if (one.id === "fix-quick-check") mends++;
+    if (one.id !== "fix-checks") return await step(one, input);
+    mends++;
+    const before = await code();
+    const outcome = await step(one, { ...input, report });
+    return outcome.kind === "pass" && (await code()) === before
+      ? { kind: "fail", report }
+      : outcome;
+  };
+  return { run, mends: () => mends };
+}

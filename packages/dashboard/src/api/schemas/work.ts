@@ -49,6 +49,7 @@ export const mergingSchema = z.object({
   after: z.number().optional(),
   with: z.array(z.number()).optional(),
   redWith: z.array(z.number()).optional(),
+  queued: z.boolean().optional(),
   resolve: z.boolean(),
 });
 

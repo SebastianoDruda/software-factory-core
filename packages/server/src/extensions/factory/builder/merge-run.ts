@@ -1,34 +1,37 @@
 // One merge job (merge-queue.ts): the card's merge line, walked with the
 // steps of a build (build-line.ts), so there is no second way to settle, test
 // or merge. The card stays where it is and says on it how it ended: merged,
-// brought up to date (Resolve), stopped by the owner, or one question.
+// brought up to date (Resolve), stopped by the owner, or one question. Red
+// tests are not fixed here: the card leaves the line to be mended
+// (merge-mend.ts).
 
-import type { MergePhase } from "../../../api-merging.ts";
-import type { HaltView } from "../../../halt-view.ts";
-import { cardCopyName } from "./card-folders.ts";
-import { BuildLine } from "./build-line.ts";
-import { BuildRun, readRuns, recordedOf } from "./build-runs.ts";
+import type { FlowLine } from "@software-factory/core";
+
 import type { BoardCard } from "./decide.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
-import { halt, haltComment } from "./halt-note.ts";
+import type { Red } from "./failed-only.ts";
+import { halt } from "./halt-note.ts";
 import { Held, type Holds } from "./holds.ts";
 import { claimAll, cardClaim } from "./job-claims.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import type { LineTools } from "./line-tools.ts";
 import { mergeLine } from "./merge-line.ts";
-import { jobOf, stopSaid } from "./merge-stop.ts";
-import { lettingOthersGo, pushed, settling } from "./merge-settle.ts";
-import { mergeTools, short } from "./merge-tools.ts";
-import { stillOpen } from "./merge-open.ts";
+import { jobOf } from "./merge-stop.ts";
+import { settling } from "./merge-settle.ts";
 import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
 import { type Owned, TakenOver } from "./owned.ts";
-import { markComment, type Note } from "./protocol.ts";
 import type { StatusKeeper } from "./status-keeper.ts";
 import { waitedOn } from "./stopped-step.ts";
-import { waitForRoom } from "./disk-pause.ts";
-import { lookingAt, withTools } from "./tools-pause.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
-import { type RunStep, type Walked, walkLine } from "./walk.ts";
+import {
+  ended,
+  sayHalt,
+  stepRunner,
+  type Walk,
+  walking,
+  walkTools,
+} from "./merge-walk.ts";
+import { type RunStep, walkLine } from "./walk.ts";
 
 // What the jobs give a merge job (jobs.ts).
 export type MergeParts = {
@@ -55,18 +58,20 @@ export type MergeWatch = MergeRun & {
 // computer never takes it for one left behind while the job runs.
 const CLAIM_EVERY_MS = 5 * 60_000;
 
-const PHASES: Record<string, MergePhase> = {
-  sync: "main",
-  "resolve-conflicts": "settling",
-  checks: "tests",
-  "fix-checks": "fixing",
-};
+// What a job does with the card once it is this computer's.
+type Walking = (
+  parts: MergeParts,
+  job: MergeJob,
+  card: BoardCard,
+  on: MergeWatch,
+) => Promise<Ran>;
 
 export async function runMerge(
   parts: MergeParts,
   job: MergeJob,
   card: BoardCard,
   on: MergeWatch,
+  how: Walking = walk,
 ): Promise<Ran> {
   const { options, owned, holds, status } = parts;
   const { number } = card;
@@ -92,7 +97,7 @@ export async function runMerge(
     holds.begin(number);
     status.begin(number);
     try {
-      return await walk(parts, job, card, on);
+      return await how(parts, job, card, on);
     } finally {
       await owned.save(number, on.onActivity);
       holds.end(number);
@@ -134,195 +139,56 @@ async function gotStuck(
   return {};
 }
 
-// Whether a Resolve got through, or the card lets the others go first.
+// Whether a Resolve got through, or the card is red and leaves the line.
 async function walk(
   parts: MergeParts,
   job: MergeJob,
   card: BoardCard,
   on: MergeWatch,
 ): Promise<Ran> {
-  const { options, now } = parts;
-  const { number } = card;
-  const at = {
-    name: cardCopyName(number),
-    build: () => options.copies.build(number),
-  };
-  const { record, ...before } = cardRun(parts, number, at.name);
-  const changed: string[] = [];
-  const tools = mergeTools(parts, job, card, on, {
-    at,
-    ...before,
-    changed,
-    record,
-  });
-  const line = new BuildLine(tools);
+  const at = { parts, job, card, on, ...walkTools(parts, job, card, on) };
   const whole = mergeLine(
-    options.flow?.(card.labels) ?? FACTORY_LINE,
+    parts.options.flow?.(card.labels) ?? FACTORY_LINE,
     job.merge,
   );
   // Before a group is tested, only a clash with main is settled.
   const flow = job.settle ? settling(whole) : whole;
-  try {
-    if (!(await stillOpen(parts.options, card))) {
-      await inReview(card, line, "the merge has nothing to merge");
-      return {};
-    }
-    if (on.stopped()) throw new Held("Merge");
-    await waitForRoom(options.room ? { room: options.room, now } : {});
-    const step = stepRunner(parts, card, on, line, record);
-    const turn = lettingOthersGo(job, on, step);
+  return await walking(at, async () => {
+    const turn = handingToBolt(job, flow, at, stepRunner(at));
     const walked = await walkLine(flow, turn.run);
-    if (turn.gaveWay()) return { later: true };
-    const end = { parts, job, card, line, changed, at };
-    return { resolved: await ended(end, walked) };
-  } catch (error) {
-    if (error instanceof Held) await stopped(parts, card, line, record);
-    else await brokeOff(card, line, error);
-    return {};
-  } finally {
-    record?.finish();
-  }
+    const red = turn.red();
+    if (red) return { red };
+    return { resolved: await ended(at, walked) };
+  });
 }
 
-// gotStuck says why, and moves the card if this cannot.
-async function brokeOff(
-  card: BoardCard,
-  line: BuildLine,
-  error: unknown,
-): Promise<never> {
-  if (!(error instanceof TakenOver) && !(error instanceof Paused))
-    await inReview(card, line, "the merge stopped on an error").catch(
-      () => undefined,
-    );
-  throw error;
-}
-
-async function stopped(
-  parts: MergeParts,
-  card: BoardCard,
-  line: BuildLine,
-  record: BuildRun | null,
-): Promise<void> {
-  record?.end("stopped", "Stopped by the owner.", "owner-paused");
-  await inReview(card, line, "you stopped the merge");
-  await say(
-    parts,
-    card.number,
-    "Stopped, as you asked: nothing was merged. What was settled so far is kept; **Merge** carries on from there.",
-    "held",
-  );
-}
-
-// The job's run, and what the card's runs before it left.
-function cardRun({ options, now }: MergeParts, number: number, worker: string) {
-  const runs = options.runs ? readRuns(options.runs) : [];
-  const last = runs.findLast((one) => one.card === number);
-  return {
-    record: options.runs
-      ? new BuildRun(options.runs, number, now, worker, "merge")
-      : null,
-    kept: { ...last?.kept, again: undefined },
+// Red tests are Bolt's to fix, beside the line: the walk ends there, and the
+// card joins the line again with a new commit. After its rounds it stays red.
+function handingToBolt(
+  job: MergeJob,
+  flow: FlowLine,
+  { line, on }: Walk,
+  step: RunStep,
+) {
+  let red: Red | null = null;
+  const run: RunStep = async (one, input) => {
+    if (one.id !== "fix-checks") return await step(one, input);
+    if (on.stopped()) throw new Held(one.name);
+    const report = input.report ?? "";
+    if ((job.mends ?? 0) >= roundsOf(flow, one.id))
+      return { kind: "fail", report };
+    red = line.red() ?? {
+      report,
+      parts: [],
+      complete: true,
+      narrow: true,
+      what: [],
+    };
+    on.onActivity("Red: Bolt mends it beside the line");
+    return { kind: "left" };
   };
+  return { run, red: () => red };
 }
 
-// One step of the walk: stopped here when asked, kept in the card's run.
-function stepRunner(
-  parts: MergeParts,
-  card: BoardCard,
-  on: MergeWatch,
-  line: BuildLine,
-  record: BuildRun | null,
-): RunStep {
-  const { options, holds, status, now } = parts;
-  return async (step, input) => {
-    if (on.stopped()) throw new Held(step.name);
-    holds.step(card.number, step.name);
-    status.step(card.number, step.name);
-    const phase = PHASES[step.id];
-    if (phase) on.phase(phase, filesIn(step.id, input.report));
-    record?.begin(step.id);
-    const run = withTools(
-      lookingAt(options, card, now),
-      (s, i: Parameters<typeof line.run>[1]) => line.run(s, i),
-    );
-    const outcome = await run(step, input);
-    record?.end(...recordedOf(outcome));
-    return outcome;
-  };
-}
-
-const filesIn = (step: string, report: string | null) =>
-  step === "resolve-conflicts" ? report?.split("\n").length : undefined;
-
-type Walk = {
-  parts: MergeParts;
-  job: MergeJob;
-  card: BoardCard;
-  line: BuildLine;
-  changed: string[];
-  at: LineTools["at"];
-};
-
-async function ended(
-  { parts, job, card, line, changed, at }: Walk,
-  walked: Walked,
-): Promise<boolean> {
-  const { number } = card;
-  if (walked.kind === "end" || walked.kind === "left") return false;
-  if (walked.kind === "done" && job.settle)
-    return await pushed(at, card, async (refused) => {
-      await inReview(card, line, "the settled branch could not be pushed");
-      await sayHalt(parts, number, halt("push", jobOf(job), refused));
-    });
-  if (walked.kind === "done") {
-    if (job.merge) return false;
-    await inReview(card, line, "main was brought in");
-    const words = ["Brought in the newest main; all tests pass on it."];
-    await say(
-      parts,
-      number,
-      [...words, short(changed)].filter(Boolean).join(" "),
-      "caught-up",
-    );
-    return true;
-  }
-  // The merge step's rounds ran out: main moved every time.
-  const { fail } = walked.kind === "failed" ? walked.step : {};
-  if (walked.kind === "failed" && fail && "then" in fail && fail.then) {
-    await line.leaveInReview(
-      `${walked.report} It happened ${String(fail.rounds + 1)} times`,
-    );
-    return false;
-  }
-  const said = stopSaid(walked, job);
-  await inReview(card, line, said.why);
-  await say(parts, number, said.text, said.note);
-  return false;
-}
-
-async function sayHalt(
-  parts: MergeParts,
-  number: number,
-  why: HaltView,
-): Promise<void> {
-  await say(parts, number, haltComment(why), "halted");
-}
-
-// A card that merges by itself at the end of its build is still in In
-// progress: it goes to Review, as it would have, before it is said why.
-async function inReview(
-  card: BoardCard,
-  line: BuildLine,
-  why: string,
-): Promise<void> {
-  if (card.stage === "doing") await line.leaveInReview(why);
-}
-
-async function say(
-  { options }: MergeParts,
-  number: number,
-  text: string,
-  note: Note,
-): Promise<void> {
-  await options.cards.comment(number, markComment(text, note));
-}
+export const roundsOf = (flow: FlowLine, fixer: string) =>
+  flow.fixers.find((one) => one.id === fixer)?.fixes?.rounds ?? 0;

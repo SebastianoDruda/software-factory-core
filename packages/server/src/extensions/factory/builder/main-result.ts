@@ -5,6 +5,7 @@
 // instead of running the same check themselves. A claim is a file (job-claims.ts),
 // taken over when the process that made it is gone.
 
+import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,6 +16,7 @@ import { claimFile } from "./job-claims.ts";
 const folderOf = () =>
   process.env.KOBBLE_MAIN_CHECKS ?? join(tmpdir(), "kobble-main-checks");
 const POLL_MS = 1_000;
+const SLUG = 80;
 
 // What main said to one check, as much as the cards need.
 export type MainResult = {
@@ -61,7 +63,13 @@ export async function mainResultOf(
   }
 }
 
-const slug = (name: string) => name.replace(/[^A-Za-z0-9._-]+/g, "_");
+// A file name, short whatever was asked.
+function slug(name: string): string {
+  const safe = name.replace(/[^A-Za-z0-9._-]+/g, "_");
+  if (safe.length <= SLUG) return safe;
+  const rest = createHash("sha256").update(name).digest("hex").slice(0, 12);
+  return `${safe.slice(0, SLUG)}-${rest}`;
+}
 
 async function read(file: string): Promise<MainResult | null> {
   const text = await readFile(file, "utf8").catch(() => null);
