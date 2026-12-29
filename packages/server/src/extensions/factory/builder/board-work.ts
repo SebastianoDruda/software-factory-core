@@ -47,7 +47,7 @@ import {
   builderViewOf,
 } from "./running.ts";
 import { messageOf } from "./message-of.ts";
-import { ReviewWords, tellIfNew } from "./review-cards.ts";
+import { ReviewWords, tellIfNew, watchedWhileOff } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -259,13 +259,9 @@ export class BoardWork {
       const listed = await this.options.cards.list();
       this.limit.read(this.now(), this.options.cards.allowance?.() ?? null);
       this.estimates = await estimatesOf(listed, this.options.cards);
+      this.kept.keepOnly(listed);
       const worked = this.on.chat || this.on.build;
-      if (!worked)
-        this.asking = await this.says.readReview(
-          listed,
-          this.snapshot,
-          this.asking,
-        );
+      if (!worked) await this.watch(listed);
       await this.says.readDone(listed, this.kept, this.options);
       await this.seen.settle(listed, this.options.pullRequests);
       this.show(this.justPlaced.with(listed, reading));
@@ -274,7 +270,6 @@ export class BoardWork {
         .settle?.(listed, this.taken())
         .catch(passedOver("Cards that left building could not be let go"));
       if (worked) await this.work(listed);
-      else await this.signs.watch(listed, (cards) => this.snapshot(cards));
     } catch (error) {
       this.problem = this.limit.refused(error, this.now()) ?? messageOf(error);
       this.options.onChange();
@@ -305,6 +300,16 @@ export class BoardWork {
 
   private readonly snapshot = (listed: Card[]): Promise<BoardCard[]> =>
     snapshotOf(listed, this.options, this.waiting(), this.kept);
+
+  // With the builder and the coach off, no job starts and no card moves: only
+  // what the page still says is read (watchedWhileOff).
+  private async watch(listed: Card[]): Promise<void> {
+    const board = await this.snapshot(listed.filter(watchedWhileOff));
+    this.asking = this.says.readReview(listed, board, this.asking);
+    this.signs.note(board);
+    this.stuck = await withCleanCopies(stuckCards(board));
+    ({ hinted: this.hinted, answered: this.answered } = ownerWords(board));
+  }
 
   private async work(listed: Card[]): Promise<void> {
     const board = await this.snapshot(listed);

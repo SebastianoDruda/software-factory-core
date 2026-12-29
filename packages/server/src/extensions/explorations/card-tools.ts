@@ -54,7 +54,7 @@ const PLAN_INPUT = {
     .enum(PLAN_PART_KEYS)
     .optional()
     .describe(
-      "Where new words go: does (What it does), see (What people see) or behind (What happens behind the scenes).",
+      "Where new words go: product (Product), tech (Tech) or uiux (UI/UX).",
     ),
   find: z
     .string()
@@ -89,8 +89,8 @@ export function addPlanTool(server: McpServer, on: CardTools): void {
     "write_plan",
     {
       description: [
-        "The plan: one text in three parts, written while you talk, as soon as something is settled.",
-        "Whole sentences; the last part ends with the same once more, exact, for Bolt, under <details><summary>The same, exact, for Bolt</summary>.",
+        "The plan: one text in three parts, Product, Tech and UI/UX, written while you talk, as soon as something is settled. A part with nothing new says so in one line.",
+        "Whole sentences; the plan ends with the same once more, exact, for Bolt, under <details><summary>The same, exact, for Bolt</summary>.",
         "estimate: the builder's minutes, from the past builds like it, which this answer carries; null takes it off.",
         "parts only when the team asked to split. The answer is the whole plan.",
       ].join(" "),

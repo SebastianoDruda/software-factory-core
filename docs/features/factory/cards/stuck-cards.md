@@ -45,8 +45,10 @@ one tile each: its kind, how long it has waited and its title.
 | Out of sessions (grey)  | Bolt used its five sessions                  |
 
 A stuck card still in Building or Review is listed too, when Bolt's last word
-on it is a stop. The bar fills only while Bolt (or Sprocket on the cards) is
-switched on.
+on it is a stop.
+
+With Bolt switched off, the bar shows the same cards, and you answer them as
+usual: the card goes to To do, and Bolt starts it once he is on again.
 
 ## When you open a tile
 
@@ -86,7 +88,8 @@ back.
 - The card gets the `factory: stuck` label.
 - How it looks: [stuck, paused, failed](../../../design/patterns/stuck.md).
 - **Tested:** `card-controls.test.ts` (Take it back, Close card),
-  `stuck-view.test.ts` and `card-view.test.ts` in the page.
+  `stuck-view.test.ts` and `card-view.test.ts` in the page; with Bolt off,
+  `stuck-while-off.test.ts`.
 
 ### How a step ends
 

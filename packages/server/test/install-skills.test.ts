@@ -135,6 +135,8 @@ test("planning in a chat gets Doodle's own guide and cards, as pages and not as 
       readFileSync(join(doodleFolder, "SKILL.md"), "utf8"),
     );
     assert.ok(existsSync(join(doodle, "docs", "in-kobble.md")));
+    assert.ok(existsSync(join(doodle, "docs", "think-further.md")));
+    assert.ok(existsSync(join(doodle, "docs", "remember.md")));
     assert.ok(existsSync(join(doodle, "cards", "yoga.html")));
     assert.ok(!existsSync(join(doodle, "SKILL.md")));
     assert.ok(!existsSync(join(doodle, "tools.md")));

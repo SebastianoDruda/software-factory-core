@@ -74,9 +74,9 @@ as they are, only for reading.
 
 ## The plan
 
-One Markdown text per exploration, in three parts: **What it does**, **What
-people see** and **What happens behind the scenes**. The last ends with "The
-same, exact, for Bolt", folded. Doodle writes it as things are settled, a
+One Markdown text per exploration, in three parts: **Product**, **Tech** and
+**UI/UX**. It ends with "The same, exact, for Bolt", folded. Plans with the
+headings used before read under these (`plan-text.ts`). Doodle writes it as things are settled, a
 passage at a time (`write_plan`), and every version before is kept. A person can
 write in it; Doodle changes what they wrote only after they said so. It holds
 only what came up in the talk: no names, and never word for word what somebody
@@ -84,8 +84,7 @@ said in a signal or an interview. A picture in it points at a card and follows
 that card while exploring and stays as it was once sent; a click shows it. A
 click on a paragraph attaches it to what is typed next. The view has
 **Copy for GitHub**. It is kept in `plan.md` with its versions in `card.json`.
-A plan of the old kind (lines agreed, left to Doodle) becomes the first version
-of the text; what was only Doodle's idea is left out.
+A plan of the old kind becomes the first text; what was only Doodle's idea is left out.
 
 ## Quick questions in the chat
 

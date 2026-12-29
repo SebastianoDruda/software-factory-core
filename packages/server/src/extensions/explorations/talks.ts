@@ -273,7 +273,11 @@ export class ExplorationTalks {
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
     this.due.delete(id);
-    const memory = memoryInTurn(this.options.project, talk);
+    const memory = memoryInTurn(
+      this.options.project,
+      this.options.root ?? "",
+      talk,
+    );
     const prompt = turnPrompt(
       store,
       id,

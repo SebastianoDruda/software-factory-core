@@ -46,7 +46,7 @@ export function designWords(root: string, project: string): string {
     "## How the product looks",
     ...(pages.length > 0
       ? [
-          "Its design pages (components, colours, words, layouts). Read the one that fits before you draw or build, so it looks like the product:",
+          "Its design pages (components, colours, words, layouts):",
           ...pages.map((path) => `- ${path}${titleOf(project, path)}`),
         ]
       : []),

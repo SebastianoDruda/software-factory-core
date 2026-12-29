@@ -9,6 +9,7 @@ import type { Route } from "../../http.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
+import { renewed } from "./plan-text.ts";
 
 export function agreeRoutes(on: {
   store: () => KobbleStore;
@@ -26,7 +27,7 @@ export function agreeRoutes(on: {
       const work = on.work();
       if (!work) throw new Refused("The Factory is not there to go on.");
       // What the talk wrote in the plan goes to the same card with the goal.
-      const plan = on.store().plan(id);
+      const plan = renewed(on.store().plan(id) ?? "");
       await work.answer(
         question.card,
         [
