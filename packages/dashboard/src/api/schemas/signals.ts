@@ -56,6 +56,10 @@ const sortingViewSchema = z.object({
   groups: z.array(
     sortGroupSchema.extend({
       ready: z.literal(true).optional(),
+      // Why a planned bug does not go by itself.
+      waits: z
+        .enum(["outside", "elsewhere", "unsure", "unseen", "untold"])
+        .optional(),
       // Why its last hand-off did not work.
       failed: z.string().optional(),
     }),

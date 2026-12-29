@@ -112,6 +112,11 @@ export const ticketPlanSchema = z.strictObject({
   parts: z.array(
     z.strictObject({ part: z.enum([...WISH_PARTS, ...BUG_PARTS]), text }),
   ),
+  // A bug's: how sure Doodle is of the cause (guess: with a check Bolt can
+  // make first) and whether the fix belongs to this project. None on a plan
+  // made before Kobble asked.
+  cause: z.enum(["known", "guess", "unknown"]).optional(),
+  here: z.boolean().optional(),
   // The question to answer next, and those answered, the first first.
   question: planQuestionSchema.optional(),
   answers: z.array(
@@ -225,8 +230,9 @@ const sortDoneSchema = z.strictObject({
   title: text,
   // When it was done; none in an entry from before it was kept.
   at: time.optional(),
-  // It went by itself: where what it breaks was agreed. It can be taken back.
-  auto: text.optional(),
+  // It went by itself: where what it breaks was agreed ("" when nowhere). It
+  // can be taken back.
+  auto: z.string().optional(),
   // A dismissed one, or one that made a card, as it was, so it can come
   // back, and where it stood among the tickets.
   group: sortGroupSchema.optional(),

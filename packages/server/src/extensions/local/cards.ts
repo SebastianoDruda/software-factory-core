@@ -3,8 +3,6 @@
 // its columns. What a GitHub board keeps in an issue (its text, comments,
 // labels, "blocked by") a local card keeps in its record.
 
-import { userInfo } from "node:os";
-
 import {
   type KobbleStore,
   type LocalCard,
@@ -28,6 +26,7 @@ import {
 import { STAGE_COLUMNS } from "../../connect/stages.ts";
 import { Refused } from "../../refused.ts";
 import { inBoardOrder, placeRecord } from "./order.ts";
+import { said, whoIsHere } from "./who.ts";
 
 // The address of a card on the page: the Factory's board, the card open.
 export const cardUrl = (number: number) => `/factory?card=${String(number)}`;
@@ -45,9 +44,7 @@ export function localCards(store: () => KobbleStore): Cards {
     show: later((number: number) => cards.show(number)),
     move: later(cards.move.bind(cards)),
     place: later(cards.place.bind(cards)),
-    comment: later((number: number, text: string) => {
-      cards.comment(number, text);
-    }),
+    comment: later(cards.comment.bind(cards)),
     keepComment: later(cards.keepComment.bind(cards)),
     create: later(
       (
@@ -96,6 +93,7 @@ export function localCards(store: () => KobbleStore): Cards {
       cards.remove(number);
     }),
     close: later(cards.close.bind(cards)),
+    mayWrite: later((login: string) => login === whoIsHere()),
   };
 }
 
@@ -122,6 +120,8 @@ export class LocalCards {
     });
     return {
       ...this.cardOf(record),
+      // One made before authors were kept was made on this computer.
+      author: record.author ?? whoIsHere(),
       body: record.body,
       agreed: planOf(record.body) !== null,
       kept: keptIn(record.body),
@@ -186,6 +186,7 @@ export class LocalCards {
       onBoard: true,
       waitsFor: [],
       comments: [],
+      author: whoIsHere(),
       at: new Date().toISOString(),
     });
     made({ number, url: cardUrl(number) });
@@ -327,19 +328,5 @@ export class LocalCards {
         open.some((card) => card.number === one),
       ),
     };
-  }
-}
-
-// Something said, signed by the person on this computer (what the builder
-// says carries its own mark in the text: builder/protocol.ts).
-export function said(text: string) {
-  return { author: whoIsHere(), body: text, at: new Date().toISOString() };
-}
-
-function whoIsHere(): string {
-  try {
-    return userInfo().username;
-  } catch {
-    return "you";
   }
 }

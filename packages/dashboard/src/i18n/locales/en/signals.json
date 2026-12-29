@@ -285,7 +285,9 @@
     "withBolt": "With <bolt>Bolt</bolt>",
     "wentLabel": "Bugs that went by themselves",
     "wentByItself": "Went to <bolt>Bolt</bolt> by itself",
-    "went": "Went by itself: it breaks what was agreed in {{place}}"
+    "went": "Went by itself: it breaks what was agreed in {{place}}",
+    "fixBugsAbout": "A bug goes to Bolt by itself when Doodle’s plan is clear.",
+    "wentPlain": "Went by itself: Doodle’s plan is clear"
   },
   "plan": {
     "title": "Doodle's plan",
@@ -321,7 +323,14 @@
     "question": "Question {{number}}",
     "change": "Change this answer: {{question}}",
     "enough": "Thanks, that's all I need",
-    "planning": "I'm planning it now. It then waits for you at the top."
+    "planning": "I'm planning it now. It then waits for you at the top.",
+    "waits": {
+      "outside": "Written by somebody outside the team",
+      "elsewhere": "This is fixed in another project",
+      "unsure": "Doodle isn’t sure of the cause",
+      "unseen": "It came from users, and nobody has seen it happen",
+      "untold": "Kobble can’t tell who wrote it"
+    }
   },
   "ways": {
     "title": "Where a new signal goes",
@@ -339,7 +348,7 @@
     "small": {
       "ask": "Is it small, with one obvious answer?",
       "then": "Doodle plans it",
-      "end": "Waits for your tap"
+      "end": "Waits for your tap; a clear bug can go to <bolt>Bolt</bolt>"
     },
     "open": {
       "ask": "Are there two good answers?",
