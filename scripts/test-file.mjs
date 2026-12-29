@@ -2,11 +2,13 @@
 // the limits and setup of the full run (test-flags.mjs). Node's runner
 // searches every folder when it gets no file, throwaway project copies in a
 // factory's scratch folder too, so this refuses to run without one, and a
-// pattern never reaches into a scratch folder it did not name itself.
+// pattern never reaches into a scratch folder it did not name itself. A test in
+// a folder installed apart (a lockfile of its own: a kit's starter) needs that
+// folder's own packages and runner: it is left out, and named.
 
 import { spawnSync } from "node:child_process";
-import { globSync, statSync } from "node:fs";
-import { resolve, sep } from "node:path";
+import { existsSync, globSync, statSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
 
 import { coreSlots } from "../packages/core/src/products/cores.ts";
 import { TEST_FLAGS } from "./test-flags.mjs";
@@ -29,7 +31,16 @@ function reachedByWildcard(match, pattern) {
   });
 }
 
+const root = resolve(import.meta.dirname, "..");
+
+function installedApart(file) {
+  for (let at = dirname(file); at.startsWith(root + sep); at = dirname(at))
+    if (existsSync(join(at, "package-lock.json"))) return true;
+  return false;
+}
+
 let files = 0;
+const apart = [];
 const args = process.argv.slice(2).flatMap((arg) => {
   if (arg.startsWith("-")) return [arg];
   const found = globSync(arg, { exclude: ["**/node_modules/**"] })
@@ -37,10 +48,17 @@ const args = process.argv.slice(2).flatMap((arg) => {
     .filter((match) => statSync(match).isFile());
   // Not a file: a flag's value, or a mistake the runner names.
   if (found.length === 0) return [arg];
-  const kept = found.filter((match) => !reachedByWildcard(match, arg));
+  const reached = found.filter((match) => !reachedByWildcard(match, arg));
+  apart.push(...reached.filter(installedApart));
+  const kept = reached.filter((match) => !installedApart(match));
   files += kept.length;
   return kept;
 });
+
+if (apart.length > 0)
+  process.stderr.write(
+    `Left out, as their folder is installed apart (run them there):\n${apart.map((file) => `  ${file}\n`).join("")}`,
+  );
 
 if (files === 0) {
   process.stderr.write(
@@ -51,13 +69,13 @@ if (files === 0) {
 
 // One file runs in this run's own process; several each in one of their own,
 // as in the full run, so they do not meet each other.
-const apart =
+const isolation =
   files === 1
     ? ["--test-isolation=none"]
     : [`--test-concurrency=${String(coreSlots())}`];
 const run = spawnSync(
   process.execPath,
-  [...TEST_FLAGS, ...apart, "--test", ...args],
+  [...TEST_FLAGS, ...isolation, "--test", ...args],
   {
     stdio: "inherit",
   },
