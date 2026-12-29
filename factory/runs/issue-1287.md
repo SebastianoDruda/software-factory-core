@@ -4,24 +4,33 @@
 
 - When Doodle only asks a question and changes none of a prototype's files, nothing is committed and no version is added.
 - Doodle's hidden step markers no longer reach the history, the commit message or what the Expert is told.
-- Old entries saved with a marker are shown without it. If no words are left, they read "Changed in the chat" (English, German, Italian). Saved data is not rewritten.
+- Old entries saved with a marker are shown without it. If no words are left, they read "Changed in the chat". Saved data is not rewritten.
 
-![The history with old entries that had markers: each now reads in words](issue-1287-history.png)
+![Doodle started the prototype, edited nothing and asked a question: no version, no commit](issue-1287-question.png)
 
-![After the two talks: prototype B, where nothing changed, has no version; the changed one runs beside it](issue-1287-after.png)
+![Old entries that had markers, as the history shows them now (versions 2 and 3)](issue-1287-history.png)
 
-**Seen in the running product** (demo project, real Doodle, two talks)
+**Tried in the demo project, with the real Doodle**
 
-- [x] Asked Doodle to start prototype B, change nothing and ask which colour the button should be. They asked, using the `team_cards` step from the report. B got no version and no commit, and still runs.
-- [x] Answered "Green". Doodle changed files, on a new card "A2". It got one version, and its description and commit message read in words.
-- [x] Old entries with markers, whole or cut off, are shown clean. I typed these into the demo board myself, after three made-up versions on prototype B.
-- [ ] The old fault was not reproduced in the running product with the old code. The new tests do show it: without the fix, the history reads `<!-- step: teamcards --`.
-- [ ] German and Italian wording not looked at on screen.
+- [x] A turn that starts a prototype, changes nothing and ends on a question adds nothing
 
-**Checks**
+  New prototype A2: Doodle started it and asked what the button should say. Its branch had no new commit and its history stayed empty. The app still ran.
 
-- [x] New tests for a question with nothing changed (also a brand new prototype, and newer main merged in), for a change followed by a question, and for old entries.
-- [x] Near checks, and the 49 prototype, exploration, Expert and Doodle test files.
+- [x] A turn that changes files and ends on a question adds one version, in words
+
+  A2 got one version, "Add one small white button, Email me this basket. Keep it very small." The description and the commit message held no marker.
+
+- [x] Old entries with markers are shown clean, in English, German and Italian
+
+  "Changed in the chat", "Im Chat geändert", "Modificato in chat". Whole and cut-off markers were both hidden. I typed these old entries into the demo board myself.
+
+- [~] The fault from the report is gone
+
+  The situation from the report no longer leaves a marker or an empty commit. I did not run the old code to see the fault happen first. A test written for this card covers it.
+
+- [ ] A question on a prototype that already has versions adds none
+
+  Not tried with the real Doodle. A test covers it.
 
 **Different from the plan**
 
