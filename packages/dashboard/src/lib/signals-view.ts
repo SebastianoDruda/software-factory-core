@@ -198,10 +198,15 @@ export function lookAgainWords(
 export type Act = "fix" | "explore" | "dismiss";
 
 // What a button did, in words.
-// What Fix did: the card the signal (or group) went to.
+// What Fix did: the card the signal (or group) went to. An open card it was
+// only added to is not said to be in To do.
 export function fixedWords(answer: unknown, id: string, m: Words = W): string {
-  const fixed = (answer as { signal?: { to: string | null } }).signal?.to;
-  return m("words.done.fixed", { id: fixed ?? id });
+  const { signal, added } = answer as {
+    signal?: { to: string | null };
+    added?: boolean;
+  };
+  const key = added ? "words.done.added" : "words.done.fixed";
+  return m(key, { id: signal?.to ?? id });
 }
 
 export function doneWords(

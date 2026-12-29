@@ -17,12 +17,13 @@ import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { field } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
-import { dismissSignal, exploreSignal, fixSignals } from "./actions.ts";
+import { dismissSignal } from "./actions.ts";
 import { arrangeRoutes } from "./arrange-routes.ts";
 import { autoRoutes, learnFrom } from "./auto-routes.ts";
 import { signalSettings } from "./settings.ts";
 import { BacklogSync } from "./backlog.ts";
 import type { Interviews } from "./interviews.ts";
+import { sendToBuilder, sendToExplore } from "./send.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
 import { interviewsOf, kobblesHeld, sortingOf } from "./wiring.ts";
@@ -83,7 +84,7 @@ function routesOf(
       return {};
     }),
     ...liveRoutes(host, sync),
-    ...buttonRoutes(host),
+    ...buttonRoutes(host, sorter),
     ...groupRoutes(host, sorter),
     ...arrangeRoutes(host, sorter),
     ...tryOutRoutes(host, tries, auto),
@@ -125,6 +126,7 @@ export function serve(host: Host): Served {
     support: () =>
       supportPlug({
         store: host.store,
+        sorter,
         cards: host.cards,
         ready: kobblesHeld(host),
         isOn: host.isOn,
@@ -225,18 +227,27 @@ function liveRoutes(host: Host, sync: LiveSync): Record<string, Route> {
 
 // The buttons: Fix, Explore (or Add to), Dismiss. Each change is told to
 // the page; a record that does not fit is refused with why.
-function buttonRoutes(host: Host): Record<string, Route> {
+function buttonRoutes(host: Host, sorter: Sorter): Record<string, Route> {
   const changing = changingOf(host);
   return {
-    // One signal (id) or a group (ids): one card.
+    // One signal (id) or several (ids), each with its ticket (send.ts).
     "POST /api/kobble/signals/fix": changing(async (body) => {
-      const signals = await fixSignals(host.store(), idsOf(body), host.cards, {
-        ready: kobblesHeld(host),
-      });
-      return { signal: signals[0], signals };
+      const { signals, added } = await sendToBuilder(
+        {
+          store: host.store(),
+          sorter,
+          cards: host.cards,
+          ready: kobblesHeld(host),
+        },
+        idsOf(body),
+      );
+      return { signal: signals[0], signals, added };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>
-      exploreSignal(host.store(), field(body, "id"), host.plug("ideas")),
+      sendToExplore(
+        { store: host.store(), sorter, ideas: host.plug("ideas") },
+        field(body, "id"),
+      ),
     ),
     "POST /api/kobble/signals/dismiss": changing((body) => ({
       signal: dismissSignal(host.store(), field(body, "id")),
