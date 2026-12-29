@@ -3,7 +3,8 @@
 // away (which ends that process) and each is run alone for a moment: the one
 // that stays silent is at fault and is stopped, the others run again. One
 // that only loops when tapped answers on its own: it is the one with the
-// focus.
+// focus. They come back one by one, since slow ones starting together would
+// be silent too long again.
 
 import { START_MS } from "./sketch-watch.ts";
 
@@ -21,7 +22,7 @@ export type Suspect = {
 
 // How long a frame runs alone before it is judged (one not heard of yet gets
 // until START_MS, asked again every STEP_MS), and how long the page waits once
-// all are taken away.
+// all are taken away. Coming back, each and then all get START_MS to be heard.
 const ALONE_MS = 1500;
 const STEP_MS = 500;
 const GAP_MS = 300;
@@ -59,7 +60,11 @@ export class SketchSuspects {
       return;
     }
     this.finding = true;
-    const tapped = [first, ...others].find((one) => one.focused());
+    // While one was still starting, the silence may be its doing, not the
+    // tapped one's.
+    const tapped = [first, ...others].every((one) => one.started())
+      ? [first, ...others].find((one) => one.focused())
+      : undefined;
     for (const one of this.all) one.hold(true);
     this.later(() => {
       this.try([...this.all], false, tapped);
@@ -76,8 +81,7 @@ export class SketchSuspects {
     if (!one) {
       // None failed on loading: the one tapped looped when it was.
       if (!found && tapped && this.all.has(tapped)) tapped.stop();
-      for (const each of this.all) each.hold(false);
-      this.finding = false;
+      this.putBack([...this.all]);
       return;
     }
     one.hold(false);
@@ -91,6 +95,47 @@ export class SketchSuspects {
         fault ? GAP_MS : 0,
       );
     });
+  }
+
+  // Each once the one before is heard. The round goes on until all are heard,
+  // so one quiet while its neighbour starts sets off no new one.
+  private putBack(waiting: Suspect[]): void {
+    const [one, ...rest] = waiting.filter((each) => this.all.has(each));
+    if (!one) {
+      this.until(
+        () => [...this.all].every((each) => each.alive()),
+        () => {
+          this.finding = false;
+        },
+      );
+      return;
+    }
+    one.hold(false);
+    this.until(
+      () => !this.all.has(one) || one.started(),
+      (inTime) => {
+        if (inTime) this.putBack(rest);
+        else {
+          // The rest come back at once, and the normal watching goes on.
+          for (const each of rest) if (this.all.has(each)) each.hold(false);
+          this.finding = false;
+        }
+      },
+    );
+  }
+
+  // Asks at once and then every STEP_MS, for START_MS at most.
+  private until(
+    done: () => boolean,
+    then: (inTime: boolean) => void,
+    waited = 0,
+  ): void {
+    const inTime = done();
+    if (inTime || waited >= START_MS) then(inTime);
+    else
+      this.later(() => {
+        this.until(done, then, waited + STEP_MS);
+      }, STEP_MS);
   }
 
   // Whether the frame running alone is at fault, once it has had its time.
