@@ -14,3 +14,5 @@
   that it does, and what does it do without one?
 - [Lessons on tests that fail by chance](tests-that-fail-by-chance.md): how is a
   test written so that it also passes on a busy computer?
+- [Lessons on waiting for slow work](waiting-for-slow-work.md): how does an
+  agent wait for slow work without losing time?

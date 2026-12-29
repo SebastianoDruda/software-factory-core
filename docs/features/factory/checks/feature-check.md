@@ -96,6 +96,9 @@ or given only for trying:
   factory ([what an agent may run](../agent-permissions.md)): slow work is
   waited for with `wait_for`, which can also pause for up to 30 seconds. What
   an app the factory started last wrote is read with `app_log`.
+- After asking an AI or starting slow work, Bolt and Mimic are told to wait for
+  what happens, not to pause for a guessed time. A wait for words
+  [ends early once all is quiet](../cards/card-page.md).
 - The saved cases that test this step's agent are in
   [repeatable agent evals](agent-evals.md).
 

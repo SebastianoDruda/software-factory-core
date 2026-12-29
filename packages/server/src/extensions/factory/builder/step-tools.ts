@@ -23,6 +23,7 @@ import { type Docker, TestDatabases } from "./test-database.ts";
 import {
   LONGEST_PAUSE_S,
   LONGEST_S,
+  QUIET_S,
   waitFor,
   type Watched,
 } from "./wait-for.ts";
@@ -143,6 +144,9 @@ function noting(tools: McpServer, { copy, card }: StepSession): void {
 const WAIT_ABOUT = [
   "Tell me when this is done: `words` appear on the open page or `gone` words leave it, a `card` reaches a `column`, or an `address` on this computer answers.",
   "Comes back as soon as it happens, when it goes wrong, or after `seconds`, and says what is there now.",
+  `A wait for \`words\` or \`gone\` also comes back early when all is quiet: the page and the apps' lines have not changed for ${String(QUIET_S)} s.`,
+  "Name the words of the good end; never made-up words to pass time.",
+  "Calls sent together with a wait run after it: send with it only what needs its result.",
   `With only \`seconds\` it pauses, at most ${String(LONGEST_PAUSE_S)} of them: for example to let an app reload after a change before you look again.`,
   "An `address` where nothing is running is given up after 1 minute.",
   "When a wait on a page or an address gives up, the last lines of the apps the factory started come with it.",
