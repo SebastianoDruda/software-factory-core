@@ -23,6 +23,7 @@ list of allowed screens names the copy's screen. You declare nothing for this.
 
 - Outside addresses, other computers and bare numbers (`PORT=3000`) stay.
 - Lines that are comments stay.
+- A settings file your project commits stays as it is.
 - Your own settings files and your running app are not touched.
 - This also holds for **Try it**, and for the copy Sieve tries a bug in.
 

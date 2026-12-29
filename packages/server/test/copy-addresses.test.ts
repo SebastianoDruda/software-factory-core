@@ -77,8 +77,12 @@ async function project(): Promise<string> {
   write("shop/.env.example", SHOP_ENV);
   write("till/.env.example", TILL_ENV);
   write("till/.env.test.example", METRICS_ENV);
+  write("till/.env.shared.example", TILL_ENV);
   await run("git", ["init", "-q", "-b", "main", source]);
   await run("git", ["-C", source, "add", "-A"]);
+  // A settings file the project commits.
+  write("till/.env.shared", TILL_ENV);
+  await run("git", ["-C", source, "add", "-f", "till/.env.shared"]);
   await run("git", [
     ...["-C", source, "-c", "user.name=Test", "-c", "user.email=t@example.com"],
     ...["commit", "-qm", "two products"],
@@ -148,6 +152,12 @@ test("the copy's settings files name the copy's own products; the owner's stay",
   assert.equal(read(source, "shop/.env"), SHOP_ENV);
   assert.equal(read(source, "till/.env"), TILL_ENV);
   assert.equal(read(path, "shop/.env.example"), SHOP_ENV);
+});
+
+test("a settings file the project commits is left as it is", async () => {
+  const { path } = await copyOf(await project());
+  assert.equal(read(path, "till/.env.shared"), TILL_ENV);
+  assert.equal(await run("git", ["-C", path, "status", "--porcelain"]), "");
 });
 
 test("a program that reads its settings file reaches the copy's product", async () => {

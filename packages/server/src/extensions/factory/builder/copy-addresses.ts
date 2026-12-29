@@ -3,6 +3,7 @@
 // and the usual local address of a product in the copy's settings files
 // written as the copy's. The owner's files are never touched.
 
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -13,6 +14,7 @@ import {
   type Product,
   settingsFromExamples,
 } from "@software-factory/core";
+import { GIT } from "@software-factory/knowledge-base";
 
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { movedPorts } from "./copy-ports.ts";
@@ -55,13 +57,24 @@ const LOCAL = /(?<![\w.-])(localhost|127\.0\.0\.1):(\d+)/gi;
 // the file then reaches the copy's product, not the owner's. Running it again
 // changes nothing more.
 export function settingsForCopy(copy: string, available: Available): void {
-  const files = settingsFromExamples(copy);
+  const files = uncommitted(copy, settingsFromExamples(copy));
   const moved = movedPorts(
     copyParts(copy, available, { written: true }),
     copyParts(copy, available),
     join(copy, FACTORY_FOLDER),
   );
   for (const file of files) pointAt(copy, file, moved);
+}
+
+// A settings file the project commits is its own: changed here, it would be
+// taken out of the next commit (stageAllButSettings), so it stays as it is.
+function uncommitted(copy: string, files: string[]): string[] {
+  if (files.length === 0) return files;
+  const args = ["-C", copy, "ls-files", "-z", "--", ...files];
+  const committed = new Set(
+    execFileSync(GIT, args, { encoding: "utf8" }).split("\0"),
+  );
+  return files.filter((file) => !committed.has(file));
 }
 
 function pointAt(copy: string, file: string, moved: Map<string, string>): void {
