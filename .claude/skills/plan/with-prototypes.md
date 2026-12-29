@@ -20,7 +20,7 @@ The person and you work it out here, on this computer, and someone else's comput
   When the check cannot reach what it needs, write **Try it limited: needs sign-in** (or **needs live AI**) under **What must be true**,
   with the reason and what the owner will try by hand.
   A product that has the stand-in (for sign-in: `standIns.signIn`, a made-up login) is not limited.
-  A product with none gets the stand-in sign-in from the builder, in the same card, when the card's feature sits behind sign-in: put that under **Behind the scenes** rather than "limited".
+  A product with none gets the stand-in sign-in from the builder, in the same card, when the card's feature sits behind sign-in: put that under **Tech** rather than "limited".
   The check never stops the run for it and never makes an account; the card waits for the owner in Review (`try-it`).
 - **Check the board before agreeing.** Read the other cards (`card list`, `card show`): which does this plan depend on, replace or change? Propose the relations to the person and, with their yes, set them (`card depends`, `card replace`) or comment on a card the plan changes.
 - **Only the person's agreement makes it ready.** When they say they agree:
