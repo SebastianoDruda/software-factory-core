@@ -39,3 +39,5 @@ A note could read just "Remembered: Said by the team, December." Doodle had put 
 - Doodle follows written instructions here; nothing forces it to write or to read these lines. It did in every talk I tried.
 - Corrections on finished work are unchanged, as you chose.
 - In the demo project I made three explorations (Christmas bundle, Gift cards, Easier ordering for offices) and a few memory lines. The builder stayed off.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Let%20people%20buy%20a%20gift%20card.%20To%20be%20clear%3A%20we%20will%20never%20do%20home%20delivery%2C%20we%20have%20no%20drivers.%5C%22%22%7D -->
