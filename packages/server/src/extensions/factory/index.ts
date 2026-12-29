@@ -118,7 +118,7 @@ export function serve(host: Host): Served {
         host.slots.tasks,
         () => work.hostOrRefuse(),
         (labels) => lineNameOf(host.factory, host.available, labels),
-        { tries, merges: () => work.merging() },
+        boardOf(work, tries),
       ),
       ...cardPictureRoute(host.project),
       ...workRoutes(work),
@@ -156,6 +156,13 @@ export function serve(host: Host): Served {
     },
   };
 }
+
+// What an opened card needs of the board's work.
+const boardOf = (work: ConnectedWork, tries: TryIts) => ({
+  tries,
+  merges: () => work.merging(),
+  openLines: () => work.openLines(),
+});
 
 // The board, as the Factory page shows it.
 function boardRoute(host: Host, work: ConnectedWork): Record<string, Route> {

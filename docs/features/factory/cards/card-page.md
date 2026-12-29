@@ -102,6 +102,8 @@ look**):
 - **Merge** merges the pull request. For **Needs you** and **Broken** it asks
   first, and you choose **Merge anyway**.
 - **Try it** runs the card's version in a copy ([Try it](../checks/try-it.md)).
+- **Run the checks** shows while lines are open; Mimic tries only those, here
+  ([Run the checks](../checks/run-the-checks.md)).
 - **Ask for a change** opens a field. **Send it back** puts the card in To do
   with your words, and it is built again on the same branch and pull request.
 

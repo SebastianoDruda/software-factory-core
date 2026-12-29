@@ -114,3 +114,4 @@ one choice each, with the options considered and the reasons.
 - [1275: Letting a browser in does not interrupt](1275-letting-a-browser-in-does-not-interrupt.md)
 - [1279: Signals sort themselves, and Doodle plans clear bugs and small wishes](1279-signals-sort-themselves.md)
 - [1293: A red card is mended beside the merge line](1293-a-red-card-is-mended-beside-the-line.md)
+- [1362: Run the checks tries only what is open, and never merges](1362-run-the-checks-tries-only-what-is-open.md)

@@ -17,6 +17,8 @@ export type BuildStatus = {
   // Since when it is in this step, and its last sign of life.
   since: string;
   last: string;
+  // Run the checks: how many open lines Mimic tries on the card.
+  trying?: number;
 };
 
 const MARK = "<!-- software-factory:status ";
@@ -51,6 +53,9 @@ export function statusComment(status: BuildStatus): string {
 const isText = (value: unknown): value is string =>
   typeof value === "string" && value !== "";
 
+const tryingOf = (value: unknown): Pick<BuildStatus, "trying"> =>
+  typeof value === "number" ? { trying: value } : {};
+
 // The status a comment carries; none when it is not a status comment.
 export function readStatus(body: string): BuildStatus | null {
   const at = body.lastIndexOf(MARK);
@@ -75,10 +80,31 @@ export function readStatus(body: string): BuildStatus | null {
           : null,
       since: read.since,
       last: read.last,
+      ...tryingOf(read.trying),
     };
   } catch {
     return null;
   }
+}
+
+// Another computer's Mimic on the card's open lines, by the statuses on it:
+// one with a sign of life lately.
+export function tryingElsewhere(
+  statuses: readonly BuildStatus[],
+  me: string | undefined,
+  now: Date,
+): { computer: string; count: number } | null {
+  const found = statuses
+    .filter(
+      (one) =>
+        one.trying &&
+        one.builder !== me &&
+        now.getTime() - Date.parse(one.last) <= NO_SIGN_AFTER_MS,
+    )
+    .at(-1);
+  return found?.trying
+    ? { computer: found.computer, count: found.trying }
+    : null;
 }
 
 export const isStatusComment = (body: string): boolean =>

@@ -45,6 +45,7 @@ import { LookingBackFound } from "./looking-back-found";
 import { MimicsPage, MimicTrying } from "./mimic";
 import { mimicTries } from "./trying";
 import { useFlow } from "./use-flow";
+import { OpenLinesContext, useOpenLines } from "./open-lines";
 import { PageView } from "./page-view";
 import { ProvenSign } from "./proven-sign";
 import { ReviewBox } from "./review-box";
@@ -107,13 +108,14 @@ export function CardTab({
       {card?.merging && (
         <MergingLine number={panel.number} merging={card.merging} />
       )}
-      {place === "review" && !card?.merging && (
-        <ReviewBox panel={panel} onSent={onSent} />
-      )}
       {place === "done" && (
         <ProvenSign proven={panel.proven} verdict={panel.verdict} done />
       )}
-      <Written panel={panel} />
+      <Outcome
+        panel={panel}
+        inReview={place === "review" && !card?.merging}
+        onSent={onSent}
+      />
       {panel.about && (
         <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
@@ -127,6 +129,24 @@ export function CardTab({
       <PullRequest panel={panel} />
       <LookingBackFound number={panel.number} />
     </div>
+  );
+}
+
+// What was built, and in Review the box on top of it: its lines still open
+// can be run from the box and from each line.
+function Outcome({
+  panel,
+  inReview,
+  onSent,
+}: Readonly<{ panel: CardPanel; inReview: boolean; onSent: () => unknown }>) {
+  const openLines = useOpenLines(panel.number, onSent);
+  return (
+    <>
+      {inReview && <ReviewBox panel={panel} onSent={onSent} open={openLines} />}
+      <OpenLinesContext value={inReview ? { panel, actions: openLines } : null}>
+        <Written panel={panel} />
+      </OpenLinesContext>
+    </>
   );
 }
 

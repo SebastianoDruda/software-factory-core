@@ -48,7 +48,13 @@ import { pretendClaude as pretendKobold } from "./pretend-claude.ts";
 import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
 import { killedKobble, leftBehind } from "./log-process.ts";
-import { gitFor, heldCard, merges } from "./log-stages.ts";
+import {
+  checksRun,
+  gitFor,
+  heldCard,
+  merges,
+  ownerTried,
+} from "./log-stages.ts";
 import { aborting, crashProject } from "./upgrade-crash-stage.ts";
 
 // Every kind of event Kobble writes into its log, made to happen by the code
@@ -293,6 +299,9 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "merge.asked": () => merges(() => Promise.resolve({})),
   "merge.step": () => merges(() => Promise.resolve({})),
   "merge.ended": () => merges(() => Promise.resolve({})),
+  "checks-run.asked": checksRun,
+  "checks-run.ended": checksRun,
+  "checks-run.own": ownerTried,
   "update.test-again": upgradePastCrash,
   "release.step": releaseHook,
   "release.ended": releaseHook,

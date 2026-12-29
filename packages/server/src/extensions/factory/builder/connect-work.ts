@@ -20,6 +20,7 @@ import { Refused } from "../../../refused.ts";
 import { type BoardWork, EVERY_MS } from "./board-work.ts";
 import type { CardControls } from "./card-controls.ts";
 import type { Merges } from "../merge-routes.ts";
+import type { OpenLines } from "../open-lines-routes.ts";
 import { TakenOver } from "./owned.ts";
 import { workFor, type Working, type WorkSettings } from "./work-for.ts";
 
@@ -55,8 +56,12 @@ export function settler(run: () => void, ms: number): Settler {
 }
 
 // The cards a job or a merge is under way on.
-function cardsOn({ running, merges }: BoardWork): number[] {
-  return [...running.keys(), ...(merges.working() ? merges.numbers() : [])];
+function cardsOn({ running, merges, openLines }: BoardWork): number[] {
+  return [
+    ...running.keys(),
+    ...(merges.working() ? merges.numbers() : []),
+    ...(openLines.running() > 0 ? openLines.numbers() : []),
+  ];
 }
 
 // The tracker the company file names, or none when it cannot be read.
@@ -217,6 +222,16 @@ export class ConnectedWork {
           throw new Refused(error.message);
         }
       },
+    };
+  }
+
+  // Run the checks on the connected board's cards.
+  openLines(): OpenLines {
+    const { work, jobs } = this.all();
+    return {
+      queue: work.openLines,
+      me: jobs.options.builder,
+      computer: jobs.options.computer?.() ?? "This computer",
     };
   }
 

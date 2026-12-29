@@ -17,7 +17,8 @@ import { Refused } from "../../../refused.ts";
 import { appLog } from "./app-lines.ts";
 import { ASK_KINDS, readQuestion } from "./ask.ts";
 import type { Database } from "./database-kind.ts";
-import { pageText, writeAgentPage, writeTryWith } from "./page-file.ts";
+import { writeTryWith } from "./page-file.ts";
+import { type LineReport, noting, reporting } from "./page-tools.ts";
 import type { Ask } from "./protocol.ts";
 import { type Docker, TestDatabases } from "./test-database.ts";
 import {
@@ -32,6 +33,8 @@ import {
 export const WORDS = {
   build: ["ready", "nothing to do"],
   try: VERDICTS,
+  // Run the checks: only the lines still open on a card (open-lines-run.ts).
+  open: VERDICTS,
 } as const;
 export type StepKind = keyof typeof WORDS;
 export type Word = (typeof WORDS)[StepKind][number];
@@ -54,6 +57,8 @@ export type StepTools = {
 
 export type StepSession = {
   step: StepKind;
+  // Run the checks: keeps what was seen of a line; answers what to tell it.
+  report?: (seen: LineReport) => string;
   copy: string;
   card: number;
   // Whether a product here makes a situation for Try it (`tryIt`): only
@@ -123,23 +128,6 @@ function asking(tools: McpServer, end: (ended: Ended) => string): void {
 
 const quoted = (words: readonly string[]) =>
   words.map((one) => "`" + one + "`").join(", ");
-
-function noting(tools: McpServer, { copy, card }: StepSession): void {
-  tools.registerTool(
-    "note",
-    {
-      description:
-        "Writes the card's one page, in Markdown, replacing what it held: a heading, what is different, pictures (`![what it shows](issue-7-name.png)`, saved in the run's folder), " +
-        "and lines you mark (`- [x]` works, `- [!]` failed, `- [~]` partly tried, `- [ ]` not tried) with what is under them indented.",
-      inputSchema: { page: z.string() },
-    },
-    (args) =>
-      toolAnswer(() => {
-        writeAgentPage(copy, card, args.page);
-        return `Saved. The page is ${String(pageText(copy, card).length)} characters long.`;
-      }),
-  );
-}
 
 const WAIT_ABOUT = [
   "Tell me when this is done: `words` appear on the open page or `gone` words leave it, a `card` reaches a `column`, or an `address` on this computer answers.",
@@ -213,7 +201,7 @@ function ending(
         ),
       }
     : {};
-  const person: Record<string, ReturnType<typeof optional>> = step === "try"
+  const person: Record<string, ReturnType<typeof optional>> = step !== "build"
     ? {
         to_decide: optional(
           "With `needs you`: one sentence saying what the person should decide or look at.",
@@ -286,6 +274,8 @@ function databases(
   );
 }
 
+export type { LineReport };
+
 export async function startStepTools(session: StepSession): Promise<StepTools> {
   let ended: Ended | null = null;
   const end = (one: Ended) => {
@@ -298,7 +288,8 @@ export async function startStepTools(session: StepSession): Promise<StepTools> {
   });
   const server = await localMcp("factory", () => {
     const tools = new McpServer({ name: "factory", version: "1.0.0" });
-    noting(tools, session);
+    if (session.step !== "open") noting(tools, session);
+    else reporting(tools, session);
     asking(tools, end);
     waiting(tools, session);
     reading(tools, session);

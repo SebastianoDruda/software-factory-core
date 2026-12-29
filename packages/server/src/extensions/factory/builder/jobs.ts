@@ -26,7 +26,7 @@ import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly, withTryIt } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
-import { type BoardCard, onlyCatchesUp } from "./decide.ts";
+import { type BoardCard, onlyCatchesUp } from "./catches-up.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { resumedAt } from "./resume-at.ts";
 import { byHand } from "./by-hand.ts";
@@ -157,7 +157,8 @@ export class Jobs {
     return await runGroup(this.mergeParts(), jobs, cards, on);
   }
 
-  private mergeParts(): MergeParts {
+  // What a merge and Run the checks work with.
+  mergeParts(): MergeParts {
     return {
       options: this.options,
       holds: this.holds,
