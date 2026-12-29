@@ -40,6 +40,9 @@ These run too, whether or not a product's check does:
 | Records         | a new file under `runs/` is not named after the card                    |
 | Mocks           | a prototype's mocks are still in the branch                             |
 
+A record is new when the main branch has never held it: one that a revert took
+back and the card brings back keeps the earlier card's name.
+
 A table names a package in its Library column: the kit's, or the one under `## Libraries` in
 the product's blueprint (in `BLUEPRINT.md`, or on a page of the product's
 folder it links to). A family such as `@scope/*` counts only
