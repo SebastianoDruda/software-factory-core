@@ -78,6 +78,11 @@ least half of its content words, or a fixed signal that says nearly the same.
 A signal's own address (`/signals/<id>`) shows the list with the one picked
 beside it.
 
+- **On a ticket of Sieve's:** a signal that an open ticket holds sends the
+  ticket, whether by **Fix**, **Explore** or Sprocket, exactly as the
+  [ticket's own button](sieve.md) does: all its signals go along, and no
+  second card is made. A ticket not on the board yet is written there first;
+  while the board does not answer, sending is refused with why.
 - **Fix:** hands it off at once: a card in To do on the team's board, through
   the `tasks` slot, with a bug's **How to reproduce** when a test recorded it
   ([testing](../testing/testing.md)) and the signal's id in a hidden mark. No plan is
@@ -105,16 +110,17 @@ Sprocket can also send a signal on, to the builder or to Doodle.
 
 ## Where it lives
 
-| Part             | Where                                                                                                                                                                                                                                                 |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `backlog.ts` (the Backlog), `actions.ts` (Fix, Explore, Dismiss), `sorter.ts` and `sieve-*.ts` (Sieve), `interviews.ts` (interviews), `index.ts` (its plug) |
-| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                                            |
-| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                                       |
-| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`, `new-stack.tsx`: the stack of new signals and the tickets)                                                                                                                               |
+| Part             | Where                                                                                                                                                                                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension    | `packages/server/src/extensions/signals/`: `sync.ts` and `live-source.ts` (the live app), `backlog.ts` (the Backlog), `actions.ts` (Fix, Explore, Dismiss), `send.ts` (one signal to the builder or Doodle, by its ticket when it has one), `sorter.ts` and `sieve-*.ts` (Sieve), `interviews.ts` (interviews), `index.ts` (its plug) |
+| Sieve's things   | `packages/core/src/kobble/sorting.ts` (`signals/.sorting.json`; its shape in `schemas.ts`)                                                                                                                                                                                                                                            |
+| Taking events in | `packages/core/src/kobble/take-in.ts`, `packages/core/src/kobble/live.ts` (the export's schema)                                                                                                                                                                                                                                       |
+| The page         | `packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`, `new-stack.tsx`: the stack of new signals and the tickets)                                                                                                                                                                                                               |
 
 ## Checked and not checked
 
 Checked by tests: the sync, taking events in, the "already" check, Fix,
-Explore and Dismiss (`signals.test.ts`), and the Backlog's issues becoming
+Explore and Dismiss (`signals.test.ts`), a signal on a ticket sending the
+ticket (`send-ticket-signal.test.ts`), and the Backlog's issues becoming
 signals and leaving them (`backlog-signals.test.ts`). Sieve's own tests are
 on [its page](sieve.md).
