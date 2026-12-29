@@ -13,6 +13,7 @@ import {
   GAP_WORTH_SAYING_MS,
   goingOn,
   type HistoryStep,
+  partMs,
   tookMs,
   unexplainedMs,
 } from "./run-times";
@@ -88,7 +89,7 @@ function Step({
       <ul className="pl-3 text-muted-foreground">
         {step.parts?.map((part, at) => {
           const open = going && !part.ended;
-          const ms = tookMs(part, open, now);
+          const ms = partMs(step, part, going, now);
           return (
             <li key={at} className="flex gap-2">
               <span className="min-w-0 break-words">{partWords(part, t)}</span>

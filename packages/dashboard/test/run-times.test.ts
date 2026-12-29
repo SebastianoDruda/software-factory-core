@@ -6,6 +6,7 @@ import {
   beforeMs,
   goingOn,
   type HistoryStep,
+  partMs,
   tookMs,
   unexplainedMs,
 } from "../src/extensions/factory/run-times.ts";
@@ -66,4 +67,34 @@ test("time between steps and after the last one is seen", () => {
   assert.equal(beforeMs(undefined, first), 0);
   assert.equal(min(afterMs(run(at(48), [first, second]))), 30);
   assert.equal(afterMs(run(null, [first])), 0);
+});
+
+test("an agent at work is not waiting for Claude", () => {
+  const session = step({
+    ended: at(19),
+    parts: [
+      { what: "agent", name: "build", at: at(0), ended: at(19) },
+      { what: "claude", at: at(1), ended: at(9) },
+      { what: "claude", at: at(12), ended: at(16) },
+    ],
+  });
+  const times = session.parts?.map((part) =>
+    min(partMs(session, part, false, 0) ?? 0),
+  );
+  assert.deepEqual(times, [7, 8, 4]);
+  assert.equal(unexplainedMs(session, false, 0), 0);
+});
+
+test("a wait that goes on is left out of the work so far", () => {
+  const on = step({
+    outcome: "now",
+    parts: [
+      { what: "agent", name: "try", at: at(0) },
+      { what: "claude", at: at(5) },
+    ],
+  });
+  const times = on.parts?.map((part) =>
+    min(partMs(on, part, true, 30 * 60_000) ?? 0),
+  );
+  assert.deepEqual(times, [5, 25]);
 });

@@ -68,6 +68,7 @@
     "push": "Commit e push, con gli hook di git",
     "github": "In attesa di GitHub",
     "merge-turn": "In attesa del suo turno per il merge",
-    "products": "Avvia i prodotti della copia"
+    "products": "Avvia i prodotti della copia",
+    "claude": "In attesa di Claude"
   }
 }
