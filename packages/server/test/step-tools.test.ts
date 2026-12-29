@@ -212,7 +212,7 @@ describe("waiting", () => {
     };
     assert.match(
       await waitFor({ card: 3, column: "review" }, { column, ...clock() }),
-      /the card can no longer be read[\s\S]*The card was in Building\./,
+      /the card can no longer be read[\s\S]*The card was in Building on the team's board\./,
     );
   });
 

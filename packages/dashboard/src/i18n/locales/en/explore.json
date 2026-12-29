@@ -3,8 +3,10 @@
   "cannotReadAll": "The explorations cannot be read",
   "cannotRead": "This exploration cannot be read",
   "didNotWork": "That did not work",
-  "nothingYet": "Nothing explored yet",
-  "whatItIs": "An exploration is a board you work on with the kobold: your idea, a few ways it could work, and a prototype for each. The one you agree on goes to the factory.",
+  "empty": {
+    "title": "See your idea before it is built",
+    "text": "An exploration is a board you work on with Doodle: a few ways your idea could work, and a prototype for each. The one you agree on goes to the factory."
+  },
   "exploreSignal": "Explore a signal",
   "beingExplored": "Being explored",
   "span": {

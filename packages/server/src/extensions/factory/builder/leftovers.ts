@@ -18,6 +18,13 @@ import {
 // How long a program asked to stop gets before it is killed outright.
 const GRACE_MS = 3_000;
 
+// Whether `path` is, or is inside, a demo the copy `folder` made beside it
+// (never `build-2-demo` for `build`).
+export function inOwnDemo(folder: string, path: string): boolean {
+  const demo = `${folder}-demo`;
+  return path === demo || [sep, "-"].some((at) => path.startsWith(demo + at));
+}
+
 // The programs (process ids) whose folder is inside `folder` or a demo of its
 // own beside it (never `build-2` for `build`), leaving out `except`.
 export function programsIn(
@@ -25,11 +32,8 @@ export function programsIn(
   folder: string,
   except: Set<number> = new Set(),
 ): number[] {
-  const demo = `${folder}-demo`;
   const inside = (path: string) =>
-    path === folder ||
-    path === demo ||
-    [folder + sep, demo + sep, `${demo}-`].some((at) => path.startsWith(at));
+    path === folder || path.startsWith(folder + sep) || inOwnDemo(folder, path);
   return programs
     .filter((one) => !except.has(one.pid) && inside(one.folder))
     .map((one) => one.pid);
