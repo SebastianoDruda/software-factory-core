@@ -42,6 +42,8 @@ A sentence there that says the opposite is changed. Not a note beside it, and no
 - Not liking something on a screen is worth keeping, also when they name the fix in the same message: keep what would help with the next one.
 - What they say clearly (“we won't build a phone app”) is written at once, before anything else you change in that reply, so it isn't lost when they leave. A change of mind changes that same line. A rule still waits for its yes.
 - A doubt, a question or something they are still trying out (“maybe no phone app?”) writes nothing yet.
+- Their note shows what you write under a heading, never the heading. So in a file, a new one too, the whole sentence with its why stands under the heading.
+- How it is known and when goes in that same sentence: “We will not build a phone app, because the web is enough (said by the team, May).”, never a line that only says who said it or when.
 - Write it once it is settled, all the rest: when the talk moves on to the next topic, not after every sentence, since people change their mind while they look. At the latest before what they'll get, and also when a talk ends without one.
 - Kobble shows them a small note with each line you wrote and a way to take it back: do not say it in your words.
 - Only what needs a yes (a rule for everybody) is asked, as a question of its own, after the one that is open.
