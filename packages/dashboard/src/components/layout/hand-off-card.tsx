@@ -59,11 +59,20 @@ function words(
       ];
     }
     default:
-      return [
-        t("support.handOffCard.doneTitle"),
-        doneWords(handOff, number, t),
-      ];
+      return done(handOff, number, t);
   }
+}
+
+// How it ended well: handed off, or only added to an open card.
+function done(
+  handOff: HandOffState,
+  number: number,
+  t: TFunction,
+): [string, string] {
+  const title = handOff.added
+    ? t("support.handOffCard.addedTitle")
+    : t("support.handOffCard.doneTitle");
+  return [title, doneWords(handOff, number, t)];
 }
 
 function doneWords(handOff: HandOffState, number: number, t: TFunction) {
@@ -73,7 +82,12 @@ function doneWords(handOff: HandOffState, number: number, t: TFunction) {
       number,
       count: handOff.parts,
     });
-  return t("support.handOffCard.done", { number });
+  const said = handOff.added
+    ? t("support.handOffCard.added", { number })
+    : t("support.handOffCard.done", { number });
+  if (!handOff.along) return said;
+  const ids = handOff.along.join(", ");
+  return `${said} ${t("support.handOffCard.along", { ids })}`;
 }
 
 export function HandOffCard({
