@@ -31,4 +31,6 @@ Found beside this, each with its own card:
 - #1339: on a phone, a long file name pushes the Add popup off the screen.
 - #1341: a failed text that has words is marked read by the next round with nothing taken out. This confirms Doodle's guess from reading the code; I did not run it.
 
+The check of the built page failed once after it had passed: it deleted its temporary folder while its server was still stopping. It now waits for the server to end first. Three runs in a row passed and left no folder behind.
+
 For companies: nothing to do.
