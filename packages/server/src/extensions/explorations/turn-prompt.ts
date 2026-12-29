@@ -16,6 +16,7 @@ import {
 } from "@software-factory/core";
 
 import type { TurnRights } from "../../coach/talk.ts";
+import { inLanguage } from "../../language.ts";
 import { writingMemory } from "../../memory/agents.ts";
 import { closedEnv, TRIAL_KEYS } from "../../outside/closed-copy.ts";
 import { homeOf } from "../../prototypes/copies.ts";
@@ -237,6 +238,20 @@ export const VOICE_RULES = [
   "- They can stop your voice by saying “stop”; anything else they say while you speak is not heard, so keep answers short.",
   "When they attach things from the board, their words end with “(They attached, from the board: …)”: those are the things they mean.)",
 ].join("\n");
+
+// What a turn of the talk may do and is told besides the team's words.
+export const turnRights = (
+  on: { root?: string; project: string },
+  id: string,
+  inWindow: boolean,
+): TurnRights => ({
+  ...doodleRights({
+    root: on.root ?? "",
+    project: on.project,
+    exploration: id,
+  }),
+  instructions: inLanguage(doodleInstructions(on, inWindow)),
+});
 
 // What Doodle is told besides the team's words, in every turn: its guides, the
 // product it sees, and where it works (the canvas, or Sprocket's window).

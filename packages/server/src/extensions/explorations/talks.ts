@@ -9,7 +9,7 @@ import type { TalksOptions } from "./talks-options.ts";
 import { InWindow, WINDOW_START } from "./in-window.ts";
 import { IdeaPictures } from "./idea-picture.ts";
 import { ownPagesNow } from "./doodle-files.ts";
-import { doodleInstructions, doodleRights, turnPrompt } from "./turn-prompt.ts";
+import { turnPrompt, turnRights } from "./turn-prompt.ts";
 import { boardToolsOf } from "./talk-tools-of.ts";
 
 import { Talk } from "../../coach/talk.ts";
@@ -27,7 +27,6 @@ import {
   viewOf,
 } from "./talk-view.ts";
 import { situationsNote } from "./making-words.ts";
-import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf } from "./actions.ts";
 import { Asking } from "./asks.ts";
@@ -303,16 +302,10 @@ export class ExplorationTalks {
     const answered = await talk.answer(
       prompt,
       spokenIn,
-      this.browsers.rights(id, {
-        ...doodleRights({
-          root: this.options.root ?? "",
-          project: this.options.project,
-          exploration: id,
-        }),
-        instructions: inLanguage(
-          doodleInstructions(this.options, this.window.has(id)),
-        ),
-      }),
+      this.browsers.rights(
+        id,
+        turnRights(this.options, id, this.window.has(id)),
+      ),
     );
     await turnOver(
       { maker: this.maker, asking: this.asking },
