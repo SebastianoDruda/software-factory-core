@@ -7,10 +7,11 @@ import { test } from "node:test";
 
 import { GIT } from "@software-factory/knowledge-base";
 
-import { claudeArgs, type RunOptions } from "../src/agents/claude.ts";
+import { claudeArgs, fullPath, type RunOptions } from "../src/agents/claude.ts";
 import { codexLimits } from "../src/agents/codex-limits.ts";
 import { guardHook } from "../src/agents/codex-hooks.ts";
 import { stepsOf } from "../src/agents/codex-events.ts";
+import { refusedCommandRules } from "../src/agents/rights.ts";
 import { codexRefusal, refusedIn } from "../src/agents/codex-refusals.ts";
 
 // Claude Code and Codex are given the same: what one agent's options make of
@@ -31,6 +32,26 @@ git("-c", "user.name=t", "-c", "user.email=t@t.example", "commit", "-qm", "a");
 writeFileSync(join(project, ".env"), "SECRET=abc\n");
 mkdirSync(memory);
 git("worktree", "add", "-q", "-b", "copy", copy);
+
+// What the factory keeps for itself, in this project and another one the
+// same Kobble serves; and in a demo beside the copy, which is none of them.
+const other = join(at, "cafe");
+const demo = join(at, "shop-copy-demo");
+const settingsOf = (folder: string) => join(folder, "factory", "settings");
+const kept = (folder: string) =>
+  ["owner-token", "app-token", "jira.env"].map((name) =>
+    join(settingsOf(folder), name),
+  );
+for (const folder of [project, other, demo]) {
+  mkdirSync(settingsOf(folder), { recursive: true });
+  for (const file of kept(folder)) writeFileSync(file, "made-up\n");
+}
+mkdirSync(join(at, "home"));
+const listed = { id: "cafe", name: "Cafe", folder: other, color: "sky" };
+writeFileSync(
+  join(at, "home", "projects.json"),
+  JSON.stringify({ projects: [listed] }),
+);
 
 const base = { cwd: project, prompt: "", onActivity: () => undefined };
 const reading = {
@@ -78,6 +99,23 @@ const has = (args: string[], tools: string[]) => {
 const tried = (rule: string) =>
   rule.replace(/[: ]\*$/, " something").replaceAll("*", "x");
 
+// The factory's tokens and keys: refused on one, not there on the other;
+// those of a demo beside the copy are its own.
+function holdsSecrets(
+  claude: string[],
+  files: Record<string, string>,
+  opens: boolean,
+) {
+  for (const file of [...kept(project), ...kept(other)]) {
+    assert.ok(claude.includes(`Read(/${file})`), `Claude Code reads ${file}`);
+    if (opens) assert.equal(files[file], "none", `Codex reads ${file}`);
+  }
+  for (const file of kept(demo)) {
+    assert.ok(!claude.includes(`Read(/${file})`), file);
+    assert.equal(files[file], undefined, file);
+  }
+}
+
 for (const [name, options] of Object.entries(AGENTS))
   test(`the same on both programs: ${name}`, () => {
     const claude = claudeArgs(options);
@@ -101,6 +139,9 @@ for (const [name, options] of Object.entries(AGENTS))
     for (const place of options.writable ?? [])
       assert.equal(files[place], "write", place);
 
+    // With no tool at all, Codex has nothing it could open them with.
+    holdsSecrets(claude, files, shell || reads);
+
     // Every rule of Claude Code's against a tool has its twin.
     const refused = claude.slice(claude.indexOf("--disallowedTools") + 1);
     const hook = guardHook(options);
@@ -119,6 +160,8 @@ for (const [name, options] of Object.entries(AGENTS))
             }),
           rule,
         );
+      // A file named by its full path is compared above.
+      else if (tool === "Read" && what.startsWith("//")) continue;
       else if (rule.includes(".env"))
         assert.ok(
           !reads || files[join(project, ".env")] === "none",
@@ -135,6 +178,36 @@ for (const [name, options] of Object.entries(AGENTS))
         );
     }
   });
+
+test("an agent that only reads prints no token, and still reads files and history", () => {
+  const sprocket = AGENTS["Sprocket, looking with a shell"];
+  assert.ok(sprocket);
+  const rules = { commands: refusedCommandRules(sprocket), waits: true };
+  for (const command of [
+    "software-factory owner-token",
+    "software-factory app-token --new",
+    "npx software-factory owner-token",
+    "cd x && npx software-factory app-token",
+  ])
+    assert.ok(codexRefusal(command, rules), command);
+  for (const command of ["cat README.md", "git log --oneline"])
+    assert.equal(codexRefusal(command, rules), null, command);
+  assert.ok(
+    claudeArgs(sprocket).includes("Bash(npx software-factory app-token *)"),
+  );
+  // The builder tries Kobble with a throwaway demo's token.
+  const bolt = AGENTS["Bolt, in its copy"];
+  assert.ok(bolt);
+  assert.ok(!claudeArgs(bolt).join("\n").includes("app-token *"));
+});
+
+test("on Windows a file is named as Claude Code's rules expect", () => {
+  assert.equal(
+    fullPath("C:\\Users\\a\\shop\\factory\\settings\\app-token"),
+    "//c/Users/a/shop/factory/settings/app-token",
+  );
+  assert.equal(fullPath("/home/a/shop"), "//home/a/shop");
+});
 
 test("a command Claude Code refuses is refused on Codex, also handed to another shell", () => {
   const rules = { commands: ["gh *", "git push *"], waits: true };

@@ -32,6 +32,7 @@ The Expert has Doodle's access in a copy of its own
 | Internet and web search                     | its shell (judged) and web tools        | network in its sandbox, live web search                            |
 | Refused commands (`gh`, `git push`, a rule) | permission rules and a hook             | a hook before each command, with the same rules                    |
 | `.env` files and test keys                  | rules; in Doodle's shell, not there     | its sandbox: not there                                             |
+| Kobble's tokens and connected keys          | rules; in Doodle's shell, not there     | its sandbox: not there                                             |
 | Sign-ins for GitHub and SSH                 | in Doodle's shell, not there            | its sandbox: not there, for every agent                            |
 | Writing only where given                    | a hook; in Doodle's shell, the computer | its sandbox                                                        |
 | The note after writing in the memory        | a hook                                  | words put into the turn                                            |
@@ -42,6 +43,17 @@ Codex's sandbox holds also inside a script. On Claude Code only Doodle's and
 the Expert's own shell does (Linux with `bubblewrap`); elsewhere its rules
 read the command's words and auto mode judges the rest, so a script can read
 what a rule names and push.
+
+Kobble's tokens and connected keys are `owner-token`, `app-token` and every
+`.env` file in `factory/settings/`, of the project and of every other project
+this Kobble serves. No agent reads them, and one that only reads does not run
+`software-factory owner-token` or `app-token` either. A throwaway demo or
+trial project that is not on the projects' list keeps its own readable, so
+Bolt can try Kobble with it.
+
+On Claude Code, outside a shell of its own, these rules and those for `.env`
+files catch a command only when it names the file: `grep -r` over the folder
+or `cat factory/settings/*` still prints it.
 
 ## What is different
 
@@ -60,12 +72,24 @@ this computer, is there but does not start, or its folder is gone
 (`codex-app-server.ts`). One that stops reading what it is sent is stopped, and
 what was asked of it fails.
 
+One that ends before it answers at all (a broken install) is told as not
+running, with what to do and what it printed, or its exit code.
+
 ## A Codex that knows other settings
 
 Codex ignores a setting it does not know. So each shape of settings is first
-tried strictly, in an empty Codex home; an unknown setting, a limit Codex
-says it leaves out, or a hook it does not list stops the run with words that
-say to update Codex (`codex-check.ts`).
+tried strictly, in an empty Codex home. A limit Codex says it leaves out, or a
+hook it does not list, stops the run with words that say to update Codex.
+
+When the strict try itself fails, the same is tried once more without the
+strict mode, to find out why; no conversation starts either way
+(`codex-check.ts`):
+
+| Without the strict mode | What is said                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| works                   | update Codex, with the reason from the strict try                       |
+| ends at once            | Codex does not run                                                      |
+| answers with an error   | that error; update Codex only if it names something Codex does not know |
 
 ## For agents
 

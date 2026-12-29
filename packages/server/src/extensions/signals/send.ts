@@ -1,0 +1,87 @@
+// A signal sent on by itself, by its button or through Sprocket. One that a
+// ticket of Sieve's holds sends the ticket, with all its signals, as the
+// ticket's own button does: so the same work never stands on the board twice.
+
+import type {
+  Exploration,
+  KobbleSignal,
+  KobbleStore,
+} from "@software-factory/core";
+
+import type { Cards } from "../../cards/cards.ts";
+import type { ReadyCheck } from "../../cards/readiness.ts";
+import type { IdeasPlug } from "../../plugs/ideas.ts";
+import { Refused } from "../../refused.ts";
+import { exploreSignal, fixSignals, freshSignal } from "./actions.ts";
+import { watching } from "./hand-off.ts";
+import type { Sorter } from "./sorter.ts";
+
+type On = { store: KobbleStore; sorter: Sorter };
+
+// The open ticket that holds the signal, if one does.
+const ticketHolding = (sorter: Sorter, id: string) =>
+  sorter.state().groups.find((one) => one.signals.includes(id));
+
+// What goes along when this signal is sent: the other signals on its ticket,
+// and the open card they are all added to instead, if Sieve found one.
+export function goingWith(sorter: Sorter, id: string) {
+  const ticket = ticketHolding(sorter, id);
+  return {
+    along: ticket?.signals.filter((one) => one !== id) ?? [],
+    card: ticket?.card ?? null,
+  };
+}
+
+// To the builder: each ticket among them goes once, and the signals without
+// one share a card. `held`: something waits in the backlog instead, as only
+// Kobble can fix it. `added`: the first went into an open card, which stays
+// where it is on the board.
+export async function sendToBuilder(
+  on: On & { cards: () => Cards; ready?: ReadyCheck },
+  ids: string[],
+): Promise<{ signals: KobbleSignal[]; held: boolean; added: boolean }> {
+  const { store, sorter, cards, ready } = on;
+  // One handled already refuses them all, before anything goes.
+  for (const id of ids) freshSignal(store, id);
+  const tickets = new Set<string>();
+  const alone: string[] = [];
+  for (const id of ids) {
+    const ticket = ticketHolding(sorter, id);
+    if (ticket) tickets.add(ticket.id);
+    else alone.push(id);
+  }
+  const done =
+    tickets.size > 0 ? await sorter.handOffAll([...tickets], cards) : [];
+  const watched = watching(ready);
+  if (alone.length > 0) await fixSignals(store, alone, cards, watched.pass);
+  const held = done.some((one) => one.held) || watched.held();
+  const signals = ids.map((id) => signalNow(store, id));
+  const added = done.some(
+    (one) => one.did !== "card" && one.id === signals[0]?.to,
+  );
+  return { signals, held, added };
+}
+
+// To Doodle: a ticket's own Explore, so the exploration knows its issue. A
+// signal that offers to be added to an exploration still goes to that one.
+export function sendToExplore(
+  on: On & { ideas: IdeasPlug | null },
+  id: string,
+): { signal: KobbleSignal; exploration: Exploration } {
+  const { store, sorter, ideas } = on;
+  const { already } = freshSignal(store, id);
+  const ticket = ticketHolding(sorter, id);
+  if (!ticket) return exploreSignal(store, id, ideas);
+  const into =
+    already?.kind === "exploration" ? { exploration: already.id } : undefined;
+  const done = sorter.explore(ticket.id, ideas, into);
+  const exploration = ideas?.all().find((one) => one.id === done.id);
+  if (!exploration) throw new Refused(`There is no exploration for “${id}”.`);
+  return { signal: signalNow(store, id), exploration };
+}
+
+function signalNow(store: KobbleStore, id: string): KobbleSignal {
+  const signal = store.get("signals", id);
+  if (!signal) throw new Refused(`There is no signal “${id}”.`);
+  return signal;
+}
