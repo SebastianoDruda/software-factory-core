@@ -84,6 +84,27 @@ test("the named pages win; none named looks in the usual places", () => {
   assert.deepEqual(designOf(folder, { design: [] }).pages, []);
 });
 
+test("a named page brings the pages of its design folder, not the neighbours of a lone page", () => {
+  const folder = project({
+    "docs/design/index.md": "# Design",
+    "docs/design/components/button.md": "# Button",
+    "docs/built/look.md": "# Look",
+    "docs/built/payments.md": "# Payments",
+    "docs/look/colours.md": "# Colours",
+    "docs/look/words.md": "# Words",
+  });
+  const pages = (...design: string[]) => designOf(folder, { design }).pages;
+  assert.deepEqual(pages("docs/design/index.md"), [
+    "docs/design/index.md",
+    "docs/design/components/button.md",
+  ]);
+  assert.deepEqual(pages("docs/built/look.md"), ["docs/built/look.md"]);
+  assert.deepEqual(pages("docs/look/words.md"), [
+    "docs/look/words.md",
+    "docs/look/colours.md",
+  ]);
+});
+
 test("a named page that is gone is left out", () => {
   const folder = project({ "docs/design.md": "# Design" });
   assert.deepEqual(

@@ -13,6 +13,7 @@ import type { MemoryNote } from "@software-factory/core";
 import { baseBranchOf } from "../base-branch.ts";
 import {
   designPagesOf,
+  isMemory,
   type Files,
   hasMemory,
   MEMORY_PATH,
@@ -230,12 +231,13 @@ export class MemorySync {
   private async share(at: Look, local: Files): Promise<Files> {
     const { state, scope } = at;
     const theirs = await this.git.filesAt(state.remote, scope);
+    const main = await this.git.filesAt(state.main, scope);
     const isPublic = at.origin ? await this.on.isPublic() : false;
     const names = this.on.names();
     const shared: Files = new Map();
     for (const [path, text] of local) {
-      const stays = keptBack(at.say, path, local, isPublic, names);
-      const goes = stays ? theirs.get(path) : text;
+      const stays = keptBack(at.say, path, local, { isPublic, names, main });
+      const goes = stays ? (theirs.get(path) ?? main.get(path)) : text;
       if (goes !== undefined) shared.set(path, goes);
     }
     const before = await this.git.commit(SHARED_REF);
@@ -268,21 +270,33 @@ export class MemorySync {
   }
 }
 
+// The lines main does not have: a design page's own examples (an address
+// in a field) are there already, so only what was written since is looked at.
+function newIn(text: string, onMain = ""): string {
+  const there = new Set(onMain.split("\n"));
+  return text
+    .split("\n")
+    .filter((line) => !there.has(line))
+    .join("\n");
+}
+
 // Whether this file stays on this computer, said once when it does.
 function keptBack(
   say: Look["say"],
   path: string,
   local: Files,
-  isPublic: boolean,
-  names: string[],
+  on: { isPublic: boolean; names: string[]; main: Files },
 ): boolean {
-  const folder = heldIn(path, local, isPublic);
+  const folder = heldIn(path, local, on.isPublic);
   if (folder !== null) {
     say.push([`held ${folder}`, { kind: "held", folder }]);
     return true;
   }
   const text = local.get(path) ?? "";
-  const why = privateIn(text, names);
+  const why = privateIn(
+    isMemory(path) ? text : newIn(text, on.main.get(path)),
+    on.names,
+  );
   if (why !== null)
     say.push([
       `screened ${path} ${String(text.length)} ${why}`,

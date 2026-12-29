@@ -78,6 +78,7 @@
       "name": "den Namen einer Person"
     },
     "remembered": "Gemerkt: {{line}}",
+    "will": "Das merke ich mir",
     "forget": "Vergiss es",
     "forgotten": "Vergessen"
   },

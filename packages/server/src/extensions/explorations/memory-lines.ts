@@ -8,13 +8,33 @@ import type { KobbleStore, MemoryNote } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
 import { addedLines, takeBack } from "../../memory/added.ts";
-import { memoryTurn } from "../../memory/agents.ts";
-import { hasMemory, readMemory } from "../../memory/files.ts";
+import { waitingNotes } from "../../memory/agents.ts";
+import { hasMemory, isMemory, readMemory } from "../../memory/files.ts";
 import { Refused } from "../../refused.ts";
+import { doodleFiles } from "./doodle-files.ts";
+
+// Said with every message: a guide read at the start of a talk was not
+// enough by itself. The words are Doodle's own (docs/remember.md, its part
+// for every message); a team's own page already goes along whole
+// (ownPagesNow).
+function reminder(project: string, factory: string): string[] {
+  if (!hasMemory(project)) return [];
+  const page = doodleFiles(factory).find(
+    (one) => one.name === "docs/remember.md",
+  );
+  const [, part] = page?.own === false ? page.text.split(EVERY_MESSAGE) : [];
+  return part
+    ? ["", `(The shared memory, at every message:\n${part.trim()})`]
+    : [];
+}
+
+const EVERY_MESSAGE = "## At every message";
 
 // Taken before the turn begins.
-export function memoryInTurn(project: string, talk: Talk) {
-  const { words, shown } = memoryTurn(project);
+export function memoryInTurn(project: string, factory: string, talk: Talk) {
+  const notes = waitingNotes(project);
+  const { shown } = notes;
+  const words = [...notes.words, ...reminder(project, factory)];
   const from = talk.messages.length;
   const before = hasMemory(project) ? readMemory(project) : null;
   const say = (): void => {
@@ -63,5 +83,8 @@ export function forget(
       ),
     }),
   );
-  return `pressed Forget it on what you remembered (“${found.line}”): it is taken out, so do not write it again`;
+  const also = isMemory(found.path)
+    ? ""
+    : `; take out of ${found.path} the examples you added for it, and put back a sentence you changed for it`;
+  return `pressed Forget it on what you remembered (“${found.line}”): it is taken out, so do not write it again${also}`;
 }

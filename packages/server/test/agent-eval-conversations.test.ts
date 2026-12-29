@@ -79,7 +79,7 @@ test("exploration evidence checks the persisted plan across the two user turns",
               text: trial === 2 ? "Group by status." : "Group by owner.",
             }
           : {
-              part: "does",
+              part: "product",
               text: "Group by status. Keep CSV export. Keep the text filter.",
             };
         const result = await client.callTool({

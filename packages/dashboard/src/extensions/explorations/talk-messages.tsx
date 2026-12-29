@@ -27,6 +27,7 @@ import { ExpertLooking, type Looking } from "./expert/expert-looking";
 import { SentPictures } from "./chat-pictures";
 import { DoodleName } from "./doodle-name";
 import { MemoryLines } from "./memory-lines";
+import { rememberedIn } from "./remembered.ts";
 import { Said } from "./said";
 import { endsWithStep, piecesOf, withoutQuestion } from "./said-pieces";
 import { useDoing } from "./use-doing";
@@ -189,6 +190,21 @@ function besideItsBox({
   return text;
 }
 
+// The memory's notes under a message, and, while what they'll get waits
+// there, the remembered lines, which then stand in its box and not twice.
+function memoryOf(
+  message: ExplorationPage["talk"]["messages"][number],
+  page: ExplorationPage,
+) {
+  const ready = message.ask?.kind === "ready" && !message.ask.answered;
+  return {
+    notes: (message.memory ?? []).filter(
+      (note) => !ready || note.kind !== "remembered",
+    ),
+    remembered: ready ? rememberedIn(page.talk.messages) : [],
+  };
+}
+
 function Doodle({
   message,
   named,
@@ -204,6 +220,7 @@ function Doodle({
   // Over the Expert's box, Doodle's name stands only when Doodle says
   // something of its own first.
   const experts = message.ask?.kind === "answers" && message.ask.expert;
+  const { notes, remembered } = memoryOf(message, page);
   return (
     <ChatTheirs>
       {named && !(experts && piecesOf(text).length === 0) && <DoodleName />}
@@ -215,12 +232,13 @@ function Doodle({
           working={page.talk.writing !== null}
           looking={page.expert.looking}
           last={message.ask.id === lastQuestion(page)}
+          remembered={remembered}
           onOwnWords={onOwnWords}
         />
       )}
       {message.wrap && <WrapUp page={page} wrap={message.wrap} />}
-      {message.memory && (
-        <MemoryLines exploration={page.exploration.id} notes={message.memory} />
+      {notes.length > 0 && (
+        <MemoryLines exploration={page.exploration.id} notes={notes} />
       )}
     </ChatTheirs>
   );

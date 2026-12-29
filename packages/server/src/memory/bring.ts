@@ -9,6 +9,7 @@ import { baseBranchOf } from "../base-branch.ts";
 import {
   designPagesOf,
   type Files,
+  isMemory,
   MEMORY_PATH,
   put,
   textOf,
@@ -84,7 +85,8 @@ async function takeAway(
   since: string,
 ): Promise<string[]> {
   const gone = [...had].filter(
-    ([path, text]) => !theirs.has(path) && textOf(copy, path) === text,
+    ([path, text]) =>
+      isMemory(path) && !theirs.has(path) && textOf(copy, path) === text,
   );
   if (gone.length === 0) return [];
   const blobs = await git.blobsAt(

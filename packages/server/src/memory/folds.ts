@@ -4,7 +4,7 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 
-import { type Files, put } from "./files.ts";
+import { type Files, isMemory, put } from "./files.ts";
 import type { Git } from "./git.ts";
 import { merge } from "./merge.ts";
 
@@ -63,7 +63,9 @@ export async function foldRemote(
   for (const path of paths) {
     const base = before.get(path) ?? null;
     const there = theirs.get(path) ?? null;
-    if (there === base) continue;
+    // A page outside the memory is taken away on main, never through the
+    // shared branch: a computer that does not count it leaves it out there.
+    if (there === base || (there === null && !isMemory(path))) continue;
     const here = fold.local.get(path) ?? null;
     const merged = await merge(
       here,
