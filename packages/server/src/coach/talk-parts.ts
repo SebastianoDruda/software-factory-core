@@ -2,11 +2,13 @@
 // what the coach's tools are called for the owner, why a turn failed, the
 // map after the owner's own change, and where messages go.
 
-import type {
-  Claude,
-  ClaudeResult,
-  Refusal,
-  RunOptions,
+import {
+  type Claude,
+  type ClaudeResult,
+  CODEX_DOES_NOT_RUN,
+  CODEX_UNKNOWN_SETTING,
+  type Refusal,
+  type RunOptions,
 } from "@software-factory/core";
 
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
@@ -61,6 +63,13 @@ export function problemOf(
   // The program that ran, when it was not Claude Code.
   by?: "codex",
 ): string {
+  // Already sorted out (codex-check.ts): what Codex printed, quoted in it, may
+  // hold any of the words looked for below.
+  if (
+    error.includes(CODEX_DOES_NOT_RUN) ||
+    error.includes(CODEX_UNKNOWN_SETTING)
+  )
+    return stopped(error, who);
   // Only starting the program itself: another missing file is shown as it is.
   if (/\bspawn .+ ENOENT\b/.test(error))
     return by === "codex"
@@ -70,6 +79,10 @@ export function problemOf(
     return by === "codex"
       ? "Codex is not signed in. Run codex login in a terminal to sign in, then try again."
       : "Claude Code is not signed in. Run claude once in a terminal to sign in, then try again.";
+  return stopped(error, who);
+}
+
+function stopped(error: string, who: string): string {
   // The reason may end its own sentence already.
   const why = error.trim().replace(/\.$/, "") || "no reason given";
   return `${who} stopped: ${why}. Try again.`;
