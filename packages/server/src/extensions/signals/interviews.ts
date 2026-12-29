@@ -6,7 +6,10 @@
 // The interview and what was said in it stay on this computer, like the
 // signals.
 
-import { saveInterviewFile } from "@software-factory/core";
+import {
+  removeInterviewFiles,
+  saveInterviewFile,
+} from "@software-factory/core";
 import type { Interview, KobbleStore } from "@software-factory/core";
 import { z } from "zod";
 
@@ -98,6 +101,24 @@ const RESTARTED = {
     "Kobble started again while it was working on it. Add the recording again.",
 } as const;
 
+// Waiting or being written down with nothing working on it: left unfinished,
+// and shown as failed.
+const leftUnfinished = (
+  { state }: Pick<Interview, "state">,
+  doing: Doing | undefined,
+): boolean => (state === "waiting" || state === "transcribing") && !doing;
+
+// The next free number, above those of the ones removed too: signals still
+// name the interview they were heard in, and its words are not the new one's.
+function freeId(store: KobbleStore, removed: ReadonlySet<string>): string {
+  const named = store.all("signals").flatMap((one) => one.interview ?? []);
+  const after = [...named, ...removed].map(
+    (id) => Number(id.replace("I-", "")) + 1,
+  );
+  const next = Number(store.nextId("interviews").replace("I-", ""));
+  return `I-${String(Math.max(next, ...after)).padStart(4, "0")}`;
+}
+
 function whyFailed(error: unknown): Pick<Interview, "problem" | "why"> {
   if (error instanceof Why) return { problem: error.message, why: error.why };
   const problem =
@@ -109,6 +130,8 @@ export class Interviews {
   private readonly options: InterviewsOptions;
   // What each interview being worked on is doing right now.
   private readonly doing = new Map<string, Doing>();
+  // Removed since Kobble started: a round of Sieve may still hold their ids.
+  private readonly removed = new Set<string>();
 
   constructor(options: InterviewsOptions) {
     this.options = options;
@@ -121,14 +144,12 @@ export class Interviews {
       .all("interviews")
       .reverse()
       .map(({ text: _text, signals, ...rest }) => {
-        const doing = this.doing.get(rest.id) ?? null;
-        const working =
-          rest.state === "waiting" || rest.state === "transcribing";
+        const doing = this.doing.get(rest.id);
         return {
           ...rest,
-          ...(working && !doing ? RESTARTED : {}),
+          ...(leftUnfinished(rest, doing) ? RESTARTED : {}),
           signals: signals.length,
-          doing,
+          doing: doing ?? null,
           system: SYSTEM,
         };
       });
@@ -149,7 +170,7 @@ export class Interviews {
     if (!asked.success) throw new Refused(NOTHING);
     const { text, file, title } = asked.data;
     const store = this.options.store();
-    const id = store.nextId("interviews");
+    const id = freeId(store, this.removed);
     const kept = file ? this.keep(store, id, file) : null;
     if (!kept && text === "") throw new Refused(NOTHING);
     const made = store.put(
@@ -158,6 +179,20 @@ export class Interviews {
     );
     void this.work(id, kept?.path ?? null);
     return made;
+  }
+
+  // Takes a failed one away, with Kobble's copy of its file and its words.
+  // The signals already taken out of it stay.
+  remove(id: string): void {
+    const store = this.options.store();
+    const found = store.get("interviews", id);
+    if (!found) throw new Refused(`There is no interview “${id}”.`);
+    if (found.state !== "failed" && !leftUnfinished(found, this.doing.get(id)))
+      throw new Refused("Only one that could not be read can be removed.");
+    // The file first: if it cannot be deleted, the row stays to try again.
+    removeInterviewFiles(store.root, id);
+    store.remove("interviews", id);
+    this.removed.add(id);
   }
 
   private keep(

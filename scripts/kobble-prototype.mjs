@@ -194,7 +194,14 @@ const children = [
     },
   ),
 ];
+// The demo of an earlier start, deleted while the server comes up (a copy
+// made before it was moved aside has deleted it already).
+const oldDemo = join(copy, "scripts", "demo-case", "old-demo.ts");
+const deleting = existsSync(oldDemo)
+  ? (await import(pathToFileURL(oldDemo).href)).deleteInBackground([folder])
+  : null;
 const stop = () => {
+  deleting?.kill("SIGTERM");
   for (const child of children) child.kill("SIGTERM");
   process.exit(0);
 };

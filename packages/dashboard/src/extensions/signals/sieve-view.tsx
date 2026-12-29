@@ -91,7 +91,7 @@ export function SieveView({
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
-      <InterviewRows interviews={data.interviews} sorting={sorting.sorting} />
+      <InterviewRows data={data} onSaid={onSaid} />
       <StatusRow
         sorting={sorting}
         news={data.signals.filter((one) => waiting.has(one.id)).length}

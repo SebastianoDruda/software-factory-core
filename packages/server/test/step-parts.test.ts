@@ -68,3 +68,18 @@ test("work that fails before it gets going ends the wait", async () => {
   await new Promise((next) => setImmediate(next));
   assert.deepEqual(log, ["begin products", "end products"]);
 });
+
+test("an agent's session is handed the step's record for its waits", async () => {
+  const { during } = kept();
+  let handed: unknown;
+  const tools = timed({
+    during,
+    agent: (_p, _c, _clashes, needs) => {
+      handed = needs?.during;
+      return Promise.resolve({ status: "done", text: "" });
+    },
+    inMergeTurn: (work) => work(),
+  } as Partial<LineTools> as LineTools);
+  await tools.agent("go", { id: "a", resume: false });
+  assert.equal(handed, during);
+});
