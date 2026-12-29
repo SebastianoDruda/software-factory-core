@@ -28,3 +28,5 @@ In the demo, after **Let Bolt fix it**, a double click on **Take back**, more th
 - A ticket that already vanished this way does **not** come back by itself. The records can't tell it apart from one that is rightly fixed.
 - A double click on **Take back** works, but then says "There is nothing to take back." This was not changed here; it has its own card, #1455.
 - The demo project's real Claude sorted and planned. I left the test card #921 in its Backlog; the builder stayed off.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
