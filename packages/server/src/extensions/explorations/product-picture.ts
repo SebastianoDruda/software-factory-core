@@ -12,6 +12,7 @@ import { findProducts, type Product } from "@software-factory/core";
 import { CODE, filesIn, firstComment, TESTS } from "./code-files.ts";
 import { componentWords } from "./component-words.ts";
 import { designWords } from "./design-words.ts";
+import { productScreens } from "./product-screens.ts";
 
 const MOST_PAGES = 40;
 const MOST_FILES = 250;
@@ -41,12 +42,14 @@ export function productPicture(root: string, project: string): string {
 }
 
 // What Doodle knows of the product at each turn: its picture and how it
-// looks (its design pages and tokens, design-words.ts).
+// looks (its design pages and tokens, design-words.ts, and pictures of it
+// running, product-screens.ts).
 export function doodleSeesProduct(root: string, project: string): string {
   return [
     productPicture(root, project),
     designWords(root, project),
     componentWords(root, project),
+    productScreens(project),
   ]
     .filter(Boolean)
     .join("\n\n");

@@ -56,8 +56,8 @@ team's next words. An agent never removes a card: it **puts it away**, one tap
 away under "1 other, show it".
 
 Every card has one frame: its tag, its title and what is in it on one left
-edge. **What we heard** shows two lines of each report, then **More**, without
-the signs a source left in it. What we heard is joined to the idea, and a new
+edge. **Your idea** shows Doodle's small drawing over its title.
+**What we heard** shows who said each report and two lines, then **More**. What we heard is joined to the idea, and a new
 card nothing was said about is joined to the newest one before it (else the
 idea); Doodle can change or take away the arrow (`came-from.ts`). Red and
 green (`bad`, `good`) say in a drawing what goes wrong and what works.

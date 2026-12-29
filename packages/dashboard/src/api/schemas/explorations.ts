@@ -213,6 +213,8 @@ export const explorationPageSchema = z.object({
   personas: z.array(personaTagSchema),
   heard: z.array(heardSchema),
   board: boardSchema,
+  // Doodle's small drawing of the idea, an SVG.
+  drawing: z.string().nullable().default(null),
   runs: z.array(versionRunSchema),
   canRun: z.boolean(),
   canStartOver: z.boolean(),
