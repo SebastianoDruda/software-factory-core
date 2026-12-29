@@ -30,3 +30,5 @@ A first try found false messages when Sieve had already found an open card about
 Tried in the demo project, with its made-up board and the real AI. There I ran Sieve once, switched "Sort and plan" off and left the builder off.
 
 There is nothing a company has to do.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
