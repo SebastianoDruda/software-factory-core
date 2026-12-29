@@ -56,7 +56,6 @@ function split(
     proposals: [],
     moved: true,
     fresh: [],
-    would: undefined,
     // A ticket of its own.
     ...(group.ticket ? { ticket: WAITING } : {}),
   };
