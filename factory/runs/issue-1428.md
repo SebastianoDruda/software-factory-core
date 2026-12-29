@@ -36,3 +36,5 @@ Now:
 The fault itself was seen before the fix by Build, not again by me.
 
 **Tried in the demo project:** for sending, the request was held back and answered with a made-up error. My first script missed it, so one tiny test file (a long file name, content "a") was really added. Sieve read it and found nothing. It used a little of the owner's Claude allowance and exists only in this copy's demo project.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
