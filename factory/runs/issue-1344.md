@@ -1,18 +1,43 @@
 # Sketches that are slow to start now all end up running
 
-A board whose sketches or cards are too slow to start together now goes through one round of still pictures, then brings them back one by one. All stay running. A card you clicked is no longer stopped just because its neighbours were still starting.
+When the cards or sketches on a board are too slow to start together, the board still shows still pictures for one round. Then it brings them back one by one, and they stay. A card you tapped is no longer blamed just because its neighbours were still starting.
 
-![Three cards, two of them slow, all running and clicked](issue-1344-after.png)
+I tried this at the built page, on boards I made in the demo project and removed afterwards. Two cards on each slow board keep the computer busy on purpose while they start.
 
-- [x] Seen before the fix: two cards busy for 7 seconds beside a good one swapped between still picture and starting for 105 seconds, never all running
-- [x] The same board after the fix: all three run from 43 seconds on and stay to 105; a click works in each
-- [x] Built page: three cards slow for 4 seconds beside one that never ends. Only that one is stopped, the others run from 48 seconds
-- [x] Tests in `sketch-suspects.test.ts` for the plan's cases failed before the fix and pass now; the older ones are unchanged
-- [~] A clicked card that hangs when tapped is still stopped, and one that comes back too late does not stay away: tested with a pretend clock only
+**Before (main), after 105 seconds:** the same board never had all three running.
 
-Good to know:
+![Old version: the three cards after 105 seconds, still not all running](issue-1344-before.png)
 
-- The first round is as before, so such a board takes about 40 seconds before everything runs.
-- If one is not heard in time when it comes back, the rest return at once. That can cost one more round, after which they run.
-- A sketch that starts well and hangs by itself later can still cause repeated rounds, as the plan says. I made no card for it: I have not seen it happen.
-- The trial boards were made in the demo project and removed again. Opening one made Doodle answer once by itself, which used a little of the Claude allowance.
+**Now, after 105 seconds:** all three run and answer a tap.
+
+![New version: all three cards running, each tapped](issue-1344-after.png)
+
+- [x] The bug happens without the change
+
+  With main's version of the one changed file, on two cards busy for 7 seconds beside a good one: they kept swapping between still picture and starting for 105 seconds. Five of the new tests also fail on it.
+
+- [x] Slow cards all end up running and stay running
+
+  Two cards of 7 seconds and a good one: all run from 44 seconds to the end at 105, and each answers a tap.
+
+- [x] A card that never ends is still the only one stopped
+
+  Three cards of 4.5 seconds, one endless one and one more: only the endless one says it stopped working. The others run from 54 seconds on.
+
+- [x] A card that hangs when you tap it is still stopped
+
+  Tapped after everything was running: one more round, that card stopped, the two slow ones came back and ran.
+
+- [x] Leaving a slow board in the middle of the round and coming back
+
+  Went to another board (its cards ran normally), then back: all three were running after 39 seconds.
+
+- [~] A card that comes back too late, or is removed while the others come back, leaves no card stuck as a still picture
+
+  Tested with a pretend clock only (`sketch-suspects.test.ts`, 12 tests pass). I did not make these happen in the browser.
+
+**Good to know**
+
+- The first round is as before, so a board this slow takes about 40 to 55 seconds before everything runs.
+- If one card is not heard in time while coming back, the rest return at once. That can cost one more round.
+- A card that starts well and hangs by itself later is not covered, as the plan says. I have not seen it happen.
