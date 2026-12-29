@@ -1,12 +1,17 @@
 // What Doodle said, cut into its words and the steps it took between them
 // (said.tsx draws them). The server keeps a step in the words as
-// `<!-- step: name | about -->`. The question box (`ask`) is a step the page
-// never shows: the question itself is what people see, so a message of old
-// conversations, which still hold the mark, reads the same as a new one.
+// `<!-- step: name | about -->`. A step with no words in `steps.json` is
+// never shown, nor counted. The question box (`ask`) has none on purpose: the
+// question itself is what people see, so a message of old conversations,
+// which still hold the mark, reads the same as a new one.
+
+// Every language has the same names (the tests hold them to it).
+import words from "../../i18n/locales/en/steps.json" with { type: "json" };
 
 const STEP = /<!-- step: ([a-z_]+)(?: \| ((?:(?!-->).)*?))? -->/;
-// Steps kept in the words that the page leaves out.
-const HIDDEN = new Set(["ask"]);
+// `count` is the title over the steps, not a step.
+const hasWords = (name: string) =>
+  name !== "count" && Object.hasOwn(words, name);
 
 export type Step = { name: string; about: string };
 export type Piece = { words: string } | { steps: Step[] };
@@ -29,7 +34,7 @@ function cut(text: string, shown: (name: string) => boolean): Piece[] {
 
 // The words and runs of steps to show, in order.
 export function piecesOf(text: string): Piece[] {
-  return cut(text, (name) => !HIDDEN.has(name));
+  return cut(text, hasWords);
 }
 
 // Whether the text ends with a step (nothing said after it yet), also one
@@ -50,7 +55,7 @@ export function withoutQuestion(text: string, question: string): string {
   const parts = text.split(STEP);
   // The last words (every third part), when no step the page shows follows.
   let at = parts.length - 1;
-  while (at > 0 && !parts[at]?.trim() && HIDDEN.has(parts[at - 2] ?? ""))
+  while (at > 0 && !parts[at]?.trim() && !hasWords(parts[at - 2] ?? ""))
     at -= 3;
   const paragraphs = (parts[at] ?? "").trimEnd().split(/\n[^\S\n]*\n/);
   if (!asked || looseWords(paragraphs.pop() ?? "") !== asked) return text;

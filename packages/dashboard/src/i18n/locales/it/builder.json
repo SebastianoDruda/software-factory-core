@@ -32,7 +32,12 @@
     "own": "O dillo con parole tue",
     "goOn": "Riprova",
     "shut": "Chiudi questo",
-    "waiting_many": "{{count}} schede aspettano te"
+    "waiting_many": "{{count}} schede aspettano te",
+    "heldSent": "Segnalato a Kobble:",
+    "post": "vedi il post",
+    "heldUnsent": "A Kobble non è ancora arrivato nulla. Con «Chiedi a Sprocket» partono queste parole:",
+    "anyway": "Costruiscila comunque.",
+    "askSend": "Invia a Kobble il problema della card #{{n}}. Titolo: {{title}}. Cosa ha fatto Kobble: {{what}} Atteso: {{expected}}"
   },
   "why": {
     "checksFailed": "I controlli sono rimasti rossi dopo tre tentativi.",
@@ -43,7 +48,8 @@
     "byHand": "Il suo branch è aperto in `{{folder}}`.",
     "willNotGuess": "Non indovina: {{question}}",
     "problem": "{{failed}} {{instead}}",
-    "stalled": "Due sessioni di fila non hanno aggiunto nulla, quindi si è fermato."
+    "stalled": "Due sessioni di fila non hanno aggiunto nulla, quindi si è fermato.",
+    "kobbles": "Questo lo deve risolvere Kobble, non questo progetto."
   },
   "since": {
     "justNow": "proprio ora",
@@ -57,6 +63,7 @@
     "decide": "Tocca a te decidere",
     "need": "Serve qualcosa",
     "cant": "Non è riuscito",
-    "sessions": "Sessioni finite"
+    "sessions": "Sessioni finite",
+    "kobbles": "Tocca a Kobble"
   }
 }

@@ -3,8 +3,8 @@
 // reads the kind of stop and its fields from the finish itself, never from
 // the words around it.
 
-export type { Finish } from "../../../asking-view.ts";
-import type { Finish } from "../../../asking-view.ts";
+export type { Finish } from "../asking-view.ts";
+import type { Finish } from "../asking-view.ts";
 
 const START = "<!-- software-factory:finish";
 const END = "-->";
@@ -98,6 +98,7 @@ export function readFinish(body: string): Finish | null {
           instead: text(read.instead),
           ...kobbleOf(read.kobble),
           ...(text(read.sent) ? { sent: text(read.sent) } : {}),
+          ...(read.held === true ? { held: true as const } : {}),
         };
       case "gave_up":
         return {

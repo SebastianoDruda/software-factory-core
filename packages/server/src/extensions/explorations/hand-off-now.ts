@@ -12,7 +12,7 @@ import {
 
 import { logged } from "../../kobble/logged-store.ts";
 import { playwrightPhotograph } from "../../kobble/usage-pictures.ts";
-import { ownerCheck } from "../../cards/readiness.ts";
+import { readyCheck } from "../../cards/readiness.ts";
 import { handOff } from "./actions.ts";
 import { leaveToBolt } from "./expert-state.ts";
 import { type HandOffs, recorded } from "./handing-off.ts";
@@ -121,6 +121,10 @@ async function handedOffNow(
     limit: askOverMinutes(options.root),
     split: asked.split === true,
     planned: asked.planned === true,
-    ready: ownerCheck(options.claude, options.project),
+    ready: readyCheck({
+      claude: options.claude,
+      cwd: options.project,
+      toKobble: options.toKobble,
+    }),
   });
 }

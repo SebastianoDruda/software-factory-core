@@ -9,6 +9,7 @@ import {
   saidOf,
   type Stuck,
   stuckFor,
+  heldForKobble,
 } from "../src/lib/stuck-view.ts";
 import { waitingOf } from "../src/lib/home-view.ts";
 
@@ -230,4 +231,23 @@ test("sessions that added nothing are a give-up, not Paused", () => {
     reasonOf(stalled),
     "Two sessions in a row added nothing, so it stopped.",
   );
+});
+
+test("a card held as Kobble's says so, with its own kind", () => {
+  const held = stuck({
+    note: "kobbles",
+    finish: {
+      result: "factory_problem",
+      failed: "A check failed.",
+      tried: "",
+      instead: "",
+      held: true,
+    },
+  });
+  assert.equal(kindOf(held), "kobbles");
+  assert.equal(
+    reasonOf(held),
+    "This one is Kobble's to fix, not this project's.",
+  );
+  assert.equal(heldForKobble(stuck({ note: "failed" })), null);
 });
