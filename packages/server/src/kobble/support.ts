@@ -113,6 +113,9 @@ export class SupportTalk {
   private joined: SupportView["joined"] = null;
   // What it did this turn that gets a card under its answer.
   private shown: Shown[] = [];
+  // What it changed for the question asked last: Try again must not do it
+  // twice.
+  private done: string[] = [];
   readonly handOffs: SupportHandOffs;
   private readonly options: SupportOptions;
   readonly pictures: SupportPictures;
@@ -153,11 +156,25 @@ export class SupportTalk {
     this.options.onChange();
     if (said === null) return;
     const where = page ? `\n\n(They are on the ${page} page.)` : "";
-    void this.talk.answer(`${said}${seen}${where}`, undefined, {
+    this.done = [];
+    void this.talk.answer(`${said}${seen}${where}`, undefined, this.rights());
+  }
+
+  // Try again after it could not answer: the last question once more.
+  again(): void {
+    const note =
+      this.done.length === 0
+        ? ""
+        : `(Your last answer stopped before it was done. Already done, so don't do it again: ${this.done.join("; ")}. Go on from there.)`;
+    void this.talk.again(this.rights(), note);
+  }
+
+  private rights() {
+    return {
       // It only reads, but writes the shared memory.
       ...writingMemory(this.options.project, RIGHTS),
       instructions: inLanguage(this.instructions()),
-    });
+    };
   }
 
   // Its files (the sprocket/ folder of the skills, and a project's own in
@@ -204,7 +221,19 @@ export class SupportTalk {
         this.joined = { exploration, n: (this.joined?.n ?? 0) + 1 };
         this.options.onChange();
       },
-      press: this.options.press,
+      press: async (route, body, path) => {
+        const answer = await this.options.press(route, body, path);
+        if (!route.startsWith("GET "))
+          this.done.push(
+            [path ? `${route} (${path})` : route, JSON.stringify(body)]
+              .filter(Boolean)
+              .join(" "),
+          );
+        return answer;
+      },
+      did: (what) => {
+        this.done.push(what);
+      },
       shown: (shown) => {
         this.shown.push(shown);
       },
@@ -218,6 +247,7 @@ export class SupportTalk {
     this.talk = this.fresh();
     this.joined = null;
     this.shown = [];
+    this.done = [];
     this.handOffs.clear();
     this.options.onChange();
   }
@@ -227,6 +257,7 @@ export class SupportTalk {
       claude: this.options.claude,
       cwd: this.options.project,
       onChange: this.options.onChange,
+      who: "Sprocket",
     });
     talk.finish = (reply) => {
       const cards = this.shown;
@@ -248,6 +279,10 @@ export function supportRoutes(support: SupportTalk): Record<string, Route> {
         optionalText(body, "page") ?? null,
         pictures,
       );
+      return support.view();
+    },
+    "POST /api/kobble/support/again": () => {
+      support.again();
       return support.view();
     },
     "GET /api/kobble/support/picture": (_body, url) => {

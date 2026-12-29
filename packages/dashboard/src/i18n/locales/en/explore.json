@@ -91,7 +91,13 @@
     "missing": "Claude Code is not on this computer",
     "missingHow": "Install it from claude.com/code and sign in, then try again",
     "other": "The explorer stopped: {{reason}}",
-    "noReason": "The explorer stopped: no reason given"
+    "noReason": "The explorer stopped: no reason given",
+    "namedOther": "{{name}} stopped: {{reason}}",
+    "namedNoReason": "{{name}} stopped: no reason given",
+    "codexMissing": "Codex is not on this computer",
+    "codexMissingHow": "Install it and sign in, then try again",
+    "codexSignedOut": "Codex is not signed in",
+    "codexSignedOutHow": "Run codex login in a terminal to sign in, then try again"
   },
   "more": "+{{n}} more",
   "bigger": "Bigger",

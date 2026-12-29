@@ -218,14 +218,26 @@ export class SetupCoach {
     await this.answer("", undefined);
   }
 
+  // Try again after it could not answer: the same once more.
+  async again(): Promise<void> {
+    const running = this.talk.again(
+      this.rights(),
+      "(Your last answer stopped before it was done. See what is done already, on the map and in the project, and don't do it twice.)",
+    );
+    if (running && (await running)) this.opening = null;
+  }
+
+  private rights() {
+    return {
+      ...(this.phase === "build" ? BUILD : PLAN),
+      instructions: inLanguage(this.instructions()),
+    };
+  }
+
   private async answer(text: string, spokenIn: string | undefined) {
     this.asked = true;
     const said = [this.opening, text].filter(Boolean).join("\n\n");
-    const rights = this.phase === "build" ? BUILD : PLAN;
-    const ok = await this.talk.answer(said, spokenIn, {
-      ...rights,
-      instructions: inLanguage(this.instructions()),
-    });
+    const ok = await this.talk.answer(said, spokenIn, this.rights());
     if (ok) this.opening = null;
   }
 

@@ -20,7 +20,7 @@ import type { VoiceCall } from "@/lib/voice/voice-call";
 
 import { statusOf } from "../steps";
 import { Answer } from "./answer-box";
-import { useSay } from "./coach-chat";
+import { tryAgain, useSay } from "./coach-chat";
 
 export function CoachSprocket({
   coach,
@@ -63,6 +63,11 @@ export function CoachSprocket({
             writing={coach.working ? (coach.writing ?? "") : null}
             status={doing ?? ""}
             onSay={say}
+            stopped={
+              coach.problem === null
+                ? undefined
+                : { problem: coach.problem, onTryAgain: tryAgain }
+            }
           />
           <Box coach={coach} call={call} />
         </div>

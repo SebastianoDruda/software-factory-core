@@ -123,7 +123,7 @@ microphone and planning a change with Doodle in it are on
 | A persona's card | `packages/dashboard/src/components/layout/persona-card.tsx`, `packages/dashboard/src/components/persona-tile.tsx`, `packages/dashboard/src/lib/persona-proposal.ts` |
 
 The routes: `GET /api/kobble/support`, `POST /api/kobble/support`, `/new`,
-`/stop`.
+`/stop`, `/again` (setup's: `POST /api/setup/again`).
 
 ## Checked and not checked
 
@@ -131,5 +131,6 @@ Checked by tests: the plug (only installed extensions are heard, removing
 one takes its hand-offs and buttons away), the tools and hand-offs, a
 button pressing the page's route and saying its refusal, `factory_health`, the card look, a proposed persona's block
 (`support-plug.test.ts`, `support-tools.test.ts`, `card-look.test.ts`,
-`persona-proposal.test.ts`).
+`persona-proposal.test.ts`), and Try again in both chats
+(`support-again.test.ts`, `chat-stopped.test.ts`).
 Not checked by a test: how well Sprocket routes in a real conversation.
