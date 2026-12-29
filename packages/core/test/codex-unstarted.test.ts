@@ -131,6 +131,9 @@ exec sleep 60
 `,
     );
     const [answer] = await talks({ codex: deaf });
-    assert.match(errorOf(answer), /stopped reading what Kobble sends it/);
+    assert.equal(
+      errorOf(answer),
+      "Codex stopped reading what Kobble sends it (EPIPE).",
+    );
   },
 );

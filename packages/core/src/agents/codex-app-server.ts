@@ -20,8 +20,9 @@ export type Wire = {
   error?: { message?: string };
 };
 
-// The program never ran, so nothing about its settings or sign-in is known.
-export class CodexUnstarted extends Error {}
+// The program never ran, or reads nothing, without a word of its own: nothing
+// about its settings or sign-in is known.
+export class CodexOutOfReach extends Error {}
 
 type Pending = {
   resolve(value: Wire): void;
@@ -76,15 +77,19 @@ export class CodexAppServer {
     child.stdin.on("error", (error: NodeJS.ErrnoException) => {
       this.deaf ??= `Codex stopped reading what Kobble sends it (${error.code ?? error.name}).`;
       this.why ??= "Codex stopped reading what Kobble sends it";
+      // A conversation says so as it ends; the look before it has no line.
+      if (!this.where) logEvent({ what: "agent.ended", why: this.why });
       child.kill("SIGKILL");
     });
     child.on("close", (code) => {
       this.saidEnded(code);
-      const error = new Error(
-        this.errors.trim() ||
-          this.deaf ||
-          `Codex app-server exited (${code ?? "unknown"}).`,
-      );
+      const said = this.errors.trim();
+      const error =
+        !said && this.deaf
+          ? new CodexOutOfReach(this.deaf)
+          : new Error(
+              said || `Codex app-server exited (${code ?? "unknown"}).`,
+            );
       this.gone = error;
       for (const pending of this.pending.values()) pending.reject(error);
       this.pending.clear();
@@ -220,7 +225,7 @@ async function spawned(
       why: `Codex could not be started (${code})`,
       ...(cwd === undefined ? {} : whereOf(cwd)),
     });
-    throw new CodexUnstarted(whyUnstarted(executable, code, failed, cwd), {
+    throw new CodexOutOfReach(whyUnstarted(executable, code, failed, cwd), {
       cause: error,
     });
   }

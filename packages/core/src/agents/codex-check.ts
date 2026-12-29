@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
-import { CodexAppServer, CodexUnstarted } from "./codex-app-server.ts";
+import { CodexAppServer, CodexOutOfReach } from "./codex-app-server.ts";
 import { type CodexLimits, PROFILE } from "./codex-limits.ts";
 
 const known = new Set<string>();
@@ -57,7 +57,7 @@ export async function checkSettings(
     });
     known.add(shape);
   } catch (error) {
-    if (error instanceof CodexUnstarted) throw error;
+    if (error instanceof CodexOutOfReach) throw error;
     throw new Error(
       `${UNKNOWN} (${error instanceof Error ? error.message : String(error)})`,
       { cause: error },
