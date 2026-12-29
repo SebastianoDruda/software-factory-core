@@ -10,11 +10,10 @@ import { useTranslation } from "react-i18next";
 import type { FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-import { RESULT_LOOK } from "./result-look";
+import { openLines, RESULT_LOOK } from "@/lib/result-look";
 
 import { useMerge } from "./use-merge";
-import { askBeforeMerge, openLines, type Ask } from "./verdict-sign";
+import { askBeforeMerge, type Ask } from "./verdict-sign";
 
 // Whether Kobble merges a pull request itself here.
 export const MergesHere = createContext(false);

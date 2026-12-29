@@ -7,8 +7,7 @@ import { Link } from "react-router";
 import type { FactoryState } from "@/api/client";
 import { HOME_ROW, HomeBox, HomeEmpty } from "@/components/home/box";
 import { Markdown } from "@/components/markdown";
-import { RESULT_LOOK, type Result } from "@/extensions/factory/result-look";
-import { openLines } from "@/extensions/factory/verdict-sign";
+import { openLines, RESULT_LOOK, type Result } from "@/lib/result-look";
 import { cn } from "@/lib/utils";
 
 const SHOWN = 5;

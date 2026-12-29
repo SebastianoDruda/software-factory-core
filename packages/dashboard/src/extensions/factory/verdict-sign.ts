@@ -5,15 +5,14 @@
 import type { TFunction } from "i18next";
 
 import type { FactoryCard } from "../../api/schemas/factory.ts";
+import {
+  LEFT_OPEN,
+  openLines,
+  type LeftOpen,
+  type Proven,
+} from "../../lib/result-look.ts";
 
-export type Proven = NonNullable<FactoryCard["proven"]>;
 export type TryWord = NonNullable<FactoryCard["verdict"]>;
-
-// The results that are not "works", in the order a card shows them.
-export const LEFT_OPEN = ["failed", "partly", "untried"] as const;
-export type LeftOpen = (typeof LEFT_OPEN)[number];
-// Every result, in that order.
-export const SHOWN_ORDER = [...LEFT_OPEN, "works"] as const;
 
 export type Sign = {
   tone: "good" | "look" | "broken";
@@ -21,12 +20,6 @@ export type Sign = {
   words: string | null;
   counts: { result: LeftOpen; words: string }[];
 };
-
-// The lines that don't work, the failed ones first.
-export const openLines = (proven: Proven | null) =>
-  LEFT_OPEN.flatMap((result) =>
-    (proven?.[result] ?? []).map((text) => ({ result, text })),
-  );
 
 // Whether something on the page works: without it, a card that works waits for
 // a person all the same.

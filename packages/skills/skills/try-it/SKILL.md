@@ -51,7 +51,7 @@ Kobble needs only one thing from it: mark each line with what you saw. The perso
   Not tried: you saw nothing of it. Why, and how they could.
 ```
 
-The text under a line opens when they click it. Leave a line `[~]` or `[ ]` only when you really couldn't see it, not because it takes longer. `[x]` for something you didn't see is not. An open line doesn't stop the card: your word does.
+The text under a line opens when they click it. Leave a line `[~]` or `[ ]` only when you really couldn't see it, not because it takes longer. A tick for something you didn't see is not. An open line doesn't stop the card: your word does.
 
 **Then end with one of these:**
 

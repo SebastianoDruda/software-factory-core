@@ -119,16 +119,16 @@ Below the box is the page as written, then its lines in the groups **Failed**,
 
 ## For agents
 
-| What                        | Where (`packages/server/src/extensions/factory/`)                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------- |
-| Reading and saving the page | `builder/page.ts`, `builder/page-file.ts`                                                          |
-| The tools of a step         | `builder/step-tools.ts`                                                                            |
-| The first message           | `builder/first-message.ts`, `builder/step-message.ts`                                              |
-| Mimic's turn                | `builder/try-step.ts`                                                                              |
-| The word on the card's note | `builder/review-note.ts`                                                                           |
-| Opening the pull request    | `builder/hand-over.ts`, `builder/pull-requests.ts`                                                 |
-| Merge and Ask for a change  | `merge-routes.ts`, `factory-card.ts`                                                               |
-| The page in the app         | `packages/dashboard/src/extensions/factory/`: `review-box.tsx`, `page-view.tsx`, `verdict-sign.ts` |
+| What                        | Where (`packages/server/src/extensions/factory/`)                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Reading and saving the page | `builder/page.ts`, `builder/page-file.ts`                                                                                |
+| The tools of a step         | `builder/step-tools.ts`                                                                                                  |
+| The first message           | `builder/first-message.ts`, `builder/step-message.ts`                                                                    |
+| Mimic's turn                | `builder/try-step.ts`                                                                                                    |
+| The word on the card's note | `builder/review-note.ts`                                                                                                 |
+| Opening the pull request    | `builder/hand-over.ts`, `builder/pull-requests.ts`                                                                       |
+| Merge and Ask for a change  | `merge-routes.ts`, `factory-card.ts`                                                                                     |
+| The page in the app         | `packages/dashboard/src/extensions/factory/`: `review-box.tsx`, `page-view.tsx`, `verdict-sign.ts`, `lib/result-look.ts` |
 
 - The page is `factory/runs/issue-N.md`; its pictures lie beside it, named
   `issue-N-<what>.png`.

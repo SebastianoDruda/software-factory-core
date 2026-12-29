@@ -9,8 +9,8 @@ import { useTranslation } from "react-i18next";
 
 import type { FactoryCard } from "@/api/schemas/factory";
 import { cn } from "@/lib/utils";
+import { RESULT_LOOK } from "@/lib/result-look";
 
-import { RESULT_LOOK } from "./result-look";
 import { doneSign, reviewSign, type Sign } from "./verdict-sign";
 
 const LOOK = {

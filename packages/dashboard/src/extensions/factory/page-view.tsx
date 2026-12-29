@@ -11,8 +11,7 @@ import { Markdown } from "@/components/markdown";
 import { BrowserOnly } from "./browser-only";
 import { cn } from "@/lib/utils";
 
-import { RESULT_LOOK } from "./result-look";
-import { SHOWN_ORDER } from "./verdict-sign";
+import { RESULT_LOOK, SHOWN_ORDER } from "@/lib/result-look";
 
 type Page = NonNullable<CardPanel["page"]>;
 

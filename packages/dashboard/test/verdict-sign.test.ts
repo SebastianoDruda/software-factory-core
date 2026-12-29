@@ -6,10 +6,10 @@ import type { TFunction } from "i18next";
 import {
   askBeforeMerge,
   doneSign,
-  type Proven,
   reviewSign,
   type TryWord,
 } from "../src/extensions/factory/verdict-sign.ts";
+import type { Proven } from "../src/lib/result-look.ts";
 
 // What a card says about Try it's word, and when Merge asks first.
 
