@@ -2,18 +2,23 @@
 
 On a phone, the popup now stays inside the screen. A long file name is cut off with “…”, and “Remove” and “Add and let Sieve read” are in reach.
 
-![The popup at 390 px with a long file name](issue-1339-phone.png)
+![The popup at 390 px with a file name of about 100 characters](issue-1339-phone.png)
 
-The cause was what Doodle's plan said: the popup's column grew to fit the longest unbroken text. The column is now limited to the popup's width, in all popups. The folder list under “Add project” had the same fault (it scrolled sideways), so it got the same limit.
+The popup's column grew to fit the longest text with no spaces. It is now limited to the popup's width, in all popups. The folder list under “Add project” got the same limit.
 
-- [x] At 390 px, a long file name stays inside the popup, “Remove” works and the file is added
-- [x] German, Italian and English on a phone: the popup is not too wide
-  Checked by measuring, in the built page. I did not look at pictures of the German and Italian popups.
+I tried it on the built page, in a demo project. Sieve's real AI read the interview I added.
+
+- [x] At 390 px, a long file name stays inside the popup and is cut off
+- [x] “Remove” works, and the file is added
+  I removed it, chose it again and pressed “Add” twice quickly: one interview was added, and Sieve read it. The Signals page does not get wider from the long name.
+- [x] German and Italian on a phone look right at 390 px
 - [x] On a computer the popup looks as before
   ![The popup on a computer](issue-1339-computer.png)
-- [x] A folder with a very long name under “Add project” no longer scrolls the list sideways
-- [x] The enlarged picture, the diagram and the “How it builds” popup look normal
-- [x] The built page's check now opens the Add popup with a long file name on a phone
-  Without the fix it failed in all three languages (about 500 px too wide); with it, it passed.
+- [x] A folder with a very long name under “Add project” is cut off, and the list does not scroll sideways
+- [x] Other popups look normal
+  Looked at on a phone and a computer: the menu, “Set it up”, a stuck card and “How it builds”. I did not open the diagram view or the enlarged picture.
+- [x] The built page's check passes, including the new Add popup step
 
-The demo project now has one test interview with a long name, added while trying.
+**Found beside this card:** on a very narrow phone (320 px) in German, the long “Add” button still sticks out about 6 px past the screen, with or without a file. It is in its own card, #1428.
+
+The demo project now has one interview with a long name, added while trying.
