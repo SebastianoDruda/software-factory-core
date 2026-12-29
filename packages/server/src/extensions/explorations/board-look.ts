@@ -4,6 +4,8 @@
 // Looking changes nothing: every request of the page that would is answered
 // here and never reaches the server.
 
+import { errors } from "playwright-core";
+
 import { openChromium } from "../../kobble/chromium.ts";
 
 export type BoardSeen = {
@@ -21,7 +23,7 @@ export type LookAtBoard = (asked: {
 
 const WINDOW = { width: 1600, height: 1000 };
 const LOAD_MS = 30_000;
-// Longer than the page waits before it stops a card gone silent
+// Longer than the page waits before it stops a running card gone silent
 // (sketch-watch.ts), so such a card shows as stopped.
 const SETTLE_MS = 7500;
 const MOVE_MS = 600;
@@ -48,6 +50,17 @@ export const lookAtBoard: LookAtBoard = async (asked) => {
     await page.locator(".react-flow__node").first().waitFor({
       timeout: LOAD_MS,
     });
+    // None judged before it is drawn: one still starting is waited for, and
+    // after that long pictured as it is.
+    await page
+      .waitForFunction(
+        () => !document.querySelector('[data-sketch="starting"]'),
+        undefined,
+        { timeout: LOAD_MS },
+      )
+      .catch((error: unknown) => {
+        if (!(error instanceof errors.TimeoutError)) throw error;
+      });
     await page.waitForTimeout(SETTLE_MS);
     const board = await page.locator(".react-flow").screenshot(SHOT);
     const id = asked.thing ?? "";
