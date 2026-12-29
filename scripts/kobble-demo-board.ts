@@ -208,7 +208,7 @@ const reviewed: {
       line(
         "failed",
         "The wish list is still there after signing in on another device, even when the shopper has been away for a month.",
-        "Needs two real devices and a month of waiting, so only the code was read.",
+        "Signing in on a second device showed an empty wish list.",
       ),
       line(
         "partly",
