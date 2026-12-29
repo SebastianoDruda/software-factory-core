@@ -27,3 +27,5 @@ I tried it in the demo project with the real Claude: Sieve sorted the signals, B
 - I did not see the queue get stuck: the demo's builds are quick.
 
 **Left in the demo project:** two small README cards (#921, #926) in Review, the cards Sieve made while sorting, and "Sort and plan" and Bolt switched off.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
