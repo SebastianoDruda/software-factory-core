@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { FACTORY_IGNORED } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
 import { makeEnvironment } from "../src/app/environment/make.ts";
@@ -43,4 +44,27 @@ test("the shop's own theme writes its fonts in quote marks, double and single", 
   const theme = readFileSync(join(into, "shop", "src", "theme.css"), "utf8");
   assert.match(theme, /--font-body: "Inter Variable"/);
   assert.match(theme, /--font-display: ["']Fraunces["']/);
+});
+
+test("the demo ignores what a set-up factory ignores, but for its made-up records", () => {
+  const into = environment();
+  makeEnvironment(ACME, into);
+  const ignored = readFileSync(
+    join(into, "factory", ".gitignore"),
+    "utf8",
+  ).split("\n");
+  // The demo ships made-up cards, requests and signals, so git keeps them;
+  // "!team.env" ignores nothing.
+  const kept = [
+    "kobble/cards/",
+    "kobble/requests/",
+    "kobble/signals/",
+    "!team.env",
+  ];
+  assert.deepEqual(
+    FACTORY_IGNORED.filter(
+      (line) => !kept.includes(line) && !ignored.includes(line),
+    ),
+    [],
+  );
 });
