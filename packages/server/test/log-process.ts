@@ -115,10 +115,13 @@ export async function leftBehind(): Promise<void> {
     process.platform === "linux"
       ? /\d+/.exec(readlinkSync("/proc/self/ns/pid"))?.[0]
       : "0";
-  const left = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+  const script = "console.log('up'); setInterval(() => {}, 1000)";
+  const left = spawn(process.execPath, ["-e", script], {
     env: { ...process.env, [SESSION_MARK]: `${space ?? ""}.999999999.0.a` },
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "ignore"],
   });
-  await once(left, "spawn");
+  // Not the "spawn" event: that can come before Linux shows the new program's
+  // settings, and the sweep would find no mark on it.
+  await once(left.stdout, "data");
   await clearDeadSessions();
 }
