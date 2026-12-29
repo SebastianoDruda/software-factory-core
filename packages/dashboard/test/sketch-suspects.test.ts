@@ -9,23 +9,35 @@ import { SketchSuspects } from "../src/extensions/explorations/board/sketch-susp
 
 function clock() {
   const waiting: (() => void)[] = [];
-  return {
-    later: (run: () => void) => {
-      waiting.push(run);
+  const time = {
+    now: 0,
+    later: (run: () => void, ms: number) => {
+      waiting.push(() => {
+        time.now += ms;
+        run();
+      });
     },
     run() {
       for (let step = 0; step < 100 && waiting.length > 0; step += 1)
         waiting.shift()?.();
     },
   };
+  return time;
 }
 
-function card(suspects: SketchSuspects, name: string, loops = () => false) {
+// `starts`: whether it has been heard of since it was put back.
+function card(
+  suspects: SketchSuspects,
+  name: string,
+  loops = () => false,
+  starts = () => !loops(),
+) {
   const state = { held: false, stopped: false, focused: false };
   const leave = suspects.join({
     hold: (held) => {
       state.held = held;
     },
+    started: () => !state.held && starts(),
     // Silent while it is run when its script never ends.
     alive: () => !state.held && !loops(),
     focused: () => state.focused,
@@ -78,6 +90,33 @@ test("a loop that only starts when tapped is the card that was tapped", () => {
   assert.equal(tapped.state.stopped, true);
   assert.equal(good.state.stopped, false);
   assert.equal(good.state.held, false);
+});
+
+test("one that is slow to start is waited for, and all keep running", () => {
+  const time = clock();
+  const suspects = new SketchSuspects(time.later);
+  let from: number | null = null;
+  // Heard 7 seconds after it is put back to run alone.
+  const up = () => {
+    from ??= time.now;
+    return time.now - from >= 7000;
+  };
+  const slow = card(suspects, "slow", () => !up(), up);
+  const good = card(suspects, "good");
+  slow.silent();
+  time.run();
+  assert.equal(slow.state.stopped, false);
+  assert.equal(good.state.stopped, false);
+});
+
+test("one heard at once is judged as soon as before", () => {
+  const time = clock();
+  const suspects = new SketchSuspects(time.later);
+  const one = card(suspects, "one");
+  card(suspects, "two");
+  one.silent();
+  time.run();
+  assert.equal(time.now, 300 + 1500 + 1500);
 });
 
 test("silence that no card explains stops none", () => {
