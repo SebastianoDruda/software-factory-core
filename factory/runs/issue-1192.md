@@ -1,27 +1,35 @@
 # A second start of Kobble's server no longer waits for the old demo
 
-The start now renames the old demo's folders (`…-old-<time>`), starts the server, and deletes them in a separate process. The log says if that takes more than a minute or fails, naming the folder. Stopping the server stops the deleting, and the next start carries on. The Portal demo and the prototype start work the same way. Nothing changes for companies.
+The start now renames the old demo's folders (`…-old-<time>`), starts the server, and deletes them in a separate process. The log says if that takes more than a minute or fails, naming the folder. The Portal demo and the prototype start work the same way. Nothing changes for companies.
 
-## What I saw before the fix
+I started the server from a throwaway copy of the code, with the stand-in board. Before each "large leftovers" start I put six copies of the installed packages (about 1.1 GB and 50,000 files each) into the old demo's folders.
 
-On this Mac the deletion finished, so there was no hang. With one 1.1 GB card copy left (about 50,000 files), making the demo again took 4.0 s instead of 1.6 s, and printed nothing about deleting. The wait grows with what was left there.
+| Second start with large leftovers | Server answered after |
+| --- | --- |
+| Before the fix (main) | 89.5 s |
+| With the fix | 12.6 s |
+
+A second start with little left over answered in 6.9 s. This is on a Mac: the old wait did finish here, unlike the one reported from Linux.
 
 ## Tried
 
-- [x] A second start with three large card copies left (made by copying installed packages, not by a real builder) answered in 14.6 s; the first start answered in 32 s
-      The old folders were gone about 16 s after the second start. These times include building the page, so they vary from run to run. Run on a throwaway copy of the code, with the stand-in board.
-- [x] Stopped while still deleting, the next start picked up what was left and removed it
-- [x] Making the demo twice moves all three old folders aside and the new demo is ready with nothing deleted yet (test)
-- [x] A deletion that fails or is slow writes its line, and holds up no other folder (test)
-- [x] The prototype start deletes an earlier demo's folder (test, with a stand-in server)
-      A real prototype start would not come up in my throwaway copy, with or without this change.
-- [x] The copy's server restarted and its page answers
-- [ ] Linux: not tried, no Linux computer was available
-      The cause of the 15-minute deletion is still unknown.
+- [x] A second start no longer waits for the old demo
+      The old folders were gone about 11 s after the server answered, and the built page answered too.
+- [x] Stopped while still deleting, the next start picks up what was left
+      I stopped it with five old folders left. The next start answered in 9.3 s and they were gone at 15.8 s.
+- [x] A folder that cannot be deleted is named in the log
+      `Could not delete the old demo folder copy-demo-server-old-1 (EACCES). The next start tries again.` The server still answered, after 4.8 s.
+- [x] The new demo is ready even if deleting never finishes, and slow or failed deleting writes its line (tests)
+      I ran them with the prototype start's and the made-up board's tests: 14 passed.
+- [~] A deletion that takes more than a minute says so
+      Seen only in the test. No real deletion in my runs took that long.
+- [~] The Portal demo and the prototype start work the same way
+      The server start cleared the Portal demo's old folders. The prototype start I saw only in its test, with a stand-in server.
+- [ ] Linux
+      Not tried, no Linux computer was available. The cause of the 15-minute deletion is still unknown.
 
-## What I'm unsure about
+## Worth knowing
 
-- On Linux, the deletion in the background may still take very long or stay stuck. The start no longer waits for it, and the log will say so after a minute.
-- I did not look for programs from the first start still writing into the old folders, so nothing stops them.
-- If a folder cannot be renamed (likely only on Windows, with a program still in it), it is deleted first, as before, and the log says so.
-- Removing a finished card's folders still deletes inside the running Kobble. I saw no sign that it gets stuck, so I made no separate ticket.
+- On Linux, the background deleting may still take very long or stay stuck. The start no longer waits for it, and the log says so after a minute.
+- Nothing stops programs that might still be writing into old folders from the first start. If they do, deleting fails and the next start tries again.
+- Removing a finished card's folders still deletes inside the running Kobble. I saw no sign that it gets stuck.
