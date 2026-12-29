@@ -39,7 +39,7 @@ import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 // (KOBBLE_COPY_PLACES, scripts/test-setup.mjs): their copies, left in the
 // temporary folder, would otherwise hold this computer's places and leave
 // a real factory without any.
-const placesFolder = () =>
+export const placesFolder = () =>
   process.env.KOBBLE_COPY_PLACES ?? join(tmpdir(), "kobble-copy-places");
 const FIRST_PORT = 20_000;
 export const PORTS_EACH = 100;

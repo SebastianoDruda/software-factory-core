@@ -28,6 +28,7 @@ import {
   shellFolders,
   shellLimits,
 } from "./own-shell.ts";
+import { tempEnv } from "./temp-env.ts";
 import { cacheEnv, noPushEnv, signIns, trialKeys } from "./shell-env.ts";
 import { type Access, accessOf, keptFromEnv } from "./rights.ts";
 
@@ -81,6 +82,8 @@ function switches(
   else if (access.shell && !options.codexFullAccess)
     env = { ...noPushEnv(), ...cacheEnv(cacheFolder(), options.cwd) };
   else if (access.shell) env = noPushEnv();
+  if (env && options.tempFolder)
+    env = { ...env, ...tempEnv(options.tempFolder) };
   return {
     features: {
       shell_tool: access.shell || access.reads,

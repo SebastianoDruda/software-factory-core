@@ -201,6 +201,11 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "update.failed": () => update(() => Promise.reject(new Error("no"))),
   "update.waiting": waiting,
   "agent.leftovers": leftBehind,
+  "step.temp-removed": () =>
+    build((options) => {
+      writeFileSync(join(options.tempFolder ?? "", "tmp.left"), "");
+      return writes(options);
+    }),
   "program.stopped": () =>
     assert.rejects(
       runWatched(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
