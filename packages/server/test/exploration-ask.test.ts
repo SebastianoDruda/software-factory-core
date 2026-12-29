@@ -11,8 +11,8 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // three short answers to tap, or what they'll get (ready), under its message.
 // A tap is sent as the person's own message, folds the question and can't
 // be repeated; a question stays open while the person asks something else,
-// until Doodle asks another or says their words answered it; it all survives
-// a reload.
+// until Doodle asks another or replies to words that answer it
+// (exploration-own-words.test.ts); it all survives a reload.
 
 const none = { things: [], links: [] } as unknown as Board;
 const chips = (...labels: string[]) => labels.map((label) => ({ label }));
@@ -182,50 +182,6 @@ const who = {
   chips: chips("Owners", "Staff"),
 };
 
-test("a question stays open while they ask something back, and is not shown twice", async () => {
-  const factory = await explorationsFactory([
-    { calls: [["ask", who]], reply: "" },
-    { calls: [["ask", who]], reply: "The people you invite." },
-    { calls: [["ask", { kind: "answered" }]], reply: "Drivers, then." },
-  ]);
-  try {
-    await factory.press("/say", { id: "X-3", text: "An idea" });
-    const asked = await factory.settled("X-3");
-    // Nothing said beside it: the box stands alone.
-    const doodle = asked.talk.messages.at(-1)!;
-    assert.equal(doodle.text, "<!-- step: ask -->");
-    const id = doodle.ask?.id ?? "";
-    await factory.press("/say", { id: "X-3", text: "Who can that be?" });
-    const back = await factory.settled("X-3");
-    assert.match(
-      factory.seen.at(-1)?.prompt ?? "",
-      /Still open under your earlier message: “Who is it for\?”/,
-    );
-    assert.match(factory.answers[1]?.[0] ?? "", /shown already/);
-    assert.equal(back.talk.messages.filter((one) => one.ask).length, 1);
-    const open = back.talk.messages.find((one) => one.ask?.id === id);
-    assert.equal(open?.ask?.answered, undefined);
-    assert.equal(
-      back.talk.messages.at(-1)?.text,
-      "<!-- step: ask -->\n\nThe people you invite.",
-    );
-    // Their words answered it, and nothing new is asked.
-    await factory.press("/say", { id: "X-3", text: "The drivers, really" });
-    const after = await factory.settled("X-3");
-    const folded = after.talk.messages.find((one) => one.ask?.id === id);
-    assert.deepEqual(folded?.ask?.answered, { own: true });
-    const late = await factory.press("/answer", {
-      id: "X-3",
-      ask: id,
-      picked: ["Owners"],
-      text: "Owners",
-    });
-    assert.equal(late.status, 409);
-  } finally {
-    await factory.close();
-  }
-});
-
 test("another question takes the open one's place; what they'll get folds with their words", async () => {
   const factory = await explorationsFactory([
     { calls: [["ask", who]], reply: "" },
@@ -250,8 +206,8 @@ test("another question takes the open one's place; what they'll get folds with t
     assert.deepEqual(
       asks.map((ask) => [ask.kind, ask.answered]),
       [
-        ["answers", { own: true }],
-        ["answers", { own: true }],
+        ["answers", { own: true, words: "Staff, mostly" }],
+        ["answers", { own: true, words: "All good" }],
         ["ready", { own: true }],
       ],
     );

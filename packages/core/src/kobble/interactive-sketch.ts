@@ -28,8 +28,8 @@ export const BEAT_MS = 500;
 export type SketchSettings = {
   // The state last sent, as the sketch gave it (JSON text), or none.
   state: string | null;
-  // What Doodle's notes say, in the team's language, and whether they show.
-  notes: { new: string; here: string; open: string; hidden: boolean };
+  // What Doodle's notes say, in the team's language.
+  notes: { new: string; here: string; open: string };
   // Whether a spot with data-say says its words.
   says: boolean;
   // The width every sketch is first measured at, and its padding.
@@ -74,7 +74,6 @@ function after(settings: SketchSettings): string {
       here: settings.notes.here,
       open: settings.notes.open,
     },
-    hidden: settings.notes.hidden,
   });
   return `(()=>{
 const send=window.__kobbleSend,W=${String(settings.width)};

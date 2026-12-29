@@ -18,7 +18,7 @@ is answered only in an interactive sketch.
   three short answers to tap (each at most 40 letters, a short line under it
   only when the name isn't enough, and an icon from a short list of plain words, `ASK_ICONS`),
   the question shown above them, the recommended one framed and marked
-  **Suggested**; their own words go in the chat's box; and **ready**, two to four lines of
+  **Suggested**; the last row is a field for their own idea (below); and **ready**, two to four lines of
   what they will get with **Hand off** and **Change something** (refused
   while a choice is open). **Not sure?** under the answers opens **What
   do you mean?** and **What would you do?**: each asks Doodle that, and its answer comes with
@@ -42,11 +42,24 @@ is answered only in an interactive sketch.
   code.
 - **One question at a time**: a question nobody has said anything about yet
   holds up the next one and the hand-off.
-- **It stays open** while the person asks or says something else, to be
-  tapped. It folds on a tap, when Doodle asks another, or when Doodle says
-  their words answered it (`ask`, kind `answered`); each turn's prompt names
-  it. An unchanged question is not shown twice. What they'll get folds as soon
-  as they write, so an outdated **Hand off** never stays. A refused `ask`
+- **Your own idea is an answer like the others** (`choices-own.tsx`), under
+  Doodle's questions and the Expert's: the same frame and number, then a
+  field. Where several may be picked, writing ticks it, emptying it takes the
+  tick off, and one **Send** sends the ticked answers and the words together,
+  as one message. Where one is picked, Enter or the row's send button sends
+  the words as the answer (Shift+Enter is a new line). Its number puts the
+  cursor in it, and no number picks an answer while somebody writes. When
+  sending fails, the ticks and the words stay. `POST …/explorations/answer`
+  takes them as `own`, beside `picked`.
+- **Answering in the chat's box counts too.** What somebody types or says
+  there while a question is open folds it with Doodle's reply, as
+  **Answered** with their words. When they only asked something back or
+  talked about something else, Doodle says so (`ask`, kind `open`) and the
+  question stays to be tapped; each turn's prompt names it. The helps under
+  the question (**What do you mean?**) never fold it. It also folds when
+  Doodle asks another question. A turn that fails or is stopped folds
+  nothing. An unchanged question is not shown twice. What they'll get folds
+  as soon as they write, so an outdated **Hand off** never stays. A refused `ask`
   is not shown, so Doodle asks in words. A real question to the team drawn in
   a picture with `data-say="…"` says those words as the team's message when
   clicked ([drawings](drawings.md)).
@@ -56,7 +69,8 @@ is answered only in an interactive sketch.
   "Yes, that's it", in their language), so the chat, `conversation.md`,
   Doodle's memory and the usage log stay plain words
   (`POST /api/kobble/explorations/answer`). The question stays, the pick marked
-  green with **Change** on the last one, and the other answers gone.
+  green with **Change** on the last one, their own words as one more row like
+  it, and the other answers gone.
   A tap shows loading at once: the tapped answer a spinner, the others
   disabled, and Doodle as working, until the question folds to the pick
   (`choices-sending.ts`, `ask-widget.tsx`).
@@ -79,4 +93,5 @@ is answered only in an interactive sketch.
   and what is kept does not change.
 - **For the study**, the usage log records each question shown
   (`ask-shown`) and how it was answered (`ask-answered`: what was picked,
-  or own words).
+  and `ownWords` when their own were part of it, or `own` for an answer in
+  the chat; the words themselves are in the conversation).

@@ -34,8 +34,8 @@ export function readyOf(lines: string[]): Ask {
 
 // What Doodle gives the `ask` tool.
 export type Asked = {
-  // `answered`: no new question, the team's words answered the open one.
-  kind: "answers" | "sketch" | "ready" | "answered";
+  // `open`: no new question, the team's words did not answer the open one.
+  kind: "answers" | "sketch" | "ready" | "open";
   question?: string;
   // The board's things that show the question too, and the answer
   // recommended (its label).

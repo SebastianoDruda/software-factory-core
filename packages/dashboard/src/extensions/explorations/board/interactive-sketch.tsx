@@ -32,7 +32,6 @@ type Props = Readonly<{
   starts: string | undefined;
   // A question waits for this sketch's answer.
   open: boolean;
-  notesHidden: boolean;
   onNeed: (need: number) => void;
   say: ((words: string) => void) | null;
   send: (answer: SentAnswer) => void;
@@ -75,19 +74,16 @@ function useSketch(
   }, [frame]);
 }
 
-// The frame's document: built once, and again only when Doodle's notes are
-// shown or hidden, then from what is being tried.
+// The frame's document: built once.
 function useDocument({
   html,
   tokens,
-  notesHidden,
   says,
   state,
   styles,
 }: Readonly<{
   html: string;
   tokens: Record<string, string> | undefined;
-  notesHidden: boolean;
   says: boolean;
   state: string | null;
   styles: string | undefined;
@@ -103,12 +99,9 @@ function useDocument({
         new: t("sketch.notes.new", { label: "{label}" }),
         here: t("sketch.notes.here", { label: "{label}" }),
         open: t("sketch.notes.open", { label: "{label}" }),
-        hidden: notesHidden,
       },
     });
-  const [built, setBuilt] = useState(() => ({ notesHidden, doc: build() }));
-  if (built.notesHidden !== notesHidden)
-    setBuilt({ notesHidden, doc: build() });
+  const [built] = useState(() => ({ doc: build() }));
   return built;
 }
 
@@ -184,7 +177,6 @@ function Sketch({
   sent,
   starts,
   open,
-  notesHidden,
   onNeed,
   say,
   send,
@@ -202,7 +194,6 @@ function Sketch({
   const built = useDocument({
     html,
     tokens,
-    notesHidden,
     says: say !== null,
     state: answer?.state ?? sent?.state ?? null,
     styles,
@@ -231,7 +222,7 @@ function Sketch({
   });
   const held = useWatch(stopped, built, { frame, heard, picture }, stop);
 
-  const drawing = { sketch, tokens, styles, notesHidden, onNeed };
+  const drawing = { sketch, tokens, styles, onNeed };
   if (stopped) return <Stopped {...drawing} html={stopped.picture ?? html} />;
   // Held for a moment while the one at fault is found: its last picture.
   if (held) return <HtmlDrawing {...drawing} html={held.picture ?? html} />;
@@ -267,10 +258,7 @@ const withPicture = (answer: SketchAnswer, html?: string): SentAnswer => ({
 
 // Stopped: its last picture, still, and a way to answer in words.
 function Stopped(
-  drawing: Pick<
-    Props,
-    "sketch" | "html" | "tokens" | "styles" | "notesHidden" | "onNeed"
-  >,
+  drawing: Pick<Props, "sketch" | "html" | "tokens" | "styles" | "onNeed">,
 ) {
   const t = useTranslation().t;
   return (

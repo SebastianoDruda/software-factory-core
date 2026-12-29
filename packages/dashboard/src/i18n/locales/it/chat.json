@@ -5,7 +5,8 @@
   "stop": "Ferma",
   "toEnd": "Vai all'ultimo messaggio",
   "ask": {
-    "ownWords": "Oppure dillo con parole tue",
+    "ownIdea": "La tua idea…",
+    "ownIdeaName": "La tua idea",
     "send_zero": "Invia",
     "send_one": "Invia {{count}}",
     "send_other": "Invia {{count}}",
@@ -15,8 +16,6 @@
     "changeSomething": "Cambia qualcosa",
     "handItOff": "Consegna pure.",
     "handOffAsk": "La consegno?",
-    "ownPlaceholder": "Dillo a modo tuo, Invio per inviare",
-    "none": "Nessuna di queste",
     "pickAny": "Scegli quante vuoi",
     "answered": "Risposto",
     "change": "Cambia",

@@ -16,7 +16,7 @@ export type AskTool = {
 };
 
 const ASKED = {
-  kind: z.enum(["answers", "sketch", "ready", "answered"]),
+  kind: z.enum(["answers", "sketch", "ready", "open"]),
   shows: z
     .array(z.string())
     .optional()
@@ -68,8 +68,8 @@ export function addAskTool(server: McpServer, on: AskTool): void {
     "ask",
     {
       description: [
-        "A question to tap under your message, one at a time; it stays open while you talk. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
-        "answered: their words answered your open question and you ask nothing new.",
+        "A question to tap under your message, one at a time. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
+        "open: they wrote in the chat but did not answer your open question (they asked something back, or spoke about something else). Without it, your reply marks the question as answered with their words.",
         `answers: ${String(ASK_LIMITS.chips.min)} or ${String(ASK_LIMITS.chips.max)} short taps in the chat; their own words always count.`,
         "When a table or the ways on the board show it, name them in shows (the taps are then theirs): a tap there or in the chat answers it.",
         "sketch: shows names your interactive drawing; no box in the chat, the board moves to it.",
