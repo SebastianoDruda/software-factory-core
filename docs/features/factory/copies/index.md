@@ -13,8 +13,8 @@
   can a prototype or a trial copy reach, which settings does it get, and how is
   a made-up situation loaded?
 - [A copy's own settings](copy-settings.md): which settings does Bolt's session
-  in a working copy have, where does a copy's settings file come from, and what
-  is Bolt told when a product has none?
+  in a working copy have, why not the ports, where does a copy's settings file
+  come from, and what is Bolt told when a product has none?
 - [Starting a copy's products](copy-start.md): on which ports do a copy's
   products run, and what happens when they do not start?
 - [The real environment](environment.md): what is a factory's real environment,

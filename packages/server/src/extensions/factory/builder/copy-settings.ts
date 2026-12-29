@@ -3,7 +3,7 @@
 // from the examples the project keeps, and a product's copy settings
 // (`copyEnv`) come on top. The session gets those too, so a script the
 // builder runs (a seed script, a migration) reaches the copy's own database,
-// not the owner's; and when a product ignores a settings file the copy has
+// not the owner's, all but the port settings, which it is told instead; and when a product ignores a settings file the copy has
 // no example for, the builder is told, so it never looks for the owner's.
 
 import { existsSync } from "node:fs";
@@ -21,13 +21,27 @@ import { beforeAnswer } from "../../../extension-guides.ts";
 import { sessionEnvOf } from "./copy-env.ts";
 import { copyParts } from "./copy-servers.ts";
 
+// A setting that points at a port of the copy: the port itself, or a web or
+// bare address on this computer with it. A database's name or address stays
+// (`postgres://localhost:{port:db}/shop` keeps its scheme here, so it never
+// matches): without it a script would reach the owner's database.
+function pointsAtPort(written: string): boolean {
+  const rest = written
+    .replace(/^(?:https?|wss?):\/\//, "")
+    .replace(/^(?:localhost|127\.0\.0\.1|\[::1\]):/, "");
+  return /^\{(?:port|address):[^}]+\}(?:[/?#].*)?$/.test(rest);
+}
+
+type Setting = { value: string; port: boolean };
+
 // The products' copy settings as the copy runs them: the copy's folder, its
-// data folder and the ports of its own place filled in. Later products' win
-// over earlier ones' when two name the same setting.
-export function productSettingsOf(
+// data folder and the ports of its own place filled in, and whether each
+// points at a port (an extra port, or a copy setting as above). Later
+// products' win over earlier ones' when two name the same setting.
+function settingsOf(
   copy: string,
   available: Available,
-): Record<string, string> {
+): Record<string, Setting> {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return {};
   const parts = copyParts(copy, available);
@@ -42,22 +56,63 @@ export function productSettingsOf(
       ];
       return settings.flatMap((key) => {
         const value = filled?.[key];
-        return value === undefined ? [] : [[key, value] as const];
+        const written = product.copyEnv[key];
+        const port = written === undefined || pointsAtPort(written);
+        return value === undefined ? [] : [[key, { value, port }] as const];
       });
     }),
   );
 }
 
+// Every copy setting of the products, ports included.
+export function productSettingsOf(
+  copy: string,
+  available: Available,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(settingsOf(copy, available)).map(([key, one]) => [
+      key,
+      one.value,
+    ]),
+  );
+}
+
 // What the builder's session is told: the products' copy settings (a
 // database address), under the test settings and the copy's place, which win.
+// Never a port setting: every test the session starts would read it, and fail
+// for where it runs, not for the code. Its value is in the prompt instead
+// (withPortSettings).
 export function builderEnvOf(
   copy: string,
   available: Available,
 ): Record<string, string> {
-  return {
-    ...productSettingsOf(copy, available),
-    ...sessionEnvOf(copy, available),
-  };
+  const kept = Object.entries(settingsOf(copy, available)).flatMap(
+    ([key, one]) => (one.port ? [] : [[key, one.value] as const]),
+  );
+  return { ...Object.fromEntries(kept), ...sessionEnvOf(copy, available) };
+}
+
+// The prompt with the values of the port settings the session does not have,
+// for what it starts by hand: without them a server or script would reach the
+// owner's running product on its usual port. Unchanged when there are none.
+export function withPortSettings(
+  prompt: string,
+  copy: string,
+  available: Available,
+): string {
+  const env = builderEnvOf(copy, available);
+  const list = Object.entries(settingsOf(copy, available))
+    .filter(([key, one]) => one.port && env[key] === undefined)
+    .map(([key, one]) => `- \`${key}=${one.value}\``)
+    .join("\n");
+  if (!list) return prompt;
+  return beforeAnswer(
+    prompt,
+    `## This copy's port settings
+
+Your session does not have these, so that tests run as they do outside the copy. Put them in front of a command that starts a product or calls its server (\`NAME=value command\`), not in front of tests: without them it would reach the owner's running product on its usual port.
+${list}`,
+  );
 }
 
 // Whether a product's folder lacks its settings file (.env) and cannot have
@@ -108,6 +163,6 @@ export async function withMissingSettings(
 The product ignores these settings files in git, and keeps no example to make them from (\`.env.example\`, \`.env.sample\` or \`.env.template\`). A copy never gets the owner's: the owner's is never brought, so do not look for it and do not read it from elsewhere on this computer.
 ${list}
 
-What the copy's products need is in your session already (the copy's own ports and database names). Where something is still missing, work with what you have, and on the card's page ask the team to add an example settings file to the product.`,
+What the copy's products need is in your session already (such as the copy's database names), or named in this prompt (its port settings). Where something is still missing, work with what you have, and on the card's page ask the team to add an example settings file to the product.`,
   );
 }
