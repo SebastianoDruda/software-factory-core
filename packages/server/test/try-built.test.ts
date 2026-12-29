@@ -30,7 +30,11 @@ import {
 const PASSED = { ok: true, output: "" };
 const failing = (...lines: string[]) => ({
   ok: false,
-  output: `The built page does not work:\n${lines.map((line) => `- ${line}`).join("\n")}\n`,
+  output: [
+    "The built page does not work:",
+    ...lines.map((line) => "- " + line),
+    "",
+  ].join("\n"),
 });
 const BUTTONS = "the card with buttons: stopped";
 const PHONE = "the marketplace on a phone: scrolls sideways";
@@ -222,7 +226,7 @@ test("folders, ports and times do not tell two failures apart", () => {
       `- /factory: TypeError at http://127.0.0.1:${port}/assets/index-${ms}abcdef.js:1:2 after ${ms} ms in ${folder}/pages.mjs:3:4`,
     ).map((one) => one.same);
   assert.deepEqual(
-    said("/tmp/a-1/scripts", "4001", "12"),
+    said("/var/a-1/scripts", "4001", "12"),
     said("/home/x/card-2/scripts", "5002", "90"),
   );
   assert.deepEqual(
