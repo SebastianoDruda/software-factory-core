@@ -60,9 +60,7 @@ function ConnectScript() {
         variant="ghost"
         className="w-fit text-muted-foreground"
         disabled={action.working}
-        onClick={() => {
-          action.ask(LOOK_PATH, {});
-        }}
+        onClick={() => action.ask(LOOK_PATH, {})}
       >
         <Plug aria-hidden />
         {t("releases.connect.button")}
