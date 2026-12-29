@@ -35,7 +35,7 @@ function Dismiss({
   doing: Doing | null;
   disabled: boolean;
   open: boolean;
-  onDismiss: (why: string) => void;
+  onDismiss: (why: string) => Promise<boolean>;
 }>) {
   const t = useTranslation().t;
   const [asking, setAsking] = useState(false);
@@ -152,9 +152,7 @@ function RowEnd({
       doing={doing}
       disabled={disabled}
       open={open}
-      onDismiss={(why) => {
-        act("dismiss", { why });
-      }}
+      onDismiss={acting.dismiss}
     />
   );
   if (open) return dismiss;

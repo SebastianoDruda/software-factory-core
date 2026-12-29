@@ -1,5 +1,6 @@
 // "What was wrong with the plan?" and "Why not?": answers to tap and room for
-// own words. Closing it keeps the plan, or the ticket.
+// own words. Closing it keeps the plan, or the ticket. Own words keep it open
+// until they were accepted.
 
 import { useTranslation } from "react-i18next";
 
@@ -23,7 +24,8 @@ export function ReasonDialog({
   about: "plan" | "idea";
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onReason: (why: string) => void;
+  // Resolves to whether it was accepted.
+  onReason: (why: string) => Promise<boolean>;
 }>) {
   const t = useTranslation().t;
   const reasons =
@@ -39,9 +41,10 @@ export function ReasonDialog({
           t("signals.plan.why.tooMuch"),
           t("signals.plan.why.notNow"),
         ];
-  const answer = (why: string) => {
-    onOpenChange(false);
-    onReason(why);
+  const inOwnWords = async (why: string) => {
+    const accepted = await onReason(why);
+    if (accepted) onOpenChange(false);
+    return accepted;
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -61,14 +64,15 @@ export function ReasonDialog({
               size="sm"
               variant="grey"
               onClick={() => {
-                answer(why);
+                onOpenChange(false);
+                void onReason(why);
               }}
             >
               {why}
             </Button>
           ))}
         </div>
-        <OwnWords label={t("signals.plan.ownWords")} onSend={answer} />
+        <OwnWords label={t("signals.plan.ownWords")} onSend={inOwnWords} />
       </DialogContent>
     </Dialog>
   );

@@ -10,6 +10,8 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { TalkButton } from "@/components/talk-button";
 import { Button } from "@/components/ui/button";
+import { useSendOnce } from "@/hooks/use-send-once";
+import { withoutSent } from "@/lib/one-at-a-time";
 import { cn } from "@/lib/utils";
 import { showsVoice } from "@/lib/voice/call";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
@@ -30,7 +32,8 @@ export function Answer({
   call: VoiceCall;
   // Whether it is answering, and why it could not.
   coach: Pick<CoachView, "working" | "problem">;
-  onSay: (text: string) => Promise<unknown>;
+  // Resolves to whether it was accepted.
+  onSay: (text: string) => Promise<boolean>;
   placeholder?: string;
   className?: string;
   // The first box on a page: a few lines to write in, the buttons below.
@@ -74,15 +77,19 @@ function Reply({
   placeholder: string;
   className: string | undefined;
   big: boolean;
-  onSay: (text: string) => Promise<unknown>;
+  onSay: (text: string) => Promise<boolean>;
   onTalk: () => void;
 }>) {
   const t = useTranslation().t;
   const [text, setText] = useState("");
+  const [sending, once] = useSendOnce();
   const send = () => {
     if (!text.trim() || working) return;
-    void onSay(text.trim());
-    setText("");
+    once(() =>
+      onSay(text.trim()).then((accepted) => {
+        if (accepted) setText((now) => withoutSent(now, text));
+      }),
+    );
   };
   return (
     <PromptInput
@@ -105,7 +112,7 @@ function Reply({
       />
       <PromptInputFooter className={cn(big && "justify-end")}>
         <Buttons
-          canSend={!working && text.trim() !== ""}
+          canSend={!working && !sending && text.trim() !== ""}
           big={big}
           onTalk={onTalk}
         />

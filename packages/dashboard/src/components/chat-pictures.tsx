@@ -83,6 +83,17 @@ export function useChatPictures(onRefused: (problem: string) => void) {
     clear: () => {
       setPictures([]);
     },
+    // These arrived: they go, and what was added since stays.
+    sent: (gone: string[]) => {
+      setPictures((now) => {
+        const left = [...now];
+        for (const one of gone) {
+          const at = left.indexOf(one);
+          if (at !== -1) left.splice(at, 1);
+        }
+        return left;
+      });
+    },
     // For the box: what is pasted into it or dropped on it.
     onPaste: (event: ClipboardEvent) => {
       take(event, event.clipboardData.files);
@@ -111,7 +122,8 @@ export function PicturesToSend({
   const t = useTranslation().t;
   if (pictures.pictures.length === 0) return null;
   return (
-    <div className="flex w-full flex-wrap gap-2 px-3 pt-3">
+    // Unsent, as typed words are (api/page-key.ts).
+    <div data-unsent className="flex w-full flex-wrap gap-2 px-3 pt-3">
       {pictures.pictures.map((data, at) => (
         <div key={at} className="relative">
           <img
