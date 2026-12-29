@@ -41,3 +41,5 @@
   them?
 - [Lessons on checks a branch adds](checks-a-branch-adds.md): why can a check
   that a branch adds to the core not run in the branch's own hooks?
+- [Lessons on the demo project](the-demo-project.md): how is the demo project of
+  a copy made, and which traps did that show?

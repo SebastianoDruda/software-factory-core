@@ -10,7 +10,6 @@
 //
 // Used by `npm run acme`, which starts Kobble on it.
 
-import { rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,6 +20,7 @@ import { rememberBuilder } from "../packages/server/src/extensions/factory/build
 import { copiesFolder } from "../packages/server/src/extensions/factory/builder/work-for.ts";
 import { homeOf } from "../packages/server/src/prototypes/copies.ts";
 import { addTill, markDemo } from "./demo-case/demo.ts";
+import { moveAside } from "./demo-case/old-demo.ts";
 
 const into = process.argv[2];
 if (!into) {
@@ -36,8 +36,8 @@ const demo = join(
 );
 // The project and what lives next to it (its prototypes' copies, the
 // builder's): a copy left from an earlier make belongs to a project that is gone.
-for (const gone of [folder, homeOf(folder), copiesFolder(folder)])
-  rmSync(gone, { recursive: true, force: true });
+// Moved aside, not deleted: the start command deletes them in the background.
+moveAside([folder, homeOf(folder), copiesFolder(folder)]);
 makeEnvironment(demo, folder);
 // Before the first commit, so the builder's copies have them as a real
 // project's do.

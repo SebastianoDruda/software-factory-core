@@ -1,0 +1,28 @@
+# Lessons on the demo project
+
+[Knowledge base](../../index.md) · [Lessons](../index.md)
+
+**Type:** Reference · Answers: how is the demo project of a copy made, and which traps did that show?
+
+- **Deleting a used demo takes long, so no start waits for it.** A second
+  start deleted the demo's card copies, installed packages and all, before it
+  did anything else, and on one Linux computer never finished. Keep: move old
+  folders aside and delete them after the server started. After making the demo
+  by hand, `…-old-<time>` folders stay until a start command runs
+  ([card 1192](../../../factory/runs/issue-1192.md)).
+- **The demo project can be made and started by hand on a port of your own.**
+  `node --experimental-strip-types scripts/make-environment.ts ../<copy>-demo-server`
+  makes it once; edit a board in it, then start the server on the folder with
+  `--port <your port> --no-open` (`kobble-demo-server.mjs` would make it fresh
+  again and wipe the board). The page of an exploration is `/explorations/X-1`.
+  Stop it by the saved process id. A test that creates an exploration expects
+  the next free id after the example's own (`examples/acme` holds X-1 to X-5
+  now, and `explorations.test.ts` still expects X-4: that failure was there
+  before card 530).
+- **The demo project has the factory's skills, and a card built there can reach
+  Review.** `scripts/make-environment.ts` installs them before the first
+  commit; a real builder took a one-line card from To do to Review in a few
+  minutes ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)).
+  A card made with `card new` is not on the page until "Read it again" (it
+  has no event); the builder's own moves are. The browser keeps the window
+  size an earlier command set, so resize it before a screenshot.
