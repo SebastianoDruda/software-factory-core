@@ -20,7 +20,7 @@ factory releases like any other.
    a pull request; work reaches main only through one. Merge it.
    Then run `npm run test:coverage` on main: it fails when too little code is
    tested. Cards do not check that
-   ([decision 9999](../decisions/9999-a-test-costs-what-it-proves.md)), and
+   ([decision 1419](../decisions/1419-a-test-costs-what-it-proves.md)), and
    Ship does not either.
 3. **The number.** Nothing to do by hand: `CORE_VERSION` in
    `packages/core/src/version.ts` is raised by Release itself (step 4), by

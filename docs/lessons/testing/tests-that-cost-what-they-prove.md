@@ -13,4 +13,4 @@
 4. **Slow means look, not delete, and not a longer limit.** Look at the
    processor time and at how many programs the test starts.
 
-**Why:** [a test costs what it proves](../../decisions/9999-a-test-costs-what-it-proves.md).
+**Why:** [a test costs what it proves](../../decisions/1419-a-test-costs-what-it-proves.md).
