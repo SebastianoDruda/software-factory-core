@@ -68,9 +68,7 @@ export function StagesCard({ state }: Readonly<{ state: FactoryState }>) {
               at={at}
               last={at === order.length - 1}
               state={state}
-              onMove={(by) => {
-                void keep(moveStage(ids, place.id, by));
-              }}
+              onMove={(by) => keep(moveStage(ids, place.id, by))}
             />
           ))}
         </ol>
@@ -129,7 +127,7 @@ function StageRow({
   at: number;
   last: boolean;
   state: FactoryState;
-  onMove: (by: -1 | 1) => void;
+  onMove: (by: -1 | 1) => unknown;
 }>) {
   const t = useTranslation().t;
   const w = t;
@@ -151,9 +149,7 @@ function StageRow({
         size="icon"
         aria-label={`${w("settings.stages.moveUp")}: ${name}`}
         disabled={at === 0}
-        onClick={() => {
-          onMove(-1);
-        }}
+        onClick={() => onMove(-1)}
       >
         <ArrowUp aria-hidden />
       </Button>
@@ -162,9 +158,7 @@ function StageRow({
         size="icon"
         aria-label={`${w("settings.stages.moveDown")}: ${name}`}
         disabled={last}
-        onClick={() => {
-          onMove(1);
-        }}
+        onClick={() => onMove(1)}
       >
         <ArrowDown aria-hidden />
       </Button>

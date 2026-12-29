@@ -200,7 +200,7 @@ function ChoiceRow({
   settled: boolean;
   disabled: boolean;
   state: ChoiceRow;
-  onPick: () => void;
+  onPick: () => unknown;
 }>) {
   const marked = state === "sending" || ticked === true || lit === true;
   return (

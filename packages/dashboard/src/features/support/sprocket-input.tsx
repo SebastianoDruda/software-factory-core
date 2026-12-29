@@ -60,9 +60,9 @@ export function AskFeed({
               choices={startAsk("feedback.window.starts.startAsk.examples", {
                 returnObjects: true,
               })}
-              onPick={(text) => {
-                void sendToSprocket("/api/kobble/support", { text, page });
-              }}
+              onPick={(text) =>
+                sendToSprocket("/api/kobble/support", { text, page })
+              }
             />
           </>
         )
@@ -97,9 +97,7 @@ function Said({
           ? undefined
           : {
               problem: support.problem,
-              onTryAgain: () => {
-                void sendToSprocket("/api/kobble/support/again");
-              },
+              onTryAgain: () => sendToSprocket("/api/kobble/support/again"),
             }
       }
       onSay={(text) => sendToSprocket("/api/kobble/support", { text, page })}

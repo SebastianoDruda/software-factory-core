@@ -41,7 +41,7 @@ function PhoneRow({
   const [problem, setProblem] = useState<string | null>(null);
   const broken = phone.platforms.find((one) => one.state === "broken");
   const dismiss = () => {
-    post<PhoneView>(`${PATH}/dismiss`, {}).then(
+    return post<PhoneView>(`${PATH}/dismiss`, {}).then(
       (view) => {
         queryClient.setQueryData([PATH], view);
       },

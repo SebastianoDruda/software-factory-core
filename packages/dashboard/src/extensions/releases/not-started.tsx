@@ -33,9 +33,7 @@ export function NotStarted({
         action={
           <Button
             disabled={action.working}
-            onClick={() => {
-              action.ask(LOOK_PATH, {});
-            }}
+            onClick={() => action.ask(LOOK_PATH, {})}
           >
             <Play aria-hidden />
             {t("releases.empty.start")}

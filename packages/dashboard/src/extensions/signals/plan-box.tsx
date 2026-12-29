@@ -70,9 +70,7 @@ export function PlanBox({
   const showWhole = () => {
     setWhole(true);
   };
-  const explore = () => {
-    acting.act("explore");
-  };
+  const explore = () => acting.act("explore");
   if (plan.state !== "planned")
     return <PlanQuestions group={group} onSaid={onSaid} onExplore={explore} />;
   return (

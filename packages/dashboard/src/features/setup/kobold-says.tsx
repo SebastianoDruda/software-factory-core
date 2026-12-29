@@ -94,7 +94,11 @@ function Question({ card, step }: Readonly<{ card: Card; step: Step }>) {
           {...markOf(answer, why)}
           {...form.register("answer")}
         />
-        <Button type="submit" disabled={!form.formState.isValid}>
+        <Button
+          type="submit"
+          busy={form.formState.isSubmitting}
+          disabled={!form.formState.isValid}
+        >
           <Send aria-hidden />
           {t("setup.says.answer")}
         </Button>

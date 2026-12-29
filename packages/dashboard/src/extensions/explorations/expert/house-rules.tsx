@@ -113,9 +113,7 @@ function Confirmed({
         variant="ghost"
         aria-label={t("expert.rules.remove")}
         className="text-muted-foreground hover:text-destructive"
-        onClick={() => {
-          void act("remove");
-        }}
+        onClick={() => act("remove")}
       >
         <X className="size-3.5" />
       </Button>

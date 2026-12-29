@@ -77,7 +77,7 @@ function NumberForm({
   const use = (event: SyntheticEvent) => {
     event.preventDefault();
     if (problem === null)
-      action.ask("/api/releases/number", { number: typed.trim() }, onDone);
+      void action.ask("/api/releases/number", { number: typed.trim() }, onDone);
   };
   return (
     <form className="grid gap-1.5" onSubmit={use}>
