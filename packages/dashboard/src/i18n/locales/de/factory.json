@@ -335,22 +335,6 @@
     "stop": "Anhalten",
     "download": "Ein Download kam nicht an. Wird von selbst erneut versucht."
   },
-  "review": {
-    "title": "Mimics Urteil",
-    "works": "Funktioniert",
-    "worksNotTried_one": "Funktioniert, {{count}} nicht ausprobiert",
-    "worksNotTried_other": "Funktioniert, {{count}} nicht ausprobiert",
-    "needsYou": "Braucht dich",
-    "brokenShort": "Kaputt",
-    "notTried_one": "{{count}} nicht ausprobiert",
-    "notTried_other": "{{count}} nicht ausprobiert",
-    "allTried_one": "{{count}} von {{count}} ausprobiert",
-    "allTried_other": "Alle {{count}} ausprobiert",
-    "yours": "Bereit, schau es dir an",
-    "openTitle": "Nicht ausprobiert",
-    "provenTitle": "Ausprobiert",
-    "page": "Mimics Seite"
-  },
   "halt": {
     "title": {
       "merge": "Noch nicht zusammengeführt: {{reason}}",

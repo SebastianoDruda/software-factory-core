@@ -1,13 +1,15 @@
 // Testing on Home: what was merged although Mimic could not try a point of
 // it, with the card. The board says so for its newest merged cards.
 
-import { Eye } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import type { FactoryState } from "@/api/client";
 import { HOME_ROW, HomeBox, HomeEmpty } from "@/components/home/box";
 import { Markdown } from "@/components/markdown";
+import { RESULT_LOOK, type Result } from "@/extensions/factory/result-look";
+import { openLines } from "@/extensions/factory/verdict-sign";
+import { cn } from "@/lib/utils";
 
 const SHOWN = 5;
 
@@ -17,9 +19,10 @@ export function UntriedWidget({ state }: Readonly<{ state: FactoryState }>) {
     .filter((card) => card.closed || card.stage === "done")
     .sort((a, b) => b.number - a.number)
     .flatMap((card) =>
-      (card.proven?.open ?? []).map((point) => ({
+      openLines(card.proven ?? null).map(({ result, text }) => ({
         number: card.number,
-        point,
+        result,
+        point: text,
       })),
     );
   return (
@@ -33,10 +36,7 @@ export function UntriedWidget({ state }: Readonly<{ state: FactoryState }>) {
             to={`/factory?open=${String(one.number)}`}
             className={HOME_ROW}
           >
-            <Eye
-              aria-hidden
-              className="size-4 flex-none text-muted-foreground"
-            />
+            <ResultIcon result={one.result} />
             <span title={one.point} className="line-clamp-2 min-w-0 flex-1">
               <Markdown text={one.point} inline />
             </span>
@@ -47,5 +47,17 @@ export function UntriedWidget({ state }: Readonly<{ state: FactoryState }>) {
         ))
       )}
     </HomeBox>
+  );
+}
+
+function ResultIcon({ result }: Readonly<{ result: Result }>) {
+  const t = useTranslation().t;
+  const { Icon, icon } = RESULT_LOOK[result];
+  return (
+    <Icon
+      role="img"
+      aria-label={t(`factory.review.group.${result}`)}
+      className={cn("size-4 flex-none", icon)}
+    />
   );
 }

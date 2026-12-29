@@ -88,7 +88,7 @@
     "idea": "Idee",
     "question": "Frage"
   },
-  "untriedNone": "Mimic konnte bei den zuletzt gemergten Karten alles ausprobieren.",
+  "untriedNone": "Bei den zuletzt gemergten Karten hat Mimic alles funktionieren sehen.",
   "systemNone": "Noch kein Produkt zum Starten.",
   "light": {
     "running": "Läuft",
@@ -133,7 +133,7 @@
     "per-day": "Zwei Wochen als Diagramm",
     "merged": "Die letzten vier Karten",
     "version": "Was zum Ausliefern bereit ist",
-    "untried": "Gemergt, aber Mimic konnte es nicht ausprobieren",
+    "untried": "Gemergt, aber Mimic hat nicht alles funktionieren sehen",
     "reported": "Die Tickets mit den meisten Signalen",
     "system": "Dein Produkt, läuft oder nicht",
     "loop": "Von dem, was reinkommt, zu dem, was fertig ist"

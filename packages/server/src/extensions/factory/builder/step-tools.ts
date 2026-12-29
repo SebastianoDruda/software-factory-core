@@ -128,7 +128,8 @@ function noting(tools: McpServer, { copy, card }: StepSession): void {
     "note",
     {
       description:
-        "Writes the card's one page, in Markdown, replacing what it held: a heading, what is different, pictures (`![what it shows](issue-7-name.png)`, saved in the run's folder), and lines you tick (`- [x]`, `- [ ]`) with what is under them indented.",
+        "Writes the card's one page, in Markdown, replacing what it held: a heading, what is different, pictures (`![what it shows](issue-7-name.png)`, saved in the run's folder), " +
+        "and lines you mark (`- [x]` works, `- [!]` failed, `- [~]` partly tried, `- [ ]` not tried) with what is under them indented.",
       inputSchema: { page: z.string() },
     },
     (args) =>

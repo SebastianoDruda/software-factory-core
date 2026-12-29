@@ -1,8 +1,9 @@
 // The card's one page, as whoever tried it wrote it: its words and pictures
-// (tap to see a picture large), then what is not proven and what is, each line
-// opening what is written under it.
+// (tap to see a picture large), then the lines in groups by their result
+// (failed, partly tried, not tried, works), each opening what is written under
+// it.
 
-import { ChevronRight, CircleCheck, CircleQuestionMark } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { CardPanel } from "@/api/schemas/factory";
@@ -10,18 +11,24 @@ import { Markdown } from "@/components/markdown";
 import { BrowserOnly } from "./browser-only";
 import { cn } from "@/lib/utils";
 
+import { RESULT_LOOK } from "./result-look";
+import { SHOWN_ORDER } from "./verdict-sign";
+
 type Page = NonNullable<CardPanel["page"]>;
 
 export function PageView({ page }: Readonly<{ page: Page }>) {
   const t = useTranslation().t;
-  const open = page.lines.filter((line) => !line.ok);
-  const proven = page.lines.filter((line) => line.ok);
   return (
     <div className="grid grid-cols-1 gap-4 text-[13px] break-words">
       {page.browserOnly && <BrowserOnly why={page.browserOnly} />}
       {page.intro && <Markdown text={page.intro} pictures />}
-      <Lines title={t("factory.review.openTitle")} lines={open} />
-      <Lines title={t("factory.review.provenTitle")} lines={proven} />
+      {SHOWN_ORDER.map((result) => (
+        <Lines
+          key={result}
+          title={t(`factory.review.group.${result}`)}
+          lines={page.lines.filter((line) => line.result === result)}
+        />
+      ))}
       {page.after && <Markdown text={page.after} pictures />}
     </div>
   );
@@ -47,16 +54,10 @@ function Lines({
 }
 
 function Line({ line }: Readonly<{ line: Page["lines"][number] }>) {
-  const Icon = line.ok ? CircleCheck : CircleQuestionMark;
+  const { Icon, icon } = RESULT_LOOK[line.result];
   const words = (
     <>
-      <Icon
-        aria-hidden
-        className={cn(
-          "mt-0.5 size-4 flex-none",
-          line.ok ? "text-success" : "text-warning",
-        )}
-      />
+      <Icon aria-hidden className={cn("mt-0.5 size-4 flex-none", icon)} />
       <span className="flex-1">
         <Markdown text={line.text} inline />
       </span>

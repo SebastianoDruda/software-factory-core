@@ -3,6 +3,7 @@
 // and one card opened beside the board (GET /api/kobble/factory/card).
 
 import { z } from "zod";
+import { provenSchema } from "./proven.ts";
 
 import { haltSchema } from "./halt.ts";
 import { simulatorSchema } from "./phone.ts";
@@ -27,9 +28,6 @@ import type {
 const fixMarksSchema = z.array(z.enum(["auto-fix", "recurring"]));
 
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
-
-// How many of a card's page lines are ticked, and which are open.
-const provenSchema = z.object({ total: z.number(), open: z.array(z.string()) });
 
 // Try it's word, and with "needs you" the sentence for the person.
 const verdictSchema = z.object({
@@ -204,14 +202,18 @@ export const cardPanelSchema = z.object({
       reason: pauseReasonSchema.nullable(),
     })
     .nullable(),
-  // In Review: the card's page as whoever tried it wrote it, how much of it
-  // is proven (none when nothing is ticked) and its open lines as steps.
+  // In Review: the card's page as whoever tried it wrote it, what it
+  // proves (none without marked lines) and Mimic's word.
   page: z
     .object({
       title: z.string().nullable(),
       intro: z.string(),
       lines: z.array(
-        z.object({ ok: z.boolean(), text: z.string(), body: z.string() }),
+        z.object({
+          result: z.enum(["failed", "partly", "untried", "works"]),
+          text: z.string(),
+          body: z.string(),
+        }),
       ),
       after: z.string(),
       // A phone app tried without a simulator, and why.

@@ -340,25 +340,6 @@
     "stop": "Ferma",
     "download": "Un download non è arrivato. Riprova da sola."
   },
-  "review": {
-    "title": "Il verdetto di Mimic",
-    "works": "Funziona",
-    "worksNotTried_one": "Funziona, {{count}} non provato",
-    "worksNotTried_other": "Funziona, {{count}} non provati",
-    "worksNotTried_many": "Funziona, {{count}} non provati",
-    "needsYou": "Serve una persona",
-    "brokenShort": "Non funziona",
-    "notTried_one": "{{count}} non provato",
-    "notTried_other": "{{count}} non provati",
-    "notTried_many": "{{count}} non provati",
-    "allTried_one": "{{count}} di {{count}} provato",
-    "allTried_other": "Tutti e {{count}} provati",
-    "allTried_many": "Tutti e {{count}} provati",
-    "yours": "Pronta: tocca a te",
-    "openTitle": "Non provato",
-    "provenTitle": "Provato",
-    "page": "La pagina di Mimic"
-  },
   "halt": {
     "title": {
       "merge": "Non ancora unita: {{reason}}",
