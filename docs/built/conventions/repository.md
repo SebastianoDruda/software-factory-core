@@ -51,6 +51,11 @@ factory above its files and start a real Kobble: a run whose temporary folder
 is in one uses the computer's normal folder instead, and says so in one line
 (`scripts/test-temp.ts`).
 
+A run that did not pass says so in its last line, with why: programs left
+running, failed tests, too little code tested, or the error above. Programs a
+test leaves running fail the run, though Node alone may pass it: the setup
+notes them for the run script, which decides (`scripts/test-verdict.ts`).
+
 One test file:
 `npm run test:file -- packages/core/test/some.test.ts` (it refuses to run
 without a file, and a pattern leaves out `factory/scratch/`), with the same limits and

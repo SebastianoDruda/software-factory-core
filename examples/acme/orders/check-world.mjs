@@ -9,6 +9,8 @@ import { join } from "node:path";
 
 const folder = join(import.meta.dirname, "prototype-world");
 const TABLES = {
+  // The shop's front page lists these (GET /api/items).
+  items: ["id", "name", "note", "updated_at"],
   products: ["id", "name", "price_cents", "in_stock"],
   customers: ["id", "name", "email", "pays", "created_at"],
   basket_lines: ["id", "customer_id", "product_id", "quantity", "added_at"],

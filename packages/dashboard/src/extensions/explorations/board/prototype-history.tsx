@@ -125,7 +125,7 @@ export function whatOf(row: HistoryRow, t: TFunction): string {
       : t("explore.board.versions.wentBack", { n: row.back });
   if (version.kind === "made")
     return `${t("explore.board.versions.made")}: ${version.what}`;
-  return version.what;
+  return version.what || t("explore.board.versions.changedInChat");
 }
 
 // Its picture: small in a row, the box's width on the board (wide).

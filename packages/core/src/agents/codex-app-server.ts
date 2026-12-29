@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 
 import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
 import { hooksOf } from "./codex-hooks.ts";
+import { agentSession, type AgentSession } from "./session-mark.ts";
 import { runBehind } from "../run-behind.ts";
 
 export type Wire = {
@@ -31,6 +32,8 @@ export class CodexAppServer {
   why: string | null = null;
   // The folder a turn runs in, for the log; none for a look at the models.
   private where: ReturnType<typeof whereOf> | null = null;
+  // What it started, stopped with it (session-mark.ts).
+  private readonly left: ReturnType<AgentSession["follow"]>;
 
   // Says in the log that the turn's Codex ended, once.
   saidEnded(exit: number | null): void {
@@ -44,8 +47,13 @@ export class CodexAppServer {
     this.where = null;
   }
 
-  private constructor(child: ChildProcessWithoutNullStreams) {
+  private constructor(
+    child: ChildProcessWithoutNullStreams,
+    session: AgentSession,
+    cwd?: string,
+  ) {
     this.child = child;
+    this.left = session.follow(child, cwd);
     createInterface({ input: child.stdout }).on("line", (line) => {
       this.received(line);
     });
@@ -71,13 +79,14 @@ export class CodexAppServer {
   ): Promise<CodexAppServer> {
     const args = argsFor(options);
     if (strict) args.splice(1, 0, "--strict-config");
+    const session = agentSession({ ...process.env, ...options?.env });
     const child = spawn(executable, args, {
       ...(options ? { cwd: options.cwd } : {}),
       stdio: ["pipe", "pipe", "pipe"],
-      env: { ...process.env, ...options?.env },
+      env: session.env,
     });
     runBehind(child.pid);
-    const server = new CodexAppServer(child);
+    const server = new CodexAppServer(child, session, options?.cwd);
     if (options && !strict) {
       server.where = whereOf(options.cwd);
       logEvent({
@@ -125,6 +134,12 @@ export class CodexAppServer {
     this.child.stdin.end();
     const timer = setTimeout(() => this.child.kill("SIGTERM"), 1_000);
     timer.unref();
+    this.left.closing();
+  }
+
+  // Once what it started is stopped, after it was closed.
+  swept(): Promise<void> {
+    return this.left.swept();
   }
 
   private write(message: Record<string, unknown>): void {

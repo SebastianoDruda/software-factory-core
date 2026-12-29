@@ -258,7 +258,7 @@ export const mainCopyFolder = (copy: string) =>
 // Main's commit checked out in a folder of its own for this copy, made once
 // and moved to the newest commit (its packages stay, so they are installed
 // only when main's lock file changes).
-async function mainCopy(copy: string, sha: string): Promise<string> {
+export async function mainCopy(copy: string, sha: string): Promise<string> {
   const folder = mainCopyFolder(copy);
   const git = (cwd: string, ...args: string[]) =>
     run("git", ["-c", "core.hooksPath=/dev/null", "-C", cwd, ...args]);
@@ -281,9 +281,7 @@ async function tellOwner(
   name: string,
   shown: string,
 ): Promise<number | null> {
-  const { cards, card } = options;
-  if (!cards) return null;
-  const title = `Main fails ${name}`;
+  const { card } = options;
   const who = card === undefined ? "a card" : "card #" + String(card);
   const text = [
     `The factory ran the check \`${name}\` on main (commit ${sha.slice(0, 7)}) while checking ${who}, because it failed there in files the card did not change.`,
@@ -292,6 +290,17 @@ async function tellOwner(
     "The cards that meet this failure go on past it instead of each fixing it.",
     "Until it is fixed on main, they carry it.",
   ].join("\n\n");
+  return await fileMainCard(options, `Main fails ${name}`, text);
+}
+
+// The text as a comment on the open card with this title, else a new card;
+// its number, null when it could not be made.
+export async function fileMainCard(
+  { cards, onActivity }: Pick<MainOptions, "cards" | "onActivity">,
+  title: string,
+  text: string,
+): Promise<number | null> {
+  if (!cards) return null;
   try {
     const open = (await cards.list()).find(
       (one) => one.title === title && !one.closed,
@@ -302,7 +311,7 @@ async function tellOwner(
     }
     return (await cards.create(title, text)).number;
   } catch (error) {
-    options.onActivity(
+    onActivity(
       `The card "${title}" could not be filed: ${error instanceof Error ? error.message : String(error)}`,
     );
     return null;
