@@ -115,6 +115,9 @@ export type RunOptions = {
   // Settings for Claude Code and every command it runs, besides the
   // server's own (which working copy it is in, for example).
   env?: Record<string, string>;
+  // A temporary folder of the run's own: its commands' TMPDIR, TMP and TEMP,
+  // over what the computer's settings of Claude Code or Codex say.
+  tempFolder?: string;
   // A shell of its own (own-shell.ts): every command and web page without
   // being judged, inside limits the computer holds.
   shell?: OwnShell;

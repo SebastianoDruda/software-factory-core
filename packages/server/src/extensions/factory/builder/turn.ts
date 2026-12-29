@@ -23,6 +23,7 @@ import { browserLimitNote } from "../../../kobble/browser-limit.ts";
 import { headOf } from "../../../push.ts";
 import { commitTurn } from "./branches.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
+import { stepTemp } from "./step-temp.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
@@ -110,7 +111,24 @@ async function ran<R extends { ok: boolean }>(
   return result;
 }
 
+// The step's commands get a temporary folder of their own (step-temp.ts),
+// removed when the step ends, however it ends.
 export async function builderTurn(options: TurnOptions): Promise<Answer> {
+  const temp = await stepTemp(options.copy.path);
+  try {
+    return await turnWith({
+      ...options,
+      tempFolder: temp.folder,
+      env: { ...temp.env, ...options.env },
+    });
+  } finally {
+    await temp.end();
+  }
+}
+
+async function turnWith(
+  options: TurnOptions & { tempFolder: string },
+): Promise<Answer> {
   const { copy, card } = options;
   const branch = branchOf(card.number);
   if (!options.prepared) await copy.prepareSharedBranch(branch);
@@ -164,7 +182,11 @@ async function committed({
 // A turn that tries again while Claude cannot be reached, with that wait
 // kept in the card's run: from the line that says so until Claude answers, or
 // the tries are over.
-function waitingKept(options: TurnOptions, id: string, begun: boolean) {
+function waitingKept(
+  options: TurnOptions & { tempFolder: string },
+  id: string,
+  begun: boolean,
+) {
   const wait = claudeWait(options.during ?? notKept);
   const onActivity = (line: string) => {
     if (line === CLAUDE_UNREACHABLE) wait.away();
@@ -236,7 +258,7 @@ async function linkedIn(
 // working in the copy, running the product's verify while the checks step
 // ran it too (issue #406). The next run continues the same conversation.
 function runIn(
-  options: TurnOptions,
+  options: TurnOptions & { tempFolder: string },
   id: string,
   prompt: string,
   resume: boolean,
@@ -267,6 +289,7 @@ function runIn(
     ...(options.model ? { model: options.model } : {}),
     ...mcpsOf(options),
     codexFullAccess: true,
+    tempFolder: options.tempFolder,
     ...(options.env ? { env: options.env } : {}),
   });
 }
