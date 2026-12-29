@@ -4,7 +4,7 @@
 
 import type { Asking, StuckView } from "../../../api.ts";
 import type { Halted } from "../../../halt-view.ts";
-import type { Card, Cards } from "../../../cards/cards.ts";
+import { type Card, type Cards, isStuck } from "../../../cards/cards.ts";
 import { askingOf, type BoardCard } from "./decide.ts";
 import { haltedOf } from "./halt.ts";
 import { type Shown, shownOf } from "./review-note.ts";
@@ -49,25 +49,37 @@ async function doneMarks(
   return marks;
 }
 
+// The cards still read with the builder and the coach both off: those in
+// Review and in progress, and the stuck ones, wherever they wait (stuckOf).
+export function watchedWhileOff(card: Card): boolean {
+  if (card.stage === "review" || card.stage === "doing") return true;
+  return isStuck(card.labels) && !card.closed && card.stage !== "done";
+}
+
 // What the board still says of the cards in Review with the builder and the
 // coach both off: their marks, and their questions (a merge asks one while
-// off too). The questions of the other cards stay as they were.
-async function inReviewIn(
+// off too). The questions of the other cards stay as they were; a stuck card
+// asks in the Stuck list instead.
+function inReviewIn(
   listed: Card[],
-  read: (cards: Card[]) => Promise<BoardCard[]>,
+  board: BoardCard[],
   asking: Asking[],
-): Promise<[Map<number, ReviewSays>, Asking[], Halted[]]> {
-  const review = listed.filter((card) => card.stage === "review");
-  const board = await read(review);
+): [Map<number, ReviewSays>, Asking[], Halted[]] {
+  const review = board.filter((card) => card.stage === "review");
   const others = new Set(
     listed
-      .filter((card) => card.stage !== "review" && card.stage !== "done")
+      .filter(
+        (card) =>
+          card.stage !== "review" &&
+          card.stage !== "done" &&
+          !isStuck(card.labels),
+      )
       .map((card) => card.number),
   );
   return [
-    reviewMarks(board),
-    [...asking.filter((one) => others.has(one.number)), ...askingOf(board)],
-    haltedOf(board),
+    reviewMarks(review),
+    [...asking.filter((one) => others.has(one.number)), ...askingOf(review)],
+    haltedOf(review),
   ];
 }
 
@@ -103,10 +115,10 @@ export class ReviewWords {
     this.halts = haltedOf(board);
   }
 
-  // With the builder and the coach off, the cards in Review are read here;
-  // the questions that are then known.
-  async readReview(...args: Parameters<typeof inReviewIn>): Promise<Asking[]> {
-    const [review, asking, stopped] = await inReviewIn(...args);
+  // With the builder and the coach off, what the cards in Review say is taken
+  // here; the questions that are then known.
+  readReview(...args: Parameters<typeof inReviewIn>): Asking[] {
+    const [review, asking, stopped] = inReviewIn(...args);
     this.review = review;
     this.halts = stopped;
     return asking;
