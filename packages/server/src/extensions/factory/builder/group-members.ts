@@ -7,8 +7,11 @@ import type { Together } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
 import { clashesWithMain, type Combined, fetch } from "./group-copy.ts";
 import { Held } from "./holds.ts";
+import { saidOnThread, waitForNewerKobble } from "./older-kobble.ts";
 import type { PauseReason } from "./protocol.ts";
 import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
+import { waitedOn } from "./stopped-step.ts";
+import type { Paused } from "./usage-limit.ts";
 
 // One merged already is Done; `done` gets the cards that are through.
 export async function openOnly(
@@ -114,4 +117,29 @@ export async function settleClashes(
   }
   // In the line's order again.
   return { members: members.filter((one) => ready.includes(one)), later };
+}
+
+// Before anything is settled or tested, the group looks too: a single card's
+// line looks at each step (tools-pause.ts).
+export async function groupWaitsForKobble({
+  options,
+  now,
+}: MergeParts): Promise<void> {
+  if (!options.project) return;
+  const base = await options.codeHost.baseBranch();
+  await waitForNewerKobble(options.project, base, now());
+}
+
+// A wait stops the whole group: each card says it, on its own thread.
+export async function groupWaited(
+  parts: MergeParts,
+  { onActivity, onPause }: MergeWatch,
+  members: BoardCard[],
+  pause: Paused,
+): Promise<void> {
+  for (const card of members) {
+    if (pause.reason === "kobble-older")
+      pause.quiet = saidOnThread(pause, card.thread);
+    await waitedOn(parts.options, card.number, pause, { onActivity, onPause });
+  }
 }

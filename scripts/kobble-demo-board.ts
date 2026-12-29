@@ -57,6 +57,8 @@ const WORDS: Record<PauseReason, string> = {
     "There is not enough room on the disk. The card carries on by itself once there is room.",
   "folder-busy":
     "A program still runs in the card's old folder. The card carries on by itself once it is closed.",
+  "kobble-older":
+    "This Kobble is older than the project's. The card carries on by itself once Kobble is updated.",
   "tool-missing":
     "git cannot be run: accept Apple's licence. The card carries on by itself once it works.",
   "try-again":
@@ -82,6 +84,7 @@ const cards: { title: string; reason: PauseReason | null; hours: number }[] = [
   },
   { title: "Offer gift wrapping", reason: "tool-missing", hours: 0.1 },
   { title: "Show a map of the shops", reason: "download", hours: 0.1 },
+  { title: "Keep the basket for a week", reason: "kobble-older", hours: 0.1 },
 ];
 cards.forEach((card, index) => {
   const number = index + 1;

@@ -47,6 +47,7 @@ export const mergingSchema = z.object({
   ]),
   files: z.number().optional(),
   download: z.boolean().optional(),
+  behind: z.boolean().optional(),
   after: z.number().optional(),
   with: z.array(z.number()).optional(),
   redWith: z.array(z.number()).optional(),

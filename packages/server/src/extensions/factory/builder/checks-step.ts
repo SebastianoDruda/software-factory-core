@@ -126,6 +126,7 @@ export class ChecksStep {
         card: card.number,
         cards: this.tools.cards,
         disk: this.tools,
+        ...(this.tools.now ? { now: this.tools.now } : {}),
         ...(this.tools.shell ? { shell: this.tools.shell } : {}),
         onActivity,
         // Heavier than before: to Bolt first, not pushed yet.

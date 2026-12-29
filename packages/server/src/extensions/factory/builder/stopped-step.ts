@@ -2,9 +2,15 @@
 // request (jobs.ts).
 
 import type { BuildRun } from "./build-runs.ts";
+import { cardLog } from "./card-log.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { Held, heldText } from "./holds.ts";
-import { markComment, readNote, reasonOf } from "./protocol.ts";
+import {
+  markComment,
+  type PauseReason,
+  readNote,
+  reasonOf,
+} from "./protocol.ts";
 import { TakenOver } from "./owned.ts";
 import { type Pause, Paused } from "./usage-limit.ts";
 
@@ -57,13 +63,13 @@ export async function onlyWaits(
   // Said already: the page reads why from the note while its time runs, so a
   // program still missing has the note's time moved on.
   const write = error.quiet ? job.renew : job.comment;
-  if (!error.quiet || error.reason === "tool-missing")
+  if (!error.quiet || RENEWED.includes(error.reason))
     await write(error.comment()).catch(() => undefined);
   return { pause };
 }
 
-const isToolWait = (body: string) =>
-  readNote(body) === "paused" && reasonOf(body) === "tool-missing";
+// The waits looked at again and again: their note's time is moved on.
+const RENEWED: readonly PauseReason[] = ["tool-missing", "kobble-older"];
 
 export type Waiting = {
   onActivity: (line: string) => void;
@@ -72,11 +78,20 @@ export type Waiting = {
 
 // A job that only waits (onlyWaits), with what it says on its card.
 export async function waitedOn(
-  cards: Pick<Cards, "comment" | "keepComment">,
+  // The project's folder is for the log.
+  {
+    cards,
+    project,
+  }: {
+    cards: Pick<Cards, "comment" | "keepComment">;
+    project?: string;
+  },
   number: number,
   error: unknown,
   { onActivity, onPause = () => undefined }: Waiting,
 ): Promise<{ pause: Pause | null }> {
+  if (error instanceof Paused && error.reason === "kobble-older")
+    cardLog(project, number).behind(error.why);
   return await onlyWaits(error, {
     onActivity,
     onPause,
@@ -85,7 +100,9 @@ export async function waitedOn(
     },
     comment: (text) => cards.comment(number, text),
     renew: async (text) => {
-      await cards.keepComment?.(number, text, isToolWait);
+      const same = (body: string) =>
+        readNote(body) === "paused" && reasonOf(body) === reasonOf(text);
+      await cards.keepComment?.(number, text, same);
     },
   });
 }
