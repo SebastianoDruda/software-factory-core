@@ -15,6 +15,7 @@ import {
 
 import type { CardView } from "../../api.ts";
 import type { Card, Cards } from "../../cards/cards.ts";
+import { shownNow } from "../../cards/shown-now.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { takeOver } from "./others.ts";
@@ -78,6 +79,10 @@ type Options = {
   changed: () => void;
   now?: () => Date;
 };
+
+// In the Backlog, or in no column.
+const inBacklog = (card: Pick<Card, "stage">): boolean =>
+  card.stage === null || card.stage === "backlog";
 
 type Left = { id: string; status: "dismissed" | "fixed"; to: string | null };
 
@@ -162,10 +167,16 @@ export class BacklogSync {
       cards,
       new Set(ideas.map((one) => one.number)),
     );
+    // Those the reading itself has in the Backlog (stuck or unfinished).
+    const backlogged = new Set(
+      cards.filter(inBacklog).map((one) => one.number),
+    );
     let changed = false;
     for (const one of gone) {
-      if (one.status === "dismissed" && !(await this.closedNow(store, one.id)))
-        continue;
+      const number = store.get("signals", one.id)?.issue?.number;
+      if (!number) continue;
+      const sure = one.status === "fixed" && backlogged.has(number);
+      if (!sure && !(await this.stillGone(number, one.status))) continue;
       const signal = store.get("signals", one.id);
       if (signal?.status !== "new") continue;
       store.put("signals", { ...signal, status: one.status, to: one.to });
@@ -174,15 +185,18 @@ export class BacklogSync {
     return changed;
   }
 
-  // The board's reading can be a minute old, and an issue put back since is
-  // open again: the card itself says whether it is closed. One that cannot
-  // be asked now waits for the next run.
-  private async closedNow(store: KobbleStore, id: string): Promise<boolean> {
-    const number = store.get("signals", id)?.issue?.number;
-    if (!number) return false;
+  // The reading can be minutes old, and a card put back since (Take back, a
+  // dismiss undone) is where the card itself says it is. One that cannot be
+  // asked now waits for the next run.
+  private async stillGone(
+    number: number,
+    status: Left["status"],
+  ): Promise<boolean> {
     try {
-      const detail = await this.options.cards().show(number);
-      return detail.closed;
+      const now = await shownNow(this.options.cards(), number);
+      return status === "dismissed"
+        ? now.closed
+        : now.closed || !inBacklog(now);
     } catch {
       return false;
     }

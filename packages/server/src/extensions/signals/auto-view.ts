@@ -39,7 +39,7 @@ export type AutoOptions = {
     Sorter,
     "state" | "sort" | "stop" | "stopped" | "handOff" | "failed" | "forget"
   >;
-  tries: Pick<TryOuts, "start" | "stop">;
+  tries: Pick<TryOuts, "start" | "stop" | "stopAll">;
   setting: SwitchSettings;
   changed: () => void;
   now?: () => number;

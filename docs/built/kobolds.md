@@ -44,6 +44,7 @@ People meet the team without asking who is who
   name the job, never its steps, so they change only when a kobold starts or
   stops a job (`calmJobs` in `meet-view.ts`), not with each step the live
   lines report.
+  Sieve is at work while it sorts or tries a bug out.
 - **The panel**: any face or tag opens it, the
   kobold you came from lit. Sprocket is on top; below are Sieve, Doodle,
   Bolt and Mimic. A kobold at work moves in its own way and says what
