@@ -30,3 +30,4 @@
 - [Taking over a card](taking-over-a-card.md): how does the owner move a card
   that another computer's factory holds to this computer's factory, and what
   does it check?
+- [How a step waits](waiting.md): when does an agent's `wait_for` come back?

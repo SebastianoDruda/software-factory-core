@@ -106,6 +106,47 @@ describe("waiting", () => {
     await assert.rejects(waitFor({ words: "x" }, {}), /No page is open/);
   });
 
+  // What the browser answers, with the events it adds since it was last asked.
+  const answer = (page: string, events = "") =>
+    `### Page\n- Page Title: Acme\n### Snapshot\n\`\`\`yaml\n- ${page}\n\`\`\`${events}`;
+
+  it("comes back once the page and the apps are quiet, with the log", async () => {
+    const time = clock();
+    // Only what changes by itself does: a clock, "3 min ago", a new event.
+    const look = async () =>
+      answer(
+        `Stopped. ${String(time.now() / 1000)} s, 0:${String(10 + (time.now() % 7))}`,
+        `\n### Events\n- New console entries: log#L${String(time.now())}`,
+      );
+    const said = await waitFor(
+      { words: "Done", gone: "Stopped", seconds: 600 },
+      { look, apps: () => [app], ...time },
+    );
+    // Both asked: either would end it, so both are still missing.
+    assert.match(
+      said,
+      /^Nothing has changed for 90 s, and the words are not there and the words have not gone \(waited 90 s\)/,
+    );
+    assert.match(said, /The page now:[\s\S]*Stopped[\s\S]*cannot find module/);
+  });
+
+  it("waits the time asked while the page or an app's lines still change", async () => {
+    for (const changing of ["page", "lines"]) {
+      const time = clock();
+      const step = () => String(Math.floor(time.now() / 60_000));
+      const look = async () =>
+        answer(changing === "page" ? `Part ${step()} of many` : "Working");
+      const apps = () => [
+        { ...app, lines: [changing === "lines" ? `part ${step()}` : "up"] },
+      ];
+      const said = await waitFor(
+        { words: "never", seconds: 300 },
+        { look, apps, ...time },
+      );
+      assert.match(said, /^Not yet after 300 s/);
+    }
+  });
+
   it("waits for an address on this computer only, and for a card's column", async () => {
     const server = createServer((_request, response) => response.end("ok"));
     await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));

@@ -17,6 +17,8 @@ Where the product's built version is checked before you look (`tryBuilt` in
 its `product.json`), a new page or a new kind of thing drawn in one that the
 check doesn't open is something to fix.
 
+After asking an AI or starting slow work, wait with `wait_for`: for `words` that show it is done, or `gone` for the sign that it is working. Never pause for a guessed time in a browser script.
+
 When something runs in the background, read its log: does it say what happened?
 
 Open again what was saved, on the real backend. When the change adds a way to see or send people's data, try it as somebody who may not.

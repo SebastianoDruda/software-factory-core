@@ -94,12 +94,6 @@
   with `srcdoc`) and take the screenshot there. It shows the styles of one
   part, never the board around it, so say so in the run
   ([card 626](../../../factory/runs/issue-626-only-real-questions-are-clickable.md)).
-- **A waiting round that ends with nothing looks like a failure.** Agents wait
-  for slow work with `browser_wait_for` in
-  rounds of 30 seconds, and a round
-  that times out shows on the card and its Live tab as "A tool failed: …
-  TimeoutError". It means not yet: do not chase it as a broken tool
-  ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
 - **A browser call could stay unanswered for many minutes.** Keep: each tool
   call ends at [a limit the factory holds](../../features/factory/checks/feature-check-browser.md),
   in front of the browser. Restarting the server there takes two things: the
