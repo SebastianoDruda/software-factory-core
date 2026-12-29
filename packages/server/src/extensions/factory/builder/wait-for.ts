@@ -5,12 +5,14 @@
 // and the apps' lines have stopped changing, so the words are not likely to
 // come. A command needs none of this: the shell already waits for it.
 // With nothing named, only a time, it is a short pause (for an app to reload).
+// A card is the team's, or with `demo` one of that demo's own board.
 
 import { Refused } from "../../../refused.ts";
 import { type Apps, linesOf } from "./app-lines.ts";
 
 const EVERY_MS = 1_000;
-// A card is read from the board, which has its limits.
+// A card is read from the team's board, which has its limits; a demo's board
+// is a few files on this computer.
 const CARD_EVERY_MS = 15_000;
 export const LONGEST_S = 600;
 export const LONGEST_PAUSE_S = 30;
@@ -27,6 +29,8 @@ export type Waited = {
   address?: string;
   card?: number;
   column?: string;
+  // The demo project's folder, for a card on a demo's board.
+  demo?: string;
   seconds?: number;
 };
 
@@ -34,6 +38,7 @@ export type Watched = {
   // What the open page says now.
   look?: () => Promise<string | null>;
   column?: (card: number) => Promise<string>;
+  demoColumn?: (demo: string, card: number) => Promise<string>;
   // The apps the factory started for the step, with what they wrote.
   apps?: Apps;
   wait?: (ms: number) => Promise<void>;
@@ -140,12 +145,39 @@ function refused(error: unknown): boolean {
 const codeOf = (error: unknown) =>
   error instanceof Error && "code" in error ? String(error.code) : "";
 
-async function ofCard(asked: Waited, watched: Watched): Promise<Look> {
+// What a team's card that is not there may have meant.
+const NAME_THE_DEMO =
+  "This was the team's board. For a card of your demo, name the demo project's folder in `demo`.";
+
+async function teamColumn(card: number, watched: Watched): Promise<string> {
   if (!watched.column) throw new Refused("This project has no board.");
-  const column = await watched.column(asked.card ?? 0);
+  try {
+    return await watched.column(card);
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    throw new Refused(`${error.message} ${NAME_THE_DEMO}`);
+  }
+}
+
+async function demosColumn(
+  demo: string,
+  card: number,
+  watched: Watched,
+): Promise<string> {
+  if (!watched.demoColumn)
+    throw new Refused("A demo's board cannot be read here.");
+  return await watched.demoColumn(demo, card);
+}
+
+async function ofCard(asked: Waited, watched: Watched): Promise<Look> {
+  const { card = 0, demo } = asked;
+  const [column, board] =
+    demo === undefined
+      ? [await teamColumn(card, watched), "the team's board"]
+      : [await demosColumn(demo, card, watched), "the demo's board"];
   return {
     done: flat(column) === flat(asked.column ?? ""),
-    there: `The card is in ${column}.`,
+    there: `The card is in ${column} on ${board}.`,
   };
 }
 
@@ -167,9 +199,14 @@ function lookFor(asked: Waited, watched: Watched): () => Promise<Look> {
 // without its column) it is not one, and is refused (lookFor).
 const isPause = (asked: Waited) =>
   asked.seconds !== undefined &&
-  [asked.words, asked.gone, asked.address, asked.card, asked.column].every(
-    (one) => one === undefined,
-  );
+  [
+    asked.words,
+    asked.gone,
+    asked.address,
+    asked.card,
+    asked.column,
+    asked.demo,
+  ].every((one) => one === undefined);
 
 async function pause(
   seconds: number,
@@ -219,7 +256,8 @@ async function untilDone(
   },
 ): Promise<string> {
   const look = lookFor(asked, watched);
-  const every = asked.card === undefined ? EVERY_MS : CARD_EVERY_MS;
+  const teamsCard = asked.card !== undefined && asked.demo === undefined;
+  const every = teamsCard ? CARD_EVERY_MS : EVERY_MS;
   const started = now();
   // Since when nothing has accepted the connection, without a break.
   let nothingSince: number | null = null;
