@@ -47,3 +47,5 @@ Stop on a red card that was still waiting for Bolt left nothing on the card. It 
 - Mending takes one of Bolt's places in **Cards at once**.
 - The card's history notes are in English in every language, as the factory's other notes are.
 - The Italian words were not looked at on screen.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
