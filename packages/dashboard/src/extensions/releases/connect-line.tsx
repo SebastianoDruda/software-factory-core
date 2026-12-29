@@ -80,9 +80,7 @@ function Said({ line, action }: Readonly<{ line: Line; action: Action }>) {
         size="sm"
         variant="ring"
         disabled={action.working}
-        onClick={() => {
-          action.ask(LOOK_PATH, {});
-        }}
+        onClick={() => action.ask(LOOK_PATH, {})}
       >
         <RotateCw aria-hidden />
         {t("releases.connect.again")}
@@ -110,7 +108,7 @@ function Question({
   const t = useTranslation().t;
   const locale = useLocale();
   const answer = (answer: "yes" | "no") => () => {
-    action.ask(`${LOOK_PATH}/answer`, { answer });
+    return action.ask(`${LOOK_PATH}/answer`, { answer });
   };
   return (
     <>

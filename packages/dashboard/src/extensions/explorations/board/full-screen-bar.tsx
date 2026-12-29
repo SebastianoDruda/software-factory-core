@@ -49,7 +49,7 @@ export function FullScreenBar({
   onLeave: () => void;
   versions: Versions;
   busy: boolean;
-  onVersion: (commit: string) => void;
+  onVersion: (commit: string) => unknown;
   note: Note | null;
   mocked: ReactNode;
   shown: ReactNode;
@@ -102,7 +102,7 @@ function VersionSteps({
 }: Readonly<{
   versions: Versions;
   busy: boolean;
-  onVersion: (commit: string) => void;
+  onVersion: (commit: string) => unknown;
 }>) {
   const t = useTranslation().t;
   const { back, forward, number } = versions;
@@ -111,9 +111,7 @@ function VersionSteps({
       <Quiet
         words={t("explore.card.versionBefore")}
         disabled={!back || busy}
-        onClick={() => {
-          if (back) onVersion(back);
-        }}
+        onClick={() => (back ? onVersion(back) : undefined)}
       >
         <ChevronLeft aria-hidden className="size-3.5" />
       </Quiet>
@@ -124,9 +122,7 @@ function VersionSteps({
         <Quiet
           words={t("explore.card.versionAfter")}
           disabled={busy}
-          onClick={() => {
-            onVersion(forward);
-          }}
+          onClick={() => onVersion(forward)}
         >
           <ChevronRight aria-hidden className="size-3.5" />
         </Quiet>

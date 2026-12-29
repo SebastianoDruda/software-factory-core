@@ -250,6 +250,25 @@ export default tseslint.config(
           message:
             "A Button's height, corners and text size come from its size (and `round`), never from className.",
         })),
+        // A Button spins only while the promise its onClick returned runs
+        // (waiting.md). `void` drops it, also on the way through a part of
+        // our own (onRun, onSave), so the button looks idle. Going to a page
+        // and copying need no spinner. The names left out are of what
+        // happens without a press.
+        // A plain <button> spins nothing, so the rule is about Button and
+        // the parts of our own (capital names) and the actions handed to them.
+        ...[
+          "JSXOpeningElement[name.name=/^[A-Z]/] > JSXAttribute[name.name=PRESS]",
+          "Property[key.name=PRESS]",
+        ].map((place) => ({
+          selector:
+            `${place} UnaryExpression[operator='void'][argument.type=/^(Call|Chain)Expression$/]:not([argument.callee.name='navigate']):not(:has(MemberExpression[property.name='writeText']))`.replace(
+              "PRESS",
+              String.raw`/^on(?!Submit|\w*(Change|Commit|Drag|Drop|Blur|Focus|Key|Pointer|Mouse|Scroll|Load))[A-Z]/`,
+            ),
+          message:
+            "Hand the promise back, so the button shows that it works. Type the prop `() => unknown`.",
+        })),
       ],
     },
   },

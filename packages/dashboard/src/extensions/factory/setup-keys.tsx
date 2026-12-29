@@ -89,7 +89,7 @@ function SetupCard({
   const t = useTranslation().t;
   const { product, need } = open;
   const notNow = () => {
-    void post("/api/product-keys/not-now", {
+    return post("/api/product-keys/not-now", {
       product: product.id,
       key: need.key,
     }).then(onNotNow);

@@ -65,7 +65,7 @@ export type DockProps = Readonly<{
   chatFirst?: boolean;
   // The work leaves the window (handed off, dropped, or opened on its own
   // page): the window is Sprocket's again.
-  onDone: () => void;
+  onDone: () => unknown;
 }>;
 
 // One page an extension brings, at its own address (#<id>).

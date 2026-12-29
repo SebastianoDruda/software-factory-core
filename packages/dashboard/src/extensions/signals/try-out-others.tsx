@@ -31,9 +31,7 @@ export function TryOutOthers({
             key={other.id}
             other={other}
             busy={acting.busy}
-            onAdd={() => {
-              acting.act("tryout/add", { other: other.id });
-            }}
+            onAdd={() => acting.act("tryout/add", { other: other.id })}
           />
         ))}
       </ul>

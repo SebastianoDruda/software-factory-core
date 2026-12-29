@@ -158,7 +158,7 @@ export function SprocketWindow({
           onDone={() => {
             joined.clear();
             setSize("bar");
-            void sendToSprocket("/api/kobble/support/new");
+            return sendToSprocket("/api/kobble/support/new");
           }}
         />
       </SprocketDock>

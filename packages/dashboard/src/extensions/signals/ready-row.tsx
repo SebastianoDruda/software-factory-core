@@ -28,7 +28,7 @@ function ForBolt({
   busy: boolean;
   disabled: boolean;
   describedBy: string;
-  onClick: () => void;
+  onClick: () => unknown;
 }>) {
   const t = useTranslation().t;
   return (
@@ -85,9 +85,7 @@ function ReadyLine({
         busy={doing === "handoff"}
         disabled={busy}
         describedBy={id}
-        onClick={() => {
-          act("handoff");
-        }}
+        onClick={() => act("handoff")}
       />
     </li>
   );

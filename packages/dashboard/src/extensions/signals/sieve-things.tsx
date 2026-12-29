@@ -57,11 +57,7 @@ function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
   const card = cardOf(sorting.done, group);
   const at = card?.takeBack ? card.at : undefined;
   return {
-    takeBack: at
-      ? () => {
-          void arrange.takeBack(at);
-        }
-      : null,
+    takeBack: at ? () => arrange.takeBack(at) : null,
   };
 }
 

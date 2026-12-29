@@ -71,7 +71,7 @@ export function ReviewBox({
       className={cn("grid gap-3 rounded-xl border p-4", look.frame)}
     >
       <Word Icon={look.Icon} sign={sign} verdict={verdict} />
-      <ChecksRunning panel={panel} onStop={() => void open.stop()} />
+      <ChecksRunning panel={panel} onStop={() => open.stop()} />
       <div className="flex flex-wrap items-center gap-2">
         {canMerge && <MergeButton merge={merge} off={running !== null} />}
         {tryIt.view?.canRun === true && (
@@ -80,7 +80,7 @@ export function ReviewBox({
             {t("tryIt.button")}
           </Button>
         )}
-        <RunOffer panel={panel} onRun={() => void open.run()} />
+        <RunOffer panel={panel} onRun={() => open.run()} />
         <Button
           size="sm"
           variant="ring"
@@ -122,7 +122,7 @@ function MergeButton({
 function ChecksRunning({
   panel,
   onStop,
-}: Readonly<{ panel: CardPanel; onStop: () => void }>) {
+}: Readonly<{ panel: CardPanel; onStop: () => unknown }>) {
   const t = useTranslation().t;
   const openLines = panel.openLines;
   if (!openLines?.run) return null;
@@ -141,7 +141,7 @@ function ChecksRunning({
 function RunOffer({
   panel,
   onRun,
-}: Readonly<{ panel: CardPanel; onRun: () => void }>) {
+}: Readonly<{ panel: CardPanel; onRun: () => unknown }>) {
   const { openLines } = panel;
   if (!openLines || openLines.run || runnable(panel).length === 0) return null;
   return <RunButton onRun={onRun} />;
