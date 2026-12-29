@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
-import { setImmediate } from "node:timers/promises";
 
 import {
   type Child,
@@ -28,9 +27,9 @@ import {
   removeIfEmpty,
 } from "../src/extensions/explorations/beginning.ts";
 import { runWatched } from "../src/extensions/signals/watched-run.ts";
-import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
+import { waitFor } from "../src/extensions/factory/builder/wait-for.ts";
 import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { keepRunning } from "../src/keep-running.ts";
 import { endLife, startLife } from "../src/log/life.ts";
@@ -55,6 +54,7 @@ import {
   heldCard,
   merges,
   ownerTried,
+  releaseHook,
 } from "./log-stages.ts";
 import { aborting, crashProject } from "./upgrade-crash-stage.ts";
 
@@ -105,26 +105,6 @@ async function upgradePastCrash() {
   await upgradeKobble("0.11.1", "0.12.0", where.steps);
 }
 
-async function releaseHook() {
-  const folder = join(home, "released");
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(
-    join(folder, "factory.json"),
-    JSON.stringify({ name: "Co", hooks: { "release.after": "true" } }),
-  );
-  mkdirSync(join(folder, "factory"), { recursive: true });
-  writeFileSync(
-    join(folder, "factory", "hooks.yml"),
-    "release.after: 'true'\n",
-  );
-  const hook = new ReleaseHook({ project: folder, changed: () => {} });
-  // The folder is no git repository, so the hook's copy cannot be made: it
-  // runs, and says it failed.
-  hook.declared = () => true;
-  hook.start("1.0.0");
-  while (hook.shown()?.state === "running") await setImmediate();
-}
-
 function claudeThatEnds() {
   const stdout = new PassThrough();
   let close: ((code: number | null) => void) | undefined;
@@ -150,7 +130,10 @@ function claudeThatEnds() {
 }
 
 const waiting = async () => {
-  const restarts = new Restarts({ restart: () => Promise.resolve() });
+  const restarts = new Restarts({
+    restart: () => Promise.resolve(),
+    waitMs: 1,
+  });
   let looks = 0;
   restarts.join({
     name: "shop",
@@ -321,8 +304,8 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "checks-run.ended": checksRun,
   "checks-run.own": ownerTried,
   "update.test-again": upgradePastCrash,
-  "release.step": releaseHook,
-  "release.ended": releaseHook,
+  "release.step": () => releaseHook(home),
+  "release.ended": () => releaseHook(home),
   "builder.switched": oneBuild,
   "builder.held": async () => {
     const { copy } = await project();
@@ -341,6 +324,16 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "plan.dropped": planDropped,
   refused,
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),
+  "wait.failed": async () => {
+    await waitFor(
+      { words: "done" },
+      {
+        look: () => Promise.reject(new Error("Session not found")),
+        wait: async () => {},
+        about: { project: "shop", card: 7 },
+      },
+    );
+  },
   "database.started": testDatabase,
   "database.removed": testDatabase,
   "agent.card-failed": async () => {

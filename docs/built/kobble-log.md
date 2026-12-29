@@ -52,6 +52,7 @@ Every kind of event and its words are in
 - an agent's session begun and ended, with its exit code, and the programs it
   left running that were stopped;
 - merges and releases, with their steps;
+- a wait that could no longer read its page or card, and why;
 - Run the checks on a card: asked for, ended (and how), and a line a person
   tried themselves;
 - a test database started for an agent, removed (and why), or none possible;

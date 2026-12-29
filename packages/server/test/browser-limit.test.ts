@@ -51,6 +51,17 @@ async function pretend(number: number, ended: number[]): Promise<Running> {
       response.writeHead(200, { "content-type": "text/event-stream" });
       response.flushHeaders();
       const { name } = said.params ?? {};
+      // It cannot say what its page holds.
+      if (name === "browser_snapshot") {
+        const result = {
+          isError: true,
+          content: [{ type: "text", text: "### Error\nNo page to read" }],
+        };
+        response.end(
+          `data: ${JSON.stringify({ jsonrpc: "2.0", id: said.id, result })}\n\n`,
+        );
+        return;
+      }
       if (name === "hang" || name === "browser_take_screenshot") return;
       const answer = {
         jsonrpc: "2.0",
@@ -173,6 +184,16 @@ test("a screenshot stopped at the limit says no picture was saved", async () => 
     );
     assert.match(said, /No picture was saved at .*page-.*\.png/);
     assert.match(said, /browser stopped answering/);
+  } finally {
+    browser.close();
+  }
+});
+
+test("what the browser cannot read is never taken for the page", async () => {
+  const browser = await limitedBrowser(() => pretend(1, []));
+  try {
+    await call(browser.url, "", { id: 1, method: "initialize" });
+    await assert.rejects(browser.look(), /the browser says: No page to read/);
   } finally {
     browser.close();
   }

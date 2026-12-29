@@ -33,18 +33,29 @@ test("every shared part is on a page of the guide or in its list", () => {
   assert.deepEqual(unnamed, []);
 });
 
-// Read with the repository's own lint setup, as if it were a real screen.
+// Read with the repository's own lint setup, as if it were a real screen. Only
+// the rule asked about runs, without type information: the rest takes most of
+// the time, and on a busy computer longer than a test may.
+const RULE = "no-restricted-syntax";
+const lint = new ESLint({
+  cwd: ROOT,
+  ruleFilter: ({ ruleId }) => ruleId === RULE,
+  overrideConfig: {
+    languageOptions: { parserOptions: { projectService: false } },
+  },
+});
+
 async function refused(button: string): Promise<boolean> {
   const file = join(PARTS, "field.tsx");
   const source = `${readFileSync(file, "utf8")}
 export const Probe = ({ on }: Readonly<{ on: boolean }>) => (${button});
 `;
-  const [result] = await new ESLint({ cwd: ROOT }).lintText(source, {
-    filePath: file,
-  });
-  return (result?.messages ?? []).some(
-    (one) => one.ruleId === "no-restricted-syntax",
+  const [result] = await lint.lintText(source, { filePath: file });
+  assert.deepEqual(
+    (result?.messages ?? []).filter((one) => one.fatal),
+    [],
   );
+  return (result?.messages ?? []).some((one) => one.ruleId === RULE);
 }
 
 test("the lint rule refuses a button that shapes itself", async () => {

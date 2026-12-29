@@ -200,6 +200,11 @@ async function startServer(
   const child = spawn(file, args, {
     stdio: "ignore",
     windowsHide: true,
+    // The server otherwise drops a session whose agent answers its check
+    // more than 5 seconds late (a busy computer): the next call says
+    // "Session not found" and the page is lost. Kobble itself restarts a
+    // browser that stops answering, and closes it when the agent is done.
+    env: { ...process.env, PLAYWRIGHT_MCP_PING_TIMEOUT_MS: "0" },
     ...(cwd ? { cwd } : {}),
   });
   const close = () => {

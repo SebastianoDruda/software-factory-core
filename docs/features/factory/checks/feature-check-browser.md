@@ -38,6 +38,10 @@ A call that is not answered ends after 2 minutes, for every kobold's browser.
 The browser is restarted. The kobold keeps its conversation and opens the page
 again; what was on it is lost.
 
+That limit is Kobble's only check on the browser. The browser's own check that
+the agent is still there is off: an answer more than 5 seconds late, as on a
+busy computer, lost the session ("Session not found") and the page with it.
+
 A kobold is told this before it starts, so it keeps each call short: the
 browser tools that can run long (waiting, and running a script in the page) say
 the limit, and Bolt's and Mimic's starting words say it too. The message after
