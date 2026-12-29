@@ -34,3 +34,5 @@ Also:
 - Asking Sprocket or `card merge` can still start the job again, as planned.
 - After a stopped **Resolve**, the question still says to press **Merge** again (#1459).
 - In the demo I merged cards #921 and #922, moved #48 and #49 to Backlog, and switched Bolt off again. This used the owner's Claude for two merges.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
