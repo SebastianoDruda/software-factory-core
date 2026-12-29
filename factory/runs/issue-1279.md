@@ -68,3 +68,5 @@ An exploration opened from a plan said "The team sent this on as it is". That se
 - **Stop**, and the pause at the usage limit, are forgotten when Kobble restarts.
 - **Stand-ins:** the demo's made-up shop and board. I added a few made-up messages to the demo and left both switches off.
 - The demo shop's front page cannot load its items. This card did not cause it; it is card #1304.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
