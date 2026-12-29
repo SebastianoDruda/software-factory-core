@@ -65,6 +65,7 @@
     "tester": "Testing with a persona",
     "releaser": "Packing the next release",
     "sorter": "Sorting signals",
+    "sorterTrying": "Trying out a bug",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} at work",
     "atWork_other": "{{count}} at work",

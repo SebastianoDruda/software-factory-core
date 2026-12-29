@@ -69,6 +69,7 @@
     "tester": "Prova con una persona",
     "releaser": "Impacchetta la prossima versione",
     "sorter": "Smista i segnali",
+    "sorterTrying": "Prova un bug",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} al lavoro",
     "atWork_many": "{{count}} al lavoro",
