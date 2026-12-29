@@ -32,8 +32,8 @@ pointing there does not carry over. An extension draws
 its work in the window through its page's `Dock` (`lib/page-module.ts`); the
 explorations one is `extensions/explorations/dock.tsx`.
 
-An exploration a page starts (**New exploration**, **Explore** on a signal,
-**Talk it through** on a waiting idea) joins the window the same way, but
+An exploration a page starts with a topic (**Explore** on a signal,
+**Talk it through** on a waiting idea, the field on the Docs page) joins the window the same way, but
 as a chat only: the window opens at its bigger size over the page the team
 is on, with no canvas (`joinExploration` in `lib/join-exploration.ts`; the
 window hears it in `useJoined`). The dock marks it as planned in the window

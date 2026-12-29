@@ -2,6 +2,7 @@
 // shows in the bar, the strip under its top, and the estimate with Hand off
 // under the plan.
 
+import { titleShown } from "@/lib/exploration-title";
 import { Send, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -108,7 +109,7 @@ export function BarLine({
       <Faces size={32} />
       <span className="grid min-w-0 flex-1">
         <span className="truncate text-[13px] font-semibold">
-          {exploration.title}
+          {titleShown(exploration.title, t)}
         </span>
         <span
           className={cn(

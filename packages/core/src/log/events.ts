@@ -38,6 +38,7 @@ export const LOG_WORDS = {
   "database.started": "Test database started",
   "database.removed": "Test database removed",
   "database.unavailable": "No test database could be started",
+  "exploration.removed": "Empty exploration removed",
   refused: "Refused",
   "passed-over": "Error passed over",
 } as const;

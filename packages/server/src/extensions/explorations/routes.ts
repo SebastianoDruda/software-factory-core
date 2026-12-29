@@ -20,12 +20,13 @@ import { situationRoutes, situationsShown } from "./situation-route.ts";
 import {
   dropExploration,
   explorationOf,
-  freshExploration,
   newExploration,
   startExploration,
   prototypeToHandOff,
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
+import { beginningRoutes } from "./beginning-routes.ts";
+import { removeEmptyOnes } from "./beginning.ts";
 import { PrototypeKeeper } from "./keeper.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
@@ -34,7 +35,7 @@ import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
 import type { HandOffNow } from "./route-makers.ts";
 import { makersFor } from "./route-makers.ts";
-import { moveOldStates } from "./old-states.ts";
+import { moveOldStates, type OldStates } from "./old-states.ts";
 import { settling } from "./hand-off-seen.ts";
 import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
@@ -130,6 +131,7 @@ export function servedExplorations(options: ExplorationsOptions) {
       unmade: (board) => unmadeIn(options.project, board),
     }),
     ...talkRoutes(store, talks, button),
+    ...beginningRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
     ...versionRoutes(store, button, { root: options.root, talks, prototypes }),
   };
@@ -148,7 +150,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     })),
     // What an earlier version left waiting or kept for later is moved on
     // (old-states.ts), once the factory runs.
-    oldStates: () => moveOldStates(oldStatesOn(options, handOffNow)),
+    oldStates: () => movedOn(oldStatesOn(options, handOffNow)),
     close: () => {
       for (const one of [talks, keeper, prototypes]) one.close();
     },
@@ -274,9 +276,6 @@ function buttonRoutes(
     "POST /api/kobble/explorations": button((body) => ({
       exploration: newExploration(store(), body, on.personas()),
     })),
-    "POST /api/kobble/explorations/fresh": button(() => ({
-      exploration: freshExploration(store()),
-    })),
     "POST /api/kobble/explorations/start": button((body) => {
       const started = id(body);
       if (startExploration(store(), started)) void talks.begin(started);
@@ -325,6 +324,18 @@ export function branchParts(
   return found?.[1] && found[2]
     ? { exploration: found[1], key: found[2].toUpperCase() }
     : null;
+}
+
+// What an earlier version left: the empty explorations are removed (first,
+// so an empty one that waited never becomes a signal), then the old states
+// are moved on.
+async function movedOn(on: OldStates): Promise<string | null> {
+  const removed = removeEmptyOnes(on.store());
+  const moved = await moveOldStates(on);
+  if (removed === 0) return moved;
+  return [`Removed ${String(removed)} empty explorations.`, moved]
+    .filter(Boolean)
+    .join(" ");
 }
 
 // What moving on the old Waiting and Later needs (old-states.ts).

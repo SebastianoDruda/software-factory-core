@@ -4,16 +4,14 @@
 // was said is kept in the exploration's conversation.md once each turn is
 // over, with Claude Code's conversation id to go on with it.
 
-import { randomUUID } from "node:crypto";
-
 import { OPENING } from "./opening.ts";
 import type { TalksOptions } from "./talks-options.ts";
 import { InWindow, WINDOW_START } from "./in-window.ts";
+import { IdeaPictures } from "./idea-picture.ts";
 import { ownPagesNow } from "./doodle-files.ts";
 import { doodleInstructions, doodleRights, turnPrompt } from "./turn-prompt.ts";
 import { boardToolsOf } from "./talk-tools-of.ts";
 
-import { EMPTY } from "../../coach/map.ts";
 import { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
@@ -22,7 +20,7 @@ import { waitingSketches } from "./drawings.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import {
-  inTalk,
+  keptFor,
   saidLogger,
   talkKept,
   type TalkView,
@@ -62,11 +60,14 @@ export class ExplorationTalks {
   readonly asking: Asking;
   // The explorations planned in Sprocket's window (in-window.ts).
   readonly window = new InWindow();
+  // The small drawings on the explorations' cards (idea-picture.ts).
+  private readonly pictures: IdeaPictures;
   // The kobold's browser in each exploration (doodle-browser.ts).
   private readonly browsers: DoodleBrowsers;
   constructor(options: TalksOptions) {
     this.options = options;
     this.browsers = new DoodleBrowsers(options.browser);
+    this.pictures = new IdeaPictures(options);
     this.asking = new Asking({
       ...options,
       talk: (id) => this.talk(id),
@@ -211,6 +212,7 @@ export class ExplorationTalks {
         makers: () => this.makers(),
         act: (act) => this.act(id, act, "kobold"),
         look: () => this.look(id),
+        draw: (what) => void this.pictures.draw(id, what),
         point: (thing) => {
           this.point(id, thing);
         },
@@ -289,6 +291,7 @@ export class ExplorationTalks {
         situations: situationsNote(this.options.worlds.situationsOf(id)),
         ourWay: [...ownPagesNow(this.options.root ?? ""), ...memory.words],
         ...(spokenIn ? { spokenIn } : {}),
+        noPicture: !this.pictures.has(id),
       },
     );
     // Not awaited here: the talk is working from this call on.
@@ -312,6 +315,7 @@ export class ExplorationTalks {
     );
     if (answered) {
       memory.say();
+      this.pictures.missing(id);
       if (takenIn(store, id, news.things)) this.options.onChange();
     } else {
       this.news.giveBack(id, news);
@@ -343,17 +347,19 @@ export class ExplorationTalks {
         // Also after a turn the talk took by itself.
         setImmediate(() => void this.tellDue(id, talk));
       },
-      kept: {
-        conversation: kept.session ?? randomUUID(),
-        started: kept.session !== null,
-        messages: kept.messages.map(inTalk),
-        map: EMPTY,
-      },
+      kept: keptFor(kept),
     });
     talk.serveToolsAt(`${this.toolsUrl}/${id}`);
     talk.keepSteps(keptFile(this.options.project));
     this.talks.set(id, talk);
     return talk;
+  }
+
+  // Forgets the talk of an exploration that is gone: its id may be used
+  // again.
+  drop(id: string): void {
+    this.talks.delete(id);
+    this.pointed.delete(id);
   }
 
   // Every browser closed (the extension stops).

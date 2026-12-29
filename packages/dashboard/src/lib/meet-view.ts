@@ -3,6 +3,7 @@
 // tests and signals. Kept apart from the components so it is checked on its
 // own.
 
+import { titleShown } from "./exploration-title.ts";
 import type { TFunction } from "i18next";
 
 import type { ExplorationRow, WorkView } from "../api/client.ts";
@@ -80,7 +81,9 @@ export function exploredLast(
   m: Words = ENGLISH,
 ): string | null {
   const [row] = rows;
-  return row ? m("meet.last.explorer", { title: row.title }) : null;
+  return row
+    ? m("meet.last.explorer", { title: titleShown(row.title, m) })
+    : null;
 }
 
 // --- The calm status in the sidebar's row of faces.

@@ -1,6 +1,7 @@
 // The bar over an exploration: back, its title, the Plan button, Drop and
 // Send it to be built. An agent's panel opens from its name in the chat.
 
+import { titleShown } from "@/lib/exploration-title";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Archive, ChevronLeft, Send } from "lucide-react";
@@ -99,10 +100,10 @@ export function TopBar({
       {/* The title keeps a reading width: on a narrow screen the buttons
           go to the next line rather than squeeze it a word per line. */}
       <span
-        title={exploration.title}
+        title={titleShown(exploration.title, t)}
         className="min-w-40 flex-1 truncate text-[15px] font-semibold"
       >
-        {exploration.title}
+        {titleShown(exploration.title, t)}
       </span>
       <UnfinishedHandOff
         exploration={exploration}

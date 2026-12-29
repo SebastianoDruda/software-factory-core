@@ -43,6 +43,8 @@ export function turnPrompt(
     situations: string;
     ourWay: string[];
     spokenIn?: string;
+    // Its card has no picture yet.
+    noPicture?: boolean;
   },
 ): string {
   const { making, notStarting, situations, ourWay, spokenIn } = now;
@@ -72,6 +74,7 @@ export function turnPrompt(
     ...ourWay,
     "",
     KEEP_UP,
+    ...(now.noPicture ? [NO_PICTURE] : []),
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
 }
@@ -90,6 +93,9 @@ function foundCard(number: number | undefined): string[] {
 // Nothing about how to answer: that is the talk's own.
 const KEEP_UP =
   "(As you go, keep the plan and the board in step with what you now know. A question with answers to pick goes in ask, not in your words.)";
+
+const NO_PICTURE =
+  "(Its card on the Planning page has no picture yet: with this answer, give write_plan the title and the picture.)";
 
 function sinceLines(words: string[], who: string): string[] {
   return words.length > 0

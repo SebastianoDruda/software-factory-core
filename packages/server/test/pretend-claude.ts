@@ -35,6 +35,9 @@ export function pretendClaude(
   const seen: RunOptions[] = [];
   const answers: string[][] = [];
   const looks: RunOptions[] = [];
+  // The runs that drew a card's picture, and what the next one answers.
+  const pictures: RunOptions[] = [];
+  const drawings: { next: string | null } = { next: null };
   const claude: Claude = {
     async run(options) {
       // As the real one (WarmClaude): every run is a conversation of its own.
@@ -46,6 +49,14 @@ export function pretendClaude(
         return text === null
           ? { ok: false, text: "", error: "spawn claude ENOENT" }
           : { ok: true, text };
+      }
+      // The card's picture is drawn beside the talk and takes no turn.
+      if (options.instructions?.startsWith("# The picture of an idea")) {
+        pictures.push(options);
+        const text = drawings.next;
+        return text
+          ? { ok: true, text }
+          : { ok: false, text: "", error: "spawn claude ENOENT" };
       }
       seen.push(options);
       const turn = turns[seen.length - 1];
@@ -83,7 +94,7 @@ export function pretendClaude(
       return { ok: true, text: turn.reply };
     },
   };
-  return { claude, seen, looks, answers, paths };
+  return { claude, seen, looks, pictures, drawings, answers, paths };
 }
 
 // Each answer in turn; a line "Step N: …" before the diary is written as

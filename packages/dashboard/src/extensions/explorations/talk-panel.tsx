@@ -29,6 +29,7 @@ import {
   PicturesToSend,
   useChatPictures,
 } from "./chat-pictures";
+import { useFirstCall } from "./first-call";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
 import { useSay } from "./use-say";
@@ -58,6 +59,7 @@ export function ChatTab({
   // The box to type in, where "Own words…" and "Change it" put the cursor.
   const box = useRef<HTMLTextAreaElement>(null);
   const call = useKoboldCall(page, attached, onSent);
+  useFirstCall(call, page.exploration.id);
   // What is typed.
   const [text, setText] = useState("");
   return (

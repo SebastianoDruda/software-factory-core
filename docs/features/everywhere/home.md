@@ -13,8 +13,9 @@ It is made of widgets, each a **block** an installed extension brings
 
 From the start Home shows, in this order: **Needs you** and **Open
 explorations** side by side, then **Factory, last 7 days** and **Last
-signals**, both full width. **New idea**, beside the title, starts an
-exploration.
+signals**, both full width. **New idea**, beside the title, opens the
+Planning page with the cursor in its box; nothing is made until something is
+sent ([the Planning page](../planning/explorations-page.md)).
 
 | Widget            | Block id    | Brought by   | From the start |
 | ----------------- | ----------- | ------------ | -------------- |

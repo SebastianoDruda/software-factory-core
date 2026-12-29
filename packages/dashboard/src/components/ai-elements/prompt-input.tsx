@@ -22,11 +22,14 @@ import { cn } from "@/lib/utils";
 export function PromptInput({
   onSend,
   className,
+  groupClassName,
   children,
   ...props
 }: Readonly<
   Omit<ComponentProps<"form">, "onSubmit"> & {
     onSend: () => void;
+    // For the box itself: what it holds may lay itself out.
+    groupClassName?: string;
     children: ReactNode;
   }
 >) {
@@ -39,7 +42,12 @@ export function PromptInput({
         onSend();
       }}
     >
-      <InputGroup className="rounded-2xl border-border bg-card shadow-[0_1px_3px_rgb(20_24_36/0.06)] transition-[border-color,box-shadow] duration-200 has-[[data-slot=input-group-control]:focus-visible]:border-[#d4d4da] has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_2px_10px_-2px_rgb(20_24_36/0.12)]">
+      <InputGroup
+        className={cn(
+          "rounded-2xl border-border bg-card shadow-[0_1px_3px_rgb(20_24_36/0.06)] transition-[border-color,box-shadow] duration-200 has-[[data-slot=input-group-control]:focus-visible]:border-[#d4d4da] has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[0_2px_10px_-2px_rgb(20_24_36/0.12)]",
+          groupClassName,
+        )}
+      >
         {children}
       </InputGroup>
     </form>

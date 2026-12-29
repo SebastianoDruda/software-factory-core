@@ -3,6 +3,7 @@
 // card on the board and shows what it shows (plan-picture.tsx). Copy for
 // GitHub sit on top; the part for Bolt is folded.
 
+import { titleShown } from "@/lib/exploration-title";
 import { Check, Copy, Pencil } from "lucide-react";
 import { Fragment, use, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,7 +62,7 @@ export function PlanView({
       <div className="min-h-0 flex-1 overflow-y-auto">
         <article className="mx-auto grid w-full max-w-[720px] content-start gap-5 px-4 py-6 sm:px-8">
           <h2 className="text-[22px] font-semibold tracking-tight">
-            {exploration.title}
+            {titleShown(exploration.title, t)}
           </h2>
           {draft === null ? (
             <PlanText page={page} onShowCard={onShowCard} onAbout={onAbout} />

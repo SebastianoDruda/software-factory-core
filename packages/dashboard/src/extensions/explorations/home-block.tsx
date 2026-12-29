@@ -1,61 +1,40 @@
 // Explorations on Home: the open ones (not handed off) as tiles with their
 // picture, the rows it adds to Needs you (a hand-off that stopped part-way,
-// a question whose tile is not shown), and the button that starts a new one.
+// a question whose tile is not shown), and the button to the box where a new
+// one starts.
 
-import { Check, Image, MessageCircle, Plus } from "lucide-react";
+import { Check, MessageCircle, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
 import { type ExplorationRow, messageOf, post } from "@/api/client";
-import { inProject } from "@/api/project";
 import { HomeBox, HomeEmpty } from "@/components/home/box";
 import { NeedsRow } from "@/components/home/needs-row";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { type HomeInput, tilesOf, type WaitingItem } from "@/lib/home-view";
-import { joinExploration } from "@/lib/join-exploration";
+import { titleShown } from "@/lib/exploration-title";
 import type { WaitingRows } from "@/lib/page-module";
 import { cn } from "@/lib/utils";
 
 import { whereItIs } from "./kinds";
 import { explorationPath } from "./paths";
+import { RowPicture } from "./row-picture";
 
-// Starts an exploration and opens Doodle's window on it.
-function useStart() {
-  const [problem, setProblem] = useState<string | null>(null);
-  const start = () => {
-    setProblem(null);
-    post<{ exploration: { id: string } }>(
-      "/api/kobble/explorations/fresh",
-      {},
-    ).then(
-      ({ exploration }) => {
-        joinExploration(exploration.id);
-      },
-      (error: unknown) => {
-        setProblem(messageOf(error));
-      },
-    );
-  };
-  return { start, problem };
-}
+// The Planning page, with the cursor in its box: nothing is made before
+// something is sent.
+const IDEA_BOX = "/planning?idea";
 
 export function NewIdea() {
   const t = useTranslation().t;
-  const { start, problem } = useStart();
   return (
-    <>
-      {problem && (
-        <span role="alert" className="text-xs text-destructive">
-          {problem}
-        </span>
-      )}
-      <Button variant="ring" onClick={start}>
+    <Button variant="ring" asChild>
+      <Link to={IDEA_BOX}>
         <Plus aria-hidden />
         {t("home.newIdea")}
-      </Button>
-    </>
+      </Link>
+    </Button>
   );
 }
 
@@ -74,13 +53,14 @@ export function ExploringWidget({ input }: Readonly<{ input: HomeInput }>) {
 
 function Tiles({ tiles }: Readonly<{ tiles: ExplorationRow[] }>) {
   const t = useTranslation().t;
-  const { start, problem } = useStart();
   if (tiles.length === 0)
     return (
-      <HomeEmpty words={problem ?? t("home.exploring.none")}>
-        <Button size="sm" variant="ring" onClick={start}>
-          <Plus aria-hidden />
-          {t("home.exploring.start")}
+      <HomeEmpty words={t("home.exploring.none")}>
+        <Button size="sm" variant="ring" asChild>
+          <Link to={IDEA_BOX}>
+            <Plus aria-hidden />
+            {t("home.exploring.start")}
+          </Link>
         </Button>
       </HomeEmpty>
     );
@@ -99,47 +79,23 @@ function Tiles({ tiles }: Readonly<{ tiles: ExplorationRow[] }>) {
 }
 
 function Tile({ row }: Readonly<{ row: ExplorationRow }>) {
+  const t = useTranslation().t;
+  const title = titleShown(row.title, t);
   return (
     <Link
       to={explorationPath(row.id)}
       className="group flex min-w-0 flex-col gap-3"
     >
-      <Picture row={row} />
+      <span className="relative block max-h-72 min-h-44 flex-1 overflow-hidden rounded-lg border border-border bg-ground transition-[border-color] group-hover:border-foreground/30">
+        <RowPicture row={row} />
+      </span>
       <span className="grid gap-1">
-        <span className="truncate text-[15px] font-semibold" title={row.title}>
-          {row.title}
+        <span className="truncate text-[15px] font-semibold" title={title}>
+          {title}
         </span>
         <State row={row} />
       </span>
     </Link>
-  );
-}
-
-// The prototype's last picture; a calm empty place without one, also when
-// the file cannot be shown.
-function Picture({ row }: Readonly<{ row: ExplorationRow }>) {
-  const t = useTranslation().t;
-  const [broken, setBroken] = useState<string | null>(null);
-  const name = row.picture?.name;
-  return (
-    <span className="relative block max-h-72 min-h-44 flex-1 overflow-hidden rounded-lg border border-border bg-ground transition-[border-color] group-hover:border-foreground/30">
-      {name && broken !== name ? (
-        <img
-          src={inProject(
-            `/api/kobble/explorations/version-picture?id=${encodeURIComponent(row.id)}&name=${name}`,
-          )}
-          alt={t("explore.livePicture")}
-          onError={() => {
-            setBroken(name);
-          }}
-          className="absolute inset-0 size-full object-cover object-left-top"
-        />
-      ) : (
-        <span className="absolute inset-0 grid place-items-center">
-          <Image aria-hidden className="size-6 text-faint" />
-        </span>
-      )}
-    </span>
   );
 }
 

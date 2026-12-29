@@ -26,6 +26,7 @@ import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
+import { isEmptyExploration } from "./beginning.ts";
 import { completed } from "./board-things.ts";
 import { type CardPicture, cardPicture } from "./card-picture.ts";
 import { planSpec } from "./card.ts";
@@ -50,6 +51,9 @@ export type ExplorationRow = Pick<
   // The live picture of its prototype (card-picture.ts), instead of the
   // board's preview; none while there is no prototype picture.
   picture: CardPicture | null;
+  // Doodle's small drawing of the idea (SVG), shown while there is no
+  // prototype picture.
+  drawing: string | null;
   // The question open in the talk; none when nothing is asked.
   line: string | null;
   // What the kobold is busy with here right now (making a prototype,
@@ -174,7 +178,12 @@ export function explorationsView(
   personas: PersonasPlug | null = null,
   handingOff: (id: string) => boolean = () => false,
 ): ExplorationsView {
-  const rows = store.all("explorations").map((exploration) => {
+  const all = store
+    .all("explorations")
+    .filter(
+      (one) => !isEmptyExploration(store, one, talk(one.id).messages.length),
+    );
+  const rows = all.map((exploration) => {
     const board = completed(exploration, store.board(exploration.id));
     return {
       id: exploration.id,
@@ -196,6 +205,10 @@ export function explorationsView(
         })),
       links: board.links.map(({ from, to }) => ({ from, to })),
       picture: cardPicture(store.root, exploration.id, board),
+      drawing:
+        exploration.status === "exploring"
+          ? store.ideaPicture(exploration.id)
+          : null,
       line:
         exploration.status === "exploring"
           ? openQuestion(talk(exploration.id))
