@@ -59,3 +59,5 @@ If the plain controls should spin too, that is a card of its own.
 - A button's spinner sits beside its icon. On small icon-only buttons it fits, but is snug.
 
 Learned: a button that sends something is tried with a slow answer and looked at right after the press (in `docs/design/patterns/waiting.md`, as the plan asked).
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
