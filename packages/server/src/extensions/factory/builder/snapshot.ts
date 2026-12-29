@@ -51,7 +51,8 @@ export class KeptDetails {
     return detail;
   }
 
-  // Only the cards still on the board are kept.
+  // Only the cards still on the board are kept; told the whole board, not
+  // the cards one reading asks for.
   keepOnly(listed: Card[]): void {
     const on = new Set(listed.map((card) => card.number));
     for (const number of this.kept.keys())
@@ -73,7 +74,6 @@ export async function snapshotOf(
   waiting: ReadonlySet<number>,
   kept: KeptDetails = new KeptDetails(),
 ): Promise<BoardCard[]> {
-  kept.keepOnly(listed);
   const read: BoardCard[] = new Array<BoardCard>(listed.length);
   let next = 0;
   const reader = async () => {

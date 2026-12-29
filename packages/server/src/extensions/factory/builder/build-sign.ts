@@ -22,7 +22,6 @@ import {
   waitingPause,
 } from "./decide.ts";
 import { heldNow } from "./holds.ts";
-import type { Card } from "../../../cards/cards.ts";
 import { type Note, OWNING_NOTES, readNote } from "./protocol.ts";
 
 // What this factory's own job on the card is doing now.
@@ -176,15 +175,6 @@ export class BuildSigns {
   private startedOn(number: number, me: string | undefined): StartedOn | null {
     const card = this.seen.get(number);
     return card ? lastStartOf(card, me) : null;
-  }
-
-  // Both lanes are off, so the board is not worked: the cards in In
-  // progress are still read, to show what is built on other computers.
-  async watch(
-    listed: Card[],
-    read: (cards: Card[]) => Promise<BoardCard[]>,
-  ): Promise<void> {
-    this.note(await read(listed.filter((card) => card.stage === "doing")));
   }
 
   // What each card shows, by number: its sign, and where it was last started.
