@@ -23,11 +23,12 @@
 
 - **A new tool needs words for its step.** The chat shows each tool Doodle
   uses as a line named by the tool (`steps.json`, in every language); a tool
-  with no entry shows as "Used a tool". The 13 new tools shipped without
-  some of them until the review found it. Keep: when a tool is added or
-  renamed, add its step words in the same commit, and keep the old names so
-  chats kept from before still read well. The step words have a file of their
-  own, as the area's file was at its size limit.
+  with no entry is not shown at all. New tools shipped without words twice.
+  Keep: a test lists the tools Doodle really has
+  (`doodle-step-words.test.ts`) and fails on one without words, in the chat
+  or in the line shown while Doodle works (`doing.ts`). Keep the old names,
+  so chats kept from before still read well. The step words have a file of
+  their own, as the area's file was at its size limit.
 
 - **Moving to fewer tools is moving every test that named the old ones.**
   Tests call tools by name through the pretend Claude, and a call to a tool

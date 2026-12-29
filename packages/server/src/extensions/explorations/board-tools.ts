@@ -65,7 +65,7 @@ export function addThingTools(
   if (has("arrange")) addArrangeTool(server, on);
 }
 
-function serverFor(on: BoardTools): McpServer {
+export function serverFor(on: BoardTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
   addThingTools(server, on, ["card", "arrange"]);
   server.registerTool(

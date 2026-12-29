@@ -1,6 +1,7 @@
 // The icon for a kind of step a kobold takes (said.tsx), by its tool.
 
 import {
+  AppWindow,
   BookOpen,
   Check,
   ClipboardList,
@@ -8,10 +9,12 @@ import {
   GitBranch,
   Group,
   Hammer,
+  Lightbulb,
   ListChecks,
   type LucideIcon,
   PenLine,
   Pencil,
+  Send,
   SquareKanban,
   SquareTerminal,
   StickyNote,
@@ -37,6 +40,10 @@ const ICONS: Record<string, LucideIcon> = {
   drop: Trash2,
   arrange: GitBranch,
   plan: ClipboardList,
+  write_plan: ClipboardList,
+  run_app: AppWindow,
+  park: Lightbulb,
+  send: Send,
   card: StickyNote,
   add_note: StickyNote,
   add_diagram: Workflow,
