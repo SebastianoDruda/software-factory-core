@@ -3,6 +3,8 @@
 // looked at before a card is taken and before each step, and again when a
 // step fails, since the program may have stopped working while it ran. Every
 // card waits, with its work kept, and carries on by itself once both run.
+// The same places make every card wait while the project is on a newer
+// Kobble than the one running (older-kobble.ts).
 
 import { homedir } from "node:os";
 
@@ -12,8 +14,10 @@ import {
   commandProblem,
 } from "@software-factory/core";
 
+import { baseBranchFor } from "../../../base-branch.ts";
 import { errorLineIn } from "../../../prototypes/start-errors.ts";
 import { saidAlready } from "./disk-pause.ts";
+import { waitForNewerKobble } from "./older-kobble.ts";
 import { readNote } from "./protocol.ts";
 import { clockOf, Paused } from "./usage-limit.ts";
 import type { RunStep, Outcome } from "./walk.ts";
@@ -94,21 +98,43 @@ export function toolsPause(
 
 type Looking = {
   claude: Claude;
+  // The project's folder and its base branch, where its version is read;
+  // none: it is not.
+  project?: string;
+  codeHost: { baseBranch: () => Promise<string> };
   now: () => Date;
   thread: readonly { body: string }[];
 };
 
 export function lookingAt(
-  { claude }: { claude: Claude },
+  { claude, project, codeHost }: Omit<Looking, "now" | "thread">,
   { thread }: { thread: Looking["thread"] },
   now: () => Date,
 ): Looking {
-  return { claude, now, thread };
+  return {
+    claude,
+    ...(project ? { project } : {}),
+    codeHost,
+    now,
+    thread,
+  };
 }
 
 export async function waitForTools(looking: Looking): Promise<void> {
   const missing = await toolsMissing(looking.claude);
   if (missing) throw toolsPause(missing, looking.now(), looking.thread);
+  await waitForKobble(looking);
+}
+
+export async function waitForKobble({
+  project,
+  codeHost,
+  now,
+  thread,
+}: Looking): Promise<void> {
+  if (!project) return;
+  const base = await baseBranchFor(project, codeHost);
+  await waitForNewerKobble(project, base, now(), thread);
 }
 
 // A step run only while the programs run; a step that failed because one

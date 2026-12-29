@@ -59,6 +59,10 @@ export function cardLog(project: string | undefined, card: number) {
     paused: (why: string, step?: string) => {
       say("card.paused", why, step);
     },
+    // It waits until Kobble is updated (older-kobble.ts).
+    behind: (why: string) => {
+      say("card.kobble-older", why);
+    },
     // Picked up again, when a run before left something to go on from.
     resumedAt: (step: string | null, passed: readonly string[]) => {
       if (!step && passed.length === 0) return;

@@ -4,6 +4,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 
 import type { Merging } from "../../../api-merging.ts";
 import { logPhase } from "./merge-log.ts";
+import type { PauseReason } from "./protocol.ts";
 import type {
   Current,
   MergeJob,
@@ -58,18 +59,20 @@ export function backInLine(job: MergeJob, mends: number): MergeJob {
 }
 
 // What the card of a job that does not run shows. A red one waits for a place
-// of Bolt's, or for Claude's limit; `download`: the line waits to try one
+// of Bolt's, or for Claude's limit; `why`: what the line waits for, for a download
+// or a newer Kobble to be said
 // again.
 export function waiting(
   job: MergeJob,
   after: number | null,
-  download: boolean,
+  why: PauseReason | null,
 ): Merging {
   const resolve = !job.merge;
   if (job.red) return { phase: "fixing", queued: true, resolve };
   return {
     phase: "waiting",
-    ...(download && !after ? { download: true } : {}),
+    ...(why === "download" && !after ? { download: true } : {}),
+    ...(why === "kobble-older" && !after ? { behind: true } : {}),
     resolve,
     ...(job.redWith ? { redWith: job.redWith } : {}),
     ...(after ? { after } : {}),
