@@ -4,6 +4,8 @@
 
 **Type:** Reference · Answers: how does a build session look at Kobble's own page in its copy, and which traps did that show?
 
+The demo project (`<copy>-demo-server`) has [its own page](trying-kobble-on-the-demo.md).
+
 - **The copy's server serves the built page.** Kobble's
   server (`packages/server/product.json`, port 4300, started by
   `scripts/kobble-demo-server.mjs` on a fresh copy of `examples/acme`) builds
@@ -19,9 +21,6 @@
   by the saved process id at the end worked. Keep: look at the screen when
   the factory named no address, and stop only what you started
   ([card 467](../../../runs/issue-467-doodle-builds-the-prototype.md)).
-- **The demo project has no app**, so a prototype made there ends with
-  "could not get your app to start". That is the demo, not a defect; a
-  running prototype under the situation switch needs a real project.
 - **A piece that needs a running prototype can be looked at on its own.**
   Bigger needs an exploration with a live prototype, which the demo has none
   of. A throwaway second entry page (`harness.html` with a small `harness.tsx`

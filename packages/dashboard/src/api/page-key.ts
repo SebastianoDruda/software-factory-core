@@ -1,15 +1,17 @@
 // The key this browser presses the page's buttons with (the server's
 // app/page-door.ts). The owner's own browser on this computer gets it by
-// itself; one Kobble does not know is let in once: Kobble opens it at an
-// address with a ticket after the #, the page trades that for the key. It is
-// kept here. Without the key everything can be read and nothing pressed;
-// the page then says so, with a button that lets this browser in
-// (app/connect-notice.tsx).
+// itself; one Kobble does not know is let in once: the owner opens the link
+// of `software-factory kobble page`, whose ticket after the # the page trades
+// for the key. It is kept here. A press that is refused for the key asks to be
+// let in again and is sent once more, so nobody is told about browsers unless
+// this one really is not let in.
 
 export const PAGE_HEADER = "x-software-factory";
 
 const KEPT = "kobble-page-key";
 const TICKET = "#let-in=";
+// What the server says when it refuses for the key (its app/presser.ts).
+const REFUSED = "page-key";
 
 type Browser = {
   storage: Pick<Storage, "getItem" | "setItem">;
@@ -79,13 +81,19 @@ async function said<T>(
 
 async function letIn(browser: Browser, ticket?: string): Promise<void> {
   const answer = await said<{ key?: string }>(browser, "let-in", { ticket });
-  if (answer?.key) browser.storage.setItem(KEPT, answer.key);
+  if (!answer?.key) return;
+  try {
+    browser.storage.setItem(KEPT, answer.key);
+  } catch {
+    // Set to keep nothing: it is then not let in, as `pressing` says next.
+  }
 }
 
 // Asks whether this browser may press, after using the ticket it was opened
 // with. The owner's own browser on this computer, and their phone or iPad (let
-// in by the network's key already), then get the key by themselves.
-export async function knock(browser = thisBrowser()): Promise<void> {
+// in by the network's key already), then get the key by themselves. Null when
+// Kobble did not answer: what was known stays.
+export async function knock(browser = thisBrowser()): Promise<boolean | null> {
   const { hash, pathname, search } = browser.location;
   if (hash.startsWith(TICKET)) {
     browser.replace(`${pathname}${search}`);
@@ -98,20 +106,78 @@ export async function knock(browser = thisBrowser()): Promise<void> {
     await letIn(browser);
     answer = await ask();
   }
-  nowMay(answer);
+  if (answer !== null) nowMay(answer);
+  return answer;
 }
 
-// Kobble opens the owner's browser, which is then let in; whether it could.
-export async function connectBrowser(
-  browser = thisBrowser(),
-): Promise<boolean> {
-  const answer = await said<{ opened: boolean }>(browser, "open", {});
-  return answer?.opened ?? false;
-}
-
-// Another tab of this browser was let in: so is this one.
-export function followOtherTabs(events: Window = window): void {
-  events.addEventListener("storage", (event) => {
-    if (event.key === KEPT) void knock();
+// One asking at a time: what is refused at the same moment shares it.
+let asking: Promise<boolean | null> | null = null;
+export function askAgain(browser?: Browser): Promise<boolean | null> {
+  asking ??= knock(browser).finally(() => {
+    asking = null;
   });
+  return asking;
+}
+
+// Whether the answer refuses for the key; any other refusal is left as it is.
+export async function refusedForKey(response: Response): Promise<boolean> {
+  if (response.status !== 403) return false;
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => null)) as { code?: unknown } | null;
+  return body?.code === REFUSED;
+}
+
+// A request only a browser that is let in may make. Refused for the key, the
+// page asks to be let in and sends it once more, never more: a refused press
+// has done nothing.
+export async function pressed(
+  send: () => Promise<Response>,
+  browser?: Browser,
+): Promise<Response> {
+  const response = await send();
+  if (!(await refusedForKey(response))) return response;
+  return (await askAgain(browser)) === true ? send() : response;
+}
+
+// The page asks again by itself: another tab of this browser was let in, this
+// one is looked at again, or a link was pasted into its address.
+export function followBrowser(
+  view: Window = window,
+  ask: () => void = () => void askAgain(),
+): void {
+  view.addEventListener("storage", (event) => {
+    if (event.key === KEPT) ask();
+  });
+  view.addEventListener("focus", () => {
+    ask();
+  });
+  view.document.addEventListener("visibilitychange", () => {
+    if (view.document.visibilityState === "visible") ask();
+  });
+  view.addEventListener("hashchange", () => {
+    if (view.location.hash.startsWith(TICKET)) ask();
+  });
+}
+
+// Somebody was told this browser can't press. Once it is let in, that line has
+// to go: the page loads again, unless something typed would be lost (then the
+// next press, which works, takes it away).
+let toldCannot = false;
+export const saidCannot = (): void => {
+  toldCannot = true;
+};
+export function clearsTheLine(
+  page: Pick<Document, "querySelectorAll">,
+  reload: () => void,
+): void {
+  if (!toldCannot) return;
+  toldCannot = false;
+  const typed = [
+    ...page.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      'textarea, input:not([type]), input[type="text"]',
+    ),
+  ].some((field) => field.value.trim() !== "");
+  if (!typed) reload();
 }

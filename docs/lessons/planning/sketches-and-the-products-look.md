@@ -21,7 +21,8 @@
   sketch" for a drawing the board refused, because the step is written when
   the tool is called. Keep: a tool's error answer is a line of its own
   (`TOOL_FAILED`), and the step before it is kept as failed
-  ("Couldn't draw the sketch"); only the draw tool is shown so far
+  ("Couldn't draw the sketch"), or taken out (`REFUSED` in `kept-steps.ts`).
+  A refused repeat has no line of its own, so it takes nothing back
   ([card 514](../../../runs/issue-514-sketches-with-quoted-fonts.md)).
 - **A sketch's frame never scrolls, and its card grows first.** The frame's
   page hides overflow. `HtmlDrawing` measures what the sketch needs at the

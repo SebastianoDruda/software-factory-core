@@ -160,3 +160,21 @@ test("what they'll get is not said a second time above its box", () => {
   const text = `<!-- step: settled | Only the packing room -->\n\n${lines.join("\n")}`;
   assert.doesNotMatch(withoutQuestion(text, lines.join("\n")), /One button/);
 });
+
+test("a step with no words is not drawn or counted", () => {
+  const text = [
+    "<!-- step: look -->",
+    "<!-- step: a_new_tool | Something -->",
+    "<!-- step: count -->",
+    "<!-- step: send -->",
+  ].join("\n\n");
+  assert.deepEqual(piecesOf(text), [
+    {
+      steps: [
+        { name: "look", about: "" },
+        { name: "send", about: "" },
+      ],
+    },
+  ]);
+  assert.deepEqual(piecesOf("<!-- step: a_new_tool -->"), []);
+});

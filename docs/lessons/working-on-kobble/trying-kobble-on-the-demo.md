@@ -1,15 +1,12 @@
-# Lessons on the demo project
+# Lessons: trying Kobble on the demo project
 
 [Knowledge base](../../index.md) · [Lessons](../index.md)
 
-**Type:** Reference · Answers: how is the demo project of a copy made, and which traps did that show?
+**Type:** Reference · Answers: what can the demo project of a copy do, and how is it made and started by hand?
 
-- **Deleting a used demo takes long, so no start waits for it.** A second
-  start deleted the demo's card copies, installed packages and all, before it
-  did anything else, and on one Linux computer never finished. Keep: move old
-  folders aside and delete them after the server started. After making the demo
-  by hand, `…-old-<time>` folders stay until a start command runs
-  ([card 1192](../../../factory/runs/issue-1192.md)).
+- **The demo project has no app**, so a prototype made there ends with
+  "could not get your app to start". That is the demo, not a defect; a
+  running prototype under the situation switch needs a real project.
 - **The demo project can be made and started by hand on a port of your own.**
   `node --experimental-strip-types scripts/make-environment.ts ../<copy>-demo-server`
   makes it once; edit a board in it, then start the server on the folder with
@@ -26,3 +23,15 @@
   A card made with `card new` is not on the page until "Read it again" (it
   has no event); the builder's own moves are. The browser keeps the window
   size an earlier command set, so resize it before a screenshot.
+- **In the demo, `npx software-factory` is the copy's own code.**
+  `scripts/make-environment.ts` links the command into the demo project's
+  `node_modules/.bin`, and into the folders of its card and prototype copies,
+  so a kobold there gets the commands the copy has. Elsewhere in this
+  repository it stays the last release, and the copy's code is
+  `software-factory-source`.
+- **Deleting a used demo takes long, so no start waits for it.** A second
+  start deleted the demo's card copies, installed packages and all, before it
+  did anything else, and on one Linux computer never finished. Keep: move old
+  folders aside and delete them after the server started. After making the demo
+  by hand, `…-old-<time>` folders stay until a start command runs
+  ([card 1192](../../../factory/runs/issue-1192.md)).

@@ -243,7 +243,16 @@
     "browser": "Looking at it in the browser",
     "git": "Saving its work",
     "plan": "Planning its next steps",
-    "run": "Working on it"
+    "run": "Working on it",
+    "look-board": "Looking at the board",
+    "write-plan": "Writing on the plan",
+    "run-app": "Working on the running app",
+    "park": "Keeping an idea as a signal",
+    "send": "Handing it off",
+    "team-cards": "Looking at the team's cards",
+    "expert": "Asking the Expert",
+    "ask": "Writing you a question",
+    "drop": "Dropping the exploration"
   },
   "card": {
     "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",

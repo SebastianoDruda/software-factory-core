@@ -4,69 +4,207 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 
 import {
+  askedAgain,
+  type Computer,
   holderIn,
+  installed,
   isOwn,
   isOwnBrowser,
   sameView,
 } from "../src/app/own-browser.ts";
+import { holderInNetstat, programsIn } from "../src/app/own-browser-windows.ts";
 
 // The owner's own browser presses without being let in; what an agent runs
 // does not, whatever it says of itself.
 
-const mac = process.platform === "darwin";
-const CHROME = mac
-  ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-  : "/opt/google/chrome/chrome";
 const KOBBLE = 50;
+const HOME = "/Users/sam";
+const LOCAL = "C:\\Users\\sam\\AppData\\Local";
+const PROGRAMS = "C:\\Program Files";
+
+const computer = (
+  platform: string,
+  webApps: string[] | null = null,
+): Computer => ({
+  platform,
+  home: HOME,
+  webApps,
+  programFiles: [PROGRAMS, `${PROGRAMS} (x86)`],
+  localAppData: LOCAL,
+});
+
+const macApp = (name: string, folder = "/Applications") =>
+  `${folder}/${name}.app/Contents/MacOS/${name}`;
+const NAMES = ["Google Chrome", "Microsoft Edge", "Firefox", "Brave Browser"];
+
+const USUAL = {
+  darwin: NAMES.map((name) => macApp(name)),
+  linux: [
+    "/opt/google/chrome/chrome",
+    "/opt/microsoft/msedge/msedge",
+    "/usr/lib64/firefox/firefox",
+    "/opt/brave.com/brave/brave",
+  ],
+  win32: [
+    `${PROGRAMS}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${PROGRAMS} (x86)\\Microsoft\\Edge\\Application\\msedge.exe`,
+    `${PROGRAMS}\\Mozilla Firefox\\firefox.exe`,
+    `${PROGRAMS}\\BraveSoftware\\Brave-Browser\\Application\\brave.exe`,
+  ],
+};
+
+test("Edge, Chrome, Firefox and Brave count where each system installs them", () => {
+  for (const [platform, paths] of Object.entries(USUAL))
+    for (const path of paths) {
+      // With the system's own list of browsers, and without one.
+      const listed = paths.map((one) => one.split("/Contents/")[0] ?? "");
+      for (const webApps of [null, listed])
+        assert.deepEqual(
+          installed(path, computer(platform, webApps)),
+          { check: null },
+          path,
+        );
+    }
+});
+
+test("on a Mac the system says which apps are browsers", () => {
+  const known = computer("darwin", ["/Applications/Fresh.app"]);
+  assert.ok(installed(macApp("Fresh"), known));
+  assert.equal(installed(macApp("Firefox"), known), null);
+  // The browser agents test with is on the system's list too.
+  const cache = `${HOME}/Library/Caches/ms-playwright/chromium-1/chrome-mac`;
+  const test = computer("darwin", [`${cache}/Chromium.app`]);
+  assert.equal(installed(macApp("Chromium", cache), test), null);
+});
+
+test("in the owner's own Applications folder the maker's signature counts too", () => {
+  const app = `${HOME}/Applications/Firefox.app`;
+  const path = macApp("Firefox", `${HOME}/Applications`);
+  assert.deepEqual(installed(path, computer("darwin")), { check: app });
+});
+
+test("Safari and the browser inside another app ask through the system", () => {
+  const webkit =
+    "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking";
+  assert.ok(installed(webkit, computer("darwin", [])));
+});
+
+test("on Windows a browser in the user's own folder needs a signature", () => {
+  for (const path of [
+    `${LOCAL}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${LOCAL}\\BraveSoftware\\Brave-Browser\\Application\\brave.exe`,
+    `${LOCAL}\\Mozilla Firefox\\firefox.exe`,
+  ])
+    assert.deepEqual(installed(path, computer("win32")), { check: path });
+});
+
+test("any other program is not, also with a browser's name", () => {
+  const others = {
+    darwin: [
+      "/usr/bin/curl",
+      "/opt/homebrew/bin/node",
+      `${HOME}/copy/Firefox.app/Contents/MacOS/firefox`,
+      `/System/Volumes/Data${HOME}/copy/Firefox.app/Contents/MacOS/firefox`,
+      `/Applications/../${HOME}/Firefox.app/Contents/MacOS/firefox`,
+      "/Applications/Other.app/Contents/MacOS/chrome",
+      "",
+    ],
+    linux: [
+      "/usr/bin/curl",
+      "/home/sam/copy/chrome",
+      "/home/sam/.cache/ms-playwright/chromium-1/chrome-linux/chrome",
+      "/snap/firefox/1/usr/lib/firefox/firefox",
+      "",
+    ],
+    win32: [
+      "C:\\Windows\\System32\\curl.exe",
+      `${PROGRAMS}\\nodejs\\node.exe`,
+      `${LOCAL}\\ms-playwright\\chromium-1\\chrome-win\\chrome.exe`,
+      `${LOCAL}\\Temp\\chrome.exe`,
+      "D:\\Program Files\\Mozilla Firefox\\firefox.exe",
+      "",
+    ],
+  };
+  for (const [platform, paths] of Object.entries(others))
+    for (const path of paths)
+      assert.equal(installed(path, computer(platform)), null, path);
+});
+
+const CHROME = "/opt/google/chrome/chrome";
+const LINUX = computer("linux");
 
 // The browser, its network helper (30), and Kobble with an agent (60).
-const running = (browser: string, parent = 1) => [
-  { pid: 1, parent: 0, command: "/sbin/launchd" },
+const running = (browser: string, parent = 1, helper = "--type=utility") => [
+  { pid: 1, parent: 0, command: "/sbin/init" },
   { pid: 20, parent, command: browser },
-  { pid: 30, parent: 20, command: `${CHROME} --type=utility` },
+  { pid: 30, parent: 20, command: `${CHROME} ${helper}` },
   { pid: KOBBLE, parent: 1, command: "node software-factory" },
   { pid: 60, parent: KOBBLE, command: "claude -p" },
 ];
 
 test("an installed browser the owner opened is their own", () => {
-  assert.equal(isOwn(30, CHROME, running(CHROME), KOBBLE), true);
+  assert.ok(isOwn(30, CHROME, running(CHROME), KOBBLE, LINUX));
   const profile = `${CHROME} --profile-directory=Work`;
-  assert.equal(isOwn(30, CHROME, running(profile), KOBBLE), true);
+  assert.ok(isOwn(30, CHROME, running(profile), KOBBLE, LINUX));
+  // One that ended meanwhile is not known.
+  assert.equal(isOwn(99, CHROME, running(CHROME), KOBBLE, LINUX), null);
 });
 
 test("a browser an agent started, or one that is steered, is not", () => {
-  assert.equal(isOwn(30, CHROME, running(CHROME, 60), KOBBLE), false);
+  assert.equal(isOwn(30, CHROME, running(CHROME, 60), KOBBLE, LINUX), null);
   for (const flag of [
     "--headless=new",
     "--remote-debugging-port=9222",
     "--user-data-dir=/home/me/x",
+    '"--headless"',
   ])
-    assert.equal(
-      isOwn(30, CHROME, running(`${CHROME} ${flag}`), KOBBLE),
-      false,
-      flag,
+    for (const [path, on] of [
+      [CHROME, LINUX],
+      [USUAL.win32[0] ?? "", computer("win32")],
+    ] as const)
+      assert.equal(
+        isOwn(30, path, running(`${CHROME} ${flag}`), KOBBLE, on),
+        null,
+        flag,
+      );
+});
+
+test("on Windows a browser's own helper is told its profile anyway", () => {
+  const helper = '--type=utility --user-data-dir="C:\\Users\\sam\\x"';
+  const all = running("chrome.exe", 1, helper);
+  const path = USUAL.win32[0] ?? "";
+  assert.ok(isOwn(30, path, all, KOBBLE, computer("win32")));
+});
+
+test("Windows says which program holds a connection, in any language", () => {
+  const said = [
+    "  TCP    127.0.0.1:4330     127.0.0.1:56731    HERGESTELLT     50",
+    "  TCP    127.0.0.1:56731    127.0.0.1:4330     HERGESTELLT     30",
+    "  TCP    [::1]:56732        [::1]:4330         ESTABLISHED     31",
+  ].join("\r\n");
+  assert.equal(holderInNetstat(said, 56_731), 30);
+  assert.equal(holderInNetstat(said, 56_732), 31);
+  assert.equal(holderInNetstat(said, 1), null);
+  const one =
+    '{"ProcessId":30,"ParentProcessId":4,"ExecutablePath":null,"CommandLine":null}';
+  assert.deepEqual(programsIn(one), [
+    { pid: 30, parent: 4, command: "", file: "" },
+  ]);
+  assert.deepEqual(programsIn("Access denied"), []);
+});
+
+test("a look that could not tell is tried again, a yes or a no is not", async () => {
+  const looks = async (...answers: (boolean | null)[]) => {
+    let asked = 0;
+    const said = await askedAgain(
+      () => Promise.resolve(answers[asked++] ?? null),
+      { pause: 0 },
     );
-});
-
-test("any other program is not, also with a browser's name", () => {
-  for (const path of [
-    "/usr/bin/curl",
-    "/opt/homebrew/bin/node",
-    "/home/me/copy/chrome",
-    "/Users/me/Library/Caches/ms-playwright/chromium/chrome",
-    "/Applications/Other.app/Contents/MacOS/chrome",
-    "",
-  ])
-    assert.equal(isOwn(30, path, running(CHROME), KOBBLE), false, path);
-  // One that ended meanwhile is not known.
-  assert.equal(isOwn(99, CHROME, running(CHROME), KOBBLE), false);
-});
-
-test("the browser in another app on a Mac is one too", { skip: !mac }, () => {
-  const webkit =
-    "/System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking";
-  const all = [{ pid: 9, parent: 1, command: webkit }];
-  assert.equal(isOwn(9, webkit, all, KOBBLE), true);
+    return { said, asked };
+  };
+  assert.deepEqual(await looks(null, true), { said: true, asked: 2 });
+  assert.deepEqual(await looks(false, true), { said: false, asked: 1 });
+  assert.deepEqual(await looks(), { said: false, asked: 3 });
 });
 
 test("the end that connects is asked about, not Kobble's own", () => {
