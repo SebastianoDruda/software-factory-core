@@ -1,6 +1,7 @@
 // What a failed check of a built version names, so that the failure on a
 // card can be compared with the one without the card's change: the problem
-// lines it lists (`- where: what`), else its error line. Folders, ports,
+// lines it lists (`- where: what`) and its error line, else its first line
+// that says something failed. Folders, ports,
 // times and the build's file names are left out, as they differ from run to
 // run.
 
@@ -20,12 +21,21 @@ const ERROR = /^\s*(?:Uncaught )?[\w.]*Error\b[^:]*:|^\s*error\b/i;
 
 export function problemsOf(output: string): Problem[] {
   const lines = output.split("\n").map((line) => line.trimEnd());
-  const listed = lines.filter((line) => LISTED.test(line));
-  const error =
-    lines.find((line) => ERROR.test(line)) ??
-    lines.find((line) => FAILING.test(line));
-  const failed = error ? [error.trim()] : [];
-  const said = listed.length > 0 ? listed : failed;
+  // The check's own list is the last one: a build's warnings come before it,
+  // under a heading of their own.
+  const heading = lines.findLastIndex(
+    (line, at) =>
+      line.endsWith(":") &&
+      !LISTED.test(line) &&
+      LISTED.test(lines[at + 1] ?? ""),
+  );
+  const listed = lines.slice(heading + 1).filter((line) => LISTED.test(line));
+  // An error beside the list counts too: the check may have crashed after
+  // saying something that reads like a list.
+  const error = lines.find((line) => ERROR.test(line))?.trim();
+  const said = error ? [...listed, error] : listed;
+  const failing = lines.find((line) => FAILING.test(line))?.trim();
+  if (said.length === 0 && failing) said.push(failing);
   const problems = new Map(said.map((line) => [steady(line), line]));
   return [...problems].map(([same, line]) => ({ line, same }));
 }

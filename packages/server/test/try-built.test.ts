@@ -229,6 +229,13 @@ test("folders, ports and times do not tell two failures apart", () => {
     problemsOf("at x\nError: The server did not answer.\n").map((p) => p.same),
     ["Error: The server did not answer."],
   );
+  // A build's warnings are a list of their own, not what the check found.
+  assert.deepEqual(
+    problemsOf(
+      "(!) Some chunks are large. Consider:\n- Use chunks: see the guide\nThe built page does not work:\n- the page /settings: shows nothing\n",
+    ).map((p) => p.same),
+    ["- the page /settings: shows nothing"],
+  );
 });
 
 test("the built version's settings are only there when it is tried", () => {
