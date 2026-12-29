@@ -9,8 +9,10 @@ import { test } from "node:test";
 import { signalsOffer } from "../src/extensions/signals/offer.ts";
 import { planTicket } from "../src/extensions/signals/plan-run.ts";
 import { listTickets, read } from "../src/extensions/signals/sieve-read.ts";
+import { Round } from "../src/extensions/signals/sieve-round.ts";
 import { putAway, writeTicket } from "../src/extensions/signals/sieve-write.ts";
 import { waitingCount } from "../src/extensions/signals/sorter-helpers.ts";
+import { type Call, sieving } from "./pretend-sieve.ts";
 import { setup } from "./sieve-fixture.ts";
 
 const TICKET = {
@@ -120,4 +122,69 @@ test("a new report on a ticket is counted there and does not wait", () => {
   assert.equal(signals.waiting(), before);
   assert.deepEqual(signals.tickets()[0]?.signals, ["S-0002", added.id]);
   assert.equal(signals.addToTicket("G-9", report), null);
+});
+
+// A text Sieve failed on before, and a round over it.
+function failedText(calls: Call[] | null) {
+  const { deps, store } = setup();
+  store.put("interviews", {
+    id: "I-0001",
+    at: "2026-12-01T09:00:00.000Z",
+    title: "Chat at the counter",
+    text: "The order history only shows last month.",
+    medium: "text",
+    file: null,
+    state: "failed",
+    problem: "Sieve could not go through them.",
+    signals: [],
+  });
+  return { deps, store, ...sieving([calls]), round: new Round(store) };
+}
+
+const TAKE: Call = [
+  "take_out_a_signal",
+  {
+    interview: "I-0001",
+    quote: "only shows last month",
+    meant: "The order history is cut short.",
+    type: "bug",
+  },
+];
+
+const stillFailed = {
+  state: "failed",
+  problem: "Sieve could not go through them.",
+};
+
+test("a later round lists a failed text for Sieve, and reads it", async () => {
+  const { deps, store, claude, answers, round } = failedText([
+    ["list_signals", {}],
+    TAKE,
+  ]);
+  await round.run(claude, deps);
+  assert.match(answers[0]?.[0] ?? "", /I-0001: Chat at the counter/);
+  const text = store.get("interviews", "I-0001");
+  assert.partialDeepStrictEqual(text, { state: "read", problem: null });
+  assert.equal(text?.signals.length, 1);
+});
+
+test("a round that fails leaves the failed text as it was", async () => {
+  const { deps, store, claude, round } = failedText(null);
+  await assert.rejects(round.run(claude, deps), /could not go through/);
+  assert.partialDeepStrictEqual(store.get("interviews", "I-0001"), stillFailed);
+});
+
+test("a stopped round leaves the failed text as it was", async () => {
+  const { deps, store, claude, round } = failedText([]);
+  await round.run(
+    {
+      run: async (asked) => {
+        const result = await claude.run(asked);
+        round.halt(claude);
+        return result;
+      },
+    },
+    deps,
+  );
+  assert.partialDeepStrictEqual(store.get("interviews", "I-0001"), stillFailed);
 });

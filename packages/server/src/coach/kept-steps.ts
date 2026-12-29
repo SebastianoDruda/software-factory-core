@@ -17,9 +17,9 @@ export const SHOWN = /^(Reading|Searching|Looking)/;
 const EDITING = /^(?:Editing|Writing) (.*)$/;
 const RUNNING =
   /^(?:Running|Checking the|Installing packages|Building|Working with git)/;
-// The last step, when it is one a refusal takes out again.
+// A step a refusal takes out again: it only says something happened.
 const REFUSED =
-  /(?:\n\n)?<!-- step: (?:ask|drop|write_plan|run_app|park|send)(?: \| (?:(?!-->).)*?)? -->$/;
+  /^<!-- step: (?:ask|drop|write_plan|run_app|park|send|card|arrange|call_expert)(?: \| (?:(?!-->).)*?)? -->$/;
 // A step, and what it was about when it says ("draw" about "Thank-you page").
 export const STEP_MARK = /<!-- step: ([a-z_]+)(?: \| ((?:(?!-->).)*?))? -->/;
 
@@ -94,10 +94,13 @@ function joined(...parts: string[]): string {
   return parts.filter(Boolean).join("\n\n");
 }
 
+// Words, or a step's mark with the ids of the calls it stands for.
+type Part = { text: string; calls: string[] };
+
 export class KeptSteps {
   // The turn's words and steps up to its last step; all Claude Code had
   // shown of its words at that step; and all it shows now.
-  private said = "";
+  private parts: Part[] = [];
   private seen = "";
   private live = "";
   // Whether the newest thing reported got a line of its own: only that one
@@ -111,7 +114,7 @@ export class KeptSteps {
   }
 
   start(): void {
-    this.said = "";
+    this.parts = [];
     this.seen = "";
     this.live = "";
     this.added = false;
@@ -120,23 +123,30 @@ export class KeptSteps {
   // Claude Code shows its words so far: the words and steps to show.
   wrote(reply: string): string {
     this.live = reply;
-    return joined(this.said, this.after());
+    return this.shown();
   }
 
-  // Claude Code reported what it does: the words and steps to show when
-  // that was a step, null when it was not (or the same step again).
-  took(line: string): string | null {
-    if (line.startsWith(TOOL_FAILED)) return this.failed();
+  // Claude Code reported what it does, with the call's id when it gave one:
+  // the words and steps to show when that changed them, null when it did not
+  // (not a step, or the same step again).
+  took(line: string, call?: string): string | null {
+    if (line.startsWith(TOOL_FAILED)) return this.failed(call);
     this.added = false;
     const found = stepOf(line, this.live);
     if (!found) return null;
-    const step = this.named(found);
+    const step = mark(this.named(found));
     const words = this.after();
     this.seen = this.live;
-    if (!words && this.said.endsWith(mark(step))) return null;
-    this.said = joined(this.said, words, mark(step));
+    const calls = call ? [call] : [];
+    const last = this.parts.at(-1);
+    if (!words && last?.text === step) {
+      last.calls.push(...calls);
+      return null;
+    }
+    if (words) this.parts.push({ text: words, calls: [] });
+    this.parts.push({ text: step, calls });
     this.added = true;
-    return this.said;
+    return this.said();
   }
 
   private named(step: string): string {
@@ -146,28 +156,44 @@ export class KeptSteps {
 
   // A tool answered with an error. A drawing is kept as one that failed
   // ("Couldn't draw"), not as drawn. A step that only says something
-  // happened (a question, a drop, the plan, the app, a kept idea, a
-  // hand-off) is not kept at all when the tool refused; the words that
-  // follow stay. A refused repeat of the step before got no line of its
-  // own, so the earlier one, which worked, stays.
-  private failed(): string | null {
-    if (!this.added) return null;
+  // happened (a question, a card, the plan, a hand-off, …) is not kept at all
+  // when the tool refused; the words around it stay. A step that also stands
+  // for a repeat which was not refused stays.
+  private failed(call: string | undefined): string | null {
+    const at = this.refusedAt(call);
     this.added = false;
-    const refused = REFUSED.exec(this.said);
-    if (refused) {
-      this.said = this.said.slice(0, refused.index);
-      return joined(this.said, this.after());
+    const part = this.parts[at];
+    if (!part) return null;
+    part.calls = part.calls.filter((one) => one !== call);
+    if (part.calls.length > 0) return null;
+    if (REFUSED.test(part.text)) {
+      this.parts.splice(at, 1);
+      return this.shown();
     }
-    const drawn = /<!-- step: draw( \| (?:(?!-->).)*?)? -->$/.exec(this.said);
-    if (!drawn) return null;
-    this.said = `${this.said.slice(0, drawn.index)}<!-- step: draw_failed${drawn[1] ?? ""} -->`;
-    return joined(this.said, this.after());
+    if (!/^<!-- step: draw[ |]/.test(part.text)) return null;
+    part.text = part.text.replace("step: draw", "step: draw_failed");
+    return this.shown();
+  }
+
+  // Which part the refused call made: found by its id. Without one it is the
+  // newest step, and only when that call got a line of its own.
+  private refusedAt(call: string | undefined): number {
+    if (call) return this.parts.findIndex((one) => one.calls.includes(call));
+    return this.added ? this.parts.length - 1 : -1;
   }
 
   // The turn's answer: with steps, what was shown (Claude Code's result
   // holds only its words after the last step); otherwise its result.
   answer(result: string): string {
-    return this.said ? joined(this.said, this.after()) : result;
+    return this.said() ? this.shown() : result;
+  }
+
+  private said(): string {
+    return joined(...this.parts.map((part) => part.text));
+  }
+
+  private shown(): string {
+    return joined(this.said(), this.after());
   }
 
   // Its words after the last step (each answer between two steps starts
