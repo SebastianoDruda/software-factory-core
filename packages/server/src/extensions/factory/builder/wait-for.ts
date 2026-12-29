@@ -11,6 +11,7 @@
 
 import { errorSaid, logEvent } from "@software-factory/core";
 
+import type { PageReader } from "../../../kobble/browser-limit.ts";
 import { Refused } from "../../../refused.ts";
 import { type Apps, linesOf } from "./app-lines.ts";
 import { atAddress, local } from "./wait-address.ts";
@@ -43,8 +44,8 @@ export type Waited = {
 };
 
 export type Watched = {
-  // What the open page says now.
-  look?: () => Promise<string | null>;
+  // Takes the open page, to read what it says.
+  watch?: () => PageReader;
   column?: (card: number) => Promise<string>;
   demoColumn?: (demo: string, card: number) => Promise<string>;
   // The apps the factory started for the step, with what they wrote.
@@ -101,8 +102,8 @@ function held(answer: string): string {
   return still(snapshot.split("\n### Events")[0] ?? "");
 }
 
-async function onPage(asked: Waited, watched: Watched): Promise<Look> {
-  const page = await watched.look?.();
+async function onPage(asked: Waited, read?: PageReader): Promise<Look> {
+  const page = await read?.();
   if (page === null || page === undefined)
     throw new Refused("No page is open: open it first, then wait.");
   const said = flat(page);
@@ -156,8 +157,11 @@ async function ofCard(asked: Waited, watched: Watched): Promise<Look> {
 }
 
 function lookFor(asked: Waited, watched: Watched): () => Promise<Look> {
-  if (asked.words !== undefined || asked.gone !== undefined)
-    return () => onPage(asked, watched);
+  if (asked.words !== undefined || asked.gone !== undefined) {
+    // Once, so the wait stays on one page from start to end.
+    const read = watched.watch?.();
+    return () => onPage(asked, read);
+  }
   if (asked.address !== undefined) {
     const url = local(asked.address);
     return () => atAddress(url);

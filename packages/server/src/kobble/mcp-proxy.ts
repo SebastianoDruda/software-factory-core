@@ -31,6 +31,8 @@ export type McpProxy = { url: string; close: () => void };
 type On = (
   body: Buffer,
   headers: Record<string, string>,
+  // The request's HTTP method.
+  method: string,
 ) => Passing | Promise<Passing>;
 
 // Headers the proxy sets itself (the body is passed on as it comes).
@@ -99,7 +101,11 @@ async function pass(
 ): Promise<void> {
   let passing: Passing | undefined;
   try {
-    passing = await on(await bodyOf(request), headersOf(request));
+    passing = await on(
+      await bodyOf(request),
+      headersOf(request),
+      request.method ?? "GET",
+    );
     await passTo(target, passing, request, response);
   } catch {
     givenUp(passing, response);

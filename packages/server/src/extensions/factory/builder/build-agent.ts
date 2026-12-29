@@ -127,7 +127,7 @@ const toolsFor = (
     ...(needs?.report ? { report: needs.report } : {}),
     copy,
     card: card.number,
-    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
+    ...(opened.browser?.watch ? { watch: opened.browser.watch } : {}),
     column: (number) => columnOf(cards, number),
     ...(boards ? { demoColumn: demoColumns(copy, boards) } : {}),
     apps: needs?.apps ?? (() => []),
