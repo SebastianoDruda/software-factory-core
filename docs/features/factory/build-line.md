@@ -124,7 +124,7 @@ card waits for you. A card says "every check passes" only when checks ran on it.
 
 **Merge** and **Resolve** never make Mimic try the card again. Only you do, with
 [Run the checks](checks/run-the-checks.md), for the lines still open. After a restart,
-a finished Build is not run again.
+a finished Build is not run again, unless somebody wrote on the card since.
 
 ## For agents
 
