@@ -18,3 +18,5 @@ What to know:
 - On Codex, refused tool calls are reported; failed commands are not.
 
 In the demo project I added three test cards to exploration X-3 ("Guests see right away their order went through"). I switched Doodle to Codex for one turn and set it back to Claude Code.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22The%20basket%20is%20empty%20when%20people%20come%20back%20to%20pay%5C%22%22%7D -->
