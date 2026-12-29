@@ -34,6 +34,26 @@
       }
     ],
     "basket_lines": [],
-    "orders": []
+    "orders": [],
+    "items": [
+      {
+        "id": "i-1",
+        "name": "Oat milk, 1 l",
+        "note": "€1.89",
+        "updated_at": "2026-11-18T11:00:00.000Z"
+      },
+      {
+        "id": "i-2",
+        "name": "Sourdough loaf",
+        "note": "€4.20",
+        "updated_at": "2026-11-18T10:00:00.000Z"
+      },
+      {
+        "id": "i-3",
+        "name": "Coffee beans, 500 g",
+        "note": "€11.50",
+        "updated_at": "2026-11-18T09:00:00.000Z"
+      }
+    ]
   }
 }
