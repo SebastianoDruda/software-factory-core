@@ -105,28 +105,32 @@ globalThis.fetch = (input, init) => {
   );
 };
 
-async function shown(
-  path: string,
-  name: string,
+async function show(
+  component: FunctionComponent<Record<string, unknown>>,
   props: Record<string, unknown>,
 ) {
-  const [{ i18n }, { queryClient }, loaded] = await Promise.all([
+  const [{ i18n }, { queryClient }] = await Promise.all([
     vite.ssrLoadModule("/src/i18n/messages.ts"),
     vite.ssrLoadModule("/src/api/query.ts"),
-    vite.ssrLoadModule(path),
   ]);
   render(
     createElement(I18nextProvider, {
       i18n: i18n as never,
       children: createElement(QueryClientProvider, {
         client: queryClient as never,
-        children: createElement(
-          loaded[name] as FunctionComponent<Record<string, unknown>>,
-          props,
-        ),
+        children: createElement(component, props),
       }),
     }),
   );
+}
+
+async function shown(
+  path: string,
+  name: string,
+  props: Record<string, unknown>,
+) {
+  const loaded = await vite.ssrLoadModule(path);
+  await show(loaded[name] as FunctionComponent<Record<string, unknown>>, props);
 }
 
 // The line under the question, and Try again pressed.
@@ -165,4 +169,42 @@ test("the setup coach's chat says why it could not answer, with Try again", asyn
   });
   fireEvent.keyDown(window, { key: "j", metaKey: true });
   await saysWhyAndAsksAgain("/api/setup/again");
+});
+
+// The very first question of setup: Sprocket's bar is still closed, so the
+// step says it.
+test("a setup step says why Sprocket could not answer, with the bar closed", async () => {
+  const { MemoryRouter } = await import("react-router");
+  const { GuidedSetup } = await vite.ssrLoadModule(
+    "/src/features/setup/guided-setup.tsx",
+  );
+  const state = {
+    mode: "setup",
+    project: "/work/shop",
+    coach: {
+      messages: [{ from: "owner", text: QUESTION }],
+      writing: null,
+      activity: null,
+      working: false,
+      started: true,
+      made: false,
+      problem: MISSING,
+      phase: "plan",
+      draft: { cards: [] },
+    },
+  };
+  function Page() {
+    return createElement(
+      MemoryRouter as FunctionComponent<{ children: unknown }>,
+      null,
+      createElement(GuidedSetup as FunctionComponent<{ state: unknown }>, {
+        state,
+      }),
+    );
+  }
+  await show(Page, {});
+  const line = await screen.findByRole("alert");
+  assert.match(line.textContent, /Claude Code is not on this computer/);
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  assert.equal(posted.at(-1), "/api/setup/again");
 });
