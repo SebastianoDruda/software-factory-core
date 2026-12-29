@@ -1,8 +1,8 @@
 # Sieve shows as at work while it tries out a bug
 
-The bottom of the sidebar now says **"Sieve: Trying out a bug"** and "1 at work" while a try-out runs. The team panel says the same. Before, it said "Sieve: Resting" and "All resting". A bug that only waits its turn does not count. If Sieve sorts and tries out at once, it says it is sorting.
+The bottom of the sidebar now says **"Sieve: Trying out a bug"** and "1 at work" while a try-out runs, and the team panel says the same. Before, it said "Sieve: Resting" and "All resting".
 
-Before the fix, seen in the running product:
+Before the fix:
 
 ![Signals says Sieve is trying out a bug, the sidebar says All resting](issue-1377-before.png)
 
@@ -14,15 +14,23 @@ After:
 
 ![The phone menu shows Sieve's green dot and 1 at work](issue-1377-phone.png)
 
-- [x] I made it happen first: a real try-out was running and the sidebar said "Sieve: Resting". The cause was the one the plan named.
-- [x] While a try-out runs: computer, phone size (390 wide) and team panel.
-- [x] When the try-out ends by itself, Sieve rests again.
-- [~] When the try-out is stopped
-    Pressing Stop did not end the run: it went on for about 25 s until it ended by itself. The sidebar rightly showed Sieve at work until then. This is card #1375, not changed here.
-- [~] Italian and German
-    A test checks that the new words exist. I did not look at them on the page.
-- [x] Only waiting bugs means resting; sorting still says "Sorting signals". Checked by tests, not on the page.
+![The same in German: 1 bei der Arbeit, while Sieve probiert einen Fehler aus](issue-1377-de.png)
 
-The demo project's try-outs used the real Claude: one sort and three short try-outs, all on the demo's made-up bug "The basket is still there when people come back to pay". The try-outs ended as "could not try it".
+- [x] While a try-out runs, Sieve shows as at work
+    Seen on the built page, in the sidebar and the team panel. It was still right after a double press on "Let Sieve try it out" and after reloading the page. The phone picture is from Build; the code has not changed since.
+- [x] A bug that waits its turn does not make Sieve busy by itself
+    With two try-outs asked, Sieve stayed "1 at work" as the second one took over from the first. "Only waiting, nothing running means resting" is covered by a test, not seen on the page.
+- [x] Sieve rests when the try-out ends or is stopped
+    After **Stop trying it out** on the bug, the sidebar said "All resting" within about a second.
+- [x] English, German and Italian
+    Read on the page, in the sidebar and the team panel.
+- [x] Sorting still says "Sorting signals"
+    Seen during a real sort. Sorting and trying out at the same time is covered by a test only.
 
-The plan also noticed that Doodle may show as resting while it plans a ticket. I have not tried that; it is card #1452.
+**About the Stop button on the line at the top of Signals:** on this branch it does not end a try-out you started by hand. The sidebar rightly keeps showing Sieve at work until the try-out ends. That is card #1375, already fixed on main but not yet in this branch; I have not tried the two together.
+
+To try it yourself: on Signals, open a bug, press **Let Sieve try it out**, and look at the bottom of the sidebar.
+
+I used the demo project with the real Claude: one sort and three short try-outs on made-up bugs.
+
+Doodle may have the same gap while it plans a ticket. I have not tried that; it is card #1452.
