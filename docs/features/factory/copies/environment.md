@@ -46,7 +46,8 @@ inside it.
 | `real-github`                                             | The demo connected to a real GitHub project     |
 | `end`                                                     | Ends the failures and the GitHub run            |
 
-- `end` also takes away the cut-off cards of `interrupted`.
+- `end` also takes away the cut-off cards of `interrupted`. Their numbers are
+  not given out again, so the next run starts clean.
 - A case that fails to set up takes back what it made.
 - A card waiting for the full disk carries on at the time it names.
 - A pretended GitHub limit opens again two minutes after it runs out. It does

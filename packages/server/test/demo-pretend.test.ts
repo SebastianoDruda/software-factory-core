@@ -202,6 +202,12 @@ test("a card cut off in the middle: in progress, not held, and taken away", asyn
       .some((one) => one.number === number),
     false,
   );
+  // The next one is another number: what was kept under the old one stays its.
+  const next = await makeCase(project, "interrupted");
+  assert.ok(next.number > number);
+  assert.deepEqual(await endInterrupted(project), [next.number]);
+  assert.ok((await makeCase(project, "interrupted")).number > next.number);
+  await endInterrupted(project);
 });
 
 // A GitHub of one repository, "made/trial": its code is a bare folder, its

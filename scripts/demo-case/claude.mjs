@@ -100,13 +100,17 @@ async function end(step) {
   if (step === "build") {
     // Something to hand over, in the made-up product the cases' code is in.
     mkdirSync(join(process.cwd(), "till"), { recursive: true });
-    writeFileSync(join(process.cwd(), "till", "stand-in.md"), `${MADE_UP}\n`);
+    // Different each time: an earlier one may be merged already.
+    writeFileSync(
+      join(process.cwd(), "till", "stand-in.md"),
+      `${MADE_UP} ${new Date().toISOString()}\n`,
+    );
   }
   await call("note", {
     page:
       step === "build"
         ? `# Built by a stand-in\n\n${MADE_UP}`
-        : `# Tried by a stand-in\n\n- [x] ${MADE_UP} Nobody tried it.`,
+        : `# Tried by a stand-in\n\n- [ ] ${MADE_UP} Nobody tried it.`,
   });
   await call("done", { word: step === "build" ? "ready" : "works" });
   runOut(step);
