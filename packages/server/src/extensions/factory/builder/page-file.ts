@@ -7,7 +7,8 @@ import { dirname, join, relative, sep } from "node:path";
 
 import type { BrowserOnly, Page } from "../../../page-view.ts";
 import { PHONE_MARK, readPage } from "./page.ts";
-import { pageName, runsFolderOf } from "./run-folder.ts";
+import { pageName } from "../../../cards/run-files.ts";
+import { runsFolderOf } from "./run-folder.ts";
 
 export function pageFileOf(copy: string, card: number): string {
   return join(runsFolderOf(copy), pageName(card));

@@ -7,7 +7,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { pageName, RUN_FOLDERS } from "../factory/builder/run-folder.ts";
+import { pageName, RUN_FOLDERS } from "../../cards/run-files.ts";
 
 const MOST = 120;
 const PICTURE = /^issue-(\d+)-.+\.(png|jpe?g|webp)$/i;
