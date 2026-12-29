@@ -88,7 +88,10 @@ export function prototypesOf(
 export async function until(done: () => boolean): Promise<void> {
   const stop = Date.now() + 100_000;
   while (!done()) {
-    assert.ok(Date.now() < stop, "it did not happen in time");
+    assert.ok(
+      Date.now() < stop,
+      "Timed out waiting: it did not happen in time",
+    );
     await new Promise((resolve) => setTimeout(resolve, 20));
   }
 }

@@ -11,6 +11,7 @@ export const haltSchema = z.object({
     "install",
     "push",
     "tests",
+    "timeout",
     "cant",
     "moved",
     "error",

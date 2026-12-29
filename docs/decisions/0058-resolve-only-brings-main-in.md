@@ -53,3 +53,7 @@ Chosen: the runner's steps only (`catchUpFlow`, core `lines.ts`).
   when the product changed.
   Since [decision 0962](0962-merge-runs-on-the-spot.md) Resolve and Merge run
   at once, without going back to To do and without Try it.
+
+On the board a clashing card has only **Merge**, which does the same and then
+merges; **Resolve** stays where Kobble does not merge itself
+([a clash](../features/factory/merging.md#a-clash)).

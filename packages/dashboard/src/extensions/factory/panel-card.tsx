@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import type { Waiting } from "./answer-text";
 import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
+import { clashAlso } from "./clash-also";
 import { CutOffLine } from "./cut-off-line";
 import { ResolveAgain } from "./halt-again";
 import { HaltBox } from "./halt-box";
@@ -105,7 +106,11 @@ export function CardTab({
         onSent={onSent}
       />
       {open && <NeedsYou open={open} waiting={waiting} onSent={onSent} />}
-      <StoppedMerge halted={card?.merging ? null : halted} onSent={onSent} />
+      <StoppedMerge
+        halted={card?.merging ? null : halted}
+        card={card}
+        onSent={onSent}
+      />
       {card?.merging && (
         <MergingLine number={panel.number} merging={card.merging} />
       )}
@@ -200,16 +205,20 @@ function NeedsYou({
 // is pressed here.
 function StoppedMerge({
   halted,
+  card,
   onSent,
 }: Readonly<{
   halted: FactoryView["halted"][number] | null;
+  card: FactoryCard | null;
   onSent: () => unknown;
 }>) {
+  const t = useTranslation().t;
   if (!halted) return null;
   return (
     <section className="rounded-xl border border-warning/40 bg-warning/[0.07] p-4">
       <HaltBox
         halt={halted.halt}
+        also={clashAlso(t, card, halted.halt.job === "resolve")}
         action={
           halted.halt.job === "resolve" ? (
             <ResolveAgain number={halted.number} onSent={onSent} />

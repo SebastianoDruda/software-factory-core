@@ -360,7 +360,8 @@
       "cant": "Bolt non è riuscito a finire.",
       "moved": "main è cambiato ogni volta.",
       "error": "qualcosa è andato storto.",
-      "start": "l'app non è partita."
+      "start": "l'app non è partita.",
+      "timeout": "i test hanno esaurito il tempo."
     },
     "download": "La scheda non ha niente che non va. Kobble ha provato {{times}} volte in {{minutes}} minuti; il server {{server}} non ha risposto.",
     "downloadUnnamed": "La scheda non ha niente che non va. Kobble ha provato {{times}} volte in {{minutes}} minuti; un server non ha risposto.",
@@ -376,6 +377,10 @@
     "show": "Mostra i dettagli",
     "hide": "Nascondi i dettagli",
     "log": "Cosa hanno detto i programmi",
-    "answer": "Riprova."
+    "answer": "Riprova.",
+    "clashToo": {
+      "merge": "Intanto main è cambiato: Unisci sistema anche questo.",
+      "resolve": "Intanto main è cambiato: Risolvi sistema anche questo."
+    }
   }
 }

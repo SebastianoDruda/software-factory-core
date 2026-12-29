@@ -355,7 +355,8 @@
       "cant": "Bolt konnte es nicht fertig machen.",
       "moved": "main hat sich jedes Mal weiterbewegt.",
       "error": "etwas ist schiefgegangen.",
-      "start": "die App startete nicht."
+      "start": "die App startete nicht.",
+      "timeout": "die Zeit für die Tests ist abgelaufen."
     },
     "download": "Mit der Karte ist alles in Ordnung. Kobble hat es {{times}}-mal in {{minutes}} Minuten versucht; der Server {{server}} hat nicht geantwortet.",
     "downloadUnnamed": "Mit der Karte ist alles in Ordnung. Kobble hat es {{times}}-mal in {{minutes}} Minuten versucht; ein Server hat nicht geantwortet.",
@@ -371,6 +372,10 @@
     "show": "Details anzeigen",
     "hide": "Details ausblenden",
     "log": "Was die Programme gemeldet haben",
-    "answer": "Versuche es erneut."
+    "answer": "Versuche es erneut.",
+    "clashToo": {
+      "merge": "Main hat sich inzwischen geändert, Zusammenführen regelt das mit.",
+      "resolve": "Main hat sich inzwischen geändert, Lösen regelt das mit."
+    }
   }
 }

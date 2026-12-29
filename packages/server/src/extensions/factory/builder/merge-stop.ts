@@ -21,7 +21,11 @@ function question(walked: Stopped): string | null {
 }
 
 // Why it stopped, when nothing is asked.
-function haltOf(walked: Stopped, job: HaltView["job"]): HaltView {
+function haltOf(
+  walked: Stopped,
+  job: HaltView["job"],
+  timedOut: boolean,
+): HaltView {
   if (walked.kind === "stop")
     return walked.halt
       ? { ...walked.halt, job }
@@ -31,7 +35,8 @@ function haltOf(walked: Stopped, job: HaltView["job"]): HaltView {
   // A mend ends at its fix when Bolt changed nothing, or at its quick check
   // (merge-mend.ts): the tests are what is still red.
   const tests = ["checks", "fix-checks", "quick-check"].includes(step.id);
-  return halt(tests ? "tests" : "cant", job, report);
+  if (!tests) return halt("cant", job, report);
+  return halt(timedOut ? "timeout" : "tests", job, report);
 }
 
 export const jobOf = (job: MergeJob): HaltView["job"] =>
@@ -40,13 +45,14 @@ export const jobOf = (job: MergeJob): HaltView["job"] =>
 export function stopSaid(
   walked: Stopped,
   job: MergeJob,
+  timedOut: boolean,
 ): { why: string; text: string; note: Note } {
   const asked = question(walked);
   return asked
     ? { why: "the merge stopped on a question", text: asked, note: "blocked" }
     : {
         why: "the merge stopped",
-        text: haltComment(haltOf(walked, jobOf(job))),
+        text: haltComment(haltOf(walked, jobOf(job), timedOut)),
         note: "halted",
       };
 }

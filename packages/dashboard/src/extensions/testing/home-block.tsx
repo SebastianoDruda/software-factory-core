@@ -6,7 +6,7 @@ import { Link } from "react-router";
 
 import type { FactoryState } from "@/api/client";
 import { HOME_ROW, HomeBox, HomeEmpty } from "@/components/home/box";
-import { Markdown } from "@/components/markdown";
+import { CardLine } from "@/components/card-line";
 import { openLines, RESULT_LOOK, type Result } from "@/lib/result-look";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ export function UntriedWidget({ state }: Readonly<{ state: FactoryState }>) {
           >
             <ResultIcon result={one.result} />
             <span title={one.point} className="line-clamp-2 min-w-0 flex-1">
-              <Markdown text={one.point} inline />
+              <CardLine text={one.point} />
             </span>
             <span className="flex-none text-xs text-muted-foreground tabular-nums">
               #{one.number}

@@ -65,7 +65,7 @@ A card that another computer's factory holds can be
 
 A download that still fails at the third try is no longer a pause: the card
 says that nothing is wrong with it and which server did not answer
-([when a merge stops](../merging.md#when-it-stops)).
+([when a merge stops](../merge-stops.md)).
 
 ## Something went wrong
 

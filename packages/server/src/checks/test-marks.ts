@@ -2,7 +2,8 @@
 // runner, Vitest, Jest, Playwright), and whether that is all that failed: the
 // failures read are compared with each runner's own count, and the marks of
 // other failures are looked for. In doubt it is not all, so the check stays
-// red (unreliable.ts).
+// red (unreliable.ts). And whether each of them only ran out of time, which a
+// stopped merge says (builder/merge-stop.ts).
 
 export type FailedTest = { file: string; name: string };
 
@@ -58,7 +59,21 @@ const OTHER_FAILURES = [
   /coverage does not meet threshold/,
 ];
 
+// What is said right under a test that ran out of time: each runner's own
+// words for its time limit, and a project's own wait that gave up, when it
+// says "Timed out waiting". An expectation that waited and never saw its
+// thing is not among them: that may be the product's fault.
+const OUT_OF_TIME = [
+  /^\s*'?test timed out after \d+ms/,
+  /^\s*(?:\w*Error(?: \[\w+\])?: )?Timed out waiting\b/,
+  /^\s*Error: (?:Test|Hook) timed out in \d+ ?ms/,
+  /^\s*(?:thrown: ")?Exceeded timeout of \d+ ?ms for a (?:test|hook)/,
+  /^\s*Test timeout of \d+ms exceeded/,
+];
+
 type Read = {
+  // Of the marks, those that ran out of time.
+  late: Set<string>;
   tests: Map<string, FailedTest>;
   // Each failed test once, by runner.
   marks: Record<Runner, Set<string>>;
@@ -66,54 +81,82 @@ type Read = {
   jest: string;
 };
 
-function note(read: Read, runner: Runner, key: string, test: FailedTest) {
+function mark(read: Read, runner: Runner, key: string, said: string) {
   read.marks[runner].add(key);
+  if (OUT_OF_TIME.some((words) => words.test(said))) read.late.add(key);
+}
+
+function note(
+  read: Read,
+  runner: Runner,
+  key: string,
+  test: FailedTest,
+  said: string,
+) {
+  mark(read, runner, key, said);
   read.tests.set(`${test.file}\n${test.name}`, test);
 }
 
-function readNode(read: Read, line: string, file: string, name: string) {
-  note(read, "node", `${line}\n${name}`, { file, name });
+// The first words under a mark, past blank lines and the marks of others
+// that share them.
+function saidAfter(lines: string[], at: number): string {
+  const next = lines
+    .slice(at + 1, at + 8)
+    .find((line) => line.trim() !== "" && !FAIL.test(line));
+  return next ?? "";
 }
 
 // Jest's file line names no test: the "●" lines below it do.
-function readFail(read: Read, line: string, file: string, name?: string) {
+function readFail(
+  read: Read,
+  said: string,
+  line: string,
+  file: string,
+  name?: string,
+) {
   if (name !== undefined) {
-    note(read, "vitest", line.trim(), { file, name });
+    note(read, "vitest", line.trim(), { file, name }, said);
     return;
   }
   read.jest = file;
   read.tests.set(`${file}\n`, { file, name: "" });
 }
 
-function readLine(read: Read, line: string, next: string): void {
+function readLine(read: Read, lines: string[], at: number): void {
+  const line = lines[at] ?? "";
   const node = NODE.exec(line)?.[1];
   if (node) {
-    readNode(read, line, node, NODE_NAME.exec(next)?.[1] ?? "");
+    // The test's name is the next line, what it said the one after.
+    const name = NODE_NAME.exec(lines[at + 1] ?? "")?.[1] ?? "";
+    const said = saidAfter(lines, at + 1);
+    note(read, "node", `${line}\n${name}`, { file: node, name }, said);
     return;
   }
   const fail = FAIL.exec(line);
   if (fail?.[1]) {
-    readFail(read, line, fail[1], fail[2]);
+    readFail(read, saidAfter(lines, at), line, fail[1], fail[2]);
     return;
   }
-  readBelow(read, line);
+  readBelow(read, line, saidAfter(lines, at));
 }
 
 // Playwright's lines, and Jest's "●" below a file's.
-function readBelow(read: Read, line: string): void {
+function readBelow(read: Read, line: string, said: string): void {
   const [, key, at, title] = PLAYWRIGHT.exec(line) ?? [];
   if (key && at) {
-    note(read, "playwright", key, { file: at, name: title ?? "" });
+    note(read, "playwright", key, { file: at, name: title ?? "" }, said);
     return;
   }
   const jest = JEST_NAME.exec(line)?.[1];
-  if (jest && read.jest) read.marks.jest.add(`${read.jest}\n${jest}`);
+  if (jest && read.jest) mark(read, "jest", `${read.jest}\n${jest}`, said);
 }
 
-// The tests a run's output says failed, and whether they are all that did.
+// The tests a run's output says failed, whether they are all that did, and
+// whether each of them ran out of time.
 export function readFailures(output: string): {
   tests: FailedTest[];
   all: boolean;
+  outOfTime: boolean;
 } {
   const lines = output.replace(COLOURS, "").split(/\r?\n/);
   const read: Read = {
@@ -125,9 +168,10 @@ export function readFailures(output: string): {
       playwright: new Set(),
     },
     jest: "",
+    late: new Set(),
   };
-  lines.forEach((line, at) => {
-    readLine(read, line, lines[at + 1] ?? "");
+  lines.forEach((_, at) => {
+    readLine(read, lines, at);
   });
   const counted = COUNTS.every(([runner, summary]) => {
     const count = lines.reduce(
@@ -139,7 +183,11 @@ export function readFailures(output: string): {
   const other = lines.some((line) =>
     OTHER_FAILURES.some((mark) => mark.test(line)),
   );
-  return { tests: [...read.tests.values()], all: counted && !other };
+  const all = counted && !other;
+  const marks = Object.values(read.marks).flatMap((of) => [...of]);
+  const outOfTime =
+    all && marks.length > 0 && marks.every((one) => read.late.has(one));
+  return { tests: [...read.tests.values()], all, outOfTime };
 }
 
 export function failedTests(output: string): FailedTest[] {
