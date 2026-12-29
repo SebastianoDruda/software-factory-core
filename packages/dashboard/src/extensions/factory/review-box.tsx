@@ -1,7 +1,8 @@
 // On top of an opened card in Review: Try it's word, what the person should
 // decide, and the three things to do with it: Merge, Try it (the card's
 // version running in a copy, try-it.tsx) and Ask for a change (its field opens
-// right here). Merge asks first for a card that needs a person or is broken.
+// right here). Merge asks first for a card that needs a person or is broken,
+// and is left out while the card's question is open.
 
 import {
   CircleAlert,
@@ -21,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { FIELD_AREA } from "@/lib/field-style";
 import { cn } from "@/lib/utils";
 
+import { openAsk } from "./card-view";
 import {
   neededElsewhere,
   RunButton,
@@ -60,7 +62,8 @@ export function ReviewBox({
   const [changing, setChanging] = useState(false);
   const sign = reviewSign(t, proven, verdict);
   const look = LOOK[sign?.tone ?? "none"];
-  const canMerge = panel.pullRequest?.canMerge === true;
+  // While a question is open, the answer is what to do.
+  const canMerge = panel.pullRequest?.canMerge === true && !openAsk(panel.said);
   const running = openLines?.run ?? null;
   return (
     <section
@@ -70,17 +73,7 @@ export function ReviewBox({
       <Word Icon={look.Icon} sign={sign} verdict={verdict} />
       <ChecksRunning panel={panel} onStop={() => void open.stop()} />
       <div className="flex flex-wrap items-center gap-2">
-        {canMerge && (
-          <Button
-            size="sm"
-            busy={merge.busy}
-            disabled={running !== null}
-            onClick={merge.press}
-          >
-            <GitMerge aria-hidden />
-            {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}
-          </Button>
-        )}
+        {canMerge && <MergeButton merge={merge} off={running !== null} />}
         {tryIt.view?.canRun === true && (
           <Button size="sm" variant="ring" onClick={tryIt.press}>
             <FlaskConical aria-hidden />
@@ -108,6 +101,19 @@ export function ReviewBox({
       {changing && !running && <ChangeField number={number} onSent={onSent} />}
       <TryItStatus tryIt={tryIt} />
     </section>
+  );
+}
+
+function MergeButton({
+  merge,
+  off,
+}: Readonly<{ merge: ReturnType<typeof useMerge>; off: boolean }>) {
+  const t = useTranslation().t;
+  return (
+    <Button size="sm" busy={merge.busy} disabled={off} onClick={merge.press}>
+      <GitMerge aria-hidden />
+      {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}
+    </Button>
   );
 }
 

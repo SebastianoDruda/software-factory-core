@@ -10,7 +10,8 @@ import { createServer, type ViteDevServer } from "vite";
 
 // A card in Review that cannot be merged yet says so once, with one button:
 // a clash with main, a stopped merge, both, and a merge that runs; also where
-// Kobble does not merge, and for a card Mimic says needs you.
+// Kobble does not merge, and for a card Mimic says needs you. One with an
+// open question has no button to merge, on the board or opened.
 
 const dom = new JSDOM("<!doctype html><body></body>", {
   url: "http://localhost/",
@@ -106,11 +107,43 @@ const halted = {
   },
 };
 
+// A module of the page, loaded as the page builds it.
+type Module<Path extends string> =
+  Path extends "extensions/factory/card-review.tsx"
+    ? typeof import("../src/extensions/factory/card-review.tsx")
+    : Record<string, never>;
+const load = <Path extends string>(path: Path) =>
+  vite.ssrLoadModule(`/src/${path}`) as Promise<Module<Path>>;
+const part = (type: unknown, props: object) =>
+  createElement(type as FunctionComponent<object>, props);
+
+// Draws inside what every part of the page needs, and the given contexts.
+async function mount(shown: unknown, contexts: [unknown, object][] = []) {
+  const [words, { TooltipProvider }] = await Promise.all([
+    load("i18n/messages.ts"),
+    load("components/ui/tooltip.tsx"),
+  ]);
+  // Nothing is read: what a card asks of the server stays unanswered.
+  const client = new QueryClient({
+    defaultOptions: { queries: { enabled: false } },
+  });
+  const wrapped = [
+    [I18nextProvider, { i18n: words["i18n"] }],
+    [QueryClientProvider, { client }],
+    [TooltipProvider, {}],
+    ...contexts,
+  ].reduceRight<unknown>(
+    (children, [type, props]) => part(type, { ...(props as object), children }),
+    shown,
+  );
+  render(wrapped as ReturnType<typeof createElement>);
+}
+
 // The card and what stands above the columns, as the board mounts them;
 // `sent` is every request that changes something.
 async function board(
   over: object,
-  { stopped = false, merges = true } = {},
+  { stopped = false, asking = false, merges = true } = {},
 ): Promise<[string, unknown][]> {
   const sent: [string, unknown][] = [];
   globalThis.fetch = (input, init) => {
@@ -119,24 +152,20 @@ async function board(
       sent.push([path, JSON.parse(init.body as string) as unknown]);
     return Promise.resolve(Response.json({}));
   };
-  const load = (path: string) =>
-    vite.ssrLoadModule(`/src/${path}`) as Promise<Record<string, never>>;
-  const [{ Card }, { MergesHere, StoppedCards }, { HaltedCards }, words] =
-    await Promise.all([
-      load("extensions/factory/board-card.tsx"),
-      load("extensions/factory/card-review.tsx"),
-      load("extensions/factory/halted-cards.tsx"),
-      load("i18n/messages.ts"),
-    ]);
-  const { TooltipProvider } = await load("components/ui/tooltip.tsx");
-  const part = (type: unknown, props: object) =>
-    createElement(type as FunctionComponent<object>, props);
+  const [
+    { Card },
+    { MergesHere, StoppedCards, stoppedCards },
+    { HaltedCards },
+  ] = await Promise.all([
+    load("extensions/factory/board-card.tsx"),
+    load("extensions/factory/card-review.tsx"),
+    load("extensions/factory/halted-cards.tsx"),
+  ]);
   const one = card(over);
-  // Nothing is read: what the card asks of the server stays unanswered.
-  const client = new QueryClient({
-    defaultOptions: { queries: { enabled: false } },
-  });
-  const stop = new Set(stopped ? [7] : []);
+  const stop = stoppedCards(
+    stopped ? [halted] : [],
+    asking ? [{ number: 7 }] : [],
+  );
   const shown = createElement(
     Fragment,
     null,
@@ -146,17 +175,10 @@ async function board(
     }),
     part(Card, { card: one, at: 0, now: null, column: "review" }),
   );
-  const wrapped = [
-    [I18nextProvider, { i18n: words["i18n"] }],
-    [QueryClientProvider, { client }],
-    [TooltipProvider, {}],
+  await mount(shown, [
     [MergesHere, { value: merges }],
     [StoppedCards, { value: stop }],
-  ].reduceRight<ReturnType<typeof createElement>>(
-    (children, [type, props]) => part(type, { ...(props as object), children }),
-    shown,
-  );
-  render(wrapped);
+  ]);
   return sent;
 }
 
@@ -237,4 +259,75 @@ test("an open line shows its bold, and a link in it is words", async () => {
   assert.equal(document.querySelector("li strong")?.textContent, "Try it");
   assert.equal(document.querySelectorAll("li a").length, 0);
   assert.doesNotMatch(document.body.innerHTML, /\*\*/);
+});
+
+for (const conflict of [true, false])
+  test(`a card with an open question has no Merge of its own${conflict ? ", clash or not" : ""}`, async () => {
+    await board({ conflict }, { asking: true });
+    assert.equal(says(/Clashes with main/), 0);
+    assert.deepEqual(buttons(), []);
+    cleanup();
+    await board({ conflict }, { asking: true, merges: false });
+    assert.deepEqual(buttons(), []);
+  });
+
+// The opened card in Review, its question asked and, if given, answered.
+async function opened(...after: object[]) {
+  globalThis.fetch = () => Promise.resolve(Response.json({}));
+  const { CardTab } = await load("extensions/factory/panel-card.tsx");
+  const said = (by: string, note: string | null) => ({
+    by,
+    author: "Ada",
+    note,
+    text: "2 days or 6 days?",
+    at: "2026-01-02T10:00:00Z",
+  });
+  const panel = {
+    number: 7,
+    title: "Opening hours",
+    url: "",
+    column: "review",
+    building: false,
+    type: null,
+    marks: [],
+    line: null,
+    about: "",
+    plan: null,
+    status: "",
+    cutOff: null,
+    pause: null,
+    page: null,
+    proven: null,
+    verdict: null,
+    said: [said("factory", "blocked"), ...after],
+    openLines: null,
+    pullRequest: { url: "", state: "OPEN", draft: false, canMerge: true },
+  };
+  await mount(
+    part(CardTab, {
+      panel,
+      card: card({}),
+      place: "review",
+      waiting: null,
+      halted: null,
+      working: false,
+      onSent: () => undefined,
+    }),
+  );
+}
+
+test("the opened card shows the question and no Merge, until it is answered", async () => {
+  await opened();
+  assert.equal(says(/2 days or 6 days\?/), 1);
+  assert.ok(!buttons().includes("Merge"));
+  assert.ok(buttons().includes("Ask for a change"));
+  cleanup();
+  await opened({
+    by: "person",
+    author: "Ada",
+    note: null,
+    text: "2 days",
+    at: "2026-01-02T11:00:00Z",
+  });
+  assert.ok(buttons().includes("Merge"));
 });
