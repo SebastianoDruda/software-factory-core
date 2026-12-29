@@ -7,6 +7,7 @@ import { join } from "node:path";
 
 import { FACTORY_FOLDER, type Product } from "@software-factory/core";
 
+import { realShell } from "../../../checks/shell.ts";
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
 import { changedFiles } from "./checks.ts";
@@ -25,7 +26,12 @@ import { ScreensDidNotStart } from "./screens-failed.ts";
 import { stepMessage } from "./step-message.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import type { StepKind } from "./step-tools.ts";
-import { builtSection, builtToTry, checkBuilt } from "./try-built.ts";
+import {
+  builtSection,
+  builtToTry,
+  checkBuilt,
+  outsideSection,
+} from "./try-built.ts";
 
 export type OwnTurn = {
   step: StepKind;
@@ -100,20 +106,36 @@ async function builtOf(
   );
 }
 
-// The built version's check, when this turn starts with it: its failure is
-// the turn's answer, and nobody is asked to look.
-async function builtFailure(
-  { shell, onActivity }: LineTools,
+// The built version's check, when this turn starts with it: a failure of the
+// card's own is the turn's answer, and nobody is asked to look. What fails
+// without the card too is told to who looks.
+async function builtCheck(
+  tools: LineTools,
   { check }: OwnTurn,
   copy: string,
   built: Product[],
   started: boolean,
-): Promise<Answer | null> {
-  if (!check) return null;
-  const report = await checkBuilt(copy, built, { started, shell, onActivity });
-  return report === null
-    ? null
-    : { status: "back", text: report, builtFailed: true };
+): Promise<{ failed: Answer | null; outside: string }> {
+  if (!check) return { failed: null, outside: "" };
+  const { codeHost, available, onActivity, cards } = tools;
+  const { report, outside } = await checkBuilt(built, {
+    copy,
+    available,
+    started,
+    onActivity,
+    cards,
+    card: tools.card.number,
+    disk: tools,
+    shell: tools.shell ?? realShell,
+    base: () => codeHost.baseBranch(),
+  });
+  return {
+    failed:
+      report === null
+        ? null
+        : { status: "back", text: report, builtFailed: true },
+    outside: outsideSection(outside),
+  };
 }
 
 type OpenProducts = Parameters<
@@ -125,8 +147,11 @@ type OpenProducts = Parameters<
 async function withProducts(
   { tools, own, copy }: { tools: LineTools; own: OwnTurn; copy: string },
   open: OpenProducts,
-  built: Product[],
-  take: ReturnType<typeof taker>,
+  {
+    built,
+    outside,
+    take,
+  }: { built: Product[]; outside: string; take: ReturnType<typeof taker> },
 ): Promise<Answer> {
   const { available } = tools;
   const trying = own.step === "try";
@@ -141,6 +166,7 @@ async function withProducts(
       control !== undefined,
     ),
     builtSection(built),
+    outside,
     control ?? "",
   ];
   try {
@@ -179,10 +205,20 @@ export async function ownTurn(
           async (open) => {
             going();
             products.started = true;
-            const failed = await builtFailure(tools, own, copy, built, true);
+            const { failed, outside } = await builtCheck(
+              tools,
+              own,
+              copy,
+              built,
+              true,
+            );
             return (
               failed ??
-              (await withProducts({ tools, own, copy }, open, built, take))
+              (await withProducts({ tools, own, copy }, open, {
+                built,
+                outside,
+                take,
+              }))
             );
           },
           built,
@@ -192,10 +228,18 @@ export async function ownTurn(
   } catch (error) {
     if (products.started || !(error instanceof ScreensDidNotStart)) throw error;
     // A build that fails keeps the product from starting: the check says so.
-    const failed = await builtFailure(tools, own, copy, built, false);
+    const { failed, outside } = await builtCheck(
+      tools,
+      own,
+      copy,
+      built,
+      false,
+    );
     if (failed) return failed;
     tools.onActivity("The copy's products did not start; trying goes on");
     const changed = changedSection(own.change, []);
-    return await take([changed, notStarted(error.output)], { browser: false });
+    return await take([changed, outside, notStarted(error.output)], {
+      browser: false,
+    });
   }
 }

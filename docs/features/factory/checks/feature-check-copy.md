@@ -55,9 +55,32 @@ only then never shows on the sources. A product may say so (`tryBuilt` in its
 - Mimic's copy serves the built version, from the first look to the last. After
   a repair it is built again before Mimic looks again.
 - Before Mimic looks, the factory runs the product's own check of the built
-  version, without AI. A failure goes back to Bolt like any other finding,
-  with what the check said, and Mimic is not asked.
+  version, without AI. A failure of the card's own goes back to Bolt like any
+  other finding, with what the check said, and Mimic is not asked.
 - A card that doesn't touch those folders waits for neither.
+
+### When the check fails for another reason
+
+The check can fail because of main or this computer, not the card. So before
+the card is blamed:
+
+1. The check runs again. A pass the second time, and the card carries on.
+2. If it fails again, it runs once without the card's change: on main as the
+   card started from, in a separate copy.
+3. What fails there the same way is not the card's. The card carries on, Mimic
+   is told so, and a card "Main fails the built <product>" tells you. Later
+   cards comment on it.
+4. What fails only with the card goes back to Bolt, without the rest.
+
+"The same way" means the same problem lines (`- where: what`) and error line,
+leaving out warnings, folders, ports, times and the build's file names. An error
+line that only announces the error is read with what follows it. Cards that need
+the same answer wait for one run. Only a failure is kept; after a pass, main is
+checked again next time. If main cannot be checked, the failure stays the
+card's.
+
+Until the cause is fixed, a new break that looks exactly like it is not found by
+this check. Mimic still looks at the built version.
 
 Not found by this: two cards that each work alone and break together, and a
 file missing from a finished package.
@@ -81,6 +104,7 @@ A product may also say how a situation is made for the **Try it** button
 | What the prompt says about them and the AI  | `builder/copy-stand-ins.ts`                                      |
 | Entries only for trying                     | `builder/copy-trying.ts`                                         |
 | The built version and its check             | `builder/try-built.ts`                                           |
+| Whose fault a failed check is               | `builder/built-without-card.ts`, `builder/built-problems.ts`     |
 | Closing the copy                            | `packages/server/src/outside/closed-copy.ts`                     |
 | A product's own stand-ins (backend starter) | `packages/kits/starters/nestjs-backend/src/outside/`             |
 

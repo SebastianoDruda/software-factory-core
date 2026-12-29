@@ -12,6 +12,7 @@ import { dirname, join, resolve, sep } from "node:path";
 
 import { coreSlots } from "../packages/core/src/products/cores.ts";
 import { TEST_FLAGS } from "./test-flags.mjs";
+import { testVerdict } from "./test-verdict.ts";
 
 const LEFT_OUT = [
   `${sep}factory${sep}scratch${sep}`,
@@ -75,11 +76,13 @@ const isolation =
   files === 1
     ? ["--test-isolation=none"]
     : [`--test-concurrency=${String(coreSlots())}`];
+const verdict = testVerdict(args);
 const run = spawnSync(
   process.execPath,
-  [...TEST_FLAGS, ...isolation, "--test", ...args],
+  [...TEST_FLAGS, ...verdict.flags, ...isolation, "--test", ...args],
   {
     stdio: "inherit",
+    env: verdict.env,
   },
 );
-process.exit(run.status ?? 1);
+verdict.end(run.status);
