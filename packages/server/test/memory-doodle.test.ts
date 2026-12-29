@@ -62,6 +62,10 @@ test("Doodle is told to write once it is settled, from its own page", async () =
   );
   assert.match(each, /Write it once it is settled/);
   assert.doesNotMatch(each, /write it first/i);
+  assert.match(each, /say clearly .* is written at once/);
+  assert.match(each, /doubt, a question .* writes nothing yet/);
+  assert.match(each, /under a heading, never the heading/);
+  assert.match(each, /read what is in `factory\/memory\/direction\/`/);
 });
 
 test("without a memory Doodle is told nothing about one", async () => {

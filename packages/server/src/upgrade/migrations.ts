@@ -45,6 +45,7 @@ import { prototypeResetSaid } from "./prototype-reset.ts";
 import { lintOnceSaid } from "./lint-once.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 import { sharedMemory } from "./shared-memory.ts";
+import { memoryDirectionNamed } from "./memory-direction.ts";
 
 export type UpgradeContext = {
   // The project, and its factory folder in it.
@@ -304,6 +305,7 @@ export const MIGRATIONS: Migration[] = [
     about: "Lint asks once what is deprecated: suggested for your products",
     run: lintOnceSaid,
   },
+  memoryDirectionNamed,
 ];
 
 export { companyOf } from "./company-of.ts";
