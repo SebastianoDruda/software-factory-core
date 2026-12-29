@@ -14,7 +14,7 @@ import { GIT } from "@software-factory/knowledge-base";
 import { readBoard } from "../connect/board-file.ts";
 
 // The tracker that keeps its cards with the project, on this computer.
-const ON_THIS_COMPUTER = "local";
+export const ON_THIS_COMPUTER = "local";
 
 const gitSays = (folder: string, args: string[]): string[] =>
   execFileSync(GIT, ["-C", folder, ...args], {

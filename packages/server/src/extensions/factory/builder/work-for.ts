@@ -117,6 +117,7 @@ export function workFor(
     room: () => room(),
     full: () => freeOn(copies)() < ENOUGH_ROOM_BYTES,
     cards: found.cards,
+    boards: settings.boards,
     codeHost,
     claude,
     available,
