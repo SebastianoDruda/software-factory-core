@@ -33,7 +33,8 @@ function SieveHead({
   const t = useTranslation().t;
   return (
     <header className="mb-4 flex flex-wrap items-center gap-2">
-      <h1 className="m-0 min-w-0 flex-1 text-[22px] font-semibold tracking-[-0.01em]">
+      {/* Never narrower than its word: what no longer fits beside it wraps. */}
+      <h1 className="m-0 flex-1 text-[22px] font-semibold tracking-[-0.01em]">
         {t("shell.pages.signals")}
       </h1>
       {right}

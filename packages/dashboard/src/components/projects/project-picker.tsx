@@ -7,7 +7,7 @@
 
 import { Check, ChevronsUpDown, Hammer, Play, Plus, Radio } from "lucide-react";
 import { Popover } from "radix-ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -34,6 +34,7 @@ export function ProjectPicker({ onGo }: Readonly<{ onGo?: () => void }>) {
   const current = useCurrentProject();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
+  const switcher = useRef<HTMLButtonElement>(null);
   if (data === null) return null;
   const shown = data.projects.find((one) => one.id === current);
   return (
@@ -41,6 +42,7 @@ export function ProjectPicker({ onGo }: Readonly<{ onGo?: () => void }>) {
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger asChild>
           <button
+            ref={switcher}
             type="button"
             aria-label={t("projects.switch")}
             className="mx-2 mb-3 flex min-w-0 items-center gap-2 rounded-lg border border-sidebar-border px-2 py-1.5 text-left text-[13px] outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-[#e8e9ee] data-[state=open]:bg-accent"
@@ -76,6 +78,9 @@ export function ProjectPicker({ onGo }: Readonly<{ onGo?: () => void }>) {
             <button
               type="button"
               onClick={() => {
+                // This row goes with the list: the window gives the keyboard
+                // back to what has it as it opens.
+                switcher.current?.focus();
                 setOpen(false);
                 setAdding(true);
               }}

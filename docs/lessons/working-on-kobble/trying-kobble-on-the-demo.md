@@ -38,4 +38,7 @@
   did anything else, and on one Linux computer never finished. Keep: move old
   folders aside and delete them after the server started. After making the demo
   by hand, `…-old-<time>` folders stay until a start command runs
-  ([card 1192](../../../factory/runs/issue-1192.md)).
+  ([card 1192](../../../factory/runs/issue-1192.md)). A start script that runs
+  copies of any age does the moving itself, with its own code, and says each
+  step, so a slow start shows where it is
+  ([card 1317](../../../factory/runs/issue-1317.md)).
