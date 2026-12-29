@@ -337,22 +337,6 @@
     "download": "A download didn't come through. Tries again by itself.",
     "fixQueued": "Red: waiting for Bolt to fix the tests"
   },
-  "review": {
-    "title": "Mimic’s word",
-    "works": "Works",
-    "worksNotTried_one": "Works, {{count}} not tried",
-    "worksNotTried_other": "Works, {{count}} not tried",
-    "needsYou": "Needs you",
-    "brokenShort": "Broken",
-    "notTried_one": "{{count}} not tried",
-    "notTried_other": "{{count}} not tried",
-    "allTried_one": "{{count}} of {{count}} tried",
-    "allTried_other": "All {{count}} tried",
-    "yours": "Ready for you to look",
-    "openTitle": "Not tried",
-    "provenTitle": "Tried",
-    "page": "Mimic’s page"
-  },
   "halt": {
     "title": {
       "merge": "Not merged yet: {{reason}}",

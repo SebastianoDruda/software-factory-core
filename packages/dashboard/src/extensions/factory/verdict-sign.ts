@@ -1,36 +1,38 @@
-// What a card says about Try it's word: the words, their tint, and what Merge
-// asks first. Kept apart from the components so it is checked on its own.
+// What a card says about Try it's word: the words, their tint, how many lines
+// don't work by their result, and what Merge asks first. Kept apart from the
+// components so it is checked on its own.
 
 import type { TFunction } from "i18next";
 
 import type { FactoryCard } from "../../api/schemas/factory.ts";
+import {
+  LEFT_OPEN,
+  openLines,
+  type LeftOpen,
+  type Proven,
+} from "../../lib/result-look.ts";
 
-export type Proven = NonNullable<FactoryCard["proven"]>;
 export type TryWord = NonNullable<FactoryCard["verdict"]>;
 
-export type Sign = { tone: "good" | "look" | "broken"; words: string };
+export type Sign = {
+  tone: "good" | "look" | "broken";
+  // Mimic's word; null when there is none and the counts say it all.
+  words: string | null;
+  counts: { result: LeftOpen; words: string }[];
+};
 
-// Whether something on the page was ticked: without it, a card that works
-// waits for a person all the same.
+// Whether something on the page works: without it, a card that works waits for
+// a person all the same.
 const seen = (proven: Proven | null) =>
-  proven !== null && proven.open.length < proven.total;
+  proven !== null && openLines(proven).length < proven.total;
 
-function triedWords(t: TFunction, open: number, total: number): string {
-  return open > 0
-    ? t("factory.review.notTried", { count: open })
-    : t("factory.review.allTried", { count: total });
-}
-
-function worksSign(t: TFunction, proven: Proven | null): Sign {
-  const open = proven?.open.length ?? 0;
-  return {
-    tone: seen(proven) ? "good" : "look",
-    words:
-      open > 0
-        ? t("factory.review.worksNotTried", { count: open })
-        : t("factory.review.works"),
-  };
-}
+const countsOf = (t: TFunction, proven: Proven | null): Sign["counts"] =>
+  LEFT_OPEN.flatMap((result) => {
+    const count = proven?.[result].length ?? 0;
+    return count > 0
+      ? [{ result, words: t(`factory.review.count.${result}`, { count }) }]
+      : [];
+  });
 
 // The sign of a card in Review; null when there is nothing to say.
 export function reviewSign(
@@ -38,32 +40,39 @@ export function reviewSign(
   proven: Proven | null,
   verdict: TryWord | null,
 ): Sign | null {
+  const counts = countsOf(t, proven);
   if (verdict?.word === "broken")
-    return { tone: "broken", words: t("factory.review.brokenShort") };
+    return { tone: "broken", words: t("factory.review.brokenShort"), counts };
   if (verdict?.word === "needs you")
-    return { tone: "look", words: t("factory.review.needsYou") };
-  if (verdict?.word === "works") return worksSign(t, proven);
+    return { tone: "look", words: t("factory.review.needsYou"), counts };
+  if (verdict?.word === "works")
+    return {
+      tone: seen(proven) ? "good" : "look",
+      words: t("factory.review.works"),
+      counts,
+    };
   if (!proven) return null;
-  return {
-    tone: proven.open.length > 0 ? "look" : "good",
-    words: triedWords(t, proven.open.length, proven.total),
-  };
+  return counts.length > 0
+    ? { tone: "look", words: null, counts }
+    : {
+        tone: "good",
+        words: t("factory.review.allTried", { count: proven.total }),
+        counts,
+      };
 }
 
-// The sign of a merged card: only what was left open.
+// The sign of a merged card: only when something was left open.
 export function doneSign(
   t: TFunction,
   proven: Proven | null,
   verdict: TryWord | null,
 ): Sign | null {
-  const open = proven?.open.length ?? 0;
-  if (open === 0) return null;
+  const counts = countsOf(t, proven);
+  if (counts.length === 0) return null;
   return {
     tone: "good",
-    words:
-      verdict?.word === "works"
-        ? t("factory.review.worksNotTried", { count: open })
-        : t("factory.review.notTried", { count: open }),
+    words: verdict?.word === "works" ? t("factory.review.works") : null,
+    counts,
   };
 }
 
@@ -75,7 +84,7 @@ export function askBeforeMerge(
   proven: Proven | null,
   verdict: TryWord | null,
 ): Ask | null {
-  const open = proven?.open ?? [];
+  const open = openLines(proven).map((line) => line.text);
   if (verdict?.word === "broken")
     return { title: t("factory.proof.askBroken"), lines: open };
   if (verdict?.word === "needs you")

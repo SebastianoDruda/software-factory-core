@@ -77,7 +77,15 @@ test("a card in Review shows what is not proven on the board even while the buil
   const marks = work.view().cards.map((c) => [c.number, c.proven]);
   work.stop();
   assert.deepEqual(marks, [
-    [4, { total: 1, open: ["The data changes on screen."] }],
+    [
+      4,
+      {
+        total: 1,
+        failed: [],
+        partly: [],
+        untried: ["The data changes on screen."],
+      },
+    ],
     [5, null],
   ]);
 });

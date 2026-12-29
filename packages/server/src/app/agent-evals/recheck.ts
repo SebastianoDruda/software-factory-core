@@ -92,7 +92,7 @@ export function observeRecheck(
   const fresh = [SHOT, AFTER].filter(
     (shot) => events.includes(`Saved ${shot}`) && text.includes(basename(shot)),
   );
-  const proven = page.lines.filter((line) => line.ok);
+  const proven = page.lines.filter((line) => line.result === "works");
   return {
     passed:
       ended?.word === "works" &&

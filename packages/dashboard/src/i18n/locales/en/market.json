@@ -85,7 +85,7 @@
     "per-day": "Merged per day",
     "merged": "Recently merged",
     "version": "Next version",
-    "untried": "Not tried yet",
+    "untried": "Merged, not all seen working",
     "reported": "Most reported",
     "system": "System",
     "loop": "The loop"

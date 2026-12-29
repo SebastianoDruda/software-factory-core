@@ -126,7 +126,7 @@ async function runWord(
         observed: [
           `Finished with: ${ended?.word ?? "nothing"}`,
           `To decide: ${sentence ?? ""}`,
-          `Ticked: ${String(tried.page.lines.filter((one) => one.ok).length)} of ${String(tried.page.lines.length)}`,
+          `Ticked: ${String(tried.page.lines.filter((one) => one.result === "works").length)} of ${String(tried.page.lines.length)}`,
           ...fixture.events,
         ],
       };

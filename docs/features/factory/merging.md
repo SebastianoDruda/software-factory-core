@@ -23,7 +23,8 @@ A card merges by itself when all three are true:
 
 - **Auto-merge** is on. It is off until you switch it on.
 - Mimic said **Works**.
-- At least one line on [the card's page](cards/card-page.md) is ticked.
+- At least one line on [the card's page](cards/card-page.md) is marked as
+  working.
 
 Lines left open stop nothing. Any other card waits in Review for **Merge**,
 and says why.

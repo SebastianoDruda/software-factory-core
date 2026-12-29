@@ -9,6 +9,8 @@ import { useTranslation } from "react-i18next";
 
 import type { FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { openLines, RESULT_LOOK } from "@/lib/result-look";
 
 import { useMerge } from "./use-merge";
 import { askBeforeMerge, type Ask } from "./verdict-sign";
@@ -19,7 +21,7 @@ export const MergesHere = createContext(false);
 export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
   const t = useTranslation().t;
   const merges = use(MergesHere);
-  const open = card.proven?.open ?? [];
+  const open = openLines(card.proven);
   const canMerge =
     merges &&
     card.pullRequestState === "open" &&
@@ -34,9 +36,19 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
       )}
       {open.length > 0 && (
         <ul className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
-          {open.map((line, at) => (
-            <li key={`${String(at)}-${line}`}>{line}</li>
-          ))}
+          {open.map(({ result, text }, at) => {
+            const { Icon, icon } = RESULT_LOOK[result];
+            return (
+              <li key={`${String(at)}-${text}`} className="flex gap-1.5">
+                <Icon
+                  role="img"
+                  aria-label={t(`factory.review.group.${result}`)}
+                  className={cn("mt-0.5 size-3 flex-none", icon)}
+                />
+                <span className="min-w-0">{text}</span>
+              </li>
+            );
+          })}
         </ul>
       )}
       {canMerge && (
