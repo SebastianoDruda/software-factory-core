@@ -9,12 +9,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Markdown } from "@/components/markdown";
-import { KoboldHead } from "@/components/kobold-face";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { askSupport } from "@/lib/ask-support";
 import { FIELD_AREA } from "@/lib/field-style";
 import {
+  heldForKobble,
   kindOf,
   reasonOf,
   reported,
@@ -25,7 +24,9 @@ import {
 import { cn } from "@/lib/utils";
 
 import { CloseCard } from "./stuck-close-card";
+import { StuckAsk } from "./stuck-ask";
 import { StuckHalt } from "./stuck-halt";
+import { StuckKobbles } from "./stuck-kobbles";
 import { useSend } from "./use-send";
 import { KindChip } from "./stuck-kind";
 
@@ -37,6 +38,7 @@ export function StuckPopup({
   const t = useTranslation().t;
   const kind = kindOf(one);
   const question = one.ask?.question ?? reasonOf(one, t);
+  const held = heldForKobble(one);
   return (
     <Dialog
       open
@@ -75,7 +77,7 @@ export function StuckPopup({
             onSent={onSent}
             more={
               <>
-                <AskSprocket one={one} said="" />
+                <StuckAsk one={one} said="" onAsked={onClose} />
                 <CloseCard one={one} onDone={onSent} />
               </>
             }
@@ -85,8 +87,13 @@ export function StuckPopup({
             <DialogTitle className="text-[15px] leading-snug font-semibold break-words">
               <Markdown text={question} inline />
             </DialogTitle>
-            <Why one={one} />
-            <Answering one={one} kind={kind} onSent={onSent} />
+            {held ? <StuckKobbles held={held} /> : <Why one={one} />}
+            <Answering
+              one={one}
+              kind={kind}
+              onSent={onSent}
+              onAsked={onClose}
+            />
           </>
         )}
       </DialogContent>
@@ -151,10 +158,13 @@ function moreOf(one: Stuck, t: TFunction): string {
 }
 
 // The ready answers, and whether the card goes on without a word: one that
-// only ran out of sessions, or could not finish and offers no answer.
+// only ran out of sessions, could not finish and offers no answer, or is
+// held as Kobble's.
 function choicesOf(one: Stuck, kind: StuckKind) {
   const answers = one.ask?.answers ?? [];
-  const goOn = answers.length === 0 && (kind === "sessions" || kind === "cant");
+  const goOn =
+    answers.length === 0 &&
+    (kind === "sessions" || kind === "cant" || kind === "kobbles");
   return { answers, goOn };
 }
 
@@ -162,13 +172,22 @@ function Answering({
   one,
   kind,
   onSent,
-}: Readonly<{ one: Stuck; kind: StuckKind; onSent: () => void }>) {
+  onAsked,
+}: Readonly<{
+  one: Stuck;
+  kind: StuckKind;
+  onSent: () => void;
+  onAsked: () => void;
+}>) {
   const t = useTranslation().t;
   const [own, write] = useState("");
   const { sending, problem, send } = useSend(one.number, onSent);
   const words = own.trim();
   const { answers, goOn } = choicesOf(one, kind);
-  const sent = words || (goOn ? t("builder.stuck.carryOn") : "");
+  // A held card was never started: nothing to carry on.
+  const onward =
+    kind === "kobbles" ? "builder.stuck.anyway" : "builder.stuck.carryOn";
+  const sent = words || (goOn ? t(onward) : "");
   return (
     <>
       {answers.length > 0 && (
@@ -193,7 +212,7 @@ function Answering({
           {t(goOn && !words ? "builder.stuck.goOn" : "builder.stuck.send")}
         </Button>
         <span className="ml-auto flex flex-wrap items-center gap-1">
-          <AskSprocket one={one} said={words} />
+          <StuckAsk one={one} said={words} onAsked={onAsked} />
           <CloseCard one={one} onDone={onSent} />
         </span>
       </div>
@@ -279,28 +298,5 @@ function Answers({
         );
       })}
     </div>
-  );
-}
-
-// Sprocket's conversation about the card, with what is typed as the question.
-function AskSprocket({ one, said }: Readonly<{ one: Stuck; said: string }>) {
-  const t = useTranslation().t;
-  return (
-    <Button
-      variant="ghost"
-      onClick={() => {
-        askSupport(
-          t("builder.stuck.askAbout", {
-            n: one.number,
-            title: one.title,
-            question: said,
-            context: said ? "asked" : undefined,
-          }),
-        );
-      }}
-    >
-      <KoboldHead size={16} />
-      {t("builder.stuck.ask")}
-    </Button>
   );
 }

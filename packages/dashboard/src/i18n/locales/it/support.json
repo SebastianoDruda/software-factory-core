@@ -39,6 +39,8 @@
     "signalSafe": "Il tuo segnale è al sicuro.",
     "open": "Apri",
     "tryAgain": "Riprova",
-    "written": "#{{number}} è scritta. Puoi andare."
+    "written": "#{{number}} è scritta. Puoi andare.",
+    "kobblesTitle": "Questa tocca a Kobble",
+    "kobbles": "#{{number}} resta nel Backlog: può risolverla solo Kobble."
   }
 }

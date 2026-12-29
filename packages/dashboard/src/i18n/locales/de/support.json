@@ -38,6 +38,8 @@
     "signalSafe": "Dein Signal ist noch da.",
     "open": "Öffnen",
     "tryAgain": "Erneut versuchen",
-    "written": "#{{number}} ist geschrieben. Du kannst gehen."
+    "written": "#{{number}} ist geschrieben. Du kannst gehen.",
+    "kobblesTitle": "Das ist Sache von Kobble",
+    "kobbles": "#{{number}} wartet im Backlog: Das kann nur Kobble beheben."
   }
 }

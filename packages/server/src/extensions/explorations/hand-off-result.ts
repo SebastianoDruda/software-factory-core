@@ -28,8 +28,8 @@ export type HandedOff = {
   // Longer than the team's limit: the card is Planned, not yet in line.
   planned?: boolean;
   parts?: { number: number; url: string }[];
-  // The cards whose plan still leaves a decision to the owner: they wait
-  // in the backlog with the question, not in To do (readiness.ts).
+  // The cards whose plan still leaves a decision to the owner, or is Kobble's
+  // to fix: they wait in the backlog, not in To do (readiness.ts).
   waits?: Waiting;
   // Cards the hand-off left as they were, since the builder has them or
   // they are in To do already, and where each is (hand-off-seen.ts).
@@ -85,6 +85,8 @@ export function cardText(
 // for an answer comes first: it is not in line, whatever else is true.
 export function outcomeOf(handed: HandedOff): HandOffState {
   const [asking] = handed.waits ?? [];
+  if (asking && "kobble" in asking)
+    return { state: "kobbles", card: asking.number };
   if (asking)
     return {
       state: "question",

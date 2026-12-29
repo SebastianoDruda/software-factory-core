@@ -24,6 +24,7 @@ export const LOG_WORDS = {
   "card.cut-off": "Card cut off",
   "card.retried": "Card tried again",
   "card.gave-up": "Card given up",
+  "card.held": "Card held: Kobble's to fix",
   "agent.begun": "Agent session begun",
   "agent.ended": "Agent session ended",
   "agent.card-failed": "Card command of a builder failed",

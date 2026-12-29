@@ -1,6 +1,8 @@
 // How Signals joins its parts to the other extensions' plugs: Sieve the
 // sorter, and the interviews put in (interviews.ts).
 
+import { readyCheck, type ReadyCheck } from "../../cards/readiness.ts";
+import { senderOf } from "../../feedback/sender.ts";
 import type { BacklogSync } from "./backlog.ts";
 import { Auto } from "./auto.ts";
 import { switchSettings } from "./settings.ts";
@@ -11,6 +13,20 @@ import { Sorter } from "./sorter.ts";
 import { Tickets } from "./tickets.ts";
 import { TryOuts } from "./try-out.ts";
 import { whisperTranscriber } from "./transcribe.ts";
+
+// Before a signal goes to To do: what only Kobble can fix is held and
+// reported (cards/readiness.ts).
+export const kobblesHeld = (host: Host): ReadyCheck =>
+  readyCheck({
+    claude: host.claude,
+    cwd: host.project,
+    toKobble: senderOf({
+      project: host.project,
+      factory: host.factory,
+      home: () => host.kobbleHome(),
+    }),
+    owner: false,
+  });
 
 // Sieve, given the other extensions' plugs and the Backlog read in first, and
 // what tries its bugs out (try-out.ts) and lets the clear ones go.
@@ -77,6 +93,7 @@ function sorterOf(
 ): Sorter {
   const { backlog, tickets, auto } = on;
   return new Sorter({
+    ready: kobblesHeld(host),
     tickets,
     auto: () => auto.view(),
     sorted: () => {
