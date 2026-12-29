@@ -68,13 +68,13 @@ export function ChatTab({
         page={page}
         refused={refused}
         onOwnWords={() => box.current?.focus()}
-        onTryAgain={() => {
+        onTryAgain={() =>
           post("/api/kobble/explorations/again", {
             id: page.exploration.id,
           }).catch((error: unknown) => {
             onRefused(messageOf(error));
-          });
-        }}
+          })
+        }
       />
       {open && attached.length > 0 && (
         <Attached page={page} attached={attached} onDetach={onDetach} />

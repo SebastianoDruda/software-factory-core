@@ -70,7 +70,7 @@ function PlannedCard({ card }: Readonly<{ card: FactoryCard }>) {
           onClick={() => {
             setSending(true);
             setProblem(null);
-            post("/api/work/let-in", { number: card.number }).then(
+            return post("/api/work/let-in", { number: card.number }).then(
               () => {
                 setSending(false);
               },

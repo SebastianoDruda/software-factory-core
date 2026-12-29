@@ -88,7 +88,7 @@ export function PhoneDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const [problem, setProblem] = useState<string | null>(null);
   const send = (path: string, body: object, then?: () => void) => {
     setProblem(null);
-    post<PhoneView>(path, body).then(
+    return post<PhoneView>(path, body).then(
       (view) => {
         queryClient.setQueryData([PATH], view);
         then?.();
@@ -116,18 +116,14 @@ export function PhoneDialog({ onClose }: Readonly<{ onClose: () => void }>) {
           <OneKind
             key={one.platform}
             kind={one}
-            onCheck={() => {
-              send(`${PATH}/check`, { platform: one.platform });
-            }}
+            onCheck={() => send(`${PATH}/check`, { platform: one.platform })}
           />
         ))}
         {problem && <p className="text-xs text-destructive">{problem}</p>}
         <Button
           variant="ring"
           className="w-fit"
-          onClick={() => {
-            send(`${PATH}/dismiss`, {}, onClose);
-          }}
+          onClick={() => send(`${PATH}/dismiss`, {}, onClose)}
         >
           <EyeOff aria-hidden />
           {t("phone.notHere")}
@@ -142,7 +138,7 @@ export function PhoneDialog({ onClose }: Readonly<{ onClose: () => void }>) {
 function OneKind({
   kind,
   onCheck,
-}: Readonly<{ kind: PlatformState; onCheck: () => void }>) {
+}: Readonly<{ kind: PlatformState; onCheck: () => unknown }>) {
   const t = useTranslation().t;
   const { platform, state, missing } = kind;
   const checking = state === "checking";

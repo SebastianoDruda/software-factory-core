@@ -40,7 +40,7 @@ type Props = Readonly<{
   atOnce?: boolean;
   styles?: string;
   // Stopped by its frame (a script error, or gone silent).
-  onStopped?: () => void;
+  onStopped?: () => unknown;
 }>;
 
 type Heard = {

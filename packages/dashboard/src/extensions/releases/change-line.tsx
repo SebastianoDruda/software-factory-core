@@ -16,7 +16,7 @@ export function ChangeLine() {
   const send = (event: SyntheticEvent) => {
     event.preventDefault();
     if (!line.trim()) return;
-    action.ask("/api/releases/change", { line: line.trim() }, () => {
+    void action.ask("/api/releases/change", { line: line.trim() }, () => {
       setLine("");
     });
   };

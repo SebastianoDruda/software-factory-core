@@ -37,7 +37,7 @@ function Part({ part }: Readonly<{ part: PartView }>) {
   const [problem, setProblem] = useState<string | null>(null);
   const start = () => {
     setProblem(null);
-    post(`/api/parts/${encodeURIComponent(part.id)}/start`).catch(
+    return post(`/api/parts/${encodeURIComponent(part.id)}/start`).catch(
       (error: unknown) => {
         setProblem(messageOf(error));
       },

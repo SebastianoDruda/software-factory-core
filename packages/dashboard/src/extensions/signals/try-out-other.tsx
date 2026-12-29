@@ -16,7 +16,7 @@ export function TryOutOther({
   other,
   busy,
   onAdd,
-}: Readonly<{ other: Other; busy: boolean; onAdd: () => void }>) {
+}: Readonly<{ other: Other; busy: boolean; onAdd: () => unknown }>) {
   const t = useTranslation().t;
   return (
     <li className="grid gap-1.5 rounded-[12px] border border-line-soft bg-panel px-3 py-2.5">

@@ -60,11 +60,11 @@ export function AskFeed({
               choices={startAsk("feedback.window.starts.startAsk.examples", {
                 returnObjects: true,
               })}
-              onPick={(text) => {
-                void post("/api/kobble/support", { text, page }).catch(
+              onPick={(text) =>
+                post("/api/kobble/support", { text, page }).catch(
                   () => undefined,
-                );
-              }}
+                )
+              }
             />
           </>
         )
@@ -101,11 +101,8 @@ function Said({
           ? undefined
           : {
               problem: support.problem,
-              onTryAgain: () => {
-                void post("/api/kobble/support/again", {}).catch(
-                  () => undefined,
-                );
-              },
+              onTryAgain: () =>
+                post("/api/kobble/support/again", {}).catch(() => undefined),
             }
       }
       onSay={(text) =>

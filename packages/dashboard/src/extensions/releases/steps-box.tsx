@@ -113,9 +113,7 @@ function Again({ path, body }: Readonly<{ path: string; body: object }>) {
         variant="ring"
         className="w-fit"
         disabled={action.working}
-        onClick={() => {
-          action.ask(path, body);
-        }}
+        onClick={() => action.ask(path, body)}
       >
         <RotateCw aria-hidden />
         {t("releases.runAgain")}

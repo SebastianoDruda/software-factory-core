@@ -200,7 +200,7 @@ function Finder({ onPick }: Readonly<{ onPick: (to: string) => void }>) {
 
 export function SearchDocs() {
   const t = useTranslation().t;
-  const go = useNavigate();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [show] = useState(() => () => {
     setOpen(true);
@@ -217,7 +217,7 @@ export function SearchDocs() {
         <Finder
           onPick={(to) => {
             setOpen(false);
-            void go(to);
+            void navigate(to);
           }}
         />
       </DialogContent>

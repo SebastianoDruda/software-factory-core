@@ -148,7 +148,7 @@ function useGone(
   exploration: ExplorationPage["exploration"] | undefined,
   size: DockProps["size"],
   onSize: DockProps["onSize"],
-  onDone: () => void,
+  onDone: () => unknown,
 ) {
   const t = useTranslation().t;
   const status = exploration?.status;

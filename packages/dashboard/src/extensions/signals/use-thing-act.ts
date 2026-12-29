@@ -61,13 +61,11 @@ export function useThingAct(
       },
     );
   };
-  const act = (route: string, body: Record<string, unknown> = {}) => {
-    void send(route, body);
-  };
+  const act = (route: string, body: Record<string, unknown> = {}) =>
+    send(route, body);
   // Says whether it was accepted, so the reason asked for is not lost.
   const dismiss = (why: string) => send("dismiss", { why });
-  const answer = (proposal: string, yes: boolean) => {
+  const answer = (proposal: string, yes: boolean) =>
     act("proposal", { proposal, yes });
-  };
   return { busy: busy || doing !== null, doing, leaving, act, answer, dismiss };
 }
