@@ -374,17 +374,18 @@ export class Talk {
       onTakenIn: (count: number) => {
         this.takenIn(count);
       },
-      onActivity: (line: string) => {
+      onActivity: (line: string, call?: string) => {
         const kind = doingOf(line);
         if (kind) {
           this.step = Math.max(this.step, stageOf(kind)) as Step;
           this.doing = kind;
         }
-        const kept = this.kept?.took(line);
-        if (kept) this.writing = kept;
+        const kept = this.kept?.took(line, call) ?? null;
+        // Empty when the only step was refused.
+        if (kept !== null) this.writing = kept;
         const shown = plain(line);
         if (shown) this.activity = shown;
-        if (kind || shown || kept) this.changed();
+        if (kind || shown || kept !== null) this.changed();
       },
     };
   }
