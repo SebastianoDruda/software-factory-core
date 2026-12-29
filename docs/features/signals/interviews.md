@@ -60,6 +60,8 @@ Taking the things out is part of Sieve's one run (`take out a signal`; how, in
 not in the text (spaces and line breaks aside). Each becomes a signal from the
 source `interview` that names the interview. **Stop** leaves an unread
 interview waiting with the rest; a later round takes it ([by itself](sieve-by-itself.md)).
+A later round also takes a text Sieve failed on: the row stays failed, with its
+reason, until a round has ended well.
 
 A card made from an interview's signals carries Sieve's summary and says it
 is from an interview. It never carries the person's name or words, nor the
