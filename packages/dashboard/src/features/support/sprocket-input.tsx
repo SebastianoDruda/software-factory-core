@@ -3,7 +3,7 @@
 // kobold: pictures pasted, dropped or chosen, and Talk, a voice call with
 // Sprocket in place of the box.
 
-import { type Dispatch, type SetStateAction, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -115,30 +115,36 @@ function Said({
   );
 }
 
+// What is in the box, and why it was refused. The window holds it, so it is
+// still there when the window is closed and opened again.
+export function useDraft() {
+  const [text, setText] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const pictures = useChatPictures(setProblem);
+  const [sending, once] = useSendOnce();
+  return { text, setText, problem, setProblem, pictures, sending, once };
+}
+
+export type Draft = ReturnType<typeof useDraft>;
+
 // A question to Sprocket, sent once. It stays in the box, pictures too,
 // until Kobble accepted it.
 function useAsk({
   page,
   where,
   thread,
-  text,
-  onText,
-  pictures,
-  onProblem,
+  draft,
 }: Readonly<{
   page: Page;
   where: string;
   thread: Thread;
-  text: string;
-  onText: Dispatch<SetStateAction<string>>;
-  pictures: ChatPictures;
-  onProblem: (problem: string | null) => void;
-}>): [boolean, (said: string) => void] {
-  const [sending, once] = useSendOnce();
-  const ask = (said: string) => {
+  draft: Draft;
+}>): (said: string) => void {
+  const { text, setText, setProblem, pictures, once } = draft;
+  return (said) => {
     const shown = pictures.pictures;
     once(() => {
-      onProblem(null);
+      setProblem(null);
       return post("/api/kobble/support", {
         text: said,
         page,
@@ -146,46 +152,34 @@ function useAsk({
       }).then(
         () => {
           if (thread.step !== "ask") askMode(where, false);
-          onText((now) => withoutSent(now, text));
+          setText((now) => withoutSent(now, text));
           pictures.sent(shown);
         },
         (error: unknown) => {
-          onProblem(messageOf(error));
+          setProblem(messageOf(error));
         },
       );
     });
   };
-  return [sending, ask];
 }
 
 export function Input({
   page,
   thread,
-  text,
-  onText,
+  draft,
 }: Readonly<{
   page: Page;
   thread: Thread;
-  text: string;
-  onText: Dispatch<SetStateAction<string>>;
+  draft: Draft;
 }>) {
   const t = useTranslation().t;
   const errors = useCaughtErrors();
   const where = t(`shell.pages.${page}`);
   const support = useSupport();
-  const [problem, setProblem] = useState<string | null>(null);
-  const pictures = useChatPictures(setProblem);
+  const { text, setText, problem, setProblem, pictures, sending } = draft;
   const call = useSprocketCall(page, where, support);
   const talking = showsVoice(useVoiceCall(call));
-  const [sending, ask] = useAsk({
-    page,
-    where,
-    thread,
-    text,
-    onText,
-    pictures,
-    onProblem: setProblem,
-  });
+  const ask = useAsk({ page, where, thread, draft });
   const send = () => {
     const said = text.trim();
     const shown = pictures.pictures;
@@ -199,7 +193,7 @@ export function Input({
       ask(said);
       return;
     }
-    onText("");
+    setText("");
     setProblem(null);
     say(said, where, errors);
   };
@@ -218,7 +212,7 @@ export function Input({
   return (
     <Box
       text={text}
-      onText={onText}
+      onText={setText}
       placeholder={t(`feedback.window.placeholders.${thread.step}`)}
       problem={problem}
       pictures={pictures}

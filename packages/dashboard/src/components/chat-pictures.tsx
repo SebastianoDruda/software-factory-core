@@ -148,6 +148,17 @@ export function PicturesToSend({
   );
 }
 
+// Marks a box's words or pictures as unsent while its window is closed and
+// the box is not on the page, so the page does not load again over them
+// (api/page-key.ts).
+export function Unsent({
+  words,
+  pictures = [],
+}: Readonly<{ words: string; pictures?: string[] }>) {
+  if (words.trim() === "" && pictures.length === 0) return null;
+  return <span data-unsent hidden />;
+}
+
 // The button that chooses pictures from the computer.
 export function PictureButton({
   pictures,

@@ -29,7 +29,8 @@ import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { PlanView } from "./plan-view";
 import { PlanShown } from "./show-plan";
-import { ChatTab } from "./talk-panel";
+import { Unsent } from "./chat-pictures";
+import { ChatTab, useTalkDraft } from "./talk-panel";
 import { TopBarPress } from "./top-bar-press";
 
 export function ExplorationDock({
@@ -51,17 +52,23 @@ export function ExplorationDock({
     void navigate(`/planning/${encodeURIComponent(id)}`);
   };
   useChatFirst(id, chatFirst, data?.board.things, toCanvas);
+  // Doodle's box stays here while the window is closed. One for each
+  // exploration: the dock is made anew for each (its key).
+  const draft = useTalkDraft();
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);
   if (size === "bar")
     return (
-      <BarLine
-        page={data}
-        onOpen={() => {
-          onSize("window");
-        }}
-        onDone={onDone}
-      />
+      <>
+        <Unsent words={draft.text} pictures={draft.pictures.pictures} />
+        <BarLine
+          page={data}
+          onOpen={() => {
+            onSize("window");
+          }}
+          onDone={onDone}
+        />
+      </>
     );
   return (
     <BoardProblem value={setProblem}>
@@ -100,7 +107,7 @@ export function ExplorationDock({
             </p>
           )}
           <div className="flex min-h-0 flex-1">
-            <Talk page={data} open={open} />
+            <Talk page={data} draft={draft} open={open} />
             {open && size === "wide" && (
               <Plan page={data} onProblem={setProblem} />
             )}
@@ -253,19 +260,22 @@ function OnBoard({
 // Doodle's chat, the same as on the canvas.
 function Talk({
   page,
+  draft,
   open,
-}: Readonly<{ page: ExplorationPage; open: boolean }>) {
-  const [refused, setRefused] = useState<string | null>(null);
+}: Readonly<{
+  page: ExplorationPage;
+  draft: ReturnType<typeof useTalkDraft>;
+  open: boolean;
+}>) {
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <ChatTab
         page={page}
-        refused={refused}
+        draft={draft}
         open={open}
         attached={[]}
         onSent={() => undefined}
         onDetach={() => undefined}
-        onRefused={setRefused}
       />
     </div>
   );

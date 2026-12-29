@@ -27,7 +27,8 @@ import { useSupport } from "./use-support";
 
 import { useMine } from "@/api/feedback-board";
 import { Feed, LiveCard, SimilarAsYouType } from "./kobold-chat";
-import { AskFeed, Input } from "./sprocket-input";
+import { AskFeed, type Draft, Input, useDraft } from "./sprocket-input";
+import { Unsent } from "@/components/chat-pictures";
 import { Opening } from "./sprocket-opening";
 import {
   askMode,
@@ -132,6 +133,7 @@ export function SprocketWindow({
   const where = useTranslation().t(`shell.pages.${page}`);
   const [size, setSize] = useState<DockSize>("bar");
   const thread = useThread();
+  const draft = useDraft();
   const joined = useJoined(setSize);
   const docked = Boolean(Dock && joined.id);
   useWindowKeys(page, where, thread !== null || docked, setSize);
@@ -164,6 +166,7 @@ export function SprocketWindow({
   const open = size !== "bar";
   return (
     <SprocketDock open={open} small={!telling(thread)} onShrink={shrink}>
+      <Unsent words={draft.text} pictures={draft.pictures.pictures} />
       {open && thread ? (
         <div
           className="flex min-h-0 flex-1 flex-col motion-safe:animate-rise"
@@ -172,7 +175,7 @@ export function SprocketWindow({
           <SprocketHead onClose={shrink}>
             {thread.step !== "choose" && <StartOver />}
           </SprocketHead>
-          <Chat thread={thread} page={page} />
+          <Chat thread={thread} page={page} draft={draft} />
         </div>
       ) : (
         <Closed
@@ -263,19 +266,22 @@ function Body({ thread, page }: Readonly<{ thread: Thread; page: Page }>) {
   );
 }
 
-function Chat({ thread, page }: Readonly<{ thread: Thread; page: Page }>) {
-  const [text, setText] = useState("");
+function Chat({
+  thread,
+  page,
+  draft,
+}: Readonly<{ thread: Thread; page: Page; draft: Draft }>) {
   return (
     <>
       <Body thread={thread} page={page} />
       <SimilarAsYouType
-        text={text}
+        text={draft.text}
         thread={thread}
         onThumb={() => {
-          setText("");
+          draft.setText("");
         }}
       />
-      <Input page={page} thread={thread} text={text} onText={setText} />
+      <Input page={page} thread={thread} draft={draft} />
     </>
   );
 }

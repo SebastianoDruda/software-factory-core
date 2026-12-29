@@ -1,11 +1,9 @@
 // The panel beside the board: the chat (talk-panel.tsx), with no header over
 // it (who speaks stands in the chat). The plan opens from the top bar (plan-dialog.tsx).
 
-import { useState } from "react";
-
 import type { ExplorationPage } from "@/api/client";
 
-import { ChatTab } from "./talk-panel";
+import { ChatTab, useTalkDraft } from "./talk-panel";
 
 export function TalkPanel({
   page,
@@ -22,7 +20,7 @@ export function TalkPanel({
   onSent: () => void;
   onDetach: (thing: string) => void;
 }>) {
-  const [refused, setRefused] = useState<string | null>(null);
+  const draft = useTalkDraft();
   const open = page.exploration.status === "exploring";
   return (
     // Narrow, the panel sits below the board and leaves it room: a question
@@ -30,14 +28,13 @@ export function TalkPanel({
     <aside className="flex min-h-0 w-[23rem] flex-none flex-col border-l border-border bg-card max-lg:h-[55%] max-lg:w-full max-lg:border-t max-lg:border-l-0">
       <ChatTab
         page={page}
-        refused={refused}
+        draft={draft}
         open={open}
         attached={attached}
         about={about}
         onDropAbout={onDropAbout}
         onSent={onSent}
         onDetach={onDetach}
-        onRefused={setRefused}
       />
     </aside>
   );
