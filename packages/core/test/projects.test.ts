@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -38,6 +38,14 @@ function folder(name: string, company?: string) {
 test("the list lives on this computer, outside any repository", () => {
   const { home } = computer();
   assert.equal(kobbleHome({ SOFTWARE_FACTORY_HOME: home }), home);
+  // A card's copy has a home beside it, never the computer's.
+  const copy = join(home, "card-1");
+  assert.equal(kobbleHome({ FACTORY_COPY: copy }), `${copy}-home`);
+  assert.equal(
+    kobbleHome({ FACTORY_COPY: copy, SOFTWARE_FACTORY_HOME: home }),
+    home,
+  );
+  assert.equal(kobbleHome({}), join(homedir(), ".software-factory"));
   assert.equal(projectsFile(home), join(home, "projects.json"));
   assert.deepEqual(listProjects(home), []);
 });

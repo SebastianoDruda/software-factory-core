@@ -5,6 +5,8 @@
 // that used one factory before finds it as the first project, nothing
 // done by hand.
 
+import { resolve } from "node:path";
+
 import {
   addProject,
   kobbleHome,
@@ -21,7 +23,8 @@ import { hubRoutes } from "./routes.ts";
 import { ProjectsTidying, type TidyingOptions } from "./tidy-projects.ts";
 
 export type HubStart = {
-  // Kobble's home folder, where the list is kept. None: the computer's.
+  // Kobble's home folder, where the list and what is set for this computer
+  // are kept. None: the computer's. Given, it is the whole process's.
   home?: string;
   port?: number;
   reach?: Reach;
@@ -76,7 +79,7 @@ export type StartedHub = {
 export async function startHub(
   options: HubStart,
 ): Promise<StartedHub | { ok: false; problems: string[] }> {
-  const home = options.home ?? kobbleHome();
+  const home = homeFor(options);
   const opening = options.open ? addProject(home, options.open) : null;
   let address = "";
   // Each project's factory notes the hub's page, to tell a second Kobble.
@@ -133,6 +136,16 @@ export async function startHub(
       });
     },
   };
+}
+
+// The language, the AI models and the notes on what runs look the home
+// folder up themselves (kobbleHome), so a given one is named for the whole
+// process, before any project opens.
+function homeFor({ home }: HubStart): string {
+  if (!home) return kobbleHome();
+  const folder = resolve(home);
+  process.env.SOFTWARE_FACTORY_HOME = folder;
+  return folder;
 }
 
 const cannotListen = (error: unknown): string =>

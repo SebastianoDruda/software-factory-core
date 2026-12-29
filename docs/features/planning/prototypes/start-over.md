@@ -104,3 +104,7 @@ Prototype commands, checks and sessions in a copy are told a
 the owner's list of projects, cards or working copies. They are told
 `KOBBLE_TRIAL=1` too, so it sends feedback to
 [a made-up board](../../everywhere/feedback-board.md#in-a-trial).
+
+Doodle's and the Expert's sessions keep theirs in `.kobble-home`, among the
+exploration's own copies. A Kobble given a home when it starts (`startHub`)
+keeps everything it saves for this computer there.
