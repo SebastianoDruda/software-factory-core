@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { messageOf, post } from "@/api/client";
 import {
   PromptInput,
+  PromptInputRow,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
@@ -52,45 +53,47 @@ export function IdeaBox() {
     <div className="grid gap-2">
       <PromptInput
         className={cn(pictures.dropping && "rounded-2xl ring-2 ring-ring/50")}
-        groupClassName="h-auto"
         onSend={send}
         onPaste={pictures.onPaste}
         onDragOver={pictures.onDragOver}
         onDragLeave={pictures.onDragLeave}
         onDrop={pictures.onDrop}
       >
-        <div className="flex w-full min-w-0 flex-col">
-          <PicturesToSend pictures={pictures} />
-          <div className="flex w-full items-end gap-1 p-2.5">
-            <Planner />
-            <PromptInputTextarea
-              inputRef={box}
-              aria-label={t("explore.box.ask")}
-              placeholder={t("explore.box.ask")}
-              rows={1}
-              text={text}
-              onText={(next) => {
-                setText(next);
-                once.current = mark();
-              }}
-              onSend={send}
-              ready={ready}
-              className="min-w-0 self-center text-[15px] md:text-[15px]"
-            />
-            <PictureButton pictures={pictures} />
-            <TalkButton
-              label={t("explore.talk.outLoud")}
-              onTalk={() => {
-                make("/api/kobble/explorations/talk", {}, { talk: true });
-              }}
-            />
-            <ChatSend
-              busy={false}
-              typed={ready && !sending}
-              onStop={() => Promise.resolve()}
-            />
-          </div>
-        </div>
+        <PicturesToSend pictures={pictures} />
+        <PromptInputRow
+          start={<Planner />}
+          end={
+            <>
+              <PictureButton pictures={pictures} />
+              <TalkButton
+                label={t("explore.talk.outLoud")}
+                onTalk={() => {
+                  make("/api/kobble/explorations/talk", {}, { talk: true });
+                }}
+              />
+              <ChatSend
+                busy={false}
+                typed={ready && !sending}
+                onStop={() => Promise.resolve()}
+              />
+            </>
+          }
+        >
+          <PromptInputTextarea
+            inputRef={box}
+            aria-label={t("explore.box.ask")}
+            placeholder={t("explore.box.ask")}
+            rows={1}
+            text={text}
+            onText={(next) => {
+              setText(next);
+              once.current = mark();
+            }}
+            onSend={send}
+            ready={ready}
+            className="text-[15px] md:text-[15px]"
+          />
+        </PromptInputRow>
       </PromptInput>
       {problem && (
         <ProblemBox title={t("explore.box.notSent")} text={problem} />
@@ -138,7 +141,7 @@ function useAskedFor(box: React.RefObject<HTMLTextAreaElement | null>) {
 // Doodle holding a small sheet with a checklist: this box is for planning.
 function Planner() {
   return (
-    <span aria-hidden className="relative mr-1.5 flex-none">
+    <span aria-hidden className="relative flex-none">
       <KoboldHead size={42} hat="beret" color="#e9a23b" />
       <svg
         viewBox="0 0 20 24"
