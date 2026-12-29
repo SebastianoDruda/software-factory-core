@@ -41,7 +41,7 @@ Only the words of the skills changed, for every product. Nothing new is on scree
 ## Also worth knowing
 
 - The card asked that the guides do not get noticeably longer. Doodle's two guides grew from 1,305 to 1,489 words, and Bolt's and Mimic's screen guides roughly from 130 to 220 together.
-- Plans for a big wish got longer: about 6,400 to 8,400 characters, against 5,700 to 6,300 before.
+- Plans for a big wish got longer: 6,400 to 8,400 characters with the final words (4 runs), against 5,700 to 6,300 before (3 runs).
 
 ## Please clean up
 
