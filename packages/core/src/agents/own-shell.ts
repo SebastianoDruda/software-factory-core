@@ -21,7 +21,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve, sep } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 
 import { GIT } from "@software-factory/knowledge-base";
 
@@ -181,10 +181,31 @@ export function envFiles(folder: string): string[] {
     .map((file) => join(folder, file));
 }
 
-// The tokens that press the buttons of a project's factory.
-function tokens(project: string): string[] {
-  const settings = join(project, "factory", "settings");
-  return [join(settings, "owner-token"), join(settings, "app-token")];
+// The project's own folder, of which a copy is a worktree.
+export function mainOf(cwd: string): string {
+  const git = gitFolder(cwd);
+  return git && basename(git) === ".git" ? dirname(git) : resolve(cwd);
+}
+
+// What a project's factory keeps for itself in settings/: the tokens that
+// press its buttons (also before they are made) and the settings files, the
+// keys of connected services among them.
+function ownSecrets(project: string): string[] {
+  const settings = join(real(project), "factory", "settings");
+  const env = existsSync(settings)
+    ? readdirSync(settings).filter((name) => name.endsWith(".env"))
+    : [];
+  return ["owner-token", "app-token", ...env].map((name) =>
+    join(settings, name),
+  );
+}
+
+// The same of the project a run works on (a copy's main folder) and of every
+// other project: the same Kobble answers for them. No agent reads these. A
+// demo or trial project beside a copy is none of them.
+export function factorySecrets(cwd: string): string[] {
+  const projects = [mainOf(cwd), ...listProjects().map(({ folder }) => folder)];
+  return [...new Set(projects.map(real))].flatMap(ownSecrets);
 }
 
 // Where browsers keep what pages store, the key that presses Kobble's buttons
@@ -207,7 +228,7 @@ function secrets(projects: string[], home: string): string[] {
   return [
     ...trialKeys(home),
     // The other projects' too: the same Kobble answers for them.
-    ...projects.flatMap(tokens),
+    ...projects.flatMap(ownSecrets),
     // The key a browser presses with, and the network's.
     join(home, ".kobble"),
     ...BROWSERS.map((folder) => join(home, folder)),

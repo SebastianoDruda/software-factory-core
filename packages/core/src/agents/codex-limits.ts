@@ -22,7 +22,9 @@ import type { RunOptions } from "./claude.ts";
 import { ownWorktrees, worktreeOf } from "./codex-worktrees.ts";
 import {
   envFiles,
+  factorySecrets,
   gitFolder,
+  mainOf,
   type OwnShell,
   shellEnv,
   shellFolders,
@@ -210,12 +212,6 @@ function sockets(full: boolean): string[] {
   ];
 }
 
-// The project's own folder, of which a copy is a worktree.
-function mainOf(cwd: string): string {
-  const git = gitFolder(cwd);
-  return git && basename(git) === ".git" ? dirname(git) : resolve(cwd);
-}
-
 // The `.env` files and keys that are not there for it.
 function secrets(options: RunOptions, access: Access): string[] {
   const home = homedir();
@@ -226,7 +222,13 @@ function secrets(options: RunOptions, access: Access): string[] {
     .filter((folder) => !keptFromEnv(options) || folder !== options.cwd);
   const own = keptFromEnv(options) ? envFiles(options.cwd) : [];
   const env = access.shell ? theirs.flatMap(envFiles) : [];
-  return [...own, ...env, ...trialKeys(home), ...signIns(home)];
+  return [
+    ...own,
+    ...env,
+    ...factorySecrets(options.cwd),
+    ...trialKeys(home),
+    ...signIns(home),
+  ];
 }
 
 function hidden(options: RunOptions, access: Access): string[] {
@@ -235,7 +237,11 @@ function hidden(options: RunOptions, access: Access): string[] {
   if (options.shell) paths = shellLimits(options.shell).hidden;
   else if (access.shell) paths = secrets(options, access);
   // Without the whole computer to read, only the project's own matter.
-  else if (access.reads && keptFromEnv(options)) paths = envFiles(options.cwd);
+  else if (access.reads)
+    paths = [
+      ...factorySecrets(options.cwd),
+      ...(keptFromEnv(options) ? envFiles(options.cwd) : []),
+    ];
   // With one thing hidden, Codex runs no command outside its sandbox, whatever
   // rule a person saved for their own Codex ("always allow"): always one.
   const nothing = join(kobbleHome(), "shells", "nothing");
