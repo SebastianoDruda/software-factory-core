@@ -179,7 +179,8 @@
     "held": "Paused",
     "tried": "You tried it: it works",
     "halted": "Not merged",
-    "mending": "Red in the merge line"
+    "mending": "Red in the merge line",
+    "kobbles": "Held: Kobble's to fix"
   },
   "change": {
     "title": "Ask for a change",

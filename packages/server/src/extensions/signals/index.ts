@@ -25,7 +25,7 @@ import { BacklogSync } from "./backlog.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
-import { interviewsOf, sortingOf } from "./wiring.ts";
+import { interviewsOf, kobblesHeld, sortingOf } from "./wiring.ts";
 import { changingOf } from "./changing.ts";
 import { tryOutRoutes } from "./try-out-routes.ts";
 import { caughtOf } from "./caught.ts";
@@ -122,6 +122,7 @@ export function serve(host: Host): Served {
       supportPlug({
         store: host.store,
         cards: host.cards,
+        ready: kobblesHeld(host),
         isOn: host.isOn,
         ideas,
         changed: host.changed,
@@ -225,7 +226,9 @@ function buttonRoutes(host: Host): Record<string, Route> {
   return {
     // One signal (id) or a group (ids): one card.
     "POST /api/kobble/signals/fix": changing(async (body) => {
-      const signals = await fixSignals(host.store(), idsOf(body), host.cards);
+      const signals = await fixSignals(host.store(), idsOf(body), host.cards, {
+        ready: kobblesHeld(host),
+      });
       return { signal: signals[0], signals };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>

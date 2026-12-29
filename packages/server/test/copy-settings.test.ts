@@ -13,6 +13,7 @@ import {
   builderEnvOf,
   productSettingsOf,
   withMissingSettings,
+  withPortSettings,
 } from "../src/extensions/factory/builder/copy-settings.ts";
 
 // The builder's session in a copy knows the copy's own settings, and is told
@@ -93,4 +94,95 @@ test("a product whose copy has its settings file, or that ignores nothing, adds 
   const prompt = "Your task";
   for (const copy of [await copyWith(true, ".env"), await copyWith(false)])
     assert.equal(await withMissingSettings(prompt, copy, available), prompt);
+});
+
+// A product that reads a port setting passed its tests everywhere but in the
+// builder's session, which had the copy's ports (#969).
+// Made once: each copy takes one of the few places this test process holds.
+let withPorts: Promise<string> | undefined;
+const copyWithPorts = () => (withPorts ??= makeCopyWithPorts());
+
+async function makeCopyWithPorts(): Promise<string> {
+  const copy = mkdtempSync(join(tmpdir(), "copy-ports-told-"));
+  await run("git", ["init", "--quiet", copy]);
+  const write = (path: string, data: unknown) => {
+    mkdirSync(join(copy, path, ".."), { recursive: true });
+    writeFileSync(join(copy, path), JSON.stringify(data));
+  };
+  write("factory/factory.json", {
+    name: "Beta",
+    kits: ["other-code"],
+    products: ["api", "page"],
+  });
+  for (const [id, more] of [
+    ["api", { port: 4300, extraPorts: { METRICS_PORT: 9100 } }],
+    [
+      "page",
+      {
+        port: 4301,
+        copyEnv: {
+          API_PORT: "{port:api}",
+          API_URL: "http://localhost:{port:api}/api",
+          METRICS_URL: "127.0.0.1:{port:api:METRICS_PORT}",
+          API_ADDRESS: "{address:api}",
+          DATABASE_NAME: "shop-{port:api}",
+          DATABASE_URL: "postgres://localhost:{port:api}/shop",
+        },
+      },
+    ],
+  ] as const) {
+    write(`${id}/package.json`, { name: id, scripts: {} });
+    write(`${id}/product.json`, {
+      id,
+      name: id,
+      kind: "other-code",
+      commands: { start: "node server.mjs" },
+      ...more,
+    });
+  }
+  return copy;
+}
+
+const PORTS = [
+  "API_ADDRESS",
+  "API_PORT",
+  "API_URL",
+  "METRICS_PORT",
+  "METRICS_URL",
+];
+
+test("the session gets no port setting, and keeps database names and addresses", async () => {
+  const copy = await copyWithPorts();
+  const env = builderEnvOf(copy, available);
+  for (const key of PORTS) assert.equal(env[key], undefined, key);
+  assert.match(env.DATABASE_NAME ?? "", /^shop-\d+$/);
+  assert.match(env.DATABASE_URL ?? "", /^postgres:\/\/localhost:\d+\/shop$/);
+  assert.equal(env.FACTORY_COPY, copy);
+});
+
+test("the servers Kobble starts in the copy still get every port", async () => {
+  const parts = copyParts(await copyWithPorts(), available);
+  const env = parts.find((part) => part.id === "page")?.env;
+  const api = parts.find((part) => part.id === "api");
+  // Filled in when a part is started (envOf), so written as the product has it.
+  for (const key of ["API_PORT", "API_URL", "METRICS_URL", "API_ADDRESS"])
+    assert.ok(env?.[key]?.includes(":api"), key);
+  assert.ok(api?.extraPorts?.METRICS_PORT);
+});
+
+test("the prompt names each port setting with its value", async () => {
+  const copy = await copyWithPorts();
+  const prompt = "Your task\n\n## Your answer\n\nEnd with STATUS.";
+  const told = withPortSettings(prompt, copy, available);
+  const settings = productSettingsOf(copy, available);
+  for (const key of PORTS)
+    assert.ok(told.includes(`- \`${key}=${settings[key] ?? "?"}\``), key);
+  assert.doesNotMatch(told, /DATABASE_/);
+  assert.match(told, /not in front of tests/);
+  assert.ok(told.indexOf("API_PORT") < told.indexOf("## Your answer"));
+});
+
+test("a copy with no port setting adds nothing to the prompt", async () => {
+  const copy = await copyWith(false);
+  assert.equal(withPortSettings("Your task", copy, available), "Your task");
 });

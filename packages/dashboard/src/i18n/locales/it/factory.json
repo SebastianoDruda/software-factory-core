@@ -182,7 +182,8 @@
     "held": "In pausa",
     "tried": "L'hai provata: funziona",
     "halted": "Non unita",
-    "mending": "Rossa in fase di unione"
+    "mending": "Rossa in fase di unione",
+    "kobbles": "Trattenuta: tocca a Kobble"
   },
   "change": {
     "title": "Chiedi una modifica",

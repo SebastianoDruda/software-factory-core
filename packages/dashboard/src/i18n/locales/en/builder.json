@@ -30,7 +30,12 @@
     "readMore": "Read more",
     "own": "Or say it in your own words",
     "goOn": "Let it try again",
-    "shut": "Close this"
+    "shut": "Close this",
+    "heldSent": "Reported to Kobble:",
+    "post": "see the post",
+    "heldUnsent": "Nothing was sent to Kobble yet. Press Ask Sprocket to send these words:",
+    "anyway": "Build it anyway.",
+    "askSend": "Send the problem on card #{{n}} to Kobble. Title: {{title}}. What Kobble did: {{what}} Expected: {{expected}}"
   },
   "why": {
     "checksFailed": "The checks stayed red after three tries.",
@@ -41,7 +46,8 @@
     "byHand": "Its branch is open in `{{folder}}`.",
     "willNotGuess": "It will not guess: {{question}}",
     "problem": "{{failed}} {{instead}}",
-    "stalled": "Two sessions in a row added nothing, so it stopped."
+    "stalled": "Two sessions in a row added nothing, so it stopped.",
+    "kobbles": "This one is Kobble's to fix, not this project's."
   },
   "since": {
     "justNow": "just now",
@@ -54,6 +60,7 @@
     "decide": "Your decision",
     "need": "Needs something",
     "cant": "Could not finish",
-    "sessions": "Out of sessions"
+    "sessions": "Out of sessions",
+    "kobbles": "Kobble's to fix"
   }
 }

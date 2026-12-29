@@ -66,6 +66,8 @@ export type Finish =
       // public board, in general words, and where the post is once sent.
       kobble?: { title: string; what: string; expected: string };
       sent?: string;
+      // Held before it was built: it is Kobble's to fix (readiness.ts).
+      held?: true;
     }
   | { result: "gave_up"; done: string; missing: string; why: string };
 

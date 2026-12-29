@@ -30,7 +30,7 @@ import type { SpecWriter } from "./spec-writer.ts";
 import { handOffSplit } from "./split.ts";
 import { handedOffCard } from "./hand-off-cards.ts";
 import { alreadyHandedOff } from "./hand-off-seen.ts";
-import type { OwnerCheck } from "../../cards/readiness.ts";
+import type { ReadyCheck } from "../../cards/readiness.ts";
 import { NotFound, Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
@@ -224,9 +224,10 @@ type HandOffMore = {
   now?: Date;
   // Handed off as parts, each a card waiting for the one before (split.ts).
   split?: boolean;
-  // Reads a card's plan for what the owner still has to decide: such a card
-  // waits in the backlog with the question, not in To do (readiness.ts).
-  ready?: OwnerCheck;
+  // Reads a card's plan for what the owner still has to decide, or what only
+  // Kobble can fix: such a card waits in the backlog, not in To do
+  // (readiness.ts).
+  ready?: ReadyCheck;
 };
 
 // The spec kept for later, when the board's agreement is still the same;

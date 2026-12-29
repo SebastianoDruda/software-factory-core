@@ -30,7 +30,7 @@ import {
 } from "../../cards/cards.ts";
 import { shownNow } from "../../cards/shown-now.ts";
 import {
-  type OwnerCheck,
+  type ReadyCheck,
   readyOrHold,
   type Waiting,
 } from "../../cards/readiness.ts";
@@ -109,7 +109,7 @@ export async function handedOffCard(
   cards: Cards,
   exploration: Exploration,
   text: string,
-  more: { ready?: OwnerCheck; planned?: boolean } = {},
+  more: { ready?: ReadyCheck; planned?: boolean } = {},
 ): Promise<{
   card: { number: number; url: string };
   waits: Waiting;
@@ -182,8 +182,8 @@ async function closedUnlessBuilt(
 }
 
 // The hand-off of these cards is finished: each in To do, the mark off,
-// unless its plan still leaves a decision to the owner (readiness.ts): that
-// card waits in the backlog with the question, and is told here. A card the
+// unless its plan still leaves a decision to the owner, or is Kobble's to fix
+// (readiness.ts): that card waits in the backlog, and is told here. A card the
 // builder already took stays where it is: the card is made in To do and
 // marked unfinished a moment later, and a builder that read the board in
 // between started it; moving it after the owner check put a card being
@@ -191,13 +191,13 @@ async function closedUnlessBuilt(
 export async function finishedCards(
   cards: Cards,
   handed: { number: number; text: string }[],
-  check?: OwnerCheck,
+  check?: ReadyCheck,
 ): Promise<Waiting> {
   const waits: Waiting = [];
   for (const { number, text } of handed) {
     if (await taken(cards, number)) continue;
-    const question = await readyOrHold(cards, number, text, check);
-    if (question) waits.push({ number, question });
+    const held = await readyOrHold(cards, number, text, check);
+    if (held) waits.push({ number, ...held });
   }
   for (const { number } of handed)
     await cards.removeLabels?.(number, [UNFINISHED_LABEL]);

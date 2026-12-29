@@ -22,6 +22,7 @@ import type { SignalsPlug } from "../../../plugs/signals.ts";
 import { lookBack as askKobold, type Known, type Seen } from "./look-back.ts";
 import { countFindings, reportOf } from "./same-trouble.ts";
 import type { Slept } from "./slept.ts";
+import { sendsToKobble } from "../../../feedback/sender.ts";
 import type { TeamWords } from "../../../feedback/team-words.ts";
 import { publicPost } from "./public-text.ts";
 import { type Run, runDigest, runKey, sessionsOf } from "./traces.ts";
@@ -149,12 +150,7 @@ export class LookingBack {
 
   // Whether what is Kobble's own goes to its makers.
   sends(): boolean {
-    const { toKobble } = this.read();
-    if (toKobble) return toKobble === "on";
-    const team = readJson(this.options.teamFile) as {
-      sendToKobble?: unknown;
-    } | null;
-    return team?.sendToKobble === true;
+    return sendsToKobble(this.options.file, this.options.teamFile);
   }
 
   setSends(on: boolean): void {
