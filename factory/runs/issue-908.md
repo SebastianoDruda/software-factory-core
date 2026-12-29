@@ -55,3 +55,5 @@ I tried it in the demo project with the real AI. Reports went to the demo's made
 - Sprocket's hand-off of a Backlog issue makes a second card (found while building, #1325).
 
 To try the code with your own settings, the team could add an example settings file (`.env.example`) to the two products.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
