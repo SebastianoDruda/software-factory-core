@@ -55,3 +55,5 @@ It does what the card asks, as far as I could see. I used the built page and the
 - **Persona faces** are no longer on the Planning cards.
 - **Doodle's style for the drawings** is in `packages/skills/doodle/picture.md`; a team's own `factory/doodle/picture.md` wins over it.
 - The page and the server have no example `.env` file; adding one to each would help the next copy.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
