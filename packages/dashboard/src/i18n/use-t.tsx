@@ -57,9 +57,10 @@ export function LanguageProvider({
     document.documentElement.lang = locale;
     post("/api/language", { spoken: locale }).catch(() => undefined);
   }, [locale]);
+  // Shown once saved: a choice that fails leaves the page as it was.
   const choose = useCallback(async (next: LanguageChoice) => {
-    setChoice(next);
     await post("/api/language", { choice: next });
+    setChoice(next);
   }, []);
   const value = useMemo(
     () => ({ locale, choice, choose }),
