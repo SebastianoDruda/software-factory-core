@@ -118,7 +118,12 @@ async function inReview(name: string) {
   const pr = await host().find(`factory/issue-${String(number)}`);
   assert.equal(card.stage, "review");
   assert.equal(pr?.state, "OPEN");
-  assert.deepEqual(shownOf(card.comments).proven?.open, []);
+  assert.deepEqual(shownOf(card.comments).proven, {
+    total: 1,
+    failed: [],
+    partly: [],
+    untried: [],
+  });
   return { number, conflicting: pr.conflicting };
 }
 

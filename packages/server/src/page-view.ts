@@ -1,9 +1,13 @@
 // A card's one page, as the server and the dashboard both know it: what
-// whoever tried it wrote, with its ticked and open lines read apart. Kobble
+// whoever tried it wrote, with each line's result read. Kobble
 // reads nothing else in it (extensions/factory/builder/page.ts).
 
+// What became of a line, in the order a card shows them.
+export const RESULTS = ["failed", "partly", "untried", "works"] as const;
+export type Result = (typeof RESULTS)[number];
+
 export type PageLine = {
-  ok: boolean;
+  result: Result;
   // The words of the line.
   text: string;
   // What is written under it, in Markdown: shown when it is opened.
@@ -36,12 +40,11 @@ export type Page = {
   browserOnly?: BrowserOnly;
 };
 
-// How much of a page was tried: its lines, and the ones left open.
+// What a page proves: how many lines it has, and the ones that don't work,
+// by their words, under their result.
 export type Proven = {
   total: number;
-  // The open lines, by their words.
-  open: string[];
-};
+} & Record<Exclude<Result, "works">, string[]>;
 
 // The word Try it ends with.
 export const VERDICTS = ["works", "broken", "needs you"] as const;

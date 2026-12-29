@@ -36,11 +36,11 @@ version for you ([Try it](try-it.md)).
 
 ## How it ends
 
-| Mimic's word  | What happens to the card                                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| **Works**     | Pull request. Merged by itself when **Auto-merge** is on and at least one line of its page is ticked; else it waits in Review |
-| **Broken**    | Back to Build with the page, twice at most; then a person is asked                                                            |
-| **Needs you** | Pull request, then it waits in Review                                                                                         |
+| Mimic's word  | What happens to the card                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Works**     | Pull request. Merged by itself when **Auto-merge** is on and at least one line of its page works; else it waits in Review |
+| **Broken**    | Back to Build with the page, twice at most; then a person is asked                                                        |
+| **Needs you** | Pull request, then it waits in Review                                                                                     |
 
 - Lines left open do not stop a card that works.
 - A branch that changes nothing has nothing to try.

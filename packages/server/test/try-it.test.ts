@@ -262,7 +262,10 @@ test("what is left open is kept on the note, so it reaches the card's steps", ()
     "review-ready",
   );
   const seen = reviewedIn([{ body: note }]);
-  assert.equal(seen?.page.lines.filter((one) => !one.ok).length, 2);
+  assert.equal(
+    seen?.page.lines.filter((one) => one.result !== "works").length,
+    2,
+  );
 });
 
 // A card's branch whose install says `words` and fails.

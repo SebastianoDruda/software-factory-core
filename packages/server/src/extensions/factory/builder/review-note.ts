@@ -1,8 +1,8 @@
 // What a card in Review or Done says, read back from its last note: the
-// card's page as it was (its ticks read), and the word Try it ended with. It
+// card's page as it was (its results read), and the word Try it ended with. It
 // rides on the note as a hidden block, so a card shows it on every computer.
 // A note from before pages holds a proof list or lines not proven: they are
-// read as lines with ticks.
+// read as lines that work or were not tried.
 
 import type { Message } from "../../../code-host.ts";
 import type {
@@ -12,7 +12,7 @@ import type {
   TryWord,
   Verdict,
 } from "../../../page-view.ts";
-import { BROWSER_ONLY, VERDICTS } from "../../../page-view.ts";
+import { BROWSER_ONLY, RESULTS, VERDICTS } from "../../../page-view.ts";
 import { LEFT_MARKS } from "../../../cards/part-left.ts";
 import { provenOf } from "./page.ts";
 import { readNote } from "./protocol.ts";
@@ -36,8 +36,14 @@ const MARKS =
 export const withoutReviewMarks = (text: string) =>
   text.replace(MARKS, "").replace(LEFT_MARKS, "");
 
-export function pageMark(reviewed: Reviewed): string {
-  return `<!-- software-factory:page ${encodeURIComponent(JSON.stringify(reviewed))} -->`;
+export function pageMark({ page, ...said }: Reviewed): string {
+  // `ok` too: an older Kobble, on another computer, reads only that.
+  const lines = page.lines.map((one) => ({
+    ...one,
+    ok: one.result === "works",
+  }));
+  const kept = { page: { ...page, lines }, ...said };
+  return `<!-- software-factory:page ${encodeURIComponent(JSON.stringify(kept))} -->`;
 }
 
 // What a mark holds; nothing when it is missing or damaged.
@@ -59,8 +65,12 @@ const listOf = (value: unknown): Record<string, unknown>[] =>
       )
     : [];
 
+// A note from before the four results says only `ok`.
 function lineOf(one: Record<string, unknown>): PageLine {
-  return { ok: one.ok === true, text: text(one.text), body: text(one.body) };
+  const result =
+    RESULTS.find((known) => known === one.result) ??
+    (one.ok === true ? "works" : "untried");
+  return { result, text: text(one.text), body: text(one.body) };
 }
 
 function browserOnlyOf(value: unknown): Pick<Page, "browserOnly"> {
@@ -95,7 +105,7 @@ function oldLine(one: Record<string, unknown>): PageLine {
     (shot) => `![${text(shot.name)}](${text(shot.url)})`,
   );
   return {
-    ok: one.verdict === "proven",
+    result: one.verdict === "proven" ? "works" : "untried",
     text: text(one.promise),
     body: [text(one.why), text(one.tryIt), ...shots]
       .filter(Boolean)
@@ -108,7 +118,7 @@ function oldPage(body: string): Reviewed | null {
   const lines = proof
     ? listOf(proof.promises).map(oldLine)
     : ((marked(NOT_PROVEN, body) as unknown[] | null) ?? []).map((one) => ({
-        ok: false,
+        result: "untried" as const,
         text: text(one),
         body: "",
       }));
@@ -129,7 +139,7 @@ export function reviewedIn(thread: Thread): Reviewed | null {
   return note ? reviewedOf(note.body) : null;
 }
 
-// What a card shows of its last note: how much of its page is ticked, and
+// What a card shows of its last note: what its page proves, and
 // Try it's word with its sentence.
 export type Shown = { proven: Proven | null; verdict: TryWord | null };
 

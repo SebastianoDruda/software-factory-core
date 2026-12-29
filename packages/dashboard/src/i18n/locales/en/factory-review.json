@@ -1,0 +1,24 @@
+{
+  "title": "Mimic’s word",
+  "works": "Works",
+  "needsYou": "Needs you",
+  "brokenShort": "Broken",
+  "count": {
+    "failed_one": "{{count}} failed",
+    "failed_other": "{{count}} failed",
+    "partly_one": "{{count}} partly tried",
+    "partly_other": "{{count}} partly tried",
+    "untried_one": "{{count}} not tried",
+    "untried_other": "{{count}} not tried"
+  },
+  "allTried_one": "{{count}} of {{count}} tried",
+  "allTried_other": "All {{count}} tried",
+  "yours": "Ready for you to look",
+  "group": {
+    "failed": "Failed",
+    "partly": "Partly tried",
+    "untried": "Not tried",
+    "works": "Works"
+  },
+  "page": "Mimic’s page"
+}

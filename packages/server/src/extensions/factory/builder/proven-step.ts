@@ -15,7 +15,7 @@ import {
 import { codeOf } from "./kept.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { pageOf } from "./page-file.ts";
-import { provenOf, readPage, someProven } from "./page.ts";
+import { forGitHub, provenOf, readPage, someProven } from "./page.ts";
 import { askedToMerge } from "./pull-requests.ts";
 import { pageMark } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
@@ -94,7 +94,7 @@ export async function toReview(
   const sentence = word === "needs you" ? (tools.sentence?.() ?? "") : "";
   const note = [
     `${says}: ${made?.url ?? "The pull request"} is ready for your review. ${summaryLine(word, proven)}${waits(word, sentence, why, tools.mergeOnGreen?.() === true)}${advice}`,
-    text,
+    forGitHub(text),
     pageMark({ page, word, ...(sentence ? { say: sentence } : {}) }),
   ];
   await call(() =>
@@ -122,13 +122,22 @@ const WORDS: Record<Verdict, string> = {
   broken: "Broken",
 };
 
+// What doesn't work, counted by result: "2 failed, 1 not tried".
+function triedWords({ total, failed, partly, untried }: Proven): string {
+  const counts = [
+    [failed.length, "failed"],
+    [partly.length, "partly tried"],
+    [untried.length, "not tried"],
+  ] as const;
+  const open = counts
+    .filter(([count]) => count > 0)
+    .map(([count, words]) => `${String(count)} ${words}`);
+  return open.join(", ") || `all ${String(total)} tried`;
+}
+
 function summaryLine(word: Verdict | null, proven: Proven | null): string {
   if (!proven) return "Its page does not say what was tried.";
-  const open = proven.open.length;
-  const tried =
-    open === 0
-      ? `all ${String(proven.total)} tried`
-      : `${String(open)} not tried`;
+  const tried = triedWords(proven);
   return word
     ? `${WORDS[word]}, ${tried}.`
     : `${tried[0]?.toUpperCase() ?? ""}${tried.slice(1)}.`;

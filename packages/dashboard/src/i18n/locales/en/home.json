@@ -88,7 +88,7 @@
     "idea": "Idea",
     "question": "Question"
   },
-  "untriedNone": "Mimic could try everything in the last merged cards.",
+  "untriedNone": "Mimic saw everything work in the last merged cards.",
   "systemNone": "No product to run yet.",
   "light": {
     "running": "Running",
@@ -133,7 +133,7 @@
     "per-day": "Two weeks as a chart",
     "merged": "The last four cards",
     "version": "What is ready to ship",
-    "untried": "Merged, but Mimic could not try it",
+    "untried": "Merged, but Mimic did not see all of it work",
     "reported": "The tickets with the most signals",
     "system": "Your product, running or not",
     "loop": "From what came in to what is done"

@@ -16,21 +16,21 @@ explorations** side by side, then **Factory, last 7 days** and **Last
 signals**, both full width. **New idea**, beside the title, starts an
 exploration.
 
-| Widget            | Block id    | Brought by   | From the start |
-| ----------------- | ----------- | ------------ | -------------- |
-| Needs you         | `waiting`   | Factory      | on, half       |
-| Open explorations | `exploring` | Explorations | on, half       |
-| Factory           | `factory`   | Factory      | on, full       |
-| Last signals      | `signals`   | Signals      | on, full       |
-| Being built       | `building`  | Factory      | to add         |
-| Next in To do     | `todo`      | Factory      | to add         |
-| Merged per day    | `per-day`   | Factory      | to add         |
-| Recently merged   | `merged`    | Factory      | to add         |
-| Next version      | `version`   | Shipping     | to add         |
-| Not tried yet     | `untried`   | Testing      | to add         |
-| Most reported     | `reported`  | Signals      | to add         |
-| System            | `system`    | the core     | to add         |
-| The loop          | `loop`      | Factory      | to add         |
+| Widget               | Block id    | Brought by   | From the start |
+| -------------------- | ----------- | ------------ | -------------- |
+| Needs you            | `waiting`   | Factory      | on, half       |
+| Open explorations    | `exploring` | Explorations | on, half       |
+| Factory              | `factory`   | Factory      | on, full       |
+| Last signals         | `signals`   | Signals      | on, full       |
+| Being built          | `building`  | Factory      | to add         |
+| Next in To do        | `todo`      | Factory      | to add         |
+| Merged per day       | `per-day`   | Factory      | to add         |
+| Recently merged      | `merged`    | Factory      | to add         |
+| Next version         | `version`   | Shipping     | to add         |
+| Not all seen working | `untried`   | Testing      | to add         |
+| Most reported        | `reported`  | Signals      | to add         |
+| System               | `system`    | the core     | to add         |
+| The loop             | `loop`      | Factory      | to add         |
 
 A team's own extension adds blocks of text and lists.
 
