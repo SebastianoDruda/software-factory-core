@@ -40,3 +40,5 @@
 
 - A new prototype that is still the untouched app has no version until something changes, so there is no "go back" to the untouched app.
 - Old empty entries stay in the history, so version numbers don't shift.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Keep%20the%20basket%2C%20so%20people%20can%20fill%20it%20on%20their%20phone%20in%20the%20morning%20and%20pay%20in%20the%20evening%5C%22%22%7D -->
