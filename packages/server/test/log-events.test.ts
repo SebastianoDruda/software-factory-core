@@ -130,7 +130,10 @@ function claudeThatEnds() {
 }
 
 const waiting = async () => {
-  const restarts = new Restarts({ restart: () => Promise.resolve() });
+  const restarts = new Restarts({
+    restart: () => Promise.resolve(),
+    waitMs: 1,
+  });
   let looks = 0;
   restarts.join({
     name: "shop",
