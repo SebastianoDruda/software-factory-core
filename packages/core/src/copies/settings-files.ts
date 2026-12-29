@@ -42,25 +42,37 @@ const NOT_PACKAGES = [
 ];
 
 // Stages everything in a copy but its installed packages and its own
-// settings files (.env, .env.test …, made from the examples), which are never
-// committed; changes to the examples are.
-// Everything is added the plain way, which keeps to the project's
-// .gitignore, and a settings file the project does not ignore is taken out
-// again. (Leaving them out by name instead makes git refuse when the
-// project ignores them already.) `env`: another index to stage in
-// (snapshot.ts).
+// settings files (.env, .env.test …, made from the examples); changes to the
+// examples are staged. Everything is added the plain way, which keeps to the
+// project's .gitignore. (Leaving settings files out by name instead makes git
+// refuse when the project ignores them already.) Each one that got staged is
+// then put back to what the project has: nothing for a new one, the last
+// commit's for one it keeps in git, so a change or a deletion is never saved.
+// While main is merged in, the ones main changed are as main has them.
+// `env`: another index to stage in (snapshot.ts).
 export async function stageAllButSettings(
   folder: string,
   env: NodeJS.ProcessEnv = {},
 ): Promise<void> {
   const git = (...args: string[]) =>
     run("git", ["-C", folder, ...args], { env });
+  const settings = async (...diff: string[]) =>
+    (await git("diff", "--name-only", "--no-renames", "-z", ...diff))
+      .split("\0")
+      .filter(leftOut);
   await git("add", "--all", "--", ".", ...NOT_PACKAGES);
-  const staged = (await git("diff", "--cached", "--name-only", "-z"))
-    .split("\0")
-    .filter(leftOut);
-  if (staged.length > 0)
-    await git("rm", "--cached", "--quiet", "--", ...staged);
+  const merging = await git("rev-parse", "--quiet", "--verify", "MERGE_HEAD")
+    .then(() => true)
+    .catch(() => false);
+  // Main's changes since the branch left it, also a file the copy holds as
+  // the branch had it.
+  const mains = merging ? await settings("HEAD...MERGE_HEAD") : [];
+  if (mains.length > 0)
+    await git("reset", "--quiet", "MERGE_HEAD", "--", ...mains);
+  const staged = (await settings("--cached")).filter(
+    (file) => !mains.includes(file),
+  );
+  if (staged.length > 0) await git("reset", "--quiet", "--", ...staged);
 }
 
 // The files of a copy that have changes git does not hold yet (edited, new
