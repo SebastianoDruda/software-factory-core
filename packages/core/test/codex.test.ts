@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { Codex } from "../src/agents/codex.ts";
+import { storedThread, storeThread } from "../src/agents/codex-threads.ts";
 
 // A fake app-server: it lists the hooks it was given as its own session's, so
 // they are trusted, and answers a turn. It keeps each request and its
@@ -212,4 +213,17 @@ test("a Codex that is not on the computer says that it could not be started", as
   });
   assert.equal(result.by, "codex");
   assert.match(result.error ?? "", /^Codex is not on this computer\./);
+});
+
+test("a conversation kept before its session got a home of its own is still found", () => {
+  process.env.SOFTWARE_FACTORY_HOME = mkdtempSync(
+    join(tmpdir(), "codex-kept-"),
+  );
+  const own = {
+    SOFTWARE_FACTORY_HOME: mkdtempSync(join(tmpdir(), "codex-own-")),
+  };
+  storeThread("begun-before", "thread-before", undefined);
+  assert.equal(storedThread("begun-before", own), "thread-before");
+  storeThread("begun-before", "thread-after", own);
+  assert.equal(storedThread("begun-before", own), "thread-after");
 });
