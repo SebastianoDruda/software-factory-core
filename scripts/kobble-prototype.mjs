@@ -175,7 +175,10 @@ const pretendEnv = existsSync(pretending)
 const marking = join(copy, "scripts", "demo-case", "demo.ts");
 if (existsSync(marking)) {
   const { markDemo } = await import(pathToFileURL(marking).href);
-  markDemo(folder, { url: `http://127.0.0.1:${port}/` });
+  markDemo(folder, {
+    url: `http://127.0.0.1:${port}/`,
+    home: `${copy}-home`,
+  });
 }
 say("Starting the server.");
 const children = [

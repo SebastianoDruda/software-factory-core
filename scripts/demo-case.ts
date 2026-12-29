@@ -13,7 +13,13 @@ import { CASES } from "./demo-case/cases.ts";
 import { type Mark, readMark } from "./demo-case/demo.ts";
 import { githubNamed } from "./demo-case/github-named.ts";
 import { endInterrupted, makeCase } from "./demo-case/make.ts";
-import { endPretending, FAILURES, pretend } from "./demo-case/pretend.ts";
+import {
+  cannotStandIn,
+  endPretending,
+  type Failure,
+  FAILURES,
+  pretend,
+} from "./demo-case/pretend.ts";
 import {
   clearRealGitHub,
   connectRealGitHub,
@@ -107,6 +113,27 @@ async function end({ folder, mark }: { folder: string; mark: Mark }) {
   await shown(mark);
 }
 
+async function turnOn(
+  { folder, mark }: { folder: string; mark: Mark },
+  failure: Failure,
+): Promise<number> {
+  if (mark.home) process.env.SOFTWARE_FACTORY_HOME = mark.home;
+  const why = failure.after ? cannotStandIn(folder) : null;
+  if (why) {
+    say(
+      `Not possible here: ${why}. Nothing was turned on. \`github-limit\` works here.`,
+    );
+    return 1;
+  }
+  pretend(folder, failure);
+  say(
+    `On: ${failure.about}. ${failure.then} End it with \`npm run demo:case -- end\`.`,
+  );
+  // The demo reads its board now, so it shows at once.
+  await shown(mark);
+  return 0;
+}
+
 async function main(name?: string, asked?: string): Promise<number> {
   const failure = FAILURES.find((one) => one.name === name);
   const known = [...CASES, ...FAILURES, ...MORE].some(
@@ -128,12 +155,8 @@ async function main(name?: string, asked?: string): Promise<number> {
   else if (name === "real-github") {
     say(await connectRealGitHub(demo.folder, real, asked));
     await shown(demo.mark);
-  } else if (failure) {
-    pretend(demo.folder, failure);
-    say(
-      `On: ${failure.about}. ${failure.then} End it with \`npm run demo:case -- end\`.`,
-    );
-  } else await card(demo, name);
+  } else if (failure) return await turnOn(demo, failure);
+  else await card(demo, name);
   return 0;
 }
 

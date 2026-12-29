@@ -37,17 +37,23 @@ a database.
 it lists them. It works only in a project made as a demo, with its code host
 inside it.
 
-| Case                                                      | What you get                                   |
-| --------------------------------------------------------- | ---------------------------------------------- |
-| `ready-to-merge`, `main-moved-on`, `clashes`, `red-tests` | A card in Review with real code                |
-| `old-review`, `unfinished-work`, `interrupted`            | An older card, unfinished work, a cut-off card |
-| `no-internet`, `full-disk`, `failing-step`                | A pretended failure, in the demo only          |
-| `real-github`                                             | The demo connected to a real GitHub project    |
-| `end`                                                     | Ends the failures and the GitHub run           |
+| Case                                                      | What you get                                    |
+| --------------------------------------------------------- | ----------------------------------------------- |
+| `ready-to-merge`, `main-moved-on`, `clashes`, `red-tests` | A card in Review with real code                 |
+| `old-review`, `unfinished-work`, `interrupted`            | An older card, unfinished work, a cut-off card  |
+| `no-internet`, `full-disk`, `failing-step`                | A pretended failure, in the demo only           |
+| `github-limit`, `github-limit-after-build`, `-after-try`  | GitHub's hourly limit used up, in the demo only |
+| `real-github`                                             | The demo connected to a real GitHub project     |
+| `end`                                                     | Ends the failures and the GitHub run            |
 
 - `end` also takes away the cut-off cards of `interrupted`.
 - A case that fails to set up takes back what it made.
 - A card waiting for the full disk carries on at the time it names.
+- A pretended GitHub limit opens again two minutes after it runs out. It does
+  not ask the real GitHub, and git's pushes and fetches go through.
+- In the two `after` cases it runs out as that step ends. Until `end`, a
+  stand-in answers the agent's steps at once, so no AI is asked. They do not
+  work on Windows, or with the demo's builder on Codex.
 - `real-github` works with one private project, set up under **Needs setup** as
   [a key for trying](../factory-keys.md). Every other one is refused, and `end`
   takes away only what that run made. Nothing else in the demo reaches GitHub.

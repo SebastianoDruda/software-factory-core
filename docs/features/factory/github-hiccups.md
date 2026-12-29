@@ -67,6 +67,9 @@ That holds only while you wrote nothing on the card since the factory's last
 note, and the branch is still where the checks passed. Otherwise the card walks
 the whole line.
 
+To see it happen without using up a real limit, run one of the demo's
+[`github-limit` cases](copies/environment.md#trying-a-case-in-the-demo).
+
 Your own **Pause** is different: the card waits for **Resume**.
 
 ## For agents
@@ -96,3 +99,5 @@ Your own **Pause** is different: the card waits for **Resume**.
 - `slow-github.test.ts`: the words that make a hiccup.
 - `github-limit-after-work.test.ts`: the limit running out as Build or Try it
   ends.
+- `demo-github-limit.test.ts`: the same with the demo's pretended limit and
+  stand-in.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   rmSync,
   symlinkSync,
@@ -18,8 +19,10 @@ import { GIT } from "@software-factory/knowledge-base";
 import { demoAt } from "../../../scripts/demo-case/demo.ts";
 import { endInterrupted, makeCase } from "../../../scripts/demo-case/make.ts";
 import {
+  cannotStandIn,
   endPretending,
   FAILURES,
+  LIMIT_MS,
   pretend,
   pretendEnv,
 } from "../../../scripts/demo-case/pretend.ts";
@@ -34,6 +37,8 @@ import { freeOn } from "../src/disk-room.ts";
 import { readBoard } from "../src/connect/board-file.ts";
 import type { Cli, Ran } from "../src/github-cli.ts";
 import { localCards } from "../src/extensions/local/cards.ts";
+import { localAddOn, localBoard } from "../src/extensions/local/index.ts";
+import { OverLimit } from "../src/refused.ts";
 
 // The cases of `demo:case` besides the cards in Review: failures on command,
 // the card cut off in the middle, and the real GitHub project (here a folder
@@ -116,6 +121,66 @@ test("a full disk: little room until ended", () => {
   } finally {
     delete process.env.KOBBLE_FREE_BYTES_FILE;
   }
+});
+
+test("GitHub's limit: refused with its time, open again by itself or by end, never without the demo's setting", async (t) => {
+  const file = pretendEnv(project).KOBBLE_GITHUB_LIMIT_FILE ?? "";
+  t.after(() => {
+    delete process.env.KOBBLE_GITHUB_LIMIT_FILE;
+    endPretending(project);
+  });
+  const factory = join(project, "factory");
+  const addOn = localAddOn();
+  const board = () => {
+    const home = join(project, ".git", "kobble-home.git");
+    const tasks = addOn.tasks?.(localBoard(home), factory);
+    const code = addOn.codeHost?.(home, factory);
+    assert.ok(tasks && code);
+    return { cards: tasks.cards, code };
+  };
+  pretend(project, failure("github-limit"));
+  // The demo's setting not given: as today.
+  await board().cards.list();
+
+  process.env.KOBBLE_GITHUB_LIMIT_FILE = file;
+  const { cards, code } = board();
+  const asked = Date.now();
+  const refused = await cards.list().then(
+    () => null,
+    (error: unknown) => error,
+  );
+  assert.ok(refused instanceof OverLimit);
+  const until = refused.until?.getTime() ?? 0;
+  assert.ok(until > asked && until <= asked + LIMIT_MS);
+  await assert.rejects(code.baseBranch(), OverLimit);
+  await assert.rejects(code.releases.tags("v"), OverLimit);
+
+  t.mock.timers.enable({ apis: ["Date"], now: until + 1 });
+  await cards.list();
+  assert.equal(await code.baseBranch(), "main");
+  t.mock.timers.reset();
+
+  assert.equal(endPretending(project), true);
+  await cards.list();
+});
+
+test("the stand-in for the agent: not on Windows, not for a builder on Codex", (t) => {
+  const home = mkdtempSync(join(parent, "home-"));
+  const before = process.env.SOFTWARE_FACTORY_HOME;
+  process.env.SOFTWARE_FACTORY_HOME = home;
+  t.after(() => {
+    process.env.SOFTWARE_FACTORY_HOME = before;
+    if (before === undefined) delete process.env.SOFTWARE_FACTORY_HOME;
+  });
+  assert.equal(cannotStandIn(project, "linux"), null);
+  assert.match(cannotStandIn(project, "win32") ?? "", /Windows/);
+  const settings = join(home, "general", "settings");
+  mkdirSync(settings, { recursive: true });
+  writeFileSync(
+    join(settings, "factory.env"),
+    "FACTORY_AGENT_BUILDER_PROVIDER=codex\n",
+  );
+  assert.match(cannotStandIn(project, "linux") ?? "", /Codex/);
 });
 
 test("a card cut off in the middle: in progress, not held, and taken away", async () => {
