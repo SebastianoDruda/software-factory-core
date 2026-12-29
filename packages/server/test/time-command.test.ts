@@ -116,6 +116,17 @@ test("a timing runs both versions in turns, keeps the answer while the code is u
   assert.match(slower.said, /clearly falls short\. On the card's page: Failed/);
 });
 
+test("a timing leaves alone the packages the copy itself never installed", async (t) => {
+  const { work, git } = project(t);
+  // A lock file with nothing beside it: `npm ci` there would fail.
+  mkdirSync(join(work, "starter"));
+  writeFileSync(join(work, "starter", "package-lock.json"), "{}\n");
+  git("add", "-A");
+  git("commit", "-qm", "starter");
+  const got = await run(work, await freePort());
+  assert.equal(got.code, 0, got.said);
+});
+
 test("a call that runs out of time says so, and the same command goes on", async (t) => {
   const { work, order } = project(t);
   const port = await freePort();

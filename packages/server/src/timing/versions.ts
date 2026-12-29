@@ -79,7 +79,7 @@ export async function prepare(
     folder,
   ]);
   await run(GIT, ["-C", folder, "checkout", "--quiet", "--detach", commit]);
-  const problem = await install(top, folder);
+  const problem = await install(top, folder, setup.in);
   if (problem) return problem;
   if (setup.command) {
     const ran = await timed(setup.command, join(folder, setup.in));
@@ -98,8 +98,14 @@ export async function remove(folder: string): Promise<void> {
 }
 
 // The packages of a clone: the copy's own where every lock file is the same,
-// `npm ci` where they differ or could not be cloned.
-async function install(top: string, folder: string): Promise<string | null> {
+// `npm ci` where they differ or could not be cloned. A folder the copy itself
+// never installed (a starter, an example) is left alone, unless it is the root
+// or where the command runs: installing those took minutes.
+async function install(
+  top: string,
+  folder: string,
+  runsIn: string,
+): Promise<string | null> {
   const locks = (await run(GIT, ["-C", folder, "ls-files", "--", `*${LOCK}`]))
     .split("\n")
     .filter(Boolean);
@@ -111,8 +117,13 @@ async function install(top: string, folder: string): Promise<string | null> {
   );
   if (same) await bringPackages(top, folder);
   for (const lock of locks) {
-    const home = join(folder, dirname(lock));
-    if (existsSync(join(home, "node_modules"))) continue;
+    const at = dirname(lock);
+    const used =
+      at === "." ||
+      at === (runsIn || ".") ||
+      existsSync(join(top, at, "node_modules"));
+    const home = join(folder, at);
+    if (!used || existsSync(join(home, "node_modules"))) continue;
     const ran = await timed("npm ci", home);
     if (!ran.ok) return `\`npm ci\` failed:\n${ran.output}`;
   }

@@ -22,7 +22,9 @@ committed code.
   version run **in turns**, three times each, so a busy moment hits both.
 - Each version is a clone of its own in `factory/scratch/time/`, with the
   copy's installed packages (copy-on-write), or `npm ci` where the lock file
-  differs. `--setup <command>` (a build, say) runs once in each, untimed.
+  differs. A folder the copy never installed (a starter, an example) is not
+  installed either. `--setup <command>` (a build, say) runs once in each,
+  untimed.
 - **Only one timing runs on the computer at a time**, across all cards. The
   next one waits and says so. A timing that was stopped frees its turn at
   once.
