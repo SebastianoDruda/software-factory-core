@@ -8,6 +8,7 @@ import { CORE_VERSION } from "@software-factory/core";
 
 import { FeedbackBoard } from "../../../feedback/board.ts";
 import { similarPost } from "../../../feedback/report.ts";
+import { lookingBackFiles } from "../../../feedback/sender.ts";
 import { teamWordsOf } from "../../../feedback/team-words.ts";
 import type { Host } from "../../../plugs/extension.ts";
 import { LookingBack } from "./looking-back.ts";
@@ -25,8 +26,7 @@ export function lookingBackOf(host: Host) {
   );
   const lookingBack = new LookingBack({
     // The file Retrospectives kept: what was found before is still there.
-    file: join(host.factory, "settings", "retrospectives.json"),
-    teamFile: join(host.factory, "looking-back.json"),
+    ...lookingBackFiles(host.factory),
     runs: () => readRuns(copies),
     folders: () => sessionFolders(copies, claudeHome()),
     slept: macSleep,
@@ -51,7 +51,6 @@ export function lookingBackOf(host: Host) {
   let timer: ReturnType<typeof setInterval> | null = null;
   return {
     routes: lookingBackRoutes(lookingBack),
-    sends: () => lookingBack.sends(),
     start: () => {
       // What waits goes on at once; the runs are looked at later.
       setTimeout(() => void lookingBack.settle(), 0).unref();

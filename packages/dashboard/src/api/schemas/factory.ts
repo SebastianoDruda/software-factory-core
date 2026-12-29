@@ -122,6 +122,7 @@ const finishSchema = z.discriminatedUnion("result", [
       .object({ title: z.string(), what: z.string(), expected: z.string() })
       .optional(),
     sent: z.string().optional(),
+    held: z.literal(true).optional(),
   }),
   z.object({
     result: z.literal("gave_up"),

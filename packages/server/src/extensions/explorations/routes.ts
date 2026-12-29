@@ -4,6 +4,7 @@
 // person does on the board, and what they say to the kobold). Each change is told to the page;
 // the kobold's tools are answered at /api/kobble/explorations/mcp/<id>.
 
+import type { ToKobble } from "../../feedback/sender.ts";
 import type { Board, Claude, KobbleStore } from "@software-factory/core";
 
 import { asked, field } from "../../asked.ts";
@@ -58,6 +59,8 @@ export type ExplorationsOptions = {
   project: string;
   root: string;
   claude: Claude;
+  // Reports a hand-off's card that is Kobble's to fix (feedback/sender.ts).
+  toKobble: ToKobble;
   store: () => KobbleStore;
   // The same, none while the project has no factory yet: for timers.
   records: () => KobbleStore | null;

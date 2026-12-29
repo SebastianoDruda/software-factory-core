@@ -8,7 +8,11 @@
 
 import type { NewSignal } from "../../../plugs/signals.ts";
 import type { ToKobble } from "../../../feedback/sender.ts";
-import { finishBlock, readFinish, withoutFinish } from "./finish-mark.ts";
+import {
+  finishBlock,
+  readFinish,
+  withoutFinish,
+} from "../../../cards/finish-mark.ts";
 import { type Note, stripMarker } from "./protocol.ts";
 
 export type Signals = () => {
