@@ -28,3 +28,5 @@ As planned, when an answer removes the button (Remove on a failed row, "Not now"
 For companies: nothing to do.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fhome%22%2C%22setUp%22%3A%22%22%7D -->
