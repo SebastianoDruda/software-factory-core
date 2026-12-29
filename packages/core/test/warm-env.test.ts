@@ -52,3 +52,31 @@ test("Claude Code gets the run's settings, and starts again when they change", a
   assert.deepEqual(pretend.envs, [env, moved]);
   warm.stop("The test is done");
 });
+
+test("A run with a temporary folder of its own names it, in Claude Code's settings too", async () => {
+  const pretend = pretendClaude();
+  const args: string[][] = [];
+  const warm = new WarmClaude("claude", {
+    start: (executable, given, cwd, env) => {
+      args.push(given);
+      return pretend.start(executable, given, cwd, env);
+    },
+  });
+  await warm.run({
+    ...run,
+    env: { FACTORY_PORT: "20100" },
+    tempFolder: "/work/step",
+    session: { id: "t", resume: false },
+  });
+  const named = { TMPDIR: "/work/step", TMP: "/work/step", TEMP: "/work/step" };
+  assert.deepEqual(pretend.envs, [{ FACTORY_PORT: "20100", ...named }]);
+  // The computer's own settings of Claude Code win over its environment,
+  // never over --settings.
+  const given = args[0] ?? [];
+  const settings = given[given.indexOf("--settings") + 1];
+  assert.deepEqual(
+    (JSON.parse(settings ?? "{}") as { env?: unknown }).env,
+    named,
+  );
+  warm.stop("The test is done");
+});

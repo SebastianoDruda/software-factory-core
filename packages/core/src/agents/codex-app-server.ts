@@ -9,6 +9,7 @@ import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
 import { commandThere } from "./claude-command.ts";
 import { hooksOf } from "./codex-hooks.ts";
 import { agentSession, type AgentSession } from "./session-mark.ts";
+import { runEnv } from "./temp-env.ts";
 import { runBehind } from "../run-behind.ts";
 import { unstarted } from "./warm-lines.ts";
 
@@ -110,7 +111,7 @@ export class CodexAppServer {
   ): Promise<CodexAppServer> {
     const args = argsFor(options);
     if (strict) args.splice(1, 0, "--strict-config");
-    const session = agentSession({ ...process.env, ...options?.env });
+    const session = agentSession({ ...process.env, ...runEnv(options ?? {}) });
     const child = await spawned(executable, args, session, options?.cwd);
     runBehind(child.pid);
     const server = new CodexAppServer(child, session, options?.cwd);

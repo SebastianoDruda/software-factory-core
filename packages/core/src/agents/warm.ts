@@ -15,6 +15,7 @@ import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import { shellNow } from "./own-shell.ts";
+import { runEnv } from "./temp-env.ts";
 import {
   begun,
   ended,
@@ -120,6 +121,7 @@ export class WarmClaude {
       options.deny,
       options.allow,
       options.env,
+      options.tempFolder,
       // Its script too, written again here: what is secret may be new.
       options.shell && shellNow(options.shell),
     ]);
@@ -177,7 +179,7 @@ export class WarmClaude {
       this.executable,
       claudeArgs({ ...options, onText: options.onText ?? (() => {}) }, true),
       options.cwd,
-      options.env,
+      runEnv(options),
     );
     const open: Open = {
       child,

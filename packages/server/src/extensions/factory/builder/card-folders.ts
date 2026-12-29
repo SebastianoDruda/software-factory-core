@@ -15,6 +15,7 @@ import { lastUsed } from "../../../prototypes/upkeep.ts";
 import { stopLeftovers } from "./leftovers.ts";
 import { mainCopyFolder } from "./main-fails.ts";
 import { packagesOf } from "./package-donors.ts";
+import { removeStepTemps } from "./step-temp.ts";
 import { realOf, within } from "./sweep.ts";
 
 export const cardCopyName = (number: number) => `card-${String(number)}`;
@@ -53,6 +54,7 @@ export async function removeCardFolder(
   const data = `${folder}-data`;
   const beside = besideOf(folder).filter((one) => !keepData || one !== data);
   for (const one of [folder, ...beside]) await stopLeftovers(one);
+  await removeStepTemps(folder);
   if (existsSync(join(folder, ".git")))
     await git(project, "worktree", "remove", "--force", folder);
   for (const one of beside) rmSync(one, { recursive: true, force: true });

@@ -177,8 +177,8 @@ export const OpenCard = createContext<(number: number) => void>(
 
 // A clash with main in Review; while merged, where the merge is. A card an
 // older Kobble sent back to settle a clash says so quietly. One whose merge
-// stopped keeps its red border and Clash sign alone: the message above the
-// columns says it.
+// stopped, or that waits on a question, keeps its red border and Clash sign
+// alone: the message above the columns says it.
 function Clashing({
   card,
   building,
