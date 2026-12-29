@@ -41,3 +41,5 @@ The Home block for Testing was "Not tried yet". It would now list failed lines t
 - A computer still on the older Kobble shows whatever doesn't work on a new card as not tried. This page uses only the two old marks, because the Kobble reading it may be that one.
 - I corrected one sentence in the demo board's made-up data: a failed line explained itself as never tried.
 - For a company: nothing to do.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
