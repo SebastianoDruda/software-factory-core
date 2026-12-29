@@ -139,7 +139,7 @@ async function open(signals: object | string, testing = true) {
   return asked;
 }
 
-const nothingYet = () => screen.queryByText("Hear what people need");
+const nothingYet = () => screen.queryByText("Hear what people need") !== null;
 const button = (name: string) => screen.queryAllByRole("button", { name });
 
 test("a page that never had anything says what it is for, and opening it only reads", async () => {
@@ -169,7 +169,7 @@ test("Add opens the popup, and the live app's way opens and closes", async () =>
   await open(view());
   fireEvent.click(screen.getByRole("button", { name: "Connect the live app" }));
   assert.ok(screen.getByText("Connect your app"));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   assert.ok(nothingYet());
 });
@@ -177,7 +177,10 @@ test("Add opens the popup, and the live app's way opens and closes", async () =>
 test("without Testing there is no Mimic to send; once connected, nothing to connect", async () => {
   await open(view(), false);
   assert.ok(nothingYet());
-  assert.equal(screen.queryByRole("link", { name: "Send Mimic in" }), null);
+  assert.equal(
+    screen.queryAllByRole("link", { name: "Send Mimic in" }).length,
+    0,
+  );
   cleanup();
 
   await open(view({}, true));
@@ -188,13 +191,13 @@ test("without Testing there is no Mimic to send; once connected, nothing to conn
 
 test("all sorted is one quiet line, and the empty page does not come back", async () => {
   await open(view({ heard: true }));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   assert.ok(screen.getByText("All quiet"));
   assert.equal(button("Add interviews or notes").length, 1);
   cleanup();
 
   await open(view({ heard: true }, true));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   assert.ok(screen.getByRole("button", { name: "See handled signals" }));
 });
 
@@ -208,7 +211,7 @@ test("personas in a test show in place of the empty page", async () => {
     doing: null,
   };
   await open(view({ tests: [persona] }));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   assert.ok(screen.getByText("Robin"));
 });
 
@@ -218,5 +221,5 @@ test("a page that could not load shows the problem, not the empty page", async (
     assert.ok(screen.getByRole("alert"));
   });
   assert.match(document.body.textContent, /records cannot be read/);
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
 });
