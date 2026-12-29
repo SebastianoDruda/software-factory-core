@@ -33,7 +33,14 @@ Only **open** boards, a small card each
 Waiting list and no Later. A card is one picture on the board's dotted ground,
 the title and one grey line: what Doodle does now, that it has a question, or
 how far the idea is. Below them one quiet line counts what was handed off or
-dropped, and opens. With nothing open the page says what an exploration is.
+dropped, and opens. With nothing open, that line is all there is under the
+box.
+
+A project that never explored anything shows the
+[empty page](../../design/patterns/empty.md) under the box instead: what an
+exploration gets you, and **Explore a signal** quietly below. The box is what
+begins, so it has no dark button. While the list loads, or when it cannot be
+read, neither shows.
 
 **The picture** is the live picture of its prototype when it has one (the
 server photographs the running prototype's opening page each time it changes;

@@ -1,7 +1,8 @@
 // The empty page of a stage: a page that never had anything says what a
-// person gets there, with the one button that begins it, in one calm card
-// under the page's title (docs/design/patterns/empty.md). Opening it
-// starts nothing; only its buttons do.
+// person gets there, with the one button that begins it (none when the page
+// has the field that begins), in one calm card under the page's title
+// (docs/design/patterns/empty.md). Opening it starts nothing; only its
+// buttons do.
 
 import type { ReactNode } from "react";
 
@@ -21,9 +22,10 @@ export function EmptyPage({
   title: string;
   // One or two sentences.
   text: string;
-  // The one dark button that begins.
-  action: ReactNode;
-  // The way past it, when there is one: quiet buttons under it.
+  // The one dark button that begins. Left out when the page itself has the
+  // field that begins.
+  action?: ReactNode;
+  // The way past it, when there is one: quiet buttons under the text.
   quiet?: ReactNode;
 }>) {
   return (
