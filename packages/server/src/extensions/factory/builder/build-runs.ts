@@ -282,7 +282,7 @@ function appendRun(file: string, run: CardRun): void {
 // factory closed or restarted on it): what the next job on the card need
 // not do again (build-line.ts). None when its last run ended.
 export function passedBeforeStop(runs: CardRun[], card: number): string[] {
-  const last = runs.filter((one) => one.card === card && !one.merge).at(-1);
+  const last = lastRunThatGotOn(runs, card);
   if (!last || (last.ended !== null && !last.cutOff)) return [];
   return last.steps
     .filter((one) => one.outcome === "passed")
@@ -292,7 +292,10 @@ export function passedBeforeStop(runs: CardRun[], card: number): string[] {
 // The card's last run, past those that only waited before reaching the work
 // (no room on the disk yet, GitHub silent): what the run before them left
 // still holds.
-function lastRunThatGotOn(runs: CardRun[], card: number): CardRun | undefined {
+export function lastRunThatGotOn(
+  runs: CardRun[],
+  card: number,
+): CardRun | undefined {
   return runs.findLast((one) => {
     const step = one.steps.at(-1);
     const waited =

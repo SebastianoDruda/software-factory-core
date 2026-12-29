@@ -18,6 +18,7 @@ import {
   stageNamed,
   stageWord,
 } from "./cards.ts";
+import { noticedComment } from "./noticed.ts";
 import { orderCard } from "./order.ts";
 import { pressMerge } from "./merge.ts";
 import { cardPictures, pictureFolder, picturesSection } from "./pictures.ts";
@@ -115,11 +116,7 @@ export const VERBS: Record<string, Verb | undefined> = {
         title,
         withFoundWhile(textOf(options), from),
       );
-      if (from !== null)
-        await cards.comment(
-          from,
-          `Noticed while working on this: #${String(made.number)}.`,
-        );
+      if (from !== null) await cards.comment(from, noticedComment(made.number));
       out(line(made));
     },
   },
