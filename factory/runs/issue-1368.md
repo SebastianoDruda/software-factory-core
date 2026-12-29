@@ -45,3 +45,5 @@ With only finished explorations, Planning now shows the box and the line that co
 **Also noticed:** if the window gets narrower after the page has loaded, the idea box cuts off its question. This has its own card, #1381.
 
 The title "See your idea before it is built" is the one the plan proposed.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
