@@ -70,7 +70,8 @@ type Failed = Error & {
 
 function failedSaying(command: string, failed: Failed, ms: number): string {
   // ENOENT for a file that is there: what its first line names is missing.
-  if (failed.code === "ENOENT" && !commandThere(command)) return `${command}${ABSENT}`;
+  if (failed.code === "ENOENT" && !commandThere(command))
+    return `${command}${ABSENT}`;
   const said = text(failed.stderr) || text(failed.stdout);
   if (said) return said;
   if (failed.killed)

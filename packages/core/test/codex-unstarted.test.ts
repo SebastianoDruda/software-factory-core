@@ -71,7 +71,7 @@ process.stdout.write(JSON.stringify(answers));`,
 }
 
 const errorOf = (answer: ClaudeResult | undefined) =>
-  answer && !answer.ok ? answer.error : "";
+  answer && !answer.ok ? (answer.error ?? "") : "";
 
 test(
   "a Codex that cannot be started fails the conversation and says why",
