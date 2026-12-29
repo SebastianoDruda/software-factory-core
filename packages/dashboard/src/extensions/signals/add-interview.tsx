@@ -109,7 +109,7 @@ function DropArea({
       }}
       onDrop={drop}
       className={cn(
-        "grid gap-2 rounded-[12px] border border-dashed border-border p-3",
+        "grid grid-cols-[minmax(0,1fr)] gap-2 rounded-[12px] border border-dashed border-border p-3",
         over && "border-foreground bg-wash",
       )}
     >
