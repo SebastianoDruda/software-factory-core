@@ -78,7 +78,7 @@ export function FolderBrowser({
       )}
       <ul
         aria-label={t("projects.folders")}
-        className="grid max-h-56 gap-0.5 overflow-y-auto rounded-lg border border-border p-1"
+        className="grid max-h-56 grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto rounded-lg border border-border p-1"
       >
         {view?.folders.length === 0 && (
           <li className="px-2 py-1.5 text-[12.5px] text-muted-foreground">
