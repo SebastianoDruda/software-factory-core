@@ -1,14 +1,37 @@
 # The sidebar shows Sieve at work for as long as Signals says it is sorting
 
-The sidebar used to take "no signals left unsorted" to mean "not sorting". That is true while a note is still being read, and again once every signal is placed. It now also asks whether a sort is going on. With nothing left, the kobolds' panel says "Sorting signals". The cause was the one in the plan.
+Before, the sidebar could say "All resting" at the start and end of a sort, while Signals still said "Sieve is sorting". Now the two agreed every time I looked. I tried it on the built page, with the real Claude on the demo project.
 
-![The sidebar says 1 at work while Sieve still reads the note](issue-1502-reading.png)
+At the start, while the note is still being read ("0 of 1"):
 
-- [x] A short note added and read by Sieve: "1 at work" without a break from "0 of 1" until Signals stopped saying it was sorting (about 30 seconds).
-- [x] The 7 made-up signals sorted with Start now: "1 at work" without a break until "Last sorted at …".
-- [x] The kobolds' panel, opened while the note was being read, shows Sieve awake with "Sorting signals".
-- [x] Tests for the words, and one for what the Signals page reports to the sidebar. Near checks passed.
+![Signals says Sieve is sorting 0 of 1, and the sidebar says 1 at work](issue-1502-start.png)
 
-Both runs used the real Claude on the demo project.
+At the end, with everything placed ("1 of 1"):
 
-**Found beside it:** Signals said "Doodle is planning the fix" while the sidebar said "All resting". The plan left this out, so it is now #1547.
+![Signals says 1 of 1, and the sidebar still says 1 at work](issue-1502-end.png)
+
+- [x] Adding a short note: the sidebar shows Sieve at work from start to end
+
+  I pasted a note with a typo and pressed "Let Sieve read" twice. The sidebar said "1 at work" without a break from "0 of 1" to "1 of 1" (about 33 seconds). It changed to "All resting" at the same moment Signals said "Last sorted at …".
+
+- [x] Sorting the 7 made-up signals with Start now
+
+  "1 at work" without a break from "0 of 7" to "7 of 7" (about 56 seconds), then "All resting".
+
+- [x] The kobolds' panel says "Sorting signals" with nothing left to count
+
+  ![Sieve is awake in the panel and says Sorting signals](issue-1502-panel.png)
+
+- [x] Reloading in the middle of a sort, and German in a narrow window
+
+  After a reload the sidebar still said "1 at work". In German it said "1 bei der Arbeit" while Signals said "Sieve sortiert".
+
+- [x] Stopping a sort puts Sieve back to rest
+
+  After Stop the sidebar said "All resting", and Signals showed "2 new signals, Sieve waits for you".
+
+Trying out a bug was not run here. Its tests pass, along with the new one for what Signals reports to the sidebar.
+
+A separate problem that Build noticed, Doodle planning while the sidebar says "All resting", is left to #1547.
+
+In the demo project I added two short made-up notes and stopped the second sort.
