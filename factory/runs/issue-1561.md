@@ -1,19 +1,38 @@
 # A screenshot that saved nothing now says so
 
-When a screenshot fails, its answer now starts with "No picture was saved …", followed by the browser's own reason. Opening that picture is refused with "No picture was saved at …: the screenshot failed. Take it again." This holds for every kobold's browser. Where pictures are saved and what they are called is unchanged.
+Before, an agent whose screenshot failed got only the browser's reason, and opening the picture said "File does not exist". Now both answers say that no picture was saved, so the agent stops looking for it. This holds for every kobold's browser. Where pictures go and what they are called is unchanged.
 
-**Why the last fix (#1118) did not hold:** it cured opening a picture too early. A picture that never comes was only caught when an older one lay at the same path; with none there, opening it gave "File does not exist". The clear words also reached only Bolt's and Mimic's browser, not Sieve's try-outs.
+This is what a real agent got back, asking for a part that is not on the page and opening the picture in the same go:
 
-The test personas' browser now waits for a picture before opening it, like the others.
+> **Screenshot:** No picture was saved at …/part.png: don't open it.
+> Error: "#no-such-part" does not match any elements.
+>
+> **Opening it:** No picture was saved at …/part.png: the screenshot failed. Take it again.
 
-- [x] A real agent (Claude Code, Haiku), set up as for a try-out: asked for a missing part and its picture in one go, it read "No picture was saved" in both answers and made no extra call. A screenshot that worked, asked for together with opening it, opened.
-- [x] The same with the feature check's browser settings.
-  - Both ran through Kobble's own browser and hook code against this copy's page, not by starting a try-out or check card.
-- [x] With the real browser: named, unnamed and outside-the-folder failures say no picture was saved; pictures saved with a short name, without a file ending or as JPEG are not wrongly reported.
-- [x] Lint, types, format and the three browser test files.
-- [ ] Codex: not tried. It uses the same waiting step.
-- [ ] A persona test run: not tried. Only the passing-on of the wait changed there.
+**Why the last fix (#1118) did not hold:** it cured opening a picture too early. A picture that never came was caught only when an older one lay at the same path. The clear words also reached only Bolt's and Mimic's browser, not Sieve's try-outs.
 
-**Not certain:** the two missing pictures in the feature check that started this card. I did not read that check's session, and the card does not say their screenshots had failed. What is confirmed is the case Sieve reproduced. If a picture goes missing again after a screenshot that *succeeded*, the cause is a different one.
+- [x] A real agent in a try-out reads that no picture was saved, and makes no extra call
+
+  I ran the try-out's own code with a real Claude agent (Sonnet) against this copy's page, not from a signal in the app. It made 5 calls: open the page, the failed pair, then a whole-page screenshot and opening it. The second picture opened.
+
+- [x] It holds up in a try-out's and a feature check's browser
+
+  Real browser, both settings. Each of these said no picture was saved and refused to open it: a missing part (full or short path), a path outside the folder, a wrong picture type, a failure beside a successful shot. A failed retake over an older picture was refused too, and a later good one opened.
+
+  None of these was wrongly reported: spaces and umlauts in the name, a whole page into a new folder, JPEG, a name without an ending.
+
+  The feature check was tried with its browser settings, not by starting a check card.
+
+- [~] The test personas' browser also says so, and waits before a picture is opened
+
+  I put the recorder in front of the browser as a persona run does: a failed screenshot was reported and refused, a good one opened. I did not start a persona run.
+
+- [ ] It works the same with Codex
+
+  Not tried. Codex goes through the same waiting step.
+
+**Not certain:** whether this explains the two missing pictures in the feature check that started the card. Nobody has read that check's session, so we don't know their screenshots had failed. What is confirmed is the case Sieve reproduced. If a picture goes missing after a screenshot that *succeeded*, the cause is a different one.
 
 Not covered: a picture an agent takes with a script of its own. A company has nothing to do.
+
+I corrected one sentence in the documentation: in Bolt's and Mimic's browser, a failed screenshot without a name also says the path it would have had.
