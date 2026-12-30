@@ -1,32 +1,41 @@
 ## A second press on Take back no longer says it failed
 
-Pressing **Take back** or **Put back** twice now does it once, with no message. The button spins until the list on the page is up to date.
+A double click on **Take back** or **Put back** on Signals now does it once, and no message shows. The button spins until the list on the page is up to date.
 
-![The finished list: Take back spinning while the list is read again](issue-1455-busy-1280.png)
+![With Bolt: Take back spinning after a double click](issue-1455-withbolt-busy.png)
 
-![The same on a phone](issue-1455-busy-375.png)
+![Passed on and finished: the buttons are now grey, not blue links](issue-1455-list-1280.png)
 
-**Made to happen first**, before the fix, in the running page with made-up tickets:
+![On a phone: Put back spinning](issue-1455-busy-phone.png)
 
-- **Passed on and finished:** a plain double click sent two requests (200, then 409) and showed "There is nothing to take back."
-- **With Bolt:** a plain double click was already held. A second press 200 ms later, with the list slow to be read again (slowed to 1.5 s in the page), sent a second request (409) and showed the message.
+Tried in the running product with made-up finished tickets that I added to this copy's demo project. The server, the board and the moves between columns were real. To make a slow connection, I held the list back for a few seconds in the browser.
 
-![Before: the message after a double click](issue-1455-before.png)
+- [x] Take back under **With Bolt**, the card's case
 
-**What changed**
+  A double click and two more presses while the list was slow sent one request. No message.
 
-- The **Take back** and **Put back** buttons under "Passed on and finished" are now the usual quiet button, grey instead of a blue link.
-- Every arranging action on Signals now waits for the new list before it lets go. This closes the gap under With Bolt and on an opened ticket.
+- [x] Take back and Put back under **Passed on and finished**
 
-**Checked**
+  Double click: one request each, no message. Take back moved the card to the Backlog.
 
-- [x] Take back under "Passed on and finished", computer and phone width: one request, spinner, no message
-- [x] Take back under With Bolt with a slow list: one request, no message
-- [x] Put back on a dismissed ticket and on a put-away signal: one request on a double click, no message
-- [x] A refused send shows its message and the button comes back (test)
-- [x] New tests in `pressed-button.test.ts` for Take back and Put back failed without the fix and pass with it
-- [~] Take back on an opened ticket: gets the same wait, but I did not press it in the page
+- [x] Put back on a signal Sieve put away
 
-**Noticed, not fixed**
+  One request, no message.
 
-With two tickets under With Bolt and a fast server, the next ticket moves up under the pointer. A second click 150 ms later then takes that one back too. It is now card #1501.
+- [x] Take back on an opened ticket
+
+  Build had not pressed this one. Double click with a slow list: one request, spinner, no message.
+
+- [x] On a phone width, and with the keyboard
+
+  Enter pressed twice on Put back sent one request. Nothing scrolls sideways.
+
+- [x] A refusal still shows
+
+  For a card already being worked on, the message "#49 is being worked on already" appears and the button can be pressed again.
+
+**The problem itself:** I did not undo the fix to make it happen again. Build made it happen first, in the running page: two requests (the second refused) and "There is nothing to take back."
+
+**Already noted elsewhere:** with two tickets under With Bolt, the next one moves up under the pointer, so a late second click can take that one back too. That is card #1501.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
