@@ -69,6 +69,7 @@
   },
   "done": {
     "fixed": "{{id}} ist im Zu erledigen der Fabrik",
+    "held": "{{id}} wartet im Backlog: Das kann nur Kobble beheben",
     "dismissed": "Verworfen",
     "added": "Zu {{id}} hinzugefügt",
     "waiting": "{{id}} wartet in Planung"

@@ -11,10 +11,13 @@ Each ticket says how it leaves: **clear** (it breaks something agreed),
 ticket has **Let Bolt fix it** (a wish: **Let Bolt build it**); an open one
 **Explore with Doodle**.
 
-A ticket says what is wrong and what should be true. How to solve it is not
-on it: Doodle plans that ([by itself](sieve-by-itself.md)), and Bolt when it
-builds it
-([decision 1376](../../decisions/1376-sieve-says-no-way-to-solve-it.md)).
+A ticket says what is wrong. What should be true instead and how to solve it
+are not on it: Doodle and Bolt work them out from the problem and from what was
+agreed, and ask when neither settles it
+([by itself](sieve-by-itself.md),
+[decision 1495](../../decisions/1495-a-ticket-says-the-problem.md)). Where a
+clear ticket breaks something agreed, the card it is handed off as names the
+place.
 
 ## When a bug is ready
 
@@ -37,7 +40,10 @@ A card made from a ticket can be taken back while Bolt has not started on it:
 at the ticket's place while the page is open, and under **Handed off and
 finished**. The card goes to the Backlog as the ticket, the issues closed into
 it are opened again, and the ticket is never counted as ready again. Signals
-added to a card that was already there cannot be taken back.
+added to a card that was already there cannot be taken back. A double click
+takes back one ticket: a press on another row's button at the same spot, within
+half a second, does nothing (`one-press.ts`: Take back, Put back and a ticket's
+Fix, Build or Explore).
 
 A bug is **recurring** when a finished card fixed it and it is seen again in a
 released version that holds the fix (`recurring.ts` checks the versions; a

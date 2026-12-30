@@ -42,6 +42,19 @@ for (const point of ["settle", "tests", "fix"] as const) {
   });
 }
 
+test("Stop on a Resolve, where Kobble cannot merge: Resolve carries on", async () => {
+  const stage = await everyStep({ cannotMerge: true });
+  const reached = stage.gates.close("settle");
+  stage.work.merges.add(2, false);
+  await reached;
+  stage.work.merges.stop(2, "The test is done");
+  stage.gates.open("settle");
+  await settled(stage.work);
+
+  assert.match(lastOf(stage.kept.get(2)), /\*\*Resolve\*\* carries on/);
+  assert.doesNotMatch(lastOf(stage.kept.get(2)), /\*\*Merge\*\*/);
+});
+
 test("Stop while merging is refused; a waiting merge is taken out of line", async () => {
   const stage = await inReview({ cards: [2, 3], places: 2 });
   const reached = stage.gates.close("merge");

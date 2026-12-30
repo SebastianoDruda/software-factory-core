@@ -89,6 +89,8 @@ export type TurnOptions = {
   env?: Record<string, string>;
   // How long to wait before each new try when Claude cannot be reached.
   unreachableWaitsMs?: number[];
+  // Set by the owner's Stop or Pause: ends the wait for Claude.
+  stopped?: AbortSignal;
   // Keeps the waits for Claude in the card's run; none: not kept.
   during?: During;
   // Claude answered: the run's own sign, set here to end such a wait.
@@ -146,7 +148,7 @@ async function turnWith(
   };
   const turn = waitingKept(options, id, resume);
   let result = await ran(options.tools, turn, await turn(prompt, resume));
-  result = await oneMoreGo(copy, clashes, result, turn);
+  result = await oneMoreGo(options, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const left = await leftClashing(copy, clashes, result.ok);
   options.beforeCommit?.();
@@ -204,7 +206,10 @@ function waitingKept(
     begun,
     onActivity,
     options.unreachableWaitsMs,
-    whereOf(options.copy.path),
+    {
+      ...whereOf(options.copy.path),
+      ...(options.stopped ? { stop: options.stopped } : {}),
+    },
   );
   return async (text: string, again: boolean) => {
     try {
@@ -308,14 +313,16 @@ async function withMain(
 }
 
 // Files left clashing get one more go in the same conversation before the
-// owner is asked.
+// owner is asked. A question stops there: told to carry on, Bolt could answer
+// it for itself, and its later word would replace the question.
 async function oneMoreGo<R extends { ok: boolean }>(
-  copy: BuildCopy,
+  { copy, tools }: TurnOptions,
   clashes: string[],
   result: R,
   turn: (text: string, again: boolean) => Promise<R>,
 ): Promise<R> {
   if (!result.ok || clashes.length === 0) return result;
+  if (tools.ended()?.word === "ask") return result;
   const left = await copy.clashing();
   return left.length > 0 ? await turn(stillClashing(left), true) : result;
 }

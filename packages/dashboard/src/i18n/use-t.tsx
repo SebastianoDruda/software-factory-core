@@ -64,10 +64,8 @@ export function LanguageProvider({
     queryKey: [...path, project],
     queryFn,
     placeholderData: keepPreviousData,
-    // Until it works, with growing pauses of at most 30 seconds; the server
-    // is on this computer, so the browser being offline does not count.
+    // Until it works, with growing pauses of at most 30 seconds.
     retry: true,
-    networkMode: "always",
   });
   const choice = data?.choice ?? null;
   const unread = data ? null : failureReason;

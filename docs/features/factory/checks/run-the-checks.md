@@ -16,7 +16,8 @@ those lines, on the computer where you press it. Nothing is built.
 - **Run this check** under an opened line does the same for that line alone.
 - While it runs, one line says "Mimic is trying 4 things on this Mac" (or "on
   this computer") with **Stop**. What was seen before Stop is kept. Merge and
-  Ask for a change wait.
+  Ask for a change wait. Stop also ends at once a wait for Claude to be
+  reachable again, and no new try starts.
 - When every place for agents on this computer is taken, the line says it waits.
 - Other computers' boards say Mimic is trying the card, and on which computer.
 - Afterwards each line tried has its new result and says where it was seen

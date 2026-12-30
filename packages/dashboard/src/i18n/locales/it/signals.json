@@ -196,6 +196,8 @@
       "build": "Costruisci",
       "explore": "Esplora"
     },
+    "heldRow": "Resta nel Backlog: può risolverla solo Kobble",
+    "heldOpen": "{{id}} resta nel Backlog: può risolverla solo Kobble. La trovi tra le Bloccate, nella <page>pagina Factory</page>.",
     "boltHas": "Ora ce l'ha Bolt. Lo trovi nella <page>pagina Factory</page>.",
     "withBolt": "Con Bolt"
   },

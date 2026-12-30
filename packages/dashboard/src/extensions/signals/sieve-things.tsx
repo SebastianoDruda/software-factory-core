@@ -12,12 +12,14 @@ import { GroupIcon } from "./group-icon";
 import { withGone } from "./leaving";
 import { isPlanned } from "./way-out";
 import { aroundOf } from "./row-around";
+import { onePress } from "./one-press";
 import { LeavingRow, useLeaving } from "./thing-leaving";
 import { ThingRow } from "./thing-row";
 import { onlyFrom, topicsOf } from "./thing-groups";
 import { PlannedSection, WithBoltList } from "./waiting-lists";
 import { TicketGroup } from "./ticket-group";
 import { type Arrange, arrangeWith } from "./use-arrange";
+import { useHeldMoves } from "./use-held-moves";
 import { cardOf, type Handed } from "./use-handed";
 
 type Props = Readonly<{
@@ -52,12 +54,14 @@ const splitPlanned = (groups: SortGroup[]) =>
     groups.filter((one) => !isPlanned(one)),
   ] as const;
 
-// One given to Bolt: taken back while that is still possible.
+// One given to Bolt: taken back while that is still possible, and its card
+// when that one is held.
 function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
   const card = cardOf(sorting.done, group);
   const at = card?.takeBack ? card.at : undefined;
   return {
-    takeBack: at ? () => arrange.takeBack(at) : null,
+    held: card?.held ? card.id : null,
+    takeBack: at ? onePress(at, () => arrange.takeBack(at)) : null,
   };
 }
 
@@ -65,6 +69,7 @@ export function Things(props: Props) {
   const { sorting, byId, handed, source, asked, onShown, onSaid } = props;
   const t = useTranslation().t;
   const { all, gone } = useShown(sorting, handed);
+  useHeldMoves(sorting.done);
   const words = new Map([
     ...handed.flatMap((one) =>
       one.signals.map((signal) => [signal.id, signal] as const),

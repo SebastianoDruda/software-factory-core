@@ -230,6 +230,8 @@ const sortDoneSchema = z.strictObject({
   // It went by itself: where what it breaks was agreed ("" when nowhere). It
   // can be taken back.
   auto: z.string().optional(),
+  // Its card was held in Backlog: only Kobble can fix it.
+  held: z.literal(true).optional(),
   // A dismissed one, or one that made a card, as it was, so it can come
   // back, and where it stood among the tickets.
   group: sortGroupSchema.optional(),

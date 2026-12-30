@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 
 import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
 import { commandThere } from "./claude-command.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
 import { hooksOf } from "./codex-hooks.ts";
 import { agentSession, type AgentSession } from "./session-mark.ts";
 import { runEnv } from "./temp-env.ts";
@@ -21,12 +22,6 @@ export type Wire = {
   error?: { message?: string };
 };
 
-// The program never ran, or reads nothing, without a word of its own: nothing
-// about its settings or sign-in is known.
-export class CodexOutOfReach extends Error {}
-
-export const CODEX_DOES_NOT_RUN = "Codex is there but does not run";
-
 // It ended while a conversation waited for it. The chat knows these words, and
 // what the program printed is in the log alone.
 export const CODEX_STOPPED = "Codex stopped in the middle of its answer";
@@ -34,26 +29,6 @@ export const CODEX_STOPPED = "Codex stopped in the middle of its answer";
 // Once it ended, how long what it wrote may still come in, when something it
 // started holds its output open.
 const AFTER_END_MS = 1_000;
-
-// It ended before it answered the first message: broken, or (strictly
-// started) not knowing a setting, which codex-check.ts tells apart.
-export class CodexDoesNotRun extends CodexOutOfReach {
-  // What it printed, or how it ended.
-  readonly said: string;
-
-  constructor(printed: string, exit: number | null) {
-    const how =
-      exit === null
-        ? "without saying anything"
-        : `with exit code ${String(exit)}`;
-    const said = printed || `Codex ended ${how}.`;
-    const ended = printed ? `It said: ${printed}` : `It ended ${how}.`;
-    super(
-      `${CODEX_DOES_NOT_RUN}: it ended right after starting. Run \`codex --version\` in a terminal to see why, and install Codex again if it fails there too. ${ended}`,
-    );
-    this.said = said;
-  }
-}
 
 type Pending = {
   resolve(value: Wire): void;
@@ -177,22 +152,24 @@ export class CodexAppServer {
     options?: RunOptions,
     // A look before a conversation (codex-check.ts), so nothing in the log as
     // one; `strict`: a setting it does not know is an error.
-    { strict = false, check = false } = {},
+    {
+      strict = false,
+      check = false,
+      spawned: onSpawn,
+    }: {
+      strict?: boolean;
+      check?: boolean;
+      // Told of it before it answered anything, so it can be closed.
+      spawned?: (server: CodexAppServer) => void;
+    } = {},
   ): Promise<CodexAppServer> {
-    const args = argsFor(options);
-    if (strict) args.splice(1, 0, "--strict-config");
+    const args = argsFor(options, strict);
     const session = agentSession({ ...process.env, ...runEnv(options ?? {}) });
     const child = await spawned(executable, args, session, options?.cwd);
     runBehind(child.pid);
     const server = new CodexAppServer(child, session, options?.cwd);
-    if (options && !check) {
-      server.where = whereOf(options.cwd);
-      logEvent({
-        what: "agent.begun",
-        why: "A conversation with Codex starts",
-        ...server.where,
-      });
-    }
+    onSpawn?.(server);
+    if (options && !check) server.begins(options.cwd);
     try {
       await server.request("initialize", {
         clientInfo: {
@@ -209,6 +186,16 @@ export class CodexAppServer {
       server.close();
       throw server.startFailure(error);
     }
+  }
+
+  // It holds a conversation: the log says so, and later that it ended.
+  private begins(cwd: string): void {
+    this.where = whereOf(cwd);
+    logEvent({
+      what: "agent.begun",
+      why: "A conversation with Codex starts",
+      ...this.where,
+    });
   }
 
   // Ended without an answer, rather than answering with an error.
@@ -309,28 +296,33 @@ async function spawned(
       why: `Codex could not be started (${code})`,
       ...(cwd === undefined ? {} : whereOf(cwd)),
     });
-    throw new CodexOutOfReach(whyUnstarted(executable, code, failed, cwd), {
-      cause: error,
-    });
+    const missing = code === "ENOENT" && !commandThere(executable);
+    throw new CodexOutOfReach(
+      whyUnstarted(executable, code, missing, failed, cwd),
+      { cause: error, missing },
+    );
   }
 }
 
 function whyUnstarted(
   executable: string,
   code: string,
+  missing: boolean,
   error: Error,
   cwd?: string,
 ): string {
   // A missing folder is blamed on the program.
   if (cwd !== undefined && !existsSync(cwd)) return unstarted(cwd, error);
-  if (code === "ENOENT" && !commandThere(executable))
+  if (missing)
     return "Codex is not on this computer. Install it, or set CODEX_PATH to where it is and restart Kobble.";
   return `Codex is there but could not be started (${code}). Run \`codex --version\` in a terminal to see why.`;
 }
 
-function argsFor(options?: RunOptions): string[] {
+// `strict`: a setting it does not know is an error.
+function argsFor(options: RunOptions | undefined, strict: boolean): string[] {
   const args = [
     "app-server",
+    ...(strict ? ["--strict-config"] : []),
     "--listen",
     "stdio://",
     "--config",

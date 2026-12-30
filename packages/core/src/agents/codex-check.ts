@@ -12,12 +12,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
+import type { ActiveCodex } from "./codex-active.ts";
 import { logEvent, whereOf } from "../log/log.ts";
-import {
-  CodexAppServer,
-  CodexDoesNotRun,
-  CodexOutOfReach,
-} from "./codex-app-server.ts";
+import { CodexAppServer } from "./codex-app-server.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
 import { type CodexLimits, PROFILE } from "./codex-limits.ts";
 
 const known = new Set<string>();
@@ -42,16 +40,19 @@ export async function checkSettings(
   executable: string,
   options: RunOptions,
   limits: CodexLimits,
+  active: ActiveCodex,
 ): Promise<void> {
   const shape = shapeOf(executable, limits);
   if (known.has(shape)) return;
   const home = mkdtempSync(join(tmpdir(), "codex-check-"));
   const attempt = (strict: boolean) =>
-    startOnce(executable, options, limits, home, strict);
+    startOnce(executable, options, limits, home, { strict, active });
   try {
     await attempt(true);
     known.add(shape);
   } catch (strictly) {
+    // Closed after a Stop: it says nothing about the settings.
+    if (active.closed) throw strictly;
     // Missing, cannot be started or stops reading: nothing to compare.
     if (
       strictly instanceof CodexOutOfReach &&
@@ -76,7 +77,7 @@ async function startOnce(
   options: RunOptions,
   limits: CodexLimits,
   home: string,
-  strict: boolean,
+  { strict, active }: { strict: boolean; active: ActiveCodex },
 ): Promise<void> {
   const server = await CodexAppServer.start(
     executable,
@@ -86,7 +87,13 @@ async function startOnce(
       alsoMcp: undefined,
       env: { ...options.env, CODEX_HOME: home },
     },
-    { strict, check: true },
+    {
+      strict,
+      check: true,
+      spawned: (one) => {
+        active.hold(one);
+      },
+    },
   );
   try {
     await server.request("thread/start", {

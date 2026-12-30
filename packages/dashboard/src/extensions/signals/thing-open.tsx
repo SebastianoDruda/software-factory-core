@@ -5,7 +5,8 @@
 // so instead, with Take back while Bolt has not started. Without the signals
 // on this computer, the words are not there: only how many there are.
 
-import { Check, Play, Square, Undo2, X } from "lucide-react";
+import { Check, Hourglass, Play, Square, Undo2, X } from "lucide-react";
+import type { MouseEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -34,8 +35,12 @@ export type Around = {
   onStep: (step: -1 | 1) => unknown;
 };
 
-// A ticket Bolt has now: take back, while it is still possible.
-export type WithBolt = { takeBack: (() => unknown) | null };
+// A ticket Bolt has now: take back, while it is still possible. `held` is
+// its card ("#41") when that one waits in Backlog for Kobble instead.
+export type WithBolt = {
+  held: string | null;
+  takeBack: ((event: MouseEvent) => unknown) | null;
+};
 
 export function ThingOpen({
   group,
@@ -103,10 +108,17 @@ function Given({ withBolt }: Readonly<{ withBolt: WithBolt }>) {
       role="status"
       className="flex min-h-8 flex-wrap items-center gap-2 text-[13.5px]"
     >
-      <KoboldFaceOf who="builder" size={22} />
-      <span>
+      {withBolt.held ? (
+        <Hourglass aria-hidden className="size-4 flex-none text-faint" />
+      ) : (
+        <KoboldFaceOf who="builder" size={22} />
+      )}
+      <span className="min-w-0 flex-1 basis-60">
         <Trans
-          i18nKey="signals.sieve.boltHas"
+          i18nKey={
+            withBolt.held ? "signals.sieve.heldOpen" : "signals.sieve.boltHas"
+          }
+          values={{ id: withBolt.held }}
           components={{
             page: (
               <Link

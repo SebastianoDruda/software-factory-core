@@ -210,6 +210,10 @@ test("what a button did, in words", () => {
     doneWords("fix", row(), { signal: { to: "#8" }, added: true }),
     "Added to #8",
   );
+  assert.equal(
+    doneWords("fix", row(), { signal: { to: "#12" }, held: true }),
+    "#12 waits in Backlog: only Kobble can fix it",
+  );
   assert.equal(doneWords("dismiss", row(), {}), "Dismissed");
   assert.equal(
     doneWords("explore", row(), { exploration: { id: "X-2" } }),

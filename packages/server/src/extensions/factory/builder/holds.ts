@@ -76,18 +76,21 @@ export class Holds {
     return true;
   }
 
-  // An agent's turn on the card, which the Pause ends early (stop); then
-  // the job stops after it, at the step it was on.
+  // An agent's turn on the card, which the Pause ends early: its session
+  // (stop), and whatever the turn waits on besides (its signal). Then the job
+  // stops after it, at the step it was on.
   async turn<T>(
     number: number,
     stop: (why: string) => unknown,
-    turn: () => Promise<T>,
+    turn: (stopped: AbortSignal) => Promise<T>,
   ): Promise<T> {
+    const stopped = new AbortController();
     // A session that is not up yet cannot be ended (`false`): tried again
     // until it is, or the turn is over.
     let again: NodeJS.Timeout | undefined;
     const end = (why: string) => {
       clearTimeout(again);
+      stopped.abort();
       if (stop(why) !== false) return;
       again = setTimeout(end, 500, why);
       again.unref();
@@ -96,7 +99,7 @@ export class Holds {
     if (this.asked.has(number)) end(this.why.get(number) ?? "Paused");
     let answer: T;
     try {
-      answer = await turn();
+      answer = await turn(stopped.signal);
     } finally {
       clearTimeout(again);
       this.stops.delete(number);

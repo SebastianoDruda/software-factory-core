@@ -51,14 +51,20 @@ export function testerNow(
 
 // Sieve at work only while a sort or a try-out really runs (a kobold shown at
 // work with nothing running looks stuck; a bug that waits its turn does not
-// count): count is the signals it sorts, none when it does not sort. Sorting
-// is said first, as on Signals. job stands in for "Sorting signals".
+// count). sorting says a sort goes on, from its first moment to its last; count
+// is the signals still unsorted, none while a note is read or once all are
+// placed. Sorting is said first, as on Signals. job stands in for "Sorting
+// signals".
 export function sorterNow(
+  sorting: boolean,
   count: number,
   trying: boolean,
   m: Words = ENGLISH,
 ): { now: string | null; job?: string } {
-  if (count > 0) return { now: m("meet.now.sorter", { count }) };
+  if (sorting)
+    return {
+      now: count > 0 ? m("meet.now.sorter", { count }) : m("meet.calm.sorter"),
+    };
   if (!trying) return { now: null };
   const job = m("meet.calm.sorterTrying");
   return { now: job, job };

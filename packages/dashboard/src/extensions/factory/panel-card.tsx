@@ -4,7 +4,6 @@
 // pull request, what the card asks for, and the small facts that are not on
 // the board card: the exploration it came from and whose factory builds it.
 
-import { useEffect, useRef } from "react";
 import {
   Bell,
   CircleCheck,
@@ -148,10 +147,7 @@ function Outcome({
   onSent: () => unknown;
 }>) {
   const inReview = place === "review" && !card?.merging;
-  // Mimic on its open lines, as the board tells it.
-  const run = card?.openRun;
   const openLines = useOpenLines(panel.number, onSent);
-  useReadAgainOn(run ? `${run.phase} ${String(run.computer)}` : "", onSent);
   return (
     <>
       {inReview && <ReviewBox panel={panel} onSent={onSent} open={openLines} />}
@@ -160,17 +156,6 @@ function Outcome({
       </OpenLinesContext>
     </>
   );
-}
-
-// The opened card is read again once the board tells of a change: a run
-// that began, got its turn or ended puts it on the card.
-function useReadAgainOn(told: string, read: () => unknown) {
-  const last = useRef(told);
-  useEffect(() => {
-    if (last.current === told) return;
-    last.current = told;
-    void read();
-  }, [told, read]);
 }
 
 // The open question, answered right here.

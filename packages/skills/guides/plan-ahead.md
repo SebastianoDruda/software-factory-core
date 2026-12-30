@@ -21,7 +21,7 @@ Three parts, in this order. A part with nothing new says so in a line.
 
 ## A bug
 
-The goal is settled: the ticket says what should be true. You plan how to get there, never a different goal.
+The ticket says what goes wrong, not what should be true instead. Work out what should happen from the problem and from what was agreed (read the place named after “What it breaks was agreed in”). When neither settles it, ask the team. You plan the fix of this problem, never of a different one.
 
 - **wrong:** three lines: **Do this** …, **What happens** …, **What should happen** …
 - **why:** the cause in the code, then **How sure:** one sentence. What you only suppose, say as a guess with how to check it: Bolt proves the cause before fixing it.

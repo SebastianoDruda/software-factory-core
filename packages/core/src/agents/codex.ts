@@ -2,8 +2,11 @@
 
 import type { Claude, RunOptions } from "./claude.ts";
 import { commandProblem } from "./claude-command.ts";
+import { logEvent } from "../log/log.ts";
 import { CodexAppServer } from "./codex-app-server.ts";
-import { runCodex, type ActiveCodex } from "./codex-run.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
+import type { ActiveCodex } from "./codex-active.ts";
+import { runCodex } from "./codex-run.ts";
 
 export type CodexModel = {
   id: string;
@@ -35,11 +38,11 @@ export class Codex implements Claude {
 
   async status(): Promise<CodexStatus> {
     const response = await this.query("account/read", { refreshToken: false });
-    const account = response.result?.account as { email?: string } | undefined;
+    // No account is nobody signed in. Not every account has an email.
+    const account = response.result?.account as
+      { email?: string } | null | undefined;
     return {
-      signedIn:
-        response.result?.authMode !== null &&
-        response.result?.authMode !== undefined,
+      signedIn: Boolean(account),
       account: typeof account?.email === "string" ? account.email : null,
     };
   }
@@ -54,47 +57,50 @@ export class Codex implements Claude {
 
   tell(session: string, message: string): boolean {
     const active = this.active.get(session);
-    if (!active?.turnId) return false;
-    void active.server
-      .request("turn/steer", {
-        threadId: active.threadId,
-        expectedTurnId: active.turnId,
-        input: [{ type: "text", text: message }],
-      })
-      .catch(() => undefined);
+    if (!active?.turnId || active.why !== null) return false;
+    active.steer(message);
     return true;
   }
 
+  // Kept also while Codex is still starting or has not confirmed the turn.
   interrupt(session: string, why: string): boolean {
     const active = this.active.get(session);
-    if (!active?.turnId) return false;
-    active.server.why = why;
-    void active.server
-      .request("turn/interrupt", {
-        threadId: active.threadId,
-        turnId: active.turnId,
-      })
-      .catch(() => undefined);
+    if (!active) return false;
+    active.stop(why);
     return true;
   }
 
   stop(why: string): void {
-    for (const active of this.active.values()) {
-      active.server.why = why;
-      active.server.close();
-      active.server.saidEnded(null);
-    }
+    for (const active of this.active.values()) active.end(why);
     this.active.clear();
   }
 
   private async query(method: string, params: Record<string, unknown>) {
-    const server = await CodexAppServer.start(this.executable);
     try {
-      return await server.request(method, params);
-    } finally {
-      server.close();
+      const server = await CodexAppServer.start(this.executable);
+      try {
+        return await server.request(method, params);
+      } finally {
+        server.close();
+      }
+    } catch (error) {
+      logFailedLook(method, error);
+      throw error;
     }
   }
+}
+
+// Without what Codex printed or answered. A program that could not be started
+// or stopped reading has its line already.
+function logFailedLook(method: string, error: unknown): void {
+  const ended = error instanceof CodexDoesNotRun;
+  if (error instanceof CodexOutOfReach && !ended) return;
+  logEvent({
+    what: "agent.ended",
+    why: ended
+      ? `Codex does not run: it ended at the look at ${method}`
+      : `Codex failed the look at ${method}`,
+  });
 }
 
 function modelsFrom(value: unknown): CodexModel[] {

@@ -4,7 +4,7 @@
 // without a mouse, Alt with the arrow keys moves it up or down while its
 // title has the focus. A ticket given to Bolt stays, saying so.
 
-import { X } from "lucide-react";
+import { Hourglass, X } from "lucide-react";
 import { type DragEvent, type KeyboardEvent, type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -124,6 +124,33 @@ function TitleButton({
   );
 }
 
+// A ticket that left, folded: Bolt has it, or its card waits for Kobble. On
+// a phone Bolt's face says the first alone; the second needs its words, on a
+// line of their own under the title.
+function Gone({ held }: Readonly<{ held: boolean }>) {
+  const t = useTranslation().t;
+  return (
+    <span
+      className={cn(
+        "inline-flex min-h-7 flex-none items-center gap-1.5 text-xs font-medium text-muted-foreground",
+        held && "max-sm:w-full max-sm:pl-[42px]",
+      )}
+    >
+      {held ? (
+        <>
+          <Hourglass aria-hidden className="size-3.5 flex-none" />
+          {t("signals.sieve.heldRow")}
+        </>
+      ) : (
+        <>
+          <KoboldFaceOf who="builder" size={18} />
+          <span className="max-sm:sr-only">{t("signals.sieve.withBolt")}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
 // At the row's end: that Bolt has it; folded, its button and the ×; opened,
 // Dismiss. A planned one has no ×, and with a question no button either.
 function RowEnd({
@@ -135,18 +162,11 @@ function RowEnd({
   group: SortGroup;
   acting: ReturnType<typeof useThingAct>;
   open: boolean;
-  withBolt: boolean;
+  withBolt?: WithBolt;
 }>) {
-  const t = useTranslation().t;
   const { busy, doing, leaving, act } = acting;
   const disabled = busy || leaving;
-  if (withBolt)
-    return open ? null : (
-      <span className="inline-flex h-7 flex-none items-center gap-1.5 text-xs font-medium text-muted-foreground">
-        <KoboldFaceOf who="builder" size={18} />
-        <span className="max-sm:sr-only">{t("signals.sieve.withBolt")}</span>
-      </span>
-    );
+  if (withBolt) return open ? null : <Gone held={withBolt.held !== null} />;
   const dismiss = (
     <Dismiss
       doing={doing}
@@ -213,6 +233,7 @@ export function ThingRow({
         className={cn(
           "flex items-center gap-1 py-[11px] pr-2.5 pl-3.5",
           isPlanned(group) && !open && "max-sm:flex-wrap max-sm:justify-end",
+          withBolt?.held && !open && "max-sm:flex-wrap",
         )}
       >
         <span className="mr-2 flex-none">
@@ -228,12 +249,7 @@ export function ThingRow({
             setOpen(!open);
           }}
         />
-        <RowEnd
-          group={group}
-          acting={acting}
-          open={open}
-          withBolt={withBolt !== undefined}
-        />
+        <RowEnd group={group} acting={acting} open={open} withBolt={withBolt} />
       </div>
       {open && (
         <ThingOpen

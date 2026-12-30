@@ -10,6 +10,9 @@ export type ClaudeResult = {
   error?: string;
   // The program that ran, on a turn that failed and was not Claude Code's.
   by?: "codex";
+  // Stopped before the program began to work on the question: it does not
+  // have it, so it has to be said again.
+  unbegun?: true;
   // Claude's conversation id, to continue the same conversation later.
   session?: string;
   // What its permissions refused during the turn: the tool and the path (or

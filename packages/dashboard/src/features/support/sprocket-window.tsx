@@ -247,7 +247,7 @@ function StartOver() {
         back();
         void sendToSprocket("/api/kobble/support/new");
       }}
-      className="px-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:underline"
+      className="shrink-0 px-1.5 text-[12px] whitespace-nowrap text-muted-foreground hover:text-foreground hover:underline"
     >
       {t("feedback.window.startOver")}
     </button>

@@ -69,6 +69,7 @@
   },
   "done": {
     "fixed": "{{id}} is in the factory's To do",
+    "held": "{{id}} waits in Backlog: only Kobble can fix it",
     "dismissed": "Dismissed",
     "added": "Added to {{id}}",
     "waiting": "{{id}} is waiting in Planning"

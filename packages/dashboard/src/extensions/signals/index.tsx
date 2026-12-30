@@ -41,7 +41,8 @@ function Watch() {
   const { data } = useSignals();
   const sorting = data?.sorting;
   const { now, job } = sorterNow(
-    sorting?.sorting ? sorting.unsorted.length : 0,
+    sorting?.sorting ?? false,
+    sorting?.unsorted.length ?? 0,
     sorting?.groups.some((one) => one.tryOut?.state === "running") ?? false,
     t,
   );

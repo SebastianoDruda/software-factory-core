@@ -2,7 +2,7 @@
 // is planned there, on the page the person is on, without the canvas. In
 // the bar, a line on how far it is; in the window, Doodle's chat with a
 // strip for the plan; wide, the chat beside the plan, the estimate and Hand
-// off. Something to see or compare (a prototype, choices) opens the canvas,
+// off (on a narrow screen, the plan alone). Something to see or compare (a prototype, choices) opens the canvas,
 // the same exploration on its own page. Handed off, quietly (no progress
 // screen), the window stays with the hand-off's card until the person closes
 // it; kept in the bar, a toast says where the card is. Dropped, the window is
@@ -15,23 +15,22 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import { type ExplorationPage, messageOf, post } from "@/api/client";
-import { handOffProblem } from "@/i18n/server-texts";
+import { type ExplorationPage, post } from "@/api/client";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 import { Button } from "@/components/ui/button";
 import type { DockProps } from "@/lib/page-module";
+import { cn } from "@/lib/utils";
 
 import { jumpsToCanvas, shownOnBoard } from "./dock-jump";
-import { BarLine, Faces, HandOffRow, isOpen, Strip } from "./dock-parts";
+import { BarLine, Faces, isOpen, Strip } from "./dock-parts";
+import { DockPlan } from "./dock-plan";
 import { BoardProblem } from "./board/board-problem";
 import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
-import { PlanView } from "./plan-view";
 import { PlanShown } from "./show-plan";
 import { Unsent } from "./chat-pictures";
 import { ChatTab, useTalkDraft } from "./talk-panel";
-import { TopBarPress } from "./top-bar-press";
 
 export function ExplorationDock({
   id,
@@ -55,6 +54,14 @@ export function ExplorationDock({
   const draft = useTalkDraft();
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);
+  const planUp = open && size === "wide";
+  // The idea's own card is on every board: only what Doodle drew.
+  const drawn = data.board.things.filter((one) => one.kind !== "idea").length;
+  // Where the chat is hidden behind the plan (below lg, as in the styles),
+  // back to it for what is answered there once the plan is sent.
+  const toChat = () => {
+    if (!window.matchMedia("(min-width: 64rem)").matches) onSize("window");
+  };
   if (size === "bar")
     return <Shrunk page={data} draft={draft} onSize={onSize} onDone={onDone} />;
   return (
@@ -71,6 +78,7 @@ export function ExplorationDock({
               onSize("bar");
             }}
             onCanvas={toCanvas}
+            alsoBelow={drawn > 0}
             onClose={open ? undefined : onDone}
           />
           {size === "window" && (
@@ -81,22 +89,16 @@ export function ExplorationDock({
               }}
             />
           )}
-          <OnBoard
-            // The idea's own card is on every board: only what Doodle drew.
-            count={
-              data.board.things.filter((one) => one.kind !== "idea").length
-            }
-            onCanvas={toCanvas}
-          />
+          <OnBoard count={drawn} onCanvas={toCanvas} />
           {problem && (
             <p className="mx-4 mt-2 rounded-lg bg-muted px-3 py-2 text-[12.5px] text-foreground-2">
               {problem}
             </p>
           )}
           <div className="flex min-h-0 flex-1">
-            <Talk page={data} draft={draft} open={open} />
-            {open && size === "wide" && (
-              <Plan page={data} onProblem={setProblem} />
+            <Talk page={data} draft={draft} open={open} behind={planUp} />
+            {planUp && (
+              <DockPlan page={data} onProblem={setProblem} onSend={toChat} />
             )}
           </div>
         </PlanShown>
@@ -192,11 +194,14 @@ function Head({
   size,
   onShrink,
   onCanvas,
+  alsoBelow,
   onClose,
 }: Readonly<{
   size: DockProps["size"];
   onShrink: () => void;
   onCanvas: () => void;
+  // The row under it opens the canvas too: on a phone that one is enough.
+  alsoBelow: boolean;
   // Once it is handed off: the person closes the window when they are done.
   onClose?: () => void;
 }>) {
@@ -205,10 +210,10 @@ function Head({
     <header className="flex flex-none items-center gap-2.5 border-b border-line-soft py-2.5 pr-2.5 pl-3">
       <Faces />
       <span className="grid min-w-0 flex-1">
-        <span className="truncate text-[13px] font-semibold">
+        <span className="text-[13px] font-semibold">
           {t("explore.dock.who")}
         </span>
-        <span className="truncate text-xs text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {t("explore.dock.role")}
         </span>
       </span>
@@ -216,10 +221,15 @@ function Head({
         <button
           type="button"
           onClick={onCanvas}
-          className="inline-flex items-center gap-1 px-1.5 text-[13px] font-medium text-[var(--merged)] hover:underline"
+          title={t("explore.dock.canvas")}
+          className={cn(
+            "inline-flex items-center gap-1 px-1.5 text-[13px] font-medium text-[var(--merged)] hover:underline max-sm:size-8 max-sm:justify-center",
+            alsoBelow && "max-sm:hidden",
+          )}
         >
           <ArrowUpRight aria-hidden className="size-4" />
-          {t("explore.dock.canvas")}
+          {/* On a phone the arrow alone, so the names keep their room. */}
+          <span className="max-sm:sr-only">{t("explore.dock.canvas")}</span>
         </button>
       )}
       <Button
@@ -270,18 +280,26 @@ function OnBoard({
   );
 }
 
-// Doodle's chat, the same as on the canvas.
+// Doodle's chat, the same as on the canvas. Behind the plan on a narrow
+// screen it is hidden, not removed, so what was typed stays.
 function Talk({
   page,
   draft,
   open,
+  behind,
 }: Readonly<{
   page: ExplorationPage;
   draft: ReturnType<typeof useTalkDraft>;
   open: boolean;
+  behind: boolean;
 }>) {
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+    <div
+      className={cn(
+        "flex min-h-0 min-w-0 flex-1 flex-col",
+        behind && "max-lg:hidden",
+      )}
+    >
       <ChatTab
         page={page}
         draft={draft}
@@ -291,42 +309,5 @@ function Talk({
         onDetach={() => undefined}
       />
     </div>
-  );
-}
-
-// Wide: the plan beside the chat, with the estimate and Hand off.
-function Plan({
-  page,
-  onProblem,
-}: Readonly<{
-  page: ExplorationPage;
-  onProblem: (text: string | null) => void;
-}>) {
-  const t = useTranslation().t;
-  const [pending, setPending] = useState<string | null>(null);
-  const press = (path: string, body: object) => {
-    onProblem(null);
-    setPending(path);
-    post(`/api/kobble/explorations/${path}`, {
-      id: page.exploration.id,
-      ...body,
-    })
-      // Hand off is a turn for Doodle, answered in the chat beside; the
-      // window closes (useGone) once the exploration is handed off.
-      .catch((error: unknown) => {
-        // The window stays open, with the problem in plain words.
-        onProblem(handOffProblem(messageOf(error), t));
-      })
-      .finally(() => {
-        setPending(null);
-      });
-  };
-  return (
-    <TopBarPress value={{ press, pending }}>
-      <aside className="flex w-[380px] flex-none flex-col border-l border-line-soft bg-muted">
-        <PlanView page={page} />
-        <HandOffRow page={page} press={press} pending={pending} />
-      </aside>
-    </TopBarPress>
   );
 }

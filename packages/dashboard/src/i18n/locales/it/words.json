@@ -70,6 +70,7 @@
   },
   "done": {
     "fixed": "{{id}} è in Da fare della fabbrica",
+    "held": "{{id}} resta nel Backlog: può risolverla solo Kobble",
     "dismissed": "Scartato",
     "added": "Aggiunto a {{id}}",
     "waiting": "{{id}} aspetta in Pianificazione"
