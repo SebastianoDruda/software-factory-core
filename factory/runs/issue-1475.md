@@ -22,3 +22,5 @@ Settings, AI models said "Sign in on this computer with codex login" although Co
 Nothing stored changes, and no company has anything to do.
 
 Left as it is (from Build, not tried): if Codex is set up with a model provider that needs no OpenAI sign-in, it names no account, so the tile would still ask to sign in.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fai-models%22%2C%22setUp%22%3A%22%22%7D -->
