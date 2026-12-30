@@ -29,3 +29,5 @@ Everything below was tried in a demo, with a pretend "Claude cannot be reached" 
 Stop on a Resolve was not clicked through; it uses the same wait as the merge.
 
 This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
