@@ -33,3 +33,5 @@ On a very busy computer, starting a part whose port another folder held could sa
 **Stand-ins:** the demo project's made-up board. I changed two products' descriptions in the throwaway demo project to set the case up, and put them back.
 
 Nothing for a company to do.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsystem%22%2C%22setUp%22%3A%22%22%7D -->
