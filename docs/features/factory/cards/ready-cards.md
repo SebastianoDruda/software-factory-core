@@ -57,6 +57,9 @@ and so does a case the check is unsure of.
   card says so and shows the words; **Ask Sprocket** sends them.
 - **Let it try again** builds it anyway; **Close card** drops it. It is never
   closed by itself, so a wrong judgement loses nothing.
+- A card that came from a ticket is said so on Signals too, and not that
+  [Bolt has it](../../signals/sieve.md): the ticket keeps `held` with what
+  became of it, shown only while the card waits.
 
 In Kobble's own repository these cards are the work, and are not held.
 

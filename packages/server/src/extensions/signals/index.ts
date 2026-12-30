@@ -34,7 +34,7 @@ import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
 import { signalsPlug as supportPlug } from "./support.ts";
 import { LiveSync } from "./sync.ts";
-import { handledView, signalsView } from "./views.ts";
+import { handledView, signalsView, stillHeld } from "./views.ts";
 
 export const extension = defineExtension({
   id: "signals",
@@ -194,6 +194,7 @@ function readRoutes(
               ?.cards.find((one) => `#${String(one.number)}` === issue)?.stage;
             return stage === "doing" || stage === "done";
           },
+          stillHeld: (issue) => stillHeld(issue, host.plug("work")),
           sorting: sorter.view(),
           interviews: interviews.view(),
         });

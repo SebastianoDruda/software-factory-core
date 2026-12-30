@@ -20,7 +20,7 @@ import { dismissSignals, exploreSignals } from "./actions.ts";
 import { closeTicket } from "./issue-acts.ts";
 import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
-import { type Done, finish, type Handed, type Into } from "./done.ts";
+import { type Done, finish, type Into } from "./done.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
@@ -197,7 +197,7 @@ export class Sorter {
           to,
         });
     }
-    this.finish(group, did, to);
+    this.finish(group, { did, to });
   }
 
   // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
@@ -230,7 +230,7 @@ export class Sorter {
     id: string,
     cards: () => Cards,
     alone?: { alone: boolean },
-  ): Promise<Handed> {
+  ): Promise<Done> {
     const [done] = await this.handOffAll([id], cards, alone);
     if (!done) throw new Refused(`There is no thing “${id}”.`);
     return done;
@@ -243,7 +243,7 @@ export class Sorter {
     ids: readonly string[],
     cards: () => Cards,
     alone?: { alone: boolean },
-  ): Promise<Handed[]> {
+  ): Promise<Done[]> {
     // A thing still waiting for its issue is written first.
     const unwritten = this.view().groups.some(
       (one) => ids.includes(one.id) && one.ticket?.number === null,
@@ -266,11 +266,10 @@ export class Sorter {
             ...alone,
           },
           {
-            done: (group, { did, to }) =>
+            done: (group, handed) =>
               this.finish(
                 group,
-                did,
-                to,
+                handed,
                 alone ? (group.agreed ?? "") : undefined,
               ),
             failed: (group, why) => this.working.failed.set(group.id, why),
@@ -296,7 +295,7 @@ export class Sorter {
         ticket: group.ticket?.number ?? null,
       },
     );
-    return this.finish(group, "exploration", exploration.id);
+    return this.finish(group, { did: "exploration", to: exploration.id });
   }
 
   // Dismiss: the issues in it are closed on the board with "Dismissed by
@@ -313,17 +312,16 @@ export class Sorter {
         group.signals,
         cards ? { cards, why: group.why } : undefined,
       );
-      return this.finish(group, "dismissed", null);
+      return this.finish(group, { did: "dismissed", to: null });
     });
   }
 
   private finish(
     group: SortGroup,
-    did: Done["did"],
-    to: string | null,
+    what: Parameters<typeof finish>[2],
     auto?: string,
   ): Done {
-    return finish(this.records(), group, did, to, auto);
+    return finish(this.records(), group, what, auto);
   }
 
   private change(next: (groups: SortGroup[]) => SortGroup[]): void {

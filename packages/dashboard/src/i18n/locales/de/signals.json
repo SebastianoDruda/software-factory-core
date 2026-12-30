@@ -183,6 +183,8 @@
       "build": "Bauen",
       "explore": "Erkunden"
     },
+    "heldRow": "Wartet im Backlog: Das kann nur Kobble beheben",
+    "heldOpen": "{{id}} wartet im Backlog: Das kann nur Kobble beheben. Du findest es unter Festgefahren auf der <page>Factory-Seite</page>.",
     "boltHas": "Bolt hat es jetzt. Du findest es auf der <page>Factory-Seite</page>.",
     "withBolt": "Bei Bolt"
   },

@@ -1,6 +1,6 @@
 // The two lists above the other tickets: what is planned and waits for a
-// person, and the bugs that went to Bolt by themselves, with Take back while
-// Bolt has not started.
+// person, and the bugs that went to Bolt by themselves (not one whose card is
+// held for Kobble), with Take back while Bolt has not started.
 
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -44,7 +44,7 @@ export function WithBoltList({
 }: Readonly<{ done: SortingView["done"]; arrange: Arrange }>) {
   const t = useTranslation().t;
   const went = done.filter(
-    (one) => one.auto !== undefined && one.column !== "Done",
+    (one) => one.auto !== undefined && one.column !== "Done" && !one.held,
   );
   if (went.length === 0) return null;
   return (

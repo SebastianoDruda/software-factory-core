@@ -10,6 +10,7 @@ import {
   signalRows,
 } from "../../kobble/signal-rows.ts";
 import type { TestNow } from "../../plugs/tests.ts";
+import type { WorkPlug } from "../../plugs/work.ts";
 import type { InterviewView } from "./interviews.ts";
 import type { SortingView } from "./sorter.ts";
 import { waitingCount } from "./sorter-helpers.ts";
@@ -42,9 +43,26 @@ export type Around = {
   column: (issue: string) => string | null;
   // Whether a card is past To do, so it can no longer be taken back.
   started: (issue: string) => boolean;
+  // Whether a card held for Kobble still waits for it.
+  stillHeld: (issue: string) => boolean;
   sorting: SortingView;
   interviews: InterviewView[];
 };
+
+// Whether a card held for Kobble when it was handed off still waits for it:
+// in no column, and not stuck over something else since (Let it try again,
+// and the builder stopped on it). One the board does not show yet does.
+export function stillHeld(
+  issue: string,
+  work: Pick<WorkPlug, "column" | "view"> | null,
+): boolean {
+  if (work?.column(issue)) return false;
+  const stuck = work
+    ?.view()
+    ?.stuck?.find((one) => `#${String(one.number)}` === issue);
+  if (!stuck) return true;
+  return stuck.finish?.result === "factory_problem" && !!stuck.finish.held;
+}
 
 export function signalsView(
   store: KobbleStore,
@@ -72,8 +90,9 @@ export function signalsView(
     interviews: around.interviews,
     sorting: {
       ...around.sorting,
-      done: around.sorting.done.map((one) => ({
+      done: around.sorting.done.map(({ held, ...one }) => ({
         ...one,
+        ...(held && one.id !== null && around.stillHeld(one.id) && { held }),
         column:
           one.did === "card" && one.id !== null ? around.column(one.id) : null,
         takeBack: one.takeBack && !(one.id !== null && around.started(one.id)),
