@@ -221,13 +221,15 @@ function Head({
         <button
           type="button"
           onClick={onCanvas}
+          title={t("explore.dock.canvas")}
           className={cn(
-            "inline-flex items-center gap-1 px-1.5 text-[13px] font-medium text-[var(--merged)] hover:underline",
+            "inline-flex items-center gap-1 px-1.5 text-[13px] font-medium text-[var(--merged)] hover:underline max-sm:size-8 max-sm:justify-center",
             alsoBelow && "max-sm:hidden",
           )}
         >
           <ArrowUpRight aria-hidden className="size-4" />
-          {t("explore.dock.canvas")}
+          {/* On a phone the arrow alone, so the names keep their room. */}
+          <span className="max-sm:sr-only">{t("explore.dock.canvas")}</span>
         </button>
       )}
       <Button
