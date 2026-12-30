@@ -266,6 +266,21 @@ test("what only Kobble can fix stays in Backlog, and Sprocket says so", async ()
   ]);
 });
 
+test("Fix answers that it is held, with a ticket and without one", async () => {
+  for (const number of [50, null]) {
+    const signals = { "S-0001": null };
+    const ticket = number ? { signals: ["S-0001"], number } : null;
+    const held = factory(signals, ticket, { kobbles: true });
+    assert.partialDeepStrictEqual(await held.press("fix", { id: "S-0001" }), {
+      held: true,
+    });
+    const sent = factory(signals, ticket);
+    assert.partialDeepStrictEqual(await sent.press("fix", { id: "S-0001" }), {
+      held: false,
+    });
+  }
+});
+
 test("a signal without a ticket makes one card, and a handled one is refused", async () => {
   const kobble = factory({ "S-0001": null }, null);
   await kobble.press("fix", { id: "S-0001" });
