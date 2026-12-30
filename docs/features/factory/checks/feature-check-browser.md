@@ -97,7 +97,8 @@ sequenceDiagram
 
 - When a screenshot saves no new picture, its answer starts with that, followed
   by the browser's own reason. A screenshot that failed without a name says only
-  "No picture was saved".
+  "No picture was saved"; Bolt's and Mimic's browser also says the path it had
+  given the picture.
 - Opening that name is then refused: with "No picture was saved" when nothing is
   there, and with "There is no new picture" when an older one is, so it is not
   taken for the new one. Once a picture is saved there, it opens as usual.
