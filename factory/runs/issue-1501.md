@@ -1,25 +1,34 @@
 # A double click on Take back takes back one ticket
 
-A second click at the same spot, within half a second, no longer hits whatever moved up under the pointer. Nothing shows for the ignored click.
+Before, the next ticket moved up under the pointer and the second click took it back too. Now a second click at the same spot, within half a second, does nothing. Nothing is shown for it.
 
-![Three "With Bolt" tickets before](issue-1501-before.png)
+Before the double click:
 
-![After three quick clicks on the first Take back: only that one was taken back](issue-1501-after.png)
+![Three tickets under With Bolt](issue-1501-before.png)
 
-- [x] Seen in the running app before the fix: two clicks 150 ms apart took back two tickets (200, 200)
-- [x] After the fix, three quick clicks take back one ticket; a click after a pause takes the next
-- [x] Double-clicking Take back on the **only** "With Bolt" ticket no longer hands it straight back to Bolt
-    Found while building: before this, the second click pressed **Fix**, which had moved under the pointer, and the ticket went back to Bolt.
-- [x] Take back and Put back under "Passed on and finished" act on one ticket (automatic test)
-- [x] A quick press on another ticket at another spot, and presses from the keyboard, work as before (automatic test)
-- [ ] Take back inside an opened ticket: uses the same protection, not tried by hand
+After it: only the upper one was taken back.
 
-## Different from the plan
+![Two tickets still with Bolt, one back in the list](issue-1501-after.png)
 
-- **The Fix, Build and Explore buttons on a ticket's row are protected too**, because of the case above.
-- **A third quick click** is also ignored. As the plan worded it, it would have gone through.
-- **Explore did not have the fault** when tried in the app: Sprocket's window dims the page before the next row can move up.
+I tried it in the built page on made-up tickets in the demo project, on a desktop-sized and a phone-sized window.
 
-## How it was tried
+- [x] The fault really happens without the fix
 
-In the demo project, with made-up tickets written into its records. The chat requests were blocked while trying Explore, so no AI was used.
+  I switched the protection off for a moment and rebuilt: one double click (150 ms apart) sent two take-backs, both accepted (200, 200). Then I put the code back.
+- [x] With the fix, a double click or a triple click on Take back takes back one ticket
+
+  The server received one request each time. On a phone-sized window, two quick taps also took one ticket.
+- [x] A second click after a pause still takes the next ticket
+- [x] On the only ticket under With Bolt, the second click does not press the Fix button that moves up
+- [x] Take back inside an opened ticket takes back once
+
+  The second click does not press "Let Bolt fix it", which appears at that spot.
+- [x] Take back and Put back under "Passed on and finished" act on one ticket
+- [x] A double click on Fix sends one ticket to Bolt
+- [x] The keyboard works as before (Enter on Take back takes the ticket back)
+
+## Good to know
+
+- If you mean to press the next ticket at the very same spot within half a second, that press is ignored too. Press again and it works.
+- The plan only spoke of Take back and Put back. The Fix, Build and Explore buttons on a ticket are protected too.
+- Build found that Explore did not have this fault. I did not try Explore again.
