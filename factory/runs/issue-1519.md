@@ -1,20 +1,36 @@
 # A double press on Start over leaves Sprocket's window open
 
-The bug is real. It happened twice in the running page at 390 px, before any change. The first press made the window shorter (380 → 333 px), and the second landed on the dimmed page, which closed it.
+Pressing Start over twice quickly now starts the chat over once, and the window stays open. Before, the first press made the window shorter, the second landed on the dimmed page, and the window closed. Build made that happen in the running page before fixing it.
 
-Now a press on the dimmed page does nothing if it comes within half a second of a press in the window. A slower press still closes it. This is Doodle's plan as written.
+The fix: a press on the dimmed page does nothing within half a second of a press in the window. A slower press still closes it.
+
+**Before the fix**, at phone size: the window with Start over, then what two quick presses left.
 
 ![Before: the window with Start over](issue-1519-before-open.png)
 ![Before the fix: after two quick presses, the window is gone](issue-1519-before-after.png)
-![After the fix: after two quick presses, the window shows its opening](issue-1519-after.png)
 
-- [x] Two quick presses on Start over leave the window open, at phone size
-  Tried in the running page with the mouse and with emulated touch, not on a real phone.
+**Now**, after a real answer had made the window tall (the biggest jump there is):
+
+![A long talk, with Start over at the top](issue-1519-long.png)
+![After two quick presses, the window shows its opening](issue-1519-after.png)
+
+- [x] Two quick presses on Start over leave the window open
+
+  Tried in the built page: at phone size with mouse and with emulated touch (also three taps), with a short and a long talk, and at desktop width. Not on a real phone.
+
+  To try it: open "Ask anything", then press "Start over" twice quickly.
 - [x] A slower press on the page still closes the window
-- [x] A new test fails without the fix and passes with it; the near checks pass
-- [ ] A double press in the wide plan window
-  The plan speaks of a "size button" there, and there is none: the wide window's only shrink button is "Keep it in the bar", after which the page is not dimmed. I opened the wide window but did not make it shrink by itself (that happens when a plan is handed off). It uses the same window frame as the chat.
 
-The design page for the chat window has the new rule.
+  Also after Start over pressed from the keyboard.
+- [x] The new test passes, and so does the rest of its file
+
+  Build reports that it fails without the fix; I did not repeat that.
+- [ ] A double press in the wide plan window
+
+  Not tried. It only shrinks under your finger when a Doodle plan is handed off, which needs a real planning run. It is the same window frame as the chat. The plan also speaks of a "size button" there; there is none.
 
 One side effect: a deliberate press on the page within half a second of a press in the window is now ignored.
+
+The chat window's design page has the new rule.
+
+The one question to Sprocket used the real AI in the demo project.
