@@ -40,6 +40,7 @@ export const LOG_WORDS = {
   "release.step": "Release step",
   "release.ended": "Release ended",
   "program.stopped": "A program that hung was stopped",
+  "browser.restarted": "A browser was restarted",
   "builder.switched": "Bolt switched",
   "builder.held": "Bolt holds",
   "wait.failed": "A wait could not read what it waited for",

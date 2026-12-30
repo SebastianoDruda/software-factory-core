@@ -2,13 +2,21 @@
 // stays silent (#842). Every tool call reaches it through the factory and
 // gets a limit: past it the call ends with a plain message, and the browser's
 // server is killed and started again. The kobold keeps its conversation with
-// it (the factory opens it again on the new server); the page is lost. An
+// it (the factory opens it again on the new server); the page is lost. A
+// server found ended after a call failed is started again the same way
+// (#1554): refused at once, every later call would fail like the first. An
 // agent is told the limit before it starts: in the tools a call can run long
 // in, and by the builder's prompt (browserLimitNote).
 
+import {
+  browserLimitNote,
+  CALL_LIMIT_MS,
+  restartable,
+  type Running,
+} from "./browser-restart.ts";
 import { mcpProxy, type Passing } from "./mcp-proxy.ts";
 
-const CALL_LIMIT_MS = 2 * 60_000;
+export { browserLimitNote, type Running };
 
 // The tools whose calls run as long as what they are asked to do.
 const LONG_TOOLS = new Set([
@@ -16,18 +24,6 @@ const LONG_TOOLS = new Set([
   "browser_run_code_unsafe",
   "browser_wait_for",
 ]);
-
-export function browserLimitNote(limitMs: number = CALL_LIMIT_MS): string {
-  return `One browser call may take ${seconds(limitMs)} at most: past that the browser is restarted and the open page is lost. Split longer work into several calls.`;
-}
-
-function seconds(ms: number): string {
-  return `${String(Math.ceil(ms / 1000))} seconds`;
-}
-
-// One browser server: `close` asks it to end, `kill` ends it and what it
-// started, answering or not.
-export type Running = { url: string; close: () => void; kill: () => void };
 
 type Message = { id?: unknown; method?: string };
 
@@ -49,24 +45,7 @@ export async function limitedBrowser(
   const sessions = sessionsKept(limitMs);
   const proxy = await mcpProxy(
     new URL(server.url),
-    async (body, ...request) => {
-      const [headers, verb] = request;
-      const message = messageOf(body);
-      const now = await browser.current();
-      const passing = await sessions.passing(headers["mcp-session-id"], {
-        body,
-        method: message.method,
-        url: now.server.url,
-        number: now.number,
-      });
-      // The client ends its connection: its page is never picked again.
-      if (verb === "DELETE") sessions.ended(headers["mcp-session-id"]);
-      if (message.method === "tools/list")
-        return { ...passing, change: (said) => limitTold(said, limitMs) };
-      return message.method === "tools/call" && message.id !== undefined
-        ? { ...passing, ...browser.limited(now.number, message.id, limitMs) }
-        : passing;
-    },
+    passedOn(browser, sessions, limitMs),
   );
   return {
     url: proxy.url,
@@ -86,6 +65,46 @@ export async function limitedBrowser(
         return await snapshotOf(now.server.url, id, limitMs);
       };
     },
+  };
+}
+
+// What happens to one of the client's messages.
+function passedOn(
+  browser: ReturnType<typeof restartable>,
+  sessions: ReturnType<typeof sessionsKept>,
+  limitMs: number,
+) {
+  return async (
+    body: Buffer,
+    headers: Record<string, string>,
+    verb: string,
+  ): Promise<Passing> => {
+    const message = messageOf(body);
+    const tool = message.method === "tools/call" && message.id !== undefined;
+    let number = browser.number();
+    let passing: Passing;
+    try {
+      const now = await browser.current();
+      number = now.number;
+      passing = await sessions.passing(headers["mcp-session-id"], {
+        body,
+        method: message.method,
+        url: now.server.url,
+        number,
+      });
+    } catch (error) {
+      if (!tool) throw error;
+      return {
+        body,
+        unsent: error as Error,
+        failed: (failure) => browser.failed(number, failure),
+      };
+    }
+    // The client ends its connection: its page is never picked again.
+    if (verb === "DELETE") sessions.ended(headers["mcp-session-id"]);
+    if (message.method === "tools/list")
+      return { ...passing, change: (said) => limitTold(said, limitMs) };
+    return tool ? { ...passing, ...browser.limited(number, limitMs) } : passing;
   };
 }
 
@@ -159,87 +178,6 @@ function messageOf(body: Buffer): Message {
   } catch {
     return {};
   }
-}
-
-// The answer to a call that was given up on, as the browser's tools answer.
-function stopped(id: unknown, limitMs: number): string {
-  const text = `The browser stopped answering (no answer within ${seconds(limitMs)}), so Kobble restarted it. Open the page again and carry on; what was on it is lost. ${browserLimitNote(limitMs)}`;
-  return JSON.stringify({
-    jsonrpc: "2.0",
-    id,
-    result: { content: [{ type: "text", text }], isError: true },
-  });
-}
-
-// Every call still waiting ends, with its own words.
-function giveUp(calls: Set<AbortController>): void {
-  for (const call of calls) call.abort();
-  calls.clear();
-}
-
-// The server running now, numbered from the first; a new one when a call
-// passed its limit.
-function restartable(start: () => Promise<Running>) {
-  let number = 0;
-  let server: Promise<Running> | null = null;
-  let closed = false;
-  const calls = new Set<AbortController>();
-  const current = async () => {
-    if (closed) throw new Error("The browser is closed.");
-    const at = number;
-    server ??= start().catch((error: unknown) => {
-      // The next call tries again.
-      server = null;
-      throw error;
-    });
-    return { server: await server, number: at };
-  };
-  const restart = (of: number) => {
-    if (of !== number || closed) return;
-    number += 1;
-    const old = server;
-    server = null;
-    giveUp(calls);
-    void old?.then((one) => {
-      one.kill();
-    });
-    current().catch(() => {
-      // Said to the next call, which tries again.
-    });
-  };
-  return {
-    current,
-    number: () => number,
-    // What makes one call end at the limit, and restart the server.
-    limited(of: number, id: unknown, limitMs: number) {
-      const call = new AbortController();
-      calls.add(call);
-      if (of !== number) call.abort();
-      const timer = setTimeout(() => {
-        restart(of);
-      }, limitMs);
-      return {
-        signal: call.signal,
-        instead: stopped(id, limitMs),
-        over: () => {
-          clearTimeout(timer);
-          calls.delete(call);
-        },
-      };
-    },
-    close: () => {
-      closed = true;
-      giveUp(calls);
-      server?.then(
-        (one) => {
-          one.close();
-        },
-        () => {
-          // It never started.
-        },
-      );
-    },
-  };
 }
 
 const SESSION = "mcp-session-id";

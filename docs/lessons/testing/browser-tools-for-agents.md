@@ -103,3 +103,9 @@
   hang, have `browser_evaluate` run `() => new Promise(() => {})`. The reported
   hang's cause is unknown
   ([card 842](../../../factory/runs/issue-842-browser-calls-hang.md)).
+- **A failed browser call gave no reason.** `Error POSTing to endpoint:` is
+  Claude Code's words for an empty error answer. Keep: whatever stands between
+  an agent and a tool answers a failed call in words (why, whether it may have
+  happened, what to do), never with an empty error
+  ([what the agent is told](../../features/factory/checks/feature-check-browser.md),
+  core issue #1554).
