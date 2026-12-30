@@ -137,7 +137,7 @@ async function alreadyAnswers(
 ): Promise<boolean> {
   const address = addressOf(part, s.parts, s.root);
   const port = portOf(part, s.parts, s.root);
-  const other = port ? foreignFolder(port, folderOf(s.root, part)) : null;
+  const other = port ? await foreignFolder(port, folderOf(s.root, part)) : null;
   if (port && other && (await portTaken(port))) {
     s.fail(inner, takenByAnotherCopy(part, port, other));
     return true;
@@ -164,7 +164,7 @@ async function extraPortHeld(
   if (!part.run) return false;
   for (const port of Object.values(part.extraPorts ?? {})) {
     if (!(await portTaken(port))) continue;
-    const other = foreignFolder(port, folderOf(s.root, part));
+    const other = await foreignFolder(port, folderOf(s.root, part));
     s.fail(
       inner,
       other

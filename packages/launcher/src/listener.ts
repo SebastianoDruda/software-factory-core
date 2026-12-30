@@ -1,19 +1,32 @@
-// Whose program is on a part's port: the folder it runs in, asked of lsof
-// (macOS and Linux). Another copy of the same project (a second working
+// Whose program is on a part's port: the folder it runs in, read from /proc
+// on Linux and asked of lsof on macOS. Another copy of the same project (a second working
 // copy, a worktree) uses the same ports, and its program must not be taken
 // for this part's: it is said as a problem instead.
 
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
+import { promisify } from "node:util";
+
+import { holderInProc, linkOf } from "./proc-ports.ts";
 
 import { LSOF } from "./system-tools.ts";
 
+// How long lsof is waited for. On a busy computer it takes seconds. The short
+// wait is for what is asked again and again with Kobble standing still.
+const SHORT_MS = 2000;
+const LONG_MS = 10_000;
+
 // The folder the program listening on the port runs in, when it is not
 // this part's (neither inside the part's folder nor around it); none when
-// it is, or when it cannot be told.
-export function foreignFolder(port: number, folder: string): string | null {
-  const running = listenerFolder(port);
+// it is, or when it cannot be told. Waiting for it holds up nothing else.
+export async function foreignFolder(
+  port: number,
+  folder: string,
+  system: string = process.platform,
+): Promise<string | null> {
+  const running =
+    system === "linux" ? folderInProc(port) : await folderFromLsofWaiting(port);
   if (!running) return null;
   // Both as they really are (on macOS /var is /private/var).
   const mine = real(resolve(folder));
@@ -23,7 +36,8 @@ export function foreignFolder(port: number, folder: string): string | null {
 // Whether the program listening on the port runs in this part's folder
 // (or around it): this part, started outside the factory.
 export function runsHere(port: number, folder: string): boolean {
-  const running = listenerFolder(port);
+  const running =
+    process.platform === "linux" ? folderInProc(port) : folderFromLsof(port);
   if (!running) return false;
   const mine = real(resolve(folder));
   return within(running, mine) || within(mine, running);
@@ -71,7 +85,7 @@ function listeningPorts(): Map<string, number[]> {
 function fields(args: string[]): [string, string][] {
   const pairs: [string, string][] = [];
   let pid = "";
-  for (const line of (ask([...args, "-Fpn"]) ?? "").split("\n")) {
+  for (const line of (ask([...args, "-Fpn"], LONG_MS) ?? "").split("\n")) {
     if (line.startsWith("p")) pid = line.slice(1);
     else if (line.startsWith("n") && pid) pairs.push([pid, line.slice(1)]);
   }
@@ -91,28 +105,67 @@ function within(inner: string, outer: string): boolean {
   return !path.startsWith("..") && !isAbsolute(path);
 }
 
-function listenerFolder(port: number): string | null {
-  const pid = ask(["-nP", `-iTCP:${String(port)}`, "-sTCP:LISTEN", "-t"])
-    ?.split("\n")
-    .find(Boolean);
-  if (!pid) return null;
-  const cwd = ask(["-a", "-p", pid, "-d", "cwd", "-Fn"])
-    ?.split("\n")
-    .find((line) => line.startsWith("n"));
+function folderInProc(port: number): string | null {
+  const pid = holderInProc(port, { listening: true });
+  const cwd = pid ? linkOf(`/proc/${String(pid)}/cwd`) : "";
+  return cwd ? real(cwd) : null;
+}
+
+// The two questions to lsof: who listens on the port, and where it runs.
+const listenerOf = (port: number) => [
+  "-nP",
+  `-iTCP:${String(port)}`,
+  "-sTCP:LISTEN",
+  "-t",
+];
+const cwdOf = (pid: string) => ["-a", "-p", pid, "-d", "cwd", "-Fn"];
+const pidIn = (said: string | null) => said?.split("\n").find(Boolean);
+
+function folderIn(said: string | null): string | null {
+  const cwd = said?.split("\n").find((line) => line.startsWith("n"));
   return cwd ? real(cwd.slice(1)) : null;
 }
 
-function ask(args: string[]): string | null {
+function folderFromLsof(port: number): string | null {
+  const pid = pidIn(ask(listenerOf(port), SHORT_MS));
+  return pid ? folderIn(ask(cwdOf(pid), SHORT_MS)) : null;
+}
+
+async function folderFromLsofWaiting(port: number): Promise<string | null> {
+  const pid = pidIn(await askWaiting(listenerOf(port)));
+  return pid ? folderIn(await askWaiting(cwdOf(pid))) : null;
+}
+
+const OPTIONS = { encoding: "utf8" } as const;
+
+function ask(args: string[], timeout: number): string | null {
   try {
     return execFileSync(LSOF, args, {
-      encoding: "utf8",
-      timeout: 2000,
+      ...OPTIONS,
+      timeout,
       stdio: ["ignore", "pipe", "ignore"],
     });
   } catch (error) {
-    // lsof ends with 1 when a program it was asked about is gone (one that
-    // just ended, on a busy computer), after listing the others: those count.
     const { status, stdout } = error as { status?: number; stdout?: string };
-    return status === 1 && stdout ? stdout : null;
+    return listedAnyway(status, stdout);
   }
+}
+
+async function askWaiting(args: string[]): Promise<string | null> {
+  try {
+    const said = await promisify(execFile)(LSOF, args, {
+      ...OPTIONS,
+      timeout: LONG_MS,
+    });
+    return said.stdout;
+  } catch (error) {
+    const { code, stdout } = error as { code?: unknown; stdout?: string };
+    return listedAnyway(code, stdout);
+  }
+}
+
+// lsof ends with 1 when a program it was asked about is gone (one that
+// just ended, on a busy computer), after listing the others: those count.
+function listedAnyway(status: unknown, stdout?: string): string | null {
+  return status === 1 && stdout ? stdout : null;
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { type TestContext, test } from "node:test";
 
 import type { Part } from "@software-factory/core";
@@ -79,7 +79,9 @@ test("a start that times out with its port open says so, with the product's help
   assert.match(problem.text, /Check its database\./);
 });
 
-test("an extra port held from another folder names the port and the folder", async () => {
+// Holds a part's extra port with a program from another folder, then starts
+// the part and expects to be told so. `before` runs once the port is held.
+async function extraPortHeldElsewhere(before: () => void = () => {}) {
   const [port, extra] = [await freePort(), await freePort()];
   const other = mkdtempSync(join(tmpdir(), "start-problems-other-"));
   const holder = new Launcher({
@@ -97,6 +99,7 @@ test("an extra port held from another folder names the port and the folder", asy
   mkdirSync(join(root, "app"));
   try {
     await holder.start("holder");
+    before();
     const launcher = new Launcher({
       root,
       parts: [
@@ -121,4 +124,27 @@ test("an extra port held from another folder names the port and the folder", asy
     await holder.stopAll();
     holder.close();
   }
+}
+
+test("an extra port held from another folder names the port and the folder", async () => {
+  await extraPortHeldElsewhere();
 });
+
+// A very busy computer: lsof does not get round to answering in time. Linux
+// is asked without it.
+test(
+  "the folder holding a port is named even when lsof never answers",
+  { skip: process.platform !== "linux" },
+  async (t) => {
+    const bin = mkdtempSync(join(tmpdir(), "start-problems-lsof-"));
+    writeFileSync(join(bin, "lsof"), "#!/bin/sh\nexec sleep 30\n");
+    chmodSync(join(bin, "lsof"), 0o755);
+    const path = process.env.PATH;
+    t.after(() => {
+      process.env.PATH = path;
+    });
+    await extraPortHeldElsewhere(() => {
+      process.env.PATH = `${bin}${delimiter}${String(path)}`;
+    });
+  },
+);
