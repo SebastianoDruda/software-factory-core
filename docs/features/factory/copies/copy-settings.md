@@ -15,6 +15,11 @@ A copy makes `.env` from `.env.example`, `.env.sample` or `.env.template`.
 Others work the same way, such as `.env.test` from `.env.test.example`. Each
 time the copy is made ready for its card, these files are made afresh.
 
+A settings file your project commits wins over its example: the copy has it as
+its branch does, and a change that was never committed is put back. While main
+is being merged in, it is as the merge has it, and one that clashes is left for
+Bolt to settle.
+
 ## When one product talks to another
 
 Where such a file holds the usual local address of one of your products
