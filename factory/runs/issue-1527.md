@@ -50,6 +50,7 @@ I stopped the real linter while it worked, and also ran a card on the demo board
 - **Until the next release:** only Kobble's own `npm run lint` and `npm run verify:all` say it once this is merged. A card's checks, and `software-factory verify` run through `npx`, say it once a release has this change. I saw the released version still fail without a word. No company has to do anything.
 - After a stopped lint, `verify --near` still ends with "No test ran: fix these first", although there is nothing to fix in the code.
 - **A check on this card then showed it for real:** its lint was stopped (SIGKILL) and the sentence said so. The computer's log shows Linux ending programs under Kobble's memory limit that morning, so it was very likely memory. Run again, lint passed; no code changed. The memory shortage itself has its own card, #1535.
+- **The check before the merge was red once more:** lint was stopped (SIGKILL), and a test failed while copying a made-up project. Run again on the same code, all tests and lint passed; no code changed. The test failure has its own card, #1563; its cause is not known.
 - **Still not proven:** what stopped lint in the two reports.
 
 This card is a bug.
