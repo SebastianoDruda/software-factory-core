@@ -22,3 +22,5 @@ A longer answer I asked for myself, with work between the messages, opened again
   No word or sentence was split in the live answer. The empty message is covered by the new test with the pretend Codex; the Codex tests pass (7 of 7).
 
 I tried this in Sprocket only. Doodle and the other kobolds get their Codex text from the same place, but I did not run them.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%22%2C%22setUp%22%3A%22%22%7D -->
