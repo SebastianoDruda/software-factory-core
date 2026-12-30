@@ -32,6 +32,9 @@ on a computer share one account's hourly limits.
 - **Refused:** the board waits until GitHub says the limit opens, or a quarter
   of an hour, and says until when.
 
+An open Factory page shows a refused or failed reading at once, without being
+loaded again, and a card that stops meanwhile no longer shows its step.
+
 ## What a reading costs
 
 GitHub gives an account, each hour, 5,000 GraphQL points and 5,000 REST
