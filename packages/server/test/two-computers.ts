@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { Workspace } from "@software-factory/core";
 
 import { CardCopies } from "../src/extensions/factory/builder/card-copies.ts";
+import { copyMaker } from "../src/extensions/factory/builder/work-for.ts";
 import { git, inGit } from "./git-project.ts";
 
 export const BRANCH = "factory/issue-7";
@@ -17,11 +18,14 @@ export const idle = new Set<number>();
 
 // A computer with its own clone of the project, and its factory.
 // `fresh` false: its Kobble started again, on the clone it has.
+// `github`: the card's folder is looked up as in the real factory, which asks
+// it for the name of the main branch.
 export function computer(
   folder: string,
   name: string,
   clone = true,
   fresh = clone,
+  github?: { baseBranch: () => Promise<string> },
 ) {
   const source = clone ? join(folder, name) : join(folder, "first");
   if (fresh) {
@@ -35,10 +39,15 @@ export function computer(
     project: source,
     copies,
     by: () => ({ builder: `id-${name}`, computer: name }),
-    copyOf: (one) =>
-      Promise.resolve(
-        new Workspace({ source, workspaces: copies, baseBranch: "main" }, one),
-      ),
+    copyOf: github
+      ? copyMaker(source, copies, github, { extensions: [], kits: [] })
+      : (one) =>
+          Promise.resolve(
+            new Workspace(
+              { source, workspaces: copies, baseBranch: "main" },
+              one,
+            ),
+          ),
     say: (line) => said.push(line),
   });
   const copy = join(copies, "card-7");

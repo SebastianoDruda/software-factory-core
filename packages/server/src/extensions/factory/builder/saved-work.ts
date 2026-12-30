@@ -6,7 +6,13 @@
 // on the card's branch. It goes once the branch where the code lives has
 // everything.
 
-import { putBack, run, snapshotOf, Workspace } from "@software-factory/core";
+import {
+  changedFiles,
+  putBack,
+  run,
+  snapshotOf,
+  Workspace,
+} from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
 import { unpushedIn } from "../../../copy-changes.ts";
@@ -14,6 +20,12 @@ import { CardRefs, type Signed, signed } from "./card-refs.ts";
 import { SavedMarks } from "./saved-marks.ts";
 
 type Copy = Pick<Workspace, "path" | "uncommitted">;
+
+// A card's folder as saving needs it: git alone. Nothing is asked of the code
+// host, so work is saved also while GitHub's hourly limit is used up.
+export function folderAt(path: string): Copy {
+  return { path, uncommitted: () => changedFiles(path) };
+}
 
 export class SavedWork {
   private readonly refs: CardRefs;
