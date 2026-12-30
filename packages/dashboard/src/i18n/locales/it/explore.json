@@ -98,7 +98,9 @@
     "codexMissing": "Codex non è su questo computer",
     "codexMissingHow": "Installalo e accedi, poi riprova",
     "codexSignedOut": "Codex non ha effettuato l’accesso",
-    "codexSignedOutHow": "Esegui codex login in un terminale per accedere, poi riprova"
+    "codexSignedOutHow": "Esegui codex login in un terminale per accedere, poi riprova",
+    "codexEndedWithCode": "Codex si è fermato a metà della risposta (codice di uscita {{code}})",
+    "codexEndedBySignal": "Codex si è fermato a metà della risposta (terminato da {{signal}})"
   },
   "more": "+{{n}} altri",
   "bigger": "Più grande",

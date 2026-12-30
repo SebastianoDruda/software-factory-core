@@ -6,8 +6,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { changedFiles } from "@software-factory/core";
-
 import { cardCopy, homeOf } from "../../../prototypes/copies.ts";
 import {
   besideOf,
@@ -18,7 +16,7 @@ import {
   type ListedCard,
   removeCardFolder,
 } from "./card-folders.ts";
-import { holdsOwnWork, type SavedWork } from "./saved-work.ts";
+import { folderAt, holdsOwnWork, type SavedWork } from "./saved-work.ts";
 
 // A card's prototype, or anything beside it: `issue-7`, `issue-7-demo`.
 const PROTOTYPE_ENTRY = /^issue-(\d+)($|[-.])/;
@@ -92,7 +90,7 @@ async function clearPrototype(on: Finishing, number: number): Promise<void> {
       return;
     }
     await confirmed(folder);
-    const copy = { path: folder, uncommitted: () => changedFiles(folder) };
+    const copy = folderAt(folder);
     if ((await holdsOwnWork(copy)) && !(await on.saved.save(copy, number))) {
       on.tell(
         `Left ${folder} as it is: it holds work, and other work is saved for its card already.`,
