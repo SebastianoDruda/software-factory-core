@@ -53,3 +53,5 @@ I pasted made-up messages into Signals in the demo shop and let the real Sieve a
 | #1494 | Trying a card out by hand does not take up most of a session with a few long runs | Three long script runs took up most of a session while a card was tried out by hand |
 
 #1122 and #1316 end with a question to the team in their text. That question belongs in the ticket's question field, which shows on the Signals page.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
