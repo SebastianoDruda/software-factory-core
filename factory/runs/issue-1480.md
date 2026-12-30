@@ -37,3 +37,5 @@ I installed Codex 0.180.0 into a scratch folder without its Linux part, so it wa
 - A signed-out answer that still lists models is kept for a minute, as before. So right after `codex login`, Settings can still ask to sign in for up to a minute.
 
 **For companies:** new words in Settings, nothing to do. The core now also exports `CodexOutOfReach`.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fai-models%22%2C%22setUp%22%3A%22%22%7D -->
