@@ -32,3 +32,5 @@ I tried it in the built page on made-up tickets in the demo project, on a deskto
 - If you mean to press the next ticket at the very same spot within half a second, that press is ignored too. Press again and it works.
 - The plan only spoke of Take back and Put back. The Fix, Build and Explore buttons on a ticket are protected too.
 - Build found that Explore did not have this fault. I did not try Explore again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
