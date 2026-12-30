@@ -128,6 +128,10 @@ function turnWith(
     }
     output.text = hear(message, output.text, active, options, finish);
   });
+  // Ended without saying the turn is over: nothing more will come.
+  const unheard = server.onEnd((error) => {
+    finish({ ...failure(error), text: output.text, session: threadId });
+  });
   const started = beginTurn(server, threadId, limits, options).then(
     (turnId) => {
       active.turnId = turnId;
@@ -144,6 +148,7 @@ function turnWith(
     )
     .finally(() => {
       unlisten();
+      unheard();
       if (timer) clearTimeout(timer);
     });
 }

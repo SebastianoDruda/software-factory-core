@@ -3,9 +3,10 @@
 // (a plan, a build, a prototype) works in one, on a branch of its own. All
 // copies share one git store; git's lock is waited for, never broken. Files
 // git does not keep (pictures, for example) can be linked in from the owner's
-// checkout; settings files (.env) never are: a job gets its own.
+// checkout; settings files (.env) never are: a job gets its own, but the ones
+// the project keeps in git, which are as it has them.
 
-import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, symlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { run } from "../processes.ts";
@@ -17,9 +18,8 @@ import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import { snapshotOf } from "./snapshot.ts";
 import {
   changedFiles,
-  leftOut,
+  keepOnlyGitSettings,
   settingsFromExamples,
-  settingsIn,
   stageAllButSettings,
 } from "./settings-files.ts";
 
@@ -96,7 +96,7 @@ export class Workspace {
       await latestOf(this.settings.source, this.settings.baseBranch),
     );
     await this.git("clean", "--quiet", "-fd");
-    this.bringLocalFiles();
+    await this.bringLocalFiles();
   }
 
   // A prototype's branch: continued when this computer has it, otherwise
@@ -123,7 +123,7 @@ export class Workspace {
       );
     } else await this.git("checkout", "--quiet", "--force", branch);
     await this.git("clean", "--quiet", "-fd");
-    this.bringLocalFiles();
+    await this.bringLocalFiles();
   }
 
   // A branch kept on GitHub (a card's build, the upgrade's): continued from
@@ -143,7 +143,7 @@ export class Workspace {
     );
     const onGitHub = remote.trim() !== "";
     if (await this.continuesLocally(branch, onGitHub)) {
-      this.bringLocalFiles();
+      await this.bringLocalFiles();
       return;
     }
     const from = onGitHub ? branch : this.settings.baseBranch;
@@ -156,7 +156,7 @@ export class Workspace {
       await latestOf(this.settings.source, from),
     );
     await this.git("clean", "--quiet", "-fd");
-    this.bringLocalFiles();
+    await this.bringLocalFiles();
   }
 
   // Where the branch is checked out outside the factory's own copies (a
@@ -350,7 +350,7 @@ export class Workspace {
     ]);
   }
 
-  private bringLocalFiles(): void {
+  private async bringLocalFiles(): Promise<void> {
     for (const folder of this.settings.linked ?? []) {
       const from = join(this.settings.source, folder);
       const to = join(this.path, folder);
@@ -358,8 +358,8 @@ export class Workspace {
       mkdirSync(dirname(to), { recursive: true });
       symlinkSync(from, to, "junction");
     }
-    for (const file of settingsIn(this.path).filter(leftOut))
-      rmSync(join(this.path, file), { force: true });
+    // The kept ones first, so an example never takes their place.
+    await keepOnlyGitSettings(this.path);
     settingsFromExamples(this.path);
     this.settings.onSettings?.(this.path);
   }
