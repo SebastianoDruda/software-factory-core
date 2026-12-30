@@ -1,29 +1,31 @@
-# Bolt is told what a failure report left out, but after a group merge the file can be gone
+# Bolt is told what a failure report left out, and can read all of it, also after a group merge
 
 When checks fail with more output than fits, the report used to mark the cut with a bare `…`. It now says, for example:
 
 `… 1920 more lines left out; the full output is in factory/scratch/check-output/till.txt`
 
-For one card this works. **When cards are merged together**, the named file can be gone before Bolt gets there, so this goes back to Build.
+The file holds the failed check's whole output, in the card's own copy, and is never committed.
 
 - [x] Seen in the running product before the fix
-  From Build: Bolt was given 40 failures and the last 30 lines, and nothing said that others were missing. A stand-in recorded it, so no AI was used.
+  Bolt was given 40 failures and the last 30 lines, and nothing said that others were missing.
 - [x] One card: Bolt is told what was cut and can read all of it
-  I merged a demo card with a long failing test run. The real Claude got "1920 more lines left out", opened the file in its third command, found the one different failure ("an order over 100 ships free"), fixed it, and the card merged.
-- [!] Cards merged together: the file the report names is in the copy where Bolt repairs
-  It was not. In the demo I pressed Merge on three cards quickly. Card #924 had no copy on this computer yet. The full output was written to where its copy would later be. When Kobble then made the copy, it found that folder, said **"card-924 had lost its link to git"**, and moved it to `kept/`, output and all.
-  Bolt was still told the full output was in `factory/scratch/check-output/till-tests-that-failed.txt`. It ran the tests again and did not use the file.
-  **To see it:** make a passing card, a failing one and another passing one (`npm run demo:case`), press Merge on all three, then look for `kept/` beside the demo's copies.
-  **What should happen:** the file is written once the copy exists, is still there when Bolt starts, and there is no false "lost its link to git". In `merge-culprits.ts`, `copies.build(n).path` only names the folder; it does not make it.
+  The real Claude opened the file, found the one different failure ("an order over 100 ships free"), fixed it, and the card merged.
+- [x] Cards merged together: the file is there when Bolt starts
+  This failed when it was tried: the file was written before the card's copy existed, and Kobble moved it to `kept/` with "had lost its link to git". It is now written when Bolt starts to mend the card. I merged three demo cards with the failing one in the middle: the file was there with all the output, and there was no `kept/` folder. A stand-in recorded this, so no AI was used. A test covers the same case and failed before the fix.
 - [x] Tests
-  The new report tests pass, with the other tests that use the report (7 in all).
+  The near checks pass, with the merge and report tests.
 
 **Found beside this card (not caused by it)**
-In the same group merge, a healthy card was blamed for another card's failing test file, which it does not have. That is now card #1534.
+In a group merge, a healthy card can be blamed for another card's failing test file. That is card #1534.
 
 **Different from Doodle's plan**
-The file is in the copy's ignored scratch folder, not its git folder, because Bolt may not read outside its copy. Bolt could read it there.
+The file is in the copy's ignored scratch folder, not its git folder, because Bolt may not read outside its copy.
+
+**What I'm unsure about**
+- The full output of a card waiting to be mended is now kept with the merge line's saved jobs, so a very long test run makes that file large until the card is mended.
+- On a draft pull request, the named file is only on the computer that built the card.
+- The "Main fails …" card and the built-product check only say how many lines were left out.
 
 **Also changed:** the part of the checks page about several cards' checks has [its own page](docs/features/factory/checks/checks-side-by-side.md). A company has nothing to do.
 
-**In the demo:** I made cards #921 to #925. The real Claude mended three of them in short turns. The builder stayed off.
+**In the demo:** this round I made cards #921 to #923 and removed the temporary demo code. The builder stayed off.
