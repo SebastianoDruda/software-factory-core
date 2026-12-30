@@ -1,6 +1,7 @@
 // A pretend program for the launcher's tests. Usage: fake-program.ts <mode> <port> [more…]
 //   serve: answers every address with 200 ("ok") and prints what it was given
-//   listen: accepts connections on the port, answers nothing useful
+//   listen: accepts connections on the port, answers nothing useful, and says
+//           which address it was asked for
 //   crash: prints "boom" and stops with an error
 //   hang:  says it is warming up and never answers
 //   fail:  prints "step failed" and stops with an error (a failing step)
@@ -19,7 +20,12 @@ if (mode === "serve") {
     );
   });
 } else if (mode === "listen") {
-  createTcp(() => undefined).listen(Number(port), "127.0.0.1");
+  createTcp((socket) => {
+    socket.on("data", (sent) => {
+      console.log(`asked for ${String(sent).split(" ")[1] ?? ""}`);
+    });
+    socket.on("error", () => undefined);
+  }).listen(Number(port), "127.0.0.1");
 } else if (mode === "crash") {
   console.error("boom");
   process.exit(1);
