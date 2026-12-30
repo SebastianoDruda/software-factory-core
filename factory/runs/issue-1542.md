@@ -34,3 +34,5 @@ I tried it in the demo project with the real AI, on a board kept on this compute
 - Tickets held before this change were saved without the new `held` field, so they still read as an ordinary card. There is nothing to do by hand.
 - If you close a held card while Signals is still open, its row says "With Bolt" until you reload. Rows for closed cards already stayed like that before.
 - **Take back** leaves the card under Stuck. That is filed separately as #1558.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
