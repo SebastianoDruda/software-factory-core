@@ -288,3 +288,30 @@ test("the setup coach's first box keeps a refused answer", async () => {
     assert.equal(box().value, "");
   });
 });
+
+test("on a narrow screen, sending the plan goes back to the chat", async () => {
+  const at = server({ "/api/kobble/exploration?id=X-1": EXPLORATION });
+  // Narrower than lg, where the plan hides the chat.
+  Object.assign(window, { matchMedia: () => ({ matches: false }) });
+  const [SprocketWindow, Dock] = await Promise.all([
+    load("/src/features/support/sprocket-window.tsx", "SprocketWindow"),
+    load("/src/extensions/explorations/dock.tsx", "ExplorationDock"),
+  ]);
+  const { joinExploration } = (await vite.ssrLoadModule(
+    "/src/lib/join-exploration.ts",
+  )) as { joinExploration: (id: string) => void };
+  await shown(MemoryRouter as typeof SprocketWindow, () => ({
+    children: createElement(SprocketWindow, { page: "factory", Dock }),
+  }));
+  act(() => {
+    joinExploration("X-1");
+  });
+  await screen.findByRole("textbox");
+  const send = () => screen.queryByRole("button", { name: /to be built/ });
+  click(/The basket/);
+  assert.ok(send(), "the plan is up");
+  click(/to be built/);
+  assert.equal(send(), null, "back to the chat at once");
+  at.refuse();
+  await screen.findByText(/Not let in/);
+});

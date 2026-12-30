@@ -24,7 +24,7 @@ const LOOK: Record<DockSize, string> = {
   bar: "w-[35rem] rounded-2xl shadow-[0_10px_30px_-12px_rgb(20_24_36/0.32),0_0_0_4px_rgb(255_255_255/0.5)] hover:border-[#d4d4da] has-[textarea:focus]:shadow-[0_12px_34px_-12px_rgb(20_24_36/0.4),0_0_0_4px_var(--wash)]",
   window:
     "w-[30rem] rounded-[20px] bg-card shadow-[0_30px_70px_-22px_rgb(20_24_36/0.36)]",
-  wide: "w-[min(940px,calc(100vw-16rem))] rounded-[20px] bg-card shadow-[0_30px_80px_-20px_rgb(20_24_36/0.4)]",
+  wide: "w-[940px] rounded-[20px] bg-card shadow-[0_30px_80px_-20px_rgb(20_24_36/0.4)]",
 };
 // Its corners are as round as half its height, not rounded-full: growing
 // into the window, they shrink to the window's 20px instead of passing

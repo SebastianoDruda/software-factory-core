@@ -28,7 +28,9 @@ A change to the product, small or large, Sprocket hands to Doodle at once,
 and it is planned in the same window
 ([decision 0062](../../decisions/0062-a-change-is-planned-in-sprockets-window.md)):
 Doodle joins, its chat and a strip for the plan show, and the window grows
-wide to check the plan and hand it off. Doodle keeps the canvas in the
+wide to check the plan and hand it off. On a narrow screen (under 1024 px)
+the plan then fills the window and the chat is hidden behind it, with what was
+typed kept; **Send it to be built** brings the chat back. Doodle keeps the canvas in the
 background as it would on the canvas page: **Open the canvas** opens the
 exploration's page, with all of it there. The window shows that button
 itself, with a row counting what Doodle drew; Doodle says what it drew but

@@ -60,8 +60,8 @@ export function PlanView({
         }}
       />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <article className="mx-auto grid w-full max-w-[720px] content-start gap-5 px-4 py-6 sm:px-8">
-          <h2 className="text-[22px] font-semibold tracking-tight">
+        <article className="mx-auto grid w-full max-w-[720px] grid-cols-1 content-start gap-5 px-4 py-6 sm:px-8">
+          <h2 className="text-[22px] font-semibold tracking-tight break-words">
             {titleShown(exploration.title, t)}
           </h2>
           {draft === null ? (
