@@ -97,7 +97,9 @@
     "codexMissing": "Codex ist nicht auf diesem Computer",
     "codexMissingHow": "Installiere es und melde dich an, versuche es dann nochmal",
     "codexSignedOut": "Codex ist nicht angemeldet",
-    "codexSignedOutHow": "Führe codex login in einem Terminal aus, um dich anzumelden, und versuche es dann nochmal"
+    "codexSignedOutHow": "Führe codex login in einem Terminal aus, um dich anzumelden, und versuche es dann nochmal",
+    "codexEndedWithCode": "Codex hat mitten in der Antwort aufgehört (Exit-Code {{code}})",
+    "codexEndedBySignal": "Codex hat mitten in der Antwort aufgehört (beendet durch {{signal}})"
   },
   "more": "+{{n}} weitere",
   "bigger": "Größer",

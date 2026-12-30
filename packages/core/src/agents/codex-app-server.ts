@@ -27,6 +27,14 @@ export class CodexOutOfReach extends Error {}
 
 export const CODEX_DOES_NOT_RUN = "Codex is there but does not run";
 
+// It ended while a conversation waited for it. The chat knows these words, and
+// what the program printed is in the log alone.
+export const CODEX_STOPPED = "Codex stopped in the middle of its answer";
+
+// Once it ended, how long what it wrote may still come in, when something it
+// started holds its output open.
+const AFTER_END_MS = 1_000;
+
 // It ended before it answered the first message: broken, or (strictly
 // started) not knowing a setting, which codex-check.ts tells apart.
 export class CodexDoesNotRun extends CodexOutOfReach {
@@ -56,6 +64,7 @@ export class CodexAppServer {
   private readonly child: ChildProcessWithoutNullStreams;
   private readonly pending = new Map<number, Pending>();
   private readonly listeners = new Set<(message: Wire) => void>();
+  private readonly ends = new Set<(error: Error) => void>();
   private requestId = 0;
   private errors = "";
   // Why nothing more can be said to it, once a write to it failed.
@@ -65,6 +74,8 @@ export class CodexAppServer {
   private exit: number | null = null;
   // Why Kobble closed it; none: it stopped by itself.
   why: string | null = null;
+  // Kobble asked it to end, so ending is no surprise.
+  private closed = false;
   // The folder a turn runs in, for the log; none for a look at the models.
   private where: ReturnType<typeof whereOf> | null = null;
   // What it started, stopped with it (session-mark.ts).
@@ -75,11 +86,19 @@ export class CodexAppServer {
     if (!this.where) return;
     logEvent({
       what: "agent.ended",
-      why: this.why ?? "Codex stopped",
+      why: this.why ?? this.stoppedByItself(),
       ...this.where,
       exit,
     });
     this.where = null;
+  }
+
+  // With the last lines it printed, when nobody asked it to end.
+  private stoppedByItself(): string {
+    const printed = this.errors.trim().split("\n").slice(-3).join(" / ");
+    return this.closed || !printed
+      ? "Codex stopped"
+      : `Codex stopped. It printed: ${printed}`;
   }
 
   private constructor(
@@ -110,20 +129,47 @@ export class CodexAppServer {
     child.on("error", (error) => {
       this.errors += error.message;
     });
-    child.on("close", (code) => {
+    // Ended, its output may stay open: a program it started still holds it.
+    child.on("exit", () => {
+      setTimeout(() => {
+        child.stdout.destroy();
+        child.stderr.destroy();
+      }, AFTER_END_MS).unref();
+    });
+    child.on("close", (code, signal) => {
+      const error = this.endedWith(code, signal);
       this.saidEnded(code);
-      const said = this.errors.trim();
-      const error =
-        !said && this.deaf
-          ? new CodexOutOfReach(this.deaf)
-          : new Error(
-              said || `Codex app-server exited (${code ?? "unknown"}).`,
-            );
       this.gone = error;
       this.exit = code;
+      // These hear it first: a request's failure comes a moment later.
+      for (const listener of this.ends) listener(error);
+      this.ends.clear();
       for (const pending of this.pending.values()) pending.reject(error);
       this.pending.clear();
     });
+  }
+
+  // What is told to whoever still waits, now that it ended.
+  private endedWith(code: number | null, signal: string | null): Error {
+    const said = this.errors.trim();
+    if (!said && this.deaf) return new CodexOutOfReach(this.deaf);
+    // No conversation (`where`): a look before one, which tells what it said.
+    if (!this.where)
+      return new Error(
+        said || `Codex app-server exited (${code ?? "unknown"}).`,
+      );
+    // Kobble ended it (Stop, or closing): no failure of Codex's.
+    if (this.why) return new Error("Codex turn interrupted.");
+    const how =
+      code === null ? `signal ${String(signal)}` : `exit code ${String(code)}`;
+    return new Error(`${CODEX_STOPPED} (${how}).`);
+  }
+
+  // Told once it ended, also when it had before anybody listened.
+  onEnd(listener: (error: Error) => void): () => void {
+    if (this.gone) listener(this.gone);
+    else this.ends.add(listener);
+    return () => this.ends.delete(listener);
   }
 
   static async start(
@@ -194,6 +240,7 @@ export class CodexAppServer {
   }
 
   close(): void {
+    this.closed = true;
     this.child.stdin.end();
     const timer = setTimeout(() => this.child.kill("SIGTERM"), 1_000);
     timer.unref();

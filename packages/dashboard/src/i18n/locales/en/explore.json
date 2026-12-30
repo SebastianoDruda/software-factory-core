@@ -97,7 +97,9 @@
     "codexMissing": "Codex is not on this computer",
     "codexMissingHow": "Install it and sign in, then try again",
     "codexSignedOut": "Codex is not signed in",
-    "codexSignedOutHow": "Run codex login in a terminal to sign in, then try again"
+    "codexSignedOutHow": "Run codex login in a terminal to sign in, then try again",
+    "codexEndedWithCode": "Codex stopped in the middle of its answer (exit code {{code}})",
+    "codexEndedBySignal": "Codex stopped in the middle of its answer (ended by {{signal}})"
   },
   "more": "+{{n}} more",
   "bigger": "Bigger",

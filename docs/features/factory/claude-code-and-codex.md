@@ -75,6 +75,15 @@ what was asked of it fails.
 One that ends before it answers at all (a broken install) is told as not
 running, with what to do and what it printed, or its exit code.
 
+## A Codex that ends in the middle of an answer
+
+The conversation fails at once: "Codex stopped in the middle of its answer",
+with the exit code or the signal that ended it, under the last message, with
+**Try again**. What it printed goes into Kobble's log, not into the chat, and
+Kobble does not ask again by itself: Codex may already have changed something.
+An answer it had finished stays. Stopped by a person, or by Kobble closing, it
+is a stop, not a failure. Claude Code fails in the same way (`warm.ts`).
+
 ## A Codex that knows other settings
 
 Codex ignores a setting it does not know. So each shape of settings is first
