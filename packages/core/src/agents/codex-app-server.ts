@@ -23,7 +23,18 @@ export type Wire = {
 
 // The program never ran, or reads nothing, without a word of its own: nothing
 // about its settings or sign-in is known.
-export class CodexOutOfReach extends Error {}
+export class CodexOutOfReach extends Error {
+  // Not on this computer at all; none: it is there but does not run.
+  readonly missing: boolean;
+
+  constructor(
+    message: string,
+    options?: ErrorOptions & { missing?: boolean },
+  ) {
+    super(message, options);
+    this.missing = options?.missing ?? false;
+  }
+}
 
 export const CODEX_DOES_NOT_RUN = "Codex is there but does not run";
 
@@ -309,21 +320,24 @@ async function spawned(
       why: `Codex could not be started (${code})`,
       ...(cwd === undefined ? {} : whereOf(cwd)),
     });
-    throw new CodexOutOfReach(whyUnstarted(executable, code, failed, cwd), {
-      cause: error,
-    });
+    const missing = code === "ENOENT" && !commandThere(executable);
+    throw new CodexOutOfReach(
+      whyUnstarted(executable, code, missing, failed, cwd),
+      { cause: error, missing },
+    );
   }
 }
 
 function whyUnstarted(
   executable: string,
   code: string,
+  missing: boolean,
   error: Error,
   cwd?: string,
 ): string {
   // A missing folder is blamed on the program.
   if (cwd !== undefined && !existsSync(cwd)) return unstarted(cwd, error);
-  if (code === "ENOENT" && !commandThere(executable))
+  if (missing)
     return "Codex is not on this computer. Install it, or set CODEX_PATH to where it is and restart Kobble.";
   return `Codex is there but could not be started (${code}). Run \`codex --version\` in a terminal to see why.`;
 }

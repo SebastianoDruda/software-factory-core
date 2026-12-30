@@ -77,6 +77,11 @@
     "available": "Disponibile per questo account",
     "codexBuilderContainers": "Su Linux con Codex, i comandi di Bolt non possono avviare container senza root (Podman). I database di prova funzionano.",
     "noCodexModels": "Non sono stati restituiti modelli Codex. Accedi a Codex e riapri le impostazioni.",
+    "tileBroken": "È su questo computer, ma non si avvia",
+    "tileMissing": "Non è su questo computer",
+    "codexBroken": "Codex non si avvia. Esegui codex --version in un terminale per capire perché. Se non funziona nemmeno lì, reinstalla Codex. Poi riapri le impostazioni.",
+    "codexMissing": "Installa Codex e accedi, poi riapri le impostazioni.",
+    "noCodexModelsTryAgain": "Non sono stati restituiti modelli Codex. Riapri le impostazioni per riprovare.",
     "providers": {
       "claude": "Claude Code",
       "codex": "Codex"
