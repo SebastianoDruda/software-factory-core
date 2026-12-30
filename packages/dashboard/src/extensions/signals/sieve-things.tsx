@@ -12,6 +12,7 @@ import { GroupIcon } from "./group-icon";
 import { withGone } from "./leaving";
 import { isPlanned } from "./way-out";
 import { aroundOf } from "./row-around";
+import { onePress } from "./one-press";
 import { LeavingRow, useLeaving } from "./thing-leaving";
 import { ThingRow } from "./thing-row";
 import { onlyFrom, topicsOf } from "./thing-groups";
@@ -57,7 +58,7 @@ function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
   const card = cardOf(sorting.done, group);
   const at = card?.takeBack ? card.at : undefined;
   return {
-    takeBack: at ? () => arrange.takeBack(at) : null,
+    takeBack: at ? onePress(at, () => arrange.takeBack(at)) : null,
   };
 }
 
