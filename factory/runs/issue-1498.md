@@ -28,3 +28,5 @@ Worth knowing:
 
 - **Codex once stayed silent in Doodle's chat for over six minutes**, until I pressed Stop. The next message was answered in 11 seconds. Stop had not been pressed on that silent message before. The same silence was reported on this card before the fix. Its cause is not known; it has its own card now, #1550.
 - A chat's **very first** message, stopped before anything was written but after Codex had started on it, is not read with the next one. The chat starts a new conversation, as it does with Claude Code today.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fai-models%22%2C%22setUp%22%3A%22%22%7D -->
