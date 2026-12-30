@@ -1,6 +1,9 @@
 // What log-events.test.ts stages to make some of its events happen.
 
+import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 
@@ -11,7 +14,9 @@ import { OpenLinesQueue } from "../src/extensions/factory/builder/open-lines-que
 import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
 import { openLinesRoutes } from "../src/extensions/factory/open-lines-routes.ts";
 import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
+import { limitedBrowser } from "../src/kobble/browser-limit.ts";
 import type { Page } from "../src/page-view.ts";
+import { call } from "./mcp-call.ts";
 
 const done = () => Promise.resolve();
 
@@ -121,4 +126,36 @@ export async function releaseHook(home: string) {
   hook.declared = () => true;
   hook.start("1.0.0");
   while (hook.shown()?.state === "running") await setImmediate();
+}
+
+// A browser that never answers, restarted at its limit.
+export async function browserRestarted() {
+  let restarted = false;
+  const browser = await limitedBrowser(async () => {
+    const server = createServer(() => undefined);
+    await new Promise<void>((done) => {
+      server.listen(0, "127.0.0.1", done);
+    });
+    const { port } = server.address() as AddressInfo;
+    const stop = () => {
+      restarted = true;
+      server.closeAllConnections();
+      server.close();
+    };
+    return {
+      url: `http://127.0.0.1:${String(port)}`,
+      close: stop,
+      kill: stop,
+    };
+  }, 100);
+  try {
+    await call(browser.url, "", {
+      id: 1,
+      method: "tools/call",
+      params: { name: "browser_click" },
+    });
+    assert.ok(restarted);
+  } finally {
+    browser.close();
+  }
 }
