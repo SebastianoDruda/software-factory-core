@@ -92,7 +92,8 @@ beside it.
   made: Bolt plans when building. A card is made once. The signal goes with
   it, and the row then shows its column. What only Kobble can fix waits in
   Backlog instead, reported to Kobble
-  ([ready cards](../factory/cards/ready-cards.md#when-it-is-kobbles)). A signal
+  ([ready cards](../factory/cards/ready-cards.md#when-it-is-kobbles)), and
+  Fix's message says that it waits there and why, as Sprocket does. A signal
   that is a Backlog issue gets no new card: the issue itself moves to To do,
   labelled a bug when the signal is one.
 - **Explore:** added to the exploration the check found, or a new open one,

@@ -232,7 +232,7 @@ function buttonRoutes(host: Host, sorter: Sorter): Record<string, Route> {
   return {
     // One signal (id) or several (ids), each with its ticket (send.ts).
     "POST /api/kobble/signals/fix": changing(async (body) => {
-      const { signals, added } = await sendToBuilder(
+      const { signals, held, added } = await sendToBuilder(
         {
           store: host.store(),
           sorter,
@@ -241,7 +241,7 @@ function buttonRoutes(host: Host, sorter: Sorter): Record<string, Route> {
         },
         idsOf(body),
       );
-      return { signal: signals[0], signals, added };
+      return { signal: signals[0], signals, held, added };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>
       sendToExplore(
