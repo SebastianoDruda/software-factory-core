@@ -131,7 +131,7 @@ export function stopWords(
     };
   const found = /^.+ stopped: ([\s\S]*)\. Try again\.$/.exec(problem);
   if (found) {
-    const said = found[1] ?? "";
+    const said = codexEnd(found[1] ?? "", t);
     const unsaid = said === "no reason given";
     let reason = unsaid
       ? t("explore.stopped.noReason")
@@ -146,6 +146,19 @@ export function stopWords(
     };
   }
   return { reason: problem.replace(/\.$/, ""), how: "" };
+}
+
+// How Codex ended in the middle of an answer (core's codex-app-server.ts).
+function codexEnd(said: string, t: TFunction): string {
+  const found =
+    /^Codex stopped in the middle of its answer \((exit code|signal) (\w+)\)$/.exec(
+      said,
+    );
+  if (!found) return said;
+  const how = found[2] ?? "";
+  return found[1] === "signal"
+    ? t("explore.stopped.codexEndedBySignal", { signal: how })
+    : t("explore.stopped.codexEndedWithCode", { code: how });
 }
 
 // Why a hand-off did not work, as the server says it (the card made but not
