@@ -41,6 +41,11 @@ card. A failure before the checks is a red check.
 ## When a check is red
 
 Bolt gets the lines that name the failure and each failed check's last lines.
+Where there is more output than fits, the report says how many lines were left
+out, and names the file that holds all of it:
+`factory/scratch/check-output/<check>.txt` in the card's copy, replaced at each
+round and never committed.
+
 Every red check is Bolt's to fix, also one that failed before the card's
 change. Two kinds do not stop the card:
 
@@ -106,34 +111,9 @@ conversation, so it is fixed there and not at the pull request.
 
 ## Several cards at once
 
-An agent's session ends with its answer, with everything it started, so nothing
-keeps working in the copy while the checks run.
-
-Checks of different cards run side by side
-([decision 0113](../../../decisions/0113-the-drawn-line-is-the-whole-logic.md)).
-So that they do not meet each other's test servers and data, every check and
-session in a working copy is told which copy it is in:
-
-| Setting               | What it is                                                      |
-| --------------------- | --------------------------------------------------------------- |
-| `FACTORY_COPY`        | the copy's folder                                               |
-| `FACTORY_COPY_NUMBER` | a number no other copy on this computer has                     |
-| `FACTORY_PORT`        | the first of a hundred ports only this copy uses, from 20000 up |
-
-A product turns these into the settings its tests read with its `checkEnv`
-setting. `{port}`, `{port+1}`, `{number}`, `{copy}` and
-[another product's](../copies/copy-settings.md) are filled in:
-
-```json
-"checkEnv": { "E2E_PORT": "{port}", "TEST_DATABASE_NAME": "shop-test-{number}" }
-```
-
-Browser tests whose Playwright settings read `E2E_PORT` get it anyway. Your own
-checkout gets none of these.
-
-Before each round of checks, the factory also stops programs still running in
-that copy or its demo folders, never another copy's or the owner's. It does
-this after each agent's turn in the copy too. On Windows it cannot.
+Checks of different cards run side by side, each told which
+[copy it is in](checks-side-by-side.md), so their test servers and data do not
+meet.
 
 ## For agents
 

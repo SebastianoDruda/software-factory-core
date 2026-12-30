@@ -30,7 +30,7 @@ export function CardControls({
   const { number } = panel;
   const controls = controlsOf(panel);
   const takeOver = canBuildHere(panel, builtBy);
-  const [pausing, setPausing] = useState(false);
+  const [pausing, setPausing] = usePausing(controls === "running");
   const [problem, setProblem] = useState<string | null>(null);
   // The control waiting for the server's answer.
   const [waiting, setWaiting] = useState<string | null>(null);
@@ -92,6 +92,14 @@ export function CardControls({
       {problem && <p className="text-xs text-destructive">{problem}</p>}
     </div>
   );
+}
+
+// Whether Pause waits for the builder to stop. Once the card stopped, a later
+// Pause button starts over, also when it was resumed from another window.
+function usePausing(running: boolean) {
+  const [pausing, setPausing] = useState(false);
+  if (pausing && !running) setPausing(false);
+  return [pausing, setPausing] as const;
 }
 
 // A card the owner paused: carry on from its branch, or put it in line again.

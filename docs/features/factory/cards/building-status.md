@@ -42,6 +42,15 @@ A started card says under its title on which computer it is:
 
 The account is in the hover and in the card's panel.
 
+## An open card
+
+A card opened beside the board follows its sign, with no reload: when the
+column, the sign (which state, which session, until when) or whether an agent
+works on it changes, the card is read again. So after **Pause** it shows
+**Resume** and **Back to To do** once Bolt has stopped. Until then the button
+says it is pausing. A new board reading that changes none of this reads nothing,
+because each reading of a card asks GitHub.
+
 ## What moves
 
 **On the board, Bolt moves only on the card this computer is building.** That
@@ -104,7 +113,9 @@ Checked by tests:
   (`build-status-shared.test.ts`, `github-keep-comment.test.ts`);
 - the words and the computer's name (`sign-look.test.ts`,
   `computer-name.test.ts`);
-- the computer line and which card moves (`card-where.test.ts`).
+- the computer line and which card moves (`card-where.test.ts`);
+- an open card after Pause, and a sign told late to the page
+  (`card-panel-follows.test.ts`, `board-address.test.ts`).
 
 Seen in the browser with a made-up board, at computer and phone width. Not tried:
 two real computers.

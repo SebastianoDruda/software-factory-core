@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
+import { run } from "@software-factory/core";
 import { pastMainFailures } from "../src/extensions/factory/builder/main-fails.ts";
 import type { CheckResult } from "../src/extensions/factory/builder/checks.ts";
 import {
@@ -79,6 +80,24 @@ test("only tests failed: their files alone", async () => {
   );
 });
 
+test("a test file the copy does not have is not run there", async () => {
+  const copy = await copyWith("app/test/price.test.ts");
+  const part = (...files: string[]) => ({
+    name: "App: tests that failed",
+    folder: "app",
+    command: "test {file}",
+    files,
+  });
+  const checks = checksOfParts(copy, available, [
+    part("app/test/price.test.ts", "app/test/other.test.ts"),
+    part("app/test/other.test.ts"),
+  ]);
+  assert.deepEqual(
+    checks.map((one) => one.command),
+    [`test "${join(copy, "app/test/price.test.ts")}"`],
+  );
+});
+
 test("a small check failed: that one alone, with the file it names", async () => {
   const copy = await copyWith("app/src/old.ts");
   const said = "Unused files (1)\nsrc/old.ts";
@@ -117,6 +136,11 @@ test("more failed than the small checks say: not complete, so main runs it all",
 
 test("whether main fails too: only the test file that failed runs there", async () => {
   const copy = await copyWith();
+  // The test is on main too.
+  const git = (...args: string[]) => run("git", ["-C", copy, ...args]);
+  await git("add", "app/README.test.ts");
+  await git("commit", "--quiet", "-m", "a test");
+  await git("push", "--quiet", "origin", "HEAD:main");
   const ran: string[] = [];
   const outcome = await pastMainFailures(
     {

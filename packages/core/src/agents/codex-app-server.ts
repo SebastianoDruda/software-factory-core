@@ -152,22 +152,24 @@ export class CodexAppServer {
     options?: RunOptions,
     // A look before a conversation (codex-check.ts), so nothing in the log as
     // one; `strict`: a setting it does not know is an error.
-    { strict = false, check = false } = {},
+    {
+      strict = false,
+      check = false,
+      spawned: onSpawn,
+    }: {
+      strict?: boolean;
+      check?: boolean;
+      // Told of it before it answered anything, so it can be closed.
+      spawned?: (server: CodexAppServer) => void;
+    } = {},
   ): Promise<CodexAppServer> {
-    const args = argsFor(options);
-    if (strict) args.splice(1, 0, "--strict-config");
+    const args = argsFor(options, strict);
     const session = agentSession({ ...process.env, ...runEnv(options ?? {}) });
     const child = await spawned(executable, args, session, options?.cwd);
     runBehind(child.pid);
     const server = new CodexAppServer(child, session, options?.cwd);
-    if (options && !check) {
-      server.where = whereOf(options.cwd);
-      logEvent({
-        what: "agent.begun",
-        why: "A conversation with Codex starts",
-        ...server.where,
-      });
-    }
+    onSpawn?.(server);
+    if (options && !check) server.begins(options.cwd);
     try {
       await server.request("initialize", {
         clientInfo: {
@@ -184,6 +186,16 @@ export class CodexAppServer {
       server.close();
       throw server.startFailure(error);
     }
+  }
+
+  // It holds a conversation: the log says so, and later that it ended.
+  private begins(cwd: string): void {
+    this.where = whereOf(cwd);
+    logEvent({
+      what: "agent.begun",
+      why: "A conversation with Codex starts",
+      ...this.where,
+    });
   }
 
   // Ended without an answer, rather than answering with an error.
@@ -306,9 +318,11 @@ function whyUnstarted(
   return `Codex is there but could not be started (${code}). Run \`codex --version\` in a terminal to see why.`;
 }
 
-function argsFor(options?: RunOptions): string[] {
+// `strict`: a setting it does not know is an error.
+function argsFor(options: RunOptions | undefined, strict: boolean): string[] {
   const args = [
     "app-server",
+    ...(strict ? ["--strict-config"] : []),
     "--listen",
     "stdio://",
     "--config",

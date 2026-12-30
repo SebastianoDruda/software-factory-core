@@ -5,7 +5,7 @@
 // coach's (features/setup).
 
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { KoboldHead } from "@/components/kobold-face";
@@ -24,7 +24,7 @@ const LOOK: Record<DockSize, string> = {
   bar: "w-[35rem] rounded-2xl shadow-[0_10px_30px_-12px_rgb(20_24_36/0.32),0_0_0_4px_rgb(255_255_255/0.5)] hover:border-[#d4d4da] has-[textarea:focus]:shadow-[0_12px_34px_-12px_rgb(20_24_36/0.4),0_0_0_4px_var(--wash)]",
   window:
     "w-[30rem] rounded-[20px] bg-card shadow-[0_30px_70px_-22px_rgb(20_24_36/0.36)]",
-  wide: "w-[min(940px,calc(100vw-16rem))] rounded-[20px] bg-card shadow-[0_30px_80px_-20px_rgb(20_24_36/0.4)]",
+  wide: "w-[940px] rounded-[20px] bg-card shadow-[0_30px_80px_-20px_rgb(20_24_36/0.4)]",
 };
 // Its corners are as round as half its height, not rounded-full: growing
 // into the window, they shrink to the window's 20px instead of passing
@@ -36,6 +36,8 @@ const HEIGHT: Record<DockSize, number | string> = {
   window: "auto",
   wide: "min(640px, 82dvh)",
 };
+// About the usual time for a double press.
+const DOUBLE_PRESS_MS = 500;
 
 // How the window looks and how tall it is: the bar as a small pill when
 // nothing is going on.
@@ -48,7 +50,9 @@ function shapeOf(size: DockSize, small: boolean) {
 // maximum, then what it shows scrolls inside. Wide, it stands in the
 // middle of the page, with room for a plan beside the talk. Open, the page
 // behind dims a little, so the window is what you look at; a click on the
-// page shrinks it back to the bar.
+// page shrinks it back to the bar. Not right after a press in the window:
+// a press can make the window shorter (Start over), and the second of a
+// double press then lands on the page.
 export function SprocketDock({
   open,
   size = open ? "window" : "bar",
@@ -66,12 +70,16 @@ export function SprocketDock({
   const { look, height } = shapeOf(size, small);
   const roomy = Math.min(window.innerHeight * 0.8, 640);
   const wide = size === "wide";
+  const pressedInWindow = useRef(0);
   return (
     <>
       {onShrink && (
         <div
           aria-hidden
-          onClick={onShrink}
+          onClick={() => {
+            if (Date.now() - pressedInWindow.current > DOUBLE_PRESS_MS)
+              onShrink();
+          }}
           className={cn(
             "fixed inset-0 bg-foreground transition-opacity duration-300",
             open ? "z-40" : "z-20",
@@ -91,6 +99,9 @@ export function SprocketDock({
       >
         <section
           aria-label="Sprocket"
+          onPointerDown={() => {
+            pressedInWindow.current = Date.now();
+          }}
           className={cn(
             "pointer-events-auto flex max-w-full flex-col overflow-hidden border [interpolate-size:allow-keywords] border-border bg-card/95 backdrop-blur transition-[width,height,border-radius,box-shadow] ease-[cubic-bezier(0.2,0.9,0.3,1)] motion-reduce:transition-none",
             // Opening takes its time; closing is quick, so the bar is

@@ -5,7 +5,9 @@
 
 import type { FlowLine } from "@software-factory/core";
 
+import { writeKept } from "./check-report.ts";
 import type { BoardCard } from "./decide.ts";
+import type { Red } from "./failed-only.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { codeOf } from "./kept.ts";
 import type { MergeJob, Ran } from "./merge-queue.ts";
@@ -84,7 +86,7 @@ async function mend(
         .join("\n\n"),
       "mending",
     );
-    const counted = counting(at, spent, red.report, stepRunner(at));
+    const counted = counting(at, spent, red, stepRunner(at));
     const walked = await walkLine(flow, counted.run);
     if (walked.kind !== "done") {
       if (walked.kind !== "end" && walked.kind !== "left")
@@ -109,13 +111,16 @@ async function mend(
 
 // Each of Bolt's turns counts; one that changes nothing leaves the card red,
 // as the same code is never tested again.
-function counting({ at }: Walk, spent: number, report: string, step: RunStep) {
+function counting({ at }: Walk, spent: number, red: Red, step: RunStep) {
+  const { report, kept = [] } = red;
   let mends = spent;
   const code = async () => await codeOf((await at.build()).path);
   const run: RunStep = async (one, input) => {
     if (one.id === "fix-quick-check") mends++;
     if (one.id !== "fix-checks") return await step(one, input);
     mends++;
+    // The copy is made by now (sync): the files the report names go there.
+    writeKept((await at.build()).path, kept);
     const before = await code();
     const outcome = await step(one, { ...input, report });
     return outcome.kind === "pass" && (await code()) === before

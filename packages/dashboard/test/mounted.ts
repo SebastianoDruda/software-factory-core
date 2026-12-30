@@ -110,7 +110,7 @@ export function server(reads: Record<string, unknown> = {}) {
     }
     // Only a send waits for the test; what the window does beside it (a new
     // conversation, "planned in the window") is taken at once.
-    if (!/say|begin|support$|support\?/.test(_input as string))
+    if (!/say|begin|hand-off|support$|support\?/.test(_input as string))
       return Promise.resolve(Response.json({}));
     sent.push(JSON.parse(init.body as string));
     return new Promise((answer) => waiting.push(answer));
