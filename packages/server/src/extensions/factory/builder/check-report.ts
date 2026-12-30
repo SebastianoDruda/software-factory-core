@@ -18,24 +18,42 @@ const KEPT = `${FACTORY_FOLDER}/scratch/check-output`;
 // A line that tells what failed, in the usual test and check tools' words.
 export const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/i;
 
-// Each failed check's full output, in a file of its own in this copy, replaced
-// at each round; the result then names it, from the copy's top, so the name
-// holds in every copy the files are written to.
+// A failed check's full output, and the file of a copy its report names.
+export type Kept = { file: string; output: string };
+
+// Each failed check's full output, in a file of its own in this copy; the
+// result then names it, from the copy's top, so the name holds in every copy
+// the file is written to.
 export function keepOutputs(copy: string, results: CheckResult[]): void {
   for (const result of results) {
     if (result.ok) continue;
     const name = result.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase();
     const file = `${KEPT}/${name}.txt`;
-    try {
+    if (writeKept(copy, [{ file, output: result.output }])) result.file = file;
+    else delete result.file;
+  }
+}
+
+// What the results' reports name, to be written where the builder works.
+export const keptOf = (results: CheckResult[]): Kept[] =>
+  results.flatMap(({ ok, file, output }) =>
+    ok || !file ? [] : [{ file, output }],
+  );
+
+// Writes the files into a copy that is there (a folder made before git made
+// the copy would be taken for a broken one). False when one could not be.
+export function writeKept(copy: string, kept: Kept[]): boolean {
+  try {
+    for (const { file, output } of kept) {
       mkdirSync(join(copy, KEPT), { recursive: true });
       // Never committed, also where the project does not ignore scratch.
       writeFileSync(join(copy, KEPT, ".gitignore"), "*\n");
-      writeFileSync(join(copy, file), result.output);
-      result.file = file;
-    } catch (error) {
-      delete result.file;
-      passedOver("A failed check's full output could not be kept")(error);
+      writeFileSync(join(copy, file), output);
     }
+    return true;
+  } catch (error) {
+    passedOver("A failed check's full output could not be kept")(error);
+    return false;
   }
 }
 

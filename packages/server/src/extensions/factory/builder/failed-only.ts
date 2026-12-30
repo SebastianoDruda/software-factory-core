@@ -16,6 +16,7 @@ import {
 } from "@software-factory/core";
 
 import { readFailures } from "../../../checks/test-marks.ts";
+import type { Kept } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult } from "./checks.ts";
 import { checkEnvIn } from "./copy-addresses.ts";
 
@@ -42,8 +43,13 @@ export type Failed = {
   what: string[];
 };
 
-// `timedOut`: only tests that ran out of time made it red.
-export type Red = { report: string; timedOut?: boolean } & Failed;
+// `timedOut`: only tests that ran out of time made it red. `kept`: the full
+// output the report names, written into the copy Bolt mends it in.
+export type Red = {
+  report: string;
+  timedOut?: boolean;
+  kept?: Kept[];
+} & Failed;
 
 export type FailedOptions = {
   copy: string;
