@@ -16,7 +16,7 @@ import { storedThread, storeThread } from "../src/agents/codex-threads.ts";
 // A fake app-server: it lists the hooks it was given as its own session's, so
 // they are trusted, and answers a turn. It keeps each request and its
 // arguments.
-function fakeCodex(folder: string, turn = ""): string {
+function fakeCodex(folder: string, turn = "", account = "null"): string {
   const executable = join(folder, "codex-fake");
   writeFileSync(
     executable,
@@ -31,6 +31,7 @@ require("node:readline").createInterface({ input: process.stdin }).on("line", (l
   if (!process.argv.includes("--strict-config"))
     fs.appendFileSync(${JSON.stringify(join(folder, "requests.jsonl"))}, line + "\\n");
   if (method === "initialize") say({ id, result: {} });
+  if (method === "account/read") say({ id, result: { account: ${account}, userId: null, requiresOpenaiAuth: true, workspaceRouting: null } });
   if (method === "hooks/list") say({ id, result: { data: [{ hooks: commands.flatMap((command, at) => [
     { key: "theirs" + at, command, source: "project", currentHash: "no" },
     { key: "ours" + at, command, source: "sessionFlags", currentHash: "yes" },
@@ -226,4 +227,24 @@ test("a conversation kept before its session got a home of its own is still foun
   assert.equal(storedThread("begun-before", own), "thread-before");
   storeThread("begun-before", "thread-after", own);
   assert.equal(storedThread("begun-before", own), "thread-after");
+});
+
+// The answer's shape as Codex sends it: who is signed in is its `account`.
+test("Codex is signed in when it names an account, with or without an email", async () => {
+  const cases = [
+    {
+      answers: { type: "chatgpt", email: "ada@example.com", planType: "plus" },
+      status: { signedIn: true, account: "ada@example.com" },
+    },
+    {
+      answers: { type: "apiKey" },
+      status: { signedIn: true, account: null },
+    },
+    { answers: null, status: { signedIn: false, account: null } },
+  ];
+  for (const { answers, status } of cases) {
+    const folder = mkdtempSync(join(tmpdir(), "codex-account-"));
+    const executable = fakeCodex(folder, "", JSON.stringify(answers));
+    assert.deepEqual(await new Codex(executable).status(), status);
+  }
 });
