@@ -1,27 +1,45 @@
 # The sidebar shows Doodle at work while it plans a ticket
 
-While Doodle plans a ticket on Signals, its face at the bottom of the sidebar now has the green dot and says "Planning a ticket". This is so on every page and in the phone menu.
+While Doodle plans a ticket on Signals, its face at the bottom of the sidebar now has the green dot and says "Planning a ticket". This is so on every page and in the phone menu. It works in the running Kobble, with the real Claude in the demo project.
 
 Before: Signals says "Doodle is planning a wish", the sidebar says "All resting".
 
 ![Before: Doodle plans, the sidebar says all resting](issue-1452-before.png)
 
-After:
+After, on Signals (green dot, "1 at work", and the dot beside Planning):
 
-![After, on Signals: Doodle has the green dot and the line says 1 at work](issue-1452-signals.png)
+![After, on Signals](issue-1452-signals.png)
+
+On Home, in the team panel, and in the menu on a phone:
+
 ![After, on Home](issue-1452-home.png)
+![The team panel says Planning a ticket under Doodle](issue-1452-team.png)
 ![After, in the menu on a phone](issue-1452-phone.png)
 
 ## Tried
 
-- [x] The fault happened in the running Kobble before the fix.
-- [x] While Doodle planned: "Doodle: Planning a ticket" and "1 at work" on Signals, on Home and in the phone menu.
-- [x] The team panel says "Planning a ticket" under Doodle.
-- [x] After pressing Stop, Doodle rests again, without reloading.
-- [x] Tests: Doodle planning, Sieve and Doodle at once ("2 at work"), an exploration alone, the words in three languages, the face saying its reported words. The new test failed before the fix.
-- [ ] Doodle planning while it also works on an exploration, in the running Kobble.
-- [ ] Sieve sorting and Doodle planning at once, in the running Kobble (tests only).
+- [x] While Doodle plans, the sidebar shows it at work on every page
 
-The cause was what the plan said, and the fix follows the plan. The words are "Planning a ticket" (Italian "Pianifica un ticket", German "Plant ein Ticket"). I shortened two sentences in `docs/built/kobolds.md`, which was at its size limit.
+  Seen on Signals and Home: "Doodle: Planning a ticket", "1 at work", and the same on the face beside Planning. Still right after reloading the page.
 
-The running tries used the real Claude in the demo project: sorting its 7 new signals and planning from them, then one added wish about how past order dates are written, stopped while Doodle planned it. The builder stayed off.
+- [x] The team panel and the phone menu show it too
+
+- [x] Doodle rests again when planning ends or somebody presses Stop, without reloading
+
+- [x] While Sieve sorts and Doodle plans, both are lit and the line says "2 at work"
+
+- [x] Planning a ticket while also working on an exploration
+
+  The face says "Planning a ticket", Doodle counts once, and the team panel lists both: "Thinking: The basket is empty when people come back to pay · Planning a ticket". With the exploration alone the face says "Exploring an idea".
+
+- [x] The words exist in English, Italian and German
+
+  From the test and the three language files; I looked at the running page in English only.
+
+## Noticed beside this card
+
+While Signals says "Sieve is sorting", the sidebar often says "All resting": while a note is still being read, and again near the end. This card doesn't change that. It has its own card, #1502.
+
+## What I did in the demo project
+
+I added three short wishes on Signals, had Sieve sort and Doodle plan them (one stopped with Stop), and sent Doodle one message in exploration X-1. The builder stayed off.
