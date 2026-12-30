@@ -1,23 +1,26 @@
 # The open Factory page now says when GitHub's hourly limit is used up
 
-**What is different:** the Factory page you keep open now says by itself why the cards wait and until when. A card that stops meanwhile no longer shows its step with Bolt at work. Once the limit opens, the message goes away.
+**What is different:** a Factory page you keep open now says by itself why the cards wait and until when. A card that stops meanwhile no longer shows a step it isn't on. Once the limit opens, the message goes away.
 
-**It happens, and this was seen before the fix.** In the demo (`interrupted`, then `github-limit-after-build`, Bolt on), the open page stayed silent and #921 still showed "Build … Step: Sync with main", although the server already held the message. Home said it, and so did the Factory page after leaving it and coming back.
+**It happened before the fix.** Build saw it in the demo: the open page stayed silent and the card still showed "Step: Sync with main", while Home already said the limit was used up.
 
-![Before: the open page says nothing about the limit](issue-1483-before.png)
+![Before the fix: the open page says nothing about the limit](issue-1483-before.png)
 ![After: the message appears by itself](issue-1483-after.png)
 ![After, on a phone](issue-1483-phone.png)
 
-**The cause** is as Doodle's plan said: the page fetched its board again only after a good reading, a merge step or a question.
+I tried the finished version on the built page in the demo, never loading it again. GitHub's limit was pretended and a stand-in answered the agent's steps, so no AI was used.
 
-- [x] In the running demo, on the built page, never loaded again: the message with its time appeared, #922 stopped showing a step, and after the wait the message went and Bolt picked the card up again
-  - GitHub's limit was pretended and a stand-in answered the agent's steps, so no AI was used.
-  - After this run I split the code into small helpers for the lint check. The tests cover that last version; the browser run was not repeated.
-- [x] Computer and phone width
-- [x] A new test for the refused reading, a card ending while the limit is used up, and the limit opening; it fails without the fix
-  - It also covers the wait for a new Kobble, and that a card's step line alone does not fetch the board.
-- [x] Lint, types and the near tests pass
+- [x] The message with its time appears by itself, the moment the limit runs out
+- [x] The card that was being built stops showing a step, and Bolt rests
+  - It stays in the Building column with only its time and "On this computer". It has no pause line of its own, as planned: the message above covers all cards.
+- [x] After the wait the message goes by itself and Bolt carries the card on
+  - The limit opened at about 12:51:23 and the message was gone by 12:51:24.
+- [x] Computer and phone width, with no sideways scrolling on the phone
+- [x] The new test passes
+  - It covers a refused reading, a card ending while the limit is used up, the wait for a new Kobble, and the limit opening. A card's single step does not read the board again.
 
-The docs page on reading the board says it too. A company has nothing to do.
+The box is still headed "That did not work", as a freshly loaded page shows it today. The plan left its words and look alone.
 
-Both demo cards I made were taken away again, the pretended limit is ended and Bolt is off.
+The docs page on reading the board says this too. A company has nothing to do.
+
+The demo cards I made are taken away again, the pretended limit is ended and Bolt is off. While Bolt was on, it also moved some of the demo's made-up cards along.
