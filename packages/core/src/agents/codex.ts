@@ -5,7 +5,8 @@ import { commandProblem } from "./claude-command.ts";
 import { logEvent } from "../log/log.ts";
 import { CodexAppServer } from "./codex-app-server.ts";
 import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
-import { runCodex, type ActiveCodex } from "./codex-run.ts";
+import type { ActiveCodex } from "./codex-active.ts";
+import { runCodex } from "./codex-run.ts";
 
 export type CodexModel = {
   id: string;
@@ -56,36 +57,21 @@ export class Codex implements Claude {
 
   tell(session: string, message: string): boolean {
     const active = this.active.get(session);
-    if (!active?.turnId) return false;
-    void active.server
-      .request("turn/steer", {
-        threadId: active.threadId,
-        expectedTurnId: active.turnId,
-        input: [{ type: "text", text: message }],
-      })
-      .catch(() => undefined);
+    if (!active?.turnId || active.why !== null) return false;
+    active.steer(message);
     return true;
   }
 
+  // Kept also while Codex is still starting or has not confirmed the turn.
   interrupt(session: string, why: string): boolean {
     const active = this.active.get(session);
-    if (!active?.turnId) return false;
-    active.server.why = why;
-    void active.server
-      .request("turn/interrupt", {
-        threadId: active.threadId,
-        turnId: active.turnId,
-      })
-      .catch(() => undefined);
+    if (!active) return false;
+    active.stop(why);
     return true;
   }
 
   stop(why: string): void {
-    for (const active of this.active.values()) {
-      active.server.why = why;
-      active.server.close();
-      active.server.saidEnded(null);
-    }
+    for (const active of this.active.values()) active.end(why);
     this.active.clear();
   }
 
