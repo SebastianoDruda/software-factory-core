@@ -34,8 +34,8 @@ import {
   type TalkOptions,
   toolServer,
   unmarked,
-  withNotes,
 } from "./talk-parts.ts";
+import { NextTurn } from "./talk-next-turn.ts";
 import type { TurnRights } from "./turn-rights.ts";
 
 export type { TurnRights };
@@ -70,8 +70,6 @@ export class Talk {
   // answer, and kept after it once the turn is over.
   after: CoachMessage[] = [];
   private stopping = false;
-  // Words shown as said that a Stop kept from starting: read next turn.
-  private unread: string[] = [];
   // The turn has begun but waits for its rights: nothing runs yet.
   private preparing = false;
   private last: { spokenIn: string | undefined; rights: TurnRights } | null =
@@ -79,9 +77,7 @@ export class Talk {
   // What the last turn was asked, with what was told into it: what Try
   // again asks once more.
   private asked = "";
-  private ownerChanged = false;
-  // The owner stopped the last answer: the coach hears of it next turn.
-  private wasStopped = false;
+  private readonly next = new NextTurn();
   toolsUrl = "";
   private claude: Claude;
   private cwd: string;
@@ -141,7 +137,7 @@ export class Talk {
   // message.
   ownerChange(change: ChangeDraft): void {
     this.map = changedMap(this.map, change);
-    this.ownerChanged = true;
+    this.next.changedMap();
     this.changed();
   }
 
@@ -274,13 +270,13 @@ export class Talk {
       this.preparing = false;
       // Stop was pressed before anything started.
       if (this.stopping) {
-        if (this.messages.at(-1)?.from === "owner") this.unread.push(text);
+        if (this.messages.at(-1)?.from === "owner") this.next.keep(text);
         return { ok: false, text: "" };
       }
     } else given = rights;
     this.last = { spokenIn, rights: given };
     // What was said while getting ready goes with this turn.
-    const said = [...this.unread.splice(0), text, ...this.waiting.splice(0)];
+    const said = [...this.next.words(), text, ...this.waiting.splice(0)];
     this.messages = this.messages.map(unmarked);
     this.asked = said.filter(Boolean).join("\n\n");
     return await ran(this.claude, this.turn(this.asked, spokenIn, given));
@@ -291,8 +287,12 @@ export class Talk {
   private ended(result: ClaudeResult): void {
     const stopped = this.stopping;
     this.stopping = false;
-    this.wasStopped = stopped;
+    this.next.ended(stopped);
     const soFar = this.soFar();
+    if (stopped && result.unbegun)
+      this.next.unbegun(
+        this.messages.at(-1)?.from === "owner" ? this.asked : null,
+      );
     if (result.refused) this.onRefused?.(result.refused);
     this.keepConversation(result.ok, stopped);
     const reply = this.finish(replyOf(result, stopped, soFar, this.kept));
@@ -353,13 +353,7 @@ export class Talk {
     spokenIn: string | undefined,
     rights: TurnRights,
   ): RunOptions {
-    const prompt = withNotes(text, {
-      stopped: this.wasStopped,
-      ownerChanged: this.ownerChanged,
-      spokenIn,
-    });
-    this.ownerChanged = false;
-    this.wasStopped = false;
+    const prompt = this.next.prompt(text, spokenIn);
     return {
       agent: "support",
       cwd: this.cwd,

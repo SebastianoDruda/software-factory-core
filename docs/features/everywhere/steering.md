@@ -27,6 +27,14 @@ a second one, and **Stop** ends it before it starts; what was said stays in the
 chat, and is read with the next message. In an exploration's chat, a
 second press of Send before the words have arrived is ignored.
 
+**Stop** on Codex also works before Codex has confirmed that it began. Kobble
+remembers the press (`codex-active.ts`): a question not sent yet is never sent,
+a sent one is stopped as soon as Codex gives the turn's number, and once more
+when the turn starts. A Codex still going 3 seconds after the press is closed.
+When the turn never began, the question is read with the next message (a first
+message stopped before anything came of it starts a new conversation, as on
+Claude Code). The time limit counts from when the question is sent.
+
 The Expert has no turn of its own to steer: words in an exploration's chat go
 to Doodle, and what the Expert finds meanwhile still comes.
 
