@@ -1,38 +1,48 @@
 # New tickets on Signals say what the problem is
 
-The title is now the problem as somebody met it, and the text says what goes wrong, not what should be true instead. This takes effect for tickets Sieve writes once the change is released and installed. **The open tickets on the board are not reworded yet** (see the end).
+A ticket's title is now the problem as somebody met it, and its text says what goes wrong, not what should be true instead. This applies to tickets Sieve writes once the change is released and installed. **The open tickets on your board are not reworded yet** (see the end).
 
-## What changed
+![An opened ticket: the problem in neutral words, what is not known, and below it what the person said](issue-1495-ticket.png)
 
-- **Sieve's guide** asks for the problem, in what people are saying, with made-up pairs of a wrong and a right title. A wish follows the same rule.
-- **Doodle's and Bolt's guides** now work out what should happen from the problem and from what was agreed, and ask when neither settles it.
-- **A clear ticket handed to Bolt** now also says where the broken rule was agreed. Without this, Bolt would have lost the goal along with the old text.
-- A project with its own `factory/sieve/` files keeps its own rules.
+I pasted made-up messages into Signals in the demo shop and let the real Sieve and Doodle work on them.
 
-## Tried with the real AI, on made-up signals from a bike repair shop
+- [x] Titles and texts say the problem: a bug, something slow, a wish and an open question
 
-- [x] Sieve on a bug, something slow, a wish and an open question: every title and text said the problem, none said what should be true or how to solve it, and I saw nothing added that wasn't reported
-  - "The same drop-off slot is booked and confirmed twice"
-  - "The week view takes about twenty seconds to open on the workshop tablet"
-  - "Telling a customer their bike is ready means copying their number into a phone"
-  - "A job with a missing part blocks the day, and deleting it loses track of the bike"
-- [x] Doodle on the double booking: "What should happen: one customer gets the time and the confirmation. The other is told it was just taken and can pick another", taken from the shop's blueprint
-  - The details it chose itself, such as the message, are marked "I decided". It said the cause is unknown, since the made-up shop has no code.
-- [~] Doodle on the slow week view: it chose "about two seconds" as the goal itself instead of asking
-  - It marked this "I decided". This was an open ticket, which Doodle would not normally plan, but a small slow-something ticket could get a number the same way.
-- [x] The tests near the change, types, lint and format pass
+  All nine new tickets did. Two older demo cards, "A dark look for the shop" and "Show the pick-up points on a map", kept their words, as other people's issues should. Examples:
+  - "Pressing Pay again while nothing seems to happen charges people twice"
+  - "The pictures on the shop page take about fifteen seconds to appear on a phone"
+  - "People who order for a neighbour have to carry the delivery over themselves"
+  - "It is unclear whether a packed order is refunded after cancelling"
+
+  ![The list of tickets as Sieve wrote them](issue-1495-list.png)
+
+- [x] Nothing is added that wasn't reported, and nobody is named
+
+  I saw no invented numbers or causes. The names I typed (Theo, Priya, Ana) are not in any ticket text, and each text says what is not known.
+
+- [x] The grey line under each title is still Sieve's question or reason, not the ticket's text
+
+  As before. The text and what people said show when you open the ticket.
+
+- [x] A clear bug reaches Bolt with the rule it breaks
+
+  I wrote a basket rule into the demo's docs and reported that the total only shows after Pay. Sieve called it clear. Doodle took **What should happen** from the rule, and the card said "What it breaks was agreed in: docs/features/basket.md". A double click on **Let Bolt fix it** made one card. I did not let Bolt build it, and the demo shop has no basket to fix.
+
+- [~] Doodle asks when neither the problem nor what was agreed settles what should happen
+
+  It did not ask for the slow pictures: it chose "within about three seconds" itself and marked it "I decided", although nothing written down names a time. You would see this before tapping **Let Bolt fix it**. Doodle's guide also tells it to decide obvious things itself, so it may do this again.
+
+- [ ] The open tickets on your board are reworded
+  <!-- software-factory:person -->
+
+  Not done: a card's copy cannot write to your board. After the merge, for each ticket in the table below: open it on GitHub, set the proposed title (or your own), and rewrite its text to say what goes wrong. Leave any you or somebody else had edited, or that a card is being built from. #1188 is Done now, so it needs no change.
 
 ## The open tickets
-
-- [ ] Reword them on the board: not done. My copy can't write to the board's tickets or reach Sieve's records of who edited what.
-
-The real Sieve rewrote a copy of the 11 tickets it wrote that are in the Backlog. Nothing on the board changed. I could not see whether somebody had edited one of them.
 
 | Ticket | Title today | Proposed |
 | --- | --- | --- |
 | #1122 | A run lists sessions that belong to another run | A run lists sessions of another run, or none, and a stopped step does not say why |
 | #1173 | The test of Doodle's notes on a sketch gives the same answer everywhere | A test of Doodle's notes on a sketch fails on one computer, whatever change is being built |
-| #1188 | Kobble's own tests pass whenever the code is right, also when many run at once | Kobble's own tests fail in files a card has not changed |
 | #1311 | All tests finish quickly enough not to hold up cards | A full run of all tests takes from 6 to more than 20 minutes and holds up cards |
 | #1314 | Agent evals accept a right answer however it is phrased | An agent eval marks a right answer as failed when it is phrased in other terms |
 | #1316 | Kobble sometimes ends without saying why | (unchanged) |
@@ -42,4 +52,4 @@ The real Sieve rewrote a copy of the 11 tickets it wrote that are in the Backlog
 | #1492 | A tested card gets merged even when main keeps moving | A tested card starts its merge over again and again because main has moved on |
 | #1494 | Trying a card out by hand does not take up most of a session with a few long runs | Three long script runs took up most of a session while a card was tried out by hand |
 
-#1122 and #1316 end with a question to the team in their text. In the rewrite the question left the text; it belongs in the ticket's question field, which shows on the Signals page but not on the board.
+#1122 and #1316 end with a question to the team in their text. That question belongs in the ticket's question field, which shows on the Signals page.
