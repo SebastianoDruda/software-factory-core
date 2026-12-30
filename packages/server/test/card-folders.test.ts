@@ -154,8 +154,9 @@ test("a settings file the project keeps in git, deleted in the copy, keeps no fo
   git(a.source, "commit", "--quiet", "-m", "Keep .env");
   git(a.source, "push", "--quiet", "origin", "main");
   const copy = await started(a);
-  // Preparing the copy took it out already: nobody has to delete it.
-  assert.equal(existsSync(join(copy, ".env")), false);
+  // Preparing the copy keeps it; here it is deleted by hand.
+  assert.equal(readFileSync(join(copy, ".env"), "utf8"), "PORT=1\n");
+  rmSync(join(copy, ".env"));
 
   await a.cards.settle(board("review"), idle);
 

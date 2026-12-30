@@ -6,6 +6,7 @@ import {
   type Claude,
   type ClaudeResult,
   CODEX_DOES_NOT_RUN,
+  CODEX_STOPPED,
   CODEX_UNKNOWN_SETTING,
   type Refusal,
   type RunOptions,
@@ -67,6 +68,7 @@ export function problemOf(
   // hold any of the words looked for below.
   if (
     error.includes(CODEX_DOES_NOT_RUN) ||
+    error.includes(CODEX_STOPPED) ||
     error.includes(CODEX_UNKNOWN_SETTING)
   )
     return stopped(error, who);
