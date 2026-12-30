@@ -20,7 +20,7 @@ import { setup } from "./sieve-fixture.ts";
 
 const TICKET = {
   title: "The basket is empty later",
-  text: "What is put in the basket should still be there on return.",
+  text: "What is put in the basket is gone on return.",
   group: "Basket",
   type: "bug" as const,
   way: "easy" as const,

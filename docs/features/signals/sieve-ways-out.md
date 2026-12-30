@@ -11,10 +11,13 @@ Each ticket says how it leaves: **clear** (it breaks something agreed),
 ticket has **Let Bolt fix it** (a wish: **Let Bolt build it**); an open one
 **Explore with Doodle**.
 
-A ticket says what is wrong and what should be true. How to solve it is not
-on it: Doodle plans that ([by itself](sieve-by-itself.md)), and Bolt when it
-builds it
-([decision 1376](../../decisions/1376-sieve-says-no-way-to-solve-it.md)).
+A ticket says what is wrong. What should be true instead and how to solve it
+are not on it: Doodle and Bolt work them out from the problem and from what was
+agreed, and ask when neither settles it
+([by itself](sieve-by-itself.md),
+[decision 1495](../../decisions/1495-a-ticket-says-the-problem.md)). Where a
+clear ticket breaks something agreed, the card it is handed off as names the
+place.
 
 ## When a bug is ready
 

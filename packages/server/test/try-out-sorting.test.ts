@@ -86,6 +86,11 @@ test("an untried bug goes to Bolt saying so, and the card can be taken back to w
   const { store, factory } = acme();
   const { sorter } = sorterOf(store, factory);
   await sorter.sort();
+  const sorted = store.sorting();
+  store.saveSorting({
+    ...sorted,
+    groups: sorted.groups.map((one) => ({ ...one, agreed: "docs/basket.md" })),
+  });
   const made: string[] = [];
   const moved: [number, string][] = [];
   let stage = "todo";
@@ -103,6 +108,7 @@ test("an untried bug goes to Bolt saying so, and the card can be taken back to w
     }) as unknown as Cards;
   await sorter.handOff("G-1", cards);
   assert.match(made[0] ?? "", /Nobody has seen this one happen yet/);
+  assert.match(made[0] ?? "", /was agreed in: docs\/basket\.md/);
   const done = sorter.view().done.at(-1);
   assert.ok(done?.takeBack);
   stage = "doing";
