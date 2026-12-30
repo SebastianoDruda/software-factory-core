@@ -72,8 +72,13 @@ export function toolCallOf(body: Buffer): Call | undefined {
 // An answer that ends without the call's result is no answer.
 export function mustAnswer(said: string, call: Call | undefined): void {
   if (!call) return;
-  const events = [...said.matchAll(/^data: (.*)$/gm)].map((one) => one[1]);
-  const answered = (events.length > 0 ? events : [said]).some((json = "") => {
+  // A stream's lines end at a line break only: a text may hold U+2028, which
+  // a regular expression's `$` would take for one.
+  const events = said
+    .split(/\r\n|\r|\n/)
+    .filter((line) => line.startsWith("data: "))
+    .map((line) => line.slice("data: ".length));
+  const answered = (events.length > 0 ? events : [said]).some((json) => {
     try {
       const message = JSON.parse(json) as { id?: unknown };
       return (

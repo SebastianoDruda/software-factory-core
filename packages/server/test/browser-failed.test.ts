@@ -55,6 +55,18 @@ test("a connection cut during a call says why, and the page stays open", async (
   }
 });
 
+test("an answer whose text holds a line separator is an answer", async () => {
+  const browser = await limitedBrowser(() => pretend(1, []));
+  try {
+    const agent = await connect(browser.url);
+    const { said } = await call(browser.url, agent, tool(3, "separator"));
+    assert.match(said, /first\u2028second/);
+    assert.doesNotMatch(said, /broke before it answered/);
+  } finally {
+    browser.close();
+  }
+});
+
 test("a browser that has ended is started again, and the answer says what happened", async (t) => {
   const home = mkdtempSync(join(tmpdir(), "browser-ended-"));
   openLog({ home });

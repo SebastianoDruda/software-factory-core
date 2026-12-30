@@ -55,6 +55,10 @@ function snapshot(
   response.end(`data: ${JSON.stringify({ jsonrpc: "2.0", id, result })}\n\n`);
 }
 
+// The tool "separator" answers a text that holds U+2028.
+const textOf = (name: string | undefined, number: number) =>
+  name === "separator" ? "first\u2028second" : `browser ${String(number)}`;
+
 // A pretend browser: it names itself in every answer, knows only the
 // sessions it opened and has not ended, and never answers the tool "hang".
 // Each session has a page of its own, opened by "browser_navigate"; without
@@ -124,7 +128,7 @@ export async function pretend(
           said.method === "tools/list"
             ? { tools: LISTED }
             : {
-                content: [{ type: "text", text: `browser ${String(number)}` }],
+                content: [{ type: "text", text: textOf(name, number) }],
               },
       };
       response.end(`event: message\ndata: ${JSON.stringify(answer)}\n\n`);
