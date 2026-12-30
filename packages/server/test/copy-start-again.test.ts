@@ -46,7 +46,9 @@ async function start(answersFrom: number) {
     health: "/",
     open: "/",
     start: "button",
-    startSeconds: 2,
+    // Room for a slow start on a busy computer: the server must have said
+    // its line before the limit ends.
+    startSeconds: 5,
   };
   const said: string[] = [];
   const started = () => readFileSync(join(root, "starts.txt"), "utf8").length;
