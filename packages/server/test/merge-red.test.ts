@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
@@ -14,6 +14,7 @@ import {
   type StageOptions,
 } from "./merge-job-stage.ts";
 import { mainMoves } from "./merge-stage.ts";
+import { isRedTests } from "./step-prompts.ts";
 
 // A red card is found earlier, mended at once and never holds up the others:
 // it is mended beside the merge line, the card at fault in a red group is
@@ -88,6 +89,41 @@ test("a red group: the card at fault is found with only what failed, the other m
     .filter((one) => one.card === 4)
     .flatMap((one) => one.steps.map((step) => step.note ?? ""));
   assert.ok(notes.some((note) => note.startsWith("Dead code: HELLO-4.md")));
+});
+
+test("a red group's long output: the card's copy holds all of it when Bolt starts, also one made only then", async () => {
+  const output = [
+    "✖ app/HELLO-4.md",
+    ...Array.from({ length: 60 }, (_, n) => `line ${String(n)}`),
+  ].join("\n");
+  const stage = await inReview({
+    cards: [2, 4, 3],
+    places: 3,
+    ...DEAD,
+    fails: (cwd, command) =>
+      command === "dead-code" && red(4)(cwd) ? output : null,
+  });
+  // Built elsewhere: no copy of card 4 here, and it is not the last of the
+  // group, in whose copy the group is tested.
+  const copy = join(stage.folder, "copies", "card-4");
+  rmSync(copy, { recursive: true, force: true });
+  await mainMoves(stage.folder);
+  const tests = stage.gates.close("tests");
+  const fixing = stage.gates.close("fix");
+  stage.work.merges.add(2, true);
+  await tests;
+  stage.work.merges.add(4, true);
+  stage.work.merges.add(3, true);
+  stage.gates.open("tests");
+  await fixing;
+
+  const told = stage.prompts.find(isRedTests) ?? "";
+  const file = /the full output is in (\S+\.txt)/.exec(told)?.[1] ?? "none";
+  assert.equal(readFileSync(join(copy, file), "utf8"), output);
+  // No folder made before git made the copy was set aside as a broken one.
+  assert.equal(existsSync(join(stage.folder, "copies", "kept")), false);
+  stage.gates.open("fix");
+  await settled(stage.work);
 });
 
 test("Bolt finds nothing to change: the card stops, its code not tested again", async () => {

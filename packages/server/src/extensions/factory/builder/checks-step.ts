@@ -4,6 +4,7 @@
 // (quick-checks.ts); it runs all of them when those cannot say enough.
 
 import { publishBranch } from "./branches.ts";
+import { keptOf } from "./check-report.ts";
 import {
   changedFiles,
   type CheckOutcome,
@@ -169,7 +170,8 @@ export class ChecksStep {
     const report = [failed.what.join("\n"), outcome.report]
       .filter(Boolean)
       .join("\n\n");
-    this.red = { ...failed, report, timedOut: this.timedOut };
+    const kept = keptOf(outcome.results ?? []);
+    this.red = { ...failed, report, kept, timedOut: this.timedOut };
     return report;
   }
 
