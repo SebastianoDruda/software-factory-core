@@ -43,3 +43,5 @@ While Signals says "Sieve is sorting", the sidebar often says "All resting": whi
 ## What I did in the demo project
 
 I added three short wishes on Signals, had Sieve sort and Doodle plan them (one stopped with Stop), and sent Doodle one message in exploration X-1. The builder stayed off.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
