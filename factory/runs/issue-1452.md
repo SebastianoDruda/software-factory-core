@@ -38,7 +38,7 @@ On Home, in the team panel, and in the menu on a phone:
 
 ## Noticed beside this card
 
-While Signals says "Sieve is sorting", the sidebar often says "All resting": while a note is still being read, and again near the end. This card doesn't change that. It has its own card, #1502.
+While Signals said "Sieve is sorting", the sidebar often said "All resting". That was card #1502, whose fix has since reached main and is now in this branch too. After bringing main in I ran the near checks, but didn't try the running page again.
 
 ## What I did in the demo project
 
