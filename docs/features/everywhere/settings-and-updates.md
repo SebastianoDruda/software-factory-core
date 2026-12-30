@@ -24,6 +24,10 @@ secrets, in `factory/settings/`, not in git (see
 [the factory folder](../../built/factory-folder.md#settings));
 `general` ones: [projects](projects.md).
 
+In AI models, a Codex that is not on the computer, or is there but does not
+run, is said so on its tile and under its models, with what to do. Sign-in is
+asked for only when Codex itself says nobody is signed in.
+
 ## Updates
 
 The sidebar shows an update row above Settings only when something needs

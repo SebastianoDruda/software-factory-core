@@ -2,7 +2,9 @@
 
 import type { Claude, RunOptions } from "./claude.ts";
 import { commandProblem } from "./claude-command.ts";
+import { logEvent } from "../log/log.ts";
 import { CodexAppServer } from "./codex-app-server.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
 import { runCodex, type ActiveCodex } from "./codex-run.ts";
 
 export type CodexModel = {
@@ -35,11 +37,11 @@ export class Codex implements Claude {
 
   async status(): Promise<CodexStatus> {
     const response = await this.query("account/read", { refreshToken: false });
-    const account = response.result?.account as { email?: string } | undefined;
+    // No account is nobody signed in. Not every account has an email.
+    const account = response.result?.account as
+      { email?: string } | null | undefined;
     return {
-      signedIn:
-        response.result?.authMode !== null &&
-        response.result?.authMode !== undefined,
+      signedIn: Boolean(account),
       account: typeof account?.email === "string" ? account.email : null,
     };
   }
@@ -88,13 +90,31 @@ export class Codex implements Claude {
   }
 
   private async query(method: string, params: Record<string, unknown>) {
-    const server = await CodexAppServer.start(this.executable);
     try {
-      return await server.request(method, params);
-    } finally {
-      server.close();
+      const server = await CodexAppServer.start(this.executable);
+      try {
+        return await server.request(method, params);
+      } finally {
+        server.close();
+      }
+    } catch (error) {
+      logFailedLook(method, error);
+      throw error;
     }
   }
+}
+
+// Without what Codex printed or answered. A program that could not be started
+// or stopped reading has its line already.
+function logFailedLook(method: string, error: unknown): void {
+  const ended = error instanceof CodexDoesNotRun;
+  if (error instanceof CodexOutOfReach && !ended) return;
+  logEvent({
+    what: "agent.ended",
+    why: ended
+      ? `Codex does not run: it ended at the look at ${method}`
+      : `Codex failed the look at ${method}`,
+  });
 }
 
 function modelsFrom(value: unknown): CodexModel[] {

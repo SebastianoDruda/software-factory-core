@@ -101,8 +101,8 @@ answered, says whether it was added. Sprocket writes it as a `persona` block
 role; the place line says who they are and where (Startup founder · NOI
 Techpark, Bolzano). A signal it made and a card it paused show as a small
 card too ([action cards](sprocket-cards.md)). **Ask Sprocket** on a stuck card opens the conversation about it.
-The conversation lives while the factory runs; **New conversation** starts
-again.
+The conversation lives while the factory runs; **Start over** at the top of
+the window starts again.
 
 ## Sprocket's window
 

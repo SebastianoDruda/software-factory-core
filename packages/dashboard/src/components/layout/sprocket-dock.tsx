@@ -191,15 +191,11 @@ export function SprocketHead({
       <Face id="support" className="flex-none">
         <KoboldHead size={30} />
       </Face>
-      <span className="grid min-w-0">
-        <span className="truncate text-[13px] font-semibold text-foreground">
-          Sprocket{" "}
-          <span className="font-normal text-muted-foreground">
-            {t("meet.roles.support")}
-          </span>
-        </span>
+      {/* On a narrow screen the role goes under the name, never cut off. */}
+      <span className="flex min-w-0 flex-1 flex-wrap gap-x-1 text-[13px]">
+        <span className="font-semibold text-foreground">Sprocket</span>{" "}
+        <span className="text-muted-foreground">{t("meet.roles.support")}</span>
       </span>
-      <span className="flex-1" />
       {children}
       <Button
         variant="ghost"
