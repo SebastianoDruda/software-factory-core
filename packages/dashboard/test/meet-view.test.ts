@@ -14,10 +14,12 @@ import {
   isLit,
   isWorking,
   lineOf,
+  plannerNow,
   sorterLast,
   sorterNow,
   testerNow,
   testerTag,
+  type Now,
 } from "../src/lib/meet-view.ts";
 import { koboldsLast } from "../src/lib/shell-view.ts";
 
@@ -77,6 +79,33 @@ test("Sieve is at work while it tries out a bug, and says so", () => {
   assert.deepEqual(sidebar(3, true), ["Sorting signals", "1 at work"]);
   for (const locale of LOCALES) {
     const key = "meet.calm.sorterTrying";
+    assert.notEqual(messagesIn(locale)(key), key);
+  }
+});
+
+test("Doodle is at work while it plans a ticket, and says so", () => {
+  const sidebar = (planning: string | null, others: Now = {}) => {
+    const { now, job } = plannerNow(planning, en);
+    const jobs = calmJobs(
+      { ...others, ...(now ? { explorer: now } : {}) },
+      null,
+      en,
+      undefined,
+      { explorer: job },
+    );
+    return [faceSays(MAKER, jobs, en), atWorkLine(jobs, en)];
+  };
+  assert.deepEqual(sidebar("G-1"), ["Doodle: Planning a ticket", "1 at work"]);
+  assert.deepEqual(sidebar(null), ["Doodle: Resting", "All resting"]);
+  // Sieve may sort meanwhile: both are at work.
+  assert.equal(sidebar("G-1", { sorter: "Sorting" })[1], "2 at work");
+  // An exploration alone keeps Doodle's usual words.
+  assert.equal(
+    sidebar(null, { explorer: "Thinking: Gift cards" })[0],
+    "Doodle: Exploring an idea",
+  );
+  for (const locale of LOCALES) {
+    const key = "meet.calm.explorerPlanning";
     assert.notEqual(messagesIn(locale)(key), key);
   }
 });
