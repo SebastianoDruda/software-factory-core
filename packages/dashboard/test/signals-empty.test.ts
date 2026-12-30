@@ -12,6 +12,7 @@ import { createServer, type ViteDevServer } from "vite";
 // The Signals page with nothing on it, mounted as in a browser: a page that
 // never had anything says what it is for, one that sorted everything is
 // quiet, one that could not load shows the problem; and opening it only reads.
+// And what the page's Watch tells the sidebar while a sort goes on.
 
 const dom = new JSDOM("<!doctype html><body></body>", {
   url: "http://localhost/",
@@ -222,4 +223,40 @@ test("a page that could not load shows the problem, not the empty page", async (
   });
   assert.match(document.body.textContent, /records cannot be read/);
   assert.equal(nothingYet(), false);
+});
+
+test("Sieve is reported at work while a sort goes on, also with nothing left", async () => {
+  const empty = view();
+  globalThis.fetch = () =>
+    Promise.resolve(
+      Response.json({
+        ...empty,
+        sorting: { ...empty.sorting, sorting: true },
+      }),
+    );
+  const load = (path: string) => vite.ssrLoadModule(path);
+  const [{ signals }, { queryClient }, { i18n }, meet] = await Promise.all([
+    load("/src/extensions/signals/index.tsx"),
+    load("/src/api/query.ts"),
+    load("/src/i18n/messages.ts"),
+    load("/src/lib/meet.ts"),
+  ]);
+  const [page] = (signals as { pages: { Watch: FunctionComponent }[] }).pages;
+  assert.ok(page);
+  (queryClient as { clear: () => void }).clear();
+  render(
+    createElement(I18nextProvider, {
+      i18n: i18n as never,
+      children: createElement(QueryClientProvider, {
+        client: queryClient as never,
+        children: createElement(page.Watch),
+      }),
+    }),
+  );
+  await waitFor(() => {
+    const { sorter } = (
+      meet as { reportsNow: () => { sorter?: { now: string | null } } }
+    ).reportsNow();
+    assert.equal(sorter?.now, "Sorting signals");
+  });
 });
