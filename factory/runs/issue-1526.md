@@ -49,3 +49,5 @@ A few seconds later, with nothing reloaded:
 
 - A company has nothing to do.
 - In the demo I made cards #921 (now in Review) and #922 (now in Backlog). I moved #49 to Backlog and let Bolt start #48, which now asks a question. Bolt is switched off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
