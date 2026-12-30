@@ -69,7 +69,7 @@ test(
   "only Codex itself says nobody is signed in; its errors count as unknown",
   { skip },
   async () => {
-    const signedOut = answering("signed-out", "{ result: { authMode: null } }");
+    const signedOut = answering("signed-out", "{ result: { account: null } }");
     assert.deepEqual(await codexIn(signedOut), {
       signedIn: false,
       problem: undefined,
