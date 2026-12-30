@@ -40,7 +40,10 @@ A card made from a ticket can be taken back while Bolt has not started on it:
 at the ticket's place while the page is open, and under **Handed off and
 finished**. The card goes to the Backlog as the ticket, the issues closed into
 it are opened again, and the ticket is never counted as ready again. Signals
-added to a card that was already there cannot be taken back.
+added to a card that was already there cannot be taken back. A double click
+takes back one ticket: a press on another row's button at the same spot, within
+half a second, does nothing (`one-press.ts`: Take back, Put back and a ticket's
+Fix, Build or Explore).
 
 A bug is **recurring** when a finished card fixed it and it is seen again in a
 released version that holds the fix (`recurring.ts` checks the versions; a
