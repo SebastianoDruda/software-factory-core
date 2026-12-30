@@ -27,24 +27,21 @@ import { explorationPath } from "./paths";
 
 type Made = { exploration: { id: string } };
 
-// The page's own mark of one send, so sent twice it makes one.
-const mark = () => crypto.getRandomValues(new Uint32Array(3)).join("-");
-
 export function IdeaBox() {
   const t = useTranslation().t;
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const pictures = useChatPictures(setProblem);
   const box = useRef<HTMLTextAreaElement>(null);
-  const once = useRef(mark());
+  const markFor = useSendMark();
   const { make, sending } = useMake(setProblem);
   useAskedFor(box);
   const ready = text.trim() !== "" || pictures.pictures.length > 0;
 
   const send = () => {
-    if (ready)
+    if (ready && !sending)
       make("/api/kobble/explorations/begin", {
-        once: once.current,
+        once: markFor(text, pictures.pictures),
         text,
         pictures: pictures.pictures,
       });
@@ -85,10 +82,7 @@ export function IdeaBox() {
             placeholder={t("explore.box.ask")}
             rows={1}
             text={text}
-            onText={(next) => {
-              setText(next);
-              once.current = mark();
-            }}
+            onText={setText}
             onSend={send}
             ready={ready}
             className="text-[15px] md:text-[15px]"
@@ -100,6 +94,23 @@ export function IdeaBox() {
       )}
     </div>
   );
+}
+
+// The page's own mark of one send, so sent twice it makes one. The same
+// words and pictures as the last send keep its mark; others get a new one.
+function useSendMark() {
+  const last = useRef({ mark: "", text: "", pictures: [] as string[] });
+  return (text: string, pictures: string[]) => {
+    const same =
+      last.current.text === text &&
+      last.current.pictures.length === pictures.length &&
+      pictures.every((one, at) => one === last.current.pictures[at]);
+    if (!same) {
+      const mark = crypto.getRandomValues(new Uint32Array(3)).join("-");
+      last.current = { mark, text, pictures };
+    }
+    return last.current.mark;
+  };
 }
 
 // Makes the exploration and opens its page: one at a time, and what was
