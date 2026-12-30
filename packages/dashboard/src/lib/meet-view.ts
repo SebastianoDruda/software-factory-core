@@ -74,6 +74,18 @@ export function sorterLast(count: number, m: Words = ENGLISH): string | null {
   return count > 0 ? m("meet.last.sorter", { count }) : null;
 }
 
+// Doodle at work while it plans a ticket on Signals: planning names the
+// ticket, none when it plans nothing. The sidebar hears of this only from
+// Signals; an exploration Doodle is busy with the frame knows itself.
+export function plannerNow(
+  planning: string | null,
+  m: Words = ENGLISH,
+): { now: string | null; job?: string } {
+  if (!planning) return { now: null };
+  const job = m("meet.calm.explorerPlanning");
+  return { now: job, job };
+}
+
 // --- What each kobold did last, where the page knows it.
 
 // The latest card that reached Review or Done.

@@ -60,6 +60,7 @@
   "calm": {
     "support": "Answering a question",
     "explorer": "Exploring an idea",
+    "explorerPlanning": "Planning a ticket",
     "builder": "Building #{{number}}",
     "builderCard": "Building a card",
     "tester": "Testing with a persona",

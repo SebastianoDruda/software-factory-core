@@ -69,6 +69,21 @@ test("in the row of faces only the working kobold shows the dot", async () => {
   assert.doesNotMatch(html, /animate-(breathe|bob)/);
 });
 
+test("a face says the words its kobold reports for the job", async () => {
+  const meet = (await vite.ssrLoadModule("/src/lib/meet.ts")) as {
+    report: (id: string, said: object | null) => void;
+  };
+  const job = "Planning a ticket";
+  meet.report("explorer", { now: job, last: null, job });
+  const html = await render(
+    "/src/components/meet/kobold-group.tsx",
+    "KoboldGroup",
+    { now: { explorer: job }, building: null },
+  );
+  meet.report("explorer", null);
+  assert.match(html, /aria-label="Doodle: Planning a ticket"/);
+});
+
 test("on its page's row a kobold has the dot only while it works", async () => {
   const path = "/src/components/layout/page-kobold.tsx";
   const working = await render(path, "PageKobold", {

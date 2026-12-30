@@ -64,6 +64,7 @@
   "calm": {
     "support": "Risponde a una domanda",
     "explorer": "Esplora un'idea",
+    "explorerPlanning": "Pianifica un ticket",
     "builder": "Costruisce #{{number}}",
     "builderCard": "Costruisce una scheda",
     "tester": "Prova con una persona",
