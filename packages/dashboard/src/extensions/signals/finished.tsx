@@ -2,18 +2,30 @@
 // (a dismissed one can be put back, and a card Bolt has not started taken
 // back), and the signals Sieve put away, each with why and a way back.
 
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Undo2 } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import type { SortDone, SortingView } from "@/api/schemas/signals";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { Arrange } from "./use-arrange";
 
-const LINK =
-  "cursor-pointer rounded-md px-1.5 py-0.5 text-[12.5px] font-medium text-blue hover:bg-wash";
+// A row's way back: quiet, and busy until the list no longer offers it.
+function RowButton(
+  props: Readonly<{ children: ReactNode; onClick: () => Promise<unknown> }>,
+) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="text-muted-foreground"
+      {...props}
+    />
+  );
+}
 
 // Where a done one went, as a link (dismissed: no link).
 function DoneWhere({ one }: Readonly<{ one: SortDone }>) {
@@ -46,6 +58,7 @@ function DoneRow({
   arrange,
 }: Readonly<{ one: SortDone; arrange: Arrange }>) {
   const t = useTranslation().t;
+  const at = one.at;
   return (
     <li className="flex flex-wrap items-center gap-x-3 py-1.5">
       <span className="min-w-0 flex-1 break-words">
@@ -59,27 +72,16 @@ function DoneRow({
         )}
       </span>
       <DoneWhere one={one} />
-      {one.takeBack && one.at && (
-        <button
-          type="button"
-          className={LINK}
-          onClick={() => {
-            void arrange.takeBack(one.at ?? "");
-          }}
-        >
+      {one.takeBack && at && (
+        <RowButton onClick={() => arrange.takeBack(at)}>
+          <Undo2 aria-hidden />
           {t("signals.sieve.takeBack")}
-        </button>
+        </RowButton>
       )}
-      {one.back && one.at && (
-        <button
-          type="button"
-          className={LINK}
-          onClick={() => {
-            void arrange.putBack(one.at ?? "");
-          }}
-        >
+      {one.back && at && (
+        <RowButton onClick={() => arrange.putBack(at)}>
           {t("signals.sieve.putBack")}
-        </button>
+        </RowButton>
       )}
     </li>
   );
@@ -115,9 +117,11 @@ export function Finished({
       </button>
       {open && (
         <ul className="m-0 list-none p-0 text-[13.5px]">
-          {[...done].reverse().map((one, at) => (
+          {[...done].reverse().map((one, place) => (
             <DoneRow
-              key={`${one.did}-${one.id ?? ""}-${String(at)}`}
+              // By its own time, so a row keeps its spinner when another is
+              // added; an entry from before that was kept, by its place.
+              key={`${one.did}-${one.id ?? ""}-${one.at ?? String(place)}`}
               one={one}
               arrange={arrange}
             />
@@ -136,15 +140,9 @@ export function Finished({
               <span className="text-muted-foreground">
                 {t("signals.sieve.putAwayMark")}
               </span>
-              <button
-                type="button"
-                className={LINK}
-                onClick={() => {
-                  void arrange.move(one.id, null);
-                }}
-              >
+              <RowButton onClick={() => arrange.move(one.id, null)}>
                 {t("signals.sieve.putBack")}
-              </button>
+              </RowButton>
             </li>
           ))}
         </ul>
