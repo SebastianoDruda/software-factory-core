@@ -24,3 +24,5 @@ The box is still headed "That did not work", as a freshly loaded page shows it t
 The docs page on reading the board says this too. A company has nothing to do.
 
 The demo cards I made are taken away again, the pretended limit is ended and Bolt is off. While Bolt was on, it also moved some of the demo's made-up cards along.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
