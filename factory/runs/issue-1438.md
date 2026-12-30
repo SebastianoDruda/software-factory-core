@@ -25,3 +25,5 @@ A committed `.env` stays in the copy as the project has it. Settings files that 
 As the plan decided: a change to a committed settings file that was never committed is put back the next time the copy is made ready.
 
 In the demo project I made card #921 with one commit on its branch, and took the card away afterwards. Bolt is switched off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
