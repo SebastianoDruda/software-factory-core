@@ -26,7 +26,7 @@ export const planBody = (plan: TicketPlan): string =>
 const SENT =
   "The team sent this on as it is. Adapt it to what you find while building, and say on the card what turned out differently.";
 const ALONE =
-  "This bug came here by itself, because Doodle's plan for it is clear. Nobody has agreed to this plan. What should be true counts; prove the cause first, choose a better way if there is one, and say on the card what turned out differently.";
+  "This bug came here by itself, because Doodle's plan for it is clear. Nobody has agreed to this plan. The problem the card tells counts, not this way of fixing it; prove the cause first, choose a better way if there is one, and say on the card what turned out differently.";
 
 export function planForCard(plan: TicketPlan, alone: boolean): string {
   return `### Doodle's plan\n\n${alone ? ALONE : SENT}\n\n${planBody(plan)}`;

@@ -22,7 +22,9 @@ to solve it.
 
 ## Decision Outcome
 
-Chosen: the second. No line, in its place nothing, and Doodle and Bolt get no
+Chosen: the second (_no longer:_ a ticket says only what is wrong, not what
+should be true, [1495](1495-a-ticket-says-the-problem.md)). No line, in its
+place nothing, and Doodle and Bolt get no
 suggestion of Sieve's. A line saved with a ticket before is ignored.
 
 ### Consequences

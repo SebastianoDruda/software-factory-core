@@ -118,3 +118,4 @@ one choice each, with the options considered and the reasons.
 - [1362: Run the checks tries only what is open, and never merges](1362-run-the-checks-tries-only-what-is-open.md)
 - [1376: Sieve says no way to solve a ticket: that is Doodle's part](1376-sieve-says-no-way-to-solve-it.md)
 - [1419: A test costs what it proves](1419-a-test-costs-what-it-proves.md)
+- [1495: A ticket says the problem, not what should be true](1495-a-ticket-says-the-problem.md)

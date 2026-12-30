@@ -1,5 +1,5 @@
 // What waits for a person, a new report kept on a ticket that is there, and a
-// ticket that says only what should be true: how to solve it is Doodle's part.
+// ticket that says only the problem: how to solve it is Doodle's part.
 
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -37,7 +37,7 @@ test("a signal put away is no ticket", () => {
   assert.equal(waitingCount(store), 0);
 });
 
-test("a clear or easy ticket needs only what should be true", () => {
+test("a clear or easy ticket needs only the problem", () => {
   const { deps, store } = setup();
   writeTicket(deps, TICKET);
   writeTicket(deps, {

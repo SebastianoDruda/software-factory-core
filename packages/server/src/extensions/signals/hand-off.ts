@@ -50,6 +50,11 @@ type On = {
   ready?: ReadyCheck;
 };
 
+// A ticket says only the problem: what it breaks goes with it, so Bolt can
+// work out what should happen.
+const agreedLine = ({ agreed }: SortGroup): string =>
+  agreed ? `What it breaks was agreed in: ${agreed}` : "";
+
 const planned = (group: SortGroup, alone: boolean): string =>
   group.plan?.state === "planned" ? planForCard(group.plan, alone) : "";
 
@@ -58,6 +63,7 @@ async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const plan = planned(group, on.alone === true);
   const more = [
     untriedLine(group, on.alone === true),
+    agreedLine(group),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
     plan,
