@@ -11,6 +11,9 @@ import { test } from "node:test";
 
 import { Workspace } from "@software-factory/core";
 
+import { Owned } from "../src/extensions/factory/builder/owned.ts";
+import { OverLimit } from "../src/refused.ts";
+
 import { git } from "./git-project.ts";
 import {
   board,
@@ -146,4 +149,43 @@ test("a folder left on the computer that lost the card never replaces newer save
   await again.cards.settle(board("backlog"), idle);
   assert.equal(savedFile("work.txt"), "newest");
   assert.equal(existsSync(stale), false);
+});
+
+// The first computer, on a GitHub whose hourly limit can be used up.
+function underLimit(folder: string) {
+  const limit = { over: false };
+  const mac = computer(folder, "mac", true, false, {
+    baseBranch: () =>
+      limit.over
+        ? Promise.reject(new OverLimit("API rate limit exceeded", new Date()))
+        : Promise.resolve("main"),
+  });
+  return { ...mac, limit };
+}
+
+test("the limit used up when a build stops: the work is saved, and another computer carries on from it", async () => {
+  const { folder, b, savedFile } = started();
+  const a = underLimit(folder);
+  await a.cards.take(7, false);
+  writeFileSync(join(await a.open(), "work.txt"), "a");
+  a.limit.over = true;
+  // As a stopping job and a closing Kobble save.
+  const said: string[] = [];
+  await new Owned(a.cards).save(7, (line) => said.push(line));
+  assert.deepEqual(said, []);
+  assert.equal(savedFile("work.txt"), "a");
+
+  await b.cards.takeOver(7);
+  assert.equal(holds(await b.open(), "work.txt"), "a");
+});
+
+test("a folder cleared away while the limit is used up: its work is saved first", async () => {
+  const { folder, savedFile } = started();
+  const a = underLimit(folder);
+  await a.cards.take(7, false);
+  writeFileSync(join(await a.open(), "work.txt"), "a");
+  a.limit.over = true;
+  await a.cards.settle(board("backlog"), idle);
+  assert.equal(existsSync(a.copy), false);
+  assert.equal(savedFile("work.txt"), "a");
 });
