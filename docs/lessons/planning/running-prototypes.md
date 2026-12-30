@@ -15,10 +15,13 @@
   `runs/issue-533-prototype-keeps-its-address.md`).
 - **Whose program is on a port is asked of the folder it runs in.** Another
   copy of the project uses the same ports, so a port that answers proves
-  nothing. Keep: ask `lsof` for the program's folder (`portsRunningIn`,
-  `runsHere` in `packages/launcher/src/listener.ts`); adopt only a program
-  inside the copy, never one around it (a program in a parent folder is not
-  the prototype's).
+  nothing. Keep: use the launcher's `portsRunningIn` and `runsHere`
+  (`packages/launcher/src/listener.ts`); adopt only a program inside the copy,
+  never one around it (a program in a parent folder is not the prototype's).
+- **`lsof` takes seconds on a busy computer.** A short time limit then answers
+  "cannot be told". Keep: for one port on Linux read `/proc`
+  (`holderInProc`); where `lsof` stays, wait long, or without holding up
+  Kobble.
 - **Test it with a real server.** `lsof` reads the real listener, so the test
   starts a small `node` http server with its `cwd` in the copy's folder (a
   subfolder too) and in another copy's folder, and asserts which one is taken;
