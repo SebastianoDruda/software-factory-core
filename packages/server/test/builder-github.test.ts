@@ -307,7 +307,7 @@ test("a failed check's report shows the lines that name what failed, then its su
   ].join("\n");
   const shown = shownOutput(output).split("\n");
   assert.equal(shown[0], "✘ 2 the day view shows Rosi");
-  assert.equal(shown[1], "…");
+  assert.equal(shown[1], "… 12 more lines left out");
   assert.equal(shown.at(-1), "84 passed, 1 failed");
   assert.equal(shown.length, 32);
   assert.equal(shownOutput("short\nfailed"), "short\nfailed");

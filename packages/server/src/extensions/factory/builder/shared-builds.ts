@@ -22,7 +22,7 @@ import {
 } from "@software-factory/core";
 
 import type { CheckResult, Shell } from "./checks.ts";
-import { reportOf } from "./check-report.ts";
+import { keepOutputs, reportOf } from "./check-report.ts";
 import { installIfStale, lockHome } from "./install.ts";
 import { realShell } from "../../../checks/shell.ts";
 
@@ -82,6 +82,7 @@ export async function buildShared(
         ...made,
       });
   }
+  keepOutputs(copy, failed);
   return reportOf(failed);
 }
 
