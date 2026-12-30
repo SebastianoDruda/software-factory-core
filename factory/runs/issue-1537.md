@@ -1,29 +1,35 @@
 ## A busy computer now names the folder that holds a port
 
-On a very busy computer, starting a part whose port another folder held often said only "used by another program". It now names the folder.
+On a very busy computer, starting a part whose port another folder held could say only "used by another program". It now names the folder, and on Linux it says so much sooner.
 
-**Made to happen first, in the running product.** In the demo project, Till held a port that the Orders service needs, and pinned Kobble's server to one processor core shared with 24 busy loops. Before the fix, the first try showed "Address 43171 is used by another program" after 18 seconds. (I have no good picture of that one.)
+![The Orders service says the port is used by a program from another folder](issue-1537-after.png)
 
-With the fix, same steps: 5 tries out of 5 named the folder.
+**What I tried, in the running product** (demo project): Till held a port the Orders service needs, and Kobble's server shared one processor core with 24 busy loops.
 
-![After: the Orders service says the port is used by a program from another folder](issue-1537-after.png)
+- With the fix, 8 starts out of 8 named the folder, each in about half a second.
+- On the old launcher, the same took 6 to 10 seconds.
 
-**Cause, now proven:** every failing lookup was `lsof` running out of its 2 seconds (`ETIMEDOUT`).
+**Making the old message happen:** I did **not** see "used by another program" myself on the old launcher, in the starts I measured with 24, 34 and 48 busy loops. Build reports seeing it on their first try in the running product, and that the failing lookups ran out of `lsof`'s 2 seconds. On the old code, the new test (an `lsof` that never answers) does fail with exactly the card's message.
 
-**The fix**
-- On Linux the answer is read from the system's own files (`/proc`), with no other program and no time limit. The server already did this to recognise your browser; both now use one piece.
-- On a Mac, `lsof` stays and gets 10 seconds, without holding up the rest of Kobble. Noticing a part started by hand keeps 2 seconds there.
+- [x] On a busy computer the message names the folder that holds the port (Linux)
 
-**Checked**
-- [x] The port test, 20 runs on one core shared with 24 busy loops: 20 passed (before: 1 of 4 passed)
-- [x] A new test with an `lsof` that never answers: fails on the old code with the card's message, passes now
-- [x] The existing port test expects exactly what it did before
-- [x] Launcher, prototype address and near checks pass
-- [~] Mac: its path was run on Linux with a stand-in `lsof` that takes 2.5 seconds
-  No Mac was at hand, so nothing was checked on a real one.
+  Seen 8 of 8 times under load, and also with no load for a part's own address.
 
-**Noticed beside this:** once, on the old code under heavy load, a held port seemed to read as free and the part started anyway. It has its own card.
+- [x] A part started by hand is still noticed
 
-**Stand-ins:** the demo project's made-up board. I changed three products' descriptions in the throwaway demo project to set the case up.
+  A program run in the Orders folder showed "Running, started outside the factory", and went back to Start when it ended. One run from another folder on the same address showed the "another folder" message.
 
-No list of journeys changed. Nothing for a company to do.
+- [x] The port tests pass, and the new one fails on the old code
+
+  Launcher start-problem and listener tests, 6 of 6; the server's browser-recognition tests, 14 of 14 (it now shares the piece that reads who holds a port). The 20 busy test runs are Build's; I didn't repeat them.
+
+- [~] On a Mac the message names the folder too
+  <!-- software-factory:needs mac -->
+
+  No Mac here. Only the test with a stand-in slow `lsof` passed, on Linux. A Mac still asks `lsof`, now for up to 10 seconds.
+
+**Still there, not part of this card (#1557):** with 48 or 64 busy loops on the old launcher, a held port sometimes read as free and the Orders service went on to "Installing packages". That check is unchanged here.
+
+**Stand-ins:** the demo project's made-up board. I changed two products' descriptions in the throwaway demo project to set the case up, and put them back.
+
+Nothing for a company to do.
