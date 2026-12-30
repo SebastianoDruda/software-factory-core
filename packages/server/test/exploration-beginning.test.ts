@@ -118,6 +118,16 @@ test("a picture alone starts one with no name yet; a send that fails leaves noth
     const page = await factory.settled(idOf(sent));
     assert.equal(page.exploration.title, UNNAMED);
     assert.equal(page.talk.messages[0]?.pictures?.length, 1);
+    // A new mark with another picture: a new idea, holding that one.
+    const other = png.replace("NgYGBgAAAABQ", "P4z8DwHwAFAAH");
+    const next = idOf(await send(factory, { once: "d", pictures: [other] }));
+    assert.notEqual(next, idOf(sent));
+    const held = await factory.settled(next);
+    assert.equal(held.talk.messages.at(0)?.pictures?.length, 1);
+    assert.notDeepEqual(
+      held.talk.messages.at(0)?.pictures,
+      page.talk.messages.at(0)?.pictures,
+    );
   } finally {
     await factory.close();
   }

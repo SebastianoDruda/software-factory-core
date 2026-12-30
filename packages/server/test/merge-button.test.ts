@@ -280,6 +280,20 @@ test("a clash left after the turn gets one more go before the owner is asked", a
   assert.match(prompts[1] ?? "", /still clash with main: `a\.md`/);
 });
 
+test("a question about a clash stops there: no more go, and the merge is given up", async () => {
+  // Reminded, Bolt would settle the file and say it is done.
+  const { copy, aborted } = await clashingCopy([["a.md"], []]);
+  const { done, prompts } = turnWith(copy, [
+    "Which of the two is right?\nSTATUS: blocked",
+    "Settled.\nSTATUS: done",
+  ]);
+  const result = await done;
+  assert.equal(prompts.length, 1);
+  assert.deepEqual(aborted, [true]);
+  assert.equal(result.status, "blocked");
+  assert.match(result.text, /clashed in `a\.md`.*Which of the two is right\?/s);
+});
+
 test("a run that failed never tried the clash: a failure, not a question", async () => {
   const { copy, aborted } = await clashingCopy([["a.md"], ["a.md"]]);
   const { done } = turnWith(copy, [null]);

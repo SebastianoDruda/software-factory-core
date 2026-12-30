@@ -15,7 +15,8 @@ message, with its one button. The card on the board keeps only its red border
 and **Clash** sign.
 
 - **It has a question:** Bolt asks how a clash or red tests should be settled.
-  The card waits in Review. Answer there, then press **Merge** again.
+  The card waits in Review. Answer there, then press **Merge** again, or
+  **Resolve** where Kobble does not merge itself.
 - **A download doesn't come through** while the packages are installed (the
   network, or a server that does not answer): the job pauses and is tried
   again by itself, three times within about ten minutes. Only then does it
