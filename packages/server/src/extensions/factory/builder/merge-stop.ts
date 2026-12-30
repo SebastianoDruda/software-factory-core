@@ -10,13 +10,18 @@ import type { Walked } from "./walk.ts";
 
 type Stopped = Exclude<Walked, { kind: "done" | "end" | "left" }>;
 
+// The button a clashing card has, which carries a stopped job on: Merge, or
+// Resolve where Kobble does not merge itself (conflict-box.tsx). It goes by
+// that, not by the job: a Resolve can be asked for where the card has Merge.
+export const clashButton = (merges: boolean) => (merges ? "Merge" : "Resolve");
+
 // The question a merge that did not get through asks; null when it asks
 // nothing.
-function question(walked: Stopped): string | null {
+function question(walked: Stopped, merges: boolean): string | null {
   if (walked.kind !== "stop" || walked.halt) return null;
   const asks = walked.note === "blocked" || walked.note === "question";
   return asks && readAsk(walked.text)
-    ? `Nothing was merged. ${walked.text}\n\nAnswer here, then press **Merge** again.`
+    ? `Nothing was merged. ${walked.text}\n\nAnswer here, then press **${clashButton(merges)}** again.`
     : null;
 }
 
@@ -46,8 +51,10 @@ export function stopSaid(
   walked: Stopped,
   job: MergeJob,
   timedOut: boolean,
+  // Whether Kobble merges here itself.
+  merges: boolean,
 ): { why: string; text: string; note: Note } {
-  const asked = question(walked);
+  const asked = question(walked, merges);
   return asked
     ? { why: "the merge stopped on a question", text: asked, note: "blocked" }
     : {

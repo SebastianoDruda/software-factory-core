@@ -16,7 +16,7 @@ import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, Ran } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import { pushed } from "./merge-settle.ts";
-import { jobOf, stopSaid } from "./merge-stop.ts";
+import { clashButton, jobOf, stopSaid } from "./merge-stop.ts";
 import { mergeTools, short } from "./merge-tools.ts";
 import { TakenOver } from "./owned.ts";
 import { markComment, type Note } from "./protocol.ts";
@@ -107,10 +107,11 @@ async function stopped(
 ): Promise<void> {
   record?.end("stopped", "Stopped by the owner.", "owner-paused");
   await inReview(card, line, "you stopped the merge");
+  const button = clashButton(Boolean(parts.options.codeHost.merge));
   await say(
     parts,
     card.number,
-    "Stopped, as you asked: nothing was merged. What was settled so far is kept; **Merge** carries on from there.",
+    `Stopped, as you asked: nothing was merged. What was settled so far is kept; **${button}** carries on from there.`,
     "held",
   );
 }
@@ -181,7 +182,8 @@ export async function ended(
     );
     return false;
   }
-  const said = stopSaid(walked, job, line.timedOut());
+  const merges = Boolean(parts.options.codeHost.merge);
+  const said = stopSaid(walked, job, line.timedOut(), merges);
   await inReview(card, line, said.why);
   await say(parts, number, said.text, said.note);
   return false;
