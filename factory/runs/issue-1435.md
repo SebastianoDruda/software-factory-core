@@ -35,3 +35,5 @@ I ended the real Codex again, this time under Doodle, on a small Codex model. Th
 **Good to know**
 - Settings shows the signed-in Codex as not signed in. That is card #1475.
 - For this, Doodle in the demo was set to Codex and is back on Claude Code. The demo has one new exploration about reordering.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsettings%2Fai-models%22%2C%22setUp%22%3A%22%22%7D -->
