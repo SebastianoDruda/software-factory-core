@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -16,6 +16,7 @@ import {
   readRuns,
 } from "../src/extensions/factory/builder/build-runs.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
+import { Held, Holds } from "../src/extensions/factory/builder/holds.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import {
   type BuildCopy,
@@ -85,7 +86,12 @@ function answering(answers: Answer[]) {
   return { claude, asked };
 }
 
-function turnWith(claude: Claude, build: BuildCopy, waits = [0, 0, 0]) {
+function turnWith(
+  claude: Claude,
+  build: BuildCopy,
+  waits = [0, 0, 0],
+  stopped?: AbortSignal,
+) {
   return withFinish(build.path, (tools) =>
     builderTurn({
       claude: finishing(claude),
@@ -100,6 +106,7 @@ function turnWith(claude: Claude, build: BuildCopy, waits = [0, 0, 0]) {
       now: new Date("2026-12-14T22:00:00Z"),
       unreachableWaitsMs: waits,
       conversation: { id: "conversation-7", resume: true },
+      ...(stopped ? { stopped } : {}),
     }),
   );
 }
@@ -168,6 +175,39 @@ test("with the network gone for good the card pauses, and keeps its work", async
   assert.equal(asked.length, 4);
   assert.match(caught.comment(), /Claude could not be reached/);
   assert.equal(readNote(caught.comment()), "paused");
+});
+
+// The wait is far longer than the test may take: only the signal ends it.
+for (const when of ["during", "before"] as const)
+  test(`Stop ${when} the wait ends it at once, and keeps the work`, async () => {
+    const { claude, asked } = answering([{ ok: false, error: LOOKUP }]);
+    const build = await copy();
+    writeFileSync(join(build.path, "done.txt"), "Half done.\n");
+    const stop = new AbortController();
+    if (when === "before") stop.abort();
+    else
+      setTimeout(() => {
+        stop.abort();
+      }, 200);
+    const result = await turnWith(claude, build, [3_600_000], stop.signal);
+    assert.equal(result.status, "failed");
+    assert.equal(asked.length, 1);
+    const kept = await run("git", ["-C", build.path, "show", "--name-only"]);
+    assert.match(kept, /done\.txt/);
+  });
+
+test("Pause during the wait holds the card as paused, not as waiting for Claude", async () => {
+  const { claude } = answering([{ ok: false, error: LOOKUP }]);
+  const build = await copy();
+  const holds = new Holds();
+  holds.begin(7);
+  const turn = holds.turn(
+    7,
+    () => false,
+    (stopped) => turnWith(claude, build, [3_600_000], stopped),
+  );
+  setTimeout(() => holds.ask(7, "Paused"), 200);
+  await assert.rejects(turn, Held);
 });
 
 test("a real error stops the build as before, without waiting", async () => {

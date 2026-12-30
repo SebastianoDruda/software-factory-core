@@ -152,6 +152,35 @@ test("Codex streams a reply, says what it does in words and keeps its thread", a
   }
 });
 
+test("Codex starts each message of an answer as a paragraph of its own", async () => {
+  const home = mkdtempSync(join(tmpdir(), "codex-messages-"));
+  process.env.SOFTWARE_FACTORY_HOME = home;
+  const pieces = [
+    ["one", "I'll look "],
+    ["one", "at the card."],
+    // A message with nothing in it leaves no gap of its own.
+    ["empty", ""],
+    ["two", "It is being "],
+    ["two", "tested."],
+  ];
+  const executable = fakeCodex(
+    home,
+    `for (const [itemId, delta] of ${JSON.stringify(pieces)}) say({ method: "item/agentMessage/delta", params: { itemId, delta } });`,
+  );
+  const chunks: string[] = [];
+  const result = await new Codex(executable).run({
+    cwd: home,
+    prompt: "How is the card?",
+    readOnly: true,
+    onText: (text) => chunks.push(text),
+    onActivity: () => undefined,
+  });
+  assert.equal(result.text, "I'll look at the card.\n\nIt is being tested.");
+  assert.equal(chunks.at(-1), result.text);
+  // What was shown is only ever added to.
+  assert.ok(chunks.every((now, at) => now.startsWith(chunks[at - 1] ?? "")));
+});
+
 test("Codex holds a picture back and refuses commands with the factory's own hooks, trusted for this session", async () => {
   const home = mkdtempSync(join(tmpdir(), "codex-hook-"));
   process.env.SOFTWARE_FACTORY_HOME = home;

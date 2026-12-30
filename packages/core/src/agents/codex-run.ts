@@ -105,7 +105,7 @@ function turnWith(
   options: RunOptions,
 ): Promise<ClaudeResult> {
   const { threadId } = active;
-  const output = { text: "" };
+  const output: Answer = { text: "" };
   const refused: Refusal[] = [];
   let completed = false;
   let timer: NodeJS.Timeout | undefined;
@@ -126,7 +126,7 @@ function turnWith(
       written(server, active, options, message.params?.item);
       tell(options, message.params?.item, "completed");
     }
-    output.text = hear(message, output.text, active, options, finish);
+    hear(message, output, active, options, finish);
   });
   // Ended without saying the turn is over: nothing more will come.
   const unheard = server.onEnd((error) => {
@@ -152,6 +152,9 @@ function turnWith(
       if (timer) clearTimeout(timer);
     });
 }
+
+// The answer so far, and the message its last words belong to.
+type Answer = { text: string; message?: unknown };
 
 // What it does now, when it starts; a search of the web once it is done, as
 // only then Codex says what it looked for.
@@ -212,11 +215,11 @@ async function beginTurn(
 
 function hear(
   message: Wire,
-  writing: string,
+  output: Answer,
   active: ActiveCodex,
   options: RunOptions,
   finish: (result: ClaudeResult) => void,
-): string {
+): void {
   const params = message.params ?? {};
   if (message.method === "turn/started") {
     const turn = params.turn as { id?: string } | undefined;
@@ -224,11 +227,10 @@ function hear(
   }
   if (fromModel(message)) options.onAnswer?.();
   if (message.method === "item/agentMessage/delta")
-    writing = streamText(params.delta, writing, options.onText);
+    streamText(params, output, options.onText);
   if (message.method === "item/started") tell(options, params.item, "started");
   if (message.method === "turn/completed")
-    finish(turnResult(params.turn, writing, active.threadId));
-  return writing;
+    finish(turnResult(params.turn, output.text, active.threadId));
 }
 
 // A part of the model's reply, or something it does: not the words sent to
@@ -239,15 +241,17 @@ function fromModel(message: Wire): boolean {
   return message.method === "item/started" && item?.type !== "userMessage";
 }
 
+// One answer can be several messages: each starts a paragraph of its own.
 function streamText(
-  delta: unknown,
-  writing: string,
+  { delta, itemId }: Record<string, unknown>,
+  output: Answer,
   onText: RunOptions["onText"],
-): string {
-  if (typeof delta !== "string") return writing;
-  const next = writing + delta;
-  onText?.(next);
-  return next;
+): void {
+  if (typeof delta !== "string" || !delta) return;
+  const another = output.text && itemId !== output.message;
+  output.text += another ? `\n\n${delta}` : delta;
+  output.message = itemId;
+  onText?.(output.text);
 }
 
 function turnResult(
@@ -271,7 +275,7 @@ function timeLimit(
   server: CodexAppServer,
   active: ActiveCodex,
   options: RunOptions,
-  output: { text: string },
+  output: Answer,
   finish: (result: ClaudeResult) => void,
 ): NodeJS.Timeout {
   const timer = setTimeout(() => {

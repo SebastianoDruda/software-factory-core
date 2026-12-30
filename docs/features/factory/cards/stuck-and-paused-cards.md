@@ -60,7 +60,8 @@ that waits, also ends the wait every card shares. If the limit is still there,
 the card pauses again with a new time.
 
 Claude out of reach (the computer slept, the network dropped) first waits 30
-seconds, 2 minutes and 5 minutes within the same session, then pauses.
+seconds, 2 minutes and 5 minutes within the same session, then pauses. **Pause**,
+or **Stop** on what an agent is doing with the card, ends that wait at once.
 
 A card that another computer's factory holds can be
 [taken over](taking-over-a-card.md).
