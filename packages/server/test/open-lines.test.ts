@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { Refused } from "../src/refused.ts";
 import { onMain } from "./merge-stage.ts";
 import { callTool } from "./pretend-finish.ts";
+import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import {
   OPEN,
   PERSON,
@@ -131,4 +132,38 @@ test("a run that dies, and a line Mimic leaves out, keep what was there", async 
     stage.kept.get(2)?.comments.at(-1)?.body ?? "",
     /could not finish/,
   );
+});
+
+test("Stop ends the run at once while Claude cannot be reached", async () => {
+  let tries = 0;
+  let cut = false;
+  const stage = await staged(PAGE_LINES, async (options) => {
+    await callTool(options, "result", { line: 1, result: "works", saw: "Ok." });
+    return "";
+  });
+  // Mimic tells of a line, then Claude is out of reach.
+  const { claude } = stage.jobs.options;
+  assert.ok(claude);
+  const run = claude.run.bind(claude);
+  claude.run = async (options) => {
+    tries += 1;
+    await run(options);
+    cut = true;
+    return { ok: false, text: "", error: "fetch failed" };
+  };
+  await stage.press("", { number: 2 });
+  await started(() => cut);
+  await stage.press("/stop", { number: 2 });
+  // With the normal waits, the first of them 30 s.
+  const at = performance.now();
+  await over(stage.work);
+  assert.ok(performance.now() - at < 25_000, "the wait was waited out");
+
+  assert.equal(tries, 1);
+  assert.equal(stage.lineOf(OPEN)?.result, "works");
+  assert.equal(stage.work.openLines.of(2), null);
+  assert.equal(stage.kept.get(2)?.stage, "review");
+  const notes = stage.kept.get(2)?.comments.map((one) => one.body) ?? [];
+  assert.ok(!notes.some((body) => readNote(body) === "paused"));
+  assert.match(notes.at(-1) ?? "", /Stopped, as you asked/);
 });
