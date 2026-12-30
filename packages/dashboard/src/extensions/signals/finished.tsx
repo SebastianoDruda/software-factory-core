@@ -45,14 +45,19 @@ function DoneWhere({ one }: Readonly<{ one: SortDone }>) {
     one.did === "exploration"
       ? `/planning/${encodeURIComponent(id)}`
       : "/factory";
+  let where = t(`signals.sieve.doneAt.${one.did}`, { id });
+  if (one.held) where = t("words.done.held", { id });
+  else if (one.did === "card" && one.column)
+    where = t("signals.sieve.doneAt.cardIn", { id, column: one.column });
   return (
     <Link
       to={to}
-      className="whitespace-nowrap text-blue no-underline hover:underline"
+      className={cn(
+        "text-blue no-underline hover:underline",
+        !one.held && "whitespace-nowrap",
+      )}
     >
-      {one.did === "card" && one.column
-        ? t("signals.sieve.doneAt.cardIn", { id, column: one.column })
-        : t(`signals.sieve.doneAt.${one.did}`, { id })}
+      {where}
     </Link>
   );
 }

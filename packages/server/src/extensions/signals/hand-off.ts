@@ -205,7 +205,7 @@ export async function handOffGroups<Done>(
     done: (group: SortGroup, handed: HandedOff) => Done;
     failed: (group: SortGroup, why: string) => void;
   },
-): Promise<(Done & { held?: true })[]> {
+): Promise<Done[]> {
   const handed: [SortGroup, HandedOff][] = [];
   const failures: unknown[] = [];
   for (const group of groups)
@@ -218,10 +218,7 @@ export async function handOffGroups<Done>(
         error instanceof Error ? error.message : String(error),
       );
     }
-  const done = handed.map(([group, one]) => ({
-    ...finish.done(group, one),
-    ...(one.held && { held: one.held }),
-  }));
+  const done = handed.map(([group, one]) => finish.done(group, one));
   if (failures.length > 0) throw failures[0];
   return done;
 }

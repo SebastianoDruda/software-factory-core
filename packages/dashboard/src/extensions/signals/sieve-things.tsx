@@ -53,11 +53,13 @@ const splitPlanned = (groups: SortGroup[]) =>
     groups.filter((one) => !isPlanned(one)),
   ] as const;
 
-// One given to Bolt: taken back while that is still possible.
+// One given to Bolt: taken back while that is still possible, and its card
+// when that one is held.
 function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
   const card = cardOf(sorting.done, group);
   const at = card?.takeBack ? card.at : undefined;
   return {
+    held: card?.held ? card.id : null,
     takeBack: at ? onePress(at, () => arrange.takeBack(at)) : null,
   };
 }

@@ -8,16 +8,13 @@ import type { SortGroup, Sorting } from "./sorter-helpers.ts";
 const DONE_KEPT = 30;
 
 export type Done = Sorting["done"][number];
-// What became of one handed off; `held` when it waits for Kobble.
-export type Handed = Done & { held?: true };
 // The exploration a ticket explored is added to, before the one Sieve found.
 export type Into = { exploration: string };
 
 export function finish(
   store: KobbleStore,
   group: SortGroup,
-  did: Done["did"],
-  to: string | null,
+  { did, to, held }: { did: Done["did"]; to: string | null; held?: true },
   // It went by itself: where what it breaks was agreed ("" when nowhere).
   auto?: string,
 ): Done {
@@ -27,6 +24,7 @@ export function finish(
     did,
     id: to,
     title: group.title,
+    ...(held ? { held } : {}),
     ...(auto === undefined ? {} : { auto }),
     ...(did === "dismissed" || did === "card"
       ? { at: new Date().toISOString(), group }
