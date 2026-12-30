@@ -69,8 +69,9 @@ test(
       cwd: folder,
       // The first words are in: the person presses Stop.
       onChange: () => {
-        if (pressed || !talk.working) return;
-        setTimeout(() => (pressed ||= talk.stop()), 100);
+        if (pressed || !talk.writing) return;
+        pressed = true;
+        setImmediate(() => talk.stop());
       },
     });
     await talk.answer("Tell me", undefined, { readOnly: true });
