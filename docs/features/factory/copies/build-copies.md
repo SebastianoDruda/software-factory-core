@@ -32,6 +32,8 @@ The copy's commits not pushed and changes not committed, new files too, are
 saved as one commit. It is not on any branch. What git ignores, settings files
 and installed packages are never in it.
 
+Saving uses only git, so it also works while GitHub's hourly limit is used up.
+
 The next build of the card puts it back: the commits on the branch, the changes
 uncommitted. The saved work goes once the branch has everything.
 
