@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 
 import { type Mcp, MCP_TOOL_TIMEOUT_MS, type RunOptions } from "./claude.ts";
 import { commandThere } from "./claude-command.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
 import { hooksOf } from "./codex-hooks.ts";
 import { agentSession, type AgentSession } from "./session-mark.ts";
 import { runEnv } from "./temp-env.ts";
@@ -21,23 +22,6 @@ export type Wire = {
   error?: { message?: string };
 };
 
-// The program never ran, or reads nothing, without a word of its own: nothing
-// about its settings or sign-in is known.
-export class CodexOutOfReach extends Error {
-  // Not on this computer at all; none: it is there but does not run.
-  readonly missing: boolean;
-
-  constructor(
-    message: string,
-    options?: ErrorOptions & { missing?: boolean },
-  ) {
-    super(message, options);
-    this.missing = options?.missing ?? false;
-  }
-}
-
-export const CODEX_DOES_NOT_RUN = "Codex is there but does not run";
-
 // It ended while a conversation waited for it. The chat knows these words, and
 // what the program printed is in the log alone.
 export const CODEX_STOPPED = "Codex stopped in the middle of its answer";
@@ -45,26 +29,6 @@ export const CODEX_STOPPED = "Codex stopped in the middle of its answer";
 // Once it ended, how long what it wrote may still come in, when something it
 // started holds its output open.
 const AFTER_END_MS = 1_000;
-
-// It ended before it answered the first message: broken, or (strictly
-// started) not knowing a setting, which codex-check.ts tells apart.
-export class CodexDoesNotRun extends CodexOutOfReach {
-  // What it printed, or how it ended.
-  readonly said: string;
-
-  constructor(printed: string, exit: number | null) {
-    const how =
-      exit === null
-        ? "without saying anything"
-        : `with exit code ${String(exit)}`;
-    const said = printed || `Codex ended ${how}.`;
-    const ended = printed ? `It said: ${printed}` : `It ended ${how}.`;
-    super(
-      `${CODEX_DOES_NOT_RUN}: it ended right after starting. Run \`codex --version\` in a terminal to see why, and install Codex again if it fails there too. ${ended}`,
-    );
-    this.said = said;
-  }
-}
 
 type Pending = {
   resolve(value: Wire): void;

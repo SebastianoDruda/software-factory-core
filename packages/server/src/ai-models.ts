@@ -7,7 +7,6 @@ import {
   CodexOutOfReach,
   type Claude,
   type Codex,
-  type CodexModel,
 } from "@software-factory/core";
 
 const exec = promisify(execFile);
@@ -55,12 +54,14 @@ export async function aiModelCatalog(
         name: "Codex",
         signedIn: codexStatus.answer?.signedIn ?? null,
         ...(problem ? { problem } : {}),
-        models: (codexModels.answer ?? []).map(({ id, name, description, recommended }) => ({
-          id,
-          name,
-          description,
-          recommended,
-        })),
+        models: (codexModels.answer ?? []).map(
+          ({ id, name, description, recommended }) => ({
+            id,
+            name,
+            description,
+            recommended,
+          }),
+        ),
       },
     ],
   };

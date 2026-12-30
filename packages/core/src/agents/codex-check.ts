@@ -13,11 +13,8 @@ import { join } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
 import { logEvent, whereOf } from "../log/log.ts";
-import {
-  CodexAppServer,
-  CodexDoesNotRun,
-  CodexOutOfReach,
-} from "./codex-app-server.ts";
+import { CodexAppServer } from "./codex-app-server.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
 import { type CodexLimits, PROFILE } from "./codex-limits.ts";
 
 const known = new Set<string>();

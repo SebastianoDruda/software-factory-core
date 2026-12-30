@@ -3,11 +3,8 @@
 import type { Claude, RunOptions } from "./claude.ts";
 import { commandProblem } from "./claude-command.ts";
 import { logEvent } from "../log/log.ts";
-import {
-  CodexAppServer,
-  CodexDoesNotRun,
-  CodexOutOfReach,
-} from "./codex-app-server.ts";
+import { CodexAppServer } from "./codex-app-server.ts";
+import { CodexDoesNotRun, CodexOutOfReach } from "./codex-errors.ts";
 import { runCodex, type ActiveCodex } from "./codex-run.ts";
 
 export type CodexModel = {
