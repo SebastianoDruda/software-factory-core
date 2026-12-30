@@ -183,6 +183,8 @@
       "build": "Build",
       "explore": "Explore"
     },
+    "heldRow": "Waits in Backlog: only Kobble can fix it",
+    "heldOpen": "{{id}} waits in Backlog: only Kobble can fix it. You find it under Stuck on the <page>Factory page</page>.",
     "boltHas": "Bolt has it now. You find it on the <page>Factory page</page>.",
     "withBolt": "With Bolt"
   },

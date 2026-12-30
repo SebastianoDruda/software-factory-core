@@ -49,6 +49,7 @@ import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
 import { killedKobble, leftBehind } from "./log-process.ts";
 import {
+  browserRestarted,
   checksRun,
   gitFor,
   heldCard,
@@ -206,6 +207,7 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
       writeFileSync(join(options.tempFolder ?? "", "tmp.left"), "");
       return writes(options);
     }),
+  "browser.restarted": browserRestarted,
   "program.stopped": () =>
     assert.rejects(
       runWatched(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {

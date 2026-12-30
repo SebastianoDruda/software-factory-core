@@ -49,6 +49,7 @@ Every kind of event and its words are in
   project's), paused, picked up again, tried
   again, given up, cut off; held before it was built, being Kobble's to fix;
 - a program or download that hung and was stopped;
+- an agent's browser that was restarted: it stopped answering, or had ended;
 - an agent's session begun and ended, with its exit code, and the programs it
   left running that were stopped;
 - the temporary files a step left, which were removed, with their names;
