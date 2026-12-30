@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 
 import { createElement } from "react";
 import { MemoryRouter } from "react-router";
@@ -180,6 +180,33 @@ test("Sprocket's window keeps what is in the box", async () => {
     closes: allWays("Close"),
     pictures: true,
   });
+});
+
+test("a double press on Start over leaves Sprocket's window open", async () => {
+  server();
+  const SprocketWindow = await load(
+    "/src/features/support/sprocket-window.tsx",
+    "SprocketWindow",
+  );
+  await shown(SprocketWindow, () => ({ page: "factory" }));
+  click(/Ask anything/);
+  mock.timers.enable({ apis: ["Date"], now: Date.now() });
+  try {
+    const startOver = screen.getByRole("button", { name: "Start over" });
+    fireEvent.pointerDown(startOver);
+    fireEvent.click(startOver);
+    // The second press lands on the page, where the button was.
+    mock.timers.tick(200);
+    outside();
+    assert.ok(screen.getByRole("button", { name: "Close" }), "still open");
+    assert.equal(screen.queryByRole("button", { name: "Start over" }), null);
+    // A moment later, a press on the page closes it as before.
+    mock.timers.tick(400);
+    outside();
+    assert.equal(screen.queryByRole("button", { name: "Close" }), null);
+  } finally {
+    mock.timers.reset();
+  }
 });
 
 test("Doodle's box in Sprocket's window keeps what is in it", async () => {
