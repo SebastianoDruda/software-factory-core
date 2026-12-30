@@ -30,7 +30,7 @@ export function written(thing: Thing): Call {
         ? { ticket: thing.joins }
         : {
             title: thing.title,
-            text: `What should be true: ${thing.title}.`,
+            text: `What goes wrong: ${thing.title}.`,
             group: thing.topic ?? "Other",
             type,
             way: type === "bug" ? "easy" : "open",

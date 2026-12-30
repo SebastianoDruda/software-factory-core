@@ -10,8 +10,9 @@ Signals is a **backlog of tickets**. A ticket is a title and free text in
 markdown, with what people said below it, in a group. Sieve, the sorter
 kobold, turns what waits into tickets by itself, and Doodle plans the clear
 bugs and small wishes: [by itself](sieve-by-itself.md).
-A ticket says what should be true and why, never how to build it
-([decision 1376](../../decisions/1376-sieve-says-no-way-to-solve-it.md)).
+A ticket says what the problem is, close to what people reported: not what
+should be true instead, and never how to build it
+([decision 1495](../../decisions/1495-a-ticket-says-the-problem.md)).
 
 Sieve is an open agent: a goal and tools, no fixed steps
 ([why](../../built/agents-as-a-core-and-texts.md),

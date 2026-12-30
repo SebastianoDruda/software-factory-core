@@ -3,6 +3,7 @@
 // take back a card Bolt has not started.
 
 import { messageOf, post } from "@/api/client";
+import { readAgain } from "@/api/query";
 
 export type Arrange = ReturnType<typeof arrangeWith>;
 
@@ -13,9 +14,14 @@ export type PlaceAsk = {
 };
 
 export function arrangeWith(onSaid: (said: string) => void) {
+  // Done when the new list is on the page: until then the pressed button
+  // stays busy, and cannot send the same thing again.
   const send = (route: string, body: object) =>
     post(`/api/kobble/signals/${route}`, body).then(
-      () => true,
+      async () => {
+        await readAgain("signals");
+        return true;
+      },
       (error: unknown) => {
         onSaid(messageOf(error));
         return false;

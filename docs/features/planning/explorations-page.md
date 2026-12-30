@@ -9,7 +9,8 @@
 The page (`/planning`) begins with a box, **What do you want to plan?**: write,
 add pictures or talk, and send. Only then is the exploration made, and its own
 page opens with those words in the chat and Doodle answering
-(`POST /api/kobble/explorations/begin`, `beginning.ts`; sent twice, it is one).
+(`POST /api/kobble/explorations/begin`, `beginning.ts`; sent again unchanged, it
+is one idea; with other words or pictures, it is a new one).
 When sending fails, the words stay in the box with the reason under it.
 **New idea** on Home, and Sprocket asked for a new exploration without saying
 what about (`new_exploration`), open the page with the cursor in the box

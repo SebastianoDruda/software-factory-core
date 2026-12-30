@@ -273,11 +273,16 @@ test("a clash the agent asks about: its question and answers are on the card", a
     }),
   });
   await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+  const before = await mainTree(stage.folder);
+  const built = stage.prompts.length;
   stage.work.merges.add(2, true);
   await settled(stage.work);
 
   const card = stage.kept.get(2);
   const said = lastOf(card);
+  assert.equal(stage.prompts.length - built, 1, "asked, and not told again");
+  assert.equal(card?.stage, "review");
+  assert.equal(await mainTree(stage.folder), before);
   assert.equal(notesOf(card).at(-1), "blocked");
   assert.match(said, /Nothing was merged.*HELLO-2\.md/s);
   assert.match(said, /'Hi' \(main\) or 'Hello' \(this card\)/);

@@ -66,7 +66,6 @@ function agent(gates: Gates, stage: StageOptions) {
   const { claude } = writesHello();
   const prompts: string[] = [];
   const own = pretendClaude((options) => {
-    // Asked once more about what still clashes, it says the same again.
     if (isClash(options.prompt)) {
       if (cannotSettle !== false) {
         const said =
