@@ -11,6 +11,8 @@ export type Provider = {
   id: ProviderId;
   name: string;
   signedIn: boolean | null;
+  // Codex only: not on this computer, or there and not running.
+  problem?: "missing" | "broken";
   models: {
     id: string;
     name: string;
@@ -85,14 +87,30 @@ function AgentSettings({
           update={update}
         />
       )}
-      {selectedProvider?.models.length === 0 && provider === "codex" && (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <CircleAlert aria-hidden className="size-4" />
-          {t("settings.models.noCodexModels")}
-        </p>
+      {provider === "codex" && selectedProvider && (
+        <CodexNote item={selectedProvider} />
       )}
     </section>
   );
+}
+
+// Why there is no Codex model to pick, and what to do about it.
+function CodexNote({ item }: Readonly<{ item: Provider }>) {
+  const { t } = useTranslation();
+  if (!item.problem && item.models.length > 0) return null;
+  return (
+    <p className="flex items-center gap-2 text-xs text-muted-foreground">
+      <CircleAlert aria-hidden className="size-4 shrink-0" />
+      {codexNote(item, t)}
+    </p>
+  );
+}
+
+function codexNote(item: Provider, t: TFunction) {
+  if (item.problem === "broken") return t("settings.models.codexBroken");
+  if (item.problem === "missing") return t("settings.models.codexMissing");
+  if (item.signedIn === false) return t("settings.models.noCodexModels");
+  return t("settings.models.noCodexModelsTryAgain");
 }
 
 function ProviderTiles({
@@ -160,6 +178,8 @@ function signInStatus(
   item: Provider | undefined,
   t: TFunction,
 ) {
+  if (item?.problem === "broken") return t("settings.models.tileBroken");
+  if (item?.problem === "missing") return t("settings.models.tileMissing");
   if (item?.signedIn === true) return t("settings.models.signedIn");
   if (item?.signedIn === false)
     return t("settings.models.signIn", {

@@ -4,9 +4,9 @@ import { promisify } from "node:util";
 import {
   AGENTS,
   claudeCommand,
+  CodexOutOfReach,
   type Claude,
   type Codex,
-  type CodexModel,
 } from "@software-factory/core";
 
 const exec = promisify(execFile);
@@ -16,11 +16,11 @@ export async function aiModelCatalog(
 ) {
   const [claudeSignedIn, codexStatus, codexModels] = await Promise.all([
     claudeSignIn(),
-    codex?.status?.().catch(() => ({ signedIn: false, account: null })) ??
-      Promise.resolve({ signedIn: false, account: null }),
-    codex?.models?.().catch(() => [] as CodexModel[]) ??
-      Promise.resolve([] as CodexModel[]),
+    look(codex?.status?.()),
+    look(codex?.models?.()),
   ]);
+  // Why nothing can be asked of Codex; none: it answers, or nobody knows.
+  const problem = codexStatus.problem ?? codexModels.problem;
   return {
     agents: AGENTS,
     providers: [
@@ -52,16 +52,32 @@ export async function aiModelCatalog(
       {
         id: "codex" as const,
         name: "Codex",
-        signedIn: codexStatus.signedIn,
-        models: codexModels.map(({ id, name, description, recommended }) => ({
-          id,
-          name,
-          description,
-          recommended,
-        })),
+        signedIn: codexStatus.answer?.signedIn ?? null,
+        ...(problem ? { problem } : {}),
+        models: (codexModels.answer ?? []).map(
+          ({ id, name, description, recommended }) => ({
+            id,
+            name,
+            description,
+            recommended,
+          }),
+        ),
       },
     ],
   };
+}
+
+// What Codex answered; a failure is never taken for an answer.
+async function look<T>(
+  asked?: Promise<T>,
+): Promise<{ answer?: T; problem?: "missing" | "broken" }> {
+  try {
+    return { answer: await asked };
+  } catch (error) {
+    // The core has written the log's line (codex.ts).
+    if (!(error instanceof CodexOutOfReach)) return {};
+    return { problem: error.missing ? "missing" : "broken" };
+  }
 }
 
 async function claudeSignIn(): Promise<boolean | null> {

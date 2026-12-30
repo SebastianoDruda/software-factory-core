@@ -152,10 +152,8 @@ export {
   TOOL_FAILED,
 } from "./agents/activity.ts";
 export { Codex, type CodexModel, type CodexStatus } from "./agents/codex.ts";
-export {
-  CODEX_DOES_NOT_RUN,
-  CODEX_STOPPED,
-} from "./agents/codex-app-server.ts";
+export { CODEX_STOPPED } from "./agents/codex-app-server.ts";
+export { CODEX_DOES_NOT_RUN, CodexOutOfReach } from "./agents/codex-errors.ts";
 export { CODEX_UNKNOWN_SETTING } from "./agents/codex-check.ts";
 export * from "./agents/model-setting.ts";
 export {

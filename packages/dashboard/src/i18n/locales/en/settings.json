@@ -77,6 +77,11 @@
     "available": "Available for this account",
     "codexBuilderContainers": "On Linux with Codex, Bolt's commands cannot start rootless (Podman) containers. Test databases still work.",
     "noCodexModels": "No Codex models were returned. Sign in with Codex, then reopen Settings.",
+    "tileBroken": "On this computer, but does not run",
+    "tileMissing": "Not on this computer",
+    "codexBroken": "Codex does not run. Run codex --version in a terminal to see why. If it fails there too, install Codex again. Then reopen Settings.",
+    "codexMissing": "Install Codex and sign in, then reopen Settings.",
+    "noCodexModelsTryAgain": "No Codex models were returned. Reopen Settings to try again.",
     "providers": {
       "claude": "Claude Code",
       "codex": "Codex"
