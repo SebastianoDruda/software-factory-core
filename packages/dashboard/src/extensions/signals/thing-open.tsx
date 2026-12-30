@@ -6,6 +6,7 @@
 // on this computer, the words are not there: only how many there are.
 
 import { Check, Play, Square, Undo2, X } from "lucide-react";
+import type { MouseEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -35,7 +36,9 @@ export type Around = {
 };
 
 // A ticket Bolt has now: take back, while it is still possible.
-export type WithBolt = { takeBack: (() => unknown) | null };
+export type WithBolt = {
+  takeBack: ((event: MouseEvent) => unknown) | null;
+};
 
 export function ThingOpen({
   group,

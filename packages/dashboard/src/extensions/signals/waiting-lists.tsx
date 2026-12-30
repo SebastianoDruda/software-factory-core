@@ -9,6 +9,7 @@ import type { SortDone, SortingView } from "@/api/schemas/signals";
 import { Button } from "@/components/ui/button";
 
 import { BoltName } from "./bolt-name";
+import { onePress } from "./one-press";
 import { TypeIcon } from "./thing-type";
 import type { Arrange } from "./use-arrange";
 
@@ -84,7 +85,11 @@ function Went({ one, arrange }: Readonly<{ one: SortDone; arrange: Arrange }>) {
         </span>
       </span>
       {at && (
-        <Button size="sm" variant="ghost" onClick={() => arrange.takeBack(at)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onePress(at, () => arrange.takeBack(at))}
+        >
           {t("signals.sieve.takeBack")}
         </Button>
       )}
