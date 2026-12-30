@@ -229,6 +229,35 @@ test("Merge pressed while a Resolve gets stuck: the one question stands", async 
   assert.ok(!mergeSteps(stage.runs).includes("merge"));
 });
 
+// The question names the button the card has to carry the job on.
+for (const { asked, merges, cannotMerge, button } of [
+  { asked: "Resolve", merges: false, cannotMerge: true, button: "Resolve" },
+  { asked: "Resolve", merges: false, cannotMerge: false, button: "Merge" },
+]) {
+  const where = cannotMerge ? "cannot merge" : "merges";
+  test(`a ${asked} that asks, where Kobble ${where}: it says ${button}`, async () => {
+    const stage = await inReview({
+      cannotMerge,
+      cannotSettle: askMark({
+        about: "",
+        where: "",
+        question: "Which greeting stays?",
+        answers: [{ key: "A", answer: "Hi", means: "" }],
+        suggested: "A",
+      }),
+    });
+    await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+    stage.work.merges.add(2, merges);
+    await settled(stage.work);
+
+    const said = lastOf(stage.kept.get(2));
+    assert.deepEqual(said.match(/press \*\*\w+\*\* again/g), [
+      `press **${button}** again`,
+    ]);
+    assert.equal(readAsk(said)?.question, "Which greeting stays?");
+  });
+}
+
 test("a clash the agent asks about: its question and answers are on the card", async () => {
   const stage = await inReview({
     cannotSettle: askMark({
