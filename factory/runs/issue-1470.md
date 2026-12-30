@@ -19,10 +19,11 @@ After, at 390 px and on a computer:
 - [x] Doodle's plan in the window, at 390 px and 1280 px in three languages: both lines in full
 - [ ] The window while Kobble is being set up
     It uses the same top, but I did not open the setup.
-- [x] Lint, format, types and the small checks
+- [x] Lint over everything, and the near checks
+    The factory's run reported lint as failed without any message. The same lint passed here on the same code, with no code change for it. My guess is that ESLint was stopped, perhaps for lack of memory; I could not prove it. That the script says nothing then is now card #1514.
 
 ![German at 320 px](issue-1470-de-320.png)
 
-No new automatic test: this is about looks, checked in the browser. No document needed changing.
+No new automatic test: this is about looks, checked in the browser. The Sprocket page in the knowledge base called the button "New conversation"; it now says "Start over".
 
 Left alone, as planned: the closed bars at the bottom. Doodle's extra-wide window is far too narrow on a phone, seen in the code only; that is now card #1511.
