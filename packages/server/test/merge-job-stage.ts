@@ -120,6 +120,8 @@ export type StageOptions = {
   // What a red test run says.
   says?: string;
   cannotSettle?: boolean | string;
+  // The code host cannot merge, so the card has Resolve instead of Merge.
+  cannotMerge?: boolean;
   // Bolt changes nothing when the tests are red.
   fixesNothing?: boolean;
   // The product's own commands (product.json), and what each other than its
@@ -177,13 +179,16 @@ async function stageOf(options: StageOptions, from: Built | null) {
   const { claude, prompts } = agent(gates, options);
   const host = merging(folder);
   host.prs.made.push(...structuredClone(from?.made ?? []));
-  const codeHost = {
-    ...host.codeHost,
-    merge: async (number: number) => {
-      await gates.pass("merge");
-      return await host.codeHost.merge(number);
-    },
-  };
+  const { merge, ...others } = host.codeHost;
+  const codeHost = options.cannotMerge
+    ? others
+    : {
+        ...others,
+        merge: async (number: number) => {
+          await gates.pass("merge");
+          return await merge(number);
+        },
+      };
   let armed = false;
   let runs = 0;
   const trees: string[] = [];
