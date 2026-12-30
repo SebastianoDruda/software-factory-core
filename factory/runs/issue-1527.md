@@ -6,16 +6,37 @@ When lint, or any other check, is stopped from outside or cannot start, it still
 
 A card's own checks say "The check did not finish: …". Real findings look as before.
 
-**Seen before the fix:** I stopped the real linter while it worked. The quick check, `npm run lint` and `software-factory verify --near` all failed with no reason.
+I stopped the real linter while it worked, and also ran a card on the demo board whose check was stopped. It does what the card asks.
 
-- [x] The quick check, with the real linter stopped, ends with the sentence (its own code, run on this copy, not through a card on the board)
-- [x] `npm run lint` and `software-factory verify --near` say it too
+- [x] The quick check, with the real linter stopped, ends with the sentence
+
+  Tried with the signals SIGKILL and SIGTERM, through the code a card's checks run. With its own memory set very low it said "it crashed (SIGABRT)".
+
+- [x] On a card on the demo board, Bolt is told why the check failed
+
+  I added a temporary case to the demo (taken out again): a card in Review whose test stops its own test runner. I pressed Merge. Bolt, the real AI, was given only this as the failure:
+
+  > The check did not finish: it was stopped from outside (SIGKILL), possibly because memory ran out. It says nothing about the code.
+
+  It found the real cause, mended it, and the card merged (card #921 in the demo).
+
+- [~] The person reading the card sees the sentence too
+
+  The card's history said only "Red in the merge line", then "Mended". It does not print a check's output there, for any failed check. From the code, the output is shown when Bolt gives up; I did not make that happen.
+
+- [x] `npm run lint` and `software-factory verify --near` say it
+
+  Run with this copy's code.
+
 - [x] `npm run verify:all` says it for a stopped part
-      Tried with a temporary copy of the script that ran only the lint part.
-- [x] A linter that cannot be found says it could not be started (stand-in linter, in a test)
-- [x] Findings and the one-hour time limit add no second reason
-- [ ] The line on a card on the board
-      It needed a change pushed into the demo project, and pushing is refused here.
+
+  Tried with a temporary copy of the script that ran only the lint part.
+
+- [x] A linter that cannot be found says it could not be started
+
+- [x] Findings get no extra line
+
+  A real lint fault in a file showed as before. The one-hour time limit I did not wait for; its test was updated to expect one reason only.
 
 **What turned out differently from the plan**
 
@@ -24,6 +45,12 @@ A card's own checks say "The check did not finish: …". Real findings look as b
 - The text in the docs has a page of its own, "A check that did not finish".
 - `verify`'s two command runners moved into their own file, as the old one became too long.
 
-**Still not known:** what stopped lint in the two reports. This computer's system log shows programs ended for memory in Kobble's service, but I did not tie one to those reports.
+**Good to know**
 
-The whole lint says it once this is merged. A card's quick check says it once the factory runs on a release with this change. No company has to do anything.
+- **Until the next release:** only Kobble's own `npm run lint` and `npm run verify:all` say it once this is merged. A card's checks, and `software-factory verify` run through `npx`, say it once a release has this change. I saw the released version still fail without a word. No company has to do anything.
+- After a stopped lint, `verify --near` still ends with "No test ran: fix these first", although there is nothing to fix in the code.
+- **Still not known:** what stopped lint in the two reports.
+
+This card is a bug.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
