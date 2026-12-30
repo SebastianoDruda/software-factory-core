@@ -36,8 +36,10 @@ built, also when a pull request of it is merged already. The copy's packages
 follow main's lock file.
 
 Files that clash go to **Resolve conflicts**, where Bolt settles them, with one
-more go at what still clashes. What Bolt cannot settle, the card asks you. A
-second clash, because main moved meanwhile, gets a second round.
+more go at what still clashes. A question from Bolt stops there at once: the
+card asks you, and nothing is merged before you answer. So does a clash Bolt
+cannot settle. A second clash, because main moved meanwhile, gets a second
+round.
 
 Kobble settles some clashes itself: lessons pages keep both sides, and the
 [list of decisions](../everywhere/knowledge-base.md#decisions) and overview
