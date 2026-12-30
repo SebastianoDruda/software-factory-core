@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import type { QueryClient } from "@tanstack/react-query";
 import { createElement, type FunctionComponent } from "react";
 
 import { act, fireEvent, load, screen, shown, vite } from "./mounted.ts";
@@ -104,4 +105,35 @@ test("its line under Passed on and finished says why it waits", async () => {
     screen.getByRole("link").textContent,
     "#925 waits in Backlog: only Kobble can fix it",
   );
+});
+
+test("a held card that moves on the board has Signals read again", async () => {
+  const { useHeldMoves } = (await vite.ssrLoadModule(
+    "/src/extensions/signals/use-held-moves.ts",
+  )) as { useHeldMoves: (done: unknown[]) => void };
+  const { queryClient, STATE_KEY } = (await vite.ssrLoadModule(
+    "/src/api/query.ts",
+  )) as { queryClient: QueryClient; STATE_KEY: readonly string[] };
+  const board = (stage: string) => ({
+    work: { cards: [{ number: 925, stage }] },
+  });
+  queryClient.setQueryData(STATE_KEY, board("backlog"));
+  const signals = ["/api/kobble/signals"];
+  queryClient.setQueryData(signals, {});
+  const done = [went(true)];
+  await shown(
+    () => {
+      useHeldMoves(done);
+      return null;
+    },
+    () => ({}),
+  );
+  queryClient.setQueryData(signals, {});
+  assert.equal(queryClient.getQueryState(signals)?.isInvalidated, false);
+  await act(async () => {
+    queryClient.setQueryData(STATE_KEY, board("todo"));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+  assert.equal(queryClient.getQueryState(signals)?.isInvalidated, true);
+  queryClient.clear();
 });

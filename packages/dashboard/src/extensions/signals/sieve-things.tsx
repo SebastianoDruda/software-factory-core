@@ -19,6 +19,7 @@ import { onlyFrom, topicsOf } from "./thing-groups";
 import { PlannedSection, WithBoltList } from "./waiting-lists";
 import { TicketGroup } from "./ticket-group";
 import { type Arrange, arrangeWith } from "./use-arrange";
+import { useHeldMoves } from "./use-held-moves";
 import { cardOf, type Handed } from "./use-handed";
 
 type Props = Readonly<{
@@ -68,6 +69,7 @@ export function Things(props: Props) {
   const { sorting, byId, handed, source, asked, onShown, onSaid } = props;
   const t = useTranslation().t;
   const { all, gone } = useShown(sorting, handed);
+  useHeldMoves(sorting.done);
   const words = new Map([
     ...handed.flatMap((one) =>
       one.signals.map((signal) => [signal.id, signal] as const),

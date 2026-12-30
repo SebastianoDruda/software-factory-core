@@ -70,7 +70,13 @@ function DoneRow({
   const at = one.at;
   return (
     <li className="flex flex-wrap items-center gap-x-3 py-1.5">
-      <span className="min-w-0 flex-1 break-words">
+      <span
+        className={cn(
+          "min-w-0 flex-1 break-words",
+          // Why it waits is a long line: on a phone it goes under the title.
+          one.held && "basis-60",
+        )}
+      >
         {one.title}
         {one.auto !== undefined && (
           <span className="block text-[12.5px] text-muted-foreground">
