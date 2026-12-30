@@ -64,7 +64,8 @@ What people said never goes to the board: a ticket holds a summary without
 names, the count and the sources.
 
 **Goals, then plans.** Chosen: no plan at hand-off. Sieve says what should be
-true and why, never how to build it
+true and why (_no longer:_ a ticket says the problem,
+[1495](1495-a-ticket-says-the-problem.md)), never how to build it
 ([1376](1376-sieve-says-no-way-to-solve-it.md)); the try-out says only what was
 seen. Bolt plans when building (`implement`, its page for bugs); only an
 explored card keeps its agreed plan. A bug fix that covers up goes back once,
