@@ -3,7 +3,7 @@
 // back), and the signals Sieve put away, each with why and a way back.
 
 import { ChevronDown, Undo2 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -11,11 +11,15 @@ import type { SortDone, SortingView } from "@/api/schemas/signals";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { onePress } from "./one-press";
 import type { Arrange } from "./use-arrange";
 
 // A row's way back: quiet, and busy until the list no longer offers it.
 function RowButton(
-  props: Readonly<{ children: ReactNode; onClick: () => Promise<unknown> }>,
+  props: Readonly<{
+    children: ReactNode;
+    onClick: (event: MouseEvent) => unknown;
+  }>,
 ) {
   return (
     <Button
@@ -73,13 +77,13 @@ function DoneRow({
       </span>
       <DoneWhere one={one} />
       {one.takeBack && at && (
-        <RowButton onClick={() => arrange.takeBack(at)}>
+        <RowButton onClick={onePress(at, () => arrange.takeBack(at))}>
           <Undo2 aria-hidden />
           {t("signals.sieve.takeBack")}
         </RowButton>
       )}
       {one.back && at && (
-        <RowButton onClick={() => arrange.putBack(at)}>
+        <RowButton onClick={onePress(at, () => arrange.putBack(at))}>
           {t("signals.sieve.putBack")}
         </RowButton>
       )}
@@ -140,7 +144,9 @@ export function Finished({
               <span className="text-muted-foreground">
                 {t("signals.sieve.putAwayMark")}
               </span>
-              <RowButton onClick={() => arrange.move(one.id, null)}>
+              <RowButton
+                onClick={onePress(one.id, () => arrange.move(one.id, null))}
+              >
                 {t("signals.sieve.putBack")}
               </RowButton>
             </li>

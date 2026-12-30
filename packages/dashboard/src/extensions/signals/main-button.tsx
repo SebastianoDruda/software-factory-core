@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { SortGroup } from "@/api/schemas/signals";
 import { Button } from "@/components/ui/button";
 
+import { onePress } from "./one-press";
 import { KoboldFaceOf } from "./sieve-bits";
 import type { Doing } from "./use-thing-act";
 import { isDropped, wayOf } from "./way-out";
@@ -61,7 +62,7 @@ export function MainButton({
           ? "flex-none px-2 text-muted-foreground hover:text-foreground"
           : "flex-none"
       }
-      onClick={() => act(route)}
+      onClick={onePress(`main-${group.id}`, () => act(route))}
     >
       <KoboldFaceOf who={who} size={18} />
       <span className={quiet ? "max-sm:sr-only" : undefined}>
