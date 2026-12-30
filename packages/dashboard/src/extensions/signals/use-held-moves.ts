@@ -9,7 +9,8 @@ import { readAgain } from "@/api/query";
 import type { SortDone } from "@/api/schemas/signals";
 
 export function useHeldMoves(done: readonly SortDone[]): void {
-  const cards = useStateRead()?.work?.cards;
+  const state = useStateRead();
+  const cards = state?.mode === "factory" ? state.work?.cards : undefined;
   const where = done
     .filter((one) => one.held)
     .map((one) => {

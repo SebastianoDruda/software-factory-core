@@ -115,6 +115,7 @@ test("a held card that moves on the board has Signals read again", async () => {
     "/src/api/query.ts",
   )) as { queryClient: QueryClient; STATE_KEY: readonly string[] };
   const board = (stage: string) => ({
+    mode: "factory",
     work: { cards: [{ number: 925, stage }] },
   });
   queryClient.setQueryData(STATE_KEY, board("backlog"));
