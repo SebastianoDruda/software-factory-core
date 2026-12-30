@@ -34,3 +34,5 @@ One side effect: a deliberate press on the page within half a second of a press 
 The chat window's design page has the new rule.
 
 The one question to Sprocket used the real AI in the demo project.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
