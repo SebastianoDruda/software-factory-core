@@ -1,23 +1,22 @@
 # Fix now says that a held card waits in Backlog
 
-Press **Fix** on a signal that only Kobble can fix: the message now reads **"#926 waits in Backlog: only Kobble can fix it"**, not "is in the factory's To do". The other two messages ("… is in the factory's To do" and "Added to …") are unchanged.
+Press **Fix** on a signal that only Kobble can fix. The message now says that the card waits in Backlog and why, not that it "is in the factory's To do". The other messages are unchanged.
 
-The server knew the card was held but did not tell the page. It does now.
+![A real press in Italian: "#925 waits in Backlog: only Kobble can fix it"](issue-1478-it.png)
 
-![The new message on a computer](issue-1478-fix-en.png)
-
-![The new message on a phone](issue-1478-fix-phone.png)
+![The German message on a phone (the server's answer was stood in for this picture)](issue-1478-de-phone.png)
 
 - [x] A held card's Fix says Backlog and why
-  In the demo, with the real AI: pasted a problem only Kobble can fix, put it back after Sieve had put it away, and pressed Fix. It said "#926 waits in Backlog: only Kobble can fix it".
-  The two pictures were taken afterwards with a stood-in answer from the server, so the signal in them is another one.
+  In the demo, with the real AI, I added two Kobble problems. Sieve and Doodle made a planned ticket of each. Then I opened each signal at its own address and pressed Fix.
+  The second press answered that the card was held, and showed "#925 resta nel Backlog: può risolverla solo Kobble".
+  The first was a double press. The button locked while sending and one card went. Its message was gone or not yet there when I looked.
 - [x] The card is not in To do
-  The Factory page showed it under Stuck as "Kobble's to fix"; To do held only #48 and #49.
-- [x] A signal with a ticket and one without both answer "held"; an ordinary one does not
-  Server and page tests, which failed before the fix. Near checks pass.
-- [~] Italian and German
-  The words are the planned ones, the same as Sprocket's. Not looked at on screen.
+  On the Factory page both cards (#924, #925) stood under Stuck as Kobble's turn. To do held only #48 and #49.
+- [x] An ordinary card still says To do
+  A real Fix in German, at phone width: "#922 ist im Zu erledigen der Fabrik".
+- [x] The new message in Italian and German
+  Italian was a real press. German was seen with a stood-in answer from the server. Both fit on screen.
 
-My first try in the demo still showed the old message, because the server had not yet been restarted with the change. That made card #925 in the demo project.
+**Not in this fix:** on the Signals list, a ticket's **Let Bolt fix it** probably still says "Bolt has it now" for a held card. It has its own card, #1542 (read in the code, not tried).
 
-**Not in this fix:** on the Signals list, a ticket's **Let Bolt fix it** probably says "Bolt has it now" for a held card too. It has its own card, #1542 (read in the code, not tried).
+What I made in the demo project: signals S-0012 and S-0013 with cards #924 and #925, and one Fix on an older ticket (#922, now in To do). The language is back to "As the browser".
