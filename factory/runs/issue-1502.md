@@ -35,3 +35,5 @@ Trying out a bug was not run here. Its tests pass, along with the new one for wh
 A separate problem that Build noticed, Doodle planning while the sidebar says "All resting", is left to #1547.
 
 In the demo project I added two short made-up notes and stopped the second sort.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
