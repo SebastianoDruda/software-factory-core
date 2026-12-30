@@ -37,3 +37,5 @@ Before the fix (seen by Build, red sent first and blue added), the opened idea h
 - If an earlier send did arrive, its idea stays in the list beside the new one, as the plan said. My try left three such ideas for one wish.
 - The server is unchanged. The Planning page's document now says the rule.
 - Trying it used the real Claude: a few short Doodle turns in the demo project.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22%22%7D -->
