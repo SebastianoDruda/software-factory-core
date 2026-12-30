@@ -1,32 +1,51 @@
 # After Pause, the card shows Held by itself
 
-An open card now changes on its own once Bolt has stopped: Held, with **Resume** and **Back to To do** instead of Pause. No reload needed.
+An open card now changes on its own once Bolt has stopped. It shows **Held**, with **Resume** and **Back to To do** instead of Pause, and so does the card on the board. No reload is needed.
 
-![The open card and the board after Pause](issue-1526-after-pause.png)
+I tried it on the built page with real Claude, on a card I made in the demo.
 
-- [x] Pause from the Live tab, built page, computer width: Resume appeared in the open card 3 s after the press, and the card on the board showed Held.
-- [x] Resume in the open card: it went back to Building, with the Live tab and Pause.
-- [x] Pause again at phone width, then switched to the Card tab: Resume appeared after 2 s, and no Pause was left.
-  - ![Phone width, browser offline](issue-1526-after-pause-phone-offline.png)
-- [~] With no internet: tried by telling the page the browser is offline, not by cutting the computer's connection.
-  - The reads from Kobble's own server went through.
-- [x] A board reading that changes nothing about the card does not read it again (automated test), so no extra questions to GitHub.
-- [x] The tests for the open card (both tabs), the offline read and the late sign with Bolt on failed before the fix and pass now.
+Just after pressing Pause (it is still stopping):
 
-## The causes, checked
+![Right after Pause: still Building, the button turns](issue-1526-mimic-pausing.png)
 
-- **Open card:** confirmed. Nothing read it again when its sign changed.
-- **Board:** confirmed, but only with Bolt switched on. With Bolt off the page was already told correctly, so nothing was changed there. No slow tracker was needed to show it.
-- **Offline:** confirmed in a test. The same exception the language setting had is now the rule for every read, and the separate one is gone.
+A few seconds later, with nothing reloaded:
 
-## Also changed
+![The same card: Held, with Resume and Back to To do, and Held on the board](issue-1526-mimic-after.png)
 
-- The same fix covers a card that starts asking, gets stuck, waits for a limit or moves to Review while it is open.
-- A Pause button no longer keeps saying it is pausing after the card was resumed from another window.
-- Two pages say how this works now: the status sign's and the board reading's.
+- [x] The open card shows Held, Resume and Back to To do by itself
+
+  Pressed Pause twice in a hurry: nothing odd happened. Resume appeared after 8 s, and no Pause button was left.
+
+- [x] The card on the board shows Held by itself
+
+  It did, at the same time (see the picture above).
+
+- [x] It also works from the Card tab and at phone width
+
+  I pressed Pause and switched straight to the Card tab. Resume appeared after 5 s.
+
+  ![Phone width, after Pause](issue-1526-mimic-phone.png)
+
+- [x] An open card follows what is done in another window
+
+  Resume, Pause and Back to To do pressed in a second tab showed in the first one without a reload.
+
+- [x] It also works with Bolt switched off
+
+  I switched Bolt off while it was building, then paused. The open card showed Held after about 13 s, once the step under way had ended.
+
+- [~] With no internet, the open card and the board still change
+  <!-- software-factory:person -->
+
+  I told the page that the browser is offline, and Pause worked as above. I did not cut this computer's real connection.
+
+  To try it: open a building card in the demo, turn the computer's internet off and press Pause.
+
+- [x] A board reading that changes nothing about the card does not ask GitHub again
+
+  Checked by an automated test, not by hand. The tests for this card pass.
 
 ## For the reviewer
 
 - A company has nothing to do.
-- In the demo I moved card #49 to Backlog, let Bolt start #48 twice (real Claude, paused each time) and left it Held. Bolt is switched off again.
-- Lint, format, types and the small checks pass. I ran the test files near the change, not the whole suite.
+- In the demo I made cards #921 (now in Review) and #922 (now in Backlog). I moved #49 to Backlog and let Bolt start #48, which now asks a question. Bolt is switched off again.
