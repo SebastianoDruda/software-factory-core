@@ -40,3 +40,5 @@ I tried the built page. For German and Italian I answered the page's language se
     It uses the same top without "Start over", which I saw reading correctly on a phone in the normal window. I did not open the setup itself.
 
 Left alone, as planned: the closed bars at the bottom. Doodle's extra-wide window on a phone is card #1511. A lint run that failed without saying why during Build is card #1514.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2F%22%2C%22setUp%22%3A%22%22%7D -->
