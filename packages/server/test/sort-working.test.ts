@@ -74,6 +74,7 @@ const shown = (sorter: Sorter, store: KobbleStore) =>
       tests: [],
       column: () => null,
       started: () => false,
+      stillHeld: () => false,
       sorting: sorter.view(),
       interviews: [],
     },

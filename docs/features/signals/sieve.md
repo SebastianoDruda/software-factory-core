@@ -106,6 +106,10 @@ A ticket is an issue on the team's board: see
   back saying when it was dismissed.
 - A ticket given to Bolt stays where it was while the page is open, saying
   Bolt has it, with **Take back** until Bolt starts on the card.
+- When only Kobble can fix it, the row says that its card
+  [waits in Backlog](../factory/cards/ready-cards.md) instead, until the card
+  leaves Backlog. A bug like that which went by itself is not under **With
+  Bolt**; **Passed on and finished** says why it waits.
 
 A ticket is not edited on the page; one edited before keeps its words, and
 Sieve still does not rewrite it

@@ -25,7 +25,8 @@ id) lead to the new ones.
 A working kobold is in full colour with a small still green dot at the top right
 of its face, in the row and on its page's row; a resting one is a little faded,
 without a dot. Neither the face nor the dot moves; only a short fade shows a
-kobold starting or stopping.
+kobold starting or stopping. Doodle counts as at work while it explores an
+idea and while it plans a ticket on Signals.
 While setting up, the steps are the sidebar's rows ([setup](setup.md)).
 
 ## Where it lives
