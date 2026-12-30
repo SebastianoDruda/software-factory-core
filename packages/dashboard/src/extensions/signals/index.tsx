@@ -28,9 +28,9 @@ function Count() {
 
 // Doodle: at work while it plans a ticket. It reports nothing it did last,
 // so that stays its last exploration.
-function usePlannerReport(planning: string | null | undefined) {
+function usePlannerReport(data: ReturnType<typeof useSignals>["data"]) {
   const t = useTranslation().t;
-  const { now, job } = plannerNow(planning ?? null, t);
+  const { now, job } = plannerNow(data?.sorting.auto.planning ?? null, t);
   useReport("explorer", now ? { now, job, last: null } : null);
 }
 
@@ -48,7 +48,7 @@ function Watch() {
   );
   const last = sorterLast(data?.counts.waiting ?? 0, t);
   useReport("sorter", now || last ? { now, last, job } : null);
-  usePlannerReport(sorting?.auto.planning);
+  usePlannerReport(data);
   return null;
 }
 
