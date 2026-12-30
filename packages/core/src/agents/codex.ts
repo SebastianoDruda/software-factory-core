@@ -35,11 +35,11 @@ export class Codex implements Claude {
 
   async status(): Promise<CodexStatus> {
     const response = await this.query("account/read", { refreshToken: false });
-    const account = response.result?.account as { email?: string } | undefined;
+    // No account is nobody signed in. Not every account has an email.
+    const account = response.result?.account as
+      { email?: string } | null | undefined;
     return {
-      signedIn:
-        response.result?.authMode !== null &&
-        response.result?.authMode !== undefined,
+      signedIn: Boolean(account),
       account: typeof account?.email === "string" ? account.email : null,
     };
   }
