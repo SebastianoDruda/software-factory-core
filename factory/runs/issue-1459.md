@@ -20,3 +20,5 @@ You read these sentences in the card's comments, for example on GitHub. Kobble's
 That the old wording really showed up in the running product was seen by Build before the fix; I did not repeat it.
 
 The real server, board and Claude were used, in the demo project (three short Claude runs). I made cards #921 and #922 there, moved #48 and #49 to Backlog, and switched Bolt off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
