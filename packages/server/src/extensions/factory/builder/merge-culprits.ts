@@ -5,6 +5,7 @@
 // found, they are at fault only together, or nothing smaller than everything
 // can be run: null, and the group goes on as before (merge-halves.ts).
 
+import { keepOutputs } from "./check-report.ts";
 import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { checksOfParts, type Red, whatFailed } from "./failed-only.ts";
@@ -72,6 +73,11 @@ async function alone(
     records.end(card.number, "passed", "What failed together passes alone.");
     return null;
   }
+  // Bolt mends the card in its own copy: the report's files are there too.
+  keepOutputs(
+    (await options.copies.build(card.number)).path,
+    ran.results ?? [],
+  );
   const own = await whatFailed(
     { copy, available, runIn: (at, checks) => runChecks(at, checks, shell) },
     ran.results ?? [],

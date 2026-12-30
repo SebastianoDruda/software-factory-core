@@ -73,6 +73,8 @@ export type CheckResult = Check & {
   // How long it took, and what it cost the computer (program-costs.ts).
   ms?: number;
   cost?: Cost;
+  // The copy's file with a failed check's full output (check-report.ts).
+  file?: string;
 };
 export type CheckOutcome = {
   passed: boolean;

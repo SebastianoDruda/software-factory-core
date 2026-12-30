@@ -1,12 +1,43 @@
 // What failed checks said, in words for the builder and the card: the lines
-// that name what failed, then each check's last lines.
+// that name what failed, then each check's last lines. What does not fit is
+// counted, and kept whole in a file of the copy the builder works in.
 
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { FACTORY_FOLDER } from "@software-factory/core";
+
+import { passedOver } from "../../../log/passed-over.ts";
 import type { CheckResult } from "./checks.ts";
 
 const TAIL = 30;
 const FAILED_LINES = 40;
+// Where a copy keeps them, from its top: the scratch folder, which the copy's
+// clean-up leaves.
+const KEPT = `${FACTORY_FOLDER}/scratch/check-output`;
 // A line that tells what failed, in the usual test and check tools' words.
 export const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/i;
+
+// Each failed check's full output, in a file of its own in this copy, replaced
+// at each round; the result then names it, from the copy's top, so the name
+// holds in every copy the files are written to.
+export function keepOutputs(copy: string, results: CheckResult[]): void {
+  for (const result of results) {
+    if (result.ok) continue;
+    const name = result.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase();
+    const file = `${KEPT}/${name}.txt`;
+    try {
+      mkdirSync(join(copy, KEPT), { recursive: true });
+      // Never committed, also where the project does not ignore scratch.
+      writeFileSync(join(copy, KEPT, ".gitignore"), "*\n");
+      writeFileSync(join(copy, file), result.output);
+      result.file = file;
+    } catch (error) {
+      delete result.file;
+      passedOver("A failed check's full output could not be kept")(error);
+    }
+  }
+}
 
 export function reportOf(failed: CheckResult[]): string {
   return failed
@@ -16,21 +47,26 @@ export function reportOf(failed: CheckResult[]): string {
           ? ` (${String(Math.round(r.ms / 1000))} s)`
           : "";
       const why = r.because ? `Checked too, as ${r.because}.\n\n` : "";
-      return `### ${r.name}: \`${r.command}\` failed${took}\n\n${why}\`\`\`\n${shownOutput(r.output)}\n\`\`\``;
+      return `### ${r.name}: \`${r.command}\` failed${took}\n\n${why}\`\`\`\n${shownOutput(r.output, r.file)}\n\`\`\``;
     })
     .join("\n\n");
 }
 
 // What a failed check said: the lines that name what failed, then its last
-// lines (a test tool's summary), without saying a line twice.
-export function shownOutput(output: string): string {
+// lines (a test tool's summary), without saying a line twice. What was left
+// out is said, with the file that holds all of it, where one does.
+export function shownOutput(output: string, file?: string): string {
   const lines = output.trimEnd().split("\n");
   const tail = lines.slice(-TAIL);
   const failing = lines
     .slice(0, -TAIL)
     .filter((line) => FAILING.test(line))
     .slice(0, FAILED_LINES);
-  return [...failing, ...(failing.length > 0 ? ["…"] : []), ...tail].join("\n");
+  const left = lines.length - failing.length - tail.length;
+  if (left === 0) return [...failing, ...tail].join("\n");
+  const many = left === 1 ? "1 more line" : `${String(left)} more lines`;
+  const where = file ? `; the full output is in ${file}` : "";
+  return [...failing, `… ${many} left out${where}`, ...tail].join("\n");
 }
 
 // What fails, said on the card when the builder gives up.

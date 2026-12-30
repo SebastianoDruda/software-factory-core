@@ -40,3 +40,6 @@
 - [Run the checks: what is still open on a card, tried here](run-the-checks.md):
   how does a card in Review get its open lines tried, on which computer, and
   what can a person say of a line themselves?
+- [Checks of several cards at once](checks-side-by-side.md): how do the checks
+  of different cards run side by side without meeting each other's test servers
+  and data?

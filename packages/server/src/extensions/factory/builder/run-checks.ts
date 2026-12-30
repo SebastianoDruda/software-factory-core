@@ -4,7 +4,7 @@
 
 import { holdCheck, runParts } from "@software-factory/core";
 
-import { reportOf } from "./check-report.ts";
+import { keepOutputs, reportOf } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
 import { commandNotFound, installIfStale } from "./install.ts";
 import { realShell } from "../../../checks/shell.ts";
@@ -32,6 +32,7 @@ export async function runChecks(
     ended();
   }
   const failed = results.filter((r) => !r.ok);
+  keepOutputs(copy, failed);
   return {
     passed: failed.length === 0,
     report: reportOf(failed),

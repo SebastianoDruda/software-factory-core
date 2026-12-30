@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
@@ -14,6 +14,7 @@ import {
   type StageOptions,
 } from "./merge-job-stage.ts";
 import { mainMoves } from "./merge-stage.ts";
+import { isRedTests } from "./step-prompts.ts";
 
 // A red card is found earlier, mended at once and never holds up the others:
 // it is mended beside the merge line, the card at fault in a red group is
@@ -88,6 +89,35 @@ test("a red group: the card at fault is found with only what failed, the other m
     .filter((one) => one.card === 4)
     .flatMap((one) => one.steps.map((step) => step.note ?? ""));
   assert.ok(notes.some((note) => note.startsWith("Dead code: HELLO-4.md")));
+});
+
+test("a red group's long output: Bolt is told where the card's copy keeps all of it", async () => {
+  const output = [
+    "✖ app/HELLO-4.md",
+    ...Array.from({ length: 60 }, (_, n) => `line ${String(n)}`),
+  ].join("\n");
+  const stage = await inReview({
+    cards: [2, 3, 4],
+    places: 3,
+    ...DEAD,
+    fails: (cwd, command) =>
+      command === "dead-code" && red(4)(cwd) ? output : null,
+  });
+  await mainMoves(stage.folder);
+  const tests = stage.gates.close("tests");
+  stage.work.merges.add(2, true);
+  await tests;
+  stage.work.merges.add(3, true);
+  stage.work.merges.add(4, true);
+  stage.gates.open("tests");
+  await settled(stage.work);
+
+  const told = stage.prompts.find(isRedTests) ?? "";
+  const file = /the full output is in (\S+\.txt)/.exec(told)?.[1] ?? "none";
+  // The group was tested in the last card's copy; put card 4 elsewhere in
+  // the line and its own copy still has the file.
+  const copy = join(stage.folder, "copies", "card-4");
+  assert.equal(readFileSync(join(copy, file), "utf8"), output);
 });
 
 test("Bolt finds nothing to change: the card stops, its code not tested again", async () => {

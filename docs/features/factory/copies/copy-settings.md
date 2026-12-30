@@ -37,7 +37,7 @@ list of allowed screens names the copy's screen. You declare nothing for this.
 
 A setting that is in no settings file can name another product in `product.json`:
 `copyEnv` for the running product,
-[`checkEnv`](../checks/factory-checks.md) for its tests. Both take
+[`checkEnv`](../checks/checks-side-by-side.md) for its tests. Both take
 `{port:<id>}`, `{address:<id>}` and `{port:<id>:<SETTING>}` (one of its
 `extraPorts`), filled in with the ports the copy starts that product on.
 
