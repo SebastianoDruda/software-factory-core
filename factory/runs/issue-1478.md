@@ -20,3 +20,5 @@ Press **Fix** on a signal that only Kobble can fix. The message now says that th
 **Not in this fix:** on the Signals list, a ticket's **Let Bolt fix it** probably still says "Bolt has it now" for a held card. It has its own card, #1542 (read in the code, not tried).
 
 What I made in the demo project: signals S-0012 and S-0013 with cards #924 and #925, and one Fix on an older ticket (#922, now in To do). The language is back to "As the browser".
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsignals%22%2C%22setUp%22%3A%22%22%7D -->
