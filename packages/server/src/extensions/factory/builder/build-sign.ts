@@ -165,11 +165,27 @@ export class BuildSigns {
   // lanes off) keeps what its last reading in In progress said.
   private readonly seen = new Map<number, BoardCard>();
 
-  note(board: BoardCard[]): void {
+  // Whether a card's sign state is another than with the reading before: the
+  // page was shown that one, so it is told again.
+  note(
+    board: BoardCard[],
+    { builder }: { builder?: string } = {},
+    now = new Date(),
+  ): boolean {
+    const tools = builder === undefined ? { now } : { me: builder, now };
+    const states = () =>
+      this.building
+        .map(
+          (card) =>
+            `${String(card.number)} ${String(signOf(card, tools)?.state)}`,
+        )
+        .join();
+    const before = states();
     this.building = board.filter((card) => card.stage === "doing");
     for (const card of board)
       if (card.stage === "todo" || card.stage === "doing")
         this.seen.set(card.number, card);
+    return states() !== before;
   }
 
   private startedOn(number: number, me: string | undefined): StartedOn | null {

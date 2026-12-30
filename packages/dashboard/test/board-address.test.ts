@@ -1,10 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { settled } from "../../server/test/builder-stage.ts";
+import {
+  type Kept,
+  pretendClaude,
+  project,
+  settled,
+  setUp,
+} from "../../server/test/builder-stage.ts";
 import { inReview } from "../../server/test/merge-job-stage.ts";
 import { mainMoves } from "../../server/test/merge-stage.ts";
-import { askMark } from "../../server/src/extensions/factory/builder/protocol.ts";
+import { withBuilder } from "../../server/src/extensions/factory/builder/claim.ts";
+import {
+  askMark,
+  markComment,
+} from "../../server/src/extensions/factory/builder/protocol.ts";
 import { workViewSchema } from "../src/api/schemas/work.ts";
 import { boardAddress } from "../src/extensions/factory/board-address.ts";
 
@@ -98,6 +108,69 @@ for (const bolt of ["off", "on"] as const) {
     assert.ok(asked >= 0, "the page was told of the question");
     assert.ok(
       !pages.slice(0, asked).some((p) => p.address === pages[asked]?.address),
+      "under an address it had not read yet",
+    );
+  });
+}
+
+// A board reading is told before the cards' threads are read: the signs they
+// give come a moment later, and the page must hear of those too.
+for (const bolt of ["off", "on"] as const) {
+  test(`a card's new sign reaches the page, with Bolt ${bolt}`, async () => {
+    const at = new Date().toISOString();
+    const said = (body: string) => ({
+      author: "ada",
+      body,
+      at,
+      where: "card" as const,
+    });
+    const card: Kept = {
+      title: "A greeting",
+      stage: "doing",
+      body: "Say hello.",
+      // Another factory's card: no job starts here.
+      comments: [said(markComment(withBuilder("Started.", "B"), "started"))],
+    };
+    const pages: { address: string; sign: string | null }[] = [];
+    const { copy } = await project();
+    let work: ReturnType<typeof setUp>["work"] | null = null;
+    const { claude } = pretendClaude(() => "STATUS: done");
+    work = setUp(
+      new Map([[2, card]]),
+      claude,
+      copy,
+      [],
+      1,
+      {},
+      {
+        builder: "A",
+        now: () => new Date(),
+        onChange: () => {
+          if (!work) return;
+          const sent = workViewSchema.parse(
+            JSON.parse(JSON.stringify(work.view())) as unknown,
+          );
+          pages.push({
+            address: boardAddress(sent),
+            sign:
+              sent.cards.find((one) => one.number === 2)?.sign?.state ?? null,
+          });
+        },
+      },
+    ).work;
+    if (bolt === "on") work.switch("build", true, "by the test");
+    await settled(work);
+    await work.refresh();
+    assert.equal(pages.at(-1)?.sign, "building");
+
+    card.comments.push(said(markComment("Paused by you.", "held")));
+    pages.length = 0;
+    await work.refresh();
+
+    const held = pages.findIndex((page) => page.sign === "held");
+    assert.ok(held >= 0, `told of Held: ${JSON.stringify(pages)}`);
+    assert.ok(
+      !pages.slice(0, held).some((p) => p.address === pages[held]?.address),
       "under an address it had not read yet",
     );
   });

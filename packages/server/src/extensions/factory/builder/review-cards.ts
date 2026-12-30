@@ -145,13 +145,14 @@ export class ReviewWords {
   }
 }
 
-// The board was shown before its questions were worked out: when the cards
-// that ask changed, the page is told once more.
+// The board was shown before its questions and signs were worked out: when
+// the cards that ask changed, or a sign did, the page is told once more.
 export function tellIfNew(
   before: Asking[],
   asking: Asking[],
   page: { onChange: () => void },
+  signed: boolean,
 ): void {
   const who = (list: Asking[]) => list.map((one) => one.number).join();
-  if (who(before) !== who(asking)) page.onChange();
+  if (signed || who(before) !== who(asking)) page.onChange();
 }

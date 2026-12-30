@@ -8,7 +8,7 @@
 // backdrop closes it.
 
 import { ArrowUpRight, X } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -47,6 +47,7 @@ export function CardPanel({
 }>) {
   const t = useTranslation().t;
   const { panel, problem, pick, onSent } = usePanel(number);
+  useReadAgainOn(number, toldOf(known), onSent);
   useCloseOnEscape(onClose);
   const stepName = useStepNamer();
   const chip = known.card
@@ -172,6 +173,38 @@ function usePanel(number: number) {
     },
     onSent: () => queryClient.invalidateQueries({ queryKey: [path] }),
   };
+}
+
+// What the board says of the card that its own reading shows too: the column,
+// whether an agent works on it, its sign and Mimic's run on its open lines;
+// null before the board is read.
+function toldOf({ card, place, working }: Known): string | null {
+  if (!card) return null;
+  const { sign, openRun } = card;
+  return JSON.stringify([
+    place,
+    working,
+    sign && [sign.state, sign.session, sign.until],
+    openRun && [openRun.phase, openRun.computer],
+  ]);
+}
+
+// The opened card is read again once the board tells something new of it, not
+// with every board reading: each reading of a card asks the tracker.
+function useReadAgainOn(
+  number: number,
+  told: string | null,
+  read: () => unknown,
+) {
+  const last = useRef({ number, told });
+  useEffect(() => {
+    const before = last.current;
+    const same = before.number === number;
+    if (same && (told === null || before.told === told)) return;
+    last.current = { number, told };
+    // A card just opened, or first seen on the board, is being read already.
+    if (same && before.told !== null) void read();
+  }, [number, told, read]);
 }
 
 function useCloseOnEscape(onClose: () => void) {
