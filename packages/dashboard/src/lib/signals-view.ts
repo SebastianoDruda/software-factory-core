@@ -199,14 +199,16 @@ export type Act = "fix" | "explore" | "dismiss";
 
 // What a button did, in words.
 // What Fix did: the card the signal (or group) went to. An open card it was
-// only added to is not said to be in To do.
+// only added to, and one held in Backlog, are not said to be in To do.
 export function fixedWords(answer: unknown, id: string, m: Words = W): string {
-  const { signal, added } = answer as {
+  const { signal, held, added } = answer as {
     signal?: { to: string | null };
+    held?: boolean;
     added?: boolean;
   };
-  const key = added ? "words.done.added" : "words.done.fixed";
-  return m(key, { id: signal?.to ?? id });
+  const values = { id: signal?.to ?? id };
+  if (held) return m("words.done.held", values);
+  return m(added ? "words.done.added" : "words.done.fixed", values);
 }
 
 export function doneWords(
