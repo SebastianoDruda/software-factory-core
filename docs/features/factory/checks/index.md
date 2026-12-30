@@ -40,3 +40,5 @@
 - [Run the checks: what is still open on a card, tried here](run-the-checks.md):
   how does a card in Review get its open lines tried, on which computer, and
   what can a person say of a line themselves?
+- [A check that did not finish](unfinished-check.md): what does a red check say
+  when it found nothing, because it was stopped or could not start?
