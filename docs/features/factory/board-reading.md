@@ -18,6 +18,10 @@ on a computer share one account's hourly limits.
 | Little is left of the hourly limit                    | timed reads every thirty minutes |
 | GitHub refuses for now                                | when the limit opens again       |
 
+- A reading shows the cards first and works out their signs a moment later.
+  When a sign changed, the page is told once more.
+- **Offline:** the page reads from Kobble on its own computer also when the
+  browser says it is offline.
 - **Live events** come to this computer with no public address. Events a few
   seconds apart make one reading. When they stop, the board is read every five
   minutes again.
