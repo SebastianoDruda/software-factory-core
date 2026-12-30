@@ -89,6 +89,8 @@ export type TurnOptions = {
   env?: Record<string, string>;
   // How long to wait before each new try when Claude cannot be reached.
   unreachableWaitsMs?: number[];
+  // Set by the owner's Stop or Pause: ends the wait for Claude.
+  stopped?: AbortSignal;
   // Keeps the waits for Claude in the card's run; none: not kept.
   during?: During;
   // Claude answered: the run's own sign, set here to end such a wait.
@@ -204,7 +206,10 @@ function waitingKept(
     begun,
     onActivity,
     options.unreachableWaitsMs,
-    whereOf(options.copy.path),
+    {
+      ...whereOf(options.copy.path),
+      ...(options.stopped ? { stop: options.stopped } : {}),
+    },
   );
   return async (text: string, again: boolean) => {
     try {

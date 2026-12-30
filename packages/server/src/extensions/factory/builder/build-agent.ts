@@ -76,9 +76,10 @@ export async function buildAgent(
   const id = turn.conversation.id;
   const stop = (why: string) => options.claude.interrupt?.(id, why);
   try {
-    return await holds.turn(card.number, stop, () =>
+    return await holds.turn(card.number, stop, (stopped) =>
       builderTurn({
         claude: options.claude,
+        stopped,
         copy,
         card,
         prompt: withGuides(
