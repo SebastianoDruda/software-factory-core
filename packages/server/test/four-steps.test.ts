@@ -115,7 +115,7 @@ test("Try it writes no page: the card does not count as tried or merge on Build'
   assert.equal(card?.stage, "doing");
   assert.ok(order.length > 0 && order.every((one) => one === "try"));
   assert.match(
-    card?.comments.at(-1)?.body ?? "",
+    card.comments.at(-1)?.body ?? "",
     /Mimic ended without writing what it tried/,
   );
 });
