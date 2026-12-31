@@ -35,7 +35,9 @@ import {
   readEvent,
   replySoFar,
   resultOf,
+  toolSoFar,
 } from "./events.ts";
+import type { Turn } from "./warm-turn.ts";
 
 export {
   agentEnv,
@@ -50,27 +52,6 @@ const TIME_LIMIT_MS = 15 * 60_000;
 // After an answer, how long a turn told something in the middle waits for
 // Claude Code to start answering it (it does at once, with a new "init").
 export const FOLLOW_MS = 2_000;
-
-type Turn = {
-  options: RunOptions;
-  writing: string;
-  resolve(result: ClaudeResult): void;
-  timer: NodeJS.Timeout;
-  // Told something since Claude Code last started answering: an answer
-  // with only words cannot take it in, so Claude Code answers it after, in
-  // a turn of its own, and both answers make this turn's.
-  told: boolean;
-  answered: string[];
-  // How many answers of `answered` the words shown stopped at (what was
-  // told was taken in after them), and how many messages told are not
-  // taken in yet.
-  shown: number;
-  pending: number;
-  tookIn: boolean;
-  follow: NodeJS.Timeout | null;
-  // Thinking now, before or between its words (said once each time).
-  thinking: boolean;
-};
 
 type Open = {
   child: Child;
@@ -236,6 +217,7 @@ export class WarmClaude {
       open.turn = {
         options,
         writing: "",
+        tool: null,
         resolve,
         timer,
         told: false,
@@ -294,6 +276,9 @@ export class WarmClaude {
     // over), so the words before and after are shown apart.
     if (event.event?.type === "message_start") this.tookIn(turn);
     turn.writing = replySoFar(event, turn.writing);
+    const tool = toolSoFar(event, turn.tool);
+    if (tool !== turn.tool) turn.options.onTool?.(tool);
+    turn.tool = tool;
     // The answers so far stay shown while the next one is written.
     if (addsText(event)) {
       turn.thinking = false;
