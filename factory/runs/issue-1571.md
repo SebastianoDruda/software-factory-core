@@ -35,3 +35,12 @@ History on the built page. It reads a run saved by a real merge against a preten
 
 - Whether GitHub was what took the four minutes is not proven.
 - After a group is merged, writing each card's note is outside the merge step. If it is slow, History shows it as time after the last step.
+
+<!-- software-factory:untried dashboard,server -->
+## Changed, but not tried running
+
+The card changes these, and they were never started while it was tried:
+
+- Kobble's page
+- Kobble's server
+<!-- /software-factory:untried -->
