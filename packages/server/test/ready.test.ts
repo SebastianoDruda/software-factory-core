@@ -3,11 +3,13 @@ import { test } from "node:test";
 
 import { sortGroupSchema } from "../../core/src/kobble/sort-schemas.ts";
 import type { Cards } from "../src/cards/cards.ts";
+import { arrangeRoutes } from "../src/extensions/signals/arrange-routes.ts";
 import {
   isReady,
   takeBack,
   withReadiness,
 } from "../src/extensions/signals/ready.ts";
+import type { Sorter } from "../src/extensions/signals/sorter.ts";
 import { sortingOf } from "../src/extensions/signals/wiring.ts";
 import type { Host } from "../src/plugs/extension.ts";
 import type { TryCopy, WorkPlug } from "../src/plugs/work.ts";
@@ -133,6 +135,10 @@ function board(stage: string) {
       did.push(`remove ${String(number)} ${labels.join()}`);
       return Promise.resolve();
     },
+    markStuck: (number: number, stuck: boolean) => {
+      did.push(`stuck ${String(number)} ${String(stuck)}`);
+      return Promise.resolve();
+    },
   } as unknown as Cards;
   return { did, cards: () => cards };
 }
@@ -162,11 +168,56 @@ test("a card Bolt has not started is taken back to where it stood, and is not re
   const store = wentByItself();
   const { did, cards } = board("todo");
   await takeBack(AT, { store, cards });
-  assert.deepEqual(did, ["move 41 backlog", "remove 41 auto-fix"]);
+  assert.deepEqual(did, [
+    "move 41 backlog",
+    "remove 41 auto-fix",
+    "stuck 41 false",
+  ]);
   const [back] = store.sorting().groups;
   assert.equal(back?.takenBack, true);
   assert.equal(withReadiness(store.sorting().groups)[0]?.ready, undefined);
   assert.equal(store.sorting().done.length, 0);
+});
+
+test("a card held in the Backlog with the stuck mark loses it when taken back", async () => {
+  const store = wentByItself();
+  const { did, cards } = board("backlog");
+  await takeBack(AT, { store, cards });
+  assert.ok(did.includes("stuck 41 false"));
+  assert.equal(store.sorting().groups[0]?.takenBack, true);
+});
+
+test("when the board refuses to take the mark off, it can be taken back again", async () => {
+  const store = wentByItself();
+  const { cards } = board("backlog");
+  const refusing = () => ({
+    ...cards(),
+    markStuck: () => Promise.reject(new Error("GitHub is away.")),
+  });
+  await assert.rejects(takeBack(AT, { store, cards: refusing }), /away/);
+  assert.equal(store.sorting().done.length, 1);
+  assert.equal(store.sorting().groups.length, 0);
+});
+
+test("after Take back the Factory is asked to read the board again", async () => {
+  const store = wentByItself();
+  const { did, cards } = board("backlog");
+  const host = {
+    store: () => store,
+    cards,
+    changed: () => undefined,
+    plug: (name: string) =>
+      name === "work" ? { refresh: () => did.push("read the board") } : null,
+  } as unknown as Host;
+  const sorter = {
+    writeBoard: () => Promise.resolve(),
+    view: () => store.sorting(),
+  } as unknown as Sorter;
+  const route = arrangeRoutes(host, sorter)[
+    "POST /api/kobble/signals/take-back"
+  ];
+  await route?.({ at: AT }, new URL("http://localhost/"));
+  assert.equal(did.at(-1), "read the board");
 });
 
 test("one being worked on is not taken back", async () => {

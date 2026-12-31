@@ -56,6 +56,8 @@ export async function takeBack(
     );
   await cards.move(number, "backlog");
   await cards.removeLabels?.(number, [AUTO_FIX_LABEL]);
+  // A card held in the Backlog would else stay under Stuck.
+  await cards.markStuck?.(number, false);
   await reopenMoved(on.store, entry.group, number, cards);
   restore(on.store, entry.group, number, entry);
 }
