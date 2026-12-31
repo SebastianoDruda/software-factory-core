@@ -4,15 +4,16 @@
 
 **Type:** Reference · Answers: what does a card say when its merge or Resolve cannot get through, and what helps?
 
-A stop that asks you something has an answer box. Any other stop says one
-sentence, such as "Not merged yet: a download didn't come through.", with the
-button that helps and npm's or git's own words behind **Show details**
+The card is in the [Your turn
+bar](cards/stuck-cards.md#what-the-your-turn-bar-shows). A stop that asks you
+something has an answer box. Any other stop has a report: what went wrong,
+whether it is the card's fault, and **Merge again**. In the card's panel npm's
+or git's own words are behind **Show details**
 ([what it looks like](../../design/patterns/stuck.md)). The comment on the card has
 the sentence first and the log folded.
 
 A card whose merge stopped and that clashes with main says both in that one
-message, with its one button. The card on the board keeps only its red border
-and **Clash** sign.
+report, with its one button. The card on the board says only **Your turn**.
 
 - **It has a question:** Bolt asks how a clash or red tests should be settled.
   The card waits in Review. Answer there, then press **Merge** again, or

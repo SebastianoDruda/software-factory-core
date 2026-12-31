@@ -1,0 +1,25 @@
+{
+  "title": "Du bist dran",
+  "why": "Mit dieser Karte passiert nichts, bis du etwas tust.",
+  "broken": "Mimic sagt, es ist kaputt",
+  "look": "Mimic möchte, dass du es dir ansiehst",
+  "suggests": "Mimic empfiehlt:",
+  "stopped": "Hat nicht geklappt",
+  "job": {
+    "merge": "Das Zusammenführen",
+    "resolve": "main hereinholen",
+    "build": "Das Bauen",
+    "try": "Das Starten"
+  },
+  "group": {
+    "failed": "Funktioniert nicht",
+    "partly": "Nur teilweise ausprobiert",
+    "untried": "Noch von niemandem ausprobiert",
+    "works": "Funktioniert"
+  },
+  "more_one": "{{count}} weitere",
+  "more_other": "{{count}} weitere",
+  "details": "Details",
+  "back": "Zurückschicken",
+  "pullRequest": "Pull Request öffnen"
+}

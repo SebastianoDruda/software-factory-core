@@ -9,6 +9,7 @@ import type {
   Page,
   PageLine,
   Proven,
+  Told,
   TryWord,
   Verdict,
 } from "../../../page-view.ts";
@@ -22,15 +23,16 @@ import type { Seen } from "../../../page-view.ts";
 import { LEFT_MARKS } from "../../../cards/part-left.ts";
 import { provenOf } from "./page.ts";
 import { readNote } from "./protocol.ts";
+import { toldOf } from "./told.ts";
 
 export type Reviewed = {
   page: Page;
   word: Verdict | null;
   // With "needs you": what the person should decide or look at.
   say?: string;
-};
+} & Told;
 
-type Thread = readonly Pick<Message, "body">[];
+type Thread = readonly (Pick<Message, "body"> & Partial<Pick<Message, "at">>)[];
 
 const PAGE = /<!-- software-factory:page (\S+) -->/;
 const PROOF = /<!-- software-factory:proof (\S+) -->/;
@@ -130,6 +132,7 @@ function read(value: unknown): Reviewed | null {
     },
     word: VERDICTS.find((one) => one === found.word) ?? null,
     ...(text(found.say) ? { say: text(found.say) } : {}),
+    ...toldOf(found),
   };
 }
 
@@ -165,11 +168,14 @@ export function reviewedOf(body: string): Reviewed | null {
 }
 
 // The last note that keeps a page: ready for review, or merged.
-export function reviewedIn(thread: Thread): Reviewed | null {
-  const note = thread.findLast((m) => {
+const noteIn = (thread: Thread) =>
+  thread.findLast((m) => {
     const kind = readNote(m.body);
     return kind === "review-ready" || (kind === "merged" && PAGE.test(m.body));
   });
+
+export function reviewedIn(thread: Thread): Reviewed | null {
+  const note = noteIn(thread);
   return note ? reviewedOf(note.body) : null;
 }
 
@@ -178,11 +184,17 @@ export function reviewedIn(thread: Thread): Reviewed | null {
 export type Shown = { proven: Proven | null; verdict: TryWord | null };
 
 export function shownOf(thread: Thread): Shown {
-  const reviewed = reviewedIn(thread);
+  const note = noteIn(thread);
+  const reviewed = note ? reviewedOf(note.body) : null;
   return {
     proven: provenOf(reviewed?.page ?? null),
     verdict: reviewed?.word
-      ? { word: reviewed.word, say: reviewed.say ?? "" }
+      ? {
+          word: reviewed.word,
+          say: reviewed.say ?? "",
+          ...toldOf(reviewed),
+          ...(note?.at ? { since: note.at } : {}),
+        }
       : null,
   };
 }

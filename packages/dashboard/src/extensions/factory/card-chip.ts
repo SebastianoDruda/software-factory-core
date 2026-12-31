@@ -12,6 +12,7 @@ import type { FactoryCard } from "../../api/schemas/factory.ts";
 import { signWords, type Tint } from "./sign-look.ts";
 
 export type ChipKind =
+  | "turn"
   | "building"
   | "asks"
   | "paused"
@@ -50,6 +51,12 @@ function chip(
     parts: { main, rest },
     title,
   };
+}
+
+// Nothing happens on the card until the owner acts.
+export function turnChip(t: TFunction): Chip {
+  const label = t("factory.turn.title");
+  return chip("turn", "red", label, t("factory.turn.why"));
 }
 
 // Whole minutes since a time, at least 1 once it has begun; null when the

@@ -48,7 +48,7 @@ Kobble. They are served on this computer, for that session only.
 | ---------- | --------------------------------------------------------------------------------------------------- |
 | `note`     | Writes the card's page, replacing what it held                                                      |
 | `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)                      |
-| `done`     | Ends the step with one word; with `needs you`, also what to decide                                  |
+| `done`     | Ends the step with one word; with `needs you`, also what to read                                    |
 | `wait_for` | Comes back when words show on a page, a card (also a demo's) reaches a column or an address answers |
 | `app_log`  | Gives the last lines written by the apps the factory started for the step                           |
 
@@ -93,7 +93,9 @@ result with none is left out. Each result has its own icon and colour.
 | **All 3 tried**       | no word from Mimic, and every line works                |
 | the counts alone      | no word from Mimic                                      |
 
-The word alone decides about the merge.
+The word alone decides about the merge. With **Needs you** or **Broken** the
+card is in the [Your turn bar](stuck-cards.md#what-the-your-turn-bar-shows):
+the board then shows only that, and its window has the rest.
 
 Below it are the lines that don't work by name, failed first, and, where Kobble
 merges here and the card has no clash, a small **Merge**. In Done, a card with

@@ -6,7 +6,7 @@
 
 The **Factory** page shows the team's agreed work in four columns: **To do**,
 **Building**, **Review** and **Done**. A card that cannot go on without you
-shows in the **Stuck** bar above them.
+shows in the red **Your turn** bar above them.
 
 ```mermaid
 flowchart TD
@@ -35,15 +35,17 @@ flowchart TD
 
 A card is stuck when there is something for you to decide or grant, the same
 thing failed three times, or Bolt has used up the sessions or fixing rounds. It
-shows in the **Stuck** bar: [stuck cards](cards/stuck-cards.md).
+shows in the **Your turn** bar: [stuck cards](cards/stuck-cards.md).
 
-A question on a card that is not marked stuck shows in a box above the columns,
-and in the card's panel under **Needs you**:
+A question on a card that is not marked stuck shows in the same bar, and in the card's panel under **Your turn**:
 
 - A tap on a suggested answer sends it at once. Your own answer goes with
   **Send answer**.
 - The answer is posted on the card, as if written on GitHub.
 - **Talk it through** opens the question as an exploration.
+
+Why it is one bar, and a report instead of a question: [decision
+1574](../../decisions/1574-a-waiting-card-is-a-report.md).
 
 ## Keys a product needs
 
@@ -84,13 +86,13 @@ Without a board the page says "No board is connected yet." and offers
 
 ## For agents
 
-| What              | Where                                                                                                                                                      |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension     | `packages/server/src/extensions/factory/` (`index.ts`, `factory-view.ts`, `card-look.ts`)                                                                  |
-| Bolt              | `packages/server/src/extensions/factory/builder/`: `decide.ts` (the rules), `sessions.ts`, `checks.ts`, `branches.ts` (`publishBranch`), `step-tools.ts`   |
-| The page          | `packages/dashboard/src/extensions/factory/` (`factory-page.tsx`, `stuck-bar.tsx`, `setup-keys.tsx`, `card-panel.tsx`, `card-history.tsx`, `card-view.ts`) |
-| The agents' pages | `packages/skills/skills/build/`, `packages/skills/skills/try-it/`                                                                                          |
-| The piece of work | `packages/core/src/work/work.ts`: a card's stage, checks and history                                                                                       |
+| What              | Where                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension     | `packages/server/src/extensions/factory/` (`index.ts`, `factory-view.ts`, `card-look.ts`)                                                                 |
+| Bolt              | `packages/server/src/extensions/factory/builder/`: `decide.ts` (the rules), `sessions.ts`, `checks.ts`, `branches.ts` (`publishBranch`), `step-tools.ts`  |
+| The page          | `packages/dashboard/src/extensions/factory/` (`factory-page.tsx`, `turn-bar.tsx`, `setup-keys.tsx`, `card-panel.tsx`, `card-history.tsx`, `card-view.ts`) |
+| The agents' pages | `packages/skills/skills/build/`, `packages/skills/skills/try-it/`                                                                                         |
+| The piece of work | `packages/core/src/work/work.ts`: a card's stage, checks and history                                                                                      |
 
 - Bolt moves a card in no column to Backlog only once two reads in a row
   find it there: a card just made gets its column a moment later

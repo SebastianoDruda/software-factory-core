@@ -90,7 +90,7 @@
     "closed": "Closed",
     "draft": "Draft",
     "open": "Open",
-    "needsYou": "Needs you",
+    "needsYou": "Your turn",
     "history": "History",
     "stepTimes": "Step times",
     "seeSteps": "See what it's doing",
@@ -123,16 +123,13 @@
     "builderOnIt": "The builder is on it",
     "deleteCard": "Delete card"
   },
-  "waitingForYou": "Waiting for you",
   "waiting": {
     "own": "Write your own answer",
     "sending": "Sending…",
     "send": "Send answer",
     "talk": "Talk it through",
     "pick": "Pick an answer",
-    "or": "or",
-    "open": "Open card",
-    "openLabel": "Open card #{{number}}"
+    "or": "or"
   },
   "status": {
     "building": "Building, session {{n}} of {{of}}",
@@ -233,7 +230,6 @@
     "lineNoReason": "Paused, carries on by itself at about {{time}}",
     "buildHere": "Build here",
     "buildHereWhy": "{{who}}'s factory holds this card. Build here moves it to To do, so this computer's factory builds it next, from its branch if it has one.",
-    "carryOn": "Carry on now",
     "reason": {
       "usage-limit": "Claude's usage limit is reached",
       "github-slow": "GitHub didn't answer in time",
@@ -245,7 +241,10 @@
       "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting",
       "kobble-older": "this Kobble is older than the project's. Take the newest changes in the sidebar, or update and restart the Kobble you started",
       "download": "a download didn't come through"
-    }
+    },
+    "stoppedAt": "Stopped at {{step}}.",
+    "untilYou": "Waits until you resume it.",
+    "byItself": "Goes on by itself at about {{time}}."
   },
   "sign": {
     "here": "This computer",
@@ -256,7 +255,7 @@
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Asks you",
     "paused": "Paused",
-    "held": "Held",
+    "held": "Paused",
     "stuck": "Stuck",
     "no-sign": "No sign",
     "why": {

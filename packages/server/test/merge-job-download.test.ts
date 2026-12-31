@@ -115,5 +115,7 @@ test("still broken after Bolt's fixes: stopped, saying the packages don't instal
   await settled(s.work);
 
   assert.equal(readHalt(lastOf(s.kept.get(2)))?.why, "install");
-  assert.equal(s.prompts.length, 3);
+  // Three fixes, then Mimic reads why it stopped.
+  assert.equal(s.prompts.length, 4);
+  assert.match(s.prompts[3] ?? "", /The log now:/);
 });

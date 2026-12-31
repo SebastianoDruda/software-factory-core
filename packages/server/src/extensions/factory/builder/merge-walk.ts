@@ -13,6 +13,7 @@ import { closing } from "./step-closing.ts";
 import type { BoardCard } from "./decide.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { halt, haltComment } from "./halt-note.ts";
+import { withTold } from "./halt-told.ts";
 import { Held } from "./holds.ts";
 import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, Ran } from "./merge-queue.ts";
@@ -202,8 +203,23 @@ export async function ended(
   const merges = Boolean(parts.options.codeHost.merge);
   const said = stopSaid(walked, job, line.timedOut(), merges);
   await inReview(card, line, said.why);
-  await say(parts, number, said.text, said.note);
+  await saySaid(parts, card, (await at.build()).path, said);
   return false;
+}
+
+// A stop is said with what Mimic reads out of its log.
+async function saySaid(
+  parts: MergeParts,
+  card: BoardCard,
+  copy: string,
+  said: ReturnType<typeof stopSaid>,
+) {
+  if (!("halt" in said)) {
+    await say(parts, card.number, said.text, said.note);
+    return;
+  }
+  const halt = await withTold(parts.options.claude, copy, card, said.halt);
+  await sayHalt(parts, card.number, halt);
 }
 
 export async function sayHalt(
