@@ -3,12 +3,18 @@
 
 import { branchOf } from "../../../cards/cards.ts";
 import { afterMerge, leftOf } from "../../../cards/part-left.ts";
-import type { Together } from "../../../code-host.ts";
+import type { CodeHost, Together } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
-import { clashesWithMain, type Combined, fetch } from "./group-copy.ts";
+import {
+  clashesWithMain,
+  type Combined,
+  fetch,
+  movedOn,
+} from "./group-copy.ts";
 import { Held } from "./holds.ts";
 import { saidOnThread, waitForNewerKobble } from "./older-kobble.ts";
 import type { PauseReason } from "./protocol.ts";
+import type { During } from "./step-parts.ts";
 import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
 import { waitedOn } from "./stopped-step.ts";
 import type { Paused } from "./usage-limit.ts";
@@ -142,4 +148,30 @@ export async function groupWaited(
       pause.quiet = saidOnThread(pause, card.thread);
     await waitedOn(parts.options, card.number, pause, { onActivity, onPause });
   }
+}
+
+// Merges the group, all of it one part of each card's merge step. Never
+// retried: main must not be merged twice. Nothing is merged when main or a
+// card's branch moved on in the meantime.
+export async function askTogether(
+  during: During,
+  together: NonNullable<CodeHost["together"]>,
+  group: Omit<Together, "check" | "waiting">,
+  combined: Combined,
+  { on, stopIfAsked }: { on: MergeWatch; stopIfAsked: () => void },
+): Promise<void> {
+  const { folder, base } = group;
+  await during("github", undefined, () =>
+    together.merge({
+      ...group,
+      check: async () => {
+        stopIfAsked();
+        if (await movedOn(folder, base, combined))
+          throw new Error("Main or a card's branch moved on");
+      },
+      waiting: (waits) => {
+        on.phase(waits ? "host" : "merging");
+      },
+    }),
+  );
 }

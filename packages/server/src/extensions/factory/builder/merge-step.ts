@@ -25,10 +25,14 @@ import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { readPage } from "./page.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
 import { pageMark, reviewedIn, withRunResults } from "./review-note.ts";
+import { notKept } from "./step-parts.ts";
 import type { Outcome } from "./walk.ts";
 
 export type MergeStepTools = ProvenTools &
-  Pick<LineTools, "inMergeTurn" | "beforeMerge" | "handOff" | "changed">;
+  Pick<
+    LineTools,
+    "inMergeTurn" | "beforeMerge" | "handOff" | "changed" | "during"
+  >;
 
 export const MAIN_MOVED = "Main moved on since the checks ran.";
 
@@ -78,6 +82,7 @@ export async function mergeCard(
   const changed = await changedFiles(copy, base);
   const none = uncheckedReason(copy, tools.available, changed);
   const { says, advice } = builtWords(none);
+  const { onGitHub, newest } = gitHubParts(tools, copy, base);
   // A card whose build ends here while main moved (or another merge runs)
   // goes to the merge queue; a merge job goes back to the tests itself.
   const moved = (): Outcome =>
@@ -85,7 +90,7 @@ export async function mergeCard(
       ? handedOn("main moved on since the checks ran")
       : { kind: "fail", report: MAIN_MOVED };
   return await tools.inMergeTurn(async () => {
-    if (!(await holdsNewestMain(copy, base))) return moved();
+    if (!(await newest())) return moved();
     // Not tested as it is (Mimic changed it): the merge line tests it.
     if ((await codeOf(copy)) !== tools.tested())
       return tools.handOff?.(false)
@@ -96,32 +101,53 @@ export async function mergeCard(
     tools.onActivity("Merging the pull request");
     let commit: string;
     try {
-      commit = await merge(pr.number);
+      commit = await onGitHub(() => merge(pr.number));
     } catch (error) {
-      if (!(await holdsNewestMain(copy, base))) return moved();
+      if (!(await newest())) return moved();
       const message = error instanceof Error ? error.message : String(error);
       return await leave(`${codeHost.name} did not merge it (${message})`);
     }
-    const note = await comparedWithChecked(tools, copy, commit, pr.url);
-    const kept = await keptPage(tools, copy);
-    const left = tools.left();
-    await calls.call(() => tools.cards.move(card.number, afterMerge(left)));
-    await calls.call(() =>
-      tools.say(
-        [
-          `${says}. ${pr.url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
-          tools.changed?.() ?? "",
-          stillOpen(left),
-          note,
-          kept,
-        ]
-          .filter(Boolean)
-          .join(" "),
-        "merged",
-      ),
+    const note = await onGitHub(() =>
+      comparedWithChecked(tools, copy, commit, pr.url),
     );
+    const kept = await keptPage(tools, copy);
+    await sayMerged(tools, calls, [
+      `${says}. ${pr.url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
+      stillOpen(tools.left()),
+      note,
+      kept,
+    ]);
     return { kind: "end", to: "done" };
   });
+}
+
+// The merged card moves on and says so.
+async function sayMerged(
+  tools: MergeStepTools,
+  { call }: HandOverCalls,
+  [first, ...more]: string[],
+): Promise<void> {
+  const words = [first, tools.changed?.() ?? "", ...more];
+  await call(() =>
+    tools.cards.move(tools.card.number, afterMerge(tools.left())),
+  );
+  await call(() => tools.say(words.filter(Boolean).join(" "), "merged"));
+}
+
+// What the merge asks of GitHub, kept in the step so that a slow one says
+// where its time went. The merge itself is never sent through the retrying
+// call: it must not be asked twice.
+function gitHubParts(
+  { during = notKept }: Pick<MergeStepTools, "during">,
+  copy: string,
+  base: string,
+) {
+  const onGitHub = <T>(work: () => Promise<T>) =>
+    during("github", undefined, work);
+  return {
+    onGitHub,
+    newest: () => onGitHub(() => holdsNewestMain(copy, base)),
+  };
 }
 
 // The page and Try it's word for the merged note: a card that merged by
