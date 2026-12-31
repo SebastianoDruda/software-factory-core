@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -315,14 +315,19 @@ test("to Done before anything is built: merged already, upgraded already, done a
 test("to Done with nothing to change, to open no pull request", async () => {
   const { copy } = await project();
   const kept = aCard();
+  // Build's work is taken out again by Try it: nothing is left to open.
   const nothing: Parameters<typeof setUp>[1] = {
-    run: (options) =>
-      Promise.resolve({
+    run: (options) => {
+      const file = join(options.cwd, "app", "GONE.md");
+      if (isBuild(options.prompt)) writeFileSync(file, "there");
+      if (isTry(options.prompt)) rmSync(file, { force: true });
+      return Promise.resolve({
         ok: true,
         text: isTry(options.prompt)
           ? found({ promises: [proven("x")] })
           : "Done.\nSTATUS: done",
-      }),
+      });
+    },
   };
   await walk(kept, nothing, copy, {});
   assert.equal(kept.get(2)?.stage, "done");
