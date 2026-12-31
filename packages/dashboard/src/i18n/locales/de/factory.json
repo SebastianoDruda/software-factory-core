@@ -123,16 +123,13 @@
     "builderOnIt": "Der Baumeister ist dran",
     "deleteCard": "Karte löschen"
   },
-  "waitingForYou": "Warten auf dich",
   "waiting": {
     "own": "Schreib deine eigene Antwort",
     "sending": "Sende…",
     "send": "Antwort senden",
     "talk": "Durchsprechen",
     "pick": "Wähle eine Antwort",
-    "or": "oder",
-    "open": "Karte öffnen",
-    "openLabel": "Karte #{{number}} öffnen"
+    "or": "oder"
   },
   "status": {
     "building": "Wird gebaut, Sitzung {{n}} von {{of}}",
@@ -233,7 +230,6 @@
     "lineNoReason": "Pausiert, macht von selbst weiter gegen {{time}}",
     "buildHere": "Hier bauen",
     "buildHereWhy": "Die Fabrik von {{who}} hat diese Karte. Hier bauen schiebt sie nach Zu erledigen, damit die Fabrik dieses Computers sie als Nächstes baut, wenn möglich von ihrem Branch aus.",
-    "carryOn": "Jetzt weitermachen",
     "reason": {
       "usage-limit": "Claudes Nutzungslimit ist erreicht",
       "github-slow": "GitHub hat nicht rechtzeitig geantwortet",
@@ -245,7 +241,10 @@
       "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden",
       "kobble-older": "dieses Kobble ist älter als das des Projekts. Hole die neuesten Änderungen in der Seitenleiste, oder aktualisiere das Kobble, das du gestartet hast, und starte es neu",
       "download": "Ein Download kam nicht an"
-    }
+    },
+    "stoppedAt": "Angehalten bei {{step}}.",
+    "untilYou": "Wartet, bis du sie fortsetzt.",
+    "byItself": "Macht gegen {{time}} von selbst weiter."
   },
   "sign": {
     "here": "Dieser Computer",
@@ -256,7 +255,7 @@
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Fragt dich",
     "paused": "Pausiert",
-    "held": "Angehalten",
+    "held": "Pausiert",
     "stuck": "Hängt",
     "no-sign": "Kein Lebenszeichen",
     "why": {

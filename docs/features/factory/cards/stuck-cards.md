@@ -5,12 +5,12 @@
 **Type:** Reference · Answers: when is a card stuck, what does the board show, and how does the owner answer?
 
 A card is stuck only when a person is needed. It moves to Backlog with the
-reason on it and shows in the **Stuck** bar above the board, where you answer
+reason on it and shows in the **Your turn** bar above the board, where you answer
 it or close it.
 
 ```mermaid
 flowchart TD
-  A[Bolt cannot go on] --> B[Backlog, in the Stuck bar]
+  A[Bolt cannot go on] --> B[Backlog, in the Your turn bar]
   B -->|You answer| C[To do]
   B -->|Close card| D[Done]
 ```
@@ -34,18 +34,29 @@ Something that only waits (a full disk, no internet, the AI's limit) is a
 [pause](stuck-and-paused-cards.md), and the card stays in Building. What Bolt
 did so far is saved ([working copies](../copies/build-copies.md)).
 
-## What the Stuck bar shows
+## What the Your turn bar shows
 
-The bar is there only while a card waits. It says how many wait for you, with
-one tile each: its kind, how long it has waited and its title.
+The red bar is there only while a card waits for you, the longest waiting
+first. A tile says how the card stands, its number and title, and since when.
 
-| Kind                     | When                                         |
-| ------------------------ | -------------------------------------------- |
-| Your decision (blue)     | there is something for you to decide         |
-| Needs something (amber)  | a key, a login, an access, or a held branch  |
-| Could not finish (red)   | it cannot be done, or failed again and again |
-| Out of sessions (grey)   | Bolt used its five sessions                  |
-| Kobble's to fix (violet) | only Kobble can fix it                       |
+| In the bar                                    | A tap opens                                  |
+| --------------------------------------------- | -------------------------------------------- |
+| A stuck card, or one with an open question    | the question, with its answers               |
+| A [merge that stopped](../merge-stops.md)     | its report, with **Merge again**             |
+| A card in Review with **Needs you** or Broken | its report, with **Merge** and **Send back** |
+
+A card that works and only waits for **Merge** is not in the bar. On the board,
+a card in the bar has a red **Your turn** and no buttons.
+
+### The report
+
+What you get, what didn't go through and what that means, what nobody tried
+yet, what works, and what Mimic suggests. **Details** opens the card's panel.
+**Send back** opens a field, with Mimic's draft when something failed. **Merge**
+does not ask again.
+
+When a merge stops on red tests, on time, or on an error, Mimic reads the log
+once and says it in plain words. Without an answer the fixed sentence stays.
 
 A stuck card still in Building or Review is listed too, when Bolt's last word
 on it is a stop.
@@ -53,7 +64,7 @@ on it is a stop.
 With Bolt switched off, the bar shows the same cards, and you answer them as
 usual: the card goes to To do, and Bolt starts it once he is on again.
 
-## When you open a tile
+## When you open a question
 
 A stop that asks you nothing (a download, a broken install, an error of the
 builder) has no answer box: one sentence, **Try again**, and the log behind
@@ -85,13 +96,14 @@ back.
 | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | The rules | `packages/server/src/extensions/factory/builder/`: `stopping.ts`, `decide.ts` (`stuckOf`), `ask.ts`, `answer.ts`, `by-hand.ts` |
 | Controls  | `builder/card-controls.ts` (Take it back, Close card), `board-work.ts` (`answer`)                                              |
-| The page  | `packages/dashboard/src/extensions/factory/` (`stuck-bar.tsx`, `stuck-popup.tsx`, `stuck-kind.tsx`, `stuck-close-card.tsx`)    |
-| Words     | `packages/dashboard/src/lib/stuck-view.ts` (kind, reason, time)                                                                |
+| The page  | `packages/dashboard/src/extensions/factory/` (`turn-bar.tsx`, `turn-report.tsx`, `stuck-popup.tsx`, `stuck-close-card.tsx`)    |
+| Words     | `packages/dashboard/src/lib/`: `your-turn.ts` (which cards, which lines), `stuck-view.ts` (reason, time)                                                                |
 
 - The card gets the `factory: stuck` label.
+- What Mimic says of a stop is made in `builder/halt-told.ts`.
 - How it looks: [stuck, paused, failed](../../../design/patterns/stuck.md).
 - **Tested:** `card-controls.test.ts` (Take it back, Close card),
-  `stuck-view.test.ts` and `card-view.test.ts` in the page; with Bolt off,
+  `your-turn.test.ts`, `card-stopped.test.ts`, `stuck-view.test.ts` and `card-view.test.ts` in the page; with Bolt off,
   `stuck-while-off.test.ts`.
 
 ### How a step ends

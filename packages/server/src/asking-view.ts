@@ -10,6 +10,7 @@ export type Asking = {
   title: string;
   url: string;
   text: string;
+  since?: string;
   ask: {
     about: string;
     where: string;

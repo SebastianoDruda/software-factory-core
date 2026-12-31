@@ -77,6 +77,11 @@ export type Proven = {
 export const VERDICTS = ["works", "broken", "needs you"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
-// Try it's word as a card shows it; `say`: with "needs you", what the person
-// should decide or look at ("" when it said nothing).
-export type TryWord = { word: Verdict; say: string };
+// What the person reads beside the word when a card waits for them: what they
+// get from the change, what Mimic would do and why, and a first draft of what
+// to change if they send it back. Each may be left out.
+export type Told = { gets?: string; advice?: string; change?: string };
+
+// Try it's word as a card shows it; `say`: with "needs you", how it stands in
+// a few words ("" when it said nothing). `since`: when it was said.
+export type TryWord = { word: Verdict; say: string; since?: string } & Told;

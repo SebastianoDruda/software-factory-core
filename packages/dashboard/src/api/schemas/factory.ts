@@ -39,10 +39,14 @@ const openRunSchema = z.object({
 
 const computerKindSchema = z.enum(["mac", "windows", "linux"]);
 
-// Try it's word, and with "needs you" the sentence for the person.
+// Try it's word, and with "needs you" what the person reads beside it.
 const verdictSchema = z.object({
   word: z.enum(["works", "broken", "needs you"]),
   say: z.string(),
+  since: z.string().optional(),
+  gets: z.string().optional(),
+  advice: z.string().optional(),
+  change: z.string().optional(),
 });
 
 const factoryCardSchema = z.object({
@@ -87,6 +91,7 @@ const askingSchema = z.object({
   title: z.string(),
   url: z.string(),
   text: z.string(),
+  since: z.string().optional(),
   ask: z
     .object({
       about: z.string(),
@@ -159,6 +164,7 @@ const haltedSchema = z.object({
   title: z.string(),
   url: z.string(),
   halt: haltSchema,
+  since: z.string().optional(),
 });
 
 export const factoryViewSchema = z.object({

@@ -48,6 +48,32 @@ export function pauseLine(
     : t("factory.pause.lineNoReason", { time: at });
 }
 
+// The same on the card, whose sign says Paused already: why, and whether it
+// goes on by itself or waits for the owner.
+export function pausedLine(
+  sign: Pick<BuildSign, "state" | "reason" | "until" | "step">,
+  t: TFunction,
+  stepName: (name: string) => string = (name) => name,
+  time: (iso: string | null) => string = clock,
+): string {
+  if (sign.state === "held")
+    return [
+      sign.step
+        ? t("factory.pause.stoppedAt", { step: stepName(sign.step) })
+        : "",
+      t("factory.pause.untilYou"),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  const reason = sign.reason ? t(`factory.pause.reason.${sign.reason}`) : "";
+  return [
+    reason && `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`,
+    sign.until && t("factory.pause.byItself", { time: time(sign.until) }),
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export type SignWords = {
   tint: Tint;
   // The few words on the card: "Checks", "Stuck" …

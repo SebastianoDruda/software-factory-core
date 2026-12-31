@@ -3,7 +3,7 @@
 // word. It is read as the latest word like any hand-over (review-note.ts), and
 // its mark says no code was built.
 
-import type { Verdict } from "../../../page-view.ts";
+import type { Told, Verdict } from "../../../page-view.ts";
 import {
   applyResults,
   type LineResult,
@@ -15,6 +15,7 @@ import type { Ending } from "./open-lines-run.ts";
 import { forGitHub } from "./page.ts";
 import { markComment } from "./protocol.ts";
 import { LOOKED_MARK, pageMark, type Reviewed } from "./review-note.ts";
+import { toldOf } from "./told.ts";
 
 // The note's text, or null when there is no page to put anything on.
 export function lookedNote(
@@ -32,7 +33,7 @@ export function lookedNote(
     head(ending, count, computer),
     page,
     word,
-    sayOf(word, ending, before),
+    saidOf(word, ending, before),
   );
 }
 
@@ -48,14 +49,27 @@ export function ownerNote(
     `The owner tried a line on ${result.seen.computer}: ${works ? "it works" : "it does not work"}.`,
     page,
     word,
-    word === "needs you" ? (before.say ?? "") : "",
+    word === "needs you" ? keptOf(before) : {},
   );
 }
 
-function sayOf(word: Verdict | null, ending: Ending, before: Reviewed): string {
-  if (word !== "needs you") return "";
-  const own = ending.kind === "done" ? ending.say : "";
-  return own || (before.say ?? "");
+// What the person reads beside the word: the run's own, else what stood there.
+type SaidToThem = Pick<Reviewed, "say"> & Told;
+
+const keptOf = (before: Reviewed): SaidToThem => ({
+  ...(before.say ? { say: before.say } : {}),
+  ...toldOf(before),
+});
+
+function saidOf(
+  word: Verdict | null,
+  ending: Ending,
+  before: Reviewed,
+): SaidToThem {
+  if (word !== "needs you") return {};
+  return ending.kind === "done" && ending.say
+    ? { say: ending.say, ...ending.told }
+    : keptOf(before);
 }
 
 function head(ending: Ending, count: number, computer: string): string {
@@ -73,9 +87,9 @@ function noteOf(
   first: string,
   page: Reviewed["page"],
   word: Verdict | null,
-  say: string,
+  said: SaidToThem,
 ): string {
-  const mark = pageMark({ page, word, ...(say ? { say } : {}) });
+  const mark = pageMark({ page, word, ...said });
   return markComment(
     [first, forGitHub(pageMarkdown(page)), LOOKED_MARK, mark].join("\n\n"),
     "review-ready",

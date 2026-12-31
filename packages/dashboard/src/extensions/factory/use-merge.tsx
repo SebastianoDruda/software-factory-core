@@ -16,6 +16,8 @@ export function useMerge(
   number: number,
   ask: Ask | null,
   onMerged: () => unknown,
+  // What it would ask is on the screen already: it merges at once.
+  sure = false,
 ) {
   const [problem, setProblem] = useState<string | null>(null);
   // Merge asks first, and the server wants `anyway`.
@@ -45,7 +47,7 @@ export function useMerge(
     busy,
     press: () => {
       if (ask) setAsking(true);
-      else merge(false);
+      else merge(sure);
     },
     ask:
       asking && ask ? (

@@ -11,6 +11,9 @@ export type Stuck = FactoryView["stuck"][number];
 
 const LONGEST = 220;
 
+// The note of a card that waits on a question without being stuck.
+export const QUESTION = "question";
+
 // The first paragraph of a comment, on one line.
 const firstLine = (text: string): string =>
   text
@@ -36,6 +39,8 @@ export function kindOf(stuck: Stuck): StuckKind {
   // A branch open by hand is only a person's to free.
   if (stuck.note === "by-hand") return "need";
   if (stuck.ask?.kind) return stuck.ask.kind;
+  // Asked in plain words: there is nothing to try again.
+  if (stuck.note === QUESTION) return "decide";
   return stuck.ask && stuck.finish?.result !== "factory_problem"
     ? "decide"
     : "cant";

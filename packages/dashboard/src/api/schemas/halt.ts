@@ -22,4 +22,12 @@ export const haltSchema = z.object({
   tries: z.number(),
   minutes: z.number(),
   detail: z.string(),
+  told: z
+    .object({
+      headline: z.string(),
+      means: z.string(),
+      advice: z.string().optional(),
+      change: z.string().optional(),
+    })
+    .optional(),
 }) satisfies z.ZodType<Served>;

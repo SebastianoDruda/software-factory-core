@@ -10,7 +10,7 @@
 // clashes with main (conflict-box.tsx), and while it is merged a line saying
 // where the merge is.
 
-import { createContext, memo, use } from "react";
+import { memo, use } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryCard } from "@/api/client";
@@ -24,16 +24,17 @@ import { cn } from "@/lib/utils";
 
 import { BOLT_NAME } from "./bolt";
 import { BoltSays, WhereLine } from "./card-building";
-import { chipOf } from "./card-chip";
+import { chipOf, turnChip } from "./card-chip";
 import { boltWords, buildsHere, whereLine } from "./card-where";
 import { useActivity } from "@/api/activity";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
-import { MergesHere, ReviewOnCard, StoppedCards } from "./card-review";
+import { MergesHere, ReviewOnCard } from "./card-review";
 import { FixMarks } from "./fix-marks";
 import { MergingLine } from "./merging-line";
 import { MimicTrying } from "./mimic";
 import { ProvenSign } from "./proven-sign";
-import { pauseLine } from "./sign-look";
+import { OpenCard, YourTurn } from "./open-card";
+import { PausedCard } from "./paused-card";
 import { StatusSign } from "./status-sign";
 import { mimicTries } from "./trying";
 import { useFlow, useStepNamer } from "./use-flow";
@@ -57,7 +58,11 @@ export const Card = memo(function Card({
   column?: string;
 }>) {
   const t = useTranslation().t;
-  const open = use(OpenCard);
+  const panel = use(OpenCard);
+  const turns = use(YourTurn);
+  // Nothing happens until the owner acts: a click opens what it needs.
+  const turn = turns.numbers.has(card.number);
+  const open = turn ? turns.open : panel;
   const building = now !== null;
   const chip = chipOf(card, building, t, undefined, useStepNamer());
   const trying = mimicTries(card.sign, useFlow());
@@ -78,7 +83,7 @@ export const Card = memo(function Card({
         "transition-[border-color,box-shadow,transform] duration-150 ease-out hover:border-[#d4d4da]",
         "motion-safe:animate-rise motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-card",
         "motion-safe:active:translate-y-0 motion-safe:active:scale-[0.985]",
-        card.conflict ? "border-type-bug/50" : "border-border",
+        "border-border",
         // Built here: a still blue edge, over the others.
         here && "border-blue hover:border-blue",
       )}
@@ -91,20 +96,20 @@ export const Card = memo(function Card({
         <TypeMark type={card.type} />
         <span className="flex-none">#{card.number}</span>
         <FixMarks marks={card.marks} />
-        <HeadSigns card={card} chip={chip} column={column} />
+        <HeadSigns card={card} chip={chip} column={column} turn={turn} />
       </span>
       <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
-      {column === "review" && <ReviewOnCard card={card} />}
-      <PausedFor sign={card.sign} />
+      {column === "review" && !turn && <ReviewOnCard card={card} />}
+      <PausedCard number={card.number} sign={card.sign} />
       <WaitsFor cards={card.waitsFor} />
       {column !== "review" && card.answered && (
         <Answered answer={card.answered} />
       )}
       <AtWork trying={trying} here={here} number={card.number} now={now} />
       {where && <WhereLine where={where} />}
-      <Clashing card={card} building={building} />
+      <Clashing card={card} building={building} turn={turn} />
     </div>
   );
 });
@@ -170,23 +175,17 @@ function TypeMark({ type }: Readonly<{ type: FactoryCard["type"] }>) {
   );
 }
 
-// Opens a card beside the board.
-export const OpenCard = createContext<(number: number) => void>(
-  () => undefined,
-);
-
 // A clash with main in Review; while merged, where the merge is. A card an
-// older Kobble sent back to settle a clash says so quietly. One whose merge
-// stopped, or that waits on a question, keeps its red border and Clash sign
-// alone: the message above the columns says it.
+// older Kobble sent back to settle a clash says so quietly. One that is the
+// owner's turn says it in its window.
 function Clashing({
   card,
   building,
-}: Readonly<{ card: FactoryCard; building: boolean }>) {
+  turn,
+}: Readonly<{ card: FactoryCard; building: boolean; turn: boolean }>) {
   const merges = use(MergesHere);
-  const stopped = use(StoppedCards).has(card.number);
   const clashes =
-    card.conflict && !building && !stopped && !card.merging && !card.resolving;
+    card.conflict && !building && !turn && !card.merging && !card.resolving;
   return (
     <>
       {clashes && <ConflictBox card={card} merges={merges} />}
@@ -198,19 +197,27 @@ function Clashing({
   );
 }
 
-// Top right: the card's special case and, in Review and Done, Try it's word.
+// Top right: Your turn alone, else the card's special case and, in Review and
+// Done, Try it's word. A clash that Merge settles is no case of its own.
 function HeadSigns({
   card,
   chip,
   column,
+  turn,
 }: Readonly<{
   card: FactoryCard;
   chip: ReturnType<typeof chipOf>;
   column: string | undefined;
+  turn: boolean;
 }>) {
+  const t = useTranslation().t;
+  const merges = use(MergesHere);
+  if (turn) return <StatusSign chip={turnChip(t)} className="ml-auto" />;
   return (
     <>
-      {chip && <StatusSign chip={chip} className="ml-auto" />}
+      {chip && !(merges && chip.kind === "clash") && (
+        <StatusSign chip={chip} className="ml-auto" />
+      )}
       {(column === "review" || column === "done") && (
         <ProvenSign
           proven={card.proven}
@@ -220,16 +227,5 @@ function HeadSigns({
         />
       )}
     </>
-  );
-}
-
-// What a paused card waits for, in a line.
-function PausedFor({ sign }: Readonly<{ sign: FactoryCard["sign"] }>) {
-  const t = useTranslation().t;
-  if (sign?.state !== "paused") return null;
-  return (
-    <span className="text-xs leading-[1.4] text-muted-foreground">
-      {pauseLine(sign, t)}
-    </span>
   );
 }

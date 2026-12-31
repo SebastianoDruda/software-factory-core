@@ -26,7 +26,7 @@ import { TakenOver } from "./owned.ts";
 import type { LineReport } from "./step-tools.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { Paused, type Pause, pauseOf } from "./usage-limit.ts";
-import type { Verdict } from "../../../page-view.ts";
+import type { Told, Verdict } from "../../../page-view.ts";
 import { VERDICTS } from "../../../page-view.ts";
 import { ownTurn } from "./try-turn.ts";
 import type { BuildCopy } from "./turn.ts";
@@ -42,7 +42,7 @@ export type OpenWatch = {
 const CLAIM_EVERY_MS = 5 * 60_000;
 
 export type Ending =
-  | { kind: "done"; word: Verdict | null; say: string }
+  | { kind: "done"; word: Verdict | null; say: string; told?: Told }
   | { kind: "stopped" }
   | { kind: "failed"; why: string };
 
@@ -206,7 +206,13 @@ async function turn(
   );
   await movedSince(job, copy);
   const word = VERDICTS.find((one) => one === answer.word);
-  if (word) return { kind: "done", word, say: answer.sentence ?? "" };
+  if (word)
+    return {
+      kind: "done",
+      word,
+      say: answer.sentence ?? "",
+      ...(answer.told ? { told: answer.told } : {}),
+    };
   // A question is a person's to decide.
   if (answer.status === "blocked")
     return { kind: "done", word: "needs you", say: answer.text };

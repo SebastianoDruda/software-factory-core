@@ -5,7 +5,7 @@
 // the card waits in Review.
 
 import { branchOf } from "../../../cards/cards.ts";
-import type { Proven, Verdict } from "../../../page-view.ts";
+import type { Proven, Told, Verdict } from "../../../page-view.ts";
 import { changedFiles } from "./checks.ts";
 import {
   type HandOverCalls,
@@ -25,6 +25,7 @@ export type ProvenTools = HandOverTools & {
   word?: () => Verdict | undefined;
   // Its sentence for the person, with "needs you".
   sentence?: () => string | undefined;
+  told?: () => Told | undefined;
   // What Try it found when it looked again in this job or one cut off.
   triedAgain?: () => { changes?: string } | undefined;
   // Whether the team chose Auto-merge, read when the question is asked.
@@ -97,7 +98,12 @@ export async function toReview(
   const note = [
     `${says}: ${made?.url ?? "The pull request"} is ready for your review. ${summaryLine(word, proven)}${waits(word, sentence, why, tools.mergeOnGreen?.() === true)}${advice}`,
     forGitHub(text),
-    pageMark({ page, word, ...(sentence ? { say: sentence } : {}) }),
+    pageMark({
+      page,
+      word,
+      ...(sentence ? { say: sentence } : {}),
+      ...(word === "needs you" ? tools.told?.() : {}),
+    }),
   ];
   await call(() =>
     tools.say(note.filter(Boolean).join("\n\n"), "review-ready"),

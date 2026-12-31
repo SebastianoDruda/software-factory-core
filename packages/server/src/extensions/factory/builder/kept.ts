@@ -8,7 +8,7 @@ import { relative, sep } from "node:path";
 import { run } from "@software-factory/core";
 
 import { MEMORY_PATH } from "../../../memory/files.ts";
-import type { Verdict } from "../../../page-view.ts";
+import type { Told, Verdict } from "../../../page-view.ts";
 import { runsFolderOf } from "./run-folder.ts";
 
 export type Kept = {
@@ -22,6 +22,8 @@ export type Kept = {
   word?: Verdict;
   // Its sentence for the person, with "needs you".
   sentence?: string;
+  // What else it tells them.
+  told?: Told;
   // The code all tests passed on (codeOf).
   tested?: string;
   // The code the quick check passed on.

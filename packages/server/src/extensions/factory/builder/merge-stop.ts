@@ -2,7 +2,7 @@
 // real one, else why it stopped (halt-note.ts).
 
 import type { HaltView } from "../../../halt-view.ts";
-import { halt, haltComment } from "./halt-note.ts";
+import { halt } from "./halt-note.ts";
 import { INSTALL_REPORT } from "./install-stop.ts";
 import type { MergeJob } from "./merge-queue.ts";
 import { type Note, readAsk } from "./protocol.ts";
@@ -53,13 +53,16 @@ export function stopSaid(
   timedOut: boolean,
   // Whether Kobble merges here itself.
   merges: boolean,
-): { why: string; text: string; note: Note } {
+): { why: string } & (
+  | { text: string; note: Note }
+  // Nothing is asked: read once more before it is said (halt-told.ts).
+  | { halt: HaltView }
+) {
   const asked = question(walked, merges);
   return asked
     ? { why: "the merge stopped on a question", text: asked, note: "blocked" }
     : {
         why: "the merge stopped",
-        text: haltComment(haltOf(walked, jobOf(job), timedOut)),
-        note: "halted",
+        halt: haltOf(walked, jobOf(job), timedOut),
       };
 }

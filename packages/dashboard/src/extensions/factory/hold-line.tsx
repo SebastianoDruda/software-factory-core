@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { FactoryView } from "@/api/client";
 import { useLocale } from "@/i18n/use-t";
 
-import { OpenCard } from "./board-card";
+import { OpenCard } from "./open-card";
 import { holdParts } from "./hold-words";
 
 export function HoldLine({ hold }: Readonly<{ hold: FactoryView["hold"] }>) {

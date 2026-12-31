@@ -130,11 +130,12 @@ export class CardControls {
     this.changed();
   }
 
-  // Back to To do: in line again, under Cards at once. The factory that had
+  // Back to To do, for a card the owner paused or one that waits for its pause
+  // to end: in line again, under Cards at once. The factory that had
   // the card lets go of it as it reads the board (card-copies.ts): the next
   // one to take it has it.
   async backToTodo(number: number): Promise<void> {
-    await this.pausedOrRefuse(number);
+    await this.pausedOrRefuse(number, true);
     await this.cards.comment(number, markComment(BACK_ASK, "moved-back"));
     await this.cards.move(number, "todo");
     this.self.letGo?.(number);
@@ -205,9 +206,13 @@ export class CardControls {
     this.changed();
   }
 
-  private async pausedOrRefuse(number: number): Promise<void> {
+  // `waiting`: a pause that ends by itself counts too.
+  private async pausedOrRefuse(number: number, waiting = false): Promise<void> {
     const card = await shownNow(this.cards, number);
-    if (!heldNow({ stage: card.stage, thread: withoutStatus(card.comments) }))
+    const thread = withoutStatus(card.comments);
+    const waits =
+      waiting && card.stage === "doing" && waitingPause(thread, new Date());
+    if (!waits && !heldNow({ stage: card.stage, thread }))
       throw new Refused(`#${String(number)} is not paused.`);
   }
 }

@@ -1,0 +1,26 @@
+{
+  "title": "Tocca a te",
+  "why": "Su questa scheda non succede nulla finché non fai qualcosa.",
+  "broken": "Mimic dice che non funziona",
+  "look": "Mimic vuole che tu ci dia un'occhiata",
+  "suggests": "Mimic consiglia:",
+  "stopped": "Non è andato a buon fine",
+  "job": {
+    "merge": "L'unione",
+    "resolve": "Portare dentro main",
+    "build": "La costruzione",
+    "try": "L'avvio"
+  },
+  "group": {
+    "failed": "Non funziona",
+    "partly": "Provato solo in parte",
+    "untried": "Nessuno l'ha ancora provato",
+    "works": "Funziona"
+  },
+  "more_one": "Un'altra",
+  "more_many": "Altre {{count}}",
+  "more_other": "Altre {{count}}",
+  "details": "Dettagli",
+  "back": "Rimanda indietro",
+  "pullRequest": "Apri la pull request"
+}

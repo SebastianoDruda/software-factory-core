@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { localMcp } from "../../../local-mcp.ts";
 import { toolAnswer } from "../../../mcp.ts";
-import { VERDICTS } from "../../../page-view.ts";
+import { type Told, VERDICTS } from "../../../page-view.ts";
 import { Refused } from "../../../refused.ts";
 import { appLog } from "./app-lines.ts";
 import { ASK_KINDS, readQuestion } from "./ask.ts";
@@ -20,6 +20,7 @@ import type { Database } from "./database-kind.ts";
 import { writeTryWith } from "./page-file.ts";
 import { type LineReport, noting, reporting } from "./page-tools.ts";
 import type { Ask } from "./protocol.ts";
+import { toldOf } from "./told.ts";
 import { type Docker, TestDatabases } from "./test-database.ts";
 import {
   LONGEST_PAUSE_S,
@@ -43,7 +44,7 @@ export type Word = (typeof WORDS)[StepKind][number];
 export type KobbleWords = { title: string; what: string; expected: string };
 
 export type Ended =
-  | { word: Word; sentence?: string; left?: string }
+  | { word: Word; sentence?: string; told?: Told; left?: string }
   | { word: "ask"; ask: Ask; kobble?: KobbleWords };
 
 export type StepTools = {
@@ -208,7 +209,16 @@ function ending(
   const person: Record<string, ReturnType<typeof optional>> = step !== "build"
     ? {
         to_decide: optional(
-          "With `needs you`: one sentence saying what the person should decide or look at.",
+          "With `needs you`: how it stands, in at most eight plain words, such as “Works, but one part is slower than planned”.",
+        ),
+        what_they_get: optional(
+          "With `needs you`: one short sentence saying what is different for the person who uses it.",
+        ),
+        advice: optional(
+          "With `needs you`: what you would do and why, in one or two short sentences. Say so when you are not sure.",
+        ),
+        to_change: optional(
+          "With `needs you`, when something failed: what Bolt should change, in one sentence the person can send as it is.",
         ),
       }
     : {};
@@ -235,12 +245,19 @@ function ending(
         const said = (one: unknown) => (typeof one === "string" ? one : "");
         const tryWith = { open: said(args.open), setUp: said(args.set_up) };
         if (tryWith.open || tryWith.setUp) writeTryWith(copy, card, tryWith);
-        const sentence = said(args.to_decide).replace(/\s+/g, " ").trim();
-        const left = said(args.still_to_do).replace(/\s+/g, " ").trim();
+        const oneLine = (one: unknown) => said(one).replace(/\s+/g, " ").trim();
+        const sentence = oneLine(args.to_decide);
+        const told = toldOf({
+          gets: oneLine(args.what_they_get),
+          advice: oneLine(args.advice),
+          change: oneLine(args.to_change),
+        });
+        const left = oneLine(args.still_to_do);
         return end({
           word: args.word as Word,
           ...(left && args.word === "ready" ? { left } : {}),
           ...(sentence && args.word === "needs you" ? { sentence } : {}),
+          ...(told && args.word === "needs you" ? { told } : {}),
         });
       }),
   );

@@ -11,6 +11,7 @@ import { cardCopyName } from "./card-folders.ts";
 import type { BoardCard } from "./decide.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { halt, haltComment } from "./halt-note.ts";
+import { withTold } from "./halt-told.ts";
 import { Held } from "./holds.ts";
 import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, Ran } from "./merge-queue.ts";
@@ -185,7 +186,18 @@ export async function ended(
   const merges = Boolean(parts.options.codeHost.merge);
   const said = stopSaid(walked, job, line.timedOut(), merges);
   await inReview(card, line, said.why);
-  await say(parts, number, said.text, said.note);
+  if ("halt" in said)
+    await sayHalt(
+      parts,
+      number,
+      await withTold(
+        parts.options.claude,
+        (await at.build()).path,
+        card,
+        said.halt,
+      ),
+    );
+  else await say(parts, number, said.text, said.note);
   return false;
 }
 

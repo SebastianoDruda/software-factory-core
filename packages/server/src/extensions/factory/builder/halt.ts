@@ -74,7 +74,15 @@ export function haltedOf(
     if (!last || readNote(last.body) !== "halted") return [];
     const halt = readHalt(last.body);
     return halt
-      ? [{ number: card.number, title: card.title, url: card.url, halt }]
+      ? [
+          {
+            number: card.number,
+            title: card.title,
+            url: card.url,
+            halt,
+            since: last.at,
+          },
+        ]
       : [];
   });
 }

@@ -7,7 +7,6 @@
     "nothingYet": "Ancora niente."
   },
   "stuck": {
-    "title": "Bloccate",
     "answerOn": "Rispondi al costruttore sulla scheda #{{n}}",
     "send": "Invia risposta",
     "carryOn": "Continua da dove ti sei fermato.",
@@ -26,13 +25,10 @@
     "reported": "Già segnalato a Kobble. Riprova quando sarà risolto.",
     "tried": "Ha provato",
     "whyCannot": "Perché non può decidere",
-    "waiting_one": "1 scheda aspetta te",
-    "waiting_other": "{{count}} schede aspettano te",
     "readMore": "Leggi tutto",
     "own": "O dillo con parole tue",
     "goOn": "Riprova",
     "shut": "Chiudi questo",
-    "waiting_many": "{{count}} schede aspettano te",
     "heldSent": "Segnalato a Kobble:",
     "post": "vedi il post",
     "heldUnsent": "A Kobble non è ancora arrivato nulla. Con «Chiedi a Sprocket» partono queste parole:",

@@ -4,7 +4,7 @@
 
 **Type:** Reference · Answers: how can I see why a card stopped, what the runs before did, and where their time went?
 
-A card that stopped and needs you shows under **Stuck**. **History**, under
+A card that stopped and needs you shows under **Your turn**. **History**, under
 **How it builds**, lists what ran on this computer in the last 30 days, step by
 step.
 

@@ -137,7 +137,11 @@ export class OwnSteps {
     if (answer.builtFailed) {
       // Nobody was asked: the conversation is as it was, the card broken.
       this.own.set("check-feature", conversation);
-      this.keeping.set({ word: "broken", sentence: undefined });
+      this.keeping.set({
+        word: "broken",
+        sentence: undefined,
+        told: undefined,
+      });
       return answer;
     }
     // A page not written is asked for once; then the card goes on without:
@@ -149,7 +153,7 @@ export class OwnSteps {
     const word = VERDICTS.find((one) => one === answer.word);
     if (word) {
       noteUntried(copy, number, change);
-      this.keeping.set({ word, sentence: answer.sentence });
+      this.keeping.set({ word, sentence: answer.sentence, told: answer.told });
     }
     return answer;
   }

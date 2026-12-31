@@ -340,14 +340,18 @@ export function lastNote(
 // owner has not answered yet. The question as the Factory page shows it.
 export function waitsForOwner(
   card: Pick<BoardCard, "thread" | "closed"> & { stuck?: boolean },
-): { text: string; ask: Ask | null } | null {
+): { text: string; ask: Ask | null; since: string } | null {
   // A stuck card asks in the Stuck list instead.
   if (card.closed || card.stuck) return null;
   const asking: readonly Note[] = ["question", "blocked"];
   const last = card.thread.findLast((m) => readNote(m.body) !== null);
   if (!last || !asking.includes(readNote(last.body) ?? "started")) return null;
   if (ownerSpokeAfter(card.thread, NOTES)) return null;
-  return { text: stripMarker(last.body), ask: readAsk(last.body) };
+  return {
+    text: stripMarker(last.body),
+    ask: readAsk(last.body),
+    since: last.at,
+  };
 }
 
 // The stuck cards, oldest first, with the builder's last word on each.
