@@ -12,7 +12,7 @@ import {
 
 import { type Cards } from "../../cards/cards.ts";
 import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
-import type { IdeasPlug } from "../../plugs/ideas.ts";
+import type { IdeasPlug, Sketched } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { cardSource, cardWords } from "./card-words.ts";
 import {
@@ -231,9 +231,9 @@ export function exploreSignal(
 // after the group that waits to be started.
 export function exploreSignals(
   store: KobbleStore,
-  ids: string[],
   ideas: IdeasPlug | null,
   group: {
+    signals: string[];
     title: string;
     why: string;
     exploration: string | null;
@@ -241,9 +241,11 @@ export function exploreSignals(
     ticket?: number | null;
     // The open card Sieve found about the same.
     card?: number | null;
+    // What Doodle drew for it already.
+    sketches?: Sketched[];
   },
 ): { signals: KobbleSignal[]; exploration: Exploration } {
-  const signals = ids.map((id) => freshSignal(store, id));
+  const signals = group.signals.map((id) => freshSignal(store, id));
   if (!ideas)
     throw new Refused(
       "Explorations is not installed: install it in the Marketplace (/extensions) to explore a signal.",
@@ -267,6 +269,7 @@ export function exploreSignals(
       // From an issue (the oldest): handing the exploration off fills it in.
       ...(own ? { issue: own } : {}),
       ...(group.card && group.card !== own ? { foundCard: group.card } : {}),
+      sketches: group.sketches ?? [],
     });
   let exploration = target;
   const explored = signals.map((signal) => {

@@ -1,0 +1,16 @@
+{
+  "title": "Planning",
+  "state": {
+    "drawing": "Doodle is drawing",
+    "asks": "Asks you",
+    "ready": "Ready to build",
+    "sent": "With Bolt"
+  },
+  "another": "Another signal",
+  "hide": "Hide, Doodle goes on",
+  "whole": "Open the whole page",
+  "smaller": "Back to the window",
+  "meanwhile": "Meanwhile, this one asks you",
+  "close": "Close {{title}}",
+  "going": "Being planned"
+}

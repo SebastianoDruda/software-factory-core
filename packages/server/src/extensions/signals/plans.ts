@@ -49,7 +49,7 @@ export function backToAnswer(store: KobbleStore, id: string, at: number): void {
   const answered = plan.answers[at];
   if (!answered || plan.state === "dropped")
     throw new Refused("There is no such answer.");
-  const rest = without(plan, "picture");
+  const rest = without(without(without(plan, "picture"), "ask"), "ways");
   set(store, id, {
     ...rest,
     state: "asking",

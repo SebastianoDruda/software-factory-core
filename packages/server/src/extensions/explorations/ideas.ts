@@ -16,6 +16,7 @@ import type { GoalQuestion, IdeasPlug } from "../../plugs/ideas.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import { Refused } from "../../refused.ts";
 import { newExploration } from "./actions.ts";
+import { putSketches } from "./put-sketches.ts";
 import { branchParts } from "./routes.ts";
 import { exploreAt } from "./support.ts";
 
@@ -32,7 +33,11 @@ export function ideasOffer(on: {
   return {
     busy: on.busy,
     all: () => on.store().all("explorations"),
-    take: (idea) => newExploration(on.store(), idea, on.personas()),
+    take: ({ sketches = [], ...idea }) => {
+      const made = newExploration(on.store(), idea, on.personas());
+      putSketches(on.store(), made, sketches);
+      return made;
+    },
     hear: (signal) => hearSignal(on.store(), signal),
     question: (asked) => goalQuestion(on.store(), asked),
     address: exploreAt,

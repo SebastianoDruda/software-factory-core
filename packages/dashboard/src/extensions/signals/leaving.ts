@@ -1,6 +1,6 @@
 // Which signals just went, handed off or dismissed: gone from the list and
 // new in Done. The page shows them a moment longer, sliding away. (Explored
-// ones slid at the click.)
+// ones stay, saying how far Doodle is.)
 
 import type { SortDone, SortGroup } from "@/api/schemas/signals";
 

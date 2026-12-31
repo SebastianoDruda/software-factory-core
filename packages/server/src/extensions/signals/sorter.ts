@@ -24,7 +24,8 @@ import { type Done, finish, type Into } from "./done.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
-import { planBody } from "./plan-card.ts";
+import { pick, sketchesOf } from "./picked.ts";
+import { ideaOf } from "./plan-card.ts";
 import type { Wait } from "./rules.ts";
 import { type SieveCard, textsWaiting } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
@@ -224,6 +225,12 @@ export class Sorter {
     this.options.changed();
   }
 
+  // What the team decided, before it is sent on.
+  pick(id: string, body: unknown): void {
+    this.working.free(id);
+    pick(this.records(), id, body);
+  }
+
   // Hand off (hand-off.ts), with Doodle's plan when it has one. `alone`: it
   // goes by itself.
   async handOff(
@@ -282,19 +289,12 @@ export class Sorter {
   explore(id: string, ideas: IdeasPlug | null, into?: Into): Done {
     this.working.free(id);
     const group = { ...this.thing(id), ...into };
-    const { exploration } = exploreSignals(
-      this.records(),
-      group.signals,
-      ideas,
-      {
-        ...group,
-        why:
-          group.plan?.state === "planned"
-            ? `${group.why}\n\nDoodle's plan so far, to change:\n\n${planBody(group.plan)}`
-            : group.why,
-        ticket: group.ticket?.number ?? null,
-      },
-    );
+    const { exploration } = exploreSignals(this.records(), ideas, {
+      ...group,
+      why: ideaOf(group),
+      sketches: sketchesOf(group),
+      ticket: group.ticket?.number ?? null,
+    });
     return this.finish(group, { did: "exploration", to: exploration.id });
   }
 
