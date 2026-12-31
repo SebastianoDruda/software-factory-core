@@ -30,3 +30,5 @@ The new tests (`nothing-built.test.ts`) pass.
 **In the demo project:** trial cards #921, #926 and #927. I moved #48 and #49 to Backlog so Bolt took only mine. By mistake I also started two other demo cards (#922, #923); one now asks a question, the other went to Done. Bolt is switched off again.
 
 Nothing for a company to do when upgrading.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
