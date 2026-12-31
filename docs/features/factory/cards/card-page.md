@@ -36,6 +36,9 @@ Kobble acts on three things from an agent, and does not judge the rest
 
 - **A question** ([stuck cards](stuck-cards.md)).
 
+A card on which nothing was built does not pass as finished
+([how](../nothing-untrue-or-lost.md#a-card-with-nothing-built)).
+
 ## The tools of a step
 
 Besides its files, commands and the running app, an agent has five tools from

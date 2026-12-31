@@ -43,3 +43,5 @@
 - [Checks of several cards at once](checks-side-by-side.md): how do the checks
   of different cards run side by side without meeting each other's test servers
   and data?
+- [A check that did not finish](unfinished-check.md): what does a red check say
+  when it found nothing, because it was stopped or could not start?

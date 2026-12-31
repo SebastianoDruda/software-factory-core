@@ -9,7 +9,7 @@ import { findFactory, findProducts } from "@software-factory/core";
 
 import { type NearRun, nearRuns } from "./near-runs.ts";
 import { changedSinceMain } from "./pages-named.ts";
-import type { Shell } from "./verify-command.ts";
+import type { Shell } from "./verify-shells.ts";
 
 type Out = (line: string) => void;
 
