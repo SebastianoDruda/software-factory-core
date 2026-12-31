@@ -5,6 +5,7 @@
 
 import { spawn } from "node:child_process";
 
+import { whyUnfinished } from "../packages/core/src/how-it-ended.ts";
 import { runParts } from "../packages/core/src/products/verify-parts.ts";
 import { runBehind } from "../packages/core/src/run-behind.ts";
 
@@ -44,16 +45,21 @@ const run = (part) =>
     };
     child.stdout.on("data", collect);
     child.stderr.on("data", collect);
-    const done = (ok) => {
+    // A part that was stopped or did not start says so on its last line.
+    let ended = false;
+    const done = (code, signal, error) => {
+      if (ended) return;
+      ended = true;
+      const what = part.name[0].toUpperCase() + part.name.slice(1);
+      const why = whyUnfinished(what, { code, signal, error });
+      if (why) output += `\n${why}`;
+      const ok = code === 0;
       const took = Math.round((Date.now() - started) / 1000);
       process.stdout.write(`${ok ? "✓" : "✘"} ${part.name} (${took} s)\n`);
       resolve({ name: part.name, ok, output });
     };
-    child.on("error", (error) => {
-      output += `\n${error.message}`;
-      done(false);
-    });
-    child.on("close", (code) => done(code === 0));
+    child.on("error", (error) => done(null, null, error));
+    child.on("close", done);
   });
 
 // Two at once, so one part beside the tests: they start programs of their own
