@@ -72,6 +72,8 @@ export function arrangeRoutes(
     "POST /api/kobble/signals/take-back": changing(async (body) => {
       const { at } = read(backSchema, body);
       await takeBack(at, { store: host.store(), cards: host.cards });
+      // The card left Stuck: the Factory page shows it at once.
+      host.plug("work")?.refresh();
       return done();
     }),
     "GET /api/kobble/signals/sieve": () => ({

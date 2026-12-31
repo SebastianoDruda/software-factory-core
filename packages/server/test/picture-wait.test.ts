@@ -27,7 +27,12 @@ async function slowBrowser(t: TestContext, waits: Waits = { arrivingMs: 20 }) {
       answer = (save) => {
         if (save)
           writeFileSync(resolve(root, params.arguments.filename), "new");
-        response.end("{}");
+        response.end(
+          JSON.stringify({
+            id: 1,
+            result: save ? { content: [] } : { content: [], isError: true },
+          }),
+        );
       };
     });
   });
@@ -146,18 +151,34 @@ test("a retake that saved nothing refuses the older picture, until one is saved"
   assert.equal(await open(), "");
 });
 
-test("a picture that was never saved, and any other file, are not held back", async (t) => {
+test("a picture that was never saved is refused, and said so, until one is saved", async (t) => {
   const { root, browser, take, answer, asked } = await slowBrowser(t);
+  const open = () =>
+    opening(browser.pictureHold, root, { file_path: "a.png" }).then(String);
   const failed = take("a.png");
+  const during = open();
   await asked();
   answer(false);
-  await failed;
-  const open = (path: string) =>
-    opening(browser.pictureHold, root, { file_path: path });
-  assert.equal(await open("a.png"), "");
+  assert.match(await failed, /No picture was saved at [^"]*a\.png/);
+  assert.match(
+    await during,
+    /"permissionDecision":"deny".*No picture was saved/,
+  );
+  const again = take("a.png");
+  await asked();
+  answer(true);
+  assert.doesNotMatch(await again, /was saved/);
+  assert.equal(await open(), "");
+});
+
+test("another file is not held back", async (t) => {
+  const { root, browser, take, answer, asked } = await slowBrowser(t);
   const pending = take("b.png");
   await asked();
-  assert.equal(await open("notes.md"), "");
+  assert.equal(
+    await opening(browser.pictureHold, root, { file_path: "notes.md" }),
+    "",
+  );
   answer(true);
   await pending;
 });

@@ -37,6 +37,8 @@ export type Living = {
   app: string;
   signIn: { user: string; password: string } | undefined;
   recorder: BrowserRecorder;
+  // Where a picture the persona opens waits until the browser is done.
+  pictureHold?: string;
   days: TestPersonDays;
   persona: KobblePersona;
 };
@@ -93,7 +95,7 @@ export async function liveDays(
 // One day: the persona says the moment they are at as they go.
 async function liveDay(
   options: LiveOptions,
-  { id, app, signIn, recorder, days, persona }: Living,
+  { id, app, signIn, recorder, pictureHold, days, persona }: Living,
   so: SoFar,
   today: {
     shots: string;
@@ -121,7 +123,7 @@ async function liveDay(
       signIn,
     }),
     {
-      mcp: browserMcp({ url: recorder.url }),
+      mcp: browserMcp({ url: recorder.url, pictureHold }),
       onText: (text) => {
         const step = stepNumber(text);
         if (step) recorder.moment = first - 1 + step;
