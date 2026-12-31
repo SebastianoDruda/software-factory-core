@@ -12,7 +12,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { playwrightBrowser } from "../src/kobble/browser.ts";
-import { shotPath, withFullPath, withNote } from "../src/kobble/shot-names.ts";
+import { withNote } from "../src/kobble/shot-answer.ts";
+import { shotPath, withFullPath } from "../src/kobble/shot-names.ts";
 import { call } from "./mcp-call.ts";
 
 // A screenshot is where the agent then looks, and the answer says where.
@@ -81,6 +82,28 @@ function shortTemp(): () => void {
   };
 }
 
+// A session with the browser: each call takes one screenshot.
+async function screenshots(url: string) {
+  const { id } = await call(url, "", {
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2025-03-26",
+      capabilities: {},
+      clientInfo: { name: "test", version: "1" },
+    },
+  });
+  await call(url, id, { method: "notifications/initialized" });
+  return async (args: object) =>
+    (
+      await call(url, id, {
+        id: 2,
+        method: "tools/call",
+        params: { name: "browser_take_screenshot", arguments: args },
+      })
+    ).said;
+}
+
 // The real browser, through the factory, as a session calls it.
 test("screenshots of the real browser are found at the paths it answers, and a failed one says so", async (t) => {
   const copy = realpathSync(mkdtempSync(join(tmpdir(), "shots-")));
@@ -93,24 +116,7 @@ test("screenshots of the real browser are found at the paths it answers, and a f
     namesIn: runs,
   });
   try {
-    const { id } = await call(browser.url, "", {
-      id: 1,
-      method: "initialize",
-      params: {
-        protocolVersion: "2025-03-26",
-        capabilities: {},
-        clientInfo: { name: "test", version: "1" },
-      },
-    });
-    await call(browser.url, id, { method: "notifications/initialized" });
-    const take = async (args: object) =>
-      (
-        await call(browser.url, id, {
-          id: 2,
-          method: "tools/call",
-          params: { name: "browser_take_screenshot", arguments: args },
-        })
-      ).said;
+    const take = await screenshots(browser.url);
     const shoot = async (args: object) => {
       const said = await take(args);
       const path = /\[Screenshot[^\]]*\]\(([^)]+?\.png)\)/.exec(said)?.[1];
@@ -138,6 +144,28 @@ test("screenshots of the real browser are found at the paths it answers, and a f
     const again = await take({ ...missing, filename: "list.png" });
     assert.ok(again.includes("No new picture was saved"), again);
     assert.ok(existsSync(short));
+  } finally {
+    browser.close();
+  }
+});
+
+// A try-out's browser names no pictures, and still says when none was saved.
+test("a try-out's browser says that a failed screenshot saved no picture, and why", async (t) => {
+  const copy = realpathSync(mkdtempSync(join(tmpdir(), "shots-")));
+  t.after(shortTemp());
+  const browser = await playwrightBrowser({ saveIn: copy });
+  try {
+    const take = await screenshots(browser.url);
+    const missing = { target: "#nowhere", element: "nothing" };
+    const named = await take({ ...missing, filename: "none.png" });
+    assert.ok(
+      named.includes(`No picture was saved at ${join(copy, "none.png")}`),
+      named,
+    );
+    assert.match(named, /does not match any elements/);
+    const unnamed = await take(missing);
+    assert.match(unnamed, /"text":"No picture was saved\."/);
+    assert.doesNotMatch(await take({ filename: "here.png" }), /was saved/);
   } finally {
     browser.close();
   }
