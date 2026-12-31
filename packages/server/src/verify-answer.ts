@@ -6,7 +6,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { allKits } from "@software-factory/kits";
 
 import type { Cards } from "./cards/cards.ts";
-import { realShell, verifyHere, verifyPushed } from "./verify-command.ts";
+import { bringProjectBrowsers } from "./test-browser.ts";
+import { verifyHere, verifyPushed } from "./verify-command.ts";
+import { realShell } from "./verify-shells.ts";
 import { LONG_RESULT, verifyLong } from "./verify-long.ts";
 import { verifyNear } from "./verify-near.ts";
 
@@ -22,6 +24,7 @@ export async function verifyAnswer(
   values: Record<string, string | boolean | undefined>,
   cards?: (from: string) => Cards,
 ): Promise<number> {
+  await bringProjectBrowsers(from, out);
   if (values.near === true) return verifyNear(from, rest, out, realShell);
   if (values.long === true) return await verifyLong(from, rest, out);
   const code = await (values.pushed === true

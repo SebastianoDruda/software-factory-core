@@ -13,7 +13,7 @@ import {
 import { templateFolder } from "@software-factory/knowledge-base";
 import { templatesFolder } from "@software-factory/skills";
 
-import type { Shell } from "../src/verify-command.ts";
+import type { Shell } from "../src/verify-shells.ts";
 
 const templates = {
   knowledgeBase: templateFolder,

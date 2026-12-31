@@ -4,7 +4,8 @@
 import { run } from "@software-factory/core";
 
 import { gitHiccup, Slow } from "./refused.ts";
-import { CHECKED_COMMIT, RUNS_ALONE_ITSELF } from "./verify-command.ts";
+import { CHECKED_COMMIT } from "./verify-command.ts";
+import { RUNS_ALONE_ITSELF } from "./verify-shells.ts";
 
 // The commit the copy is on: a session that moved it did some work.
 export async function headOf(folder: string, ref = "HEAD"): Promise<string> {

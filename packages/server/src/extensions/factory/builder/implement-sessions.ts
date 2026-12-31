@@ -7,6 +7,8 @@ import { headOf } from "../../../push.ts";
 import { costsFact } from "./heavy-check.ts";
 import { withImplementProducts } from "./implement-products.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
+import { onlyReadyWithWork } from "./nothing-built.ts";
+import { isMainsOwn } from "./repair-first.ts";
 import { pageFileOf } from "./page-file.ts";
 import { CONTINUE_SESSIONS, type GaveUp, runSessions } from "./sessions.ts";
 import { stepMessage } from "./step-message.ts";
@@ -26,6 +28,7 @@ export async function implementSessions(
 ): Promise<{ answer: Answer; gaveUp: GaveUp | null }> {
   const { card } = tools;
   let sessions = 0;
+  const looked = onlyReadyWithWork(tools, turn);
   return await runSessions(false, {
     session: async () => {
       sessions += 1;
@@ -42,7 +45,11 @@ export async function implementSessions(
               report,
               facts: [costsFact(tools.costs)],
             });
-      return withImplementProducts(tools, task, turn);
+      return withImplementProducts(
+        { ...tools, mainsOwn: () => isMainsOwn(tools) },
+        task,
+        looked,
+      );
     },
     head: async () => headOf((await tools.at.build()).path),
     progress: (n, of) =>

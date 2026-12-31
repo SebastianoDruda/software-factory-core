@@ -194,6 +194,7 @@ export {
 } from "./copies/workspace.ts";
 export { run } from "./processes.ts";
 export { runBehind } from "./run-behind.ts";
+export { type ProgramEnd, whyUnfinished } from "./how-it-ended.ts";
 export * from "./log/exports.ts";
 export { alreadyFor, titleOf } from "./kobble/already.ts";
 export { UNNAMED } from "./kobble/unnamed.ts";
