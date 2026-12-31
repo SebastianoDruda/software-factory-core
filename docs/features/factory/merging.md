@@ -6,7 +6,9 @@
 
 A card goes into main when you press **Merge**, or by itself when
 **Auto-merge** is on and Mimic says it works. Either way, only code that
-passed all tests with the newest main in it is merged.
+passed all tests with the newest main in it is merged. When the card's branch
+on the code host has moved since, nothing is merged and the card goes back to
+the tests.
 
 ```mermaid
 flowchart TD

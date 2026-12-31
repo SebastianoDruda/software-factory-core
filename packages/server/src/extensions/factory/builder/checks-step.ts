@@ -1,9 +1,19 @@
 // All tests: on the newest main, each product's verify and the reports, then
 // the push through the git hooks. Code they passed on already is only pushed.
+// Only the code the checks saw goes: what changed while they ran is checked
+// again before anything is pushed (checked-code.ts).
 // The Quick check is the same with only the checks near the change
 // (quick-checks.ts); it runs all of them when those cannot say enough.
 
-import { publishBranch } from "./branches.ts";
+import { logEvent, whereOf } from "@software-factory/core";
+
+import { commitTurn, publishBranch } from "./branches.ts";
+import {
+  changesSince,
+  checkedCode,
+  type CheckedCode,
+  committedOnly,
+} from "./checked-code.ts";
 import { keptOf } from "./check-report.ts";
 import {
   changedFiles,
@@ -39,6 +49,24 @@ type Turns = {
   newestMain: () => Promise<Answer>;
   heavier: (report: string) => Promise<Answer>;
 };
+
+// How often the checks run again because the code changed under them.
+const CHANGED_ROUNDS = 2;
+
+// One run of the checks in a step: which ones, how the work goes where the
+// code lives, and how often the code changed under them.
+type Round = {
+  copy: string;
+  base: string;
+  quick: boolean;
+  publish: (checked: CheckedCode) => () => Promise<Pushed>;
+  all: boolean;
+  changes: number;
+};
+
+// Why the work did not go (null: it went), or the files that changed while
+// the checks ran.
+type Pushed = { refused: string | null } | { changed: string[] };
 
 // What a red round leaves for the next one.
 const redOf = ({ passed, failed, head }: CheckOutcome): Earlier | undefined =>
@@ -90,38 +118,53 @@ export class ChecksStep {
     );
     if (clashed)
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
-    const publish = async () => {
+    // What a session or a check left uncommitted goes with the code, so the
+    // checks are chosen for it too.
+    await commitTurn(copy.path, card, onActivity);
+    const publish = (checked: CheckedCode) => async (): Promise<Pushed> => {
+      const since = changesSince(checked, await checkedCode(copy.path));
+      if (since.changed) return { changed: since.files };
       await this.again(async () => this.tools.stillOurs?.());
-      return await (this.tools.during ?? notKept)("push", undefined, () =>
-        publishBranch(copy.path, card, this.again),
-      );
+      return {
+        refused: await (this.tools.during ?? notKept)("push", undefined, () =>
+          publishBranch(copy.path, card, this.again),
+        ),
+      };
     };
-    const passedOn = this.passedOn(await codeOf(copy.path), quick);
+    const code = await checkedCode(copy.path);
+    const passedOn = this.passedOn(committedOnly(code), quick);
     if (passedOn) {
       onActivity(`${passedOn} passed on this code already`);
-      const refused = await publish();
-      return refused === null
-        ? { kind: "pass" }
-        : { kind: "fail", report: refused };
+      const pushed = await publish(code)();
+      // Changed since it was looked at: checked like any new code.
+      if (!("changed" in pushed))
+        return pushed.refused === null
+          ? { kind: "pass" }
+          : { kind: "fail", report: pushed.refused };
     }
     const base = await this.again(() => codeHost.baseBranch());
     const unready = await this.install(copy.path, base);
     if (unready) return unready;
-    return await this.check(copy.path, base, quick, publish);
+    return await this.check({
+      copy: copy.path,
+      base,
+      quick,
+      publish,
+      all: !quick,
+      changes: 0,
+    });
   }
 
   // The checks themselves, and the push when they pass.
-  private async check(
-    copy: string,
-    base: string,
-    quick: boolean,
-    publish: () => Promise<string | null>,
-    all = !quick,
-  ): Promise<Outcome> {
+  private async check(round: Round): Promise<Outcome> {
+    const { copy, base, quick, all } = round;
     const { card, onActivity } = this.tools;
     const only = all ? null : await this.near(copy, base);
-    // What a check that got heavier says, for Bolt.
-    const weight: { heavier?: string | null } = {};
+    // What a check that got heavier says, for Bolt, and what changed while
+    // the checks ran.
+    const found: { heavier?: string | null; changed?: string[] } = {};
+    const checked = await checkedCode(copy);
+    const publish = round.publish(checked);
     const once = () =>
       checkOnce({
         copy,
@@ -135,8 +178,17 @@ export class ChecksStep {
         onActivity,
         // Heavier than before: to Bolt first, not pushed yet.
         publish: async (results) => {
-          weight.heavier = only ? null : await this.weigh(results);
-          return weight.heavier ?? (await publish());
+          const since = changesSince(checked, await checkedCode(copy));
+          if (since.changed) {
+            found.changed = since.files;
+            return "The code changed while the checks ran.";
+          }
+          found.heavier = only ? null : await this.weigh(results);
+          if (found.heavier) return found.heavier;
+          const pushed = await publish();
+          if ("refused" in pushed) return pushed.refused;
+          found.changed = pushed.changed;
+          return "The code changed while the checks ran.";
         },
         ...(only ? { only } : {}),
         ...(this.earlier && !only ? { earlier: this.earlier } : {}),
@@ -144,9 +196,10 @@ export class ChecksStep {
     const outcome = await withRoom(this.tools, once, (one) => !one.passed);
     if (only && lintBroke(outcome.results ?? [])) {
       onActivity("The lint near the change broke down: running all tests now");
-      return await this.check(copy, base, quick, publish, true);
+      return await this.check({ ...round, all: true });
     }
-    if (weight.heavier) return await this.lighter(copy, weight.heavier, quick);
+    if (found.changed) return await this.changedUnder(round, found.changed);
+    if (found.heavier) return await this.lighter(copy, found.heavier, quick);
     this.earlier = only ? undefined : redOf(outcome);
     this.timedOut = outcome.timedOut === true;
     if (!outcome.passed)
@@ -154,9 +207,35 @@ export class ChecksStep {
         kind: "fail",
         report: only ? outcome.report : await this.named(copy, outcome),
       };
-    const code = await codeOf(copy);
-    this.keeping.set(only ? { quick: code } : { tested: code });
+    // As pushed: the git hooks may have changed what was checked, and
+    // checked it again.
+    const pushed = await codeOf(copy);
+    this.keeping.set(only ? { quick: pushed } : { tested: pushed });
     return { kind: "pass" };
+  }
+
+  // The code is not what the checks saw, so nothing was pushed: they run
+  // again, a few times. Code that never holds still is Bolt's to look into.
+  private async changedUnder(round: Round, files: string[]): Promise<Outcome> {
+    const { card, onActivity } = this.tools;
+    const named = files.length > 0 ? files.join(", ") : "a new commit";
+    logEvent({
+      what: "checks.code-changed",
+      why: `The code changed while the checks ran, so nothing was pushed: ${String(files.length)} files`,
+      ...whereOf(round.copy),
+      card: card.number,
+    });
+    if (round.changes >= CHANGED_ROUNDS)
+      return {
+        kind: "fail",
+        report: `The code kept changing while the checks ran (${named}), so nothing was pushed. If a check writes these files itself, have git ignore them or stop it writing them.`,
+      };
+    onActivity(
+      `The code changed while the checks ran (${named}): running them again`,
+    );
+    await commitTurn(round.copy, card, onActivity);
+    this.earlier = undefined;
+    return await this.check({ ...round, changes: round.changes + 1 });
   }
 
   // The report of all tests, with what failed said first: the run's history
@@ -176,8 +255,9 @@ export class ChecksStep {
   }
 
   // What passed on this code already, in words.
-  private passedOn(code: string, quick: boolean): string | null {
+  private passedOn(code: string | null, quick: boolean): string | null {
     const { kept } = this.keeping;
+    if (code === null) return null;
     if (kept.tested === code) return "All tests";
     return quick && kept.quick === code ? "The quick check" : null;
   }

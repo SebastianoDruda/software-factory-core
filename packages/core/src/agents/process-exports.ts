@@ -24,4 +24,7 @@ export {
   clearDeadSessions,
   SESSION_MARK,
   sessionsSwept,
+  stopSessionsIn,
+  takeDeadLeftovers,
+  takeSessionLeftovers,
 } from "./session-mark.ts";

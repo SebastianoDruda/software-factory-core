@@ -5,6 +5,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import { useNow } from "@/hooks/use-now";
+import { useLocale } from "@/i18n/use-t";
 
 import type { HistoryRun } from "./run-history-schema";
 import {
@@ -112,7 +113,52 @@ function Step({
       {step.note && (
         <p className="break-words text-muted-foreground">{step.note}</p>
       )}
+      {step.stopped && <StoppedLine step={step} stopped={step.stopped} />}
     </>
+  );
+}
+
+// What still ran when the step ended: what it was, how far the step had got,
+// and whether work was left uncommitted.
+function StoppedLine({
+  step,
+  stopped,
+}: Readonly<{
+  step: HistoryStep;
+  stopped: NonNullable<HistoryStep["stopped"]>;
+}>) {
+  const t = useTranslation().t;
+  const locale = useLocale();
+  const tried = step.parts?.some(
+    (one) => one.what === "agent" && one.name === "try",
+  );
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
+  const named = (names: string[]) =>
+    list.format([...new Set(names)].filter(Boolean));
+  const before = stopped.before ?? [];
+  const who = tried ? "try" : "build";
+  const session = stopped.session
+    ? t(`factory.history.stopped.session.${who}`)
+    : null;
+  const said = [
+    session,
+    stopped.programs.length > 0
+      ? t("factory.history.stopped.programs", {
+          programs: named(stopped.programs),
+        })
+      : null,
+    stopped.last
+      ? t("factory.history.stopped.last", { line: stopped.last })
+      : null,
+    stopped.changes ? t("factory.history.stopped.changes") : null,
+    before.length > 0
+      ? t("factory.history.stopped.before", { programs: named(before) })
+      : null,
+  ];
+  return (
+    <p className="break-words text-muted-foreground">
+      {said.filter(Boolean).join(" ")}
+    </p>
   );
 }
 

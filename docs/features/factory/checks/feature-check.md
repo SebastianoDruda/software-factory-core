@@ -94,8 +94,9 @@ or given only for trying:
   so a project's own pages and flow keep working.
 - The step runs on Bolt's model and works without Testing; Mimic's model setting
   is for Testing.
-- A page Mimic did not write is asked for once. Without one, the card goes on
-  with no ticks.
+- A page Mimic did not write is asked for once. Without one, the step has not
+  passed: it is tried again like any failed step, and then the card waits.
+  Ticks Build left there never count.
 - In a job that only takes in main or hands the card over, nothing is built: a
   broken card then waits for you in Review.
 - Pauses over 10 seconds are refused to every Claude Code agent of the

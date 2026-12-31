@@ -1,0 +1,31 @@
+import type { RunReason, StepOutcome } from "./build-runs.ts";
+import type { Outcome } from "./walk.ts";
+
+// How a step's outcome is kept in the card's run.
+export function recordedOf(
+  outcome: Outcome,
+): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
+  if (outcome.kind === "pass") return ["passed", outcome.note ?? null];
+  if (outcome.kind === "end") return ["passed", outcome.note ?? null];
+  if (outcome.kind === "fail" && outcome.expected)
+    return ["passed", outcome.report];
+  if (outcome.kind === "fail")
+    return ["failed", outcome.report, "check-failed"];
+  if (outcome.kind === "stop") {
+    const reason = outcome.reason ?? stopReason(outcome.note);
+    const note =
+      reason === "owner-decision"
+        ? "Waiting for an owner decision."
+        : outcome.text;
+    return ["stopped", note, reason];
+  }
+  return ["stopped", "Left to the person working on it by hand."];
+}
+
+function stopReason(note: string): RunReason {
+  if (note === "blocked" || note === "question") return "owner-decision";
+  if (note === "setup-failed") return "environment";
+  if (note === "out-of-sessions") return "exhausted";
+  if (note === "checks-failed") return "check-failed";
+  return "failed";
+}

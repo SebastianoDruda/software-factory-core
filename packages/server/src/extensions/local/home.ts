@@ -112,7 +112,7 @@ export async function homeBranch(home: string): Promise<string> {
   return (await answers(home, "symbolic-ref", "--short", "HEAD")) || "main";
 }
 
-async function commitOf(home: string, ref: string): Promise<string> {
+export async function commitOf(home: string, ref: string): Promise<string> {
   const sha = await answers(home, "rev-parse", "--verify", `${ref}^{commit}`);
   if (!sha) throw new Refused(`There is no ${ref} in the factory's home.`);
   return sha;

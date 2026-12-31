@@ -6,8 +6,10 @@ import type { MergePhase } from "../../../api-merging.ts";
 import { passedOver } from "../../../log/passed-over.ts";
 import type { HaltView } from "../../../halt-view.ts";
 import { BuildLine } from "./build-line.ts";
-import { BuildRun, readRuns, recordedOf } from "./build-runs.ts";
+import { BuildRun, readRuns } from "./build-runs.ts";
+import { recordedOf } from "./run-outcome.ts";
 import { cardCopyName } from "./card-folders.ts";
+import { closing } from "./step-closing.ts";
 import type { BoardCard } from "./decide.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { halt, haltComment } from "./halt-note.ts";
@@ -42,20 +44,27 @@ export function walkTools(
 ) {
   const { options } = parts;
   const { number } = card;
-  const at = {
-    name: cardCopyName(number),
-    build: () => options.copies.build(number),
-  };
-  const { record, ...before } = cardRun(parts, number, at.name);
+  const name = cardCopyName(number);
+  const { record, ...before } = cardRun(parts, number, name);
+  const step = closing(
+    { name, build: () => options.copies.build(number) },
+    number,
+    record,
+    (line) => {
+      on.onActivity(line);
+    },
+  );
+  const { at, close } = step;
   const changed: string[] = [];
-  const tools = mergeTools(parts, job, card, on, {
+  const heard = { ...on, onActivity: step.onActivity };
+  const tools = mergeTools(parts, job, card, heard, {
     at,
     ...before,
     changed,
     record,
   });
   const line = new BuildLine(tools);
-  return { at, record, changed, line };
+  return { at, record, changed, line, close };
 }
 
 export type Walk = { parts: MergeParts; job: MergeJob; card: BoardCard } & {
@@ -129,7 +138,8 @@ function cardRun({ options, now }: MergeParts, number: number, worker: string) {
 }
 
 // One step of the walk: stopped here when asked, kept in the card's run.
-export function stepRunner({ parts, card, on, line, record }: Walk): RunStep {
+export function stepRunner(walk: Walk): RunStep {
+  const { parts, card, on, line, record, close } = walk;
   const { options, holds, status, now } = parts;
   return async (step, input) => {
     if (on.stopped()) throw new Held(step.name);
@@ -142,7 +152,14 @@ export function stepRunner({ parts, card, on, line, record }: Walk): RunStep {
       lookingAt(options, card, now),
       (s, i: Parameters<typeof line.run>[1]) => line.run(s, i),
     );
-    const outcome = await run(step, input);
+    let outcome;
+    try {
+      outcome = await run(step, input);
+    } catch (error) {
+      await close();
+      throw error;
+    }
+    await close();
     record?.end(...recordedOf(outcome));
     return outcome;
   };

@@ -88,7 +88,7 @@ function testsPass(branch: string): boolean {
 
 // Whether Merge would merge the card at once, had all tests passed on its
 // branch as it is: then only the newest main can be missing.
-async function holdsMain(number: number): Promise<boolean> {
+async function holdsMain(number: number): Promise<string | null> {
   git(project, "fetch", "--quiet", "origin");
   const ref = `origin/factory/issue-${String(number)}`;
   const code = await codeOf(project, ref);

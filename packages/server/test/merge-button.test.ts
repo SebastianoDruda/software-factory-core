@@ -49,7 +49,7 @@ import { finishing, withFinish } from "./pretend-finish.ts";
 // before the owner is asked, and a run that failed is no question.
 
 // The pushed branch holds the newest main: the usual case.
-const holdsMain = () => Promise.resolve(true);
+const holdsMain = () => Promise.resolve("checked");
 
 function board() {
   const said: { number: number; text: string }[] = [];
@@ -87,13 +87,13 @@ function host(pr: Partial<PullRequest> | null, refuse = false) {
 const merging = (
   cards: Cards,
   host: PullRequests,
-  ready: (number: number) => Promise<boolean> = holdsMain,
+  ready: (number: number) => Promise<string | null> = holdsMain,
 ) => ({ cards, host, ready, ...pretendQueue() });
 
 test("Merge: main moved on since its checks, so a merge job starts and the card stays in Review", async () => {
   const { cards, said, moved } = board();
   const { pullRequests, merged } = host({});
-  const behind = () => Promise.resolve(false);
+  const behind = () => Promise.resolve(null);
   const merges = merging(cards, pullRequests, behind);
   assert.deepEqual(await mergeOne(merges, 4), { merging: true, after: null });
   assert.deepEqual(merged, []);
@@ -145,7 +145,7 @@ test("Merge and Resolve: refused while the card is being built, or with a job of
     /not in Review/,
   );
   const taken = {
-    ...merging(cards, host({}).pullRequests, () => Promise.resolve(false)),
+    ...merging(cards, host({}).pullRequests, () => Promise.resolve(null)),
     take: () => Promise.reject(new Refused("Card #4 is built on Ann.")),
   };
   await assert.rejects(mergeOne(taken, 4), /built on Ann/);

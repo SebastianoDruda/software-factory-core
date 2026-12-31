@@ -61,6 +61,8 @@ export type StepSession = {
   report?: (seen: LineReport) => string;
   copy: string;
   card: number;
+  // The card's activity, for what a tool turned down.
+  onActivity?: (line: string) => void;
   // Whether a product here makes a situation for Try it (`tryIt`): only
   // then may `done` say which.
   situations?: boolean;
@@ -71,6 +73,8 @@ export type StepSession = {
 } & Watched;
 
 const END = "End your turn now: say nothing more.";
+const ASKED =
+  "You asked a person: that question stands, and the step waits for the answer. End your turn now: say nothing more.";
 
 const optional = (what: string) => z.string().optional().describe(what);
 
@@ -234,14 +238,15 @@ function ending(
       toolAnswer(() => {
         const said = (one: unknown) => (typeof one === "string" ? one : "");
         const tryWith = { open: said(args.open), setUp: said(args.set_up) };
-        if (tryWith.open || tryWith.setUp) writeTryWith(copy, card, tryWith);
         const sentence = said(args.to_decide).replace(/\s+/g, " ").trim();
         const left = said(args.still_to_do).replace(/\s+/g, " ").trim();
-        return end({
+        const answer = end({
           word: args.word as Word,
           ...(left && args.word === "ready" ? { left } : {}),
           ...(sentence && args.word === "needs you" ? { sentence } : {}),
         });
+        if (tryWith.open || tryWith.setUp) writeTryWith(copy, card, tryWith);
+        return answer;
       }),
   );
 }
@@ -283,6 +288,13 @@ export type { LineReport };
 export async function startStepTools(session: StepSession): Promise<StepTools> {
   let ended: Ended | null = null;
   const end = (one: Ended) => {
+    // A question is final: a later word must not replace it (issue #1570).
+    if (ended?.word === "ask" && one.word !== "ask") {
+      session.onActivity?.(
+        `\`done\` turned down (${one.word}): the builder's question stands`,
+      );
+      throw new Refused(ASKED);
+    }
     ended = one;
     return END;
   };

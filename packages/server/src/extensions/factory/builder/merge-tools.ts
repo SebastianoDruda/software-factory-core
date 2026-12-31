@@ -9,6 +9,7 @@ import type { Kept } from "./kept.ts";
 import type { LineTools } from "./line-tools.ts";
 import type { MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
+import { onOpenStep } from "./step-closing.ts";
 import { markComment } from "./protocol.ts";
 
 // What the agent is told besides in a merge job.
@@ -29,7 +30,11 @@ export function mergeTools(
 ): LineTools {
   const { options, status } = parts;
   const { number } = card;
-  const agent = parts.agent(card, run.at, on.onActivity);
+  const agent = onOpenStep(
+    run.record,
+    number,
+    parts.agent(card, run.at, on.onActivity),
+  );
   return {
     card,
     at: run.at,
@@ -38,17 +43,7 @@ export function mergeTools(
     available: options.available,
     onActivity: on.onActivity,
     ...(run.record ? { during: run.record.during } : {}),
-    agent: async (prompt, conversation, clashes, needs, ending) => {
-      const answer = await agent(
-        `${prompt}\n\n${ASKED_MERGE}`,
-        conversation,
-        clashes,
-        needs,
-        ending,
-      );
-      if (answer.status === "done") run.changed.push(answer.text);
-      return answer;
-    },
+    agent: told(agent, run.changed),
     say: (text, note) => options.cards.comment(number, markComment(text, note)),
     onSession: (n, of) => {
       status.session(number, n, of);
@@ -73,6 +68,21 @@ export function mergeTools(
     ...(job.merge ? {} : { mergeOnGreen: () => false }),
   };
 }
+
+// The agent in a merge job: told so, and what it changed is kept.
+const told =
+  (agent: LineTools["agent"], changed: string[]): LineTools["agent"] =>
+  async (prompt, conversation, clashes, needs, ending) => {
+    const answer = await agent(
+      `${prompt}\n\n${ASKED_MERGE}`,
+      conversation,
+      clashes,
+      needs,
+      ending,
+    );
+    if (answer.status === "done") changed.push(answer.text);
+    return answer;
+  };
 
 // What the agent changed, in two lines at most.
 export function short(answers: string[]): string {
