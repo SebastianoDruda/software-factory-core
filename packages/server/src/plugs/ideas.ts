@@ -11,6 +11,15 @@ import type {
 
 import type { NewSignal } from "./signals.ts";
 
+// A sketch drawn for the idea before it is explored (HTML, checked).
+export type Sketched = {
+  title: string;
+  html: string;
+  // One of several ways to pick from, and whether the team picked it.
+  way?: boolean;
+  picked?: boolean;
+};
+
 export type Idea = {
   title: string;
   // The idea in the team's own words.
@@ -22,6 +31,8 @@ export type Idea = {
   issue?: number;
   // The open card already about the same, when Sieve found one.
   foundCard?: number;
+  // They stand on its board from the start.
+  sketches?: Sketched[];
 };
 
 // A question about a card's goal, from the agent building it.

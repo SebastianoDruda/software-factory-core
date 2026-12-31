@@ -19,7 +19,8 @@ import { onlyFrom, topicsOf } from "./thing-groups";
 import { PlannedSection, WithBoltList } from "./waiting-lists";
 import { TicketGroup } from "./ticket-group";
 import { type Arrange, arrangeWith } from "./use-arrange";
-import { cardOf, type Handed } from "./use-handed";
+import { useHeldMoves } from "./use-held-moves";
+import { cardOf, type Handed, useExploring } from "./use-handed";
 
 type Props = Readonly<{
   sorting: SortingView;
@@ -53,11 +54,14 @@ const splitPlanned = (groups: SortGroup[]) =>
     groups.filter((one) => !isPlanned(one)),
   ] as const;
 
-// One given to Bolt: taken back while that is still possible.
+// One given to Bolt: taken back while that is still possible, and its card
+// when that one is held.
 function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
   const card = cardOf(sorting.done, group);
   const at = card?.takeBack ? card.at : undefined;
   return {
+    held: card?.held ? card.id : null,
+    got: card?.got,
     takeBack: at ? onePress(at, () => arrange.takeBack(at)) : null,
   };
 }
@@ -66,6 +70,7 @@ export function Things(props: Props) {
   const { sorting, byId, handed, source, asked, onShown, onSaid } = props;
   const t = useTranslation().t;
   const { all, gone } = useShown(sorting, handed);
+  useHeldMoves(sorting.done);
   const words = new Map([
     ...handed.flatMap((one) =>
       one.signals.map((signal) => [signal.id, signal] as const),
@@ -78,6 +83,7 @@ export function Things(props: Props) {
     sorting.working.find((one) => one.id === id)?.did ?? null;
   const withBolt = (group: SortGroup) =>
     given.has(group.id) ? boltHas(sorting, group, arrange) : undefined;
+  const exploring = useExploring(handed);
   const row = (group: SortGroup, list: SortGroup[]) =>
     gone.has(group.id) ? (
       <LeavingRow key={group.id} group={group} />
@@ -89,7 +95,8 @@ export function Things(props: Props) {
         working={doing(group.id)}
         around={aroundOf({ group, list, arrange })}
         asked={asked === group.id}
-        withBolt={withBolt(group)}
+        withBolt={exploring.has(group.id) ? undefined : withBolt(group)}
+        exploring={exploring.get(group.id)}
         onShown={onShown}
         onSaid={onSaid}
       />

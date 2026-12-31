@@ -16,6 +16,8 @@ export function reporting() {
   return {
     claude,
     report: (line: string, call?: string) => options?.onActivity(line, call),
+    tool: (tool: Parameters<NonNullable<RunOptions["onTool"]>>[0]) =>
+      options?.onTool?.(tool),
     write: (text: string) => options?.onText?.(text),
     end: (result: ClaudeResult) => ending?.(result),
   };

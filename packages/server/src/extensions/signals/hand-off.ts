@@ -55,12 +55,9 @@ type On = {
 const agreedLine = ({ agreed }: SortGroup): string =>
   agreed ? `What it breaks was agreed in: ${agreed}` : "";
 
-const planned = (group: SortGroup, alone: boolean): string =>
-  group.plan?.state === "planned" ? planForCard(group.plan, alone) : "";
-
 async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
-  const plan = planned(group, on.alone === true);
+  const plan = planForCard(group, on.alone === true);
   const more = [
     untriedLine(group, on.alone === true),
     agreedLine(group),
@@ -205,7 +202,7 @@ export async function handOffGroups<Done>(
     done: (group: SortGroup, handed: HandedOff) => Done;
     failed: (group: SortGroup, why: string) => void;
   },
-): Promise<(Done & { held?: true })[]> {
+): Promise<Done[]> {
   const handed: [SortGroup, HandedOff][] = [];
   const failures: unknown[] = [];
   for (const group of groups)
@@ -218,10 +215,7 @@ export async function handOffGroups<Done>(
         error instanceof Error ? error.message : String(error),
       );
     }
-  const done = handed.map(([group, one]) => ({
-    ...finish.done(group, one),
-    ...(one.held && { held: one.held }),
-  }));
+  const done = handed.map(([group, one]) => finish.done(group, one));
   if (failures.length > 0) throw failures[0];
   return done;
 }

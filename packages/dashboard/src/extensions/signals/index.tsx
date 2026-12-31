@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useSignals } from "@/api/use-signals";
 import { PageCount } from "@/components/layout/page-count";
 import { useReport } from "@/lib/meet";
-import { sorterLast, sorterNow } from "@/lib/meet-view";
+import { plannerNow, sorterLast, sorterNow } from "@/lib/meet-view";
 import type { PageModule, PageProps } from "@/lib/page-module";
 
 import { ReportedWidget, signalWaits, SignalsWidget } from "./home-block";
@@ -26,6 +26,14 @@ function Count() {
   return <PageCount n={data?.counts.waiting ?? 0} badge />;
 }
 
+// Doodle: at work while it plans a ticket. It reports nothing it did last,
+// so that stays its last exploration.
+function usePlannerReport(data: ReturnType<typeof useSignals>["data"]) {
+  const t = useTranslation().t;
+  const { now, job } = plannerNow(data?.sorting.auto.planning ?? null, t);
+  useReport("explorer", now ? { now, job, last: null } : null);
+}
+
 // Sieve: at work while it sorts the new signals or tries out a bug;
 // otherwise resting, with what waits for a person.
 function Watch() {
@@ -40,6 +48,7 @@ function Watch() {
   );
   const last = sorterLast(data?.counts.waiting ?? 0, t);
   useReport("sorter", now || last ? { now, last, job } : null);
+  usePlannerReport(data);
   return null;
 }
 

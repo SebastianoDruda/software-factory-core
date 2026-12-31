@@ -43,8 +43,8 @@ People meet the team without asking who is who
   Under them a quiet line says "2 at work" or "All resting". These words
   name the job, never its steps, so they change only when a kobold starts or
   stops a job (`calmJobs` in `meet-view.ts`).
-  Sieve is at work while Signals says it is sorting, or while it tries a bug
-  out.
+  Sieve works while Signals says it sorts, or while trying a bug; Doodle also
+  while planning a ticket.
 - **The panel**: any face or tag opens it, the
   kobold you came from lit. Sprocket is on top; below are Sieve, Doodle,
   Bolt and Mimic. A kobold at work moves in its own way and says what

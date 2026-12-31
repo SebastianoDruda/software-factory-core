@@ -14,14 +14,9 @@ import { join } from "node:path";
 import { FACTORY_FOLDER, type Mcp } from "@software-factory/core";
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
-import { killTree } from "../processes.ts";
 import { NPX } from "../programs.ts";
-import {
-  limitedBrowser,
-  type PageReader,
-  type Running,
-} from "./browser-limit.ts";
-import { freePort } from "./free-port.ts";
+import { limitedBrowser, type PageReader } from "./browser-limit.ts";
+import { PLAYWRIGHT_MCP, startServer } from "./browser-server.ts";
 import { picturesHeld } from "./picture-wait.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
 import { shotsNamed } from "./shot-names.ts";
@@ -84,9 +79,6 @@ export type BrowserWish = {
 // web address.
 export type App = { id: string; name: string; does: string };
 
-// The version used; npx keeps it once fetched.
-const PLAYWRIGHT_MCP = "@playwright/mcp@0.0.85";
-const READY_MS = 60_000;
 // Fetching Chromium once: about 150 MB.
 const INSTALL_MS = 10 * 60_000;
 
@@ -176,66 +168,6 @@ export async function playwrightBrowser(
         unnamed: ownFilesIn(cwd),
       })
     : browser;
-}
-
-// Playwright's MCP server on a free port, once it answers.
-async function startServer(
-  options: string[],
-  cwd: string | undefined,
-): Promise<Running> {
-  const port = await freePort();
-  // Through Node's own npx script, which Windows finds too.
-  const { file, args } = resolveCommand([
-    NPX,
-    "--yes",
-    PLAYWRIGHT_MCP,
-    "--headless",
-    "--isolated",
-    // On IPv4, like the factory's servers and freePort. Left to itself it
-    // listens on localhost's IPv6 address, where the same port number can
-    // still be free while a factory server holds it on IPv4: what then asks
-    // that server by "localhost" reaches the browser.
-    "--host",
-    "127.0.0.1",
-    "--port",
-    String(port),
-    ...options,
-  ]);
-  const child = spawn(file, args, {
-    stdio: "ignore",
-    windowsHide: true,
-    // The server otherwise drops a session whose agent answers its check
-    // more than 5 seconds late (a busy computer): the next call says
-    // "Session not found" and the page is lost. Kobble itself restarts a
-    // browser that stops answering, and closes it when the agent is done.
-    env: { ...process.env, PLAYWRIGHT_MCP_PING_TIMEOUT_MS: "0" },
-    ...(cwd ? { cwd } : {}),
-  });
-  const close = () => {
-    child.kill();
-  };
-  const url = `http://127.0.0.1:${String(port)}/mcp`;
-  const failed = new Promise<never>((_, reject) => {
-    child.once("error", (error) => {
-      reject(error);
-    });
-    child.once("exit", () => {
-      reject(new Error("it stopped"));
-    });
-  });
-  try {
-    await Promise.race([answering(url), failed]);
-  } catch (error) {
-    close();
-    throw error;
-  }
-  return {
-    url,
-    close,
-    kill: () => {
-      if (child.pid !== undefined) void killTree(child.pid);
-    },
-  };
 }
 
 // Where each system keeps Google Chrome, the browser the MCP server opens
@@ -382,17 +314,4 @@ export function ownFilesIn(folder: string): string {
   return existsSync(join(folder, FACTORY_FOLDER))
     ? join(folder, FACTORY_FOLDER, "scratch", "browser")
     : folder;
-}
-
-async function answering(url: string): Promise<void> {
-  const until = Date.now() + READY_MS;
-  while (Date.now() < until) {
-    try {
-      await fetch(url, { signal: AbortSignal.timeout(2_000) });
-      return;
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-  }
-  throw new Error("it did not answer within a minute");
 }

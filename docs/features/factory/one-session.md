@@ -56,7 +56,8 @@ When there is nothing to do, it goes to Done.
 | "Is its work on main?"    | `packages/core/src/copies/on-main.ts`                           |
 
 - The note is `factory/settings/running.json`. It counts only while its process
-  is there and its port answers, so a crash holds nobody back.
+  is there and its port does not refuse a connection (a slow answer counts), so
+  a crash holds nobody back.
 - A claim is a file in `claims/` in the copies' folder.
 - A Kobble older than these claims does not see them.
 

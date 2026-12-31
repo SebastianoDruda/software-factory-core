@@ -183,8 +183,12 @@
       "build": "Build",
       "explore": "Explore"
     },
+    "heldRow": "Waits in Backlog: only Kobble can fix it",
+    "heldOpen": "{{id}} waits in Backlog: only Kobble can fix it. You find it under Stuck on the <page>Factory page</page>.",
     "boltHas": "Bolt has it now. You find it on the <page>Factory page</page>.",
-    "withBolt": "With Bolt"
+    "withBolt": "With Bolt",
+    "withBoltGot": "With Bolt: {{got}}",
+    "undo": "Undo"
   },
   "repro": {
     "title": "How to reproduce ({{n}} moments recorded)",
@@ -292,7 +296,7 @@
   },
   "plan": {
     "title": "Doodle's plan",
-    "waiting": "Planned, waiting for you",
+    "waiting": "Waiting for you",
     "drop": "Drop the plan",
     "whole": "See the whole plan",
     "picture": "Doodle's sketch: {{about}}",
@@ -331,6 +335,17 @@
       "unsure": "Doodle isn’t sure of the cause",
       "unseen": "It came from users, and nobody has seen it happen",
       "untold": "Kobble can’t tell who wrote it"
+    },
+    "which": "Which way fits?",
+    "decide_one": "One thing to decide",
+    "decide_other": "{{count}} things to decide",
+    "ownIdea": "Your own idea",
+    "ownIdeaHere": "Your own idea…",
+    "need": {
+      "pick": "Pick one of {{ways}}",
+      "decide_one": "{{ways}} ways, {{count}} question",
+      "decide_other": "{{ways}} ways, {{count}} questions",
+      "together": "Explore together"
     }
   },
   "ways": {

@@ -71,6 +71,7 @@ export function FullScreenView({
   return createPortal(
     // The board under it reads none of its clicks.
     <section
+      data-full-screen
       aria-label={t("explore.prototypePanel", { title: card.title })}
       className="absolute inset-0 z-30 flex cursor-auto flex-col bg-card outline-none"
       // Keys go to it once it opens, so Escape leaves it.

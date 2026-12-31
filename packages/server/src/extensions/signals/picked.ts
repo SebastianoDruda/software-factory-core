@@ -1,0 +1,107 @@
+// What the team decided about a ticket when they sent it on: one of Doodle's
+// ways with the answers to its questions, an answer to what Doodle asked
+// first, or their own idea. Checked against the ticket as it is now.
+
+import {
+  type KobbleStore,
+  type PlanPicked,
+  planPickedSchema,
+  type PlanWay,
+} from "@software-factory/core";
+
+import type { Sketched } from "../../plugs/ideas.ts";
+import { Refused } from "../../refused.ts";
+import { changeGroup } from "./group-change.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
+import { without } from "./without.ts";
+
+// The ways of a plan that is not dropped.
+const waysOf = ({ plan }: SortGroup): PlanWay[] =>
+  plan?.state === "planned" ? (plan.ways ?? []) : [];
+
+// The way that goes to the builder: the one picked, else the suggested one.
+export const wayPicked = (group: SortGroup): PlanWay | undefined => {
+  const ways = waysOf(group);
+  return ways.find((one) => one.name === group.picked?.way) ?? ways[0];
+};
+
+// Each question of the way with its answer: the suggested one where none was
+// tapped.
+function answersFor(
+  way: PlanWay,
+  said: PlanPicked["answers"] = [],
+): { ask: string; answer: string }[] {
+  return (way.details ?? []).map(({ ask, answers }) => {
+    const tapped = said.find((one) => one.ask === ask)?.answer;
+    const known = answers.find((one) => one.label === tapped) ?? answers[0];
+    return { ask, answer: known?.label ?? "" };
+  });
+}
+
+function checked(group: SortGroup, said: PlanPicked): PlanPicked | undefined {
+  if (said.own) return { own: said.own };
+  if (!said.way) return undefined;
+  const way = waysOf(group).find((one) => one.name === said.way);
+  if (way) {
+    const answers = answersFor(way, said.answers);
+    return { way: way.name, ...(answers.length > 0 ? { answers } : {}) };
+  }
+  if (group.opening?.answers.some((one) => one.label === said.way))
+    return { way: said.way };
+  throw new Refused("That way is not there any more. Pick one again.");
+}
+
+// Kept on the ticket before it is sent on; sent on without a decision, an
+// earlier one is forgotten.
+export function pick(store: KobbleStore, id: string, body: unknown): void {
+  const said = planPickedSchema.safeParse(
+    (body as { picked?: unknown } | null)?.picked ?? {},
+  );
+  if (!said.success) throw new Refused("That could not be read.");
+  changeGroup(store, id, (group) => {
+    const picked = checked(group, said.data);
+    return { ...without(group, "picked"), ...(picked ? { picked } : {}) };
+  });
+}
+
+// In a few words, for the ticket's row once it is sent on.
+export const gotOf = ({ picked }: SortGroup): string | undefined =>
+  picked?.own ?? picked?.way;
+
+// What the team decided and what Doodle drew, for the exploration it opens.
+export function decidedText({ opening, plan, picked }: SortGroup): string {
+  const ask = plan?.ask ?? opening?.ask;
+  if (picked?.own) return `Our own idea: ${picked.own}`;
+  if (!picked?.way) return "";
+  return [
+    `${ask ?? "Picked:"} **${picked.way}**`,
+    ...(picked.answers ?? []).map((one) => `${one.ask} **${one.answer}**`),
+  ].join("\n\n");
+}
+
+// The sketches, put on the exploration's board: each way to pick from there.
+export function sketchesOf(group: SortGroup): Sketched[] {
+  const { plan, opening, picked } = group;
+  const ways = waysOf(group);
+  const drawn =
+    ways.length > 0
+      ? ways.map(({ name, picture }) => ({ name, picture }))
+      : (opening?.answers ?? []).map(({ label, picture }) => ({
+          name: label,
+          picture,
+        }));
+  if (drawn.length === 0 && plan?.state === "planned" && plan.picture)
+    return [{ title: plan.lines[0] ?? group.title, html: plan.picture }];
+  return drawn.flatMap(({ name, picture }) =>
+    picture
+      ? [
+          {
+            title: name,
+            html: picture,
+            way: true,
+            picked: picked?.way === name,
+          },
+        ]
+      : [],
+  );
+}

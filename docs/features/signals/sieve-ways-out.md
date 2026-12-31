@@ -9,7 +9,8 @@
 Each ticket says how it leaves: **clear** (it breaks something agreed),
 **easy** (one obvious answer) or **open** (two good answers). A clear or easy
 ticket has **Let Bolt fix it** (a wish: **Let Bolt build it**); an open one
-**Explore with Doodle**.
+**Explore with Doodle**, until Doodle has prepared
+[ways or a question](ways-to-pick.md) for it.
 
 A ticket says what is wrong. What should be true instead and how to solve it
 are not on it: Doodle and Bolt work them out from the problem and from what was
@@ -38,8 +39,8 @@ own button; a tap on a bug opens its ticket.
 
 A card made from a ticket can be taken back while Bolt has not started on it:
 at the ticket's place while the page is open, and under **Handed off and
-finished**. The card goes to the Backlog as the ticket, the issues closed into
-it are opened again, and the ticket is never counted as ready again. Signals
+finished**. The card goes to the Backlog as the ticket and leaves **Stuck** on
+the Factory page, the issues closed into it are opened again, and the ticket is never counted as ready again. Signals
 added to a card that was already there cannot be taken back. A double click
 takes back one ticket: a press on another row's button at the same spot, within
 half a second, does nothing (`one-press.ts`: Take back, Put back and a ticket's

@@ -20,11 +20,12 @@ import { dismissSignals, exploreSignals } from "./actions.ts";
 import { closeTicket } from "./issue-acts.ts";
 import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
-import { type Done, finish, type Handed, type Into } from "./done.ts";
+import { type Done, finish, type Into } from "./done.ts";
 import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { AutoView } from "./auto-view.ts";
-import { planBody } from "./plan-card.ts";
+import { pick, sketchesOf } from "./picked.ts";
+import { ideaOf } from "./plan-card.ts";
 import type { Wait } from "./rules.ts";
 import { type SieveCard, textsWaiting } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
@@ -197,7 +198,7 @@ export class Sorter {
           to,
         });
     }
-    this.finish(group, did, to);
+    this.finish(group, { did, to });
   }
 
   // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
@@ -224,13 +225,19 @@ export class Sorter {
     this.options.changed();
   }
 
+  // What the team decided, before it is sent on.
+  pick(id: string, body: unknown): void {
+    this.working.free(id);
+    pick(this.records(), id, body);
+  }
+
   // Hand off (hand-off.ts), with Doodle's plan when it has one. `alone`: it
   // goes by itself.
   async handOff(
     id: string,
     cards: () => Cards,
     alone?: { alone: boolean },
-  ): Promise<Handed> {
+  ): Promise<Done> {
     const [done] = await this.handOffAll([id], cards, alone);
     if (!done) throw new Refused(`There is no thing “${id}”.`);
     return done;
@@ -243,7 +250,7 @@ export class Sorter {
     ids: readonly string[],
     cards: () => Cards,
     alone?: { alone: boolean },
-  ): Promise<Handed[]> {
+  ): Promise<Done[]> {
     // A thing still waiting for its issue is written first.
     const unwritten = this.view().groups.some(
       (one) => ids.includes(one.id) && one.ticket?.number === null,
@@ -266,11 +273,10 @@ export class Sorter {
             ...alone,
           },
           {
-            done: (group, { did, to }) =>
+            done: (group, handed) =>
               this.finish(
                 group,
-                did,
-                to,
+                handed,
                 alone ? (group.agreed ?? "") : undefined,
               ),
             failed: (group, why) => this.working.failed.set(group.id, why),
@@ -283,20 +289,13 @@ export class Sorter {
   explore(id: string, ideas: IdeasPlug | null, into?: Into): Done {
     this.working.free(id);
     const group = { ...this.thing(id), ...into };
-    const { exploration } = exploreSignals(
-      this.records(),
-      group.signals,
-      ideas,
-      {
-        ...group,
-        why:
-          group.plan?.state === "planned"
-            ? `${group.why}\n\nDoodle's plan so far, to change:\n\n${planBody(group.plan)}`
-            : group.why,
-        ticket: group.ticket?.number ?? null,
-      },
-    );
-    return this.finish(group, "exploration", exploration.id);
+    const { exploration } = exploreSignals(this.records(), ideas, {
+      ...group,
+      why: ideaOf(group),
+      sketches: sketchesOf(group),
+      ticket: group.ticket?.number ?? null,
+    });
+    return this.finish(group, { did: "exploration", to: exploration.id });
   }
 
   // Dismiss: the issues in it are closed on the board with "Dismissed by
@@ -313,17 +312,16 @@ export class Sorter {
         group.signals,
         cards ? { cards, why: group.why } : undefined,
       );
-      return this.finish(group, "dismissed", null);
+      return this.finish(group, { did: "dismissed", to: null });
     });
   }
 
   private finish(
     group: SortGroup,
-    did: Done["did"],
-    to: string | null,
+    what: Parameters<typeof finish>[2],
     auto?: string,
   ): Done {
-    return finish(this.records(), group, did, to, auto);
+    return finish(this.records(), group, what, auto);
   }
 
   private change(next: (groups: SortGroup[]) => SortGroup[]): void {

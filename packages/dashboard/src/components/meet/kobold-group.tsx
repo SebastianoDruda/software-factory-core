@@ -48,7 +48,7 @@ export function KoboldGroup({
     building,
     t,
     { card: trying, testing },
-    { sorter: reports.sorter?.job },
+    { sorter: reports.sorter?.job, explorer: reports.explorer?.job },
   );
   return (
     <nav

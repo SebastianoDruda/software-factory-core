@@ -196,8 +196,12 @@
       "build": "Costruisci",
       "explore": "Esplora"
     },
+    "heldRow": "Resta nel Backlog: può risolverla solo Kobble",
+    "heldOpen": "{{id}} resta nel Backlog: può risolverla solo Kobble. La trovi tra le Bloccate, nella <page>pagina Factory</page>.",
     "boltHas": "Ora ce l'ha Bolt. Lo trovi nella <page>pagina Factory</page>.",
-    "withBolt": "Con Bolt"
+    "withBolt": "Con Bolt",
+    "withBoltGot": "Con Bolt: {{got}}",
+    "undo": "Annulla"
   },
   "repro": {
     "title": "Come riprodurlo ({{n}} momenti registrati)",
@@ -308,7 +312,7 @@
   },
   "plan": {
     "title": "Il piano di Doodle",
-    "waiting": "Pianificati, aspettano te",
+    "waiting": "Aspettano te",
     "drop": "Scarta il piano",
     "whole": "Vedi tutto il piano",
     "picture": "Lo schizzo di Doodle: {{about}}",
@@ -347,6 +351,19 @@
       "unsure": "Doodle non è sicuro della causa",
       "unseen": "Viene dagli utenti e nessuno l’ha visto succedere",
       "untold": "Kobble non riesce a capire chi l’ha scritto"
+    },
+    "which": "Quale strada va bene?",
+    "decide_one": "Una cosa da decidere",
+    "decide_other": "{{count}} cose da decidere",
+    "decide_many": "{{count}} cose da decidere",
+    "ownIdea": "La tua idea",
+    "ownIdeaHere": "La tua idea…",
+    "need": {
+      "pick": "Scegline una su {{ways}}",
+      "decide_one": "{{ways}} strade, {{count}} domanda",
+      "decide_other": "{{ways}} strade, {{count}} domande",
+      "decide_many": "{{ways}} strade, {{count}} domande",
+      "together": "Esplorate insieme"
     }
   },
   "ways": {

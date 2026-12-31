@@ -122,6 +122,7 @@
     "stepsAsExpected": "{{good}} of {{all}} steps as expected",
     "testUnfinished": "The test did not finish",
     "testing": "Testing…",
+    "drawingNow": "Doodle is drawing…",
     "ideaHere": "The kobold writes your idea here, in your words.",
     "running": "{{title}}, running",
     "fileUnreadable": "The file could not be read.",
