@@ -29,3 +29,6 @@
 - [By itself: sorting and planning](sieve-by-itself.md): when does Sieve start
   by itself, what does Doodle plan, what may go to Bolt without a person, and
   what does a plan look like?
+- [What waits for you: a plan, ways or a question](ways-to-pick.md): what has
+  Doodle prepared on a ticket, what does the team do with it, and how are
+  several tickets planned at the same time?

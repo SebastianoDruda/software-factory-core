@@ -4,15 +4,17 @@
 // without a mouse, Alt with the arrow keys moves it up or down while its
 // title has the focus. A ticket given to Bolt stays, saying so.
 
-import { Hourglass, X } from "lucide-react";
+import { Hourglass, Undo2, X } from "lucide-react";
 import { type DragEvent, type KeyboardEvent, type Ref, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
+import type { ExplorationRow } from "@/api/schemas/explorations";
 import type { SortGroup } from "@/api/schemas/signals";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { ExploringButton } from "./exploring-button";
 import { MainButton } from "./main-button";
 import { ReasonDialog } from "./reason-dialog";
 import { KoboldFaceOf } from "./sieve-bits";
@@ -22,7 +24,8 @@ import { TypeIcon } from "./thing-type";
 import { allowDrop, dragged, DRAGGED } from "./ticket-group";
 import { useAskedOpen, useShownWhenAsked } from "./use-asked-open";
 import { type Doing, useThingAct } from "./use-thing-act";
-import { isPlanned } from "./way-out";
+import { NeedButton } from "./need-button";
+import { isPlanned, needOf } from "./way-out";
 
 // Dismissing drops the whole idea, so it asks why first; closing the question
 // keeps the ticket. Folded it is an ×, opened it says the word.
@@ -127,8 +130,10 @@ function TitleButton({
 // A ticket that left, folded: Bolt has it, or its card waits for Kobble. On
 // a phone Bolt's face says the first alone; the second needs its words, on a
 // line of their own under the title.
-function Gone({ held }: Readonly<{ held: boolean }>) {
+function Gone({ withBolt }: Readonly<{ withBolt: WithBolt }>) {
   const t = useTranslation().t;
+  const held = withBolt.held !== null;
+  const { got, takeBack } = withBolt;
   return (
     <span
       className={cn(
@@ -144,8 +149,23 @@ function Gone({ held }: Readonly<{ held: boolean }>) {
       ) : (
         <>
           <KoboldFaceOf who="builder" size={18} />
-          <span className="max-sm:sr-only">{t("signals.sieve.withBolt")}</span>
+          <span className="max-w-[230px] truncate max-sm:sr-only">
+            {got
+              ? t("signals.sieve.withBoltGot", { got })
+              : t("signals.sieve.withBolt")}
+          </span>
         </>
+      )}
+      {takeBack && (
+        <Button
+          size="sm"
+          variant="ghost"
+          title={t("signals.sieve.takeBack")}
+          onClick={takeBack}
+        >
+          <Undo2 aria-hidden />
+          <span className="max-sm:sr-only">{t("signals.sieve.undo")}</span>
+        </Button>
       )}
     </span>
   );
@@ -158,15 +178,19 @@ function RowEnd({
   acting,
   open,
   withBolt,
+  exploring,
+  onOpen,
 }: Readonly<{
   group: SortGroup;
   acting: ReturnType<typeof useThingAct>;
   open: boolean;
   withBolt?: WithBolt;
+  exploring?: ExplorationRow;
+  onOpen: () => void;
 }>) {
-  const { busy, doing, leaving, act } = acting;
-  const disabled = busy || leaving;
-  if (withBolt) return open ? null : <Gone held={withBolt.held !== null} />;
+  const { busy: disabled, doing, act } = acting;
+  if (exploring) return <ExploringButton row={exploring} />;
+  if (withBolt) return open ? null : <Gone withBolt={withBolt} />;
   const dismiss = (
     <Dismiss
       doing={doing}
@@ -177,6 +201,8 @@ function RowEnd({
   );
   if (open) return dismiss;
   const planned = isPlanned(group);
+  const need = needOf(group);
+  if (need) return <NeedButton need={need} onOpen={onOpen} />;
   if (planned && group.plan?.state !== "planned") return null;
   return (
     <>
@@ -199,6 +225,7 @@ export function ThingRow({
   around,
   asked,
   withBolt,
+  exploring,
   onShown,
   onSaid,
 }: Readonly<{
@@ -211,6 +238,8 @@ export function ThingRow({
   asked: boolean;
   // Bolt has it: it stays where it was, saying so.
   withBolt?: WithBolt;
+  // Being explored with Doodle: it stays, saying how far that is.
+  exploring?: ExplorationRow;
   onShown: () => void;
   onSaid: (said: string) => void;
 }>) {
@@ -218,16 +247,15 @@ export function ThingRow({
   const title = useShownWhenAsked(asked, onShown);
   const acting = useThingAct(group, working, onSaid, withBolt !== undefined);
   const { onPlaceBefore } = around;
-  const still = open || withBolt !== undefined;
+  const still = open || (withBolt ?? exploring) !== undefined;
+  const toggle = () => {
+    setOpen(!open);
+  };
   return (
     <article
       aria-label={group.title}
       {...dragProps(group, still, onPlaceBefore)}
-      className={cn(
-        "bg-panel",
-        !still && "cursor-grab",
-        acting.leaving && "animate-thing-out",
-      )}
+      className={cn("bg-panel", !still && "cursor-grab")}
     >
       <div
         className={cn(
@@ -245,11 +273,16 @@ export function ThingRow({
           signals={signals}
           around={around}
           open={open}
-          onToggle={() => {
-            setOpen(!open);
-          }}
+          onToggle={toggle}
         />
-        <RowEnd group={group} acting={acting} open={open} withBolt={withBolt} />
+        <RowEnd
+          group={group}
+          acting={acting}
+          open={open}
+          withBolt={withBolt}
+          exploring={exploring}
+          onOpen={toggle}
+        />
       </div>
       {open && (
         <ThingOpen
@@ -257,6 +290,7 @@ export function ThingRow({
           signals={signals}
           acting={acting}
           withBolt={withBolt}
+          exploring={exploring !== undefined}
           onSaid={onSaid}
         />
       )}

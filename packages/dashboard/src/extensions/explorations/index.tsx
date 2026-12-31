@@ -12,6 +12,7 @@ import type { PageModule, PageProps } from "@/lib/page-module";
 import { ExplorationDock } from "./dock";
 import { ExplorationPage } from "./exploration-page";
 import { ExplorationsPage } from "./explorations-page";
+import { PlanningPopup } from "./planning-popup";
 import { HouseRulesCard } from "./expert/house-rules-card";
 import { ExploringWidget, explorationWaits, NewIdea } from "./home-block";
 import { DocsAsk } from "./docs-ask";
@@ -45,6 +46,8 @@ export const explorations: PageModule = {
       fills: (open) => open !== null,
       // A change Sprocket hands to Doodle is planned in Sprocket's window.
       Dock: ExplorationDock,
+      // One a page starts is planned in the planning window.
+      Over: PlanningPopup,
     },
   ],
   docsAsk: DocsAsk,

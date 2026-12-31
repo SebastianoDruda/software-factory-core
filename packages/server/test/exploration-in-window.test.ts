@@ -4,12 +4,43 @@ import { test } from "node:test";
 import { inEnvironment } from "./environment.ts";
 import { pretendClaude } from "./pretend-claude.ts";
 
-// An exploration a page started (New exploration, Explore on a signal) is
-// planned in Sprocket's window: Doodle hears where the team is, takes its
-// first look in the window's words, and hears the canvas again once the
-// team is on it.
+// A change Sprocket hands to Doodle is planned in its window: Doodle hears
+// where the team is, takes its first look in the window's words, and hears the
+// canvas again once the team is on it.
 
 type Page = { talk: { writing: unknown; messages: unknown[] } };
+
+// Sprocket hands the change over, as its tool does.
+const HANDS_OVER = {
+  calls: [
+    [
+      "explore_with_doodle",
+      { title: "Weekly order", idea: "Order the same things each week." },
+    ],
+  ] as [string, Record<string, unknown>][],
+  reply: "Doodle has it.",
+};
+const doodleHeard = (pretend: ReturnType<typeof pretendClaude>) =>
+  pretend.seen.filter((one) =>
+    /Where the team is now/.test(one.instructions ?? ""),
+  );
+
+async function handedOver(env: Awaited<ReturnType<typeof inEnvironment>>) {
+  await env.press("/api/kobble/support", {
+    text: "A weekly order",
+    page: "home",
+  });
+  for (;;) {
+    const { joined } = await env.read<{
+      joined: { exploration: string } | null;
+    }>("/api/kobble/support");
+    if (joined) {
+      await idle(env.read, joined.exploration);
+      return joined.exploration;
+    }
+    await new Promise((done) => setTimeout(done, 10));
+  }
+}
 
 async function idle(
   read: <T>(path: string) => Promise<T>,
@@ -24,38 +55,37 @@ async function idle(
 }
 
 test("in the window, Doodle starts from the window's words and knows where the team is", async () => {
-  const pretend = pretendClaude([{ calls: [], reply: "What matters most?" }]);
+  const pretend = pretendClaude([
+    HANDS_OVER,
+    { calls: [], reply: "What matters most?" },
+  ]);
   const env = await inEnvironment(pretend.claude);
   try {
-    const joined = await env.press("/api/kobble/explorations/in-window", {
-      id: "X-3",
-    });
-    assert.equal(joined.status, 200);
-    await idle(env.read, "X-3");
+    await handedOver(env);
+    const [first] = doodleHeard(pretend);
     assert.match(
-      pretend.seen[0]?.prompt ?? "",
+      first?.prompt ?? "",
       /start this exploration in Sprocket's window/,
     );
-    assert.match(pretend.seen[0]?.instructions ?? "", /in Sprocket's window/);
+    assert.match(first?.instructions ?? "", /in Sprocket's window/);
   } finally {
     await env.close();
   }
 });
 
 test("opened on its canvas, Doodle hears the canvas again", async () => {
-  const pretend = pretendClaude([{ calls: [], reply: "Here." }]);
+  const pretend = pretendClaude([HANDS_OVER, { calls: [], reply: "Here." }]);
   const env = await inEnvironment(pretend.claude);
   try {
-    await env.press("/api/kobble/explorations/in-window", { id: "X-3" });
     // Said while the first look still runs, the words would join that turn.
-    await idle(env.read, "X-3");
-    await env.press("/api/kobble/explorations/on-canvas", { id: "X-3" });
+    const id = await handedOver(env);
+    await env.press("/api/kobble/explorations/on-canvas", { id });
     await env.press("/api/kobble/explorations/say", {
-      id: "X-3",
+      id,
       text: "Go on",
       attached: [],
     });
-    await idle(env.read, "X-3");
+    await idle(env.read, id);
     const last = pretend.seen.at(-1);
     assert.match(last?.instructions ?? "", /They are on the canvas/);
   } finally {

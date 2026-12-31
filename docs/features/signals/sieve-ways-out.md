@@ -9,7 +9,8 @@
 Each ticket says how it leaves: **clear** (it breaks something agreed),
 **easy** (one obvious answer) or **open** (two good answers). A clear or easy
 ticket has **Let Bolt fix it** (a wish: **Let Bolt build it**); an open one
-**Explore with Doodle**.
+**Explore with Doodle**, until Doodle has prepared
+[ways or a question](ways-to-pick.md) for it.
 
 A ticket says what is wrong. What should be true instead and how to solve it
 are not on it: Doodle and Bolt work them out from the problem and from what was
