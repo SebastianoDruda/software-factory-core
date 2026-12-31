@@ -188,6 +188,22 @@ function reading(tools: McpServer, { apps }: Watched): void {
   );
 }
 
+// What the person reads when the card needs them.
+const forPerson = (): Record<string, ReturnType<typeof optional>> => ({
+  to_decide: optional(
+    "With `needs you`: how it stands, in at most eight plain words, such as “Works, but one part is slower than planned”.",
+  ),
+  what_they_get: optional(
+    "With `needs you`: one short sentence saying what is different for the person who uses it.",
+  ),
+  advice: optional(
+    "With `needs you`: what you would do and why, in one or two short sentences. Say so when you are not sure.",
+  ),
+  to_change: optional(
+    "With `needs you`, when something failed: what Bolt should change, in one sentence the person can send as it is.",
+  ),
+});
+
 // `done`, with one word; for Try it, also the sentence for the person when it
 // needs one, and the situation its Try it button makes, when a product can
 // make one.
@@ -206,22 +222,7 @@ function ending(
         ),
       }
     : {};
-  const person: Record<string, ReturnType<typeof optional>> = step !== "build"
-    ? {
-        to_decide: optional(
-          "With `needs you`: how it stands, in at most eight plain words, such as “Works, but one part is slower than planned”.",
-        ),
-        what_they_get: optional(
-          "With `needs you`: one short sentence saying what is different for the person who uses it.",
-        ),
-        advice: optional(
-          "With `needs you`: what you would do and why, in one or two short sentences. Say so when you are not sure.",
-        ),
-        to_change: optional(
-          "With `needs you`, when something failed: what Bolt should change, in one sentence the person can send as it is.",
-        ),
-      }
-    : {};
+  const person = step === "build" ? {} : forPerson();
   const rest: Record<string, ReturnType<typeof optional>> = step === "build"
     ? {
         still_to_do: optional(

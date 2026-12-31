@@ -125,7 +125,7 @@ Kobble's log says why (`card.kobble-older`).
 
 | What      | Where                                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| The rules | `packages/server/src/extensions/factory/builder/`: `holds.ts` (Pause), `card-controls.ts` (Resume, Back to To do)                       |
+| The rules | `packages/server/src/extensions/factory/builder/`: `holds.ts` (Pause), `card-controls.ts` (Resume, Back to To do)                      |
 | The waits | `builder/usage-limit.ts`, `disk-pause.ts`, `tools-pause.ts`, `older-kobble.ts`, `folder-busy.ts`, `retries.ts`, `retry-unreachable.ts` |
 | Routes    | `packages/server/src/extensions/factory/card-control-routes.ts` (`POST /api/work/pause` …)                                             |
 | The page  | `packages/dashboard/src/extensions/factory/` (`card-controls.tsx`, `card-view.ts`, `sign-look.ts`)                                     |

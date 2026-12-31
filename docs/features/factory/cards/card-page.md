@@ -45,7 +45,7 @@ Kobble. They are served on this computer, for that session only.
 | ---------- | --------------------------------------------------------------------------------------------------- |
 | `note`     | Writes the card's page, replacing what it held                                                      |
 | `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)                      |
-| `done`     | Ends the step with one word; with `needs you`, also what to read                                  |
+| `done`     | Ends the step with one word; with `needs you`, also what to read                                    |
 | `wait_for` | Comes back when words show on a page, a card (also a demo's) reaches a column or an address answers |
 | `app_log`  | Gives the last lines written by the apps the factory started for the step                           |
 

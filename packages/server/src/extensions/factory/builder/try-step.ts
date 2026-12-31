@@ -31,6 +31,9 @@ const passed = (): Outcome => ({ kind: "pass" });
 const writtenAt = (file: string): bigint | null =>
   existsSync(file) ? statSync(file, { bigint: true }).mtimeNs : null;
 
+// A round that nobody spoke in leaves no words from the one before.
+const NO_WORDS = { sentence: undefined, told: undefined };
+
 const NO_PAGE =
   "The card's page does not yet say what you saw. Write it with `note`, then call `done` with your word again.";
 
@@ -137,11 +140,7 @@ export class OwnSteps {
     if (answer.builtFailed) {
       // Nobody was asked: the conversation is as it was, the card broken.
       this.own.set("check-feature", conversation);
-      this.keeping.set({
-        word: "broken",
-        sentence: undefined,
-        told: undefined,
-      });
+      this.keeping.set({ word: "broken", ...NO_WORDS });
       return answer;
     }
     // A page not written is asked for once; then the card goes on without:

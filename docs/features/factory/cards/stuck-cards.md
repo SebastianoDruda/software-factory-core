@@ -97,7 +97,7 @@ back.
 | The rules | `packages/server/src/extensions/factory/builder/`: `stopping.ts`, `decide.ts` (`stuckOf`), `ask.ts`, `answer.ts`, `by-hand.ts` |
 | Controls  | `builder/card-controls.ts` (Take it back, Close card), `board-work.ts` (`answer`)                                              |
 | The page  | `packages/dashboard/src/extensions/factory/` (`turn-bar.tsx`, `turn-report.tsx`, `stuck-popup.tsx`, `stuck-close-card.tsx`)    |
-| Words     | `packages/dashboard/src/lib/`: `your-turn.ts` (which cards, which lines), `stuck-view.ts` (reason, time)                                                                |
+| Words     | `packages/dashboard/src/lib/`: `your-turn.ts` (which cards, which lines), `stuck-view.ts` (reason, time)                       |
 
 - The card gets the `factory: stuck` label.
 - What Mimic says of a stop is made in `builder/halt-told.ts`.

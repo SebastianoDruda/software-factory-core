@@ -91,7 +91,7 @@ From top to bottom, each only when there is something to say:
    answer". On a building card, also **Pause**, or on a paused one **Resume** and
    **Back to To do** ([pausing](stuck-and-paused-cards.md)), and **Build
    here** ([taking over](taking-over-a-card.md)).
-3. **Needs you**: the question, with suggested answers, a box for your own,
+3. **Your turn**: the question, with suggested answers, a box for your own,
    **Send answer** and **Talk it through**.
 4. In Review, the box with **Merge**, **Try it** and **Ask for a change**. While
    the card is being merged, where the merge is, instead.

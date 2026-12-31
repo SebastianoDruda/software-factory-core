@@ -121,17 +121,19 @@ export function linesOf(
   page: { lines: { result: Result; text: string; body: string }[] } | null,
   proven: Proven | null,
 ): { result: Result; lines: Line[] }[] {
+  const known = (result: Result): Line[] => {
+    if (page)
+      return page.lines
+        .filter((one) => one.result === result)
+        .map((one) => ({
+          text: one.text,
+          means: result === "works" ? "" : meansOf(one.body),
+        }));
+    if (result === "works") return [];
+    return (proven?.[result] ?? []).map((text) => ({ text, means: "" }));
+  };
   return SHOWN_ORDER.map((result) => ({
     result,
-    lines: page
-      ? page.lines
-          .filter((one) => one.result === result)
-          .map((one) => ({
-            text: one.text,
-            means: result === "works" ? "" : meansOf(one.body),
-          }))
-      : result === "works"
-        ? []
-        : (proven?.[result] ?? []).map((text) => ({ text, means: "" })),
+    lines: known(result),
   })).filter((one) => one.lines.length > 0);
 }

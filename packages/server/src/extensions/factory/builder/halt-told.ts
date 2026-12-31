@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import type { HaltTold, HaltView } from "../../../halt-view.ts";
 import { inLanguage } from "../../../language.ts";
+import { passedOver } from "../../../log/passed-over.ts";
 import type { BoardCard } from "./decide.ts";
 import { haltSentence, readHalt } from "./halt-note.ts";
 import { shownOf } from "./review-note.ts";
@@ -112,7 +113,9 @@ export async function withTold(
       timeLimitMs: TIME_LIMIT_MS,
       onActivity: () => undefined,
     })
-    .catch(() => null);
+    .catch(
+      passedOver("Mimic could not read why it stopped", { card: card.number }),
+    );
   const told = result?.ok ? toldIn(result.text) : null;
   return told ? { ...one, told } : one;
 }

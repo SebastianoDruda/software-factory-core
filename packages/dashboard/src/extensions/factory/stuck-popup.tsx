@@ -116,6 +116,10 @@ function choicesOf(one: Stuck, kind: StuckKind) {
   return { answers, goOn };
 }
 
+// A held card was never started: nothing to carry on.
+const onwardOf = (kind: StuckKind) =>
+  kind === "kobbles" ? "builder.stuck.anyway" : "builder.stuck.carryOn";
+
 function Answering({
   one,
   question,
@@ -134,10 +138,7 @@ function Answering({
   const kind = kindOf(one);
   const held = heldForKobble(one);
   const { answers, goOn } = choicesOf(one, kind);
-  // A held card was never started: nothing to carry on.
-  const onward =
-    kind === "kobbles" ? "builder.stuck.anyway" : "builder.stuck.carryOn";
-  const sent = words || (goOn ? t(onward) : "");
+  const sent = words || (goOn ? t(onwardOf(kind)) : "");
   return (
     <TurnWindow
       number={one.number}

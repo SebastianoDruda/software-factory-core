@@ -26,8 +26,7 @@ import { TakenOver } from "./owned.ts";
 import type { LineReport } from "./step-tools.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { Paused, type Pause, pauseOf } from "./usage-limit.ts";
-import type { Told, Verdict } from "../../../page-view.ts";
-import { VERDICTS } from "../../../page-view.ts";
+import { type Told, type Verdict, VERDICTS } from "../../../page-view.ts";
 import { ownTurn } from "./try-turn.ts";
 import type { BuildCopy } from "./turn.ts";
 
@@ -206,13 +205,8 @@ async function turn(
   );
   await movedSince(job, copy);
   const word = VERDICTS.find((one) => one === answer.word);
-  if (word)
-    return {
-      kind: "done",
-      word,
-      say: answer.sentence ?? "",
-      ...(answer.told ? { told: answer.told } : {}),
-    };
+  const { sentence: say = "", told } = answer;
+  if (word) return { kind: "done", word, say, ...(told ? { told } : {}) };
   // A question is a person's to decide.
   if (answer.status === "blocked")
     return { kind: "done", word: "needs you", say: answer.text };

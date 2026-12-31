@@ -101,14 +101,19 @@ export async function toReview(
     pageMark({
       page,
       word,
-      ...(sentence ? { say: sentence } : {}),
-      ...(word === "needs you" ? tools.told?.() : {}),
+      ...(word === "needs you" ? forPerson(tools) : {}),
     }),
   ];
   await call(() =>
     tools.say(note.filter(Boolean).join("\n\n"), "review-ready"),
   );
   await call(() => cards.move(card.number, "review"));
+}
+
+// What the person reads on a card that needs them.
+function forPerson(tools: ProvenTools) {
+  const say = tools.sentence?.();
+  return { ...(say ? { say } : {}), ...tools.told?.() };
 }
 
 // A card never says "every check passes" before they did: all tests run in the

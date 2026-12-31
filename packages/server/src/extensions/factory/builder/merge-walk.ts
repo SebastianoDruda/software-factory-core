@@ -186,19 +186,23 @@ export async function ended(
   const merges = Boolean(parts.options.codeHost.merge);
   const said = stopSaid(walked, job, line.timedOut(), merges);
   await inReview(card, line, said.why);
-  if ("halt" in said)
-    await sayHalt(
-      parts,
-      number,
-      await withTold(
-        parts.options.claude,
-        (await at.build()).path,
-        card,
-        said.halt,
-      ),
-    );
-  else await say(parts, number, said.text, said.note);
+  await saySaid(parts, card, (await at.build()).path, said);
   return false;
+}
+
+// A stop is said with what Mimic reads out of its log.
+async function saySaid(
+  parts: MergeParts,
+  card: BoardCard,
+  copy: string,
+  said: ReturnType<typeof stopSaid>,
+) {
+  if (!("halt" in said)) {
+    await say(parts, card.number, said.text, said.note);
+    return;
+  }
+  const halt = await withTold(parts.options.claude, copy, card, said.halt);
+  await sayHalt(parts, card.number, halt);
 }
 
 export async function sayHalt(

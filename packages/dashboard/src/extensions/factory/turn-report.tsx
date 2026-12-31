@@ -3,7 +3,7 @@
 // buttons for every card. Nothing here is an answer to an AI: Merge and Send
 // back move the card.
 
-import { GitMerge, GitPullRequest, PanelRight, Undo2 } from "lucide-react";
+import { GitMerge, GitPullRequest, Undo2 } from "lucide-react";
 import { type ReactNode, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -42,7 +42,6 @@ export function TurnReport({
   const merges = use(MergesHere);
   const resolves = halt?.job === "resolve" || (!merges && !!card?.conflict);
   const groups = linesOf(panel?.page ?? null, card?.proven ?? null);
-  const advice = halt ? halt.told?.advice : card?.verdict?.advice;
   const also = clashAlso(t, card, resolves);
   return (
     <TurnWindow
@@ -64,17 +63,28 @@ export function TurnReport({
       {groups.map(({ result, lines }) => (
         <Group key={result} result={result} lines={lines} />
       ))}
-      {advice && (
-        <p className="flex items-start gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-[13px] leading-normal">
-          <MimicFace size={26} className="flex-none" />
-          <span className="min-w-0 break-words">
-            <span className="font-semibold">{t("factory.turn.suggests")}</span>{" "}
-            <CardLine text={advice} />
-          </span>
-        </p>
-      )}
+      <Suggested card={card} halt={halt} />
       {also && <p className="text-xs text-muted-foreground">{also}</p>}
     </TurnWindow>
+  );
+}
+
+// What Mimic would do, and why.
+function Suggested({
+  card,
+  halt,
+}: Readonly<{ card: FactoryCard | null; halt: Halt | null }>) {
+  const t = useTranslation().t;
+  const advice = halt ? halt.told?.advice : card?.verdict?.advice;
+  if (!advice) return null;
+  return (
+    <p className="flex items-start gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-[13px] leading-normal">
+      <MimicFace size={26} className="flex-none" />
+      <span className="min-w-0 break-words">
+        <span className="font-semibold">{t("factory.turn.suggests")}</span>{" "}
+        <CardLine text={advice} />
+      </span>
+    </p>
   );
 }
 
