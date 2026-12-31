@@ -55,7 +55,7 @@ From Claude Code's first try that gets no answer, the card says "Claude could
 not be reached: trying again" beside Bolt. It pauses only once the tries are
 used up.
 
-A comment on the card ends its own pause. **Carry on now**, on a building card
+A comment on the card ends its own pause. **Resume**, on a building card
 that waits, also ends the wait every card shares. If the limit is still there,
 the card pauses again with a new time.
 
@@ -94,7 +94,7 @@ written as `~`, and says what to do:
 | It is there but does not start | Run `claude`, `codex` or `git` `--version` in a terminal |
 | Apple's licence or tools (git) | Accept the licence, or install the tools                 |
 
-A card not yet taken waits in To do, without **Carry on now**.
+A card not yet taken waits in To do, without **Resume**.
 
 Claude Code is looked for on the PATH, then in its usual install folders.
 `CLAUDE_PATH` names it directly.
@@ -125,7 +125,7 @@ Kobble's log says why (`card.kobble-older`).
 
 | What      | Where                                                                                                                                  |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| The rules | `packages/server/src/extensions/factory/builder/`: `holds.ts` (Pause), `card-controls.ts` (Resume, Carry on now)                       |
+| The rules | `packages/server/src/extensions/factory/builder/`: `holds.ts` (Pause), `card-controls.ts` (Resume, Back to To do)                      |
 | The waits | `builder/usage-limit.ts`, `disk-pause.ts`, `tools-pause.ts`, `older-kobble.ts`, `folder-busy.ts`, `retries.ts`, `retry-unreachable.ts` |
 | Routes    | `packages/server/src/extensions/factory/card-control-routes.ts` (`POST /api/work/pause` …)                                             |
 | The page  | `packages/dashboard/src/extensions/factory/` (`card-controls.tsx`, `card-view.ts`, `sign-look.ts`)                                     |

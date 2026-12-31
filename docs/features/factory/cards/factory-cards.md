@@ -88,10 +88,10 @@ From top to bottom, each only when there is something to say:
 
 1. The stage line, when no agent works here.
 2. One status line, such as "Building, session 2 of 5" or "Waiting for your
-   answer". On a building card, also **Pause**, **Resume** and **Back to To do**,
-   or **Carry on now** ([pausing](stuck-and-paused-cards.md)), and **Build
+   answer". On a building card, also **Pause**, or on a paused one **Resume** and
+   **Back to To do** ([pausing](stuck-and-paused-cards.md)), and **Build
    here** ([taking over](taking-over-a-card.md)).
-3. **Needs you**: the question, with suggested answers, a box for your own,
+3. **Your turn**: the question, with suggested answers, a box for your own,
    **Send answer** and **Talk it through**.
 4. In Review, the box with **Merge**, **Try it** and **Ask for a change**. While
    the card is being merged, where the merge is, instead.
@@ -101,8 +101,8 @@ From top to bottom, each only when there is something to say:
 8. The pull request.
 9. What [looking back](../looking-back.md) found.
 
-The question also waits in an amber box above the columns, answered the same way
-([the Factory](../factory.md)).
+The question also waits in the [Your turn
+bar](stuck-cards.md#what-the-your-turn-bar-shows).
 
 ### Activity
 

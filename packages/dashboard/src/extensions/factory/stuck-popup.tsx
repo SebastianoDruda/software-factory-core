@@ -4,13 +4,12 @@
 
 import { SuggestedBadge, suggestedFrame } from "@/components/suggested";
 import type { TFunction } from "i18next";
-import { Send, X } from "lucide-react";
+import { Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { FIELD_AREA } from "@/lib/field-style";
 import {
   heldForKobble,
@@ -28,7 +27,7 @@ import { StuckAsk } from "./stuck-ask";
 import { StuckHalt } from "./stuck-halt";
 import { StuckKobbles } from "./stuck-kobbles";
 import { useSend } from "./use-send";
-import { KindChip } from "./stuck-kind";
+import { CardDetails, TurnWindow } from "./turn-window";
 
 export function StuckPopup({
   one,
@@ -36,68 +35,17 @@ export function StuckPopup({
   onSent,
 }: Readonly<{ one: Stuck; onClose: () => void; onSent: () => void }>) {
   const t = useTranslation().t;
-  const kind = kindOf(one);
-  const question = one.ask?.question ?? reasonOf(one, t);
-  const held = heldForKobble(one);
+  if (one.halt)
+    return (
+      <StuckHalt one={one} halt={one.halt} onClose={onClose} onSent={onSent} />
+    );
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent
-        showCloseButton={false}
-        aria-describedby={undefined}
-        className="max-h-[calc(100dvh-2rem)] gap-3 overflow-y-auto rounded-[20px] p-5 sm:max-w-[460px]"
-      >
-        <div className="flex items-center gap-2">
-          <KindChip kind={kind} />
-          <a
-            href={one.url}
-            target="_blank"
-            rel="noreferrer"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            #{one.number}
-          </a>
-          <button
-            type="button"
-            aria-label={t("builder.stuck.shut")}
-            onClick={onClose}
-            className="ml-auto grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-ground"
-          >
-            <X aria-hidden className="size-4" />
-          </button>
-        </div>
-        {one.halt ? (
-          <StuckHalt
-            number={one.number}
-            halt={one.halt}
-            onSent={onSent}
-            more={
-              <>
-                <StuckAsk one={one} said="" onAsked={onClose} />
-                <CloseCard one={one} onDone={onSent} />
-              </>
-            }
-          />
-        ) : (
-          <>
-            <DialogTitle className="text-[15px] leading-snug font-semibold break-words">
-              <Markdown text={question} inline />
-            </DialogTitle>
-            {held ? <StuckKobbles held={held} /> : <Why one={one} />}
-            <Answering
-              one={one}
-              kind={kind}
-              onSent={onSent}
-              onAsked={onClose}
-            />
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+    <Answering
+      one={one}
+      question={one.ask?.question ?? reasonOf(one, t)}
+      onClose={onClose}
+      onSent={onSent}
+    />
   );
 }
 
@@ -168,28 +116,55 @@ function choicesOf(one: Stuck, kind: StuckKind) {
   return { answers, goOn };
 }
 
+// A held card was never started: nothing to carry on.
+const onwardOf = (kind: StuckKind) =>
+  kind === "kobbles" ? "builder.stuck.anyway" : "builder.stuck.carryOn";
+
 function Answering({
   one,
-  kind,
+  question,
+  onClose,
   onSent,
-  onAsked,
 }: Readonly<{
   one: Stuck;
-  kind: StuckKind;
+  question: string;
+  onClose: () => void;
   onSent: () => void;
-  onAsked: () => void;
 }>) {
   const t = useTranslation().t;
   const [own, write] = useState("");
   const { sending, problem, send } = useSend(one.number, onSent);
   const words = own.trim();
+  const kind = kindOf(one);
+  const held = heldForKobble(one);
   const { answers, goOn } = choicesOf(one, kind);
-  // A held card was never started: nothing to carry on.
-  const onward =
-    kind === "kobbles" ? "builder.stuck.anyway" : "builder.stuck.carryOn";
-  const sent = words || (goOn ? t(onward) : "");
+  const sent = words || (goOn ? t(onwardOf(kind)) : "");
   return (
-    <>
+    <TurnWindow
+      number={one.number}
+      title={one.title}
+      headline={<Markdown text={question} inline />}
+      onClose={onClose}
+      foot={
+        <>
+          <CardDetails number={one.number} onClose={onClose} />
+          <StuckAsk one={one} said={words} onAsked={onClose} />
+          <CloseCard one={one} onDone={onSent} />
+          <Button
+            className="ml-auto"
+            busy={sending !== null && sending.key === null}
+            disabled={!sent || sending !== null}
+            onClick={() => {
+              send(sent, null);
+            }}
+          >
+            <Send aria-hidden />
+            {t(goOn && !words ? "builder.stuck.goOn" : "builder.stuck.send")}
+          </Button>
+        </>
+      }
+    >
+      {held ? <StuckKobbles held={held} /> : <Why one={one} />}
       {answers.length > 0 && (
         <Answers
           ask={one.ask}
@@ -200,23 +175,7 @@ function Answering({
       )}
       <OwnWords n={one.number} value={own} onWrite={write} />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          busy={sending !== null && sending.key === null}
-          disabled={!sent || sending !== null}
-          onClick={() => {
-            send(sent, null);
-          }}
-        >
-          <Send aria-hidden />
-          {t(goOn && !words ? "builder.stuck.goOn" : "builder.stuck.send")}
-        </Button>
-        <span className="ml-auto flex flex-wrap items-center gap-1">
-          <StuckAsk one={one} said={words} onAsked={onAsked} />
-          <CloseCard one={one} onDone={onSent} />
-        </span>
-      </div>
-    </>
+    </TurnWindow>
   );
 }
 

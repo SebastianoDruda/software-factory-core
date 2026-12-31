@@ -55,6 +55,7 @@ export function answerOf(
         text: page(),
         word: ended.word,
         ...(ended.sentence ? { sentence: ended.sentence } : {}),
+        ...(ended.told ? { told: ended.told } : {}),
       };
   }
 }

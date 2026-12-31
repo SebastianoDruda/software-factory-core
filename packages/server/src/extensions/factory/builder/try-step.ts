@@ -36,6 +36,9 @@ const passed = (note?: string): Outcome => ({
 const writtenAt = (file: string): bigint | null =>
   existsSync(file) ? statSync(file, { bigint: true }).mtimeNs : null;
 
+// A round that nobody spoke in leaves no words from the one before.
+const NO_WORDS = { sentence: undefined, told: undefined };
+
 const NO_REPORT =
   "Mimic ended without writing what it tried, so the card does not count as tried.";
 
@@ -146,7 +149,7 @@ export class OwnSteps {
     if (answer.builtFailed) {
       // Nobody was asked: the conversation is as it was, the card broken.
       this.own.set("check-feature", conversation);
-      this.keeping.set({ word: "broken", sentence: undefined });
+      this.keeping.set({ word: "broken", ...NO_WORDS });
       return answer;
     }
     // A page not written is asked for once; then the step stops: what was
@@ -161,7 +164,7 @@ export class OwnSteps {
     const word = VERDICTS.find((one) => one === answer.word);
     if (word) {
       noteUntried(copy, number, change);
-      this.keeping.set({ word, sentence: answer.sentence });
+      this.keeping.set({ word, sentence: answer.sentence, told: answer.told });
     }
     return answer;
   }

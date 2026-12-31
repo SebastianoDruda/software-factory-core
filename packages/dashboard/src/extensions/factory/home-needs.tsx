@@ -18,7 +18,7 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { WaitingItem } from "@/lib/home-view";
 import type { WaitingRows } from "@/lib/page-module";
-import type { Stuck } from "@/lib/stuck-view";
+import { QUESTION, type Stuck } from "@/lib/stuck-view";
 import { cn } from "@/lib/utils";
 
 import { SetupDialog } from "./setup-dialog";
@@ -143,7 +143,9 @@ function Answer({
   const asked = data?.waiting.find((one) => one.number === number);
   const one: Stuck | undefined =
     data?.stuck.find((each) => each.number === number) ??
-    (asked ? { ...asked, note: "", since: "" } : undefined);
+    (asked
+      ? { ...asked, note: QUESTION, since: asked.since ?? "" }
+      : undefined);
   if (one) return <StuckPopup one={one} onClose={onClose} onSent={onClose} />;
   if (!problem) return null;
   return (

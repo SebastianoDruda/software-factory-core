@@ -14,6 +14,7 @@ import flowEn from "./locales/en/factory-flow.json" with { type: "json" };
 import historyEn from "./locales/en/factory-history.json" with { type: "json" };
 import whereEn from "./locales/en/factory-where.json" with { type: "json" };
 import reviewEn from "./locales/en/factory-review.json" with { type: "json" };
+import turnEn from "./locales/en/factory-turn.json" with { type: "json" };
 import feedbackEn from "./locales/en/feedback.json" with { type: "json" };
 import homeEn from "./locales/en/home.json" with { type: "json" };
 import marketEn from "./locales/en/market.json" with { type: "json" };
@@ -50,6 +51,7 @@ import flowIt from "./locales/it/factory-flow.json" with { type: "json" };
 import historyIt from "./locales/it/factory-history.json" with { type: "json" };
 import whereIt from "./locales/it/factory-where.json" with { type: "json" };
 import reviewIt from "./locales/it/factory-review.json" with { type: "json" };
+import turnIt from "./locales/it/factory-turn.json" with { type: "json" };
 import feedbackIt from "./locales/it/feedback.json" with { type: "json" };
 import homeIt from "./locales/it/home.json" with { type: "json" };
 import marketIt from "./locales/it/market.json" with { type: "json" };
@@ -86,6 +88,7 @@ import flowDe from "./locales/de/factory-flow.json" with { type: "json" };
 import historyDe from "./locales/de/factory-history.json" with { type: "json" };
 import whereDe from "./locales/de/factory-where.json" with { type: "json" };
 import reviewDe from "./locales/de/factory-review.json" with { type: "json" };
+import turnDe from "./locales/de/factory-turn.json" with { type: "json" };
 import feedbackDe from "./locales/de/feedback.json" with { type: "json" };
 import homeDe from "./locales/de/home.json" with { type: "json" };
 import marketDe from "./locales/de/market.json" with { type: "json" };
@@ -126,6 +129,7 @@ const en = {
     order: orderEn,
     where: whereEn,
     review: reviewEn,
+    turn: turnEn,
   },
   feedback: feedbackEn,
   home: homeEn,
@@ -166,6 +170,7 @@ const it = {
     order: orderIt,
     where: whereIt,
     review: reviewIt,
+    turn: turnIt,
   },
   feedback: feedbackIt,
   home: homeIt,
@@ -206,6 +211,7 @@ const de = {
     order: orderDe,
     where: whereDe,
     review: reviewDe,
+    turn: turnDe,
   },
   feedback: feedbackDe,
   home: homeDe,

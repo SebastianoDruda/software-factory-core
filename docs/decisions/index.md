@@ -120,4 +120,5 @@ one choice each, with the options considered and the reasons.
 - [1419: A test costs what it proves](1419-a-test-costs-what-it-proves.md)
 - [1495: A ticket says the problem, not what should be true](1495-a-ticket-says-the-problem.md)
 - [1568: Doodle prepares a ticket by how much of it is open](1568-doodle-prepares-by-how-much-is-open.md)
+- [1574: A card that waits for a person shows a report](1574-a-waiting-card-is-a-report.md)
 - [1577: Every app meets one contract and uses one set of tools](1577-one-contract-and-one-set-of-tools.md)

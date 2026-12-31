@@ -1,257 +1,77 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { test } from "node:test";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { JSDOM } from "jsdom";
-import { createElement, Fragment, type FunctionComponent } from "react";
-import { I18nextProvider } from "react-i18next";
-import { createServer, type ViteDevServer } from "vite";
+import {
+  board,
+  buttons,
+  card,
+  cleanup,
+  load,
+  mount,
+  openCard,
+  part,
+  press,
+  says,
+  screen,
+  sentTo,
+  waitFor,
+} from "./turn-stage.ts";
 
-// A card in Review that cannot be merged yet says so once, with one button:
-// a clash with main, a stopped merge, both, and a merge that runs; also where
-// Kobble does not merge, and for a card Mimic says needs you. One with an
-// open question has no button to merge, on the board or opened.
+// A card on which nothing happens until the owner acts stands in the Your turn
+// bar, with no button of its own: its window has them. A clash that Merge
+// settles is no such card, nor is one being merged. A paused card has its two
+// buttons on the board.
 
-const dom = new JSDOM("<!doctype html><body></body>", {
-  url: "http://localhost/",
-});
-for (const name of [
-  "window",
-  "document",
-  "navigator",
-  "Node",
-  "Element",
-  "HTMLElement",
-  "DocumentFragment",
-  "MutationObserver",
-  "NodeFilter",
-  "getComputedStyle",
-  "Event",
-  "CustomEvent",
-  "MouseEvent",
-  "KeyboardEvent",
-  "FocusEvent",
-] as const)
-  Object.defineProperty(globalThis, name, {
-    configurable: true,
-    value: (dom.window as unknown as Record<string, unknown>)[name],
-  });
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-
-// Loaded once there is a document to draw into.
-const { cleanup, fireEvent, render, screen, waitFor } =
-  await import("@testing-library/react");
-
-let vite: ViteDevServer;
-
-before(async () => {
-  vite = await createServer({
-    configFile: false,
-    root: fileURLToPath(new URL("..", import.meta.url)),
-    resolve: {
-      alias: { "@": fileURLToPath(new URL("../src", import.meta.url)) },
-    },
-    appType: "custom",
-    logLevel: "silent",
-    server: { middlewareMode: true, ws: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-  });
-});
-
-after(async () => {
-  await vite.close();
-});
-
-// Its pretend server is put away again: other files may share the process.
-const realFetch = globalThis.fetch;
-afterEach(() => {
-  cleanup();
-  globalThis.fetch = realFetch;
-});
-
-const card = (over: object) => ({
-  number: 7,
-  title: "Opening hours",
-  type: "feature",
-  marks: [],
-  sign: null,
-  conflict: false,
-  merging: null,
-  resolving: false,
-  pullRequestState: "open",
-  proven: {
-    total: 2,
-    failed: [],
-    partly: ["**Try it** on [a phone](https://example.com)"],
-    untried: [],
-  },
-  verdict: null,
-  waitsFor: [],
-  answered: null,
-  builtBy: null,
-  ...over,
-});
-
-const halted = {
-  number: 7,
-  title: "Opening hours",
-  url: "",
-  halt: {
-    why: "timeout",
-    job: "merge",
-    server: null,
-    tries: 0,
-    minutes: 0,
-    detail: "",
-  },
-};
-
-// A module of the page, loaded as the page builds it.
-type Module<Path extends string> =
-  Path extends "extensions/factory/card-review.tsx"
-    ? typeof import("../src/extensions/factory/card-review.tsx")
-    : Record<string, never>;
-const load = <Path extends string>(path: Path) =>
-  vite.ssrLoadModule(`/src/${path}`) as Promise<Module<Path>>;
-const part = (type: unknown, props: object) =>
-  createElement(type as FunctionComponent<object>, props);
-
-// Draws inside what every part of the page needs, and the given contexts.
-async function mount(shown: unknown, contexts: [unknown, object][] = []) {
-  const [words, { TooltipProvider }] = await Promise.all([
-    load("i18n/messages.ts"),
-    load("components/ui/tooltip.tsx"),
-  ]);
-  // Nothing is read: what a card asks of the server stays unanswered.
-  const client = new QueryClient({
-    defaultOptions: { queries: { enabled: false } },
-  });
-  const wrapped = [
-    [I18nextProvider, { i18n: words["i18n"] }],
-    [QueryClientProvider, { client }],
-    [TooltipProvider, {}],
-    ...contexts,
-  ].reduceRight<unknown>(
-    (children, [type, props]) => part(type, { ...(props as object), children }),
-    shown,
-  );
-  render(wrapped as ReturnType<typeof createElement>);
-}
-
-// The card and what stands above the columns, as the board mounts them;
-// `sent` is every request that changes something.
-async function board(
-  over: object,
-  { stopped = false, asking = false, merges = true } = {},
-): Promise<[string, unknown][]> {
-  const sent: [string, unknown][] = [];
-  globalThis.fetch = (input, init) => {
-    const path = input instanceof Request ? input.url : input.toString();
-    if (init?.method === "POST" && !path.includes("refresh"))
-      sent.push([path, JSON.parse(init.body as string) as unknown]);
-    return Promise.resolve(Response.json({}));
-  };
-  const [
-    { Card },
-    { MergesHere, StoppedCards, stoppedCards },
-    { HaltedCards },
-  ] = await Promise.all([
-    load("extensions/factory/board-card.tsx"),
-    load("extensions/factory/card-review.tsx"),
-    load("extensions/factory/halted-cards.tsx"),
-  ]);
-  const one = card(over);
-  const stop = stoppedCards(
-    stopped ? [halted] : [],
-    asking ? [{ number: 7 }] : [],
-  );
-  const shown = createElement(
-    Fragment,
-    null,
-    part(HaltedCards, {
-      halted: stopped ? [halted] : [],
-      columns: [{ id: "review", cards: [one] }],
-    }),
-    part(Card, { card: one, at: 0, now: null, column: "review" }),
-  );
-  await mount(shown, [
-    [MergesHere, { value: merges }],
-    [StoppedCards, { value: stop }],
-  ]);
-  return sent;
-}
-
-// The buttons that start something: the card itself, and the title above its
-// message, only open it.
-const buttons = () =>
-  screen
-    .queryAllByRole("button")
-    .filter((one) => one.tagName === "BUTTON")
-    .map((one) => one.textContent)
-    .filter((words) => words !== "Open card");
-const says = (text: RegExp) => screen.queryAllByText(text).length;
-const press = (name: string) => {
-  fireEvent.click(screen.getByRole("button", { name }));
-};
-
-test("a clash alone: one box on the card, and Merge only", async () => {
+test("a clash alone is no state of its own: one line on the card, and Merge", async () => {
   const sent = await board({ conflict: true });
   assert.equal(says(/Clashes with main/), 1);
-  assert.deepEqual(buttons(), ["Merge"]);
+  assert.equal(says(/^Clash$/), 0);
+  assert.equal(says(/^Your turn$/), 0);
+  assert.deepEqual(buttons(), []);
   press("Merge");
-  await waitFor(() => {
-    assert.match(String(sent[0]?.[0]), /factory\/merge$/);
-  });
+  await sentTo(sent, /factory\/merge$/);
 });
 
-test("a stopped merge alone: the message and its button, none on the card", async () => {
-  await board({}, { stopped: true });
-  assert.equal(says(/Not merged yet: the tests ran out of time\./), 1);
-  assert.equal(says(/Main has changed since/), 0);
-  assert.deepEqual(buttons(), ["Merge again"]);
-});
-
-test("a stop and a clash: said once above, with one button that merges", async () => {
+test("a stopped merge is your turn: no button on the card, all in its window", async () => {
   const sent = await board({ conflict: true }, { stopped: true });
-  assert.equal(says(/Main has changed since, and Merge settles that too\./), 1);
+  assert.equal(says(/^Your turn$/), 2);
   assert.equal(says(/Clashes with main/), 0);
-  assert.deepEqual(buttons(), ["Merge again"]);
+  assert.deepEqual(buttons(), []);
+  openCard();
+  assert.equal(says(/Main has changed since, and Merge settles that too\./), 1);
+  assert.deepEqual(buttons(), [
+    "Details",
+    "Close card",
+    "Send back",
+    "Merge again",
+  ]);
   press("Merge again");
+  await sentTo(sent, /factory\/merge$/);
+  assert.deepEqual(sent[0]?.[1], { number: 7, anyway: true });
   await waitFor(() => {
-    assert.match(String(sent[0]?.[0]), /factory\/merge$/);
+    assert.equal(says(/^Your turn$/), 0);
   });
 });
 
-test("while the merge runs there is no box and no button to start one", async () => {
+test("while the merge runs it is nobody's turn", async () => {
   await board({
     conflict: true,
+    verdict: { word: "needs you", say: "Look at the price" },
     merging: { phase: "tests", resolve: false },
   });
+  assert.equal(says(/^Your turn$/), 0);
   assert.equal(says(/Clashes with main/), 0);
   assert.ok(!buttons().includes("Merge"));
 });
 
-test("where Kobble doesn't merge, the one button is Resolve", async () => {
+test("where Kobble doesn't merge, a clash is Resolve's", async () => {
   await board({ conflict: true }, { merges: false });
-  assert.deepEqual(buttons(), ["Resolve"]);
+  assert.ok(screen.getByRole("button", { name: "Resolve" }));
   cleanup();
   await board({ conflict: true }, { merges: false, stopped: true });
-  assert.deepEqual(buttons(), ["Resolve again"]);
-});
-
-test("a clashing card Mimic says needs you asks before it merges", async () => {
-  const sent = await board({
-    conflict: true,
-    verdict: { word: "needs you", say: "**Look** at the price." },
-  });
-  press("Merge");
-  assert.ok(screen.getByRole("alertdialog"));
-  assert.deepEqual(sent, []);
-  press("Merge anyway");
-  await waitFor(() => {
-    assert.deepEqual(sent[0]?.[1], { number: 7, anyway: true });
-  });
+  openCard();
+  assert.ok(buttons().includes("Resolve again"));
+  assert.ok(!buttons().includes("Merge again"));
 });
 
 test("an open line shows its bold, and a link in it is words", async () => {
@@ -262,14 +82,77 @@ test("an open line shows its bold, and a link in it is words", async () => {
 });
 
 for (const conflict of [true, false])
-  test(`a card with an open question has no Merge of its own${conflict ? ", clash or not" : ""}`, async () => {
+  test(`a card with an open question has no Merge${conflict ? ", clash or not" : ""}: its window asks`, async () => {
     await board({ conflict }, { asking: true });
     assert.equal(says(/Clashes with main/), 0);
     assert.deepEqual(buttons(), []);
-    cleanup();
-    await board({ conflict }, { asking: true, merges: false });
-    assert.deepEqual(buttons(), []);
+    openCard();
+    assert.deepEqual(buttons(), [
+      "Details",
+      "Ask Sprocket",
+      "Close card",
+      "Send answer",
+    ]);
+    assert.ok(!buttons().includes("Merge"));
   });
+
+for (const [state, path] of [
+  ["held", "resume"],
+  ["paused", "carry-on"],
+] as const)
+  test(`a ${state} card on the board has Resume and Back to To do`, async () => {
+    const sign = {
+      state,
+      step: "Build",
+      session: null,
+      since: null,
+      last: null,
+      until: "2026-01-02T17:45:00Z",
+      reason: state === "paused" ? "download" : null,
+      here: true,
+      computer: null,
+      account: null,
+    };
+    const sent = await board({ sign });
+    assert.equal(says(/^Paused$/), 1);
+    assert.equal(
+      says(
+        state === "held"
+          ? /Stopped at Build\. Waits until you resume it\./
+          : /A download didn't come through\. Goes on by itself at about/,
+      ),
+      1,
+    );
+    press("Resume");
+    await sentTo(sent, new RegExp(`work/${path}$`));
+    assert.ok(screen.getByRole("button", { name: "Resume" }));
+    press("Back to To do");
+    await waitFor(() => {
+      assert.match(String(sent[1]?.[0]), /work\/back-to-todo$/);
+    });
+  });
+
+test("a card paused on another computer says why, without the buttons", async () => {
+  await board({
+    sign: {
+      state: "paused",
+      step: null,
+      session: null,
+      since: null,
+      last: null,
+      until: null,
+      reason: "download",
+      here: false,
+      computer: "studio",
+      account: null,
+    },
+  });
+  assert.equal(says(/A download didn't come through\./), 1);
+  assert.deepEqual(
+    buttons().filter((one) => one !== "Merge"),
+    [],
+  );
+});
 
 // The opened card in Review, its question asked and, if given, answered.
 async function opened(...after: object[]) {

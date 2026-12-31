@@ -1,0 +1,25 @@
+{
+  "title": "Your turn",
+  "why": "Nothing happens on this card until you act.",
+  "broken": "Mimic says it is broken",
+  "look": "Mimic wants you to look at it",
+  "suggests": "Mimic suggests:",
+  "stopped": "Didn't go through",
+  "job": {
+    "merge": "Merging it",
+    "resolve": "Bringing in main",
+    "build": "Building it",
+    "try": "Starting it"
+  },
+  "group": {
+    "failed": "Didn't work",
+    "partly": "Only partly tried",
+    "untried": "Nobody tried yet",
+    "works": "Works"
+  },
+  "more_one": "{{count}} more",
+  "more_other": "{{count}} more",
+  "details": "Details",
+  "back": "Send back",
+  "pullRequest": "Open pull request"
+}

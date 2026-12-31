@@ -50,6 +50,10 @@ const AGAIN: Record<HaltView["job"], string> = {
 
 // What is under the sentence, in the words GitHub shows.
 export function haltExplanation(one: HaltView): string {
+  if (one.told)
+    return [one.told.means, one.told.advice, AGAIN[one.job]]
+      .filter(Boolean)
+      .join("\n\n");
   if (one.why !== "download") return AGAIN[one.job];
   const server = one.server ? `the server ${one.server}` : "a server";
   return `Nothing is wrong with the card. Kobble tried ${String(one.tries)} times in ${String(one.minutes)} minutes; ${server} did not answer.`;

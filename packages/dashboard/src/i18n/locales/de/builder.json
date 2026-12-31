@@ -6,7 +6,6 @@
     "nothingYet": "Noch nichts."
   },
   "stuck": {
-    "title": "Festgefahren",
     "answerOn": "Dem Baumeister auf Karte #{{n}} antworten",
     "send": "Antwort senden",
     "carryOn": "Mach dort weiter, wo du aufgehört hast.",
@@ -25,8 +24,6 @@
     "reported": "Bereits an Kobble gemeldet. Versuche es erneut, sobald es behoben ist.",
     "tried": "Es hat versucht",
     "whyCannot": "Warum es nicht entscheiden kann",
-    "waiting_one": "1 Karte wartet auf dich",
-    "waiting_other": "{{count}} Karten warten auf dich",
     "readMore": "Mehr lesen",
     "own": "Oder sag es mit eigenen Worten",
     "goOn": "Nochmal versuchen",

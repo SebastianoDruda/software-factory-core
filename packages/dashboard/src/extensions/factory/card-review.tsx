@@ -1,9 +1,8 @@
 // A card in Review on the board: what the person should decide, the lines
 // left open by name and, where Kobble merges itself, a small Merge. A card
 // that clashes with main has its button on the clash line instead
-// (conflict-box.tsx); one whose merge stopped, on the message above the
-// columns (halted-cards.tsx). One with an open question has none: the answer
-// is what to do (waiting-card.tsx).
+// (conflict-box.tsx). One that is the owner's turn has only its title: its
+// window says the rest and has the buttons (turn-bar.tsx).
 
 import { GitMerge } from "lucide-react";
 import { createContext, use } from "react";
@@ -22,35 +21,18 @@ import { askBeforeMerge, type Ask } from "./verdict-sign";
 // Whether Kobble merges a pull request itself here.
 export const MergesHere = createContext(false);
 
-// The cards whose merge or Resolve stopped, or that wait on a question: the
-// message above the columns says it, with the one thing to do.
-export const StoppedCards = createContext<ReadonlySet<number>>(new Set());
-
-export const stoppedCards = (
-  halted: readonly { number: number }[] = [],
-  waiting: readonly { number: number }[] = [],
-): ReadonlySet<number> =>
-  new Set([...halted, ...waiting].map((one) => one.number));
-
 export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
   const t = useTranslation().t;
   const merges = use(MergesHere);
-  const stopped = use(StoppedCards).has(card.number);
   const open = openLines(card.proven);
   const canMerge =
     merges &&
     card.pullRequestState === "open" &&
     !card.conflict &&
     !card.merging &&
-    !stopped &&
     !card.openRun;
   return (
     <>
-      {card.verdict?.say && (
-        <p className="w-full text-xs leading-[1.4] break-words">
-          {card.verdict.say}
-        </p>
-      )}
       {open.length > 0 && (
         <ul className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
           {open.map(({ result, text }, at) => {

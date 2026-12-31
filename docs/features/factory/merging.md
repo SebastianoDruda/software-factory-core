@@ -62,6 +62,9 @@ Nothing is built again and Mimic does not try the card again.
 | Needs you    | Asks first, saying what to look at: **Merge anyway** or **Cancel**.               |
 | Broken       | Asks first, saying it is broken, with the open lines: **Merge anyway** or Cancel. |
 
+From the card's window in the [Your turn bar](cards/stuck-cards.md#the-report),
+which says all of this, **Merge** merges at once.
+
 Sprocket and `card merge` are refused with the reason. Sprocket tells the team
 and presses again only after their yes; on the command line it is `--anyway`.
 

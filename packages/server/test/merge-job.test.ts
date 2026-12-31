@@ -116,7 +116,9 @@ test("tests red after every fix: Review with one question, nothing merged", asyn
     /Not merged yet: the tests are still red after Bolt.s fix\./,
   );
   assert.equal(await mainTree(stage.folder), before);
-  assert.equal(stage.prompts.length, 3);
+  // Three fixes, then Mimic reads why it stopped.
+  assert.equal(stage.prompts.length, 4);
+  assert.match(stage.prompts[3] ?? "", /The log now:/);
 });
 
 test("main moving during the tests: it starts again from there, three times at most", async () => {

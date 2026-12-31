@@ -41,7 +41,7 @@ test("each state says what it is in words, with its tint", () => {
   const states: [BuildSign["state"], string, string][] = [
     ["asks", "Asks you", "amber"],
     ["paused", "Paused", "grey"],
-    ["held", "Held", "grey"],
+    ["held", "Paused", "grey"],
     ["stuck", "Stuck", "red"],
     ["no-sign", "No sign", "amber"],
     ["building", "Building", "blue"],

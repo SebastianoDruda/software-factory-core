@@ -93,7 +93,7 @@
     "closed": "Chiusa",
     "draft": "Bozza",
     "open": "Aperta",
-    "needsYou": "Serve il tuo aiuto",
+    "needsYou": "Tocca a te",
     "history": "Storia",
     "stepTimes": "Tempi dei passi",
     "seeSteps": "Guarda cosa sta facendo",
@@ -126,16 +126,13 @@
     "builderOnIt": "Ci sta lavorando il costruttore",
     "deleteCard": "Elimina la scheda"
   },
-  "waitingForYou": "Ti aspettano",
   "waiting": {
     "own": "Scrivi la tua risposta",
     "sending": "Invio…",
     "send": "Invia la risposta",
     "talk": "Parliamone",
     "pick": "Scegli una risposta",
-    "or": "oppure",
-    "open": "Apri la scheda",
-    "openLabel": "Apri la scheda #{{number}}"
+    "or": "oppure"
   },
   "status": {
     "building": "In costruzione, sessione {{n}} di {{of}}",
@@ -237,7 +234,6 @@
     "lineNoReason": "In pausa, riprende da sola verso le {{time}}",
     "buildHere": "Costruisci qui",
     "buildHereWhy": "La fabbrica di {{who}} ha questa scheda. Costruisci qui la sposta in Da fare, così la fabbrica di questo computer la costruisce per prima, dal suo branch se ne ha uno.",
-    "carryOn": "Riprendi subito",
     "reason": {
       "usage-limit": "il limite d'uso di Claude è raggiunto",
       "github-slow": "GitHub non ha risposto in tempo",
@@ -249,7 +245,10 @@
       "tool-missing": "git o l'app dell'IA (Claude Code o Codex) non si avvia. Controlla che entrambi partano in un terminale; su Mac forse va accettata la licenza Apple",
       "kobble-older": "questo Kobble è più vecchio di quello del progetto. Scarica le ultime modifiche dalla barra laterale, oppure aggiorna e riavvia il Kobble che hai avviato",
       "download": "un download non è arrivato"
-    }
+    },
+    "stoppedAt": "Fermata a {{step}}.",
+    "untilYou": "Aspetta che tu la riprenda.",
+    "byItself": "Riprende da sola verso le {{time}}."
   },
   "sign": {
     "here": "Questo computer",
@@ -260,7 +259,7 @@
     "session": "{{step}} {{n}}/{{of}}",
     "asks": "Ti chiede",
     "paused": "In pausa",
-    "held": "Fermata",
+    "held": "In pausa",
     "stuck": "Bloccata",
     "no-sign": "Nessun segnale",
     "why": {

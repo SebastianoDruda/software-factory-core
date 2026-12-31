@@ -74,7 +74,7 @@ A comment written on the pull request starts nothing.
 ## When someone works on the card by hand
 
 Bolt does not take a branch from a copy that is not the factory's. It says so
-once on the card, naming the folder, and the card waits in the **Stuck** bar.
+once on the card, naming the folder, and the card waits in the **Your turn** bar.
 
 ## When two factories watch one board
 

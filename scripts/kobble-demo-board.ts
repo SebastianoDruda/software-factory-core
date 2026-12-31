@@ -2,7 +2,7 @@
 // product.json, `standIns`): the demo project gets a board kept on this
 // computer (the "This computer" add-on, the real one) with a few more cards in
 // In progress, each paused for a different reason, so a flow behind a
-// paused card (the build page's words, Carry on now) can be clicked
+// paused card (the build page's words, Resume) can be clicked
 // through. Run by kobble-demo-server.mjs, with the folder of the environment
 // (scripts/make-environment.ts: its board is on this computer already, its
 // cards are the example's own), only when KOBBLE_STAND_IN_BOARD is set; never
@@ -23,13 +23,15 @@ import {
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
-import {
-  downloadHalt,
-  haltComment,
-} from "../packages/server/src/extensions/factory/builder/halt-note.ts";
+import { heldText } from "../packages/server/src/extensions/factory/builder/holds.ts";
 import { statusComment } from "../packages/server/src/extensions/factory/builder/build-status.ts";
 import { pageMark } from "../packages/server/src/extensions/factory/builder/review-note.ts";
-import type { PageLine, Verdict } from "../packages/server/src/page-view.ts";
+import type {
+  PageLine,
+  Told,
+  Verdict,
+} from "../packages/server/src/page-view.ts";
+import { seedStopped } from "./kobble-demo-stopped.ts";
 import { seedStuck } from "./kobble-demo-stuck.ts";
 
 const project = process.argv[2];
@@ -123,6 +125,27 @@ cards.forEach((card, index) => {
   });
 });
 
+// One the owner paused: it waits until they resume it.
+store.put("cards", {
+  id: "922",
+  number: 922,
+  title: "Remember the last search",
+  body: "A made-up card its owner paused.",
+  stage: "doing",
+  labels: ["type: feature"],
+  closed: false,
+  onBoard: true,
+  waitsFor: [],
+  comments: [
+    {
+      author: "acme-owner",
+      body: markComment(heldText(922, "Build"), "held"),
+      at: ago(0.5),
+    },
+  ],
+  at: ago(3),
+});
+
 // One more that Mimic tries on that computer right now: its builder's status
 // says so. After half an hour without another sign it shows "No sign".
 store.put("cards", {
@@ -178,8 +201,10 @@ const reviewed: {
   intro: string;
   lines: PageLine[];
   word: Verdict;
-  // With "needs you": what the person should decide.
+  // With "needs you": how it stands, and what the person reads beside it. The
+  // first card says it as before these were short.
   say?: string;
+  told?: Told;
   // A phone app tried without a simulator: the longest of those words.
   browserOnly?: "setup";
 }[] = [
@@ -227,7 +252,14 @@ const reviewed: {
       line("works", "The wish list fits a phone's width."),
     ],
     word: "needs you",
-    say: "Look at the wish list on a second device: losing it would lose a shopper's saved products.",
+    say: "Works, but not yet on a second device",
+    told: {
+      gets: "Shoppers can keep products for later with the heart.",
+      advice:
+        "Send it back. A wish list that follows the shopper is what this card is about, and on a second device it is empty.",
+      change:
+        "Keep the wish list with the shopper's account, so it is there on every device.",
+    },
   },
   {
     title: "Round prices to the cent",
@@ -316,78 +348,44 @@ store.put("cards", {
   ],
   at: ago(9),
 });
-reviewed.forEach(({ title, intro, lines, word, say, browserOnly }, index) => {
-  // Numbers of their own, so the example's own cards stay.
-  const number = 900 + index;
-  const page = {
-    title,
-    intro,
-    lines,
-    after: "",
-    ...(browserOnly ? { browserOnly } : {}),
-  };
-  const open = lines.filter((one) => one.result !== "works").length;
-  const note = [
-    "Built, and every check passes.",
-    open ? `${String(open)} of ${String(lines.length)} not proven.` : "",
-    pageMark({ page, word, ...(say ? { say } : {}) }),
-  ];
-  store.put("cards", {
-    id: String(number),
-    number,
-    title,
-    body: "A made-up card for trying the review page.",
-    stage: "review",
-    labels: FIX_LABELS[index] ?? [],
-    closed: false,
-    onBoard: true,
-    waitsFor: [],
-    comments: [
-      {
-        author: "acme-owner",
-        body: markComment(note.filter(Boolean).join("\n\n"), "review-ready"),
-        at: ago(1),
-      },
-    ],
-    at: ago(8),
-  });
-});
-
-// Cards in Review whose merge stopped and asks nothing: the box above the
-// columns, with Merge again and Show details.
-const log = [
-  "npm error path /shop/node_modules/image-tools",
-  "npm error command sh -c node ./install.js",
-  "npm error Error: connect ETIMEDOUT 203.0.113.53:443",
-  "npm error     at createConnectionError (node:net:2124:14)",
-  "npm error   errno: -110, code: 'ETIMEDOUT', syscall: 'connect'",
-].join("\n");
-const stopped = [
-  {
-    number: 908,
-    title: "Show the opening hours on every shop page",
-    halt: downloadHalt("merge", "downloads.example.com", log),
+reviewed.forEach(
+  ({ title, intro, lines, word, say, told, browserOnly }, index) => {
+    // Numbers of their own, so the example's own cards stay.
+    const number = 900 + index;
+    const page = {
+      title,
+      intro,
+      lines,
+      after: "",
+      ...(browserOnly ? { browserOnly } : {}),
+    };
+    const open = lines.filter((one) => one.result !== "works").length;
+    const note = [
+      "Built, and every check passes.",
+      open ? `${String(open)} of ${String(lines.length)} not proven.` : "",
+      pageMark({ page, word, ...(say ? { say } : {}), ...told }),
+    ];
+    store.put("cards", {
+      id: String(number),
+      number,
+      title,
+      body: "A made-up card for trying the review page.",
+      stage: "review",
+      labels: FIX_LABELS[index] ?? [],
+      closed: false,
+      onBoard: true,
+      waitsFor: [],
+      comments: [
+        {
+          author: "acme-owner",
+          body: markComment(note.filter(Boolean).join("\n\n"), "review-ready"),
+          at: ago(1),
+        },
+      ],
+      at: ago(8),
+    });
   },
-];
-for (const { number, title, halt } of stopped)
-  store.put("cards", {
-    id: String(number),
-    number,
-    title,
-    body: "A made-up card whose merge stopped.",
-    stage: "review",
-    labels: [],
-    closed: false,
-    onBoard: true,
-    waitsFor: [],
-    comments: [
-      {
-        author: "acme-owner",
-        body: markComment(haltComment(halt), "halted"),
-        at: ago(0.3),
-      },
-    ],
-    at: ago(8),
-  });
+);
 
+seedStopped(store, ago);
 await seedStuck(store, ago);

@@ -56,6 +56,7 @@ type EndTools = LineTools &
     | "testedInLine"
     | "word"
     | "sentence"
+    | "told"
     | "triedAgain"
     | "left"
   >;
@@ -105,6 +106,7 @@ export class BuildLine {
       quick: () => this.keeping.kept.quick,
       word: () => this.keeping.kept.word,
       sentence: () => this.keeping.kept.sentence,
+      told: () => this.keeping.kept.told,
       triedAgain: () => this.keeping.kept.again,
       // What this run built says it; else what the card says.
       left: () =>
@@ -303,6 +305,7 @@ export class BuildLine {
           tried: undefined,
           word: undefined,
           sentence: undefined,
+          told: undefined,
         });
       this.keeping.set({ built: true, since, left: answer.left });
     }

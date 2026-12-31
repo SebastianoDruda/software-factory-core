@@ -50,7 +50,7 @@ project can change (its code, settings, hooks or guides) stays the project's,
 and so does a case the check is unsure of.
 
 - The card never enters the line. It waits in Backlog and shows in the
-  **Stuck** bar as **Kobble's to fix**, with what Kobble did.
+  **Your turn** bar, with what Kobble did.
 - While [sending Kobble's problems](../../everywhere/feedback-board.md) is on,
   it is posted to Kobble's board and the card links the post.
 - When nothing was sent (the switch is off, or the board did not answer), the
@@ -66,7 +66,7 @@ In Kobble's own repository these cards are the work, and are not held.
 ## When a decision is left
 
 - The plan is written into the card as usual.
-- The question goes on the card, and it shows in the **Stuck** bar as
+- The question goes on the card, and it shows in the **Your turn** bar as
   **Your decision** ([stuck cards](stuck-cards.md)).
 - Sending an answer there moves the card to To do. So does moving it there
   yourself. The plan is not checked again.
