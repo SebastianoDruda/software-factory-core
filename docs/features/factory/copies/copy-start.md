@@ -40,6 +40,9 @@ second time. Then:
   (Sieve leaves the lines out). A start that took too long also says whether its port ever opened.
 - A port held by another program is named, with that program's folder when it is
   another one. The factory never stops a program in another folder.
+- A port that cannot be told (no clear answer for about ten seconds, on a very
+  busy computer) stops the start too: "Could not tell whether address 9100 is
+  free", with **Try again**. A port is only taken as free when it refuses.
 
 ## For agents
 
