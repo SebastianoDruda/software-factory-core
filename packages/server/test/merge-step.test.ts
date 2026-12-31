@@ -332,3 +332,29 @@ test("the owner's Merge with something open goes through the same steps, and cou
   assert.equal(prompts.length, turns);
   assert.ok(await onMain(folder, "app/HELLO-2.md"));
 });
+
+test("a merge that waits for GitHub says so in the card's run", async () => {
+  const { copy, folder } = await project();
+  const { claude } = writesHello();
+  let waited = 0;
+  const host = merging(folder, () => {
+    waited += 4 * 60_000;
+    return Promise.resolve();
+  });
+  const { work, runs } = setUp(aCard(), claude, copy, [], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+    shell: checksThat(),
+    now: () => new Date(Date.now() + waited),
+  });
+  work.switch("build", true, "by the test");
+  await settled(work);
+
+  const merge = readRuns(runs)
+    .flatMap((one) => one.steps)
+    .find((one) => one.step === "merge");
+  const [part, ...more] = merge?.parts ?? [];
+  assert.equal(part?.what, "github");
+  assert.equal(more.length, 0);
+  assert.ok(Date.parse(part.ended ?? "") - Date.parse(part.at) >= 4 * 60_000);
+});

@@ -80,10 +80,17 @@ A finding is not posted when it holds any of these:
 
 Everything it reads is on this computer:
 
-- the steps of each card's run;
+- the steps of each card's run, with how long each took;
 - the Claude Code sessions of that run;
 - on a Mac, when the computer slept, so a wait with the lid closed is not
   blamed on your product.
+
+A step of 2 minutes or more also says what its time went on: an agent at work,
+a command, the git hooks, GitHub, the wait for its turn to merge or for Claude
+([History](factory-history.md#where-the-time-went) shows the same). A minute or
+more that none of these explains, also between steps, is **nothing recorded**:
+nobody knows what it went on, so Sieve may say the step could have been stuck
+but does not make up a cause.
 
 Sieve reads only a short summary of each run, and has no tools.
 
@@ -118,7 +125,10 @@ Sieve reads only a short summary of each run, and has no tools.
   other than a letter or digit turned into a dash. A run's sessions are those
   that began while it lasted and on its card's branch; one that names no branch
   goes by time alone.
-- **The summary:** the run's steps, then per session the calls of two minutes
+- **The summary:** the run's steps with their durations, a slow one with its
+  parts (at most 10) and the unexplained rest, counted by
+  `packages/server/src/run-times.ts`; a step or part without an end runs until
+  the run ended. Then per session the calls of two minutes
   or more, calls never answered, errors, what was done three times or more, and
   its last words.
 - **A signal's source** is `errors`.

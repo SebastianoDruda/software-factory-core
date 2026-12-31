@@ -16,6 +16,7 @@ import {
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 
+import { minutes, type RunStepKept, short, stepLines } from "./step-lines.ts";
 import type { Slept } from "./slept.ts";
 
 // A run as the builder keeps it (factory/builder/build-runs.ts).
@@ -24,7 +25,7 @@ export type Run = {
   started: string;
   ended: string | null;
   merge?: boolean;
-  steps: { step: string; outcome: string; at: string; note: string | null }[];
+  steps: RunStepKept[];
 };
 
 // One call of a tool in a session.
@@ -38,7 +39,6 @@ type Call = {
 
 const LONG_MS = 2 * 60_000;
 const AGAIN = 3;
-const SHORT = 160;
 const MOST_ERRORS = 8;
 const MOST_LONG = 6;
 const MOST_SESSION = 4_000;
@@ -154,11 +154,6 @@ const partsOf = (entry: Entry): Part[] =>
     ? (entry.message.content as Part[])
     : [];
 
-const short = (text: string, most = SHORT) => {
-  const one = text.replace(/\s+/g, " ").trim();
-  return one.length > most ? `${one.slice(0, most - 1)}…` : one;
-};
-
 // What a call was about, in a few words: the command, the file, the skill.
 function whatOf(part: Part): string {
   const input = part.input ?? {};
@@ -238,11 +233,6 @@ export function readSession(text: string): {
   }
   return { ...read, calls: [...read.calls.values()] };
 }
-
-export const minutes = (ms: number) =>
-  ms < 60_000
-    ? `${String(Math.round(ms / 1000))} s`
-    : `${String(Math.round(ms / 60_000))} min`;
 
 const clock = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 
@@ -324,10 +314,7 @@ export function runDigest(
         ]
       : []),
     "Steps:",
-    ...run.steps.map((step) => {
-      const note = step.note ? `: ${short(step.note, 300)}` : "";
-      return `- ${step.step}: ${step.outcome} at ${step.at}${note}`;
-    }),
+    ...stepLines(run),
   ];
   if (slept.length > 0)
     lines.push(

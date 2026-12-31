@@ -226,3 +226,29 @@ test("cards with no working copy on this computer are still tested together", as
   assert.deepEqual(stages(stage), ["done", "done", "done", "done"]);
   assert.equal(stage.trees.length, 2);
 });
+
+test("a group's merge that waits for GitHub says so in each card's run", async () => {
+  let waited = 0;
+  const stage = await waiting({
+    more: { now: () => new Date(Date.now() + waited) },
+  });
+  const { together } = stage.host.codeHost;
+  const merge = together.merge;
+  together.merge = async (group) => {
+    waited += 4 * 60_000;
+    await merge(group);
+  };
+  await through(stage);
+
+  for (const card of [3, 4, 5]) {
+    const step = stepsOf(stage, card).find((one) => one.step === "merge");
+    const long = step?.parts?.filter(
+      (part) =>
+        Date.parse(part.ended ?? "") - Date.parse(part.at) >= 4 * 60_000,
+    );
+    assert.deepEqual(
+      long?.map((part) => part.what),
+      ["github"],
+    );
+  }
+});

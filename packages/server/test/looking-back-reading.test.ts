@@ -5,7 +5,10 @@ import { test } from "node:test";
 
 import { readFindings } from "../src/extensions/factory/looking-back/look-back.ts";
 import { scrubbed, teamsIn, teamWordsOf } from "../src/feedback/team-words.ts";
-import { sessionDigest } from "../src/extensions/factory/looking-back/traces.ts";
+import {
+  runDigest,
+  sessionDigest,
+} from "../src/extensions/factory/looking-back/traces.ts";
 import { sleptIn } from "../src/extensions/factory/looking-back/slept.ts";
 import { at, folder, TEAM } from "./looking-back-world.ts";
 
@@ -183,4 +186,52 @@ test("the team's words come from its factory: the company, its products, the pro
   assert.ok(words.names.includes(basename(project)));
   for (const path of [project, "apps/shop", join(project, "apps", "shop")])
     assert.ok(words.paths.includes(path), path);
+});
+
+const step = (from: number, to: number, more: object = {}) => ({
+  step: "merge",
+  outcome: "passed",
+  at: at(from),
+  ended: at(to),
+  note: null,
+  ...more,
+});
+const part = (what: "agent" | "claude" | "github", from: number, to: number) =>
+  ({ what, at: at(from), ended: at(to) }) as const;
+
+test("a slow step says what its time went on, and what nothing explains", () => {
+  const digest = runDigest(
+    {
+      card: 7,
+      started: at(0),
+      ended: at(30),
+      steps: [
+        step(0, 10, {
+          step: "implement",
+          parts: [
+            { ...part("agent", 0, 9), name: "build" },
+            part("claude", 2, 5),
+          ],
+        }),
+        step(10, 16, { parts: [part("github", 10, 14)] }),
+        step(16, 20),
+        step(20, 21),
+        // Still on when the run ended.
+        { step: "checks", outcome: "now", at: at(24), note: null },
+      ],
+    },
+    [],
+    [],
+  );
+  assert.match(digest, /implement: passed at .*, took 10 min\n/);
+  assert.match(digest, / {2}- Bolt at work \(an agent's session\): 6 min/);
+  assert.match(digest, / {2}- waiting for Claude: 3 min/);
+  assert.match(
+    digest,
+    /took 6 min\n {2}- waiting for GitHub: 4 min\n {2}- nothing recorded for 2 min/,
+  );
+  assert.match(digest, /took 4 min\n {2}- nothing recorded for 4 min/);
+  // A quick step says only how long it took.
+  assert.match(digest, /took 1 min\n- nothing recorded for 3 min between/);
+  assert.match(digest, /checks: now at .*, took 6 min\n {2}- nothing recorded/);
 });
