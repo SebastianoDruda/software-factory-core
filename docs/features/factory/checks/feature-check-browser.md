@@ -95,8 +95,15 @@ sequenceDiagram
   H-->>A: Open it
 ```
 
-- When taking a picture again saves nothing new, opening that name is refused
-  with "There is no new picture", so the older one is not taken for the new one.
+- When a screenshot saves no new picture, its answer starts with that, followed
+  by the browser's own reason. A screenshot that failed without a name says only
+  "No picture was saved"; Bolt's and Mimic's browser also says the path it had
+  given the picture.
+- Opening that name is then refused: with "No picture was saved" when nothing is
+  there, and with "There is no new picture" when an older one is, so it is not
+  taken for the new one. Once a picture is saved there, it opens as usual.
+- This holds for every kobold's browser. A picture an agent takes with a script
+  of its own is not covered.
 - A call that fails or passes its limit ends the wait.
 - A Codex too old to run the hook works without the wait, and the turn's
   activity says so.
@@ -110,8 +117,6 @@ These hold for Bolt and Mimic only:
   do not get this.
 - A picture given only a short name goes to the run's folder, and every
   screenshot's answer says its full path.
-- A screenshot that saved no new picture answers with an error that says so, so
-  the agent does not open a missing or old one.
 
 ## For agents
 
@@ -121,8 +126,8 @@ These hold for Bolt and Mimic only:
 | The limit on a call                 | `kobble/browser-limit.ts`                                 |
 | Restarting it                       | `kobble/browser-restart.ts`, `browser-server.ts`          |
 | The words for a failed call         | `kobble/mcp-failed.ts`                                    |
-| Screenshot names and checks         | `kobble/shot-names.ts`                                    |
-| Waiting for a picture               | `kobble/picture-wait.ts`, the hook in `core` `agents/`    |
+| Screenshot names                    | `kobble/shot-names.ts`                                    |
+| Waiting for a picture, "not saved"  | `kobble/picture-wait.ts`, the hook in `core` `agents/`    |
 | The second try, what a turn is told | `extensions/factory/builder/copy-products.ts`             |
 
 - The browser is Playwright's MCP server. It listens on `127.0.0.1`, like the
