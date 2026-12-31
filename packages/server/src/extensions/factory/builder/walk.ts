@@ -16,7 +16,8 @@ import type { RunReason } from "./build-runs.ts";
 import { type Note, ownerAsk } from "./protocol.ts";
 
 export type Outcome =
-  | { kind: "pass" }
+  // `note`: kept in the run, such as why a step passed without a session.
+  | { kind: "pass"; note?: string }
   // `expected`: going back is a normal step of the run, not something that
   // went wrong (the code changed since its tests).
   | { kind: "fail"; report: string; expected?: boolean }
