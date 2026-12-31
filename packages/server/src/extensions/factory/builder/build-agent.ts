@@ -119,7 +119,7 @@ export async function buildAgent(
 // The session's own tools (step-tools.ts), with what they may wait for.
 const toolsFor = (
   { available, boards, cards, wait }: JobsOptions,
-  { step, card, needs }: AgentTurn,
+  { step, card, needs, onActivity }: AgentTurn,
   copy: string,
   opened: Awaited<ReturnType<typeof turnBrowser>>,
 ) =>
@@ -128,6 +128,7 @@ const toolsFor = (
     ...(needs?.report ? { report: needs.report } : {}),
     copy,
     card: card.number,
+    onActivity,
     ...(opened.browser?.watch ? { watch: opened.browser.watch } : {}),
     column: (number) => columnOf(cards, number),
     ...(boards ? { demoColumn: demoColumns(copy, boards) } : {}),

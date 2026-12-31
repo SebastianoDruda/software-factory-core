@@ -3,8 +3,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { run } from "@software-factory/core";
+
 import { withPlan } from "../src/cards/cards.ts";
 import { noticedComment } from "../src/cards/noticed.ts";
+import { cardCopyName } from "../src/extensions/factory/builder/card-folders.ts";
 import {
   BuildRun,
   readRuns,
@@ -48,6 +51,17 @@ async function checksAfterRestart(builds: boolean): Promise<number> {
       },
     ],
   ]);
+  // Work the closed job left on the branch: with none, `ready` is not
+  // believed (nothing-built.ts).
+  const left = await copy(cardCopyName(2));
+  await left.prepareSharedBranch("factory/issue-2");
+  writeFileSync(join(left.path, "EARLIER.md"), "earlier");
+  for (const args of [
+    ["add", "."],
+    ["commit", "-m", "Earlier work"],
+    ["push", "origin", "factory/issue-2"],
+  ])
+    await run("git", ["-C", left.path, ...args]);
   const { claude, prompts } = pretendClaude((options) => {
     if (isBuild(options.prompt) && builds)
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
@@ -65,6 +79,9 @@ async function checksAfterRestart(builds: boolean): Promise<number> {
     cut.begin(step);
     cut.end("passed", null);
   }
+  // What the closed job's check found, on the code as it is.
+  const tried = { at: "0".repeat(40), stale: false };
+  cut.keep({ tried, word: "works" });
   work.switch("build", true, "by the test");
   await settled(work);
   const last = readRuns(runs)
