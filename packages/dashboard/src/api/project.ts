@@ -1,9 +1,12 @@
 // The project this page is open on. Kobble serves several projects from one
 // address; every request about one names it (?project=<id>), and the hub
-// passes it on to that project's factory. The choice is kept for this tab
-// (sessionStorage), so two tabs can be open on two projects.
+// passes it on to that project's factory. The page's own address names it too
+// (/shop/planning, project-address.ts); the choice is also kept for this
+// tab (sessionStorage), for an address that names none.
 
 import { useSyncExternalStore } from "react";
+
+import { addressIn, baseOf, openedBy } from "./project-address.ts";
 
 const KEY = "kobble:project";
 
@@ -16,6 +19,7 @@ function stored(): string | null {
 }
 
 let current: string | null = stored();
+let followed = false;
 const listeners = new Set<() => void>();
 
 export function currentProject(): string | null {
@@ -38,8 +42,36 @@ export function chooseProject(id: string | null): void {
 // Opens the project at its Home: the address the page was on belonged to
 // the other project.
 export function openProject(id: string): void {
-  window.history.pushState({}, "", "/");
+  window.history.pushState({}, "", addressIn(id, "/"));
   chooseProject(id);
+}
+
+// A page of the project shown here, for a tab of its own.
+export function besideHere(path: string): string {
+  const base = baseOf(window.location.pathname, current);
+  return base === "/" ? path : `${base}${path}`;
+}
+
+// Opens what the address names, and writes the project into an address that
+// names none (an old link, the first visit).
+export function followAddress(list: Parameters<typeof openedBy>[2]): void {
+  const { pathname, search, hash } = window.location;
+  const next = openedBy(pathname, current, list);
+  if (next.path !== pathname)
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${next.path}${search}${hash}`,
+    );
+  chooseProject(next.project);
+  if (followed) return;
+  followed = true;
+  for (const listen of listeners) listen();
+}
+
+// Whether the page's address was read already.
+export function useAddressFollowed(): boolean {
+  return useSyncExternalStore(onProjectChange, () => followed);
 }
 
 // What the hub answers itself, whatever project is open.

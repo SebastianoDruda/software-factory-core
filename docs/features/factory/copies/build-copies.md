@@ -70,6 +70,12 @@ own, and the project's folder and other copies stay as they are. Installed
 packages never count as unsaved work, so a copy whose only change is its
 packages can go.
 
+## The tests' browser
+
+A product's own Playwright tests need exactly the browser build their
+Playwright names. The factory fetches it with the packages, and again when it
+is gone ([one set of tools](../../everywhere/tool-set.md)).
+
 ## Code search in a new copy
 
 A code search tool on your computer may not know a new copy. The factory
@@ -84,6 +90,7 @@ directly.
 | The folders                | `card-copies.ts`                                                          |
 | Saving and putting back    | `saved-work.ts`, `saved-marks.ts`; core `copies/snapshot.ts`              |
 | Packages                   | `install.ts`, `package-donors.ts`; `packages/server/src/copy-on-write.ts` |
+| The tests' browser         | `packages/server/src/test-browser.ts`                                     |
 | Gortex                     | `copy-tools.ts`                                                           |
 | Changes, packages left out | `packages/server/src/copy-changes.ts`                                     |
 

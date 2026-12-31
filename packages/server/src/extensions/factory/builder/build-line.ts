@@ -34,6 +34,7 @@ import {
   whyNotMerged,
 } from "./proven-step.ts";
 import { readyOnMain } from "./ready-on-main.ts";
+import { MainNeedsRepair, repairFirst } from "./repair-first.ts";
 import { stepMessage } from "./step-message.ts";
 import { notKept, timed, timedCodeHost } from "./step-parts.ts";
 import type { StepNeeds } from "./step-needs.ts";
@@ -271,6 +272,16 @@ export class BuildLine {
   // A few sessions in a row while it is not finished, each with the copy's
   // products running (implement-products.ts).
   private async implement(input: StepInput): Promise<Outcome> {
+    try {
+      return await this.built(input);
+    } catch (error) {
+      if (!(error instanceof MainNeedsRepair)) throw error;
+      const { need, output } = error;
+      return await repairFirst(this.tools, need, output, this.call);
+    }
+  }
+
+  private async built(input: StepInput): Promise<Outcome> {
     this.keeping.set({ built: undefined, again: undefined });
     const since = await this.head();
     const [{ answer, gaveUp }, changed] = await this.watched(() =>
