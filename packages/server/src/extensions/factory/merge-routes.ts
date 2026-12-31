@@ -9,6 +9,7 @@ import type { Route } from "../../http.ts";
 
 import { branchOf, type Cards } from "../../cards/cards.ts";
 import type { PullRequests } from "../../code-host.ts";
+import { headOf } from "../../push.ts";
 import { Refused } from "../../refused.ts";
 import { codeOf } from "./builder/kept.ts";
 import { holdsNewestMain } from "./builder/merge-step.ts";
@@ -28,7 +29,9 @@ export type Merges = {
   queue: MergeQueueing;
   // Whether the card's pushed branch holds the newest main and all tests
   // passed on it, so it is merged as it is.
-  ready: (number: number) => Promise<boolean>;
+  // The commit of the card's branch that may be merged as it is; none: a
+  // job looks.
+  ready: (number: number) => Promise<string | null>;
   // Takes the card for this computer; refused when another has it.
   take: (number: number) => Promise<void>;
 };
@@ -111,9 +114,10 @@ export async function mergeOne(
   await mayMerge(cards, number, anyway);
   if (queue.has(number)) return queued(merges, number, true);
   const pr = await openPullRequest(merges, number);
-  if (!queue.busy() && !pr.conflicting && (await ready(number))) {
+  const head = !queue.busy() && !pr.conflicting ? await ready(number) : null;
+  if (head) {
     try {
-      await host.merge(pr.number);
+      await host.merge(pr.number, head);
       return { merged: pr.number };
     } catch (error) {
       // The code host would not merge it as it is: the job settles it.
@@ -140,23 +144,23 @@ async function queued(
   return { merging: true, after: queue.add(number, merge).after };
 }
 
-// Whether the card's branch, as pushed, holds the newest main and is the
-// code all tests passed on. False when that cannot be told, so the job
-// looks.
+// The commit of the card's branch, as pushed, when it holds the newest main
+// and is the code all tests passed on. None when it is not, or cannot be
+// told, so the job looks.
 export async function branchReady(
   project: string,
   base: string,
   number: number,
   tested: string | undefined,
-): Promise<boolean> {
+): Promise<string | null> {
   try {
     const ref = `origin/${branchOf(number)}`;
-    return (
-      (await holdsNewestMain(project, base, ref)) &&
-      (await codeOf(project, ref)) === tested
-    );
+    if (!(await holdsNewestMain(project, base, ref))) return null;
+    // Named once, so what is compared is what is merged.
+    const head = await headOf(project, ref);
+    return (await codeOf(project, head)) === tested ? head : null;
   } catch {
-    return false;
+    return null;
   }
 }
 

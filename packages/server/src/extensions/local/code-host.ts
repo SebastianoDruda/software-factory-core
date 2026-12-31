@@ -18,6 +18,7 @@ import type {
   PullRequest,
   PullRequests,
 } from "../../code-host.ts";
+import { BRANCH_MOVED } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
 import { LocalCards } from "./cards.ts";
 import { said } from "./who.ts";
@@ -29,6 +30,7 @@ import {
   mergeBranch,
   revertMerge,
   tagsOf,
+  commitOf,
 } from "./home.ts";
 
 export const LOCAL_ROUTES = "/api/add-ons/local";
@@ -41,7 +43,7 @@ export const NO_RELEASES =
   "Releases are published on GitHub, and this factory keeps its code on this computer only. Connect GitHub to make releases.";
 
 export type LocalPullRequests = PullRequests & {
-  merge: (number: number) => Promise<string>;
+  merge: (number: number, head?: string) => Promise<string>;
   // Takes a merged one back on the base branch.
   revert: (number: number) => Promise<void>;
 };
@@ -134,14 +136,16 @@ function mergeAndRevert(
   put: (request: LocalRequest) => LocalRequest,
 ): Pick<LocalPullRequests, "merge" | "revert"> {
   return {
-    merge: async (number) => {
+    merge: async (number, head) => {
       const request = get(number);
       if (request.state !== "OPEN")
         throw new Refused(`Merge request #${String(number)} is not open.`);
+      if (head && (await commitOf(home, request.branch)) !== head)
+        throw new Refused(BRANCH_MOVED);
       const merge = await mergeBranch(
         home,
         request.base,
-        request.branch,
+        head ?? request.branch,
         `Merge #${String(number)}: ${request.title}`,
       );
       put({ ...request, state: "MERGED", draft: false, merge });

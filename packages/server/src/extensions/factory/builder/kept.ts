@@ -59,9 +59,15 @@ export class Keeping {
   }
 }
 
-// A commit's code: everything in it but the runs' folder and the shared
+// Whether a file is part of the code: all but the runs' folder and the shared
 // memory, so a run file, a picture or something learned after the tests does
 // not call for them again.
+export function countsAsCode(copy: string, path: string): boolean {
+  const runs = `${relative(copy, runsFolderOf(copy)).split(sep).join("/")}/`;
+  return !path.startsWith(runs) && !path.startsWith(`${MEMORY_PATH}/`);
+}
+
+// A commit's code: everything in it that counts (countsAsCode).
 export async function codeOf(copy: string, ref = "HEAD"): Promise<string> {
   const tree = await run("git", [
     "-C",
@@ -71,10 +77,8 @@ export async function codeOf(copy: string, ref = "HEAD"): Promise<string> {
     "--full-tree",
     ref,
   ]);
-  const runs = `${relative(copy, runsFolderOf(copy)).split(sep).join("/")}/`;
-  const code = tree.split("\n").filter((line) => {
-    const path = line.slice(line.indexOf("\t") + 1);
-    return !path.startsWith(runs) && !path.startsWith(`${MEMORY_PATH}/`);
-  });
+  const code = tree
+    .split("\n")
+    .filter((line) => countsAsCode(copy, line.slice(line.indexOf("\t") + 1)));
   return createHash("sha256").update(code.join("\n")).digest("hex");
 }
