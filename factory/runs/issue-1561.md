@@ -15,13 +15,15 @@ This is what a real agent got back, asking for a part that is not on the page an
 
   I ran the try-out's own code with a real Claude agent (Sonnet) against this copy's page, not from a signal in the app. It made 5 calls: open the page, the failed pair, then a whole-page screenshot and opening it. The second picture opened.
 
+- [x] A real agent with a feature check's browser reads the same
+
+  A real Claude agent (Sonnet), asked for the failed pair in one go with the browser set as a feature check sets it, against this copy's page. It read both answers, did not retake the same missing part, and then took and opened a whole-page screenshot. A check card itself was not started.
+
 - [x] It holds up in a try-out's and a feature check's browser
 
   Real browser, both settings. Each of these said no picture was saved and refused to open it: a missing part (full or short path), a path outside the folder, a wrong picture type, a failure beside a successful shot. A failed retake over an older picture was refused too, and a later good one opened.
 
   None of these was wrongly reported: spaces and umlauts in the name, a whole page into a new folder, JPEG, a name without an ending.
-
-  The feature check was tried with its browser settings, not by starting a check card.
 
 - [~] The test personas' browser also says so, and waits before a picture is opened
 
