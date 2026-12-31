@@ -5,13 +5,14 @@
 import {
   logEvent,
   stopSessionsIn,
+  takeDeadLeftovers,
   takeSessionLeftovers,
   whereOf,
 } from "@software-factory/core";
 
 import { passedOver } from "../../../log/passed-over.ts";
 import type { BuildRun } from "./build-runs.ts";
-import { stopLeftovers, takeSwept } from "./leftovers.ts";
+import { isSweptLine, stopLeftovers, takeSwept } from "./leftovers.ts";
 import type { LineTools } from "./line-tools.ts";
 import type { BuildCopy } from "./turn.ts";
 
@@ -35,7 +36,7 @@ export function closing(
   let copy: BuildCopy | null = null;
   return {
     onActivity: (line) => {
-      record?.heard(line);
+      if (!isSweptLine(line)) record?.heard(line);
       onActivity(line);
     },
     agent: (agent) => onOpenStep(record, card, agent),
@@ -65,10 +66,11 @@ async function closeStep(
       ...takeSessionLeftovers(copy),
       ...(swept?.programs ?? []),
     ];
-    if (programs.length === 0) return;
+    const before = takeDeadLeftovers(copy);
+    if (programs.length === 0 && before.length === 0) return;
     logEvent({
       what: "agent.leftovers",
-      why: `Still running when a step of the card ended: ${[...new Set(programs)].join(", ")}`,
+      why: `Still running when a step of the card ended: ${[...new Set([...programs, ...before])].join(", ")}`,
       ...whereOf(copy),
       card,
     });
@@ -76,6 +78,7 @@ async function closeStep(
       programs,
       session: sessions.length > 0,
       changes: swept?.changes ?? false,
+      ...(before.length > 0 ? { before } : {}),
     });
   })().catch(passedOver("A step's leftovers could not be stopped", { card }));
 }

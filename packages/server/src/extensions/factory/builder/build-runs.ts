@@ -62,6 +62,8 @@ export type Stopped = {
   changes: boolean;
   // The last thing the step was seen doing.
   last?: string | null;
+  // Left by an earlier Kobble and stopped when this one started.
+  before?: string[];
 };
 
 // What a run that stopped at opening the pull request (GitHub did not
@@ -225,7 +227,9 @@ export class BuildRun {
   stopped(found: Stopped): void {
     const step = this.run.steps.at(-1);
     if (!step) return;
-    step.stopped = { ...found, last: runDiagnostic(this.line) };
+    // A last line says how far a step got only for what that step ran.
+    const last = found.programs.length > 0 ? runDiagnostic(this.line) : null;
+    step.stopped = { ...found, last };
     this.save();
   }
 

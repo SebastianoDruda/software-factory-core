@@ -15,6 +15,8 @@ import { after, test } from "node:test";
 
 import {
   clearDeadSessions,
+  takeDeadLeftovers,
+  takeSessionLeftovers,
   sessionsSwept,
   stopSessionsIn,
   WarmClaude,
@@ -179,6 +181,8 @@ test(
     started.push(kobble.pid ?? 0);
     await until(() => existsSync(file) && readFileSync(file, "utf8") !== "");
     const left = written(file);
+    // What the sessions of the tests before left in this folder.
+    takeSessionLeftovers(folder);
     // While that Kobble runs, its session's server is left alone.
     await clearDeadSessions();
     assert.equal(alive(left.pid), true);
@@ -188,6 +192,9 @@ test(
     await clearDeadSessions();
     await until(() => !alive(left.pid));
     assert.equal(await free(left.port), true);
+    // Kept for the card's history, apart from what a step of this run left.
+    assert.deepEqual(takeSessionLeftovers(folder), []);
+    assert.ok(takeDeadLeftovers(folder).length > 0);
   },
 );
 

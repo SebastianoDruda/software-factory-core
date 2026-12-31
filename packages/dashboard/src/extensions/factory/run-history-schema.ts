@@ -30,6 +30,7 @@ const stepSchema = z.object({
       session: z.boolean(),
       changes: z.boolean(),
       last: z.string().nullable().optional(),
+      before: z.array(z.string()).optional(),
     })
     .optional(),
   parts: z

@@ -41,7 +41,9 @@ stopped, the step's line in [History](factory-history.md) says which session,
 what it was last at and whether it left changes. The products the factory
 started for trying are not sessions and keep running.
 
-After a restart, no job starts until the sessions the last Kobble left are gone.
+After a restart, no job starts until the sessions the last Kobble left are gone. What had to be stopped then is named in
+History under the first step the card takes afterwards, as left from before the
+restart.
 
 On Windows, sessions are not marked, and a program is not found by its folder:
 there, only what Kobble started itself is stopped.

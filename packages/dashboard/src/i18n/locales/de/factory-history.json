@@ -76,6 +76,7 @@
     },
     "programs": "Beim Ende des Schritts gestoppt: {{programs}}.",
     "last": "Zuletzt dabei gesehen: {{line}}",
+    "before": "Von vor dem Neustart von Kobble übrig und gestoppt: {{programs}}.",
     "changes": "Arbeit blieb ohne Commit."
   }
 }

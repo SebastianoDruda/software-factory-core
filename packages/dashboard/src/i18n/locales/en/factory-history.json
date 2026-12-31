@@ -76,6 +76,7 @@
     },
     "programs": "Stopped when the step ended: {{programs}}.",
     "last": "Last seen doing: {{line}}",
+    "before": "Left running from before Kobble restarted, and stopped: {{programs}}.",
     "changes": "Work was left uncommitted."
   }
 }

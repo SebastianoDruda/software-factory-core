@@ -132,20 +132,28 @@ function StoppedLine({
   const tried = step.parts?.some(
     (one) => one.what === "agent" && one.name === "try",
   );
-  const programs = new Intl.ListFormat(locale, { type: "conjunction" }).format(
-    [...new Set(stopped.programs)].filter(Boolean),
-  );
+  const list = new Intl.ListFormat(locale, { type: "conjunction" });
+  const named = (names: string[]) =>
+    list.format([...new Set(names)].filter(Boolean));
+  const before = stopped.before ?? [];
   const who = tried ? "try" : "build";
   const session = stopped.session
     ? t(`factory.history.stopped.session.${who}`)
     : null;
   const said = [
     session,
-    t("factory.history.stopped.programs", { programs }),
+    stopped.programs.length > 0
+      ? t("factory.history.stopped.programs", {
+          programs: named(stopped.programs),
+        })
+      : null,
     stopped.last
       ? t("factory.history.stopped.last", { line: stopped.last })
       : null,
     stopped.changes ? t("factory.history.stopped.changes") : null,
+    before.length > 0
+      ? t("factory.history.stopped.before", { programs: named(before) })
+      : null,
   ];
   return (
     <p className="break-words text-muted-foreground">

@@ -113,6 +113,10 @@ export async function stopLeftovers(copy: string): Promise<number> {
   return pids.length;
 }
 
+// Whether an activity line is the sweep's own, not what the step was doing.
+export const isSweptLine = (line: string): boolean =>
+  /^Stopped \d+ programs? left running in the copy$/.test(line);
+
 // What a turn left running in its copy (a server it started to look at
 // the product), stopped, said on the card's activity.
 export async function stopLeftoversIn(

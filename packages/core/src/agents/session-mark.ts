@@ -157,6 +157,16 @@ function gone(mark: string): boolean {
   return String(startedAt(Number(pid))) !== started;
 }
 
+// What was stopped at start, left by an earlier Kobble: kept apart, as no
+// step of this one ran it.
+const stoppedAtStart = new Map<string, string[]>();
+
+export function takeDeadLeftovers(folder: string): string[] {
+  const names = stoppedAtStart.get(folder) ?? [];
+  stoppedAtStart.delete(folder);
+  return names;
+}
+
 // Stops what sessions of a Kobble that no longer runs left behind, for
 // example after a crash.
 export function clearDeadSessions(): Promise<void> {
@@ -167,7 +177,11 @@ export function clearDeadSessions(): Promise<void> {
       for (const folder of folders) {
         const own = stopped.filter((one) => one.folder === folder);
         said(own, why, folder);
-        if (folder) keep(folder, own);
+        if (folder)
+          stoppedAtStart.set(
+            folder,
+            own.map((one) => one.name),
+          );
       }
     }),
   );

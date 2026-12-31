@@ -78,6 +78,7 @@
     },
     "programs": "Fermati alla fine del passaggio: {{programs}}.",
     "last": "Ultima attività vista: {{line}}",
+    "before": "Rimasti attivi da prima del riavvio di Kobble e fermati: {{programs}}.",
     "changes": "È rimasto lavoro non salvato con un commit."
   }
 }

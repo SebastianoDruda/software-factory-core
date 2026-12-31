@@ -13,6 +13,7 @@ import {
   BuildRun,
   readRuns,
 } from "../src/extensions/factory/builder/build-runs.ts";
+import { stopLeftoversIn } from "../src/extensions/factory/builder/leftovers.ts";
 import {
   closing,
   onOpenStep,
@@ -62,20 +63,24 @@ test(
     const pid = await leftBehind(copy);
     writeFileSync(join(copy, "half.txt"), "half done");
     step.onActivity("Running the tests");
+    // What the sweep after a turn says is not what the step was doing.
+    await stopLeftoversIn(copy, step.onActivity);
+    const pid2 = await leftBehind(copy);
 
     await step.close();
     record.end("passed", null);
 
     const stopped = readRuns(runs)[0]?.steps[0]?.stopped;
     assert.deepEqual(stopped, {
-      programs: ["sleep"],
+      programs: ["sleep", "sleep"],
       session: false,
       changes: true,
       last: "Running the tests",
     });
     const inTime = waitTime();
-    while (alive(pid) && inTime()) await setTimeout(50);
+    while ((alive(pid) || alive(pid2)) && inTime()) await setTimeout(50);
     assert.equal(alive(pid), false);
+    assert.equal(alive(pid2), false);
   },
 );
 
