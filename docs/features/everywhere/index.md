@@ -62,3 +62,5 @@
   page's buttons, and how is one let in?
 - [Private notes from before](private-notes.md): what happens to what Claude
   Code had noted privately for a project before the shared memory?
+- [One set of tools](tool-set.md): which version of a shared tool do a project's
+  products use, where are its browsers, and how does a new version reach them?

@@ -1,0 +1,26 @@
+// The tools every app of a factory works with, in the one version each Kobble
+// was tested with (decision 1577). Kobble uses them itself, its starters start
+// with them, and an upgrade brings a project's products to them, so two apps
+// on one computer never need two of the same tool. Its browsers are in a
+// folder of Kobble's own: any other program that installs Playwright's
+// browsers in the usual folder takes away the ones it thinks nobody uses.
+
+import { join } from "node:path";
+
+import { kobbleHome } from "@software-factory/core";
+
+export const TOOL_SET = { playwright: "1.65.1" } as const;
+
+// Playwright's own setting for where its browsers are.
+export const BROWSERS_SETTING = "PLAYWRIGHT_BROWSERS_PATH";
+
+// Tells this process, and so every program it starts (agents, checks,
+// products, prototypes), where the browsers are. A folder someone named
+// already stays, also the one a card's copy was given by the Kobble that
+// started it.
+export function useOwnBrowsers(
+  env: NodeJS.ProcessEnv = process.env,
+  home: string = kobbleHome(env),
+): void {
+  env[BROWSERS_SETTING] ??= join(home, "browsers");
+}
