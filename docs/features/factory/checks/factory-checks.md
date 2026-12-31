@@ -25,6 +25,10 @@ Which products' checks run, and what a card says when none did:
 - Once, in [the merge line](../merging.md#the-merge-line). Before **Mimic tries
   it** there is only the [quick check](../build-line.md#quick-check).
 - Code that passed already is not tested again, only pushed.
+- Only the code the checks saw is pushed. Changes nobody committed are
+  committed before the checks start. When a file that counts as code changes
+  while they run, nothing is pushed: they run again, twice at most, and then
+  the card stops and names the files.
 - A check command still running after an hour is stopped, and is red.
 
 ## Before the checks

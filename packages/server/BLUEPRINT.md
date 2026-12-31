@@ -36,7 +36,7 @@
   (`test/builder.test.ts`).
 - A reviewed card is merged into main, a red one mended beside
   (`test/merge-job.test.ts`, `test/merge-red.test.ts`,
-  `test/open-lines.test.ts`).
+  `test/open-lines.test.ts`, `test/checked-code.test.ts`).
 - A new project gets through setup, and upgrades work (`test/setup-coach.test.ts`,
   `test/upgrade.test.ts`).
 - Kobble serves a project's page and records, also to other apps over the app

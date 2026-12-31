@@ -12,20 +12,25 @@
 // It never takes a card's branch from a copy that is not the factory's: a
 // person works on that card by hand.
 
-import { catchUpFlow, type FlowLine } from "@software-factory/core";
+import {
+  catchUpFlow,
+  type FlowLine,
+  sessionsSwept,
+} from "@software-factory/core";
 
 import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 
 import { BuildLine } from "./build-line.ts";
 import { cardLog } from "./card-log.ts";
+import { closing } from "./step-closing.ts";
+import { walkCard, type WalkParts } from "./job-walk.ts";
 import type { LineTools } from "./line-tools.ts";
 import { recordedIn } from "./step-parts.ts";
 import { withJobClaim } from "./job-claims.ts";
 import { placeOf } from "./job-place.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
-import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
+import { BuildRun, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly, withTryIt } from "./only-pull-request.ts";
-import { type Walked, walkLine } from "./walk.ts";
 import { type BoardCard, onlyCatchesUp } from "./catches-up.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { resumedAt } from "./resume-at.ts";
@@ -38,12 +43,12 @@ import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
 import { type Place, Stopping } from "./stopping.ts";
-import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
+import { lookingAt, waitForTools } from "./tools-pause.ts";
 import type { MergeJob, Ran, GroupRan } from "./merge-queue.ts";
 import { runGroup } from "./merge-group.ts";
 import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
 import { runMend } from "./merge-mend.ts";
-import { endStoppedStep, type Waiting, waitedOn } from "./stopped-step.ts";
+import { type Waiting, waitedOn } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
@@ -97,6 +102,8 @@ export class Jobs {
       onStep?: (step: string) => void;
     } = {},
   ): Promise<{ pause: Pause | null }> {
+    // What a Kobble that ended badly left running is gone first.
+    await sessionsSwept();
     // Looked at before the card's copy is made: that needs git too.
     try {
       await waitForTools(lookingAt(this.options, card, () => this.now()));
@@ -236,15 +243,16 @@ export class Jobs {
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now(), at.name)
       : null;
+    const step = closing(at, card.number, record, onActivity);
     const line = new BuildLine({
       card,
-      at,
+      at: step.at,
       cards: this.options.cards,
       codeHost: this.options.codeHost,
       available: this.options.available,
-      onActivity,
+      onActivity: step.onActivity,
       ...recordedIn(record),
-      agent: this.agentFor(card, at, onActivity),
+      agent: step.agent(this.agentFor(card, step.at, step.onActivity)),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
         this.status.session(card.number, n, of);
@@ -262,10 +270,11 @@ export class Jobs {
       handingOnly: earlier.opening !== null,
     });
     try {
-      const walked = await this.walk(card, line, record, {
+      const walked = await walkCard(this.walking(), card, line, record, {
         flow: earlier.opening ? openingOnly(flow) : flow,
         resumeAt,
         onStep,
+        close: step.close,
       });
       if (walked === null) return;
       record?.finish();
@@ -302,71 +311,22 @@ export class Jobs {
       });
   }
 
-  // The card's line, each step kept in its run. A step that throws ends the
-  // run too, so its record never stays "now": Claude's usage limit pauses
-  // the card (run()), and so does GitHub not answering in time (it carries
-  // on by itself a little later); any other error stops it in Backlog,
-  // stuck, so it is not taken again at once (null).
-  private async walk(
-    card: BoardCard,
-    line: BuildLine,
-    record: BuildRun | null,
-    {
-      flow,
-      resumeAt,
-      onStep,
-    }: {
-      flow: FlowLine;
-      resumeAt: string | null;
-      onStep: (step: string) => void;
-    },
-  ): Promise<Walked | null> {
-    const log = cardLog(this.options.project, card.number);
-    let at: string | undefined;
-    try {
-      return await walkLine(
-        flow,
-        async (step, input) => {
-          // Paused: before the next step, so no step is cut short.
-          this.holds.step(card.number, step.name);
-          this.status.step(card.number, step.name);
-          at = step.id;
-          onStep(step.id);
-          record?.begin(step.id);
-          log.begun(step.id);
-          const run = withTools(
-            lookingAt(this.options, card, () => this.now()),
-            (s, i) => line.run(s, i),
-          );
-          const outcome = await run(step, input);
-          record?.end(...recordedOf(outcome));
-          log.ended(step.id, recordedOf(outcome));
-          return outcome;
-        },
-        resumeAt,
-      );
-    } catch (caught) {
-      const error = pauseOf(caught, this.now());
-      const paused =
-        error instanceof Paused ||
-        error instanceof Held ||
-        error instanceof TakenOver;
-      endStoppedStep(record, error, caught);
-      log.stopped(error, caught, at);
-      // Paused by the owner, its run stays open: Resume goes on from it
-      // like after a restart.
-      if (!(error instanceof Held)) record?.finish();
-      if (paused) throw error;
-      await this.stopping.onError(card, error);
-      return null;
-    }
-  }
-
   // The card's line; a card built already that only needs the newest main
   // walks the runner's part of it (catchUpFlow), and Try it.
   private flow(card: BoardCard): FlowLine {
     const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
     return catchesUp(card) ? withTryIt(catchUpFlow(flow), flow) : flow;
+  }
+
+  // What the walk over a card stands on (job-walk.ts).
+  private walking(): WalkParts {
+    return {
+      options: this.options,
+      holds: this.holds,
+      status: this.status,
+      stopping: this.stopping,
+      now: () => this.now(),
+    };
   }
 
   // The builder's turn on the card's branch (turn.ts).

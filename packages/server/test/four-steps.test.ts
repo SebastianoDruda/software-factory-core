@@ -108,9 +108,16 @@ test("a card straight through: tried once, then all tests once", async () => {
   assert.deepEqual(order, ["try", "tests 1"]);
 });
 
-test("Try it writes no page: Build's own ticks never merge the card", async () => {
-  const { card } = await walk({ builtPage: "- [x] Built and looked at\n" });
-  assert.equal(card?.stage, "review");
+test("Try it writes no page: the card does not count as tried or merge on Build's ticks", async () => {
+  const { card, order } = await walk({
+    builtPage: "- [x] Built and looked at\n",
+  });
+  assert.equal(card?.stage, "doing");
+  assert.ok(order.length > 0 && order.every((one) => one === "try"));
+  assert.match(
+    card.comments.at(-1)?.body ?? "",
+    /Mimic ended without writing what it tried/,
+  );
 });
 
 test("a card that waits in Review: tried, and all tests are still to come", async () => {

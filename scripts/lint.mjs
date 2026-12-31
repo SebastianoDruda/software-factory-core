@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 
 import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
 import { availableMemory } from "../packages/core/src/products/free-memory.ts";
+import { whyUnfinished } from "../packages/core/src/how-it-ended.ts";
 import { runBehind } from "../packages/core/src/run-behind.ts";
 
 const GB = 2 ** 30;
@@ -37,4 +38,16 @@ const run = spawnSync(
   ["--max-warnings", "0", "packages", "*.mjs", ...process.argv.slice(2)],
   { stdio: "inherit", shell: process.platform === "win32" },
 );
-process.exit(run.status ?? 1);
+// Without findings, the last line says what ended it (ESLint's own end is 0,
+// or 1 with findings).
+const why = whyUnfinished("Lint", {
+  code: run.status,
+  signal: run.signal,
+  error: run.error,
+});
+if (why) console.log(why);
+else if (run.status > 1)
+  console.log(
+    `Lint did not end as usual: ESLint ended with code ${run.status}, not with findings.`,
+  );
+process.exitCode = run.status ?? 1;

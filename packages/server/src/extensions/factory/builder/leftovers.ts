@@ -5,11 +5,14 @@
 // (`<copy>-demo`, `<copy>-demo-server` …), are stopped: other copies' servers, the owner's and
 // the factory's own are never touched. The agent itself has no narrow way
 // to do this (a kill by program name reaches every copy, and is refused).
+// What the sweep stops is kept for the card's history (step-closing.ts).
 
 import { realpathSync } from "node:fs";
 import { basename, dirname, join, sep } from "node:path";
 
-import { alive, signal } from "../../../processes.ts";
+import { changedFiles } from "@software-factory/core";
+
+import { alive, listPrograms, signal, startedBy } from "../../../processes.ts";
 import {
   type ProgramFolder,
   programFolders,
@@ -45,26 +48,74 @@ async function ended(pids: number[], until: number): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 50));
 }
 
+// What was stopped in a copy that nobody had stopped itself, and whether the
+// copy held work not committed then.
+export type Swept = { programs: string[]; changes: boolean };
+
+const swept = new Map<string, Swept>();
+
+// What the sweeps of this copy stopped since last asked.
+export function takeSwept(copy: string): Swept | null {
+  const found = swept.get(resolved(copy) ?? copy) ?? null;
+  swept.delete(resolved(copy) ?? copy);
+  return found;
+}
+
+function resolved(copy: string): string | null {
+  try {
+    return join(realpathSync(dirname(copy)), basename(copy));
+  } catch {
+    return null;
+  }
+}
+
+// The names of the programs, but not of those this Kobble started itself (the
+// copy's products for a step, which are running for it).
+async function leftBy(pids: number[]): Promise<string[]> {
+  const running = await listPrograms();
+  const own = new Set(startedBy(running, process.pid));
+  return running
+    .filter((one) => pids.includes(one.pid) && !own.has(one.pid))
+    .map((one) => basename(one.command.split(" ")[0] ?? ""));
+}
+
+async function record(folder: string, programs: string[]): Promise<void> {
+  if (programs.length === 0) return;
+  // No git folder (a demo, a temporary folder): nothing to have left.
+  const changes = await changedFiles(folder).then(
+    (files) => files.length > 0,
+    () => false,
+  );
+  const before = swept.get(folder);
+  swept.set(folder, {
+    programs: [...(before?.programs ?? []), ...programs],
+    changes: changes || (before?.changes ?? false),
+  });
+}
+
 // Stops what still runs in the copy or its demos (which may outlive the copy);
 // says how many it stopped.
 export async function stopLeftovers(copy: string): Promise<number> {
-  let folder: string;
-  try {
-    folder = join(realpathSync(dirname(copy)), basename(copy));
-  } catch {
-    return 0;
-  }
+  const folder = resolved(copy);
+  if (folder === null) return 0;
   const pids = programsIn(
     await programFolders(),
     folder,
     new Set([process.pid]),
   );
   if (pids.length === 0) return 0;
+  // Looked at while they still run.
+  const programs = await leftBy(pids);
   for (const pid of pids) signal(pid, "SIGTERM");
   await ended(pids, Date.now() + GRACE_MS);
   for (const pid of pids.filter(alive)) signal(pid, "SIGKILL");
+  await record(folder, programs);
   return pids.length;
 }
+
+// Whether an activity line is the sweep's own, not what the step was doing.
+export const isSweptLine = (line: string): boolean =>
+  /^Stopped \d+ programs? left running in the copy$/.test(line);
 
 // What a turn left running in its copy (a server it started to look at
 // the product), stopped, said on the card's activity.

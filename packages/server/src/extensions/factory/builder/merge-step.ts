@@ -7,7 +7,7 @@
 // nothing is run again. A code host that cannot merge leaves the card in
 // Review.
 
-import { retryWhileLocked, run } from "@software-factory/core";
+import { logEvent, retryWhileLocked, run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
 import { afterMerge, stillOpen } from "../../../cards/part-left.ts";
@@ -27,8 +27,8 @@ import { type ProvenTools, toReview } from "./proven-step.ts";
 import { pageMark, reviewedIn, withRunResults } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
-export type MergeStepTools = ProvenTools &
-  Pick<LineTools, "inMergeTurn" | "beforeMerge" | "handOff" | "changed">;
+export type MergeStepTools = Omit<ProvenTools, "at"> &
+  Pick<LineTools, "at" | "inMergeTurn" | "beforeMerge" | "handOff" | "changed">;
 
 export const MAIN_MOVED = "Main moved on since the checks ran.";
 
@@ -77,51 +77,117 @@ export async function mergeCard(
   // A card says "every check passes" only when checks ran.
   const changed = await changedFiles(copy, base);
   const none = uncheckedReason(copy, tools.available, changed);
-  const { says, advice } = builtWords(none);
   // A card whose build ends here while main moved (or another merge runs)
   // goes to the merge queue; a merge job goes back to the tests itself.
   const moved = (): Outcome =>
     tools.handOff?.(false)
       ? handedOn("main moved on since the checks ran")
       : { kind: "fail", report: MAIN_MOVED };
+  // Not tested as it is (Mimic changed it, or the branch moved): the merge
+  // line tests it.
+  const untested = (): Outcome =>
+    tools.handOff?.(false)
+      ? handedOn("the code changed since its tests")
+      : { kind: "fail", report: CHANGED_SINCE_TESTS };
   return await tools.inMergeTurn(async () => {
     if (!(await holdsNewestMain(copy, base))) return moved();
-    // Not tested as it is (Mimic changed it): the merge line tests it.
-    if ((await codeOf(copy)) !== tools.tested())
-      return tools.handOff?.(false)
-        ? handedOn("the code changed since its tests")
-        : { kind: "fail", report: CHANGED_SINCE_TESTS };
+    if ((await codeOf(copy)) !== tools.tested()) return untested();
+    // The very commit that is merged, as the code host has it.
+    const head = await pushedTo(copy, branchOf(card.number));
+    if (head && (await codeOf(copy, head)) !== tools.tested())
+      return await branchMoved(tools, untested);
     if (tools.handOff?.(true)) return handedOn("another merge is ahead of it");
     tools.beforeMerge?.();
     tools.onActivity("Merging the pull request");
     let commit: string;
     try {
-      commit = await merge(pr.number);
+      commit = await merge(pr.number, head ?? undefined);
     } catch (error) {
       if (!(await holdsNewestMain(copy, base))) return moved();
-      const message = error instanceof Error ? error.message : String(error);
-      return await leave(`${codeHost.name} did not merge it (${message})`);
+      // Moved while it was being merged.
+      if ((await pushedTo(copy, branchOf(card.number))) !== head)
+        return await branchMoved(tools, untested);
+      return await leave(notMerged(codeHost.name, error));
     }
-    const note = await comparedWithChecked(tools, copy, commit, pr.url);
-    const kept = await keptPage(tools, copy);
-    const left = tools.left();
-    await calls.call(() => tools.cards.move(card.number, afterMerge(left)));
-    await calls.call(() =>
-      tools.say(
-        [
-          `${says}. ${pr.url} is merged: Mimic says it works, or you pressed Merge.${advice}`,
-          tools.changed?.() ?? "",
-          stillOpen(left),
-          note,
-          kept,
-        ]
-          .filter(Boolean)
-          .join(" "),
-        "merged",
-      ),
-    );
+    await saidMerged(tools, calls, {
+      copy,
+      commit,
+      url: pr.url,
+      words: builtWords(none),
+    });
     return { kind: "end", to: "done" };
   });
+}
+
+// Where the code host has the branch, as last downloaded; none when it has
+// none there.
+async function pushedTo(copy: string, branch: string): Promise<string | null> {
+  const found = await run("git", [
+    "-C",
+    copy,
+    "for-each-ref",
+    "--format=%(objectname)",
+    `refs/remotes/origin/${branch}`,
+  ]);
+  return found.trim() || null;
+}
+
+// Somebody else's commits are on the branch: they come into the copy, so the
+// checks run on them and the next push does not overwrite them.
+async function branchMoved(
+  tools: Pick<MergeStepTools, "at" | "card" | "onActivity">,
+  untested: () => Outcome,
+): Promise<Outcome> {
+  const { card } = tools;
+  logEvent({
+    what: "merge.step",
+    why: "The branch moved after the checks, so it was not merged; back to the checks",
+    card: card.number,
+  });
+  tools.onActivity("The branch moved since the checks: not merged");
+  const copy = await tools.at.build();
+  await copy.prepareSharedBranch(branchOf(card.number));
+  return untested();
+}
+
+const notMerged = (host: string, error: unknown): string =>
+  `${host} did not merge it (${error instanceof Error ? error.message : String(error)})`;
+
+// The card is merged: it moves on and says so.
+async function saidMerged(
+  tools: MergeStepTools,
+  calls: HandOverCalls,
+  {
+    copy,
+    commit,
+    url,
+    words,
+  }: {
+    copy: string;
+    commit: string;
+    url: string;
+    words: ReturnType<typeof builtWords>;
+  },
+): Promise<void> {
+  const { card } = tools;
+  const note = await comparedWithChecked(tools, copy, commit, url);
+  const kept = await keptPage(tools, copy);
+  const left = tools.left();
+  await calls.call(() => tools.cards.move(card.number, afterMerge(left)));
+  await calls.call(() =>
+    tools.say(
+      [
+        `${words.says}. ${url} is merged: Mimic says it works, or you pressed Merge.${words.advice}`,
+        tools.changed?.() ?? "",
+        stillOpen(left),
+        note,
+        kept,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      "merged",
+    ),
+  );
 }
 
 // The page and Try it's word for the merged note: a card that merged by

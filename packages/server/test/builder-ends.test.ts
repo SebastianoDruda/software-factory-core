@@ -46,9 +46,13 @@ test("a card the builder finds done already goes to Done, with no pull request a
     ],
   ]);
   // The builder changes nothing: main has it already.
-  const { claude } = pretendClaude(
-    () => "Main is on 0.2 already, newer than the card asks.\nSTATUS: done",
-  );
+  const { claude } = pretendClaude((options) => {
+    const said = "Main is on 0.2 already, newer than the card asks.";
+    // Told that nothing is built (nothing-built.ts), it says nothing to do.
+    return options.prompt.includes("## Nothing is built yet")
+      ? `${said}\nSTATUS: already-done`
+      : `${said}\nSTATUS: done`;
+  });
   const { work, prs, runs } = setUp(kept, claude, copy, []);
   work.switch("build", true, "by the test");
   await settled(work);
@@ -64,7 +68,7 @@ test("a card the builder finds done already goes to Done, with no pull request a
   const made = steps(runs, 5);
   assert.equal(made.length, 1);
   assert.notEqual(made[0]?.ended, null);
-  assert.equal(made[0]?.steps.at(-1), "pull-request:passed");
+  assert.equal(made[0]?.steps.at(-1), "implement:passed");
 });
 
 test("a step that throws ends the run as failed and stops the card in Backlog, so it is not taken again and again", async () => {
