@@ -28,6 +28,7 @@ import { MemoryLines } from "./memory-lines";
 import { rememberedIn } from "./remembered.ts";
 import { Said } from "./said";
 import { endsWithStep, piecesOf, withoutQuestion } from "./said-pieces";
+import { Meanwhile } from "./meanwhile";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
@@ -274,7 +275,12 @@ function Writing({
   looking: boolean;
 }>) {
   const doing = useDoing(talk);
-  const line = looking ? null : <ChatStatus>{doing.line}</ChatStatus>;
+  const line = looking ? null : (
+    <>
+      <ChatStatus>{doing.line}</ChatStatus>
+      <Meanwhile />
+    </>
+  );
   // Nothing to show yet (only the question box's step, which is not drawn).
   if (!talk.writing || piecesOf(talk.writing).length === 0)
     return looking ? null : (

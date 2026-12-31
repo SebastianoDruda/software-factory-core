@@ -20,7 +20,7 @@ import { PlannedSection, WithBoltList } from "./waiting-lists";
 import { TicketGroup } from "./ticket-group";
 import { type Arrange, arrangeWith } from "./use-arrange";
 import { useHeldMoves } from "./use-held-moves";
-import { cardOf, type Handed } from "./use-handed";
+import { cardOf, type Handed, useExploring } from "./use-handed";
 
 type Props = Readonly<{
   sorting: SortingView;
@@ -61,6 +61,7 @@ function boltHas(sorting: SortingView, group: SortGroup, arrange: Arrange) {
   const at = card?.takeBack ? card.at : undefined;
   return {
     held: card?.held ? card.id : null,
+    got: card?.got,
     takeBack: at ? onePress(at, () => arrange.takeBack(at)) : null,
   };
 }
@@ -82,6 +83,7 @@ export function Things(props: Props) {
     sorting.working.find((one) => one.id === id)?.did ?? null;
   const withBolt = (group: SortGroup) =>
     given.has(group.id) ? boltHas(sorting, group, arrange) : undefined;
+  const exploring = useExploring(handed);
   const row = (group: SortGroup, list: SortGroup[]) =>
     gone.has(group.id) ? (
       <LeavingRow key={group.id} group={group} />
@@ -93,7 +95,8 @@ export function Things(props: Props) {
         working={doing(group.id)}
         around={aroundOf({ group, list, arrange })}
         asked={asked === group.id}
-        withBolt={withBolt(group)}
+        withBolt={exploring.has(group.id) ? undefined : withBolt(group)}
+        exploring={exploring.get(group.id)}
         onShown={onShown}
         onSaid={onSaid}
       />

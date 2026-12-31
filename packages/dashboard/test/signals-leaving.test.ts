@@ -21,7 +21,7 @@ const done = (id: string, did: SortDone["did"]): SortDone => ({
 
 const all = [group("a"), group("b"), group("c")];
 
-test("the ones gone and new in Done go with a slide; the explored one went at the click", () => {
+test("the ones gone and new in Done go with a slide; the explored one stays", () => {
   const went = justGone(
     { groups: all, done: [] },
     {

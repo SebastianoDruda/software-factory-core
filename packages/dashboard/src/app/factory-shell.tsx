@@ -54,6 +54,7 @@ export function FactoryShell({
   return (
     <>
       {pages.map(({ id, Watch }) => Watch && <Watch key={id} state={state} />)}
+      {pages.map(({ id, Over }) => Over && <Over key={id} hidden={fill} />)}
       <TeamPanel now={team.now} last={team.last} />
       <Shell
         shown={current}

@@ -14,7 +14,8 @@ import {
 } from "@software-factory/core";
 
 import { changeGroup } from "./group-change.ts";
-import { type Planned, planTicket } from "./plan-run.ts";
+import { planTicket } from "./plan-run.ts";
+import type { Planned } from "./plan-said.ts";
 import { planKind, wordsKey } from "./rules.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 import { without } from "./without.ts";
@@ -105,6 +106,8 @@ export class Planner {
     const { project } = this.options;
     if ("plan" in planned)
       logOn(project, "plan.made", "It waits to be built", before);
+    else if ("ways" in planned)
+      logOn(project, "plan.made", "The team picks one of the ways", before);
     else if ("question" in planned)
       logOn(project, "plan.asks", "Only the team can decide", before);
     else logOn(project, "plan.asks", "It is better explored", before);
@@ -115,7 +118,13 @@ function withPlan(group: SortGroup, planned: Planned): SortGroup {
   // Really open after all: it is explored with Doodle.
   if ("explore" in planned) {
     const rest = without(group, "plan");
-    return { ...rest, way: "open", kind: "explore", why: planned.explore };
+    return {
+      ...rest,
+      way: "open",
+      kind: "explore",
+      why: planned.explore.ask,
+      opening: planned.explore,
+    };
   }
   const base: Omit<TicketPlan, "state" | "lines" | "parts"> = {
     kind: planKind(group),
@@ -123,6 +132,11 @@ function withPlan(group: SortGroup, planned: Planned): SortGroup {
     of: wordsKey(group),
     answers: group.plan?.answers ?? [],
   };
+  if ("ways" in planned)
+    return {
+      ...group,
+      plan: { ...base, state: "planned", lines: [], ...planned.ways },
+    };
   return {
     ...group,
     plan:

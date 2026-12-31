@@ -21,11 +21,17 @@ export {
 } from "./board-card.ts";
 export { CARD_STYLES } from "./card-styles.ts";
 export type { HandOffState } from "./hand-off-state.ts";
+export type { Learned } from "./sort-schemas.ts";
 export {
   BUG_PARTS,
-  type Learned,
+  openingSchema,
+  type PlanOpening,
+  type PlanPicked,
+  planPickedSchema,
   type PlanQuestion,
   planQuestionSchema,
+  type PlanWay,
+  planWaySchema,
   type TicketPlan,
   WISH_PARTS,
-} from "./sort-schemas.ts";
+} from "./ticket-plan.ts";
