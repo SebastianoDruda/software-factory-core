@@ -47,7 +47,7 @@ export function useTalkDraft() {
   return { text, setText, refused, setRefused, pictures, once };
 }
 
-type TalkDraft = ReturnType<typeof useTalkDraft>;
+export type TalkDraft = ReturnType<typeof useTalkDraft>;
 
 export function ChatTab({
   page,

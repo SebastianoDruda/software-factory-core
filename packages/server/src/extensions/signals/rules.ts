@@ -11,6 +11,8 @@ import type { SortGroup } from "./sorter-helpers.ts";
 
 // How many planned wishes wait at a time.
 export const MOST_WISHES = 5;
+// How many open tickets wait with what Doodle asks first.
+export const MOST_OPENINGS = 3;
 
 // What a plan was made from: it is stale once this changes.
 export const wordsKey = (group: SortGroup): string =>
@@ -34,16 +36,29 @@ export const wantsTryOut = (group: SortGroup): boolean =>
   !!group.ticket?.number &&
   group.signals.length > 0;
 
+// Sieve found no single answer; so is a wish from before Sieve said the way.
+export const isOpen = (group: SortGroup): boolean =>
+  group.way === "open" || (group.way === undefined && group.type !== "bug");
+
+// Nobody and nothing has taken it on yet.
+const untaken = (group: SortGroup): boolean =>
+  !group.plan &&
+  group.card === null &&
+  group.exploration === null &&
+  !group.takenBack &&
+  group.signals.length > 0;
+
+// An open one Doodle thinks ahead for: ways to pick from, or the question to
+// explore, once.
+export const wantsOpening = (group: SortGroup): boolean =>
+  untaken(group) && isOpen(group) && !group.opening;
+
 // A ticket Doodle plans now: a clear bug that was tried (seen, or it could
 // not be tried), or a small one with one obvious answer. One from another
 // computer is that computer's; one the same as an open card or exploration
 // needs none; one with a plan, also a dropped one, is left.
 export const wantsPlan = (group: SortGroup): boolean =>
-  !group.plan &&
-  group.card === null &&
-  group.exploration === null &&
-  !group.takenBack &&
-  group.signals.length > 0 &&
+  untaken(group) &&
   (group.way === "easy" ||
     (group.way === "clear" &&
       (group.tryOut?.state === "seen" || group.tryOut?.state === "could-not")));
@@ -53,6 +68,11 @@ export const waitingWishes = (groups: readonly SortGroup[]): number =>
   groups.filter(
     (one) => one.plan?.kind === "wish" && one.plan.state !== "dropped",
   ).length;
+
+// An open one asking its first question waits for a person too.
+export const waitingOpenings = (groups: readonly SortGroup[]): number =>
+  groups.filter((one) => one.opening && !one.plan && one.exploration === null)
+    .length;
 
 // Why a planned bug waits for a person, where the ticket does not show it.
 export type Wait = "outside" | "elsewhere" | "unsure" | "unseen" | "untold";
@@ -83,10 +103,11 @@ const free = (group: SortGroup): boolean =>
   !handled(group) &&
   [undefined, "seen", "could-not"].includes(group.tryOut?.state);
 
-// Planned as a bug's fix, with no question asked.
+// Planned as a bug's fix, with no question asked and nothing to pick.
 const plannedFix = (group: SortGroup): boolean =>
   group.plan?.state === "planned" &&
   group.plan.kind === "bug" &&
+  !group.plan.ways &&
   group.plan.answers.length === 0;
 
 // Somebody outside the team wrote an issue it came from. Who may write to the

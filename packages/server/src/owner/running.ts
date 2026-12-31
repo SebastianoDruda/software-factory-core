@@ -6,7 +6,7 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { alive, answers } from "../processes.ts";
+import { alive, mayAnswer } from "../processes.ts";
 
 export const RUNNING_FILE = "settings/running.json";
 
@@ -41,13 +41,13 @@ export function runningPort(factory: string): number | null {
 }
 
 // The address of the Kobble that runs this project's factory now; null when
-// none does. Its process must still be there and its port answer: a file
+// none does. Its process must still be there and its port not refuse: a file
 // left by a crash holds nobody back.
 export async function otherKobble(factory: string): Promise<string | null> {
   const running = readRunning(factory);
   if (!running || !alive(running.pid)) return null;
   const address = `http://localhost:${String(running.port)}`;
-  if (!(await answers(address))) return null;
+  if (!(await mayAnswer(address))) return null;
   return running.page ?? address;
 }
 

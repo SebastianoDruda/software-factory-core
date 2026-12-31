@@ -8,6 +8,7 @@ import { test } from "node:test";
 
 import { waitFor } from "../src/extensions/factory/builder/wait-for.ts";
 import { limitedBrowser } from "../src/kobble/browser-limit.ts";
+import { picturesHeld } from "../src/kobble/picture-wait.ts";
 import { shotsNamed } from "../src/kobble/shot-names.ts";
 import { call } from "./mcp-call.ts";
 import { connect, end, open, pretend, tool } from "./pretend-browser.ts";
@@ -89,7 +90,7 @@ test("a call that is not answered ends with a plain message, and the next one wo
 test("a screenshot stopped at the limit says no picture was saved", async () => {
   const root = join(tmpdir(), "shots-limit");
   const browser = await shotsNamed(
-    await limitedBrowser(() => pretend(1, []), 300),
+    await picturesHeld(await limitedBrowser(() => pretend(1, []), 300), root),
     { root, short: root, unnamed: root },
   );
   try {

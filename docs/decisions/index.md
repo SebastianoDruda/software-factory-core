@@ -119,3 +119,4 @@ one choice each, with the options considered and the reasons.
 - [1376: Sieve says no way to solve a ticket: that is Doodle's part](1376-sieve-says-no-way-to-solve-it.md)
 - [1419: A test costs what it proves](1419-a-test-costs-what-it-proves.md)
 - [1495: A ticket says the problem, not what should be true](1495-a-ticket-says-the-problem.md)
+- [1568: Doodle prepares a ticket by how much of it is open](1568-doodle-prepares-by-how-much-is-open.md)

@@ -15,16 +15,11 @@ import {
   setLight,
   viewOf,
 } from "./part-light.ts";
-import { answers, portTaken } from "./probe.ts";
+import { answers, knock } from "./probe.ts";
 import type { Program } from "./programs.ts";
 import { foreignFolder, runsHere } from "./listener.ts";
-import {
-  folderOf,
-  partById,
-  type Starter,
-  startPart,
-  takenByAnotherCopy,
-} from "./start-part.ts";
+import { folderOf, partById, type Starter, startPart } from "./start-part.ts";
+import { takenByAnotherCopy } from "./port-problems.ts";
 
 export class Launcher {
   readonly root: string;
@@ -255,7 +250,10 @@ export class Launcher {
     // not try (a development server on IPv6 only).
     if (port && runsHere(port, folderOf(this.root, part))) return true;
     if (part.health && address) return false;
-    return port ? await portTaken(port) : null;
+    if (!port) return null;
+    const { said } = await knock(port);
+    // A slow answer leaves the light as it is.
+    return said === "unknown" ? null : said === "taken";
   }
 
   private dependentsOf(part: Part): Part[] {
