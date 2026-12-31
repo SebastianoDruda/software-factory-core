@@ -8,7 +8,8 @@ import { resolve } from "node:path";
 import { addressOf, envOf, type Part, portOf } from "@software-factory/core";
 
 import type { Light, NewProblem, PartLight } from "./part-light.ts";
-import { answers, portTaken } from "./probe.ts";
+import { portProblem } from "./port-problems.ts";
+import { answers, knockUntilKnown, portTaken } from "./probe.ts";
 import { foreignFolder, runsHere } from "./listener.ts";
 import { Program } from "./programs.ts";
 import { isFresh, packagesNeeded } from "./readiness.ts";
@@ -41,6 +42,8 @@ export async function startPart(s: Starter, part: Part): Promise<void> {
   if (!(await dependenciesRun(s, part, inner))) return;
   if (settingsMissing(s, part, inner)) return;
   if (await alreadyAnswers(s, part, inner)) return;
+  // Stopped while its ports were checked.
+  if (stopped(inner)) return;
   const run = commandOf(s, part, inner);
   if (!run) return;
 
@@ -76,26 +79,6 @@ async function runningAlready(
   return port !== null && runsHere(port, folderOf(s.root, part));
 }
 
-// The part's port, taken by a program that runs in another folder: most
-// often another copy of the same project.
-export function takenByAnotherCopy(
-  part: Part,
-  port: number,
-  folder: string,
-): NewProblem {
-  return {
-    title: `Address ${String(port)} is used by a program from another folder`,
-    text: `${part.name} needs it, but the program on it runs in ${folder} (perhaps another copy of this project). Stop it there, then press Try again.`,
-  };
-}
-
-function takenByAnotherProgram(part: Part, port: number): NewProblem {
-  return {
-    title: `Address ${String(port)} is used by another program`,
-    text: `${part.name} needs it. Close the other program (perhaps an older window), then press Try again.`,
-  };
-}
-
 export function folderOf(root: string, part: Part, step?: Step): string {
   return resolve(root, part.folder ?? ".", step?.folder ?? ".");
 }
@@ -129,7 +112,7 @@ function settingsMissing(s: Starter, part: Part, inner: PartLight): boolean {
 }
 
 // True when the part needs no starting: it already answers (started outside
-// the factory), or its address is taken by another program (a problem).
+// the factory), or one of its ports is not free (a problem).
 async function alreadyAnswers(
   s: Starter,
   part: Part,
@@ -138,42 +121,48 @@ async function alreadyAnswers(
   const address = addressOf(part, s.parts, s.root);
   const port = portOf(part, s.parts, s.root);
   const other = port ? await foreignFolder(port, folderOf(s.root, part)) : null;
-  if (port && other && (await portTaken(port))) {
-    s.fail(inner, takenByAnotherCopy(part, port, other));
-    return true;
+  if (port && other) {
+    const knocked = await knockUntilKnown(port);
+    if (knocked.said !== "free") {
+      s.fail(inner, portProblem(part, port, knocked, other));
+      return true;
+    }
   }
   if (await runningAlready(s, part, address, port)) {
     inner.outside = Boolean(part.run);
     s.set(inner, "running", null);
     return true;
   }
-  if (part.run && port && (await portTaken(port))) {
-    s.fail(inner, takenByAnotherProgram(part, port));
-    return true;
-  }
+  if (part.run && port && (await portHeld(s, part, inner, port))) return true;
   return extraPortHeld(s, part, inner);
 }
 
-// True when one of the part's extra ports is held (a problem): it could not
-// open it, and the factory never stops a program it did not start.
+// True when one of the part's extra ports is not free (a problem): it could
+// not open it, and the factory never stops a program it did not start.
 async function extraPortHeld(
   s: Starter,
   part: Part,
   inner: PartLight,
 ): Promise<boolean> {
   if (!part.run) return false;
-  for (const port of Object.values(part.extraPorts ?? {})) {
-    if (!(await portTaken(port))) continue;
-    const other = await foreignFolder(port, folderOf(s.root, part));
-    s.fail(
-      inner,
-      other
-        ? takenByAnotherCopy(part, port, other)
-        : takenByAnotherProgram(part, port),
-    );
-    return true;
-  }
+  for (const port of Object.values(part.extraPorts ?? {}))
+    if (await portHeld(s, part, inner, port)) return true;
   return false;
+}
+
+// True when the port is held, or it cannot be told whether it is (a problem):
+// a part never starts onto a port that is not known to be free.
+async function portHeld(
+  s: Starter,
+  part: Part,
+  inner: PartLight,
+  port: number,
+): Promise<boolean> {
+  const knocked = await knockUntilKnown(port);
+  if (knocked.said === "free") return false;
+  const other = await foreignFolder(port, folderOf(s.root, part));
+  s.fail(inner, portProblem(part, port, knocked, other));
+  return true;
 }
 
 // Runs the part's preparation steps in order. False when one failed or the

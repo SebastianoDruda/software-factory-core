@@ -2,6 +2,7 @@
 
 export { Launcher } from "./launcher.ts";
 export { pidsRunningIn, portsRunningIn, runsHere } from "./listener.ts";
+export { knock, type Knock } from "./probe.ts";
 export { holderInProc, linkOf } from "./proc-ports.ts";
 export { resolveCommand, stopTree } from "./programs.ts";
 export { newPartLight, phoneOf } from "./part-light.ts";
