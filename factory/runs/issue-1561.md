@@ -13,28 +13,24 @@ This is what a real agent got back, asking for a part that is not on the page an
 
 - [x] A real agent in a try-out reads that no picture was saved, and makes no extra call
 
-  I ran the try-out's own code with a real Claude agent (Sonnet) against this copy's page, not from a signal in the app. It made 5 calls: open the page, the failed pair, then a whole-page screenshot and opening it. The second picture opened.
+  A real Claude agent (Sonnet) with the browser set as a try-out sets it, against this copy's page. It read both answers, did not go looking for the picture, and then took and opened a good one. I did not start a try-out from a signal in the app.
 
 - [x] A real agent with a feature check's browser reads the same
 
-  A real Claude agent (Sonnet), asked for the failed pair in one go with the browser set as a feature check sets it, against this copy's page. It read both answers, did not retake the same missing part, and then took and opened a whole-page screenshot. A check card itself was not started.
+  The same, with the browser set as a feature check sets it. A check card itself was not started.
 
-- [x] It holds up in a try-out's and a feature check's browser
+- [x] A good picture is never reported as unsaved
 
-  Real browser, both settings. Each of these said no picture was saved and refused to open it: a missing part (full or short path), a path outside the folder, a wrong picture type, a failure beside a successful shot. A failed retake over an older picture was refused too, and a later good one opened.
-
-  None of these was wrongly reported: spaces and umlauts in the name, a whole page into a new folder, JPEG, a name without an ending.
+  This was the main risk, because the check now runs for browsers that name no pictures. In the try-out's, Doodle's and the personas' browser settings, no working screenshot was reported as unsaved: a short name, a name in new subfolders, no name, a JPEG without an ending. In the try-out's and personas' settings a full path with a space and an umlaut too. Each failed one was reported, and refused when opened by name.
 
 - [~] The test personas' browser also says so, and waits before a picture is opened
 
-  I put the recorder in front of the browser as a persona run does: a failed screenshot was reported and refused, a good one opened. I did not start a persona run.
+  A real Claude agent with the personas' browser and their recorder read both answers, did not retake, and then took and opened a good picture. I did not start a whole persona run.
 
-- [ ] It works the same with Codex
+- [x] It works the same with Codex
 
-  Not tried. Codex goes through the same waiting step.
+  A real Codex agent (gpt-6.2-sol) got the same answers: the screenshot said no picture was saved, opening it was blocked with the same reason, and the good picture opened. Codex was slow to start here (about six minutes), and two earlier tries of mine ran into my own time limit; the third finished.
 
 **Not certain:** whether this explains the two missing pictures in the feature check that started the card. Nobody has read that check's session, so we don't know their screenshots had failed. What is confirmed is the case Sieve reproduced. If a picture goes missing after a screenshot that *succeeded*, the cause is a different one.
 
 Not covered: a picture an agent takes with a script of its own. A company has nothing to do.
-
-I corrected one sentence in the documentation: in Bolt's and Mimic's browser, a failed screenshot without a name also says the path it would have had.
