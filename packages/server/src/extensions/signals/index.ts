@@ -286,16 +286,19 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       await sorter.putOnBoard();
       return { sorting: sorter.view() };
     }),
-    "POST /api/kobble/signals/group/handoff": changing(async (body) => ({
-      done: await sorter.handOff(id(body), host.cards),
-    })),
+    // With what the team decided, if anything (picked.ts).
+    "POST /api/kobble/signals/group/handoff": changing(async (body) => {
+      sorter.pick(id(body), body);
+      return { done: await sorter.handOff(id(body), host.cards) };
+    }),
     "POST /api/kobble/signals/group/handoff-all": changing(async (body) => {
       const { groups } = handOffAllSchema.parse(body);
       return { done: await sorter.handOffAll(groups, host.cards) };
     }),
-    "POST /api/kobble/signals/group/explore": changing((body) => ({
-      done: sorter.explore(id(body), host.plug("ideas")),
-    })),
+    "POST /api/kobble/signals/group/explore": changing((body) => {
+      sorter.pick(id(body), body);
+      return { done: sorter.explore(id(body), host.plug("ideas")) };
+    }),
     "POST /api/kobble/signals/group/dismiss": changing(async (body) => {
       const why = (body as { why?: unknown } | null)?.why;
       const done = await sorter.dismiss(id(body), host.cards);

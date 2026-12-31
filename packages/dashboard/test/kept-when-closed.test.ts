@@ -5,7 +5,6 @@ import { createElement } from "react";
 import { MemoryRouter } from "react-router";
 
 import {
-  act,
   box,
   enter,
   fireEvent,
@@ -14,6 +13,7 @@ import {
   send,
   server,
   shown,
+  SUPPORT,
   vite,
   waitFor,
   write,
@@ -68,6 +68,17 @@ const EXPLORATION = {
   rules: [],
   canTest: false,
   look: {},
+};
+
+// Sprocket handed it to Doodle.
+const HANDED = {
+  "/api/kobble/exploration?id=X-1": EXPLORATION,
+  "/api/kobble/support": { ...SUPPORT, joined: { exploration: "X-1", n: 1 } },
+};
+const opened = async () => {
+  await screen.findByText(/The basket/);
+  if (!screen.queryByRole("textbox")) click(/The basket/);
+  await screen.findByRole("textbox");
 };
 
 const press = (key: string, metaKey = false) => {
@@ -210,21 +221,15 @@ test("a double press on Start over leaves Sprocket's window open", async () => {
 });
 
 test("Doodle's box in Sprocket's window keeps what is in it", async () => {
-  const at = server({ "/api/kobble/exploration?id=X-1": EXPLORATION });
+  const at = server(HANDED);
   const [SprocketWindow, Dock] = await Promise.all([
     load("/src/features/support/sprocket-window.tsx", "SprocketWindow"),
     load("/src/extensions/explorations/dock.tsx", "ExplorationDock"),
   ]);
-  const { joinExploration } = (await vite.ssrLoadModule(
-    "/src/lib/join-exploration.ts",
-  )) as { joinExploration: (id: string) => void };
   await shown(MemoryRouter as typeof SprocketWindow, () => ({
     children: createElement(SprocketWindow, { page: "factory", Dock }),
   }));
-  act(() => {
-    joinExploration("X-1");
-  });
-  await screen.findByRole("textbox");
+  await opened();
   await keepsWhatIsInTheBox({
     at,
     open: () => {
@@ -290,23 +295,17 @@ test("the setup coach's first box keeps a refused answer", async () => {
 });
 
 test("on a narrow screen, sending the plan goes back to the chat", async () => {
-  const at = server({ "/api/kobble/exploration?id=X-1": EXPLORATION });
+  const at = server(HANDED);
   // Narrower than lg, where the plan hides the chat.
   Object.assign(window, { matchMedia: () => ({ matches: false }) });
   const [SprocketWindow, Dock] = await Promise.all([
     load("/src/features/support/sprocket-window.tsx", "SprocketWindow"),
     load("/src/extensions/explorations/dock.tsx", "ExplorationDock"),
   ]);
-  const { joinExploration } = (await vite.ssrLoadModule(
-    "/src/lib/join-exploration.ts",
-  )) as { joinExploration: (id: string) => void };
   await shown(MemoryRouter as typeof SprocketWindow, () => ({
     children: createElement(SprocketWindow, { page: "factory", Dock }),
   }));
-  act(() => {
-    joinExploration("X-1");
-  });
-  await screen.findByRole("textbox");
+  await opened();
   const send = () => screen.queryByRole("button", { name: /to be built/ });
   click(/The basket/);
   assert.ok(send(), "the plan is up");

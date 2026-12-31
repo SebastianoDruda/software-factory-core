@@ -186,7 +186,9 @@
     "heldRow": "Wartet im Backlog: Das kann nur Kobble beheben",
     "heldOpen": "{{id}} wartet im Backlog: Das kann nur Kobble beheben. Du findest es unter Festgefahren auf der <page>Factory-Seite</page>.",
     "boltHas": "Bolt hat es jetzt. Du findest es auf der <page>Factory-Seite</page>.",
-    "withBolt": "Bei Bolt"
+    "withBolt": "Bei Bolt",
+    "withBoltGot": "Bei Bolt: {{got}}",
+    "undo": "Rückgängig"
   },
   "repro": {
     "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",
@@ -294,7 +296,7 @@
   },
   "plan": {
     "title": "Doodles Plan",
-    "waiting": "Geplant, wartet auf dich",
+    "waiting": "Wartet auf dich",
     "drop": "Plan verwerfen",
     "whole": "Ganzen Plan ansehen",
     "picture": "Doodles Skizze: {{about}}",
@@ -333,6 +335,17 @@
       "unsure": "Doodle ist sich der Ursache nicht sicher",
       "unseen": "Es kam von Nutzern, und niemand hat es gesehen",
       "untold": "Kobble kann nicht erkennen, wer es geschrieben hat"
+    },
+    "which": "Welcher Weg passt?",
+    "decide_one": "Eine Sache zu entscheiden",
+    "decide_other": "{{count}} Dinge zu entscheiden",
+    "ownIdea": "Deine eigene Idee",
+    "ownIdeaHere": "Deine eigene Idee…",
+    "need": {
+      "pick": "Wähl eins von {{ways}}",
+      "decide_one": "{{ways}} Wege, {{count}} Frage",
+      "decide_other": "{{ways}} Wege, {{count}} Fragen",
+      "together": "Gemeinsam erkunden"
     }
   },
   "ways": {

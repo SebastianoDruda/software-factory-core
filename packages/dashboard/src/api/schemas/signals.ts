@@ -82,6 +82,8 @@ const sortingViewSchema = z.object({
       back: z.boolean().default(false),
       // A card Bolt has not started yet.
       takeBack: z.boolean().default(false),
+      // The way the team picked, or their own idea.
+      got: z.string().optional(),
       // Its card waits in Backlog: only Kobble can fix it.
       held: z.literal(true).optional(),
     }),
