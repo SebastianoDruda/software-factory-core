@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { Socket } from "node:net";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { test } from "node:test";
 
 import { stopStaleRelays, staleRelays } from "../src/relay-leftovers.ts";
-import { type Program, programsOf } from "../src/processes.ts";
+import { mayAnswer, type Program, programsOf } from "../src/processes.ts";
 import { freePort } from "../../../scripts/test-ports.ts";
 
 // A relay an earlier Kobble left is stopped when nobody listens at its
@@ -129,3 +130,17 @@ test(
     }
   },
 );
+
+// The same answer decides for the relay: only a refusal says nobody is there.
+test("a relay is left alone when its address gives no answer in time", async (t) => {
+  t.mock.method(Socket.prototype, "connect", function (this: Socket) {
+    return this;
+  });
+  const stale = await staleRelays(
+    [relay(10, 500, "http://127.0.0.1:1/hooks")],
+    scope,
+    new Set(),
+    mayAnswer,
+  );
+  assert.deepEqual(stale, []);
+});

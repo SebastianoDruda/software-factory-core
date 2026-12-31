@@ -10,9 +10,9 @@
 import { basename } from "node:path";
 
 import {
-  answers,
   itsOwn,
   listPrograms,
+  mayAnswer,
   stopPrograms,
   type Program,
 } from "./processes.ts";
@@ -84,7 +84,7 @@ export async function stopStaleRelays(
     programs,
     scope,
     itsOwn(programs, pid),
-    answers,
+    mayAnswer,
   );
   await stopPrograms(stale);
   return stale.length;
