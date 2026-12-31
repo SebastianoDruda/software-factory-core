@@ -226,6 +226,7 @@ export class ExplorationTalks {
     if (by === "kobold" && asksTheTeam(act)) this.asking.noQuestionWaiting(id);
     const on = { store: this.options.store() };
     const done = boardActed({ ...on, maker: this.maker }, id, act, by);
+    if (by === "kobold" && act.act === "card") this.talk(id).drawing.done();
     this.options.onChange();
     if (by === "kobold" && (act.act === "drawing" || act.act === "choice"))
       this.expert.lookAlong(id, "a drawing on the board is new or changed");

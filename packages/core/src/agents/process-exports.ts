@@ -18,6 +18,7 @@ export {
   resultOf,
   type ClaudeResult,
   type Refusal,
+  type ToolWritten,
 } from "./events.ts";
 export {
   clearDeadSessions,

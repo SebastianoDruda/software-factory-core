@@ -73,6 +73,13 @@ export async function pastMainFailures(
   };
 }
 
+// Whether main fails in the same files, for another card than the one that
+// repairs it: that one is not let past what it has to repair.
+function isLeft(main: MainResult, files: string[], card?: number): boolean {
+  if (main.card !== undefined && main.card === card) return false;
+  return !main.ok && files.every((file) => main.files.includes(file));
+}
+
 // The names of the candidates that main fails too, in the same files; each is
 // said on the card's activity.
 async function leftForMain(
@@ -93,8 +100,7 @@ async function leftForMain(
       // Main could not be checked: it is not known to fail.
       continue;
     }
-    const files = named.get(result) ?? [];
-    if (main.ok || !files.every((file) => main.files.includes(file))) continue;
+    if (!isLeft(main, named.get(result) ?? [], options.card)) continue;
     left.add(result.name);
     const card = main.card === undefined ? "" : ` (card #${String(main.card)})`;
     options.onActivity(`${LEFT_FOR_MAIN}: ${result.name}${card}`);
@@ -290,7 +296,8 @@ async function tellOwner(
     "The cards that meet this failure go on past it instead of each fixing it.",
     "Until it is fixed on main, they carry it.",
   ].join("\n\n");
-  return await fileMainCard(options, `Main fails ${name}`, text);
+  // First in To do: every card's checks need main to pass (decision 1577).
+  return await fileMainCard(options, `Main fails ${name}`, text, "first");
 }
 
 // The text as a comment on the open card with this title, else a new card;
@@ -299,6 +306,7 @@ export async function fileMainCard(
   { cards, onActivity }: Pick<MainOptions, "cards" | "onActivity">,
   title: string,
   text: string,
+  where: "first" | "backlog" = "backlog",
 ): Promise<number | null> {
   if (!cards) return null;
   try {
@@ -309,7 +317,10 @@ export async function fileMainCard(
       await cards.comment(open.number, text);
       return open.number;
     }
-    return (await cards.create(title, text)).number;
+    if (where === "backlog") return (await cards.create(title, text)).number;
+    const { number } = await cards.create(title, text, "todo");
+    await cards.place?.(number, null);
+    return number;
   } catch (error) {
     onActivity(
       `The card "${title}" could not be filed: ${error instanceof Error ? error.message : String(error)}`,
