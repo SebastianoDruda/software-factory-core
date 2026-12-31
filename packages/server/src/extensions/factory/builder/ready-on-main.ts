@@ -1,10 +1,12 @@
 // A card's copy made ready on the newest main, before any work: an earlier
 // Kobble's upgrade card main has already is done; otherwise the packages
 // follow main's lock file (install.ts) and the products' prepare commands
-// run (shared-builds.ts).
+// run (shared-builds.ts). When main itself can't be made ready, that is
+// repaired first, on a card of its own (repair-first.ts).
 
 import type { LineTools } from "./build-line.ts";
 import { installStop } from "./install-stop.ts";
+import { isMainsOwn, repairFirst } from "./repair-first.ts";
 import { readyCopy } from "./shared-builds.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import type { Outcome } from "./walk.ts";
@@ -21,9 +23,18 @@ export async function readyOnMain(
     return { kind: "end", to: "done" };
   }
   const installed = await readyCopy(copy, tools);
-  if (installed.ok) return { kind: "pass" };
-  const stop = installStop(installed.output, card.thread, tools.now?.());
+  if (installed.ok && !installed.notReady) return { kind: "pass" };
+  const stop = installed.ok
+    ? null
+    : installStop(installed.output, card.thread, tools.now?.());
   if (stop) return stop;
+  if (await isMainsOwn(tools))
+    return await repairFirst(
+      tools,
+      "setUp",
+      installed.ok ? installed.notReady : installed.output,
+    );
+  if (installed.ok) return { kind: "pass" };
   // Not the network: no waiting. The checks install again and fail with
   // npm's words, which go to Bolt to fix (checks-step.ts).
   await say(

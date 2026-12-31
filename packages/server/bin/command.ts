@@ -18,7 +18,11 @@ import { topCommand } from "../src/top-commands.ts";
 import { upgradeCommand } from "../src/upgrade/command.ts";
 import { addOnModules, KOBBLE_MODULES } from "../src/app/modules.ts";
 import { isWorker, supervise } from "../src/supervisor.ts";
+import { useOwnBrowsers } from "../src/tool-set.ts";
 import { toWindow } from "../src/log/window.ts";
+
+// Every command, and what it starts, finds the browsers in Kobble's folder.
+useOwnBrowsers();
 
 // The extensions that ship with the factory: Kobble's own and the add-ons.
 const modules = [...KOBBLE_MODULES, ...addOnModules()];

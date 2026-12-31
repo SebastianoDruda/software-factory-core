@@ -17,8 +17,20 @@ its name). It opens a list of every project with small numbers (cards the
 builder is working on, what waits in Signals), a **Start** for a project that is
 stopped, and **Add project** at the end. The list opens softly; choosing a
 project opens its Home, with its own signals, explorations, board, personas
-and runner. Each tab keeps its own open project (so two tabs can show two
-projects), and a tab remembers it.
+and runner.
+
+## The project in the address
+
+The page's address starts with the project's id: `/shop/factory`,
+`/shop/planning/X-1`. Two tabs can show two projects and be told apart, a
+copied link opens the right one, and back and forward go between projects.
+
+An address that names no project (an old link, the first visit) opens the
+project this tab was on, else the one the command was started in, and gets
+its name. A project whose id is also a page's name (`docs`) is not named, so
+the pages' old links keep working; its tab remembers it. The page of a
+project taken off the list opens Home of another. What Kobble's own errors
+report about a page leaves the project out.
 
 States: one project (the picker lists it and Add project); a project not
 running (its screen says so, with Start; one that could not start says why in
@@ -84,6 +96,9 @@ choices, later ones never change them.
 - **The page** (`packages/dashboard/src/api/project.ts`,
   `src/components/projects/`, `src/app/project-gate.tsx`): every request
   names the open project; switching clears what was read for the last one.
+  The address is read and written by `src/api/project-address.ts`; the router
+  takes the project off (`src/app/app.tsx`), so a page's own address and its
+  links stay `/planning/X-1`.
 - A server that is not a hub (`--headless`, an embedding app) has no list,
   and the page works as before.
 
@@ -93,7 +108,7 @@ choices, later ones never change them.
 different signals; stop and start; a folder without a factory; a link;
 private and general settings; the folder list; each project's look; the
 stream), `projects.test.ts` and `general-settings.test.ts` in the core,
-`project-address.test.ts` in the page; the picker, its Add project dialog and
+`project-address.test.ts` and `project-in-link.test.ts` in the page; the picker, its Add project dialog and
 the stopped project by eye
 (`factory/runs/issue-572-*.png`).
 
