@@ -164,10 +164,12 @@ export class CodexAppServer {
     } = {},
   ): Promise<CodexAppServer> {
     const args = argsFor(options, strict);
-    const session = agentSession({ ...process.env, ...runEnv(options ?? {}) });
-    const child = await spawned(executable, args, session, options?.cwd);
+    const cwd = options?.cwd;
+    const env = { ...process.env, ...runEnv(options ?? {}) };
+    const session = agentSession(env, cwd);
+    const child = await spawned(executable, args, session, cwd);
     runBehind(child.pid);
-    const server = new CodexAppServer(child, session, options?.cwd);
+    const server = new CodexAppServer(child, session, cwd);
     onSpawn?.(server);
     if (options && !check) server.begins(options.cwd);
     try {

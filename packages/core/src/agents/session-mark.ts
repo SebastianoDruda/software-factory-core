@@ -5,117 +5,30 @@
 // inherits, also once its parent has ended, and what carries the mark is
 // stopped when the session ends, and, at the next start, when its Kobble
 // ended without doing so. Never this process or what is above it. Nothing
-// is marked or listed on Windows, so nothing is stopped there.
+// is marked or listed on Windows, so nothing is stopped there. macOS shows
+// no settings of its own programs (zsh, sh, sleep …), so their mark cannot
+// be read there: what they run in a card's copy is found by its folder.
 
-import { type ChildProcess, execFile } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
-import { basename } from "node:path";
+import { readlinkSync } from "node:fs";
 
 import { errorSaid } from "../log/blank.ts";
 import { logEvent, whereOf } from "../log/log.ts";
+import {
+  marked,
+  type Marked,
+  SESSION_FOLDER,
+  SESSION_MARK,
+  statOf,
+} from "./session-programs.ts";
 
-// The marks of the sessions a program was started in, comma-separated: a
-// session started inside another keeps both.
-export const SESSION_MARK = "KOBBLE_AGENT_SESSION";
+export { SESSION_MARK };
 
 // How long a program asked to stop gets before it is killed outright.
 const GRACE_MS = 3_000;
 // How long an agent asked to end is waited for before looking.
 const AGENT_MS = GRACE_MS + 1_000;
-
-export type Marked = {
-  pid: number;
-  parent: number;
-  group: number;
-  name: string;
-  marks: string[];
-};
-
-// Linux: a process's parent and group, and when it started.
-function statOf(pid: number) {
-  try {
-    const stat = readFileSync(`/proc/${String(pid)}/stat`, "utf8");
-    // The name, in brackets, may hold spaces and brackets itself.
-    const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-    return {
-      name: stat.slice(stat.indexOf("(") + 1, stat.lastIndexOf(")")),
-      parent: Number(fields[1]),
-      group: Number(fields[2]),
-      started: fields[19] ?? "0",
-    };
-  } catch {
-    // It ended.
-    return null;
-  }
-}
-
-const marksIn = (text: string): string[] => {
-  const found = new RegExp(`(?:^|[\\0 ])${SESSION_MARK}=([\\w.,-]+)`).exec(
-    text,
-  );
-  return found?.[1]?.split(",") ?? [];
-};
-
-function fromProc(): Marked[] {
-  return readdirSync("/proc")
-    .map(Number)
-    .filter(Number.isInteger)
-    .flatMap((pid) => {
-      let marks: string[];
-      try {
-        marks = marksIn(readFileSync(`/proc/${String(pid)}/environ`, "utf8"));
-      } catch {
-        // It ended, or is another user's.
-        return [];
-      }
-      const stat = marks.length > 0 ? statOf(pid) : null;
-      return stat ? [{ pid, marks, ...stat }] : [];
-    });
-}
-
-// ps by its full path, so no program of that name earlier in PATH runs
-// instead.
-const PS =
-  ["/bin/ps", "/usr/bin/ps"].find((path) => existsSync(path)) ?? "/bin/ps";
-
-// macOS has no /proc: `ps -E` shows each program's settings after its
-// command (not those of some of the system's own programs).
-function fromPs(): Promise<Marked[]> {
-  return new Promise((resolve) => {
-    execFile(
-      PS,
-      ["-axEww", "-o", "pid=,ppid=,pgid=,command="],
-      { maxBuffer: 64 * 1024 * 1024 },
-      (_error, stdout) => {
-        resolve(programsInPs(stdout));
-      },
-    );
-  });
-}
-
-// The programs in `ps` output (`pid ppid pgid command settings`), each with
-// its marks: all of them, as the ones above this one are walked too.
-export function programsInPs(output: string): Marked[] {
-  return output.split("\n").flatMap((line) => {
-    const [pid, parent, group, command, ...rest] = line.trim().split(/\s+/);
-    if (!command) return [];
-    return [
-      {
-        pid: Number(pid),
-        parent: Number(parent),
-        group: Number(group),
-        name: basename(command),
-        marks: marksIn(` ${rest.join(" ")}`),
-      },
-    ];
-  });
-}
-
-async function marked(): Promise<Marked[]> {
-  if (process.platform === "linux") return fromProc();
-  return process.platform === "win32" ? [] : await fromPs();
-}
 
 // This process and every program above it.
 function above(programs: Marked[]): Set<number> {
@@ -164,6 +77,25 @@ async function stopMarked(
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
   return [...asked.values()];
+}
+
+// The names of what was stopped in a folder, until whoever keeps the card's
+// history takes them.
+const stoppedIn = new Map<string, string[]>();
+
+function keep(folder: string, stopped: Marked[]): void {
+  if (stopped.length === 0) return;
+  stoppedIn.set(folder, [
+    ...(stoppedIn.get(folder) ?? []),
+    ...stopped.map((one) => one.name),
+  ]);
+}
+
+// What was stopped of the sessions of this folder since last asked.
+export function takeSessionLeftovers(folder: string): string[] {
+  const names = stoppedIn.get(folder) ?? [];
+  stoppedIn.delete(folder);
+  return names;
 }
 
 function said(stopped: Marked[], why: string, cwd?: string): void {
@@ -228,11 +160,32 @@ function gone(mark: string): boolean {
 // Stops what sessions of a Kobble that no longer runs left behind, for
 // example after a crash.
 export function clearDeadSessions(): Promise<void> {
+  const why = "The Kobble that started them no longer runs";
   return tracked(
     stopMarked(gone).then((stopped) => {
-      said(stopped, "The Kobble that started them no longer runs");
+      const folders = new Set(stopped.map((one) => one.folder));
+      for (const folder of folders) {
+        const own = stopped.filter((one) => one.folder === folder);
+        said(own, why, folder);
+        if (folder) keep(folder, own);
+      }
     }),
   );
+}
+
+// The sessions whose programs are not yet all stopped.
+const open = new Map<string, string>();
+
+// Ends every session that still works in the folder, the agent with what it
+// started. The names of what had to be stopped.
+export async function stopSessionsIn(folder: string): Promise<string[]> {
+  const marks = new Set(
+    [...open].flatMap(([mark, at]) => (at === folder ? [mark] : [])),
+  );
+  if (marks.size === 0) return [];
+  const stopped = await stopMarked((one) => marks.has(one));
+  said(stopped, "The step they ran in ended", folder);
+  return stopped.map((one) => one.name);
 }
 
 export type AgentSession = {
@@ -250,15 +203,32 @@ export type AgentSession = {
   };
 };
 
+// The settings of a new session: its mark beside those of the sessions it
+// was started inside, and its folder, never an outer one's.
+function markedEnv(
+  env: NodeJS.ProcessEnv,
+  mark: string,
+  folder: string | undefined,
+): NodeJS.ProcessEnv {
+  return {
+    ...env,
+    [SESSION_MARK]: [env[SESSION_MARK], mark].filter(Boolean).join(","),
+    // Left out by the spawn when undefined.
+    [SESSION_FOLDER]: folder && Buffer.from(folder).toString("base64url"),
+  };
+}
+
 // A new session of an agent, started with these settings.
-export function agentSession(env: NodeJS.ProcessEnv): AgentSession {
+export function agentSession(
+  env: NodeJS.ProcessEnv,
+  folder?: string,
+): AgentSession {
   const mark = `${thisKobble()}.${randomUUID()}`;
   return {
-    env: {
-      ...env,
-      [SESSION_MARK]: [env[SESSION_MARK], mark].filter(Boolean).join(","),
-    },
+    env: markedEnv(env, mark, folder),
     follow(agent, cwd) {
+      // Set here, not with the mark: only now is the folder known.
+      if (cwd) open.set(mark, cwd);
       let asked = false;
       // The agent's own group is ended with it: not said as left running.
       let own: number | undefined;
@@ -283,10 +253,13 @@ export function agentSession(env: NodeJS.ProcessEnv): AgentSession {
             ]);
             clearTimeout(timer);
             const stopped = await stopMarked((one) => one === mark);
+            open.delete(mark);
+            const left = stopped.filter(
+              (one) => one.pid !== agent.pid && one.group !== own,
+            );
+            if (cwd) keep(cwd, left);
             said(
-              stopped.filter(
-                (one) => one.pid !== agent.pid && one.group !== own,
-              ),
+              left,
               asked
                 ? "The agent's session was closed"
                 : "The agent stopped by itself",

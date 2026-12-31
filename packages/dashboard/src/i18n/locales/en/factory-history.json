@@ -68,5 +68,14 @@
     "merge-turn": "Waiting for its turn to merge",
     "products": "Starting the copy's products",
     "claude": "Waiting for Claude"
+  },
+  "stopped": {
+    "session": {
+      "build": "Bolt's session was still running.",
+      "try": "Mimic's session was still running."
+    },
+    "programs": "Stopped when the step ended: {{programs}}.",
+    "last": "Last seen doing: {{line}}",
+    "changes": "Work was left uncommitted."
   }
 }

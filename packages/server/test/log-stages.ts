@@ -4,10 +4,22 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 
+import type { RunOptions } from "@software-factory/core";
+
+import {
+  type Kept,
+  pretendClaude,
+  project,
+  settled,
+  setUp,
+} from "./builder-stage.ts";
+import { pretendDocker } from "./pretend-docker.ts";
 import type { Cards } from "../src/cards/cards.ts";
+import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { toBuild } from "../src/cards/readiness.ts";
 import { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
 import { OpenLinesQueue } from "../src/extensions/factory/builder/open-lines-queue.ts";
@@ -158,4 +170,42 @@ export async function browserRestarted() {
   } finally {
     browser.close();
   }
+}
+
+// A file written while the checks run, once: they run again.
+export async function codeChanged(writes: (options: RunOptions) => string) {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [2, { title: "Greet", stage: "todo", body: "Say hello.", comments: [] }],
+  ]);
+  let written = false;
+  const { work } = setUp(kept, pretendClaude(writes).claude, copy, [], 1, {
+    shell: (cwd, command) => {
+      if (command !== "npm test")
+        return Promise.resolve({ ok: true, output: "" });
+      if (!written) writeFileSync(join(cwd, "LATE.md"), "Late");
+      written = true;
+      return Promise.resolve({ ok: true, output: "" });
+    },
+  });
+  work.switch("build", true, "by the test");
+  await settled(work);
+}
+
+// A test database started for a step, and removed when it ends.
+export async function testDatabase(home: string) {
+  const given = new TestDatabases({
+    copy: home,
+    docker: pretendDocker().docker,
+  });
+  await given.start({ kind: "postgres", image: "postgres:17" });
+  await given.close();
+}
+
+// A database asked for where none can be started.
+export async function noDatabase() {
+  await new TestDatabases({
+    copy: tmpdir(),
+    docker: pretendDocker({ installed: false }).docker,
+  }).start({ kind: "postgres", image: "postgres:17" });
 }

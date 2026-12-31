@@ -13,9 +13,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { clearDeadSessions, sessionsSwept, WarmClaude } from "../src/index.ts";
+import {
+  clearDeadSessions,
+  sessionsSwept,
+  stopSessionsIn,
+  WarmClaude,
+} from "../src/index.ts";
 import { CodexAppServer } from "../src/agents/codex-app-server.ts";
-import { agentSession, programsInPs } from "../src/agents/session-mark.ts";
+import { agentSession } from "../src/agents/session-mark.ts";
+import { programsInPs } from "../src/agents/session-programs.ts";
 
 // What an agent started is stopped when its session ends, also a server in
 // a process group of its own whose parent is gone (issue #1232). A stand-in
@@ -235,3 +241,27 @@ test("the programs are read from ps, with the marks in their settings", () => {
     { pid: 502, parent: 1, group: 502, name: "zsh", marks: [] },
   ]);
 });
+
+test(
+  "a session still at work in a folder is ended when asked, and named",
+  { skip },
+  async () => {
+    const at = mkdtempSync(join(folder, "copy "));
+    const session = agentSession(process.env, at);
+    const agent = spawn(
+      process.execPath,
+      ["-e", "setInterval(() => {}, 1000)"],
+      { env: session.env, stdio: "ignore" },
+    );
+    started.push(agent.pid ?? 0);
+    session.follow(agent, at);
+    // Only once it runs can its settings be read.
+    let named: string[] = [];
+    const end = Date.now() + 60_000;
+    while (named.length === 0 && Date.now() < end)
+      named = await stopSessionsIn(at);
+    assert.equal(named.length, 1);
+    await until(() => !alive(agent.pid ?? 0));
+    assert.deepEqual(await stopSessionsIn(at), []);
+  },
+);

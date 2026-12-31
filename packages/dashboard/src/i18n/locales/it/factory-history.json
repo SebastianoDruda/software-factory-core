@@ -70,5 +70,14 @@
     "merge-turn": "In attesa del suo turno per il merge",
     "products": "Avvia i prodotti della copia",
     "claude": "In attesa di Claude"
+  },
+  "stopped": {
+    "session": {
+      "build": "La sessione di Bolt era ancora attiva.",
+      "try": "La sessione di Mimic era ancora attiva."
+    },
+    "programs": "Fermati alla fine del passaggio: {{programs}}.",
+    "last": "Ultima attività vista: {{line}}",
+    "changes": "È rimasto lavoro non salvato con un commit."
   }
 }

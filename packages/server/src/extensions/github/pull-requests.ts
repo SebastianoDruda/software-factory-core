@@ -7,9 +7,14 @@
 // said on one is read again only once it changed, so the factory asks
 // GitHub little (several factories share one account's hourly limit).
 
-import type { Message, PullRequest, PullRequests } from "../../code-host.ts";
+import {
+  type Message,
+  type PullRequest,
+  type PullRequests,
+} from "../../code-host.ts";
 import { type Clock, mergesCommits, mergeTogether } from "./merge-together.ts";
 import { answer, type Cli } from "../../github-cli.ts";
+import { merge } from "./merge-one.ts";
 import { openOn } from "./open-pull-request.ts";
 
 type Json = <T>(args: string[]) => Promise<T>;
@@ -64,8 +69,8 @@ export function githubPullRequests(
       );
     },
     said: look.said,
-    merge: (number) =>
-      look.changing(merge(gh, json, [String(number), ...repo])),
+    merge: (number, head) =>
+      look.changing(merge(gh, json, [String(number), ...repo], head)),
     together: {
       possible: () => mergesCommits(json, repository),
       merge: (group) => look.changing(mergeTogether(gh, repo, group, clock)),
@@ -234,44 +239,6 @@ class SaidKept {
     if (changedAt) this.kept.set(number, { changedAt, said });
     return said;
   }
-}
-
-// Merges the pull request the first way the repository allows; the commit
-// that merged it.
-async function merge(
-  gh: (args: string[]) => Promise<string>,
-  json: Json,
-  which: string[],
-): Promise<string> {
-  await mergeAllowed(gh, which);
-  const merged = await json<{ mergeCommit: { oid: string } | null }>([
-    "pr",
-    "view",
-    ...which,
-    "--json",
-    "mergeCommit",
-  ]);
-  if (!merged.mergeCommit)
-    throw new Error("GitHub did not say which commit merged it.");
-  return merged.mergeCommit.oid;
-}
-
-// A repository may allow only some ways of merging: a merge commit first,
-// then a squash, then a rebase; the last refusal when none is allowed.
-async function mergeAllowed(
-  gh: (args: string[]) => Promise<string>,
-  which: string[],
-): Promise<void> {
-  let refused: unknown = null;
-  for (const way of ["--merge", "--squash", "--rebase"]) {
-    try {
-      await gh(["pr", "merge", ...which, way]);
-      return;
-    } catch (error) {
-      refused = error;
-    }
-  }
-  throw refused;
 }
 
 async function defaultBranch(
