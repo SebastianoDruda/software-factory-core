@@ -68,6 +68,7 @@ export async function cardCommand(
   }
   try {
     const { cards, project, signedIn, toKobble } = cardsHere(from, modules);
+    let code = 0;
     await read.command.run(read.rest, read.values, {
       cards,
       project,
@@ -75,8 +76,11 @@ export async function cardCommand(
       claude,
       toKobble,
       out,
+      failed: () => {
+        code = 1;
+      },
     });
-    return 0;
+    return code;
   } catch (error) {
     out(problemOf(error));
     return 1;
