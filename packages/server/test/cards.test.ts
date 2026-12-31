@@ -1,63 +1,18 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { GIT } from "@software-factory/knowledge-base";
-
 import type { Cli } from "../src/github-cli.ts";
 import { planOf, stageNamed, withPlan } from "../src/cards/cards.ts";
-import { cardCommand } from "../src/cards/command.ts";
 import { githubCards } from "../src/extensions/github/cards.ts";
-import { githubAddOn } from "../src/extensions/github/index.ts";
+import { card, cardsProject } from "./cards-project.ts";
 import { BOARD, pretendGitHub } from "./pretend-github.ts";
 
 // The board's cards for the coding agents: listed, shown, moved, made, and
 // given the plan the owner agreed to, which moves them to ready for the
 // runner. GitHub is a stand-in that remembers what it was told.
-
-// A project with its factory on the stand-in board, and an origin (a bare
-// repository here) that has the branch factory/issue-3.
-function project(tracker = "github"): string {
-  const home = mkdtempSync(join(tmpdir(), "cards-"));
-  const origin = join(home, "origin.git");
-  const folder = join(home, "shop");
-  const git = (cwd: string, ...args: string[]) => {
-    const ran = spawnSync(GIT, args, { cwd, encoding: "utf8" });
-    assert.equal(ran.status, 0, ran.stderr);
-  };
-  mkdirSync(origin);
-  git(origin, "init", "-q", "--bare");
-  mkdirSync(join(folder, "factory"), { recursive: true });
-  git(folder, "init", "-q");
-  git(folder, "config", "user.email", "o@acme.test");
-  git(folder, "config", "user.name", "Owner");
-  git(folder, "remote", "add", "origin", origin);
-  writeFileSync(
-    join(folder, "factory", "factory.json"),
-    JSON.stringify({ name: "Acme", tracker }),
-  );
-  writeFileSync(
-    join(folder, "factory", "board.json"),
-    JSON.stringify({
-      github: BOARD,
-    }),
-  );
-  git(folder, "add", ".");
-  git(folder, "commit", "-q", "-m", "Factory");
-  git(folder, "push", "-q", "origin", "HEAD:refs/heads/factory/issue-3");
-  return folder;
-}
-
-async function card(folder: string, cli: Cli, ...args: string[]) {
-  const lines: string[] = [];
-  const code = await cardCommand(args, [githubAddOn(cli)], folder, (line) =>
-    lines.push(line),
-  );
-  return { code, said: lines.join("\n") };
-}
 
 test("the agreed plan sits in the card between its marks, replaced when agreed again", () => {
   const once = withPlan("The request.", "Do A.");
@@ -74,7 +29,7 @@ test("the agreed plan sits in the card between its marks, replaced when agreed a
 
 test("a coding agent plans a card with the owner and puts it in ready, with its prototype", async () => {
   const github = pretendGitHub();
-  const folder = project();
+  const folder = cardsProject();
   const list = await card(folder, github.cli, "list");
   assert.equal(
     list.said,
@@ -143,7 +98,7 @@ test("a coding agent plans a card with the owner and puts it in ready, with its 
 
 test("a new card lands in the backlog; mistakes are said plainly", async () => {
   const github = pretendGitHub();
-  const folder = project();
+  const folder = cardsProject();
   assert.match(
     (await card(folder, github.cli, "new", "Export", "to", "CSV")).said,
     /^#9 {2}Backlog {2}Export to CSV/,
@@ -174,7 +129,7 @@ test("a new card lands in the backlog; mistakes are said plainly", async () => {
   assert.match(await said("new"), /Give the card a title/);
   assert.match(await said("agree", "3"), /--plan-file/);
   assert.match(
-    (await card(project("none"), github.cli, "list")).said,
+    (await card(cardsProject("none"), github.cli, "list")).said,
     /No board is connected yet/,
   );
   assert.match(
@@ -186,14 +141,14 @@ test("a new card lands in the backlog; mistakes are said plainly", async () => {
 test("a new card lands in its column on a board that adds new issues by itself", async () => {
   const github = pretendGitHub({ addsItself: true });
   assert.match(
-    (await card(project(), github.cli, "new", "Export", "to", "CSV")).said,
+    (await card(cardsProject(), github.cli, "new", "Export", "to", "CSV")).said,
     /^#9 {2}Backlog {2}Export to CSV/,
   );
 });
 
 test("cards depend on and replace each other; something noticed becomes a card that links back", async () => {
   const github = pretendGitHub();
-  const folder = project();
+  const folder = cardsProject();
   github.issues.set(4, {
     title: "Totals per month",
     body: "",
@@ -270,7 +225,7 @@ test("a card not wanted any more is deleted: closed as not planned and off the b
 
 test("a card closed and taken off the board still shows its text, for a card that was merged into another", async () => {
   const github = pretendGitHub();
-  const folder = project();
+  const folder = cardsProject();
   const cards = githubCards(github.cli, BOARD);
   await cards.remove?.(3);
 
@@ -289,7 +244,7 @@ test("a card closed and taken off the board still shows its text, for a card tha
 
 test("each card command takes only its own options; --version and --help work with all", async () => {
   const github = pretendGitHub();
-  const folder = project();
+  const folder = cardsProject();
   // Each call to GitHub, to see that a command given wrongly makes none.
   const calls: string[][] = [];
   const cli: Cli = {
@@ -378,8 +333,8 @@ test("a card shown as the board just listed it does not read the whole board aga
   // Read alone too: its column and place are as the board was last read.
   assert.equal((await cards.show(3)).column, three.column);
   assert.equal(boardReads, reads, "the board was not read again");
-  // One that reading lacks is looked up on the board.
+  // One that reading lacks is asked about alone.
   const made = await githubCards(github.cli, BOARD).create("New", "Words.");
   assert.equal((await cards.show(made.number)).title, "New");
-  assert.ok(boardReads > reads, "the board is read to find that card");
+  assert.equal(boardReads, reads, "the board was not read again");
 });

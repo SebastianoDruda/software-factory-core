@@ -2,7 +2,8 @@
 // and place come from here, its text and comments from GitHub. Reading a
 // whole board of hundreds of cards takes about ten seconds, the card alone
 // half a second. What Kobble itself changes is kept up to date here; an old
-// reading is not used, and a card it lacks is looked up on the board.
+// reading is not used, and a card it lacks is asked about alone
+// (card-alone.ts).
 
 import type { Card } from "../../cards/cards.ts";
 
@@ -24,8 +25,13 @@ export class SeenBoard {
     this.at = this.now();
   }
 
+  // Whether the board was read a few minutes ago.
+  fresh(): boolean {
+    return this.now() - this.at < FRESH_MS;
+  }
+
   card(number: number): Card | undefined {
-    return this.now() - this.at < FRESH_MS ? this.cards.get(number) : undefined;
+    return this.fresh() ? this.cards.get(number) : undefined;
   }
 
   put(card: Card): void {

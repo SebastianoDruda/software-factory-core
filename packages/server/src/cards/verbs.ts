@@ -11,17 +11,11 @@ import { GIT } from "@software-factory/knowledge-base";
 import type { ToKobble } from "../feedback/sender.ts";
 import { mocksSection } from "../prototypes/mocks/for-build.ts";
 import { Refused } from "../refused.ts";
-import {
-  type Card,
-  type Cards,
-  type Related,
-  stageNamed,
-  stageWord,
-} from "./cards.ts";
+import { type Cards, stageNamed, stageWord } from "./cards.ts";
 import { noticedComment } from "./noticed.ts";
 import { orderCard } from "./order.ts";
 import { pressMerge } from "./merge.ts";
-import { cardPictures, pictureFolder, picturesSection } from "./pictures.ts";
+import { AT_MOST, line, ref, show } from "./show.ts";
 import { agreedSaid, readyCheck, readyOrHold } from "./readiness.ts";
 
 type Out = (line: string) => void;
@@ -49,6 +43,8 @@ export type Context = {
   claude: Claude | null;
   toKobble: ToKobble;
   out: Out;
+  // Said by a command that carried on past a failure: it ends with code 1.
+  failed: () => void;
 };
 
 // A card command: its lines in the help, the options it knows (each its
@@ -81,26 +77,12 @@ export const VERBS: Record<string, Verb | undefined> = {
     },
   },
   show: {
-    usage: `software-factory card show <number>          a card: its text, comments, agreed plan
-                                             (also one closed or off the board)`,
+    usage: `software-factory card show <number> [<number> …]
+                                             a card, or up to ${String(AT_MOST)} at once: text,
+                                             comments, agreed plan (also closed or
+                                             off the board)`,
     options: {},
-    run: async (rest, _options, { cards, project, out }) => {
-      const card = await cards.show(numberOf(rest[0]));
-      const into = pictureFolder(project, card.number);
-      const pictures = await cardPictures(cards, project, card, into);
-      out(
-        [
-          line(card),
-          card.agreed ? "Has an agreed plan." : "No agreed plan yet.",
-          ...relations("Depends on", card.dependsOn),
-          ...relations("Needed by", card.neededBy),
-          "",
-          card.body.trim() || "(no text)",
-          ...card.comments.map((c) => `\n— ${c.author}:\n${c.body.trim()}`),
-          ...(pictures.length > 0 ? ["", picturesSection(pictures)] : []),
-        ].join("\n"),
-      );
-    },
+    run: (rest, _options, context) => show(rest.map(numberOf), context),
   },
   new: {
     usage: `software-factory card new <title> [--body-file <file>] [--found-while <number>]
@@ -252,31 +234,6 @@ async function agree(
     claude ? readyCheck({ claude, cwd: project, toKobble }) : undefined,
   );
   out(agreedSaid(number, held));
-}
-
-// A card as one line: its number, its stage, its title, what it waits for.
-function line(card: Card): string {
-  const column = card.stage ? stageWord(card.stage) : card.column;
-  const waits =
-    card.waitsFor.length > 0
-      ? `  (waits for ${card.waitsFor.map(ref).join(", ")})`
-      : "";
-  return `${ref(card.number)}  ${column || "(no column)"}  ${card.title}${waits}  ${card.url}`;
-}
-
-// A card's relations of one kind, in a line; nothing when it has none.
-function relations(heading: string, related: Related[]): string[] {
-  if (related.length === 0) return [];
-  return [`${heading}: ${related.map(relatedLine).join(" · ")}`];
-}
-
-function relatedLine(card: Related): string {
-  const done = card.closed ? " (done)" : "";
-  return `${ref(card.number)} ${card.title}${done}`;
-}
-
-function ref(number: number): string {
-  return `#${String(number)}`;
 }
 
 // The new card's text, saying which card it was noticed on.

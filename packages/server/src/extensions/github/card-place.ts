@@ -13,6 +13,8 @@ export type PlaceNow = {
   itemId: string;
   column: string;
   closed: boolean;
+  // Archived on the board: its list of cards leaves it out.
+  archived: boolean;
 };
 
 type Answer = {
@@ -23,6 +25,7 @@ type Answer = {
         projectItems: {
           nodes: {
             id: string;
+            isArchived?: boolean;
             project: { id: string; number: number; owner: { login?: string } };
             fieldValueByName: { name?: string } | null;
           }[];
@@ -47,7 +50,7 @@ export async function placeNow(
         "-f",
         `query={ repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) {` +
           ` issue(number: ${String(number)}) { state projectItems(first: 20) { nodes {` +
-          ` id project { id number owner { ... on User { login } ... on Organization { login } } }` +
+          ` id isArchived project { id number owner { ... on User { login } ... on Organization { login } } }` +
           ` fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }` +
           ` } } } } }`,
       ]),
@@ -65,6 +68,7 @@ export async function placeNow(
     itemId: item.id,
     column: item.fieldValueByName?.name ?? "",
     closed: issue.state === "CLOSED",
+    archived: item.isArchived === true,
   };
 }
 
@@ -74,7 +78,7 @@ type OnBoard = {
   seen: SeenBoard;
 };
 
-const stageOf = (stages: StageMap, column: string): Stage | null =>
+export const stageOf = (stages: StageMap, column: string): Stage | null =>
   STAGES.find((one) => stages[one] === column) ?? null;
 
 // Where the card is right now; none when the board does not list it.
