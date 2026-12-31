@@ -49,3 +49,5 @@ Before the fix, parts showed **running** over a held port. Each had a knock that
 - Kobble still stands still while it waits for `lsof`. That is its own card, #1573.
 
 Nothing to do by hand for a team.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Fsystem%22%2C%22setUp%22%3A%22%22%7D -->
