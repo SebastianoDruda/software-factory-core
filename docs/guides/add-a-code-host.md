@@ -24,7 +24,9 @@ code host.
    `releaseDates`; without the first, Home shows no numbers), who is
    signed in (`signedIn`), its issues (`issues`), its live events (`live`)
    and its links (`cloneUrl`, `compareLink`); a host without them is read
-   on a timer and shows no such link. Where no code host is at
+   on a timer and shows no such link. `merge(number, head)` merges a pull
+   request only while its branch is at the commit `head`, the one the checks
+   saw; otherwise it refuses with `BRANCH_MOVED`. Where no code host is at
    hand, the base branch comes from git (`packages/server/src/base-branch.ts`).
    GitHub's is `packages/server/src/extensions/github/code-host.ts` (its
    releases in `releases.ts` beside it).

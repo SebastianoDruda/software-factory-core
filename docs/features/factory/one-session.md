@@ -31,6 +31,21 @@ card's folder are stopped.
 Between computers, a card belongs to one factory
 ([taking over a card](cards/taking-over-a-card.md)).
 
+## When a step ends
+
+A step on a card ends passed, failed, stopped or cut off. Either way, Kobble
+then stops what still works in the card's folder or carries a mark of a session
+that worked there, and starts no more agent sessions for that step. **Resume**,
+**Retry** and a planned retry begin the step again. When something had to be
+stopped, the step's line in [History](factory-history.md) says which session,
+what it was last at and whether it left changes. The products the factory
+started for trying are not sessions and keep running.
+
+After a restart, no job starts until the sessions the last Kobble left are gone.
+
+On Windows, sessions are not marked, and a program is not found by its folder:
+there, only what Kobble started itself is stopped.
+
 ## When a card has nothing left to build
 
 A card in To do goes straight to Done, with no new word from you, when:
