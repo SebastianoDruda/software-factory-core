@@ -241,6 +241,7 @@ export class TestRuns {
           app,
           signIn: signInOf(this.options, of),
           recorder,
+          ...(browser.pictureHold ? { pictureHold: browser.pictureHold } : {}),
           days,
           persona,
         },

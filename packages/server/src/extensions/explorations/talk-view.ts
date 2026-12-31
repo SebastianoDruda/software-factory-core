@@ -13,6 +13,7 @@ import type {
 } from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
+import type { Drawing } from "../../coach/drawing-now.ts";
 import { EMPTY } from "../../coach/map.ts";
 import type { Step, Talk } from "../../coach/talk.ts";
 import { unmarked } from "../../coach/talk-parts.ts";
@@ -33,6 +34,8 @@ export type TalkView = {
   // The step the explorer is at in this turn, from what it reported: 0
   // reading what it was given, 1 learning how the product works, 2 drawing.
   step: Step;
+  // The card it draws, while it still writes it.
+  drawing: Drawing | null;
   problem: string | null;
   // The thing the kobold points at, and how many times it pointed (so the
   // page moves there again when it points at the same thing).
@@ -53,15 +56,19 @@ export function viewOf(
       after: [],
       doing: null,
       step: 0,
+      drawing: null,
       problem: null,
       pointed: null,
     };
+  const drawing = talk.working ? talk.drawing.now : null;
   return {
     messages: talk.messages.map(keptAs),
     writing: talk.writing,
     after: talk.after.map(keptAs),
-    doing: talk.doing,
+    // What it still writes is not reported as done yet.
+    doing: drawing ? "draw" : talk.doing,
     step: talk.step,
+    drawing,
     problem: talk.problem,
     pointed,
   };

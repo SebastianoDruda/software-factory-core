@@ -4,7 +4,7 @@
 import { statSync } from "node:fs";
 
 import { guards, sessionSettings } from "./claude-settings.ts";
-import type { ClaudeResult } from "./events.ts";
+import type { ClaudeResult, ToolWritten } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
 import { REFUSED_NOTE } from "./own-folder.ts";
 import { factorySecrets, type OwnShell, shellLimits } from "./own-shell.ts";
@@ -79,6 +79,9 @@ export type RunOptions = {
   once?: boolean;
   // The reply so far, while it is being written.
   onText?: (text: string) => void;
+  // A tool call while its arguments are written, and null once its next
+  // message begins (Claude Code only).
+  onTool?: (tool: ToolWritten | null) => void;
   // Claude answered: called at each sign of it, never for what Claude Code
   // says itself about a request that failed. It ends a wait for Claude.
   onAnswer?: () => void;
