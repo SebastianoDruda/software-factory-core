@@ -4,10 +4,12 @@ import { useTranslation } from "react-i18next";
 import { BrowserRouter } from "react-router";
 
 import { useFactoryState } from "@/api/live";
+import { useCurrentProject } from "@/api/project";
 import { Toaster } from "@/components/ui/sonner";
 import { Dashboard } from "./router";
 
 import { setBrand } from "@/lib/brand";
+import { baseOf } from "@/lib/project-address";
 
 import { ProjectGate } from "./project-gate";
 import { StaleNotice } from "./stale-notice";
@@ -27,6 +29,7 @@ export function App() {
 
 function FactoryApp() {
   const { state, connected, problem, updating } = useFactoryState();
+  const project = useCurrentProject();
   const t = useTranslation().t;
   const company = state?.mode === "factory" ? state.company : null;
   useEffect(() => {
@@ -63,11 +66,14 @@ function FactoryApp() {
         </p>
       )}
       {state && (
-        // Normal addresses (/explore/X-1); a page shows at once, without
+        // Normal addresses (/shop/planning/X-1, the project first); a page shows at once, without
         // React's transitions keeping the last one on screen. Inert while
         // the cover is up: no click, no key reaches it.
         <div inert={updating}>
-          <BrowserRouter useTransitions={false}>
+          <BrowserRouter
+            basename={baseOf(window.location.pathname, project)}
+            useTransitions={false}
+          >
             <Dashboard state={state} />
             {/* Once, here: a toast outlives the window that made it. */}
             <Toaster />

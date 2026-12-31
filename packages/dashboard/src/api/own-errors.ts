@@ -5,6 +5,7 @@
 
 import { CORE_VERSION } from "../../../core/src/version.ts";
 import { pageHeader } from "./page-key.ts";
+import { pageIn } from "../lib/project-address.ts";
 import { currentProject, inProject } from "./project.ts";
 
 export type Where = "page" | "card" | "sketch";
@@ -31,8 +32,9 @@ function send(
 
 export function reportOwnError(where: Where, error: string, times = 1): void {
   const project = currentProject();
-  // The kind of page only: the rest of an address may hold a name.
-  const page = window.location.pathname.split("/")[1] ?? "";
+  // The kind of page only: the project and the rest of an address may hold a
+  // name.
+  const page = pageIn(window.location.pathname, project).split("/")[1] ?? "";
   const report = { where, error: error.slice(0, 2000), page };
   const key = JSON.stringify([project, where, report.error]);
   let entry = seen.get(key);
