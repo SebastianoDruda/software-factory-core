@@ -63,6 +63,7 @@ export function PrototypePanel({
   }, [onClose]);
   return createPortal(
     <section
+      data-full-screen
       aria-label={t("explore.prototypePanel", { title })}
       className={cn(
         "z-30 flex flex-col gap-2 rounded-xl bg-card p-3 shadow-card",

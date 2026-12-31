@@ -51,6 +51,7 @@ Object.assign(globalThis, {
   ResizeObserver: Watcher,
   IntersectionObserver: Watcher,
   localStorage: dom.window.localStorage,
+  sessionStorage: dom.window.sessionStorage,
   IS_REACT_ACT_ENVIRONMENT: true,
   addEventListener: dom.window.addEventListener.bind(dom.window),
   removeEventListener: dom.window.removeEventListener.bind(dom.window),
@@ -81,7 +82,7 @@ after(async () => {
 
 afterEach(cleanup);
 
-const SUPPORT = {
+export const SUPPORT = {
   messages: [],
   writing: null,
   activity: null,
@@ -99,8 +100,8 @@ export function server(reads: Record<string, unknown> = {}) {
   globalThis.fetch = (_input, init) => {
     if (init?.method !== "POST") {
       const read = Object.entries({
-        ...reads,
         "/api/kobble/support": SUPPORT,
+        ...reads,
       }).find(([path]) => (_input as string).startsWith(path))?.[1];
       return Promise.resolve(
         read
@@ -110,7 +111,7 @@ export function server(reads: Record<string, unknown> = {}) {
     }
     // Only a send waits for the test; what the window does beside it (a new
     // conversation, "planned in the window") is taken at once.
-    if (!/say|begin|hand-off|support$|support\?/.test(_input as string))
+    if (!/say|begin|hand-off|group\/|support$|support\?/.test(_input as string))
       return Promise.resolve(Response.json({}));
     sent.push(JSON.parse(init.body as string));
     return new Promise((answer) => waiting.push(answer));

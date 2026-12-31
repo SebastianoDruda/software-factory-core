@@ -6,23 +6,21 @@
 // the same exploration on its own page. Handed off, quietly (no progress
 // screen), the window stays with the hand-off's card until the person closes
 // it; kept in the bar, a toast says where the card is. Dropped, the window is
-// Sprocket's again. One a page started (New exploration,
-// Explore on a signal) is the same window with only the chat, the canvas
-// hidden: it opens by itself when something is first drawn, chosen or built.
+// Sprocket's again. One a page started has a window of its own
+// (planning-popup.tsx).
 
 import { ArrowUpRight, Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
-import { type ExplorationPage, post } from "@/api/client";
+import type { ExplorationPage } from "@/api/client";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 import { Button } from "@/components/ui/button";
 import type { DockProps } from "@/lib/page-module";
 import { cn } from "@/lib/utils";
 
-import { jumpsToCanvas, shownOnBoard } from "./dock-jump";
 import { BarLine, Faces, isOpen, Strip } from "./dock-parts";
 import { DockPlan } from "./dock-plan";
 import { BoardProblem } from "./board/board-problem";
@@ -32,13 +30,7 @@ import { PlanShown } from "./show-plan";
 import { Unsent } from "./chat-pictures";
 import { ChatTab, useTalkDraft } from "./talk-panel";
 
-export function ExplorationDock({
-  id,
-  size,
-  onSize,
-  chatFirst = false,
-  onDone,
-}: DockProps) {
+export function ExplorationDock({ id, size, onSize, onDone }: DockProps) {
   const { data } = useRead(
     `/api/kobble/exploration?id=${encodeURIComponent(id)}`,
     explorationPageSchema,
@@ -50,7 +42,6 @@ export function ExplorationDock({
     onDone();
     void navigate(`/planning/${encodeURIComponent(id)}`);
   };
-  useChatFirst(id, chatFirst, data?.board.things, toCanvas);
   const draft = useTalkDraft();
   if (!data) return <Faces />;
   const open = isOpen(data.exploration.status);
@@ -131,36 +122,6 @@ function Shrunk({
       />
     </>
   );
-}
-
-// An exploration a page started: Doodle hears it is planned in the window
-// (and takes its first look when there is an idea), and the window goes to
-// the canvas the first time something is drawn, chosen or built (dock-jump.ts).
-function useChatFirst(
-  id: string,
-  chatFirst: boolean,
-  things: ExplorationPage["board"]["things"] | undefined,
-  toCanvas: () => void,
-) {
-  // Once for each exploration: a second call (React's development double run
-  // of an effect) would start Doodle's first look twice, and the second turn
-  // closes the first.
-  const told = useRef<string | null>(null);
-  useEffect(() => {
-    if (!chatFirst || told.current === id) return;
-    told.current = id;
-    post("/api/kobble/explorations/in-window", { id }).catch(() => undefined);
-  }, [chatFirst, id]);
-  const first = useRef<number | null>(null);
-  const jumped = useRef(false);
-  const now = things && shownOnBoard(things);
-  useEffect(() => {
-    if (now === undefined || jumped.current) return;
-    first.current ??= now;
-    if (!jumpsToCanvas({ chatFirst, first: first.current, now })) return;
-    jumped.current = true;
-    toCanvas();
-  });
 }
 
 // Dropped while in the window (by Doodle too): the window is Sprocket's

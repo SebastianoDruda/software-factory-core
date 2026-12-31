@@ -55,12 +55,9 @@ type On = {
 const agreedLine = ({ agreed }: SortGroup): string =>
   agreed ? `What it breaks was agreed in: ${agreed}` : "";
 
-const planned = (group: SortGroup, alone: boolean): string =>
-  group.plan?.state === "planned" ? planForCard(group.plan, alone) : "";
-
 async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
-  const plan = planned(group, on.alone === true);
+  const plan = planForCard(group, on.alone === true);
   const more = [
     untriedLine(group, on.alone === true),
     agreedLine(group),

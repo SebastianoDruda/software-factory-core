@@ -3,10 +3,11 @@
 
 import type { ExplorationPage } from "@/api/client";
 
-import { ChatTab, useTalkDraft } from "./talk-panel";
+import { ChatTab, type TalkDraft, useTalkDraft } from "./talk-panel";
 
 export function TalkPanel({
   page,
+  kept,
   attached,
   about,
   onDropAbout,
@@ -14,13 +15,16 @@ export function TalkPanel({
   onDetach,
 }: Readonly<{
   page: ExplorationPage;
+  // What is typed, when it is kept outside; else it is kept here.
+  kept?: TalkDraft;
   attached: string[];
   about?: string | null;
   onDropAbout?: () => void;
   onSent: () => void;
   onDetach: (thing: string) => void;
 }>) {
-  const draft = useTalkDraft();
+  const own = useTalkDraft();
+  const draft = kept ?? own;
   const open = page.exploration.status === "exploring";
   return (
     // Narrow, the panel sits below the board and leaves it room: a question

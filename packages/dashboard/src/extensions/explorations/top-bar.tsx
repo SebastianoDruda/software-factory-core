@@ -4,13 +4,21 @@
 import { titleShown } from "@/lib/exploration-title";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { Archive, ChevronLeft, Send } from "lucide-react";
+import {
+  Archive,
+  ChevronLeft,
+  Maximize2,
+  Minimize2,
+  Send,
+  X,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { type ExplorationPage as Page } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
+import { type InPopup, useInPopup } from "./in-popup";
 import { PlanSwitch } from "./plan-switch";
 import { pressHandOff } from "./top-bar-press";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
@@ -82,6 +90,7 @@ export function TopBar({
   onPlan: () => void;
 }>) {
   const t = useTranslation().t;
+  const popup = useInPopup();
   const { exploration } = page;
   const open = exploration.status === "exploring";
   // On its way, the plan is neither dropped nor sent again: where it is
@@ -89,14 +98,7 @@ export function TopBar({
   const sending = exploration.handOff?.state === "sending";
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border bg-card px-6 py-4 max-sm:px-4 max-sm:py-3">
-      <Link
-        to="/planning"
-        className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue"
-      >
-        <ChevronLeft aria-hidden className="size-[15px]" strokeWidth={2.2} />
-        {t("shell.pages.explore")}
-      </Link>
-      <span className="text-[12.5px] text-muted-foreground">/</span>
+      <Back popup={popup} />
       {/* The title keeps a reading width: on a narrow screen the buttons
           go to the next line rather than squeeze it a word per line. */}
       <span
@@ -140,7 +142,59 @@ export function TopBar({
             : t("explore.dropped")}
         </Where>
       )}
+      {popup && <WindowButtons popup={popup} />}
     </div>
+  );
+}
+
+// Back to Planning; not in the planning window while it is small.
+function Back({ popup }: Readonly<{ popup: InPopup | null }>) {
+  const t = useTranslation().t;
+  if (popup && !popup.whole) return null;
+  return (
+    <>
+      <Link
+        to="/planning"
+        onClick={popup?.onHide}
+        className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue"
+      >
+        <ChevronLeft aria-hidden className="size-[15px]" strokeWidth={2.2} />
+        {t("shell.pages.explore")}
+      </Link>
+      <span className="text-[12.5px] text-muted-foreground">/</span>
+    </>
+  );
+}
+
+// In the planning window: the whole page and back, and hide it.
+function WindowButtons({ popup }: Readonly<{ popup: InPopup }>) {
+  const t = useTranslation().t;
+  const size = popup.whole
+    ? t("planningWindow.smaller")
+    : t("planningWindow.whole");
+  const Icon = popup.whole ? Minimize2 : Maximize2;
+  return (
+    <span className="flex items-center">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="max-sm:hidden"
+        aria-label={size}
+        title={size}
+        onClick={popup.onWhole}
+      >
+        <Icon aria-hidden />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={t("planningWindow.hide")}
+        title={t("planningWindow.hide")}
+        onClick={popup.onHide}
+      >
+        <X aria-hidden />
+      </Button>
+    </span>
   );
 }
 

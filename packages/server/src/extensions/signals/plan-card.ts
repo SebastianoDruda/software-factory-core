@@ -4,6 +4,9 @@
 
 import type { TicketPlan } from "@software-factory/core";
 
+import { decidedText, wayPicked } from "./picked.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
+
 const HEADINGS: Record<TicketPlan["parts"][number]["part"], string> = {
   product: "Product",
   tech: "Tech",
@@ -28,6 +31,49 @@ const SENT =
 const ALONE =
   "This bug came here by itself, because Doodle's plan for it is clear. Nobody has agreed to this plan. The problem the card tells counts, not this way of fixing it; prove the cause first, choose a better way if there is one, and say on the card what turned out differently.";
 
-export function planForCard(plan: TicketPlan, alone: boolean): string {
-  return `### Doodle's plan\n\n${alone ? ALONE : SENT}\n\n${planBody(plan)}`;
+const OWN =
+  "The team wrote this themselves instead of taking a plan of Doodle's. Build this idea, and say on the card what turned out differently.";
+
+// The way that goes, with what was answered; the others only by name, so the
+// builder knows they were turned down.
+function wayText(group: SortGroup): string {
+  const way = wayPicked(group);
+  if (!way) return "";
+  const asked = group.picked?.answers ?? [];
+  const others = (group.plan?.ways ?? []).filter((one) => one !== way);
+  return [
+    `#### ${group.plan?.ask ?? "The way"} ${way.name}`,
+    way.lines.join(" "),
+    ...asked.map((one) => `- ${one.ask} **${one.answer}**`),
+    way.build,
+    `${group.picked?.way ? "Not chosen" : "Nobody picked, so this is the way Doodle suggested. The others"}: ${others.map((one) => one.name).join(", ")}.`,
+  ].join("\n\n");
 }
+
+// What goes on the card with the ticket: the team's own idea, else Doodle's
+// plan, if there is one.
+export function planForCard(group: SortGroup, alone: boolean): string {
+  if (group.picked?.own)
+    return `### The team's own idea\n\n${OWN}\n\n${group.picked.own}`;
+  if (group.plan?.state !== "planned") return "";
+  return [
+    `### Doodle's plan\n\n${alone ? ALONE : SENT}`,
+    wayText(group),
+    planBody(group.plan),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+// What the exploration a ticket opens starts from: why it is open, what the
+// team decided and Doodle's plan so far. Their own idea stands alone.
+export const ideaOf = (group: SortGroup): string =>
+  [
+    group.why,
+    decidedText(group),
+    group.plan?.state === "planned" && !group.picked?.own
+      ? `Doodle's plan so far, to change:\n\n${planBody(group.plan)}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");

@@ -1,8 +1,8 @@
 // What a signal's buttons do: Hand off / Explore / Dismiss, and answering
 // one of Sieve's proposals with Yes or No.
-// Explore opens the exploration right away in Sprocket's window, as a chat:
-// the window starts it, so Doodle begins from the signals; the signal slides
-// away at the click, and comes back when it did not go. Hand off and Dismiss
+// Explore opens the exploration right away in the planning window:
+// the window starts it, so Doodle begins from the signals; the signal stays in
+// the list and says how far Doodle is (use-handed.ts). Hand off and Dismiss
 // take a while (a card is made, issues are closed): the signal stays, working,
 // until the server says it is done.
 
@@ -29,7 +29,6 @@ export function useThingAct(
 ) {
   const [pressed, setPressed] = useState<Doing | null>(null);
   const [busy, setBusy] = useState(false);
-  const [leaving, setLeaving] = useState(false);
   const [wasGiven, setWasGiven] = useState(given);
   if (given !== wasGiven) {
     setWasGiven(given);
@@ -40,7 +39,6 @@ export function useThingAct(
   const send = (route: string, body: Record<string, unknown>) => {
     setBusy(true);
     setPressed(doingOf(route));
-    setLeaving(route === "explore");
     return post<{ done?: SortDone }>(`/api/kobble/signals/group/${route}`, {
       group: group.id,
       ...body,
@@ -55,7 +53,6 @@ export function useThingAct(
       (error: unknown) => {
         setBusy(false);
         setPressed(null);
-        setLeaving(false);
         onSaid(messageOf(error));
         return false;
       },
@@ -67,5 +64,5 @@ export function useThingAct(
   const dismiss = (why: string) => send("dismiss", { why });
   const answer = (proposal: string, yes: boolean) =>
     act("proposal", { proposal, yes });
-  return { busy: busy || doing !== null, doing, leaving, act, answer, dismiss };
+  return { busy: busy || doing !== null, doing, act, answer, dismiss };
 }

@@ -30,12 +30,13 @@ Signals asked for itself.
 | Known already                  | Joins its ticket, or put away with a reason |
 | Breaks something agreed        | Sieve tries it, then Doodle plans the fix   |
 | Small, with one obvious answer | Doodle plans it                             |
-| Really open                    | Explore with Doodle                         |
+| Open                           | Doodle draws ways, or asks before exploring |
 
 When unsure, the more careful way. A clear bug Sieve did not see is not
 planned and waits for a person; one it could not try is planned. A planned
 wish waits for a tap; a planned bug goes by the rule below. At most five
-planned wishes wait; the next is planned when one leaves.
+planned wishes wait; the next is planned when one leaves. Of the open ones,
+Doodle prepares three at a time.
 
 ## What may leave without a person
 
@@ -51,7 +52,8 @@ tells Bolt to make it happen first, and to stop if it can't.
 It waits for a person when:
 
 - it is a wish or feedback;
-- Doodle asks, or asked, a question, or it is to be explored;
+- Doodle asks, or asked, a question, drew ways to pick from, or it is to be
+  explored;
 - Sieve tried it and did not see it, or is trying it now;
 - a person edited or moved the ticket, took it back, dropped its plan, or it
   is held;
@@ -81,7 +83,9 @@ word: the board may be public.
 
 Where only the team can decide, the ticket asks a few quick questions with
 answers to tap and room for own words; tapping an answer given goes back to it.
-More than four means it is to be explored.
+More than four means it is to be explored. When Doodle draws ways to pick from,
+or opens with a question instead of a plan, is in
+[what waits for you](ways-to-pick.md).
 
 ## Saying no to a plan
 

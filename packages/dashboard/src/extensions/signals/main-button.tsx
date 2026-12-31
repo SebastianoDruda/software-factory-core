@@ -10,11 +10,11 @@ import { Button } from "@/components/ui/button";
 import { onePress } from "./one-press";
 import { KoboldFaceOf } from "./sieve-bits";
 import type { Doing } from "./use-thing-act";
-import { isDropped, wayOf } from "./way-out";
+import { isDropped, isPlanned, wayOf } from "./way-out";
 
 function useMainWords(group: SortGroup, doing: Doing | null) {
   const t = useTranslation().t;
-  if (wayOf(group) === "open" || isDropped(group))
+  if ((wayOf(group) === "open" && !isPlanned(group)) || isDropped(group))
     return {
       route: "explore",
       who: "explorer" as const,
