@@ -19,6 +19,7 @@ import {
 
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
 import { draw, type Drawing, EMPTY, mapText } from "./map.ts";
+import { DrawingNow } from "./drawing-now.ts";
 import { KeptSteps } from "./kept-steps.ts";
 import {
   changedMap,
@@ -56,6 +57,10 @@ export class Talk {
   // "start" until it reports one.
   doing: DoingKind | null = null;
   problem: string | null = null;
+  // The card it draws, while it still writes it.
+  readonly drawing = new DrawingNow(() => {
+    this.changed();
+  });
   // The step the turn is at (kept after the turn, so a stop shows where).
   step: Step = 0;
   private conversation: string;
@@ -365,6 +370,7 @@ export class Talk {
         this.writing = this.kept?.wrote(reply) ?? reply;
         this.changed();
       },
+      onTool: this.drawing.heard,
       onTakenIn: (count: number) => {
         this.takenIn(count);
       },

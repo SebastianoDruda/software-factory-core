@@ -123,6 +123,7 @@
     "stepsAsExpected": "{{good}} di {{all}} passi come previsto",
     "testUnfinished": "Il test non è finito",
     "testing": "Test in corso…",
+    "drawingNow": "Doodle sta disegnando…",
     "ideaHere": "Il kobold scrive qui la vostra idea, con le vostre parole.",
     "running": "{{title}}, in funzione",
     "fileUnreadable": "Non riesco a leggere il file.",
