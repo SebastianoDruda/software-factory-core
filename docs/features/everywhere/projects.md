@@ -96,7 +96,7 @@ choices, later ones never change them.
 - **The page** (`packages/dashboard/src/api/project.ts`,
   `src/components/projects/`, `src/app/project-gate.tsx`): every request
   names the open project; switching clears what was read for the last one.
-  The address is read and written by `src/lib/project-address.ts`; the router
+  The address is read and written by `src/api/project-address.ts`; the router
   takes the project off (`src/app/app.tsx`), so a page's own address and its
   links stay `/planning/X-1`.
 - A server that is not a hub (`--headless`, an embedding app) has no list,

@@ -5,11 +5,11 @@ import { BrowserRouter } from "react-router";
 
 import { useFactoryState } from "@/api/live";
 import { useCurrentProject } from "@/api/project";
+import { baseOf } from "@/api/project-address";
 import { Toaster } from "@/components/ui/sonner";
 import { Dashboard } from "./router";
 
 import { setBrand } from "@/lib/brand";
-import { baseOf } from "@/lib/project-address";
 
 import { ProjectGate } from "./project-gate";
 import { StaleNotice } from "./stale-notice";

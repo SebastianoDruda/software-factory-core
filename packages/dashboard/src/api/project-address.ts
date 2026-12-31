@@ -3,19 +3,17 @@
 // and a copied link opens the right one. The pages themselves never see it:
 // the router takes it off (app/app.tsx).
 
-import { ADDRESSES, MOVED_ADDRESSES, PAGES } from "./routes.ts";
-
 // First parts that already mean something else. A project with such an id is
 // not named in its address: it opens as the tab's own choice, and the pages'
-// old links keep working.
-const TAKEN = new Set<string>([
-  ...PAGES,
-  ...Object.values(ADDRESSES).filter((name) => name !== undefined),
-  ...MOVED_ADDRESSES,
-  "connect",
-  "api",
-  "assets",
-]);
+// old links keep working. The pages' names are those of lib/routes.ts, old ones
+// too (project-in-link.test.ts holds them together).
+const TAKEN = new Set(
+  (
+    "home system docs signals explore planning build factory testing " +
+    "releases shipping extensions marketplace settings team connect " +
+    "explorations retrospectives personas api assets"
+  ).split(" "),
+);
 
 export const isNamed = (project: string): boolean => !TAKEN.has(project);
 

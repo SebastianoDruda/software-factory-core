@@ -4,9 +4,11 @@ import { test } from "node:test";
 import {
   addressIn,
   baseOf,
+  isNamed,
   openedBy,
   pageIn,
-} from "../src/lib/project-address.ts";
+} from "../src/api/project-address.ts";
+import { ADDRESSES, MOVED_ADDRESSES, PAGES } from "../src/lib/routes.ts";
 
 // The page's address names the project it is open on (/shop/planning/X-1).
 
@@ -58,6 +60,14 @@ test("a project called like a page is not named, so the page's links still work"
     project: "shop",
     path: "/shop/docs/buttons",
   });
+});
+
+test("no page's address, new or old, is taken for a project", () => {
+  const pages = [...PAGES, ...Object.values(ADDRESSES), ...MOVED_ADDRESSES];
+  assert.deepEqual(
+    pages.filter((name) => name !== undefined && isNamed(name)),
+    [],
+  );
 });
 
 test("the pages see their address without the project", () => {

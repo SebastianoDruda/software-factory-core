@@ -1,12 +1,12 @@
 // The project this page is open on. Kobble serves several projects from one
 // address; every request about one names it (?project=<id>), and the hub
 // passes it on to that project's factory. The page's own address names it too
-// (/shop/planning, lib/project-address.ts); the choice is also kept for this
+// (/shop/planning, project-address.ts); the choice is also kept for this
 // tab (sessionStorage), for an address that names none.
 
 import { useSyncExternalStore } from "react";
 
-import { addressIn, baseOf, openedBy } from "../lib/project-address.ts";
+import { addressIn, baseOf, openedBy } from "./project-address.ts";
 
 const KEY = "kobble:project";
 

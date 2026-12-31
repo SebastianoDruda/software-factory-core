@@ -5,7 +5,7 @@
 
 import { CORE_VERSION } from "../../../core/src/version.ts";
 import { pageHeader } from "./page-key.ts";
-import { pageIn } from "../lib/project-address.ts";
+import { pageIn } from "./project-address.ts";
 import { currentProject, inProject } from "./project.ts";
 
 export type Where = "page" | "card" | "sketch";
