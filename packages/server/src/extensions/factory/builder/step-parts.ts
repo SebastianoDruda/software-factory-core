@@ -62,6 +62,20 @@ export function untilGoing<T>(
   return done;
 }
 
+// The turn to merge, with the wait for it kept as a part.
+export function timedTurn(
+  during: During,
+  inMergeTurn: LineTools["inMergeTurn"],
+): LineTools["inMergeTurn"] {
+  return (work) =>
+    untilGoing(during, "merge-turn", (going) =>
+      inMergeTurn(() => {
+        going();
+        return work();
+      }),
+    );
+}
+
 // Calls to the code host and the board, each kept as a part.
 export function timedCalls(during: During, call: CodeHostCall): CodeHostCall {
   return (ask) => during("github", undefined, () => call(ask));
@@ -110,12 +124,6 @@ export function timed(tools: LineTools): LineTools {
       ),
     shell: (folder, command, env) =>
       during("command", command, () => shell(folder, command, env)),
-    inMergeTurn: (work) =>
-      untilGoing(during, "merge-turn", (going) =>
-        tools.inMergeTurn(() => {
-          going();
-          return work();
-        }),
-      ),
+    inMergeTurn: timedTurn(during, tools.inMergeTurn),
   };
 }
