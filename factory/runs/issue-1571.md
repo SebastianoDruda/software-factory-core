@@ -1,33 +1,35 @@
 # A slow merge step now says where its time went
 
-The four minutes in the reported run **cannot be explained after the fact**: nothing about them was recorded. From now on the merge is recorded, so the next slow one shows its wait.
+The four minutes in the reported run **cannot be explained after the fact**, because nothing about them was recorded. From now on the merge is recorded, so the next slow one shows its wait.
 
-- **History** shows **Waiting for GitHub** for a slow merge, for one card and for several merged together.
-- **Sieve** now sees how long each step took. For a step of 2 minutes or more it also sees what the time went on, and what nothing recorded.
-- Sieve is told to say that nothing was recorded and not to invent a cause.
+- **History** shows **Waiting for GitHub** for a slow merge.
+- **Sieve** now sees how long each step took. For a step of 2 minutes or more it also sees what the time went on, or that nothing was recorded.
 - Runs from before this change still show **Nothing recorded**.
 
-![History: a merge of 7 minutes, 4 of them waiting for GitHub](issue-1571-history.png)
+History on the built page. It reads a run saved by a real merge against a pretend GitHub that took 4 minutes (by a moved clock):
+
+![History: the merge took 4 minutes, all of it waiting for GitHub](issue-1571-history.png)
 
 ![The same on a phone](issue-1571-history-phone.png)
 
-The pictures use a made-up run, answered to the page in place of the server's.
-
 ## What turned out differently from the plan
 
-- The counting of times now lives in one place that History and Sieve both use (`packages/server/src/run-times.ts`).
-- For several cards, the wait for the turn to merge is recorded too.
+- The counting of times now lives in one place that History and Sieve both use.
+- For several cards merged together, the wait for the turn to merge is recorded too.
 
 ## What was tried
 
-- [x] A merge that waits 4 minutes is kept as **Waiting for GitHub**, alone and grouped
-  Tests with a moved clock and a local stand-in for GitHub.
-- [x] Sieve's summary lists a slow step's parts and the unrecorded time
-- [x] One real Sieve answer on a made-up slow merge
-  It said: "for the other 6 minutes nothing was recorded, so the step could have been stuck and nobody can tell". It named no cause.
-- [x] History on computer and phone
+- [x] A merge that waits 4 minutes shows **Waiting for GitHub** in History, on computer and phone
+  Seen on the built page from the server, with the saved run above. No browser errors.
+- [x] Several cards merged together each record the wait
+  Three cards, a 4-minute merge: the wait is kept in the card's merge step as one GitHub part. Seen in the saved run, not opened in History.
+- [x] A run from before the change shows **Nothing recorded for 7 min**
+- [x] Sieve says where a slow merge's time went
+  One real Sieve answer on the saved run: "The merge step took 4 minutes, and all of that time is recorded as waiting for GitHub." It added that the record does not say what GitHub was busy with.
+- [x] Sieve does not invent a cause when nothing was recorded
+  Taken from Build's one real Sieve answer, not run again: "nothing was recorded, so the step could have been stuck and nobody can tell".
 - [ ] A merge on the real GitHub
-  Not run. The request itself is unchanged and still sent only once.
+  Not run: no GitHub project for trying is used here. The merge request is still sent only once.
 
 ## Unsure
 
