@@ -57,3 +57,5 @@ The first line under "Take the card" in this picture comes from my real restart.
 **For an add-on of your own that connects a code host:** `merge` now gets the checked commit and must refuse when the branch has moved.
 
 **Made in the demo project:** cards #921 and #927 (small README changes) and #926 (slow tests, now merged). Bolt is switched off again.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Ffactory%2Fflow%3Fcard%3D927%26show%3Dhistory%22%2C%22setUp%22%3A%22%22%7D -->
