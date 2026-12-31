@@ -52,3 +52,6 @@
   database?
 - [The team's own build lines](team-lines.md): how does a team add a shorter
   build line of its own, which cards walk it, and what can it leave out?
+- [When main itself is broken: its repair comes first](repairs-first.md): what
+  happens to the cards when the project can't be set up or started, though no
+  card changed anything?
