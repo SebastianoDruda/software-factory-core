@@ -309,7 +309,10 @@ export async function fileMainCard(
       await cards.comment(open.number, text);
       return open.number;
     }
-    return (await cards.create(title, text)).number;
+    // First in To do: every card's checks need main to pass (decision 1577).
+    const { number } = await cards.create(title, text, "todo");
+    await cards.place?.(number, null);
+    return number;
   } catch (error) {
     onActivity(
       `The card "${title}" could not be filed: ${error instanceof Error ? error.message : String(error)}`,

@@ -14,6 +14,7 @@ import {
 import { join } from "node:path";
 
 import { oneAtATime } from "../../../one-at-a-time.ts";
+import { bringTestBrowser } from "../../../test-browser.ts";
 import type { Shell } from "./checks.ts";
 import {
   bringFromProject,
@@ -71,7 +72,7 @@ async function installHere(
     existsSync(stamp) &&
     readFileSync(stamp, "utf8") === lock
   )
-    return { ok: true, output: "" };
+    return await bringTestBrowser(home, shell, false);
   const installed =
     !again && (await bringFromProject(copy, home, lock, tools))
       ? { ok: true, output: "" }
@@ -79,6 +80,7 @@ async function installHere(
   if (installed.ok) {
     mkdirSync(join(home, "node_modules"), { recursive: true });
     writeFileSync(stamp, lock);
+    return await bringTestBrowser(home, shell, true);
   }
   return installed;
 }

@@ -85,8 +85,8 @@ asks main when the failure names only files the card did not change.
 1. It runs the failed check once on main, in a separate copy.
 2. If main fails in the same files, the card goes on. Its activity says "Main
    fails this check too; left for the main card".
-3. The factory files a card "Main fails <check>" in the Backlog, or comments on
-   the open one.
+3. The factory files a card "Main fails <check>" first in **To do**, or
+   comments on the open one.
 
 Every card built on this computer shares that answer for the same main commit.
 Others wait for the first run. A failure that
