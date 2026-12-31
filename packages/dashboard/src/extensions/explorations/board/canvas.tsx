@@ -27,6 +27,7 @@ import type { ExplorationPage } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { BoardClosed, isClosed } from "./closed.ts";
+import { DRAWING_NOW, withDrawing } from "./drawing-now.ts";
 import { useBoardDo } from "./frame";
 import { thingIdOf } from "./idea-cards";
 import { movedTo, ownedByPerson, type ThingNode } from "./nodes";
@@ -80,6 +81,8 @@ const EDGE_TYPES: EdgeTypes = { floating: FloatingEdge };
 
 // A group's frame is not a thing: it is never moved, picked or changed.
 const isFrame = (id: string) => id.startsWith("group:");
+// Nor can the card Doodle still draws be moved or picked.
+const isFixed = (id: string) => isFrame(id) || id === DRAWING_NOW;
 
 // What dragging and clicking a thing does: a thing dropped stays where it
 // was put; a click (not on its buttons or links) attaches it.
@@ -97,7 +100,7 @@ function thingHandlers(
       );
     },
     onNodeDragStop: (_event: unknown, node: ThingNode | TopicNode) => {
-      if (isFrame(node.id)) return;
+      if (isFixed(node.id)) return;
       // An idea's card moves its prototype (idea-cards.ts).
       void act("board", {
         do: { act: "move", ...movedTo(node as ThingNode) },
@@ -106,7 +109,7 @@ function thingHandlers(
     onNodeClick: (event: React.MouseEvent, node: { id: string }) => {
       const target = event.target as Element;
       if (
-        !isFrame(node.id) &&
+        !isFixed(node.id) &&
         !target.closest("button, a, input, textarea, iframe, [data-sketch-use]")
       )
         onPick(thingIdOf(node.id));
@@ -131,6 +134,7 @@ type BoardProps = Readonly<{
 }>;
 
 export function Board(props: BoardProps) {
+  const shown = useMemo(() => withDrawing(props.page), [props.page]);
   return (
     <ReactFlowProvider>
       <MineProvider
@@ -139,7 +143,7 @@ export function Board(props: BoardProps) {
       >
         <SketchWidthsProvider>
           <BoardClosed value={isClosed(props.page.exploration.status)}>
-            <Canvas {...props} />
+            <Canvas {...props} page={shown} />
           </BoardClosed>
         </SketchWidthsProvider>
       </MineProvider>

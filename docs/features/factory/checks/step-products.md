@@ -42,8 +42,10 @@ Build gets the same start, addresses, stand-ins and restart control as
 It is not told what only Mimic gets: which situation the card's **Try it**
 button should make, and the phone app.
 
-A product that does not start does not stop building, and Build does not need
-a browser. Bolt is told why the start failed.
+A product that does not start does not stop building once the card has built
+something, and Build does not need a browser. Bolt is told why the start failed.
+When nothing is built yet, main itself is at fault, and
+[its repair comes first](../repairs-first.md).
 
 ## When a product must be restarted
 

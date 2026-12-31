@@ -33,8 +33,8 @@ const SHARED_KIND = "typescript-package";
 const STAMPS = ".factory-prepared";
 
 // A copy on the newest main, before any work: its packages follow main's
-// lock file, then the products' commands run (what fails there is a red
-// check later, not a stop here).
+// lock file, then the products' commands run (what fails there is no stop
+// here: it is told in `notReady`, and is a red check later).
 export async function readyCopy(
   copy: string,
   tools: {
@@ -45,9 +45,10 @@ export async function readyCopy(
 ) {
   const shell = tools.shell ?? realShell;
   const installed = await installIfStale(copy, copy, shell);
-  if (installed.ok)
-    await buildShared(copy, tools.available, shell, tools.onActivity);
-  return installed;
+  const notReady = installed.ok
+    ? await buildShared(copy, tools.available, shell, tools.onActivity)
+    : "";
+  return { ...installed, notReady };
 }
 
 // The products' commands that changed code needs, run; what failed, as a

@@ -2,6 +2,7 @@
 // as the feature check has them: left to start them itself, the builder was
 // often refused and handed over changes nobody had seen (#722). Unlike the
 // check, building goes on when they do not start: the builder is told why.
+// Only when main itself does not start does its repair come first.
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
@@ -9,6 +10,7 @@ import { productsSection, startedSections } from "./copy-products.ts";
 import { withRestartableCopyProducts } from "./copy-servers.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import { type During, notKept, untilGoing } from "./step-parts.ts";
+import { MainNeedsRepair } from "./repair-first.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
 import type { Available } from "@software-factory/core";
 
@@ -18,6 +20,9 @@ export async function withImplementProducts<A>(
     at: { build: () => Promise<{ path: string }> };
     onActivity: (line: string) => void;
     during?: During;
+    // Whether main itself is at fault, with nothing built on the card yet
+    // (repair-first.ts): then its repair comes first.
+    mainsOwn?: () => Promise<boolean>;
   },
   prompt: string,
   // The turn, never refused for want of a browser, with what its session is
@@ -59,6 +64,8 @@ export async function withImplementProducts<A>(
     );
   } catch (error) {
     if (products.started) throw error;
+    if (error instanceof ScreensDidNotStart && (await tools.mainsOwn?.()))
+      throw new MainNeedsRepair("start", error.output);
     const why = whyOf(error);
     tools.onActivity("The copy's products did not start; building goes on");
     return await turn(beforeAnswer(prompt, notStartedSection(why)), {

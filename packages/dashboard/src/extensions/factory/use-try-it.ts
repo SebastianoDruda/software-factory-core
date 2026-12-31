@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { messageOf, post } from "@/api/client";
+import { besideHere } from "@/api/project";
 import { queryClient, readOf } from "@/api/query";
 import { type TryItView, tryItViewSchema } from "@/api/schemas/factory";
 
@@ -53,7 +54,7 @@ export function useTryIt(number: number, enabled: boolean): TryIt {
     press: () => {
       setProblem(null);
       // At the press, so the browser lets it open.
-      const opened = window.open(tryTabPath(number), "_blank");
+      const opened = window.open(besideHere(tryTabPath(number)), "_blank");
       setBlocked(opened === null);
       if (opened) {
         opened.opener = null;

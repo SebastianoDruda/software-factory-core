@@ -1,7 +1,8 @@
 // Brings a company's factory to the core it runs on: the migrations of every
 // release after the factory's version, in order; then what the factory owns
 // in the project, refreshed every time (the skills, the kits' MCP
-// servers, the project files the core owns: project-files.ts); the new version in factory.json; and the factory's checks.
+// servers, the project files the core owns: project-files.ts, the versions
+// of the tools every app shares: tool-versions.ts); the new version in factory.json; and the factory's checks.
 
 import {
   compareVersions,
@@ -17,6 +18,7 @@ import { planFirst } from "./plan-first.ts";
 import { renamedSkills } from "./renamed-skills.ts";
 import { addKitServers } from "../kit-servers.ts";
 import { projectFilesSaid } from "../project-files.ts";
+import { toolVersions } from "./tool-versions.ts";
 import { themeProblems } from "../theme-check.ts";
 import {
   companyOf,
@@ -69,6 +71,9 @@ export async function upgradeFactory(
   const files = projectFilesSaid(project, companyOf(root).name, to);
   done.push(...files.done);
   left.push(...files.left);
+  const tools = await toolVersions(context);
+  done.push(...tools.done);
+  left.push(...tools.left);
   if (compareVersions(to, from) > 0)
     saveCompany(root, { ...companyOf(root), core: to });
   return { from, to, done, left, problems: await problemsOf(context) };

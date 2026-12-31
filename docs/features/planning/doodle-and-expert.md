@@ -31,6 +31,12 @@ other parts are named with the file, to open when the talk needs one
 [one circle](sketch-notes.md) on what is new; what could go wrong is said in
 the talk.
 
+Doodle speaks first, then works: what it knows or understood stands in the chat
+after a few seconds, and only what is new comes after. A card is on the board as
+soon as Doodle begins to write it, with its title and **Doodle is drawing…**,
+where the finished one will stand; a card that is changed glows meanwhile. With
+Codex the card comes once it is finished.
+
 `drawing.md` is the third: drawings look like a page of a product team's plan, in the product's own look,
 and somebody who never built software understands them alone. What the team asks
 picks the kind: a real screen, how things fit together, steps, what is kept, or

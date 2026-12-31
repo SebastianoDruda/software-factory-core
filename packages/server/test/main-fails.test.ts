@@ -152,6 +152,19 @@ test("a failure main has too lets the card through and files one main card", asy
   assert.ok(s.activity.some((line) => line.startsWith(LEFT_FOR_MAIN)));
 });
 
+test("the card that repairs main is not let past what it repairs", async () => {
+  const copy = repo();
+  const s = setup(
+    copy,
+    { ok: false, says: failure },
+    [],
+    [{ number: 436, title: "Main fails web", closed: false }],
+  );
+  const outcome = await pastMainFailures(s.options, failedOutcome(copy));
+  assert.equal(outcome.passed, false);
+  assert.deepEqual(outcome.failed, ["web"]);
+});
+
 test("main is not run on a full disk: the card waits, and nothing is kept for main", async () => {
   const copy = repo();
   const full = setup(copy, { ok: false, says: failure });
