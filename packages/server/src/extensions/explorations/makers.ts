@@ -44,7 +44,7 @@ export type Makers = {
   start: (id: string, asked: StartAsked) => Promise<Started>;
   // Points a prototype's card at a server Doodle found running from its
   // copy; refused when it is not one (prototype-tool.ts).
-  address: (id: string, prototype: string, address: string) => string;
+  address: (id: string, prototype: string, address: string) => Promise<string>;
   // Sets the addresses the card can open, each with a plain name.
   addresses: (id: string, prototype: string, addresses: Address[]) => void;
   // The factory opens every address in a fresh browser: what it saw, in

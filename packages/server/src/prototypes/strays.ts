@@ -9,9 +9,12 @@ import { appendFileSync } from "node:fs";
 import { pidsRunningIn } from "@software-factory/launcher";
 
 // Ends them, and says so in the start log.
-export function endStrays(folder: string, own: number | undefined): void {
+export async function endStrays(
+  folder: string,
+  own: number | undefined,
+): Promise<void> {
   let ended = 0;
-  for (const pid of pidsRunningIn(folder)) {
+  for (const pid of await pidsRunningIn(folder)) {
     if (pid === own || pid === process.pid) continue;
     try {
       process.kill(pid, "SIGTERM");
