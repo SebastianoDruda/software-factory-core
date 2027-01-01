@@ -7,13 +7,13 @@ import { Refused } from "../refused.ts";
 import { localAddress } from "./adopt.ts";
 import type { PrototypeMode, VersionRun } from "./mode.ts";
 
-export function setVersionAddress(
+export async function setVersionAddress(
   mode: PrototypeMode,
   idea: string,
   version: string,
   address: string,
-): VersionRun {
-  const url = localAddress(address, mode.copyOf(idea, version).folder);
+): Promise<VersionRun> {
+  const url = await localAddress(address, mode.copyOf(idea, version).folder);
   const now = mode.runOf(idea, version);
   if (now.state === "running" && now.url && now.url !== url)
     throw new Refused(`It already runs at ${now.url}: use that address.`);

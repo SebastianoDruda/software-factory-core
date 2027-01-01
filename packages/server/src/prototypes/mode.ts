@@ -183,8 +183,9 @@ export class PrototypeMode {
 
   // Doodle found the version running somewhere its card does not know
   // (set-address.ts).
-  setAddress(idea: string, version: string, address: string): VersionRun {
-    return setVersionAddress(this, idea, version, address);
+  setAddress(idea: string, version: string, address: string) {
+    const set = () => setVersionAddress(this, idea, version, address);
+    return this.alone(idea, version, set);
   }
 
   // Start over: what runs stops, and the project's reset command starts it
@@ -247,18 +248,18 @@ export class PrototypeMode {
       });
       return this.runOf(idea, version);
     }
+    const key = keyOf(idea, version);
     const running = adopt ? await runningFrom(copy.folder) : null;
-    await this.mocks.start(keyOf(idea, version), copy.folder, running !== null);
-    // Closed while its copy was made: its command does not run.
+    await this.mocks.start(key, copy.folder, running !== null);
+    if (!running && closings === this.closings)
+      await endStrays(copy.folder, this.children.get(key)?.pid);
+    // Closed while it was made ready: its command does not run.
     if (closings !== this.closings) {
-      this.mocks.stop(keyOf(idea, version));
+      this.mocks.stop(key);
       this.set(idea, version, { state: "stopped", start: null });
     } else if (running)
       this.set(idea, version, { state: "running", url: running });
-    else {
-      endStrays(copy.folder, this.children.get(keyOf(idea, version))?.pid);
-      this.launch(idea, version, copy, command);
-    }
+    else this.launch(idea, version, copy, command);
     return this.runOf(idea, version);
   }
 

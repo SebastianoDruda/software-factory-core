@@ -26,15 +26,15 @@ export async function addressOf(
 // A prototype's card pointed at the address Doodle found it running at
 // (the mode takes only a local one served from the prototype's own copy);
 // where the page opens it.
-export function addressSet(
+export async function addressSet(
   mode: PrototypeMode,
   store: KobbleStore,
   exploration: string,
   key: string,
   address: string,
-): string {
+): Promise<string> {
   const made = prototypeOf(store.board(exploration), key);
   if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-  const run = mode.setAddress(exploration, key, address);
+  const run = await mode.setAddress(exploration, key, address);
   return shownAddress(run.url ?? address, made);
 }
