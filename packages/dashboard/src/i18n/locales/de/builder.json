@@ -63,7 +63,7 @@
   },
   "overtaken": {
     "match": "An die Entscheidung anpassen",
-    "matchMeans": "Sie kommt nach To do, und Bolt folgt der neueren Entscheidung.",
+    "matchMeans": "Sie kommt nach „Zu erledigen“, und Bolt folgt der neueren Entscheidung.",
     "written": "So bauen, wie sie dasteht",
     "writtenMeans": "Deine Karte gilt."
   }

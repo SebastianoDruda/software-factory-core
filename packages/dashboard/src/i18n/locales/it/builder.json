@@ -65,7 +65,7 @@
   },
   "overtaken": {
     "match": "Adeguala alla decisione",
-    "matchMeans": "Va in To do e Bolt segue la decisione più recente.",
+    "matchMeans": "Va in «Da fare» e Bolt segue la decisione più recente.",
     "written": "Costruiscila com'è scritta",
     "writtenMeans": "Vale la tua scheda."
   }

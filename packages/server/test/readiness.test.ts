@@ -15,6 +15,7 @@ import {
   readyCheck,
   readyOrHold,
 } from "../src/cards/readiness.ts";
+import { overtakenAsked } from "../src/cards/overtaken.ts";
 import type { ToKobble } from "../src/feedback/sender.ts";
 import {
   readAsk,
@@ -330,6 +331,8 @@ test("a card a newer decision overtook waits in the backlog with the answers, an
     ask.answers.map((one) => one.key),
     ["match", "written"],
   );
+  // What Sprocket says of it: a question, not "in To do".
+  assert.equal(await overtakenAsked(board.cards, 7), ask.question);
   // Sent again after the owner's answer: that decision is old news.
   await readyOrHold(board.cards, 7, "Take dollars.", check);
   assert.doesNotMatch(seen[1]?.prompt ?? "", /pays in euros only/);

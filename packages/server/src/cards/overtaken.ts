@@ -21,7 +21,7 @@ export const OVERTAKEN_RULE = [
   ].join(" "),
   [
     `When it is overtaken, your last line is ${OVERTAKEN} followed on the same line by JSON with the fields "question", "why" and "more".`,
-    "The question is one short question in plain everyday words that names the newer decision.",
+    "The question is one short question in plain everyday words that names the newer decision and asks whether the card should change to match it or be built as written; never whether to drop it.",
     "Why: one or two sentences with what the card asks, what was decided since, and the date.",
     "More: the rest, every such decision with its date and file.",
     "This goes before every other last line but Kobble's.",
@@ -97,6 +97,25 @@ export async function holdOvertaken(
     ...whereOf(overtaken.project),
     card: number,
   });
+}
+
+// The question of a card that waits in the backlog, held for a newer
+// decision; null for any other, also when the board cannot say.
+export async function overtakenAsked(
+  cards: Cards,
+  number: number,
+): Promise<string | null> {
+  return await Promise.resolve()
+    .then(async () => {
+      const card = await cards.show(number);
+      if (card.stage !== "backlog") return null;
+      const note = card.comments.findLast((one) => one.body.includes(MARK));
+      const ask =
+        note && /software-factory:ask\n(.*)\n-->/.exec(note.body)?.[1];
+      return ask ? (JSON.parse(ask) as { question: string }).question : null;
+    })
+    // The card then reads as sent: its question is still in Your turn.
+    .catch(() => null);
 }
 
 // From when on a newer decision counts: since the card's text was written
