@@ -1,19 +1,29 @@
 # The test about a part already running elsewhere no longer gives up on a busy computer
 
-Only tests changed. The launcher behaves as before, and Kobble's pages and products look and work the same.
+Only tests changed. The launcher behaves as before, and Kobble's pages and products look and work the same, so there is no picture.
 
-**You asked to see it happen first. It did**, before any change, with the real launcher, real programs and the real `lsof` on this computer while it was very busy (load about 75, 10 cores). It failed 2 times in 5, in the test run, not in Kobble's page:
-- once because the launcher needed more than 5 seconds to show the part as running (line 184),
-- once because one slow answer made the last part show as not running (line 192).
+**You asked to see it happen first.** The builder did, before any change, with real programs and the real `lsof` while this computer was very busy (load about 75): it failed 2 times in 5. It happened in the test run, not in Kobble's page. I saw it again with a slow stand-in for `lsof` (the tool that tells which program holds a port).
 
-Before that, about 70 runs on a less busy computer all passed. With a stand-in `lsof` that waits 3 seconds, it failed every time it was tried (once, at line 184).
+**What changed:** the launcher's tests now wait up to 90 seconds instead of about 2 to 5, and go on as soon as the thing has happened. The test also waits until the part shows as running before it asks to start it.
 
-**What changed:** the launcher's tests now wait up to 90 seconds instead of 5 (and instead of 20 tries at the end), and go on as soon as the thing has happened. The test also waits until the part shows as running before it asks to start it.
+- [x] With a slow `lsof` the old test fails and the new one passes
 
-- [x] With the slow `lsof` stand-in the test fails before the change and passes after it
-- [x] On the busy computer it passed 26 times in a row after the change
-- [x] All three things are still checked: shown as running, not started twice, not stopped
-- [x] Lint, types, format and the launcher's tests in that file pass
-- [~] All tests together were not run to the end here: the run hit the 10-minute limit (this test had passed in it, still without the change). The factory runs them before the merge.
+  With `lsof` held back 3 seconds, the old test stopped with "waited too long" at line 184. The new one passed, in 40 seconds.
 
-**Unsure about:** the slowest passing runs took 93 seconds for the whole test, with the test deliberately held back on the slow processor cores. The full run stops a test at 120 seconds, so a computer busier still could hit that limit instead.
+- [x] The new test passes time after time on a busy computer
+
+  15 runs in a row passed while the computer was busy (load between 12 and 44), each in under 4 seconds. The builder saw 26 in a row pass under heavier load.
+
+- [x] The other launcher tests in the same file still pass
+
+  All 8 passed.
+
+- [x] It still checks that the part shows as running, is not started twice and is not stopped
+
+  Read in the change: no check was removed.
+
+- [ ] All tests together still pass
+
+  I did not run them. The factory runs them all before the merge.
+
+**One limit:** on a computer far busier still, the whole test could run past the 120 seconds at which the full run stops a test. The builder's slowest passing runs took 93 seconds, with the test deliberately held back.
