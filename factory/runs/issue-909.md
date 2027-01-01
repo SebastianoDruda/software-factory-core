@@ -56,3 +56,5 @@ Tried in the demo project with the real AI, on the built page. I wrote made-up d
 
 - "When the card's text was written" is the day the card was made. For an exploration it is the day it began, and for new Signals cards the first signal's date.
 - A company has nothing to do.
+
+<!-- software-factory:try-it %7B%22open%22%3A%22%2Facme%2Ffactory%22%2C%22setUp%22%3A%22%22%7D -->
