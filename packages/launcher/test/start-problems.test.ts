@@ -286,3 +286,42 @@ test(
     });
   },
 );
+
+// The regular look waits for its answer. A start asked for meanwhile says
+// what the part does, not the look that began before it.
+test("a part started while the regular look was waiting stays running", async (t) => {
+  const port = await freePort();
+  const launcher = new Launcher({
+    root: mkdtempSync(join(tmpdir(), "start-problems-")),
+    parts: [
+      part({
+        id: "api",
+        run: ["node", FAKE, "serve", String(port)],
+        port: { fixed: port },
+      }),
+    ],
+    everyMs: 20,
+  });
+  t.after(async () => {
+    await launcher.stopAll();
+    launcher.close();
+  });
+  // The look's own knock is held; the ones after it go through.
+  let held: Socket | undefined;
+  knocks(t, port, (socket, knock) => {
+    if (held) {
+      knock();
+      return;
+    }
+    held = socket;
+    // It waits for as long as the test says, not for the knock's own limit.
+    socket.setTimeout = () => socket;
+  });
+  await until(() => held !== undefined, 30_000);
+  await launcher.start("api");
+  assert.equal(launcher.state()[0]?.light, "running");
+  // Now the look hears that nothing was there when it asked.
+  held?.destroy(Object.assign(new Error("refused"), { code: "ECONNREFUSED" }));
+  await new Promise((done) => setTimeout(done, 100));
+  assert.equal(launcher.state()[0]?.light, "running");
+});

@@ -22,7 +22,7 @@ export type RunApp = {
   // The factory opens every address in a fresh browser: what it saw.
   check: (card: string) => Promise<string>;
   // Where it runs, when Doodle found a server the card does not know.
-  found: (card: string, address: string) => string;
+  found: (card: string, address: string) => Promise<string>;
   data: (asked: DataAsked) => string;
 };
 
@@ -175,9 +175,7 @@ function act(tool: RunApp, args: Args): Promise<string> {
     case "check":
       return tool.check(card());
     case "found":
-      return Promise.resolve(
-        tool.found(card(), needed(args.address, "the address")),
-      );
+      return tool.found(card(), needed(args.address, "the address"));
     case "data":
       return Promise.resolve(tool.data(dataOf(args)));
   }
