@@ -73,6 +73,21 @@ export const CASES: Case[] = [
     work: built,
   },
   {
+    name: "slow-checks",
+    about:
+      "the same as ready to merge, but its tests take half a minute, so something can change meanwhile",
+    title: "Deliver an order in two days",
+    stage: "review",
+    work: (card) => ({
+      ...days(card, 2),
+      ...tested(card, 2),
+      [`${TILL}/card-${String(card)}-slow.test.mjs`]: `import { test } from "node:test";
+
+test("takes a while", () => new Promise((done) => setTimeout(done, 30_000)));
+`,
+    }),
+  },
+  {
     name: "old-review",
     about: "a card waiting in Review since before pages, with a pull request",
     title: "Deliver an order in two days",

@@ -113,9 +113,7 @@ export function FrozenBox({
           className="justify-self-start"
           disabled={!acts.can}
           title={t("explore.board.ideas.goBackHint")}
-          onClick={() => {
-            acts.onGoBack(commit);
-          }}
+          onClick={() => acts.onGoBack(commit)}
         >
           <Undo2 aria-hidden />
           {t("explore.board.ideas.goBack")}

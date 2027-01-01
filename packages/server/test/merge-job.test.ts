@@ -116,7 +116,9 @@ test("tests red after every fix: Review with one question, nothing merged", asyn
     /Not merged yet: the tests are still red after Bolt.s fix\./,
   );
   assert.equal(await mainTree(stage.folder), before);
-  assert.equal(stage.prompts.length, 3);
+  // Three fixes, then Mimic reads why it stopped.
+  assert.equal(stage.prompts.length, 4);
+  assert.match(stage.prompts[3] ?? "", /The log now:/);
 });
 
 test("main moving during the tests: it starts again from there, three times at most", async () => {
@@ -229,6 +231,35 @@ test("Merge pressed while a Resolve gets stuck: the one question stands", async 
   assert.ok(!mergeSteps(stage.runs).includes("merge"));
 });
 
+// The question names the button the card has to carry the job on.
+for (const { asked, merges, cannotMerge, button } of [
+  { asked: "Resolve", merges: false, cannotMerge: true, button: "Resolve" },
+  { asked: "Resolve", merges: false, cannotMerge: false, button: "Merge" },
+]) {
+  const where = cannotMerge ? "cannot merge" : "merges";
+  test(`a ${asked} that asks, where Kobble ${where}: it says ${button}`, async () => {
+    const stage = await inReview({
+      cannotMerge,
+      cannotSettle: askMark({
+        about: "",
+        where: "",
+        question: "Which greeting stays?",
+        answers: [{ key: "A", answer: "Hi", means: "" }],
+        suggested: "A",
+      }),
+    });
+    await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+    stage.work.merges.add(2, merges);
+    await settled(stage.work);
+
+    const said = lastOf(stage.kept.get(2));
+    assert.deepEqual(said.match(/press \*\*\w+\*\* again/g), [
+      `press **${button}** again`,
+    ]);
+    assert.equal(readAsk(said)?.question, "Which greeting stays?");
+  });
+}
+
 test("a clash the agent asks about: its question and answers are on the card", async () => {
   const stage = await inReview({
     cannotSettle: askMark({
@@ -244,11 +275,16 @@ test("a clash the agent asks about: its question and answers are on the card", a
     }),
   });
   await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+  const before = await mainTree(stage.folder);
+  const built = stage.prompts.length;
   stage.work.merges.add(2, true);
   await settled(stage.work);
 
   const card = stage.kept.get(2);
   const said = lastOf(card);
+  assert.equal(stage.prompts.length - built, 1, "asked, and not told again");
+  assert.equal(card?.stage, "review");
+  assert.equal(await mainTree(stage.folder), before);
   assert.equal(notesOf(card).at(-1), "blocked");
   assert.match(said, /Nothing was merged.*HELLO-2\.md/s);
   assert.match(said, /'Hi' \(main\) or 'Hello' \(this card\)/);

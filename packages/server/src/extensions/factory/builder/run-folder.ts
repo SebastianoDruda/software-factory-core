@@ -10,9 +10,6 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 export const checkFileName = (card: number) =>
   `issue-${String(card)}-feature-check.md`;
 
-// The card's one page (page-file.ts).
-export const pageName = (card: number) => `issue-${String(card)}.md`;
-
 // The changed files without the card's own page and its pictures: what was
 // built. The page alone is no work.
 export function builtFiles(files: string[], card: number): string[] {
@@ -24,10 +21,6 @@ export function builtFiles(files: string[], card: number): string[] {
 }
 
 export const builtFileName = (card: number) => `issue-${String(card)}-built.md`;
-
-// The two places a run's files may be, from the project's top folder, the
-// factory's first.
-export const RUN_FOLDERS = [`${FACTORY_FOLDER}/runs`, "runs"];
 
 // The run's folder in the copy, by its full path: the factory's own
 // (`factory/runs/`), or the project's `runs/` where the factory keeps none.

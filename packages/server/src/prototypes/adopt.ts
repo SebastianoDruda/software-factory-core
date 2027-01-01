@@ -19,14 +19,18 @@ const LOCAL = new Set(["127.0.0.1", "localhost", "[::1]"]);
 export async function runningFrom(folder: string): Promise<string | null> {
   const { url } = keptRun(folder);
   const port = Number(url ? URL.parse(url)?.port : 0);
-  if (!url || !port || !portsRunningIn(folder).includes(port)) return null;
+  if (!url || !port || !(await portsRunningIn(folder)).includes(port))
+    return null;
   return (await servesPage(url)) ? url : null;
 }
 
 // The address Doodle named, when it is a local one served by a program that
 // runs from the version's folder (as the launcher asks of a part's port);
 // else why not, as a refusal.
-export function localAddress(address: string, folder: string): string {
+export async function localAddress(
+  address: string,
+  folder: string,
+): Promise<string> {
   const url = URL.parse(address);
   if (!url || !["http:", "https:"].includes(url.protocol))
     throw new Refused(
@@ -41,7 +45,7 @@ export function localAddress(address: string, folder: string): string {
     throw new Refused(
       `Give the port the prototype runs on (${url.hostname}:5173).`,
     );
-  if (!runsHere(port, folder))
+  if (!(await runsHere(port, folder)))
     throw new Refused(
       `No program that runs from this prototype's copy (${folder}) serves port ${String(port)}: only an address served from its own folder is accepted.`,
     );

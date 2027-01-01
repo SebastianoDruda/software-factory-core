@@ -9,11 +9,8 @@
 
 import type { KobbleStore } from "@software-factory/core";
 
-import {
-  AUTO_FIX_LABEL,
-  type Cards,
-  RECURRING_LABEL,
-} from "../../cards/cards.ts";
+import type { Cards } from "../../cards/cards.ts";
+import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../cards/fix-labels.ts";
 import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
 import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
@@ -28,17 +25,16 @@ import { tryOutCardText } from "./try-out-card.ts";
 export type HandedOff = {
   did: "card" | "added" | "moved";
   to: string | null;
+  // It waits in the backlog: only Kobble can fix it (cards/readiness.ts).
+  held?: true;
 };
 
-// What Sieve would do, as the card gets it: beside the goal, not part of it.
-const wouldLine = ({ way, would }: SortGroup): string =>
-  would && way !== "open"
-    ? `**Sieve's suggestion** (one way, not part of the goal: Bolt plans the details, may choose a better way and then says so): ${would}`
-    : "";
-
-// A bug nobody has seen happen: Bolt looks for itself before fixing.
-const untriedLine = ({ type, tryOut }: SortGroup): string => {
+// A bug nobody has seen happen: Bolt looks for itself before fixing. One
+// that went by itself is not fixed on a guess.
+const untriedLine = ({ type, tryOut }: SortGroup, alone: boolean): string => {
   if (type !== "bug" || tryOut?.state === "seen") return "";
+  if (alone)
+    return "Nobody has seen this one happen yet. Make it happen in the running product before you fix it. If you can't, stop and say so: don't guess a fix.";
   return tryOut?.state === "not-seen"
     ? "Sieve tried this one out and did not see it happen. Look for it in the running product yourself before you fix it."
     : "Nobody has seen this one happen yet. Look for it in the running product yourself before you fix it.";
@@ -54,15 +50,17 @@ type On = {
   ready?: ReadyCheck;
 };
 
-const planned = (group: SortGroup, alone: boolean): string =>
-  group.plan?.state === "planned" ? planForCard(group.plan, alone) : "";
+// A ticket says only the problem: what it breaks goes with it, so Bolt can
+// work out what should happen.
+const agreedLine = ({ agreed }: SortGroup): string =>
+  agreed ? `What it breaks was agreed in: ${agreed}` : "";
 
 async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
   const { store, cards } = on;
-  const plan = planned(group, on.alone === true);
+  const plan = planForCard(group, on.alone === true);
   const more = [
-    plan ? "" : wouldLine(group),
-    untriedLine(group),
+    untriedLine(group, on.alone === true),
+    agreedLine(group),
     recurringLine(group),
     tryOutCardText(group, { store, project: on.project }),
     plan,
@@ -102,8 +100,28 @@ const titled = (
   ready: ReadyCheck | undefined,
 ): ReadyCheck | undefined => ready && ((text) => ready(`${title}\n\n${text}`));
 
-// Sends one, and marks the card of a bug that came back or went by itself.
+// The check, remembering whether it held anything. `pass` is what hands it on.
+export function watching(check: ReadyCheck | undefined) {
+  const seen = { held: false };
+  const ready: ReadyCheck | undefined =
+    check &&
+    (async (text) => {
+      const why = await check(text);
+      seen.held ||= why !== null;
+      return why;
+    });
+  return { pass: ready ? { ready } : {}, held: () => seen.held };
+}
+
+// Sends one, saying when it was held.
 async function handOffGroup(group: SortGroup, on: On): Promise<HandedOff> {
+  const watched = watching(on.ready);
+  const handed = await sendMarked(group, { ...on, ...watched.pass });
+  return watched.held() ? { ...handed, held: true } : handed;
+}
+
+// Sends one, and marks the card of a bug that came back or went by itself.
+async function sendMarked(group: SortGroup, on: On): Promise<HandedOff> {
   if (group.ticket?.number === null && group.card === null)
     throw new Refused(
       "It is not on the board yet. Try again once the board answers.",

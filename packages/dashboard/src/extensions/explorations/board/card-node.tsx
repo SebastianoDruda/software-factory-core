@@ -19,6 +19,8 @@ import { AppVersionBefore, CardApp } from "./card-app";
 import { UnfoldedContext } from "./card-unfolded";
 import { isAppCard } from "../running.ts";
 import { FRAMES } from "./screen-kind";
+import { DRAWING_NOW } from "./drawing-now.ts";
+import { DrawingNowNode } from "./drawing-now-node";
 import { Frame, useBoardDo } from "./frame";
 import { useFullScreen } from "./full-screen-state";
 import type { ThingNode } from "./nodes";
@@ -27,7 +29,16 @@ import { SketchWidthsContext } from "./sketch-widths";
 
 type Card = Extract<Thing, { kind: "card" }>;
 
-export function CardNode({ data }: NodeProps<ThingNode>) {
+export function CardNode(props: NodeProps<ThingNode>) {
+  const { thing } = props.data;
+  return thing.kind === "card" && thing.id === DRAWING_NOW ? (
+    <DrawingNowNode title={thing.title} />
+  ) : (
+    <FinishedCard {...props} />
+  );
+}
+
+function FinishedCard({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
   const { widthOf, say } = use(SketchWidthsContext);
@@ -60,6 +71,8 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
       data={data}
       width={widthFor(app, widthOf(thing.id))}
       title={thing.title}
+      // Doodle draws it anew.
+      glow={page.talk.drawing?.card === thing.id}
       badge={app ? "prototype" : undefined}
       action={
         <Actions card={thing} page={page} closed={closed} content={content} />

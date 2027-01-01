@@ -119,7 +119,7 @@ test("the board says a stopped merge until anything else is said, and a stuck ca
 });
 
 // The newest main's packages, as a build takes a card.
-async function onMain(output: string, thread: string[]) {
+async function onMain(output: string, thread: string[], title = "A card") {
   const copy = mkdtempSync(join(tmpdir(), "copy-"));
   writeFileSync(join(copy, "package-lock.json"), "{}");
   mkdirSync(join(copy, "factory"));
@@ -128,7 +128,7 @@ async function onMain(output: string, thread: string[]) {
     {
       card: {
         number: 4,
-        title: "A card",
+        title,
         thread: thread.map((body) => ({ body })),
       },
       available: {},
@@ -154,10 +154,11 @@ test("the network out: the card pauses, and after the last try stops without a q
   assert.equal("halt" in outcome ? outcome.halt?.why : null, "download");
 });
 
-test("packages that don't install for another reason: said in a sentence, no waiting", async () => {
+test("packages that don't install for another reason: on their repair card said in a sentence, no waiting", async () => {
   const { outcome, said } = await onMain(
     "npm error Missing: content-type@1.0.5 from lock file",
     [],
+    "Repair: the project can't be set up on a fresh copy",
   );
   assert.deepEqual(outcome, { kind: "pass" });
   assert.equal(said.length, 1);

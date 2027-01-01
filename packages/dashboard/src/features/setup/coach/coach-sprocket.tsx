@@ -15,12 +15,13 @@ import {
   SprocketHead,
 } from "@/components/layout/sprocket-dock";
 import { Messages } from "@/components/layout/sprocket-messages";
+import { Unsent } from "@/components/chat-pictures";
 import { useKoboldName } from "@/lib/brand";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 
 import { statusOf } from "../steps";
-import { Answer } from "./answer-box";
-import { useSay } from "./coach-chat";
+import { Answer, useAnswerDraft } from "./answer-box";
+import { tryAgain, useSay } from "./coach-chat";
 
 export function CoachSprocket({
   coach,
@@ -43,10 +44,14 @@ export function CoachSprocket({
     };
   }, []);
   const { say } = useSay([], () => undefined);
+  // The box's words and why they were refused stay here while it is closed.
+  const draft = useAnswerDraft();
+  const box = useSay([], () => undefined);
   const status = statusOf(coach);
   const doing = status ? t(`setup.status.${status}`) : null;
   return (
     <SprocketDock open={open}>
+      <Unsent words={draft.text} />
       {open ? (
         <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-rise">
           <SprocketHead
@@ -63,8 +68,13 @@ export function CoachSprocket({
             writing={coach.working ? (coach.writing ?? "") : null}
             status={doing ?? ""}
             onSay={say}
+            stopped={
+              coach.problem === null
+                ? undefined
+                : { problem: coach.problem, onTryAgain: tryAgain }
+            }
           />
-          <Box coach={coach} call={call} />
+          <Box coach={coach} call={call} draft={draft} saying={box} />
         </div>
       ) : (
         <SprocketBar
@@ -80,15 +90,24 @@ export function CoachSprocket({
 }
 
 // The box to answer Sprocket in, and why it could not answer, if so.
-function Box({ coach, call }: Readonly<{ coach: CoachView; call: VoiceCall }>) {
+function Box({
+  coach,
+  call,
+  draft,
+  saying: { say, problem },
+}: Readonly<{
+  coach: CoachView;
+  call: VoiceCall;
+  draft: ReturnType<typeof useAnswerDraft>;
+  saying: ReturnType<typeof useSay>;
+}>) {
   const t = useTranslation().t;
-  const { say, problem } = useSay([], () => undefined);
   return (
     <div className="grid flex-none gap-2 px-4 pb-4">
       {problem && (
         <ProblemBox title={t("setup.coach.couldNot")} text={problem} />
       )}
-      <Answer call={call} coach={coach} onSay={say} />
+      <Answer call={call} coach={coach} draft={draft} onSay={say} />
     </div>
   );
 }

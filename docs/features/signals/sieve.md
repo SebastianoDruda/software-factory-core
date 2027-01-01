@@ -10,9 +10,9 @@ Signals is a **backlog of tickets**. A ticket is a title and free text in
 markdown, with what people said below it, in a group. Sieve, the sorter
 kobold, turns what waits into tickets by itself, and Doodle plans the clear
 bugs and small wishes: [by itself](sieve-by-itself.md).
-A ticket says what should be true and why, never how to build it. Beside
-that, one that can go to Bolt says **what Sieve would do**
-([decision 1131](../../decisions/1131-sieve-says-what-it-would-do.md)).
+A ticket says what the problem is, close to what people reported: not what
+should be true instead, and never how to build it
+([decision 1495](../../decisions/1495-a-ticket-says-the-problem.md)).
 
 Sieve is an open agent: a goal and tools, no fixed steps
 ([why](../../built/agents-as-a-core-and-texts.md),
@@ -60,7 +60,7 @@ signals". The sidebar, Home and the project picker show the same one
 
 ## Giving a ticket to Bolt
 
-How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
+How a ticket leaves, and when a bug is ready: see
 [Sieve's ways out](sieve-ways-out.md).
 
 ## The page
@@ -68,7 +68,8 @@ How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
 - Head: the title, **Sieve** and **Add**; below it the source chips.
 - One moving row that says what is done now and by whom (Sieve sorting or
   trying a bug, Doodle planning, a plan going to Bolt), with **Stop**, or at
-  rest **Start now** and when it last sorted.
+  rest **Start now** and when it last sorted. While bugs only wait to be tried
+  out, it says how many, and nothing on it moves.
 - Two switches: **Sort and plan** and **Fix clear bugs**.
 - The ready row; **Planned, waiting for you**; **With Bolt**, what went by
   itself. Then the other tickets, in groups, each with a name, an icon in its
@@ -76,7 +77,7 @@ How a ticket leaves, what "What I'd do" says, and when a bug is ready: see
 - A ticket is one row: its kind, title, one line (why it is where it is), a
   slim button with a kobold's face and dismiss. A planned one has one grey
   button and no ×. Opened: the description and **What people said**, with
-  source and version, then Doodle's plan or **What I'd do** and the buttons.
+  source and version, then Doodle's plan or the buttons.
 - A ticket is dragged between groups and into another order; without a mouse,
   **Alt** with the arrow keys reorders.
 - The **Sieve** button's panel also has a picture of the four ways, what came
@@ -105,6 +106,10 @@ A ticket is an issue on the team's board: see
   back saying when it was dismissed.
 - A ticket given to Bolt stays where it was while the page is open, saying
   Bolt has it, with **Take back** until Bolt starts on the card.
+- When only Kobble can fix it, the row says that its card
+  [waits in Backlog](../factory/cards/ready-cards.md) instead, until the card
+  leaves Backlog. A bug like that which went by itself is not under **With
+  Bolt**; **Passed on and finished** says why it waits.
 
 A ticket is not edited on the page; one edited before keeps its words, and
 Sieve still does not rewrite it

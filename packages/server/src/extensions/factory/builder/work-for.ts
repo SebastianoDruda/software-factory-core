@@ -33,12 +33,14 @@ import { BoardWork } from "./board-work.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { CardControls, type Self } from "./card-controls.ts";
 import { CardCopies } from "./card-copies.ts";
+import { settingsForCopy } from "./copy-addresses.ts";
 import { closeRunsCutOff } from "./close-cut.ts";
 import { builderIdIn } from "./claim.ts";
 import { Jobs } from "./jobs.ts";
 import { type JobsOptions, keptBeside, reportersOf } from "./jobs-options.ts";
 import { sweepingAfterMerges } from "./sweep.ts";
 import { roomFor, tidyingFor } from "./tidy-copies.ts";
+import { openCopies } from "./open-lines-copy.ts";
 
 export type WorkSettings = {
   // The factory's folder and the project around it.
@@ -64,6 +66,7 @@ export function copyMaker(
   project: string,
   copies: string,
   pullRequests: { baseBranch: () => Promise<string> },
+  available: Available,
 ) {
   return async (name: string) =>
     new Workspace(
@@ -74,6 +77,9 @@ export function copyMaker(
         // freed from them; anywhere else it is a person's.
         ownCopies: [homeOf(project)],
         baseBranch: await pullRequests.baseBranch(),
+        onSettings: (folder) => {
+          settingsForCopy(folder, available);
+        },
       },
       name,
     );
@@ -116,11 +122,13 @@ export function workFor(
     room: () => room(),
     full: () => freeOn(copies)() < ENOUGH_ROOM_BYTES,
     cards: found.cards,
+    boards: settings.boards,
     codeHost,
     claude,
     available,
     copies: cardCopies,
     ...readEachJob(root, available),
+    openCopies: openCopies({ project, copies, available }),
     ...keptBeside(copies),
     ...reportersOf(settings),
     ...(browser ? { browser } : {}),
@@ -153,7 +161,7 @@ export function workFor(
 // The cards' copies and claims, in the factory's name: two factories on one
 // board never build one card.
 const cardCopiesFor = (
-  { root, project }: WorkSettings,
+  { root, project, available }: WorkSettings,
   copies: string,
   codeHost: CodeHost,
   closed: (number: number) => Promise<boolean>,
@@ -162,7 +170,7 @@ const cardCopiesFor = (
     project,
     copies,
     by: () => ({ builder: builderIdIn(copies), computer: computerName(root) }),
-    copyOf: copyMaker(project, copies, codeHost),
+    copyOf: copyMaker(project, copies, codeHost, available),
     closed,
   });
 

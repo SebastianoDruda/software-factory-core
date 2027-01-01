@@ -5,7 +5,7 @@
 // the card waits in Review.
 
 import { branchOf } from "../../../cards/cards.ts";
-import type { Proven, Verdict } from "../../../page-view.ts";
+import type { Proven, Told, Verdict } from "../../../page-view.ts";
 import { changedFiles } from "./checks.ts";
 import {
   type HandOverCalls,
@@ -17,7 +17,7 @@ import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { pageOf } from "./page-file.ts";
 import { forGitHub, provenOf, readPage, someProven } from "./page.ts";
 import { askedToMerge } from "./pull-requests.ts";
-import { pageMark } from "./review-note.ts";
+import { pageMark, withRunResults } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
 export type ProvenTools = HandOverTools & {
@@ -25,6 +25,7 @@ export type ProvenTools = HandOverTools & {
   word?: () => Verdict | undefined;
   // Its sentence for the person, with "needs you".
   sentence?: () => string | undefined;
+  told?: () => Told | undefined;
   // What Try it found when it looked again in this job or one cut off.
   triedAgain?: () => { changes?: string } | undefined;
   // Whether the team chose Auto-merge, read when the question is asked.
@@ -67,7 +68,8 @@ async function whyOpen(
     return again && word !== "works" ? LOOKED_AGAIN_ASKS : null;
   if (word !== "works" || !tools.mergeOnGreen?.()) return "";
   const copy = (await tools.at.build()).path;
-  return someProven(pageOf(copy, tools.card.number))
+  const page = pageOf(copy, tools.card.number);
+  return someProven(withRunResults(page, tools.card.thread).page)
     ? null
     : "Nothing on its page is ticked";
 }
@@ -83,8 +85,9 @@ export async function toReview(
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
   const text = await linkedPage(copy, card.number, codeHost);
-  const page = readPage(text);
-  const word = tools.word?.() ?? null;
+  const found = withRunResults(readPage(text), card.thread);
+  const { page } = found;
+  const word = found.word ?? tools.word?.() ?? null;
   const made = await call(() => codeHost.find(branchOf(card.number)));
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);
@@ -95,12 +98,22 @@ export async function toReview(
   const note = [
     `${says}: ${made?.url ?? "The pull request"} is ready for your review. ${summaryLine(word, proven)}${waits(word, sentence, why, tools.mergeOnGreen?.() === true)}${advice}`,
     forGitHub(text),
-    pageMark({ page, word, ...(sentence ? { say: sentence } : {}) }),
+    pageMark({
+      page,
+      word,
+      ...(word === "needs you" ? forPerson(tools) : {}),
+    }),
   ];
   await call(() =>
     tools.say(note.filter(Boolean).join("\n\n"), "review-ready"),
   );
   await call(() => cards.move(card.number, "review"));
+}
+
+// What the person reads on a card that needs them.
+function forPerson(tools: ProvenTools) {
+  const say = tools.sentence?.();
+  return { ...(say ? { say } : {}), ...tools.told?.() };
 }
 
 // A card never says "every check passes" before they did: all tests run in the

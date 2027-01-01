@@ -1,8 +1,9 @@
 // Planning: the box where an idea starts (idea-box.tsx), the ideas being
 // explored (a small card each, with one picture and its title), and one quiet
-// line for what was handed off or dropped, which opens.
+// line for what was handed off or dropped, which opens. A page that never had
+// anything shows the empty page instead (nothing-yet.tsx).
 
-import { ChevronDown, ChevronUp, Radar } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -12,12 +13,12 @@ import { useExplorations } from "@/api/use-explorations";
 import { PageHead } from "@/components/layout/page-head";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { CARD, Chevron, ROW } from "@/components/page-bits";
-import { Button } from "@/components/ui/button";
 import { titleShown } from "@/lib/exploration-title";
 import { cn } from "@/lib/utils";
 
 import { IdeaBox } from "./idea-box";
 import { IdeaCard } from "./idea-card";
+import { NothingYet } from "./nothing-yet";
 import { explorationPath } from "./paths";
 
 export function ExplorationsPage() {
@@ -30,17 +31,22 @@ export function ExplorationsPage() {
       {problem && (
         <ProblemBox title={t("explore.cannotReadAll")} text={problem} />
       )}
-      {data && <Lists view={data} />}
+      {data && <Lists view={data} read={!problem} />}
     </>
   );
 }
 
-function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
+// With nothing open, the empty page only when nothing was ever explored (and
+// the list could be read); otherwise the quiet line of what is done says it.
+function Lists({
+  view,
+  read,
+}: Readonly<{ view: ExplorationsView; read: boolean }>) {
   const t = useTranslation().t;
   return (
     <>
       {view.exploring.length === 0 ? (
-        <NothingYet />
+        read && view.done.length === 0 && <NothingYet />
       ) : (
         <>
           <h2 className="mt-3 flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
@@ -58,25 +64,6 @@ function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
       )}
       {view.done.length > 0 && <Done rows={view.done} />}
     </>
-  );
-}
-
-// While nothing is explored: what an exploration is.
-function NothingYet() {
-  const t = useTranslation().t;
-  return (
-    <div className="mt-3 flex flex-col items-start gap-3">
-      <div className="text-base font-semibold">{t("explore.nothingYet")}</div>
-      <p className="max-w-[520px] text-[14.5px] text-foreground-2">
-        {t("explore.whatItIs")}
-      </p>
-      <Button asChild variant="ring">
-        <Link to="/signals">
-          <Radar aria-hidden />
-          {t("explore.exploreSignal")}
-        </Link>
-      </Button>
-    </div>
   );
 }
 

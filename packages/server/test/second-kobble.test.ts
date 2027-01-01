@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -64,4 +65,18 @@ test("what a crashed Kobble left behind holds nobody back", async () => {
   // A process with that number is there, but nothing answers on the port.
   left(process.pid, 1);
   assert.equal(await otherKobble(factory), null);
+});
+
+// A busy computer answers late, or not at all for a moment: the Kobble's
+// process is still there, so it still counts as running.
+test("a Kobble whose port gives no answer in time still holds the project", async (t) => {
+  const factory = join(project(), "factory");
+  writeFileSync(
+    join(factory, RUNNING_FILE),
+    JSON.stringify({ pid: process.pid, port: 4300 }),
+  );
+  t.mock.method(Socket.prototype, "connect", function (this: Socket) {
+    return this;
+  });
+  assert.equal(await otherKobble(factory), "http://localhost:4300");
 });

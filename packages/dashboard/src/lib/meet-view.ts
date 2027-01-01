@@ -49,16 +49,41 @@ export function testerNow(
     : m("meet.now.testers", { count: personas.length });
 }
 
-// Sieve at work only while a sort really runs (a kobold shown at work with
-// nothing running looks stuck): count is the signals it sorts, none when it
-// rests; otherwise the new signals that wait for a person to decide on its
-// suggestions.
-export function sorterNow(count: number, m: Words = ENGLISH): string | null {
-  return count > 0 ? m("meet.now.sorter", { count }) : null;
+// Sieve at work only while a sort or a try-out really runs (a kobold shown at
+// work with nothing running looks stuck; a bug that waits its turn does not
+// count). sorting says a sort goes on, from its first moment to its last; count
+// is the signals still unsorted, none while a note is read or once all are
+// placed. Sorting is said first, as on Signals. job stands in for "Sorting
+// signals".
+export function sorterNow(
+  sorting: boolean,
+  count: number,
+  trying: boolean,
+  m: Words = ENGLISH,
+): { now: string | null; job?: string } {
+  if (sorting)
+    return {
+      now: count > 0 ? m("meet.now.sorter", { count }) : m("meet.calm.sorter"),
+    };
+  if (!trying) return { now: null };
+  const job = m("meet.calm.sorterTrying");
+  return { now: job, job };
 }
 
 export function sorterLast(count: number, m: Words = ENGLISH): string | null {
   return count > 0 ? m("meet.last.sorter", { count }) : null;
+}
+
+// Doodle at work while it plans a ticket on Signals: planning names the
+// ticket, none when it plans nothing. The sidebar hears of this only from
+// Signals; an exploration Doodle is busy with the frame knows itself.
+export function plannerNow(
+  planning: string | null,
+  m: Words = ENGLISH,
+): { now: string | null; job?: string } {
+  if (!planning) return { now: null };
+  const job = m("meet.calm.explorerPlanning");
+  return { now: job, job };
 }
 
 // --- What each kobold did last, where the page knows it.
@@ -91,18 +116,19 @@ export function exploredLast(
 // What each working kobold does, in a few plain words that name the job and
 // never its steps: they change only when a kobold starts or stops a job (or
 // Bolt takes another card), whatever the live lines say meanwhile. A resting
-// kobold has none.
+// kobold has none. own holds the words a kobold reports for the job itself.
 export function calmJobs(
   now: Now,
   building: number | null,
   m: Words = ENGLISH,
   // What Mimic is at: the card it tries, and whether a test runs too.
   mimic: Mimic = { card: null, testing: true },
+  own: Now = {},
 ): Now {
   const jobs: Now = {};
   for (const member of TEAM)
     if (now[member.id] !== undefined)
-      jobs[member.id] = jobOf(member.id, building, mimic, m);
+      jobs[member.id] = own[member.id] ?? jobOf(member.id, building, mimic, m);
   return jobs;
 }
 

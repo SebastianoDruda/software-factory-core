@@ -34,6 +34,7 @@ export {
   Pencil,
   Plug,
   Plus,
+  Radar,
   Send,
   Trash2,
   X,

@@ -8,6 +8,11 @@ export type ClaudeResult = {
   // since (the last of them), where `text` is the whole turn's.
   latest?: string;
   error?: string;
+  // The program that ran, on a turn that failed and was not Claude Code's.
+  by?: "codex";
+  // Stopped before the program began to work on the question: it does not
+  // have it, so it has to be said again.
+  unbegun?: true;
   // Claude's conversation id, to continue the same conversation later.
   session?: string;
   // What its permissions refused during the turn: the tool and the path (or
@@ -29,7 +34,8 @@ export type ClaudeEvent = {
   }[];
   event?: {
     type?: string;
-    delta?: { type?: string; text?: string };
+    delta?: { type?: string; text?: string; partial_json?: string };
+    content_block?: { type?: string; name?: string };
   } | null;
 };
 
@@ -50,6 +56,28 @@ export function replySoFar(event: ClaudeEvent, writing: string): string {
   if (part?.type === "message_start") reply = "";
   if (part?.delta?.type === "text_delta") reply += part.delta.text ?? "";
   return reply;
+}
+
+// A tool call while its arguments are written: the tool's full name, and what
+// is written of its arguments so far (JSON that has not ended).
+export type ToolWritten = { name: string; input: string };
+
+// The tool call being written after this event, given the one before it; none
+// from the reply's next message on.
+export function toolSoFar(
+  event: ClaudeEvent,
+  written: ToolWritten | null,
+): ToolWritten | null {
+  const part = event.event;
+  if (part?.type === "message_start") return null;
+  if (part?.content_block?.type === "tool_use")
+    return { name: part.content_block.name ?? "", input: "" };
+  if (written && part?.delta?.type === "input_json_delta")
+    return {
+      ...written,
+      input: written.input + (part.delta.partial_json ?? ""),
+    };
+  return written;
 }
 
 // Whether this event is part of its thinking before (or between) its words.

@@ -30,10 +30,11 @@ export const LOOK: Record<Tint, string> = {
 };
 
 export const ICONS: Record<ChipKind, LucideIcon> = {
+  turn: CircleAlert,
   building: Hammer,
   asks: MessageCircle,
   paused: Pause,
-  held: Hourglass,
+  held: Pause,
   stuck: CircleAlert,
   "no-sign": Hourglass,
   clash: GitPullRequestArrow,

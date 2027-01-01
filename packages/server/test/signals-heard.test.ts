@@ -20,6 +20,7 @@ const view = (signals: object[], interviews: object[] = []) =>
       tests: [],
       column: () => null,
       started: () => false,
+      stillHeld: () => false,
       sorting: {
         sorting: false,
         at: null,

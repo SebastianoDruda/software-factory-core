@@ -6,11 +6,15 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-// SOFTWARE_FACTORY_HOME moves it, as the tests do.
+// SOFTWARE_FACTORY_HOME moves it, as the tests do. A card's copy (FACTORY_COPY)
+// has one beside it even without that setting: what is tried there never
+// changes the team's own Kobble.
 export function kobbleHome(
   env: Record<string, string | undefined> = process.env,
 ): string {
-  return env.SOFTWARE_FACTORY_HOME || join(homedir(), ".software-factory");
+  if (env.SOFTWARE_FACTORY_HOME) return env.SOFTWARE_FACTORY_HOME;
+  if (env.FACTORY_COPY) return `${env.FACTORY_COPY}-home`;
+  return join(homedir(), ".software-factory");
 }
 
 // The folder holding the general settings, laid out like a factory folder

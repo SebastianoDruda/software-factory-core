@@ -16,8 +16,9 @@ import {
 } from "@software-factory/core";
 
 import { readFailures } from "../../../checks/test-marks.ts";
+import type { Kept } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult } from "./checks.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 
 // A check kept apart from its copy: folders and files from the copy's top, so
 // it can run in another copy, also after a restart.
@@ -42,7 +43,13 @@ export type Failed = {
   what: string[];
 };
 
-export type Red = { report: string } & Failed;
+// `timedOut`: only tests that ran out of time made it red. `kept`: the full
+// output the report names, written into the copy Bolt mends it in.
+export type Red = {
+  report: string;
+  timedOut?: boolean;
+  kept?: Kept[];
+} & Failed;
 
 export type FailedOptions = {
   copy: string;
@@ -71,24 +78,29 @@ export async function whatFailed(
   return all;
 }
 
-// The parts as checks of this copy.
+// The parts as checks of this copy. A test file the copy does not have (another
+// card's, or one deleted) is left out, and so is a part with none left: a
+// runner told to run a missing file fails, which is no failure of this copy.
 export function checksOfParts(
   copy: string,
   available: Available,
   parts: Part[],
 ): Check[] {
   const products = productsIn({ copy, available });
-  return parts.map(({ name, folder, command, files, of }) => {
+  return parts.flatMap(({ name, folder, command, files, of }) => {
+    const here = files?.filter((file) => existsSync(join(copy, file)));
+    if (here?.length === 0) return [];
     const product = products.find((one) => one.name === of);
-    const quoted = files?.map((file) => `"${join(copy, file)}"`).join(" ");
+    const quoted = here?.map((file) => `"${join(copy, file)}"`).join(" ");
     const testFile = product?.commands.testFile;
-    return {
+    const check = {
       name,
       folder: join(copy, folder),
       command: quoted ? command.replace("{file}", quoted) : command,
-      ...(product ? { env: envOfCopy(copy, [checkEnvOf(product)]) } : {}),
+      ...(product ? { env: checkEnvIn(copy, available, [product]) } : {}),
       ...(files && testFile ? { testFile } : {}),
     };
+    return [check];
   });
 }
 

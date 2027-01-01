@@ -28,7 +28,7 @@ test("a server left running from a version's copy is ended before a new start", 
     });
   });
   await later(800);
-  endStrays(folder, undefined);
+  await endStrays(folder, undefined);
   await Promise.race([gone, later(4000)]);
   assert.notEqual(stray.exitCode === null && stray.signalCode === null, true);
   assert.ok(existsSync(`${folder}.start.log`));
@@ -49,7 +49,7 @@ test("the server of the version itself is left alone", async () => {
     { cwd: folder, stdio: "ignore" },
   );
   await later(800);
-  endStrays(folder, own.pid);
+  await endStrays(folder, own.pid);
   await later(300);
   assert.equal(own.exitCode, null);
   assert.equal(own.signalCode, null);

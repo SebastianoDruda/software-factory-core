@@ -32,6 +32,8 @@ export type SupportTools = {
   join: (exploration: string) => void;
   // Presses a route of the server's, as the page's button does.
   press: Press;
+  // A hand-off changed something (what, with its input).
+  did: (what: string) => void;
   // Something worth a card under its answer was done (support-shown.ts).
   shown: (shown: Shown) => void;
   // Begins work handed to Bolt, followed by a card (support-hand-offs.ts).

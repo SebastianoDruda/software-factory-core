@@ -74,6 +74,25 @@ test("the reason is in plain words in each language, with the way out apart", ()
   }
 });
 
+test("a Codex that ended in the middle of an answer, in each language", () => {
+  const server = (how: string) =>
+    `Sprocket stopped: Codex stopped in the middle of its answer (${how}). Try again.`;
+  const said = (locale: (typeof LOCALES)[number], how: string) =>
+    stopWords(server(how), messagesIn(locale), "Sprocket").reason;
+  assert.deepEqual(
+    ["en", "de", "it"].map((locale) => said(locale as "en", "exit code 1")),
+    [
+      "Sprocket stopped: Codex stopped in the middle of its answer (exit code 1)",
+      "Sprocket hat angehalten: Codex hat mitten in der Antwort aufgehört (Exit-Code 1)",
+      "Sprocket si è fermato: Codex si è fermato a metà della risposta (codice di uscita 1)",
+    ],
+  );
+  for (const locale of LOCALES)
+    assert.match(said(locale, "signal SIGKILL"), / SIGKILL\)$/);
+  assert.match(said("de", "signal SIGKILL"), /beendet durch/);
+  assert.match(said("it", "signal SIGKILL"), /terminato da/);
+});
+
 test("the old reading card's words are gone; the quiet line names Doodle in every language", () => {
   for (const locale of LOCALES) {
     const explore = resources[locale].translation.explore as Record<

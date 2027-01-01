@@ -57,7 +57,7 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 // is stopped by the session's mark (session-mark.ts, issue #1232).
 export const startClaude: Start = (executable, args, cwd, env = {}) => {
   const group = process.platform !== "win32";
-  const session = agentSession(agentEnv({ ...process.env, ...env }));
+  const session = agentSession(agentEnv({ ...process.env, ...env }), cwd);
   const child = spawn(claudeCommand(executable), args, {
     cwd,
     windowsHide: true,

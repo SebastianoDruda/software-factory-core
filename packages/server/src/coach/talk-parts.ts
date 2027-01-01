@@ -2,13 +2,41 @@
 // what the coach's tools are called for the owner, why a turn failed, the
 // map after the owner's own change, and where messages go.
 
-import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
+import {
+  type Claude,
+  type ClaudeResult,
+  CODEX_DOES_NOT_RUN,
+  CODEX_STOPPED,
+  CODEX_UNKNOWN_SETTING,
+  type Refusal,
+  type RunOptions,
+} from "@software-factory/core";
 
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
 import { Refused } from "../refused.ts";
 import { type KeptSteps, SHOWN, toolOf } from "./kept-steps.ts";
 import { move, removeCard, writeCard } from "./map.ts";
 import { COACH_HEADER } from "./setup-tools.ts";
+
+// What a talk is made with.
+export type TalkOptions = {
+  claude: Claude;
+  cwd: string;
+  onChange: () => void;
+  // Who stops in the words of a failed turn ("The coach" by default).
+  who?: string;
+  // What the turn's permissions refused, when it did (a bug of the
+  // factory's, never the team's to settle).
+  onRefused?: (refused: Refusal[]) => void;
+  // A conversation to go on with, kept from before; `started` when it is
+  // known whether Claude Code has it (otherwise: once the coach answered).
+  kept?: {
+    conversation: string;
+    messages: CoachMessage[];
+    map: Draft;
+    started?: boolean;
+  };
+};
 
 // The coach's own tools, in plain words for the owner.
 const TOOL_LINES: Record<string, string> = {
@@ -30,15 +58,57 @@ export function plain(line: string): string | null {
 }
 
 // Why Claude Code could not answer, in words the owner can act on.
-export function problemOf(error: string, who = "The coach"): string {
+export function problemOf(
+  error: string,
+  who = "The coach",
+  // The program that ran, when it was not Claude Code.
+  by?: "codex",
+): string {
+  // Already sorted out (codex-check.ts): what Codex printed, quoted in it, may
+  // hold any of the words looked for below.
+  if (
+    error.includes(CODEX_DOES_NOT_RUN) ||
+    error.includes(CODEX_STOPPED) ||
+    error.includes(CODEX_UNKNOWN_SETTING)
+  )
+    return stopped(error, who);
   // Only starting the program itself: another missing file is shown as it is.
   if (/\bspawn .+ ENOENT\b/.test(error))
-    return "Claude Code is not on this computer. Install it from claude.com/code and sign in, then try again.";
+    return by === "codex"
+      ? "Codex is not on this computer. Install it and sign in, then try again."
+      : "Claude Code is not on this computer. Install it from claude.com/code and sign in, then try again.";
   if (/log ?in|auth|credential/i.test(error))
-    return "Claude Code is not signed in. Run claude once in a terminal to sign in, then try again.";
+    return by === "codex"
+      ? "Codex is not signed in. Run codex login in a terminal to sign in, then try again."
+      : "Claude Code is not signed in. Run claude once in a terminal to sign in, then try again.";
+  return stopped(error, who);
+}
+
+function stopped(error: string, who: string): string {
   // The reason may end its own sentence already.
   const why = error.trim().replace(/\.$/, "") || "no reason given";
   return `${who} stopped: ${why}. Try again.`;
+}
+
+// The owner's words as a message; with pictures, the words may be left out.
+export function ownerMessage(text: string, pictures: string[]): CoachMessage {
+  const said = text.trim();
+  if (!said && pictures.length === 0) throw new Refused("Say something first.");
+  const message: CoachMessage = { from: "owner", text: said };
+  if (pictures.length > 0) message.pictures = pictures;
+  return message;
+}
+
+// The newest message `which` picks, changed in place; false when none is.
+export function rewriteLast(
+  list: CoachMessage[],
+  which: (message: CoachMessage) => boolean,
+  change: (message: CoachMessage) => CoachMessage,
+): boolean {
+  const at = list.findLastIndex(which);
+  if (at < 0) return false;
+  list[at] = change(list[at] as CoachMessage);
+  return true;
 }
 
 // A message no longer waiting to be taken in.

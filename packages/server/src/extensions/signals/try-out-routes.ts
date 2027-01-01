@@ -22,14 +22,16 @@ const PICTURE_TYPES: Record<string, string> = {
 export function tryOutRoutes(
   host: Host,
   tries: TryOuts,
-  auto: Pick<Auto, "tryOutStopped">,
+  auto: Pick<Auto, "tries" | "tryOutStopped">,
 ): Record<string, Route> {
   const changing = changingOf(host);
   const group = (body: unknown) => field(body, "group");
   return {
-    "POST /api/kobble/signals/group/tryout": changing((body) => ({
-      tryOut: tries.start(group(body)),
-    })),
+    "POST /api/kobble/signals/group/tryout": changing((body) => {
+      const tryOut = tries.start(group(body));
+      auto.tries.forget(group(body));
+      return { tryOut };
+    }),
     "POST /api/kobble/signals/group/tryout/stop": changing((body) => {
       tries.stop(group(body));
       auto.tryOutStopped(group(body));

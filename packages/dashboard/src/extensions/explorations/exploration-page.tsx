@@ -6,7 +6,7 @@
 // stays with its hand-off card.
 
 import { useNavigate } from "react-router";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { handOffProblem } from "@/i18n/server-texts";
@@ -15,6 +15,7 @@ import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
+import { cn } from "@/lib/utils";
 
 import { Board } from "./board/canvas";
 import { BoardProblem } from "./board/board-problem";
@@ -29,20 +30,31 @@ import { PlanView } from "./plan-view";
 import { PlanShown } from "./show-plan";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { useOnOwnTurn } from "./newest-own-turn";
+import { useInPopup } from "./in-popup";
 import { TalkPanel } from "./side-panel";
+import type { TalkDraft } from "./talk-panel";
 import { AgentPanels } from "./agent-panels";
 import { TopBarPress } from "./top-bar-press";
 import { TopBar } from "./top-bar";
 
-export function ExplorationPage({ id }: Readonly<{ id: string }>) {
+export function ExplorationPage({
+  id,
+  draft,
+}: Readonly<{
+  id: string;
+  // What is typed in the talk, when it is kept outside (planning-popup.tsx).
+  draft?: TalkDraft;
+}>) {
   const t = useTranslation().t;
+  const popup = useInPopup();
   const { data, problem, missing } = useRead(
     `/api/kobble/exploration?id=${encodeURIComponent(id)}`,
     explorationPageSchema,
   );
   const [said, say] = useState<string | null>(null);
   const { press, pending } = usePress(id, say);
-  useFirstLook(id, data, say);
+  // In the planning window, opening it there started it.
+  useFirstLook(id, popup ? null : data, say);
   const [plan, setPlan] = useState(false);
   // Full screen takes the bar away and covers the board.
   const full = useFullScreenState();
@@ -63,7 +75,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
     ) : null;
   return (
     <AgentPanels>
-      <div className="flex h-dvh flex-col">
+      <div className={cn("flex flex-col", popup ? "h-full" : "h-dvh")}>
         {full.key === null && (
           <>
             <TopBar
@@ -88,6 +100,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
                   said={said}
                   say={say}
                   talk={full.talk}
+                  draft={draft}
                   onClosePlan={() => {
                     setPlan(false);
                   }}
@@ -108,6 +121,7 @@ function Workspace({
   said,
   say,
   talk,
+  draft,
   onClosePlan,
 }: Readonly<{
   page: Page;
@@ -116,9 +130,9 @@ function Workspace({
   say: (text: string | null) => void;
   // Hidden while full screen has the whole width; what is typed stays.
   talk: boolean;
+  draft: TalkDraft | undefined;
   onClosePlan: () => void;
 }>) {
-  const t = useTranslation().t;
   // What a person attached to what they type next.
   const [attached, setAttached] = useState<string[]>([]);
   useOnOwnTurn(page.talk.messages, setAttached);
@@ -143,14 +157,7 @@ function Workspace({
               />
             </div>
           )}
-          {said && (
-            <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
-              <ProblemBox
-                title={t("explore.didNotWork")}
-                text={handOffProblem(said, t)}
-              />
-            </div>
-          )}
+          {said && <DidNotWork said={said} />}
           <Board
             page={page}
             attached={attached}
@@ -168,6 +175,7 @@ function Workspace({
         <BoardProblem value={say}>
           <TalkPanel
             page={page}
+            kept={draft}
             attached={attached}
             about={about}
             onDropAbout={() => {
@@ -183,6 +191,18 @@ function Workspace({
           />
         </BoardProblem>
       </div>
+    </div>
+  );
+}
+
+function DidNotWork({ said }: Readonly<{ said: string }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
+      <ProblemBox
+        title={t("explore.didNotWork")}
+        text={handOffProblem(said, t)}
+      />
     </div>
   );
 }
@@ -218,7 +238,7 @@ function useFirstLook(
 // explorations. Hand off is a turn for Doodle (its check, then what they'll
 // get): the page closes when the exploration is handed off (useClosed).
 function usePress(id: string, say: (text: string | null) => void) {
-  const navigate = useNavigate();
+  const leave = useLeave();
   const [pending, setPending] = useState<string | null>(null);
   const press = (path: string, body: object) => {
     say(null);
@@ -228,7 +248,7 @@ function usePress(id: string, say: (text: string | null) => void) {
       ...body,
     })
       .then(() => {
-        if (path === "drop") void navigate("/planning");
+        if (path === "drop") leave();
       })
       .catch((error: unknown) => {
         say(messageOf(error));
@@ -246,12 +266,22 @@ function usePress(id: string, say: (text: string | null) => void) {
 function useClosed(exploration: Page["exploration"] | undefined): void {
   const status = exploration?.status;
   const was = useRef(status);
-  const navigate = useNavigate();
+  const leave = useLeave();
   useEffect(() => {
     // Waiting or kept for later too: Build now hands off from there.
     const open = (one: string | undefined) =>
       one === "exploring" || one === "waiting" || one === "later";
-    if (open(was.current) && status === "dropped") void navigate("/planning");
+    if (open(was.current) && status === "dropped") leave();
     was.current = status;
-  }, [status, navigate]);
+  }, [status, leave]);
+}
+
+// Dropped: out of the planning window, or back to the explorations.
+function useLeave(): () => void {
+  const navigate = useNavigate();
+  const gone = useInPopup()?.onGone;
+  return useCallback(() => {
+    if (gone) gone();
+    else void navigate("/planning");
+  }, [gone, navigate]);
 }

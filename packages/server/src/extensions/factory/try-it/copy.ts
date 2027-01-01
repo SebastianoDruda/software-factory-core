@@ -7,11 +7,7 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-import {
-  type Available,
-  run,
-  settingsFromExamples,
-} from "@software-factory/core";
+import { type Available, run } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
 import { branchOf } from "../../../cards/cards.ts";
@@ -21,6 +17,7 @@ import { bringPackages } from "../../../prototypes/packages.ts";
 import { tidyUnusedCopies } from "../../../prototypes/upkeep.ts";
 import { Refused } from "../../../refused.ts";
 import type { HaltView } from "../../../halt-view.ts";
+import { settingsForCopy } from "../builder/copy-addresses.ts";
 import { downloadFailed } from "../builder/halt.ts";
 import {
   DOWNLOAD_WAITS_MS,
@@ -41,7 +38,10 @@ export const tryFolder = (project: string, number: number) =>
 
 // The card's version: what its pull request has on the code host (this
 // computer's branch when the host has none).
-async function versionOf(project: string, number: number): Promise<string> {
+export async function versionOf(
+  project: string,
+  number: number,
+): Promise<string> {
   const branch = branchOf(number);
   // Git never asks for a password here: a host it cannot reach is no host.
   await run(GIT, ["-C", project, "fetch", "origin", branch], {
@@ -110,7 +110,7 @@ export async function makeTryCopy(
     );
   tools.step("packages");
   await bringPackages(project, folder);
-  settingsFromExamples(folder);
+  settingsForCopy(folder, tools.available);
   await ready(folder, tools);
   return { folder, commit };
 }

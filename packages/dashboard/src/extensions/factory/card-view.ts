@@ -193,7 +193,7 @@ export function isHeld(said: Said[]): boolean {
 }
 
 // Which control a building card has: Resume and Back to To do when the
-// owner paused it, Carry on now while it waits for a pause to end, else
+// owner paused it, the same while it waits for a pause to end, else
 // Pause.
 export function controlsOf(
   panel: Pick<CardPanel, "building" | "pause" | "said">,

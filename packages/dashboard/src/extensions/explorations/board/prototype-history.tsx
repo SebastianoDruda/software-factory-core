@@ -20,7 +20,7 @@ import { useScreenFrame } from "./screen-kind";
 // What can be done with an earlier version: going back to it.
 export type VersionActs = {
   can: boolean;
-  onGoBack: (commit: string) => void;
+  onGoBack: (commit: string) => unknown;
 };
 
 // The versions and choices, newest first, as a list (the folded ones).
@@ -99,9 +99,7 @@ function GoBack({
       className="mt-0.5 justify-self-start"
       disabled={!acts.can}
       title={t("explore.board.versions.goBackHint")}
-      onClick={() => {
-        acts.onGoBack(commit);
-      }}
+      onClick={() => acts.onGoBack(commit)}
     >
       <Undo2 aria-hidden />
       {t("explore.board.versions.goBack")}

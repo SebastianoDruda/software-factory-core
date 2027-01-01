@@ -36,18 +36,21 @@ Kobble acts on three things from an agent, and does not judge the rest
 
 - **A question** ([stuck cards](stuck-cards.md)).
 
+A card on which nothing was built does not pass as finished
+([how](../nothing-untrue-or-lost.md#a-card-with-nothing-built)).
+
 ## The tools of a step
 
 Besides its files, commands and the running app, an agent has five tools from
 Kobble. They are served on this computer, for that session only.
 
-| Tool       | What it does                                                                        |
-| ---------- | ----------------------------------------------------------------------------------- |
-| `note`     | Writes the card's page, replacing what it held                                      |
-| `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)      |
-| `done`     | Ends the step with one word; with `needs you`, also what to decide                  |
-| `wait_for` | Comes back when words show on a page, a card reaches a column or an address answers |
-| `app_log`  | Gives the last lines written by the apps the factory started for the step           |
+| Tool       | What it does                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| `note`     | Writes the card's page, replacing what it held                                                      |
+| `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)                      |
+| `done`     | Ends the step with one word; with `needs you`, also what to read                                    |
+| `wait_for` | Comes back when words show on a page, a card (also a demo's) reaches a column or an address answers |
+| `app_log`  | Gives the last lines written by the apps the factory started for the step                           |
 
 - [How `wait_for` waits](waiting.md), and when it ends early.
 - `done` is never refused over a text.
@@ -90,7 +93,9 @@ result with none is left out. Each result has its own icon and colour.
 | **All 3 tried**       | no word from Mimic, and every line works                |
 | the counts alone      | no word from Mimic                                      |
 
-The word alone decides about the merge.
+The word alone decides about the merge. With **Needs you** or **Broken** the
+card is in the [Your turn bar](stuck-cards.md#what-the-your-turn-bar-shows):
+the board then shows only that, and its window has the rest.
 
 Below it are the lines that don't work by name, failed first, and, where Kobble
 merges here and the card has no clash, a small **Merge**. In Done, a card with
@@ -102,6 +107,8 @@ look**):
 - **Merge** merges the pull request. For **Needs you** and **Broken** it asks
   first, and you choose **Merge anyway**.
 - **Try it** runs the card's version in a copy ([Try it](../checks/try-it.md)).
+- **Run the checks** shows while lines are open; Mimic tries only those, here
+  ([Run the checks](../checks/run-the-checks.md)).
 - **Ask for a change** opens a field. **Send it back** puts the card in To do
   with your words, and it is built again on the same branch and pull request.
 

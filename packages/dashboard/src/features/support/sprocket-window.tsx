@@ -11,7 +11,6 @@
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { post } from "@/api/client";
 import {
   SprocketAsk,
   SprocketBar,
@@ -22,12 +21,13 @@ import {
 import type { DockProps, DockSize } from "@/lib/page-module";
 import type { Page } from "@/lib/routes";
 import { onAskSupport } from "@/lib/ask-support";
-import { onJoinExploration } from "@/lib/join-exploration";
 import { useSupport } from "./use-support";
+import { sendToSprocket } from "./send";
 
 import { useMine } from "@/api/feedback-board";
 import { Feed, LiveCard, SimilarAsYouType } from "./kobold-chat";
-import { AskFeed, Input } from "./sprocket-input";
+import { AskFeed, type Draft, Input, useDraft } from "./sprocket-input";
+import { Unsent } from "@/components/chat-pictures";
 import { Opening } from "./sprocket-opening";
 import {
   askMode,
@@ -69,7 +69,7 @@ function useWindowKeys(
     const asked = onAskSupport((text) => {
       askMode(where, false);
       setSize(() => "window");
-      void post("/api/kobble/support", { text, page }).catch(() => undefined);
+      void sendToSprocket("/api/kobble/support", { text, page });
     });
     return () => {
       opened();
@@ -81,15 +81,12 @@ function useWindowKeys(
 
 // The work in the window: an exploration Sprocket handed to Doodle (the
 // newest one, opening the window when it comes while the page is open; one
-// from before the page was opened waits in the bar), or one a page started
-// (New exploration, Explore on a signal), which opens at once at the
-// window's bigger size and begins as a chat.
+// from before the page was opened waits in the bar). One a page started has a
+// window of its own (the planning window).
 function useJoined(setSize: (size: DockSize) => void) {
   const support = useSupport();
   const joined = support?.joined ?? null;
-  const [work, setWork] = useState<{ id: string; chatFirst: boolean } | null>(
-    null,
-  );
+  const [work, setWork] = useState<string | null>(null);
   const seen = useRef<number | null>(null);
   useEffect(() => {
     // Not read yet: nothing to tell new from old.
@@ -101,20 +98,11 @@ function useJoined(setSize: (size: DockSize) => void) {
     if (seen.current !== null && joined.n <= seen.current) return;
     const fresh = seen.current !== null;
     seen.current = joined.n;
-    setWork({ id: joined.exploration, chatFirst: false });
+    setWork(joined.exploration);
     if (fresh) setSize("window");
   }, [support, joined, setSize]);
-  useEffect(
-    () =>
-      onJoinExploration((id) => {
-        setWork({ id, chatFirst: true });
-        setSize("window");
-      }),
-    [setSize],
-  );
   return {
-    id: work?.id ?? null,
-    chatFirst: work?.chatFirst ?? false,
+    id: work,
     clear: () => {
       setWork(null);
     },
@@ -132,6 +120,7 @@ export function SprocketWindow({
   const where = useTranslation().t(`shell.pages.${page}`);
   const [size, setSize] = useState<DockSize>("bar");
   const thread = useThread();
+  const draft = useDraft();
   const joined = useJoined(setSize);
   const docked = Boolean(Dock && joined.id);
   useWindowKeys(page, where, thread !== null || docked, setSize);
@@ -152,11 +141,10 @@ export function SprocketWindow({
           id={joined.id}
           size={size}
           onSize={setSize}
-          chatFirst={joined.chatFirst}
           onDone={() => {
             joined.clear();
             setSize("bar");
-            void post("/api/kobble/support/new").catch(() => undefined);
+            return sendToSprocket("/api/kobble/support/new");
           }}
         />
       </SprocketDock>
@@ -164,6 +152,7 @@ export function SprocketWindow({
   const open = size !== "bar";
   return (
     <SprocketDock open={open} small={!telling(thread)} onShrink={shrink}>
+      <Unsent words={draft.text} pictures={draft.pictures.pictures} />
       {open && thread ? (
         <div
           className="flex min-h-0 flex-1 flex-col motion-safe:animate-rise"
@@ -172,7 +161,7 @@ export function SprocketWindow({
           <SprocketHead onClose={shrink}>
             {thread.step !== "choose" && <StartOver />}
           </SprocketHead>
-          <Chat thread={thread} page={page} />
+          <Chat thread={thread} page={page} draft={draft} />
         </div>
       ) : (
         <Closed
@@ -242,9 +231,9 @@ function StartOver() {
       type="button"
       onClick={() => {
         back();
-        void post("/api/kobble/support/new").catch(() => undefined);
+        void sendToSprocket("/api/kobble/support/new");
       }}
-      className="px-1.5 text-[12px] text-muted-foreground hover:text-foreground hover:underline"
+      className="shrink-0 px-1.5 text-[12px] whitespace-nowrap text-muted-foreground hover:text-foreground hover:underline"
     >
       {t("feedback.window.startOver")}
     </button>
@@ -263,19 +252,22 @@ function Body({ thread, page }: Readonly<{ thread: Thread; page: Page }>) {
   );
 }
 
-function Chat({ thread, page }: Readonly<{ thread: Thread; page: Page }>) {
-  const [text, setText] = useState("");
+function Chat({
+  thread,
+  page,
+  draft,
+}: Readonly<{ thread: Thread; page: Page; draft: Draft }>) {
   return (
     <>
       <Body thread={thread} page={page} />
       <SimilarAsYouType
-        text={text}
+        text={draft.text}
         thread={thread}
         onThumb={() => {
-          setText("");
+          draft.setText("");
         }}
       />
-      <Input page={page} thread={thread} text={text} onText={setText} />
+      <Input page={page} thread={thread} draft={draft} />
     </>
   );
 }

@@ -116,3 +116,32 @@ test("an issue is never 'already' fixed in itself", async () => {
   const [, issue] = records.all("signals");
   assert.equal(issue?.already, null);
 });
+
+// A GitHub board: `show` answers from the board as last read, and only
+// `nowOf` says where the card is now.
+function movedSince(now: "backlog" | "todo" | null | "unreachable") {
+  const { cards } = cardsOf();
+  cards.nowOf = () =>
+    now === "unreachable"
+      ? Promise.reject(new Error("GitHub did not answer."))
+      : Promise.resolve({ stage: now, closed: false });
+  return cards;
+}
+
+test("a card taken back while the board's reading still says To do keeps its signal", async () => {
+  for (const [now, status] of [
+    ["backlog", "new"],
+    // In no column.
+    [null, "new"],
+    // The card cannot be asked: the next run decides.
+    ["unreachable", "new"],
+    ["todo", "fixed"],
+  ] as const) {
+    const records = store();
+    const { board, work } = boardOf([card(7)]);
+    await syncOf(records, work, cardsOf().cards).sync.run();
+    board.cards = [card(7, { stage: "todo", column: "To do" })];
+    await syncOf(records, work, movedSince(now)).sync.run();
+    assert.equal(records.all("signals")[0]?.status, status, String(now));
+  }
+});

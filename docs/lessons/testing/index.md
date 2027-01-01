@@ -16,3 +16,6 @@
   test written so that it also passes on a busy computer?
 - [Lessons on waiting for slow work](waiting-for-slow-work.md): how does an
   agent wait for slow work without losing time?
+- [Lessons on tests that cost what they
+  prove](tests-that-cost-what-they-prove.md): how do we think about a test, so
+  that all of them stay quick?

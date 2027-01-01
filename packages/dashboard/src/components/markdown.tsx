@@ -28,18 +28,19 @@ export function Markdown({
   link?: ComponentType<{ href: string; children: ReactNode }>;
 }>) {
   const shownWith = pictures ? WITH_PICTURES : PARTS;
+  const blocks = inline ? INLINE : shownWith;
   const parts: Components = Linked
     ? {
-        ...shownWith,
+        ...blocks,
         a: ({ children, href }) => (
           <Linked href={href ?? ""}>{children}</Linked>
         ),
       }
-    : shownWith;
+    : blocks;
   const shown = (
     <Shown
       remarkPlugins={[remarkGfm]}
-      components={inline ? INLINE : parts}
+      components={parts}
       {...(Linked ? { urlTransform: keepingOwn } : {})}
       disallowedElements={pictures && !inline ? [] : ["img"]}
       unwrapDisallowed

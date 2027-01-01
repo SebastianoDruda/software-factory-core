@@ -197,6 +197,12 @@ const talkSchema = z.object({
   after: z.array(saidSchema),
   doing: z.enum(DOING_KINDS).nullable(),
   step: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  // The card it draws, while it still writes it; missing from a factory that
+  // is not restarted yet.
+  drawing: z
+    .object({ card: z.string().nullable(), title: z.string().nullable() })
+    .nullable()
+    .default(null),
   problem: z.string().nullable(),
   pointed: z.object({ thing: z.string(), times: z.number() }).nullable(),
 }) satisfies z.ZodType<ServedTalk>;
@@ -213,6 +219,8 @@ export const explorationPageSchema = z.object({
   personas: z.array(personaTagSchema),
   heard: z.array(heardSchema),
   board: boardSchema,
+  // Doodle's small drawing of the idea, an SVG.
+  drawing: z.string().nullable().default(null),
   runs: z.array(versionRunSchema),
   canRun: z.boolean(),
   canStartOver: z.boolean(),

@@ -13,7 +13,10 @@ import type { Stuck } from "@/lib/stuck-view";
 export function CloseCard({
   one,
   onDone,
-}: Readonly<{ one: Stuck; onDone: () => void }>) {
+}: Readonly<{
+  one: Pick<Stuck, "number" | "heldIn">;
+  onDone: () => void;
+}>) {
   const t = useTranslation().t;
   const [closing, setClosing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);

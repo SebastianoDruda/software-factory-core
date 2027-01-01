@@ -29,10 +29,24 @@ const fixMarksSchema = z.array(z.enum(["auto-fix", "recurring"]));
 
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
 
-// Try it's word, and with "needs you" the sentence for the person.
+// Mimic's run on the open lines of a card in Review; `computer` names another
+// computer, none: this one.
+const openRunSchema = z.object({
+  phase: z.enum(["waiting", "running"]),
+  count: z.number(),
+  computer: z.string().nullable(),
+});
+
+const computerKindSchema = z.enum(["mac", "windows", "linux"]);
+
+// Try it's word, and with "needs you" what the person reads beside it.
 const verdictSchema = z.object({
   word: z.enum(["works", "broken", "needs you"]),
   say: z.string(),
+  since: z.string().optional(),
+  gets: z.string().optional(),
+  advice: z.string().optional(),
+  change: z.string().optional(),
 });
 
 const factoryCardSchema = z.object({
@@ -58,6 +72,7 @@ const factoryCardSchema = z.object({
   proven: provenSchema.nullable(),
   verdict: verdictSchema.nullable(),
   merging: mergingSchema.nullable(),
+  openRun: openRunSchema.nullable().optional(),
   resolving: z.boolean(),
   hint: z.boolean(),
   answered: z.string().nullable(),
@@ -76,6 +91,7 @@ const askingSchema = z.object({
   title: z.string(),
   url: z.string(),
   text: z.string(),
+  since: z.string().optional(),
   ask: z
     .object({
       about: z.string(),
@@ -148,6 +164,7 @@ const haltedSchema = z.object({
   title: z.string(),
   url: z.string(),
   halt: haltSchema,
+  since: z.string().optional(),
 });
 
 export const factoryViewSchema = z.object({
@@ -214,6 +231,17 @@ export const cardPanelSchema = z.object({
           result: z.enum(["failed", "partly", "untried", "works"]),
           text: z.string(),
           body: z.string(),
+          needs: computerKindSchema.optional(),
+          person: z.literal(true).optional(),
+          seen: z
+            .object({
+              by: z.enum(["mimic", "owner"]),
+              computer: z.string(),
+              kind: computerKindSchema.nullable(),
+              commit: z.string().optional(),
+              changed: z.literal(true).optional(),
+            })
+            .optional(),
         }),
       ),
       after: z.string(),
@@ -245,6 +273,15 @@ export const cardPanelSchema = z.object({
       at: z.string(),
     }),
   ),
+  // In Review: this computer, and Mimic's run on the open lines.
+  openLines: z
+    .object({
+      computer: z.string(),
+      kind: computerKindSchema.nullable(),
+      run: openRunSchema.nullable(),
+    })
+    .nullable()
+    .default(null),
   pullRequest: z
     .object({
       url: z.string(),

@@ -187,7 +187,6 @@
     "recurring_one": "Ricorrente: già corretto una volta",
     "recurring_many": "Ricorrente: già corretto {{count}} volte",
     "recurring_other": "Ricorrente: già corretto {{count}} volte",
-    "would": "Cosa farei:",
     "fixIt": "Fallo correggere a Bolt",
     "buildIt": "Fallo costruire a Bolt",
     "exploreWith": "Esplora con Doodle",
@@ -197,8 +196,12 @@
       "build": "Costruisci",
       "explore": "Esplora"
     },
+    "heldRow": "Resta nel Backlog: può risolverla solo Kobble",
+    "heldOpen": "{{id}} resta nel Backlog: può risolverla solo Kobble. La trovi tra le Bloccate, nella <page>pagina Factory</page>.",
     "boltHas": "Ora ce l'ha Bolt. Lo trovi nella <page>pagina Factory</page>.",
-    "withBolt": "Con Bolt"
+    "withBolt": "Con Bolt",
+    "withBoltGot": "Con Bolt: {{got}}",
+    "undo": "Annulla"
   },
   "repro": {
     "title": "Come riprodurlo ({{n}} momenti registrati)",
@@ -219,7 +222,7 @@
     "drop": "Trascina qui un file, o incolla il testo qui sotto.",
     "paste": "Incolla quello che è stato detto o scritto",
     "remove": "Togli",
-    "go": "Aggiungi e lascia leggere a Sieve"
+    "go": "Fai leggere Sieve"
   },
   "interview": {
     "waiting": "In attesa del suo turno…",
@@ -235,6 +238,21 @@
     "far": "A che punto è",
     "soFar": "da {{time}}",
     "failed": "Non è stato possibile leggerlo.",
+    "remove": {
+      "label": "Rimuovi {{title}}",
+      "title": "Rimuovere “{{title}}”?",
+      "gone": {
+        "file": "La copia del file in Kobble e le sue parole vengono eliminate. Il tuo file non viene toccato.",
+        "text": "Il testo viene eliminato."
+      },
+      "stay": "I segnali che Sieve ne ha già ricavato restano.",
+      "yes": {
+        "text": "Rimuovi testo",
+        "document": "Rimuovi documento",
+        "audio": "Rimuovi registrazione",
+        "video": "Rimuovi video"
+      }
+    },
     "why": {
       "no-ffmpeg": {
         "mac": "Manca ffmpeg, che serve a Whisper per leggere l'audio. Installalo con: brew install ffmpeg. Poi aggiungi di nuovo la registrazione.",
@@ -265,6 +283,9 @@
     "label": "Che cosa si sta facendo",
     "sorting": "Sieve sta smistando",
     "trying": "Sieve sta provando un errore",
+    "waiting_one": "{{count}} errore aspetta che <bolt>Bolt</bolt> sia libero",
+    "waiting_many": "{{count}} errori aspettano che <bolt>Bolt</bolt> sia libero",
+    "waiting_other": "{{count}} errori aspettano che <bolt>Bolt</bolt> sia libero",
     "planningFix": "Doodle sta pianificando la correzione",
     "planningWish": "Doodle sta pianificando un desiderio",
     "sending": "La correzione va a <bolt>Bolt</bolt>",
@@ -285,11 +306,13 @@
     "withBolt": "Con <bolt>Bolt</bolt>",
     "wentLabel": "Errori andati da soli",
     "wentByItself": "Andato a <bolt>Bolt</bolt> da solo",
-    "went": "Andato da solo: viola ciò che è stato concordato in {{place}}"
+    "went": "Andato da solo: viola ciò che è stato concordato in {{place}}",
+    "fixBugsAbout": "Un bug va da solo a Bolt quando il piano di Doodle è chiaro.",
+    "wentPlain": "Andato da solo: il piano di Doodle è chiaro"
   },
   "plan": {
     "title": "Il piano di Doodle",
-    "waiting": "Pianificati, aspettano te",
+    "waiting": "Aspettano te",
     "drop": "Scarta il piano",
     "whole": "Vedi tutto il piano",
     "picture": "Lo schizzo di Doodle: {{about}}",
@@ -321,7 +344,27 @@
     "question": "Domanda {{number}}",
     "change": "Cambia questa risposta: {{question}}",
     "enough": "Grazie, mi basta questo",
-    "planning": "Ora lo pianifico. Poi ti aspetta in alto."
+    "planning": "Ora lo pianifico. Poi ti aspetta in alto.",
+    "waits": {
+      "outside": "Scritto da qualcuno fuori dal team",
+      "elsewhere": "Si corregge in un altro progetto",
+      "unsure": "Doodle non è sicuro della causa",
+      "unseen": "Viene dagli utenti e nessuno l’ha visto succedere",
+      "untold": "Kobble non riesce a capire chi l’ha scritto"
+    },
+    "which": "Quale strada va bene?",
+    "decide_one": "Una cosa da decidere",
+    "decide_other": "{{count}} cose da decidere",
+    "decide_many": "{{count}} cose da decidere",
+    "ownIdea": "La tua idea",
+    "ownIdeaHere": "La tua idea…",
+    "need": {
+      "pick": "Scegline una su {{ways}}",
+      "decide_one": "{{ways}} strade, {{count}} domanda",
+      "decide_other": "{{ways}} strade, {{count}} domande",
+      "decide_many": "{{ways}} strade, {{count}} domande",
+      "together": "Esplorate insieme"
+    }
   },
   "ways": {
     "title": "Dove va un nuovo segnale",
@@ -339,7 +382,7 @@
     "small": {
       "ask": "È piccolo, con una risposta ovvia?",
       "then": "Doodle lo pianifica",
-      "end": "Aspetta il tuo tocco"
+      "end": "Aspetta il tuo tocco; un bug chiaro può andare a <bolt>Bolt</bolt>"
     },
     "open": {
       "ask": "Ci sono due buone risposte?",

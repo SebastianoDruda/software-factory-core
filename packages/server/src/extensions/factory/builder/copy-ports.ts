@@ -1,7 +1,7 @@
 // The copy's products moved to ports of its own place (copy-env.ts), so two
 // copies started at once never meet, nor the owner's app.
 
-import type { Part } from "@software-factory/core";
+import { type Part, portOf } from "@software-factory/core";
 
 import { PORTS_EACH } from "./copy-env.ts";
 
@@ -41,6 +41,28 @@ export function onOwnPorts(parts: Part[], first: number): Part[] {
       ...(part.extraPorts ? { extraPorts: Object.fromEntries(extra) } : {}),
     };
   });
+}
+
+// Where each port the project's files name is in the copy: each product's
+// port and extra ports, `written` as the files name them, `parts` the copy's.
+export function movedPorts(
+  written: Part[],
+  parts: Part[],
+  root: string,
+): Map<string, string> {
+  return new Map(
+    written.flatMap((before) => {
+      const after = parts.find((one) => one.id === before.id);
+      if (!after) return [];
+      const main = [portOf(before, written, root), portOf(after, parts, root)];
+      const extra = Object.entries(before.extraPorts ?? {}).map(
+        ([setting, port]) => [port, after.extraPorts?.[setting] ?? null],
+      );
+      return [main, ...extra].flatMap(([from, to]) =>
+        from && to ? [[String(from), String(to)] as const] : [],
+      );
+    }),
+  );
 }
 
 export const movable = (part: Part) =>

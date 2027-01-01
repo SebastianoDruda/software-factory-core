@@ -15,16 +15,20 @@
   `runs/issue-533-prototype-keeps-its-address.md`).
 - **Whose program is on a port is asked of the folder it runs in.** Another
   copy of the project uses the same ports, so a port that answers proves
-  nothing. Keep: ask `lsof` for the program's folder (`portsRunningIn`,
-  `runsHere` in `packages/launcher/src/listener.ts`); adopt only a program
-  inside the copy, never one around it (a program in a parent folder is not
-  the prototype's).
+  nothing. Keep: use the launcher's `portsRunningIn` and `runsHere`
+  (`packages/launcher/src/listener.ts`); adopt only a program inside the copy,
+  never one around it (a program in a parent folder is not the prototype's).
+- **`lsof` takes seconds on a busy computer.** A short time limit then answers
+  "cannot be told", and waiting for it in place stops the whole server. Keep:
+  for one port on Linux read `/proc` (`holderInProc`); where `lsof` stays,
+  wait long and without holding up Kobble (`execFile`, never `execFileSync`),
+  and look again at what changed while you waited.
 - **Test it with a real server.** `lsof` reads the real listener, so the test
   starts a small `node` http server with its `cwd` in the copy's folder (a
   subfolder too) and in another copy's folder, and asserts which one is taken;
   no stand-in can show it.
-- **A throwing function is not a promise.** `assert.rejects(mode.setAddress())`
-  never sees a refusal thrown at once; use `assert.throws(() => …)`. Lint also
+- **A refused address is a rejected promise.** `mode.setAddress()` asks `lsof`
+  first: check a refusal with `await assert.rejects(…)`. Lint also
   refuses an `http://` address of another computer in a test (use `https://`);
   the local one is fine.
 - **A hook that refuses a commit can look like a commit that went through.**

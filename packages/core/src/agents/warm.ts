@@ -10,11 +10,12 @@
 import { createInterface } from "node:readline";
 
 import { errorSaid, whereOf } from "../log/exports.ts";
-import { describeEvent } from "./activity.ts";
+import { describeCalls } from "./activity.ts";
 import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import { shellNow } from "./own-shell.ts";
+import { runEnv } from "./temp-env.ts";
 import {
   begun,
   ended,
@@ -34,7 +35,9 @@ import {
   readEvent,
   replySoFar,
   resultOf,
+  toolSoFar,
 } from "./events.ts";
+import type { Turn } from "./warm-turn.ts";
 
 export {
   agentEnv,
@@ -49,27 +52,6 @@ const TIME_LIMIT_MS = 15 * 60_000;
 // After an answer, how long a turn told something in the middle waits for
 // Claude Code to start answering it (it does at once, with a new "init").
 export const FOLLOW_MS = 2_000;
-
-type Turn = {
-  options: RunOptions;
-  writing: string;
-  resolve(result: ClaudeResult): void;
-  timer: NodeJS.Timeout;
-  // Told something since Claude Code last started answering: an answer
-  // with only words cannot take it in, so Claude Code answers it after, in
-  // a turn of its own, and both answers make this turn's.
-  told: boolean;
-  answered: string[];
-  // How many answers of `answered` the words shown stopped at (what was
-  // told was taken in after them), and how many messages told are not
-  // taken in yet.
-  shown: number;
-  pending: number;
-  tookIn: boolean;
-  follow: NodeJS.Timeout | null;
-  // Thinking now, before or between its words (said once each time).
-  thinking: boolean;
-};
 
 type Open = {
   child: Child;
@@ -120,6 +102,7 @@ export class WarmClaude {
       options.deny,
       options.allow,
       options.env,
+      options.tempFolder,
       // Its script too, written again here: what is secret may be new.
       options.shell && shellNow(options.shell),
     ]);
@@ -128,8 +111,7 @@ export class WarmClaude {
       this.close(id, "Another turn asked for other settings");
       open = undefined;
     }
-    open ??= this.begin(id, key, options);
-    return await this.ask(id, open, options);
+    return await this.ask(id, open ?? this.begin(id, key, options), options);
   }
 
   // A message for a conversation in the middle of a turn: Claude Code takes
@@ -178,7 +160,7 @@ export class WarmClaude {
       this.executable,
       claudeArgs({ ...options, onText: options.onText ?? (() => {}) }, true),
       options.cwd,
-      options.env,
+      runEnv(options),
     );
     const open: Open = {
       child,
@@ -235,6 +217,7 @@ export class WarmClaude {
       open.turn = {
         options,
         writing: "",
+        tool: null,
         resolve,
         timer,
         told: false,
@@ -276,11 +259,14 @@ export class WarmClaude {
       this.tookIn(turn);
     }
     if (event.type === "stream_event") {
+      // Only Claude's own reply comes in parts, never what Claude Code says
+      // about a request that failed.
+      turn.options.onAnswer?.();
       this.written(turn, event);
       return;
     }
-    for (const text of describeEvent(event, turn.options.cwd))
-      turn.options.onActivity(text);
+    for (const { line, call } of describeCalls(event, turn.options.cwd))
+      turn.options.onActivity(line, call);
     if (event.type === "result") this.answered(open, turn, resultOf(event));
   }
 
@@ -290,6 +276,9 @@ export class WarmClaude {
     // over), so the words before and after are shown apart.
     if (event.event?.type === "message_start") this.tookIn(turn);
     turn.writing = replySoFar(event, turn.writing);
+    const tool = toolSoFar(event, turn.tool);
+    if (tool !== turn.tool) turn.options.onTool?.(tool);
+    turn.tool = tool;
     // The answers so far stay shown while the next one is written.
     if (addsText(event)) {
       turn.thinking = false;

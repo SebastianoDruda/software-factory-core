@@ -1,6 +1,6 @@
 // The two lists above the other tickets: what is planned and waits for a
-// person, and the bugs that went to Bolt by themselves, with Take back while
-// Bolt has not started.
+// person, and the bugs that went to Bolt by themselves (not one whose card is
+// held for Kobble), with Take back while Bolt has not started.
 
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -9,6 +9,7 @@ import type { SortDone, SortingView } from "@/api/schemas/signals";
 import { Button } from "@/components/ui/button";
 
 import { BoltName } from "./bolt-name";
+import { onePress } from "./one-press";
 import { TypeIcon } from "./thing-type";
 import type { Arrange } from "./use-arrange";
 
@@ -42,7 +43,9 @@ export function WithBoltList({
   arrange,
 }: Readonly<{ done: SortingView["done"]; arrange: Arrange }>) {
   const t = useTranslation().t;
-  const went = done.filter((one) => one.auto && one.column !== "Done");
+  const went = done.filter(
+    (one) => one.auto !== undefined && one.column !== "Done" && !one.held,
+  );
   if (went.length === 0) return null;
   return (
     <section>
@@ -82,7 +85,11 @@ function Went({ one, arrange }: Readonly<{ one: SortDone; arrange: Arrange }>) {
         </span>
       </span>
       {at && (
-        <Button size="sm" variant="ghost" onClick={() => arrange.takeBack(at)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onePress(at, () => arrange.takeBack(at))}
+        >
           {t("signals.sieve.takeBack")}
         </Button>
       )}

@@ -1,16 +1,15 @@
-// A copy's settings files (.env, .env.test …): never the owner's, never
-// committed; the examples the project keeps (.env.example …) are.
+// A copy's settings files (.env, .env.test …): never the owner's, and never
+// committed by Kobble. The ones the project keeps in git, its examples
+// (.env.example …) among them, are in a copy as git has them.
 
-import { copyFileSync, existsSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, join, sep } from "node:path";
 
 import { run } from "../processes.ts";
 
-// Settings files an older factory may have copied into a copy; removed when
-// found, so a job never runs with the owner's settings. The examples the
-// project keeps (.env.example, .env.test.example …) stay: a copy's own
-// settings start from them. The usual names for an example are .env.example,
-// .env.sample and .env.template.
+// The examples (.env.example, .env.test.example …) are what a copy's own
+// settings start from. The usual names for one are .env.example, .env.sample
+// and .env.template.
 const EXAMPLE_ENDS = [".example", ".sample", ".template"];
 
 function isSettings(file: string): boolean {
@@ -42,25 +41,81 @@ const NOT_PACKAGES = [
 ];
 
 // Stages everything in a copy but its installed packages and its own
-// settings files (.env, .env.test …, made from the examples), which are never
-// committed; changes to the examples are.
-// Everything is added the plain way, which keeps to the project's
-// .gitignore, and a settings file the project does not ignore is taken out
-// again. (Leaving them out by name instead makes git refuse when the
-// project ignores them already.) `env`: another index to stage in
-// (snapshot.ts).
+// settings files (.env, .env.test …, made from the examples); changes to the
+// examples are staged. Everything is added the plain way, which keeps to the
+// project's .gitignore. (Leaving settings files out by name instead makes git
+// refuse when the project ignores them already.) Each one that got staged is
+// then put back to what the project has: nothing for a new one, the last
+// commit's for one it keeps in git, so a change or a deletion is never saved.
+// While main is merged in, the ones main changed are as main has them.
+// `env`: another index to stage in (snapshot.ts).
 export async function stageAllButSettings(
   folder: string,
   env: NodeJS.ProcessEnv = {},
 ): Promise<void> {
   const git = (...args: string[]) =>
     run("git", ["-C", folder, ...args], { env });
+  const settings = async (...diff: string[]) =>
+    (await git("diff", "--name-only", "--no-renames", "-z", ...diff))
+      .split("\0")
+      .filter(leftOut);
   await git("add", "--all", "--", ".", ...NOT_PACKAGES);
-  const staged = (await git("diff", "--cached", "--name-only", "-z"))
-    .split("\0")
-    .filter(leftOut);
-  if (staged.length > 0)
-    await git("rm", "--cached", "--quiet", "--", ...staged);
+  const merging = await mergeOpen(folder);
+  // Main's changes since the branch left it, also a file the copy holds as
+  // the branch had it.
+  const mains = merging ? await settings("HEAD...MERGE_HEAD") : [];
+  if (mains.length > 0)
+    await git("reset", "--quiet", "MERGE_HEAD", "--", ...mains);
+  const staged = (await settings("--cached")).filter(
+    (file) => !mains.includes(file),
+  );
+  if (staged.length > 0) await git("reset", "--quiet", "--", ...staged);
+}
+
+async function mergeOpen(folder: string): Promise<boolean> {
+  return await run("git", [
+    "-C",
+    folder,
+    "rev-parse",
+    "--quiet",
+    "--verify",
+    "MERGE_HEAD",
+  ]).then(
+    () => true,
+    () => false,
+  );
+}
+
+// Removes a copy's settings files that git does not hold (an older factory may
+// have copied the owner's into it, and a job never runs with those), and puts
+// the ones it keeps back as the branch's last commit has them, also one that
+// is gone or was changed. While a merge is open they are as the merge has
+// them, and one that clashes is left as it is.
+export async function keepOnlyGitSettings(folder: string): Promise<void> {
+  const git = (...args: string[]) =>
+    run("git", ["-C", folder, "--literal-pathspecs", ...args]);
+  const settings = async (...list: string[]) =>
+    (await git(...list))
+      .split("\0")
+      .filter((file) => leftOut(file) && !inPackages(file));
+  const clashing = await settings(
+    "diff",
+    "--name-only",
+    "--diff-filter=U",
+    "-z",
+  );
+  const merging = clashing.length > 0 || (await mergeOpen(folder));
+  const kept = (
+    merging
+      ? await settings("ls-files", "-z")
+      : await settings("ls-tree", "-r", "--name-only", "-z", "HEAD")
+  ).filter((file) => !clashing.includes(file));
+  const stays = new Set([...kept, ...clashing]);
+  for (const file of settingsIn(folder).filter(leftOut))
+    if (!stays.has(file)) rmSync(join(folder, file), { force: true });
+  if (kept.length === 0) return;
+  const from = merging ? [] : ["--source=HEAD", "--staged"];
+  await git("restore", "--worktree", ...from, "--", ...kept);
 }
 
 // The files of a copy that have changes git does not hold yet (edited, new
@@ -90,19 +145,24 @@ export function settingsIn(folder: string): string[] {
   return readdirSync(folder, { recursive: true, encoding: "utf8" })
     .map((path) => path.split(sep).join("/"))
     .filter(
-      (path) =>
-        /(^|\/)\.env(\.[\w.-]+)?$/.test(path) &&
-        !/(^|\/)(node_modules|\.git)\//.test(path),
+      (path) => /(^|\/)\.env(\.[\w.-]+)?$/.test(path) && !inPackages(path),
     );
+}
+
+// Inside installed packages or git's own folder.
+function inPackages(path: string): boolean {
+  return /(^|\/)(node_modules|\.git)\//.test(path);
 }
 
 // A copy's own settings: made from the project's examples where it has none
 // yet, never the owner's; a product's copy settings (copyEnv) come on top.
-export function settingsFromExamples(folder: string): void {
-  for (const example of settingsIn(folder)) {
+// Gives back every file an example makes, as paths in the copy.
+export function settingsFromExamples(folder: string): string[] {
+  return settingsIn(folder).flatMap((example) => {
     const made = exampleOf(example);
-    if (!made) continue;
+    if (!made) return [];
     const own = join(folder, made);
     if (!existsSync(own)) copyFileSync(join(folder, example), own);
-  }
+    return [made];
+  });
 }

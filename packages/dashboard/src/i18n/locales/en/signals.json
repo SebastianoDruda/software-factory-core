@@ -174,7 +174,6 @@
     "takeBack": "Take back",
     "recurring_one": "Recurring: fixed once before",
     "recurring_other": "Recurring: fixed {{count}} times before",
-    "would": "What I’d do:",
     "fixIt": "Let Bolt fix it",
     "buildIt": "Let Bolt build it",
     "exploreWith": "Explore with Doodle",
@@ -184,8 +183,12 @@
       "build": "Build",
       "explore": "Explore"
     },
+    "heldRow": "Waits in Backlog: only Kobble can fix it",
+    "heldOpen": "{{id}} waits in Backlog: only Kobble can fix it. You find it under Stuck on the <page>Factory page</page>.",
     "boltHas": "Bolt has it now. You find it on the <page>Factory page</page>.",
-    "withBolt": "With Bolt"
+    "withBolt": "With Bolt",
+    "withBoltGot": "With Bolt: {{got}}",
+    "undo": "Undo"
   },
   "repro": {
     "title": "How to reproduce ({{n}} moments recorded)",
@@ -206,7 +209,7 @@
     "drop": "Drop a file here, or paste text below.",
     "paste": "Paste what was said or written",
     "remove": "Remove",
-    "go": "Add and let Sieve read"
+    "go": "Let Sieve read"
   },
   "interview": {
     "waiting": "Waiting its turn…",
@@ -221,6 +224,21 @@
     "far": "How far it is",
     "soFar": "{{time}} so far",
     "failed": "It could not be read.",
+    "remove": {
+      "label": "Remove {{title}}",
+      "title": "Remove “{{title}}”?",
+      "gone": {
+        "file": "Kobble’s copy of the file and its words are deleted. Your own file is not touched.",
+        "text": "The text is deleted."
+      },
+      "stay": "The signals Sieve already took from it stay.",
+      "yes": {
+        "text": "Remove text",
+        "document": "Remove document",
+        "audio": "Remove recording",
+        "video": "Remove video"
+      }
+    },
     "why": {
       "no-ffmpeg": {
         "mac": "ffmpeg is missing, and Whisper needs it to read the sound. Install it with: brew install ffmpeg. Then add the recording again.",
@@ -251,6 +269,8 @@
     "label": "What is being done",
     "sorting": "Sieve is sorting",
     "trying": "Sieve is trying out a bug",
+    "waiting_one": "{{count}} bug waits until <bolt>Bolt</bolt> is free",
+    "waiting_other": "{{count}} bugs wait until <bolt>Bolt</bolt> is free",
     "planningFix": "Doodle is planning the fix",
     "planningWish": "Doodle is planning a wish",
     "sending": "The fix goes to <bolt>Bolt</bolt>",
@@ -270,11 +290,13 @@
     "withBolt": "With <bolt>Bolt</bolt>",
     "wentLabel": "Bugs that went by themselves",
     "wentByItself": "Went to <bolt>Bolt</bolt> by itself",
-    "went": "Went by itself: it breaks what was agreed in {{place}}"
+    "went": "Went by itself: it breaks what was agreed in {{place}}",
+    "fixBugsAbout": "A bug goes to Bolt by itself when Doodle’s plan is clear.",
+    "wentPlain": "Went by itself: Doodle’s plan is clear"
   },
   "plan": {
     "title": "Doodle's plan",
-    "waiting": "Planned, waiting for you",
+    "waiting": "Waiting for you",
     "drop": "Drop the plan",
     "whole": "See the whole plan",
     "picture": "Doodle's sketch: {{about}}",
@@ -306,7 +328,25 @@
     "question": "Question {{number}}",
     "change": "Change this answer: {{question}}",
     "enough": "Thanks, that's all I need",
-    "planning": "I'm planning it now. It then waits for you at the top."
+    "planning": "I'm planning it now. It then waits for you at the top.",
+    "waits": {
+      "outside": "Written by somebody outside the team",
+      "elsewhere": "This is fixed in another project",
+      "unsure": "Doodle isn’t sure of the cause",
+      "unseen": "It came from users, and nobody has seen it happen",
+      "untold": "Kobble can’t tell who wrote it"
+    },
+    "which": "Which way fits?",
+    "decide_one": "One thing to decide",
+    "decide_other": "{{count}} things to decide",
+    "ownIdea": "Your own idea",
+    "ownIdeaHere": "Your own idea…",
+    "need": {
+      "pick": "Pick one of {{ways}}",
+      "decide_one": "{{ways}} ways, {{count}} question",
+      "decide_other": "{{ways}} ways, {{count}} questions",
+      "together": "Explore together"
+    }
   },
   "ways": {
     "title": "Where a new signal goes",
@@ -324,7 +364,7 @@
     "small": {
       "ask": "Is it small, with one obvious answer?",
       "then": "Doodle plans it",
-      "end": "Waits for your tap"
+      "end": "Waits for your tap; a clear bug can go to <bolt>Bolt</bolt>"
     },
     "open": {
       "ask": "Are there two good answers?",

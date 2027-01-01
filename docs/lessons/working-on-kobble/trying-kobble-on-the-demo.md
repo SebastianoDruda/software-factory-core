@@ -29,3 +29,16 @@
   so a kobold there gets the commands the copy has. Elsewhere in this
   repository it stays the last release, and the copy's code is
   `software-factory-source`.
+- **Wait for a demo card with `demo`.** `wait_for` reads the team's board
+  unless it is given the demo project's folder (`demo: <copy>-demo-server`)
+  beside `card` and `column`
+  ([how a step waits](../../features/factory/cards/waiting.md)).
+- **Deleting a used demo takes long, so no start waits for it.** A second
+  start deleted the demo's card copies, installed packages and all, before it
+  did anything else, and on one Linux computer never finished. Keep: move old
+  folders aside and delete them after the server started. After making the demo
+  by hand, `…-old-<time>` folders stay until a start command runs
+  ([card 1192](../../../factory/runs/issue-1192.md)). A start script that runs
+  copies of any age does the moving itself, with its own code, and says each
+  step, so a slow start shows where it is
+  ([card 1317](../../../factory/runs/issue-1317.md)).

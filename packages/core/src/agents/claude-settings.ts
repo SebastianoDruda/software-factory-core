@@ -6,6 +6,7 @@ import { extname, join } from "node:path";
 import type { RunOptions } from "./claude.ts";
 import { autoModeFor } from "./own-folder.ts";
 import { type OwnShell, shellFolders, shellScript } from "./own-shell.ts";
+import { tempEnv } from "./temp-env.ts";
 
 // An agent that only reads, but writes some places in its copy. With a shell
 // of its own too: a rule against editing the copy would also refuse the
@@ -52,9 +53,16 @@ export function sessionSettings(options: RunOptions): string | null {
   const autoMode = options.ownFolder
     ? autoModeFor(options.ownFolder, options.env?.FACTORY_CHECK_RESTART_URL)
     : null;
-  if (!hooks && !autoMode) return null;
+  const env = {
+    ...(options.shell ? shellSettings(options.shell) : {}),
+    // Here too: the computer's own settings of Claude Code would win over
+    // the environment it is started with.
+    ...(options.tempFolder ? tempEnv(options.tempFolder) : {}),
+  };
+  const hasEnv = Object.keys(env).length > 0;
+  if (!hooks && !autoMode && !hasEnv) return null;
   return JSON.stringify({
-    ...(options.shell ? { env: shellSettings(options.shell) } : {}),
+    ...(hasEnv ? { env } : {}),
     ...(hooks ? { hooks } : {}),
     ...(autoMode ? { autoMode } : {}),
   });

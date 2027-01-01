@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { messageOf, post } from "@/api/client";
 import {
   PromptInput,
+  PromptInputRow,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 import { ChatSend } from "@/components/chat-send";
@@ -26,24 +27,21 @@ import { explorationPath } from "./paths";
 
 type Made = { exploration: { id: string } };
 
-// The page's own mark of one send, so sent twice it makes one.
-const mark = () => crypto.getRandomValues(new Uint32Array(3)).join("-");
-
 export function IdeaBox() {
   const t = useTranslation().t;
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const pictures = useChatPictures(setProblem);
   const box = useRef<HTMLTextAreaElement>(null);
-  const once = useRef(mark());
+  const markFor = useSendMark();
   const { make, sending } = useMake(setProblem);
   useAskedFor(box);
   const ready = text.trim() !== "" || pictures.pictures.length > 0;
 
   const send = () => {
-    if (ready)
+    if (ready && !sending)
       make("/api/kobble/explorations/begin", {
-        once: once.current,
+        once: markFor(text, pictures.pictures),
         text,
         pictures: pictures.pictures,
       });
@@ -52,51 +50,67 @@ export function IdeaBox() {
     <div className="grid gap-2">
       <PromptInput
         className={cn(pictures.dropping && "rounded-2xl ring-2 ring-ring/50")}
-        groupClassName="h-auto"
         onSend={send}
         onPaste={pictures.onPaste}
         onDragOver={pictures.onDragOver}
         onDragLeave={pictures.onDragLeave}
         onDrop={pictures.onDrop}
       >
-        <div className="flex w-full min-w-0 flex-col">
-          <PicturesToSend pictures={pictures} />
-          <div className="flex w-full items-end gap-1 p-2.5">
-            <Planner />
-            <PromptInputTextarea
-              inputRef={box}
-              aria-label={t("explore.box.ask")}
-              placeholder={t("explore.box.ask")}
-              rows={1}
-              text={text}
-              onText={(next) => {
-                setText(next);
-                once.current = mark();
-              }}
-              onSend={send}
-              ready={ready}
-              className="min-w-0 self-center text-[15px] md:text-[15px]"
-            />
-            <PictureButton pictures={pictures} />
-            <TalkButton
-              label={t("explore.talk.outLoud")}
-              onTalk={() => {
-                make("/api/kobble/explorations/talk", {}, { talk: true });
-              }}
-            />
-            <ChatSend
-              busy={false}
-              typed={ready && !sending}
-              onStop={() => Promise.resolve()}
-            />
-          </div>
-        </div>
+        <PicturesToSend pictures={pictures} />
+        <PromptInputRow
+          start={<Planner />}
+          end={
+            <>
+              <PictureButton pictures={pictures} />
+              <TalkButton
+                label={t("explore.talk.outLoud")}
+                onTalk={() => {
+                  make("/api/kobble/explorations/talk", {}, { talk: true });
+                }}
+              />
+              <ChatSend
+                busy={false}
+                typed={ready && !sending}
+                onStop={() => Promise.resolve()}
+              />
+            </>
+          }
+        >
+          <PromptInputTextarea
+            inputRef={box}
+            aria-label={t("explore.box.ask")}
+            placeholder={t("explore.box.ask")}
+            rows={1}
+            text={text}
+            onText={setText}
+            onSend={send}
+            ready={ready}
+            className="text-[15px] md:text-[15px]"
+          />
+        </PromptInputRow>
       </PromptInput>
       {problem && (
         <ProblemBox title={t("explore.box.notSent")} text={problem} />
       )}
     </div>
   );
+}
+
+// The page's own mark of one send, so sent twice it makes one. The same
+// words and pictures as the last send keep its mark; others get a new one.
+function useSendMark() {
+  const last = useRef({ mark: "", text: "", pictures: [] as string[] });
+  return (text: string, pictures: string[]) => {
+    const same =
+      last.current.text === text &&
+      last.current.pictures.length === pictures.length &&
+      pictures.every((one, at) => one === last.current.pictures[at]);
+    if (!same) {
+      const mark = crypto.getRandomValues(new Uint32Array(3)).join("-");
+      last.current = { mark, text, pictures };
+    }
+    return last.current.mark;
+  };
 }
 
 // Makes the exploration and opens its page: one at a time, and what was
@@ -136,9 +150,11 @@ function useAskedFor(box: React.RefObject<HTMLTextAreaElement | null>) {
 }
 
 // Doodle holding a small sheet with a checklist: this box is for planning.
+// Lifted a little: the head is drawn low in its square, and it is the drawing
+// that has to sit on the words' middle line.
 function Planner() {
   return (
-    <span aria-hidden className="relative mr-1.5 flex-none">
+    <span aria-hidden className="relative -top-[3px] flex-none">
       <KoboldHead size={42} hat="beret" color="#e9a23b" />
       <svg
         viewBox="0 0 20 24"

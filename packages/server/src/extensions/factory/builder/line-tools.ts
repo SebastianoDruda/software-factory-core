@@ -3,6 +3,7 @@
 import type { Available } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
+import type { Told } from "../../../page-view.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
 import type { During } from "./step-parts.ts";
@@ -23,6 +24,8 @@ export type Answer = {
   word?: Word;
   // With "needs you": what the person should decide or look at.
   sentence?: string;
+  // What else it tells them.
+  told?: Told;
   // What of the card Build left unbuilt, when it did.
   left?: string;
   // The built version's check failed, so Try it was not asked (try-turn.ts).

@@ -18,16 +18,13 @@ export function aroundOf({
 }>): Around {
   const ids = list.map((one) => one.id);
   return {
-    onPlaceBefore: (ticket) => {
-      void arrange.place({
-        group: ticket,
-        topic: group.topic,
-        before: group.id,
-      });
-    },
+    onPlaceBefore: (ticket) =>
+      arrange.place({ group: ticket, topic: group.topic, before: group.id }),
     onStep: (step) => {
       const before = stepTo(ids, group.id, step);
-      if (before !== undefined) void arrange.place({ group: group.id, before });
+      return before === undefined
+        ? undefined
+        : arrange.place({ group: group.id, before });
     },
   };
 }

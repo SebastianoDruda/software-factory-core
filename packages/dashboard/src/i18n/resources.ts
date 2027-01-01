@@ -14,6 +14,7 @@ import flowEn from "./locales/en/factory-flow.json" with { type: "json" };
 import historyEn from "./locales/en/factory-history.json" with { type: "json" };
 import whereEn from "./locales/en/factory-where.json" with { type: "json" };
 import reviewEn from "./locales/en/factory-review.json" with { type: "json" };
+import turnEn from "./locales/en/factory-turn.json" with { type: "json" };
 import feedbackEn from "./locales/en/feedback.json" with { type: "json" };
 import homeEn from "./locales/en/home.json" with { type: "json" };
 import marketEn from "./locales/en/market.json" with { type: "json" };
@@ -33,6 +34,7 @@ import supportEn from "./locales/en/support.json" with { type: "json" };
 import systemEn from "./locales/en/system.json" with { type: "json" };
 import testingEn from "./locales/en/testing.json" with { type: "json" };
 import phoneEn from "./locales/en/phone.json" with { type: "json" };
+import planningWindowEn from "./locales/en/planning-window.json" with { type: "json" };
 import tryItEn from "./locales/en/tryIt.json" with { type: "json" };
 import updatesEn from "./locales/en/updates.json" with { type: "json" };
 import voiceEn from "./locales/en/voice.json" with { type: "json" };
@@ -49,6 +51,7 @@ import flowIt from "./locales/it/factory-flow.json" with { type: "json" };
 import historyIt from "./locales/it/factory-history.json" with { type: "json" };
 import whereIt from "./locales/it/factory-where.json" with { type: "json" };
 import reviewIt from "./locales/it/factory-review.json" with { type: "json" };
+import turnIt from "./locales/it/factory-turn.json" with { type: "json" };
 import feedbackIt from "./locales/it/feedback.json" with { type: "json" };
 import homeIt from "./locales/it/home.json" with { type: "json" };
 import marketIt from "./locales/it/market.json" with { type: "json" };
@@ -68,6 +71,7 @@ import supportIt from "./locales/it/support.json" with { type: "json" };
 import systemIt from "./locales/it/system.json" with { type: "json" };
 import testingIt from "./locales/it/testing.json" with { type: "json" };
 import phoneIt from "./locales/it/phone.json" with { type: "json" };
+import planningWindowIt from "./locales/it/planning-window.json" with { type: "json" };
 import tryItIt from "./locales/it/tryIt.json" with { type: "json" };
 import updatesIt from "./locales/it/updates.json" with { type: "json" };
 import voiceIt from "./locales/it/voice.json" with { type: "json" };
@@ -84,6 +88,7 @@ import flowDe from "./locales/de/factory-flow.json" with { type: "json" };
 import historyDe from "./locales/de/factory-history.json" with { type: "json" };
 import whereDe from "./locales/de/factory-where.json" with { type: "json" };
 import reviewDe from "./locales/de/factory-review.json" with { type: "json" };
+import turnDe from "./locales/de/factory-turn.json" with { type: "json" };
 import feedbackDe from "./locales/de/feedback.json" with { type: "json" };
 import homeDe from "./locales/de/home.json" with { type: "json" };
 import marketDe from "./locales/de/market.json" with { type: "json" };
@@ -103,6 +108,7 @@ import supportDe from "./locales/de/support.json" with { type: "json" };
 import systemDe from "./locales/de/system.json" with { type: "json" };
 import testingDe from "./locales/de/testing.json" with { type: "json" };
 import phoneDe from "./locales/de/phone.json" with { type: "json" };
+import planningWindowDe from "./locales/de/planning-window.json" with { type: "json" };
 import tryItDe from "./locales/de/tryIt.json" with { type: "json" };
 import updatesDe from "./locales/de/updates.json" with { type: "json" };
 import voiceDe from "./locales/de/voice.json" with { type: "json" };
@@ -123,6 +129,7 @@ const en = {
     order: orderEn,
     where: whereEn,
     review: reviewEn,
+    turn: turnEn,
   },
   feedback: feedbackEn,
   home: homeEn,
@@ -142,6 +149,7 @@ const en = {
   system: systemEn,
   testing: testingEn,
   phone: phoneEn,
+  planningWindow: planningWindowEn,
   tryIt: tryItEn,
   updates: updatesEn,
   voice: voiceEn,
@@ -162,6 +170,7 @@ const it = {
     order: orderIt,
     where: whereIt,
     review: reviewIt,
+    turn: turnIt,
   },
   feedback: feedbackIt,
   home: homeIt,
@@ -181,6 +190,7 @@ const it = {
   system: systemIt,
   testing: testingIt,
   phone: phoneIt,
+  planningWindow: planningWindowIt,
   tryIt: tryItIt,
   updates: updatesIt,
   voice: voiceIt,
@@ -201,6 +211,7 @@ const de = {
     order: orderDe,
     where: whereDe,
     review: reviewDe,
+    turn: turnDe,
   },
   feedback: feedbackDe,
   home: homeDe,
@@ -220,6 +231,7 @@ const de = {
   system: systemDe,
   testing: testingDe,
   phone: phoneDe,
+  planningWindow: planningWindowDe,
   tryIt: tryItDe,
   updates: updatesDe,
   voice: voiceDe,

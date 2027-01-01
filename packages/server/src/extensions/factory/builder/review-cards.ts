@@ -4,22 +4,31 @@
 
 import type { Asking, StuckView } from "../../../api.ts";
 import type { Halted } from "../../../halt-view.ts";
+import type { OpenRun } from "../../../page-view.ts";
 import { type Card, type Cards, isStuck } from "../../../cards/cards.ts";
+import { tryingElsewhere } from "./build-status.ts";
 import { askingOf, type BoardCard } from "./decide.ts";
 import { haltedOf } from "./halt.ts";
 import { type Shown, shownOf } from "./review-note.ts";
 import type { KeptDetails } from "./snapshot.ts";
 
-export type ReviewSays = Shown;
+export type ReviewSays = Shown & {
+  // Another computer's Mimic tries what is open on it.
+  openRun?: OpenRun;
+};
 
 function reviewMarks(
-  board: readonly Pick<BoardCard, "number" | "stage" | "thread">[],
+  board: readonly Pick<BoardCard, "number" | "stage" | "thread" | "statuses">[],
+  me: string | undefined,
 ): Map<number, ReviewSays> {
   const marks = new Map<number, ReviewSays>();
   for (const card of board) {
     if (card.stage !== "review") continue;
     const shown = shownOf(card.thread);
-    if (shown.proven || shown.verdict) marks.set(card.number, shown);
+    const there = tryingElsewhere(card.statuses ?? [], me, new Date());
+    const openRun = there ? { phase: "running" as const, ...there } : undefined;
+    if (shown.proven || shown.verdict || openRun)
+      marks.set(card.number, { ...shown, ...(openRun ? { openRun } : {}) });
   }
   return marks;
 }
@@ -64,6 +73,7 @@ function inReviewIn(
   listed: Card[],
   board: BoardCard[],
   asking: Asking[],
+  me?: string,
 ): [Map<number, ReviewSays>, Asking[], Halted[]] {
   const review = board.filter((card) => card.stage === "review");
   const others = new Set(
@@ -77,7 +87,7 @@ function inReviewIn(
       .map((card) => card.number),
   );
   return [
-    reviewMarks(review),
+    reviewMarks(review, me),
     [...asking.filter((one) => others.has(one.number)), ...askingOf(review)],
     haltedOf(review),
   ];
@@ -110,8 +120,8 @@ export class ReviewWords {
     };
   }
 
-  note(board: BoardCard[]): void {
-    this.review = reviewMarks(board);
+  note(board: BoardCard[], me?: string): void {
+    this.review = reviewMarks(board, me);
     this.halts = haltedOf(board);
   }
 
@@ -135,13 +145,14 @@ export class ReviewWords {
   }
 }
 
-// The board was shown before its questions were worked out: when the cards
-// that ask changed, the page is told once more.
+// The board was shown before its questions and signs were worked out: when
+// the cards that ask changed, or a sign did, the page is told once more.
 export function tellIfNew(
   before: Asking[],
   asking: Asking[],
   page: { onChange: () => void },
+  signed: boolean,
 ): void {
   const who = (list: Asking[]) => list.map((one) => one.number).join();
-  if (who(before) !== who(asking)) page.onChange();
+  if (signed || who(before) !== who(asking)) page.onChange();
 }

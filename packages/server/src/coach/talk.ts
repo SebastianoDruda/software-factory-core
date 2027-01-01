@@ -18,26 +18,28 @@ import {
 } from "@software-factory/core";
 
 import type { ChangeDraft, CoachMessage, Draft } from "../api.ts";
-import { Refused } from "../refused.ts";
 import { draw, type Drawing, EMPTY, mapText } from "./map.ts";
+import { DrawingNow } from "./drawing-now.ts";
 import { KeptSteps } from "./kept-steps.ts";
 import {
   changedMap,
+  ownerMessage,
   placed,
   plain,
   problemOf,
   ran,
   replyOf,
+  rewriteLast,
   settled,
   takenInto,
+  type TalkOptions,
   toolServer,
   unmarked,
-  withNotes,
 } from "./talk-parts.ts";
+import { NextTurn } from "./talk-next-turn.ts";
 import type { TurnRights } from "./turn-rights.ts";
 
 export type { TurnRights };
-export { problemOf };
 
 // How far a turn got, from what Claude Code reported: it starts reading what
 // it was given (0), goes on to learn how the product works when it reports
@@ -55,6 +57,10 @@ export class Talk {
   // "start" until it reports one.
   doing: DoingKind | null = null;
   problem: string | null = null;
+  // The card it draws, while it still writes it.
+  readonly drawing = new DrawingNow(() => {
+    this.changed();
+  });
   // The step the turn is at (kept after the turn, so a stop shows where).
   step: Step = 0;
   private conversation: string;
@@ -69,15 +75,14 @@ export class Talk {
   // answer, and kept after it once the turn is over.
   after: CoachMessage[] = [];
   private stopping = false;
-  // Words shown as said that a Stop kept from starting: read next turn.
-  private unread: string[] = [];
   // The turn has begun but waits for its rights: nothing runs yet.
   private preparing = false;
   private last: { spokenIn: string | undefined; rights: TurnRights } | null =
     null;
-  private ownerChanged = false;
-  // The owner stopped the last answer: the coach hears of it next turn.
-  private wasStopped = false;
+  // What the last turn was asked, with what was told into it: what Try
+  // again asks once more.
+  private asked = "";
+  private readonly next = new NextTurn();
   toolsUrl = "";
   private claude: Claude;
   private cwd: string;
@@ -90,24 +95,7 @@ export class Talk {
   // The steps it takes, kept in its words (only when asked for).
   private kept: KeptSteps | null = null;
 
-  constructor(options: {
-    claude: Claude;
-    cwd: string;
-    onChange: () => void;
-    // Who stops in the words of a failed turn ("The coach" by default).
-    who?: string;
-    // What the turn's permissions refused, when it did (a bug of the
-    // factory's, never the team's to settle).
-    onRefused?: (refused: Refusal[]) => void;
-    // A conversation to go on with, kept from before; `started` when it is
-    // known whether Claude Code has it (otherwise: once the coach answered).
-    kept?: {
-      conversation: string;
-      messages: CoachMessage[];
-      map: Draft;
-      started?: boolean;
-    };
-  }) {
+  constructor(options: TalkOptions) {
     this.claude = options.claude;
     this.cwd = options.cwd;
     this.changed = options.onChange;
@@ -154,7 +142,7 @@ export class Talk {
   // message.
   ownerChange(change: ChangeDraft): void {
     this.map = changedMap(this.map, change);
-    this.ownerChanged = true;
+    this.next.changedMap();
     this.changed();
   }
 
@@ -173,11 +161,9 @@ export class Talk {
     change: (message: CoachMessage) => CoachMessage,
   ): boolean {
     const list = this.after.some(which) ? this.after : this.messages;
-    const at = list.findLastIndex(which);
-    if (at < 0) return false;
-    list[at] = change(list[at] as CoachMessage);
-    this.changed();
-    return true;
+    const done = rewriteLast(list, which, change);
+    if (done) this.changed();
+    return done;
   }
 
   // The owner's words, shown as said. While the coach answers they steer
@@ -187,11 +173,8 @@ export class Talk {
   // is added for the coach only (what they attached). Pictures stay with
   // their message; with them, the words may be left out.
   heard(text: string, more = "", pictures: string[] = []): string | null {
-    const said = text.trim();
-    if (!said && pictures.length === 0)
-      throw new Refused("Say something first.");
-    const message: CoachMessage = { from: "owner", text: said };
-    if (pictures.length > 0) message.pictures = pictures;
+    const message = ownerMessage(text, pictures);
+    const said = message.text;
     if (!this.working) {
       this.messages = [...this.messages, message];
       return said;
@@ -199,8 +182,10 @@ export class Talk {
     message.waiting = true;
     this.messages = [...this.messages, message];
     const steer = `${said}${more}`;
-    if (this.claude.tell?.(this.conversation, steer)) this.told.push(message);
-    else this.waiting.push(steer);
+    if (this.claude.tell?.(this.conversation, steer)) {
+      this.told.push(message);
+      this.asked = `${this.asked}\n\n${steer}`;
+    } else this.waiting.push(steer);
     this.changed();
     return null;
   }
@@ -222,6 +207,19 @@ export class Talk {
     this.messages = this.messages.slice(0, -1);
     this.changed();
     return last.text;
+  }
+
+  // Try again after a turn that failed: the same is asked once more, so the
+  // chat shows it once, with its pictures. `note` is added for the coach
+  // alone. Null when there is nothing to try again.
+  again(rights: TurnRights, note = ""): Promise<boolean> | null {
+    if (this.working || this.problem === null || !this.last) return null;
+    const { asked } = this;
+    const prompt = note ? `${note}\n\n${asked}` : asked;
+    const running = this.answer(prompt, this.last.spokenIn, rights);
+    // Without the note, which the next Try again writes anew.
+    this.asked = asked;
+    return running;
   }
 
   // The owner pressed Stop: the turn ends, what the coach had written so far
@@ -277,18 +275,16 @@ export class Talk {
       this.preparing = false;
       // Stop was pressed before anything started.
       if (this.stopping) {
-        if (this.messages.at(-1)?.from === "owner") this.unread.push(text);
+        if (this.messages.at(-1)?.from === "owner") this.next.keep(text);
         return { ok: false, text: "" };
       }
     } else given = rights;
     this.last = { spokenIn, rights: given };
     // What was said while getting ready goes with this turn.
-    const said = [...this.unread.splice(0), text, ...this.waiting.splice(0)];
+    const said = [...this.next.words(), text, ...this.waiting.splice(0)];
     this.messages = this.messages.map(unmarked);
-    return await ran(
-      this.claude,
-      this.turn(said.join("\n\n"), spokenIn, given),
-    );
+    this.asked = said.filter(Boolean).join("\n\n");
+    return await ran(this.claude, this.turn(this.asked, spokenIn, given));
   }
 
   // A turn over: its answer kept (or, stopped, what it wrote so far), or
@@ -296,8 +292,12 @@ export class Talk {
   private ended(result: ClaudeResult): void {
     const stopped = this.stopping;
     this.stopping = false;
-    this.wasStopped = stopped;
+    this.next.ended(stopped);
     const soFar = this.soFar();
+    if (stopped && result.unbegun)
+      this.next.unbegun(
+        this.messages.at(-1)?.from === "owner" ? this.asked : null,
+      );
     if (result.refused) this.onRefused?.(result.refused);
     this.keepConversation(result.ok, stopped);
     const reply = this.finish(replyOf(result, stopped, soFar, this.kept));
@@ -307,10 +307,9 @@ export class Talk {
     // without a word of when.
     this.messages = settled(this.messages, this.told, stopped);
     this.told = [];
-    this.messages = [...this.messages, ...this.after];
-    this.after = [];
+    this.messages.push(...this.after.splice(0));
     if (!result.ok && !stopped)
-      this.problem = problemOf(result.error ?? "", this.who);
+      this.problem = problemOf(result.error ?? "", this.who, result.by);
     this.writing = null;
     this.activity = null;
     this.doing = null;
@@ -359,13 +358,7 @@ export class Talk {
     spokenIn: string | undefined,
     rights: TurnRights,
   ): RunOptions {
-    const prompt = withNotes(text, {
-      stopped: this.wasStopped,
-      ownerChanged: this.ownerChanged,
-      spokenIn,
-    });
-    this.ownerChanged = false;
-    this.wasStopped = false;
+    const prompt = this.next.prompt(text, spokenIn);
     return {
       agent: "support",
       cwd: this.cwd,
@@ -377,20 +370,22 @@ export class Talk {
         this.writing = this.kept?.wrote(reply) ?? reply;
         this.changed();
       },
+      onTool: this.drawing.heard,
       onTakenIn: (count: number) => {
         this.takenIn(count);
       },
-      onActivity: (line: string) => {
+      onActivity: (line: string, call?: string) => {
         const kind = doingOf(line);
         if (kind) {
           this.step = Math.max(this.step, stageOf(kind)) as Step;
           this.doing = kind;
         }
-        const kept = this.kept?.took(line);
-        if (kept) this.writing = kept;
+        const kept = this.kept?.took(line, call) ?? null;
+        // Empty when the only step was refused.
+        if (kept !== null) this.writing = kept;
         const shown = plain(line);
         if (shown) this.activity = shown;
-        if (kind || shown || kept) this.changed();
+        if (kind || shown || kept !== null) this.changed();
       },
     };
   }

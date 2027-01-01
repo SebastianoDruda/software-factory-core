@@ -5,9 +5,10 @@
 // (its agents and what they start) nor a tool started to steer it. When the
 // computer says no, or cannot say, the browser is let in by hand.
 
-import { existsSync, readdirSync, readFileSync, readlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
+
+import { holderInProc, linkOf } from "@software-factory/launcher";
 
 import {
   installedOnMac,
@@ -178,41 +179,6 @@ export function holderIn(lsofOutput: string, port: number): number | null {
       return pid;
   }
   return null;
-}
-
-function holderInProc(port: number): number | null {
-  const wanted = `:${port.toString(16).toUpperCase().padStart(4, "0")}`;
-  const sockets = new Set(
-    ["/proc/net/tcp", "/proc/net/tcp6"].filter(existsSync).flatMap((file) =>
-      readFileSync(file, "utf8")
-        .split("\n")
-        .map((line) => line.trim().split(/\s+/))
-        .filter(([, from]) => from?.endsWith(wanted))
-        .map((fields) => `socket:[${fields[9] ?? ""}]`),
-    ),
-  );
-  const pids = readdirSync("/proc").map(Number).filter(Number.isInteger);
-  return pids.find((pid) => holds(pid, sockets)) ?? null;
-}
-
-function holds(pid: number, sockets: ReadonlySet<string>): boolean {
-  const folder = `/proc/${String(pid)}/fd`;
-  try {
-    return readdirSync(folder).some((one) =>
-      sockets.has(linkOf(`${folder}/${one}`)),
-    );
-  } catch {
-    // Another user's, or it ended just now.
-    return false;
-  }
-}
-
-function linkOf(path: string): string {
-  try {
-    return readlinkSync(path);
-  } catch {
-    return "";
-  }
 }
 
 // The file that really runs. What a program was started as (a Mac's `ps`

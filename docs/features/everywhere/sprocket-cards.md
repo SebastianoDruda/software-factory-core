@@ -39,7 +39,8 @@ icon in `action-card.tsx`, and a `shown` on the tool that does it.
 ## Work handed to Bolt
 
 A signal Sprocket hands to the builder (`send_signal`) is a card that changes:
-On its way, then Handed off with **Open**, or Not handed off with **Try
+On its way, then Handed off with **Open** (or **Added to an open card**,
+naming the other signals that went along), or Not handed off with **Try
 again** ([the table](../planning/quiet-hand-off.md)). The tool gives what to
 do (`Done.handing`), Sprocket's talk runs it and keeps its state
 (`support-hand-offs.ts`), and the block names it (`kind: handoff`, `id: h1`).

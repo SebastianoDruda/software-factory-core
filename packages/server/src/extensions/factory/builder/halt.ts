@@ -12,7 +12,7 @@ import { clockOf, Paused } from "./usage-limit.ts";
 // The system's words for a server that did not answer, and a server's own
 // for being unable to (5xx).
 const NETWORK = [
-  /\b(ETIMEDOUT|ENETUNREACH|ECONNRESET|EAI_AGAIN)\b/,
+  /\b(ENOTFOUND|ETIMEDOUT|ENETUNREACH|ECONNRESET|EAI_AGAIN)\b/,
   /\bE5\d\d\b|status(?: ?code)?[ =:]+5\d\d\b/i,
   /\b5\d\d (Internal Server Error|Bad Gateway|Service Unavailable|Gateway Time-?out)/i,
 ];
@@ -74,7 +74,15 @@ export function haltedOf(
     if (!last || readNote(last.body) !== "halted") return [];
     const halt = readHalt(last.body);
     return halt
-      ? [{ number: card.number, title: card.title, url: card.url, halt }]
+      ? [
+          {
+            number: card.number,
+            title: card.title,
+            url: card.url,
+            halt,
+            since: last.at,
+          },
+        ]
       : [];
   });
 }

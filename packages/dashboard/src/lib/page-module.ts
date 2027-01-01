@@ -59,13 +59,9 @@ export type DockProps = Readonly<{
   id: string;
   size: DockSize;
   onSize: (size: DockSize) => void;
-  // A page started it (New exploration, Explore on a signal): it opens as a
-  // chat and goes to its canvas when something is first drawn, not as a
-  // hand-over from Sprocket, which stays in the window.
-  chatFirst?: boolean;
   // The work leaves the window (handed off, dropped, or opened on its own
   // page): the window is Sprocket's again.
-  onDone: () => void;
+  onDone: () => unknown;
 }>;
 
 // One page an extension brings, at its own address (#<id>).
@@ -89,6 +85,9 @@ export type ExtensionPage = {
   Watch?: ComponentType<Readonly<{ state: FactoryState }>>;
   // Its work in Sprocket's window, when Sprocket brought it there.
   Dock?: ComponentType<DockProps>;
+  // What it draws over every page by itself (the planning window). `hidden`:
+  // the page fills the whole window, so nothing stands at its foot.
+  Over?: ComponentType<Readonly<{ hidden: boolean }>>;
 };
 
 // What draws a row of Needs you, by the kind of thing that waits: each

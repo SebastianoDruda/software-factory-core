@@ -3,8 +3,10 @@
   "cannotReadAll": "Die Erkundungen können nicht gelesen werden",
   "cannotRead": "Diese Erkundung kann nicht gelesen werden",
   "didNotWork": "Das hat nicht geklappt",
-  "nothingYet": "Noch nichts erkundet",
-  "whatItIs": "Eine Erkundung ist ein Board, an dem du mit dem Kobold arbeitest: deine Idee, ein paar Wege, wie sie gehen kann, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik.",
+  "empty": {
+    "title": "Sieh deine Idee, bevor sie gebaut wird",
+    "text": "Eine Erkundung ist ein Board, an dem du mit Doodle arbeitest: ein paar Wege, wie deine Idee gehen kann, und ein Prototyp für jeden. Der, auf den ihr euch einigt, geht an die Fabrik."
+  },
   "exploreSignal": "Ein Signal erkunden",
   "beingExplored": "In Erkundung",
   "span": {
@@ -89,7 +91,15 @@
     "missing": "Claude Code ist nicht auf diesem Computer",
     "missingHow": "Installiere es von claude.com/code und melde dich an, versuche es dann nochmal",
     "other": "Der Explorer hat angehalten: {{reason}}",
-    "noReason": "Der Explorer hat angehalten: kein Grund angegeben"
+    "noReason": "Der Explorer hat angehalten: kein Grund angegeben",
+    "namedOther": "{{name}} hat angehalten: {{reason}}",
+    "namedNoReason": "{{name}} hat angehalten: kein Grund angegeben",
+    "codexMissing": "Codex ist nicht auf diesem Computer",
+    "codexMissingHow": "Installiere es und melde dich an, versuche es dann nochmal",
+    "codexSignedOut": "Codex ist nicht angemeldet",
+    "codexSignedOutHow": "Führe codex login in einem Terminal aus, um dich anzumelden, und versuche es dann nochmal",
+    "codexEndedWithCode": "Codex hat mitten in der Antwort aufgehört (Exit-Code {{code}})",
+    "codexEndedBySignal": "Codex hat mitten in der Antwort aufgehört (beendet durch {{signal}})"
   },
   "more": "+{{n}} weitere",
   "bigger": "Größer",
@@ -112,6 +122,7 @@
     "stepsAsExpected": "{{good}} von {{all}} Schritten wie erwartet",
     "testUnfinished": "Der Test wurde nicht fertig",
     "testing": "Wird getestet…",
+    "drawingNow": "Doodle zeichnet…",
     "ideaHere": "Der Kobold schreibt eure Idee hierher, in euren Worten.",
     "running": "{{title}}, läuft",
     "fileUnreadable": "Die Datei konnte nicht gelesen werden.",

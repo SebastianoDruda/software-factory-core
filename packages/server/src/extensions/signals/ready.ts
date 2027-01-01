@@ -1,13 +1,14 @@
 // Which clear bugs are ready to go to Bolt, so one press of a person sends
-// them all. Only where somebody switched it on does one go by itself, by a
-// stricter rule (rules.ts). The rule is code, so a project's own
+// them all. What goes by itself, only where somebody switched it on, is
+// another rule (rules.ts). The rule is code, so a project's own
 // files for Sieve cannot loosen it, and Sieve has no tool to hand off. A
 // try-out is not needed; one that did not see the bug, or is still going,
 // keeps it for its own button. Also: taking back a card Bolt has not started.
 
 import type { KobbleStore } from "@software-factory/core";
 
-import { AUTO_FIX_LABEL, type Cards } from "../../cards/cards.ts";
+import type { Cards } from "../../cards/cards.ts";
+import { AUTO_FIX_LABEL } from "../../cards/fix-labels.ts";
 import { shownNow } from "../../cards/shown-now.ts";
 import { Refused } from "../../refused.ts";
 import { issuesOf } from "./issue-acts.ts";
@@ -55,6 +56,8 @@ export async function takeBack(
     );
   await cards.move(number, "backlog");
   await cards.removeLabels?.(number, [AUTO_FIX_LABEL]);
+  // A card held in the Backlog would else stay under Stuck.
+  await cards.markStuck?.(number, false);
   await reopenMoved(on.store, entry.group, number, cards);
   restore(on.store, entry.group, number, entry);
 }

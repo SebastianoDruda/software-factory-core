@@ -1,11 +1,11 @@
 // Under a building card's status line: Pause, which stops the builder at its
 // next safe point and keeps the card's copy and branch; once paused, Resume
 // (it carries on from the branch) or Back to To do (in line again). A card
-// that waits for a pause to end (a limit) has Carry on now: it tries again
+// that waits for a pause to end (a limit) has the same two: Resume tries again
 // at once. A card another computer's factory holds also has Build here: it
 // is taken over, and this computer's factory builds it next.
 
-import { ArrowDownToLine, Pause, Play, Undo2 } from "lucide-react";
+import { ArrowDownToLine, Pause } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,6 +14,7 @@ import type { CardPanel, FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
 import { canBuildHere, controlsOf } from "./card-view";
+import { PausedButtons } from "./paused-card";
 
 // Only on a card in In progress.
 export function CardControls({
@@ -30,7 +31,7 @@ export function CardControls({
   const { number } = panel;
   const controls = controlsOf(panel);
   const takeOver = canBuildHere(panel, builtBy);
-  const [pausing, setPausing] = useState(false);
+  const [pausing, setPausing] = usePausing(controls === "running");
   const [problem, setProblem] = useState<string | null>(null);
   // The control waiting for the server's answer.
   const [waiting, setWaiting] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function CardControls({
     what: "pause" | "resume" | "back-to-todo" | "carry-on" | "build-here",
   ) => {
     setProblem(null);
-    setWaiting(what === "carry-on" || what === "build-here" ? what : null);
+    setWaiting(what === "build-here" ? what : null);
     return post<{ pausing?: boolean } | null>(`/api/work/${what}`, {
       number,
     }).then(
@@ -64,18 +65,8 @@ export function CardControls({
             onClick={() => act("build-here")}
           />
         )}
-        {controls === "held" && <HeldButtons act={act} />}
-        {controls === "paused" && (
-          <Button
-            size="sm"
-            busy={waiting === "carry-on"}
-            onClick={() => act("carry-on")}
-          >
-            {waiting !== "carry-on" && (
-              <Play aria-hidden className="size-3.5" />
-            )}
-            {t("factory.pause.carryOn")}
-          </Button>
+        {(controls === "held" || controls === "paused") && (
+          <PausedButtons held={controls === "held"} act={act} />
         )}
         {controls === "running" && (
           <Button
@@ -94,23 +85,12 @@ export function CardControls({
   );
 }
 
-// A card the owner paused: carry on from its branch, or put it in line again.
-function HeldButtons({
-  act,
-}: Readonly<{ act: (what: "resume" | "back-to-todo") => unknown }>) {
-  const t = useTranslation().t;
-  return (
-    <>
-      <Button size="sm" onClick={() => act("resume")}>
-        <Play aria-hidden className="size-3.5" />
-        {t("factory.pause.resume")}
-      </Button>
-      <Button size="sm" variant="ring" onClick={() => act("back-to-todo")}>
-        <Undo2 aria-hidden className="size-3.5" />
-        {t("factory.pause.backToTodo")}
-      </Button>
-    </>
-  );
+// Whether Pause waits for the builder to stop. Once the card stopped, a later
+// Pause button starts over, also when it was resumed from another window.
+function usePausing(running: boolean) {
+  const [pausing, setPausing] = useState(false);
+  if (pausing && !running) setPausing(false);
+  return [pausing, setPausing] as const;
 }
 
 // A card another computer's factory holds: this computer's builds it next.

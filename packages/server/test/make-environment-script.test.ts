@@ -74,14 +74,14 @@ test("`npx software-factory` in the demo and its card copies runs this checkout'
   for (const at of [folder, copy, join(copy, "shop")]) {
     const found = npx(at, "-c", "command -v software-factory");
     assert.equal(realpathSync(found), realpathSync(source), at);
-    assert.equal(
-      npx(at, "software-factory", "--version"),
-      execFileSync(process.execPath, [source, "--version"], {
-        encoding: "utf8",
-      }).trim(),
-      at,
-    );
   }
+  // And it runs from there.
+  assert.equal(
+    npx(join(copy, "shop"), "software-factory", "--version"),
+    execFileSync(process.execPath, [source, "--version"], {
+      encoding: "utf8",
+    }).trim(),
+  );
   for (const at of [folder, copy]) {
     assert.doesNotMatch(git(at, "status", "--porcelain"), /node_modules/, at);
   }

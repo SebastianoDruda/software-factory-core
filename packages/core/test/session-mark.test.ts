@@ -13,9 +13,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { clearDeadSessions, sessionsSwept, WarmClaude } from "../src/index.ts";
+import {
+  clearDeadSessions,
+  takeDeadLeftovers,
+  takeSessionLeftovers,
+  sessionsSwept,
+  stopSessionsIn,
+  WarmClaude,
+} from "../src/index.ts";
 import { CodexAppServer } from "../src/agents/codex-app-server.ts";
-import { agentSession, programsInPs } from "../src/agents/session-mark.ts";
+import { agentSession } from "../src/agents/session-mark.ts";
+import { programsInPs } from "../src/agents/session-programs.ts";
 
 // What an agent started is stopped when its session ends, also a server in
 // a process group of its own whose parent is gone (issue #1232). A stand-in
@@ -42,7 +50,7 @@ async function until(done: () => boolean | Promise<boolean>): Promise<void> {
   const end = Date.now() + 60_000;
   while (!(await done()) && Date.now() < end)
     await new Promise((resolve) => setTimeout(resolve, 50));
-  assert.ok(await done(), "did not happen in time");
+  assert.ok(await done(), "Timed out waiting: did not happen in time");
 }
 
 const free = (port: number) =>
@@ -173,6 +181,8 @@ test(
     started.push(kobble.pid ?? 0);
     await until(() => existsSync(file) && readFileSync(file, "utf8") !== "");
     const left = written(file);
+    // What the sessions of the tests before left in this folder.
+    takeSessionLeftovers(folder);
     // While that Kobble runs, its session's server is left alone.
     await clearDeadSessions();
     assert.equal(alive(left.pid), true);
@@ -182,6 +192,9 @@ test(
     await clearDeadSessions();
     await until(() => !alive(left.pid));
     assert.equal(await free(left.port), true);
+    // Kept for the card's history, apart from what a step of this run left.
+    assert.deepEqual(takeSessionLeftovers(folder), []);
+    assert.ok(takeDeadLeftovers(folder).length > 0);
   },
 );
 
@@ -235,3 +248,27 @@ test("the programs are read from ps, with the marks in their settings", () => {
     { pid: 502, parent: 1, group: 502, name: "zsh", marks: [] },
   ]);
 });
+
+test(
+  "a session still at work in a folder is ended when asked, and named",
+  { skip },
+  async () => {
+    const at = mkdtempSync(join(folder, "copy "));
+    const session = agentSession(process.env, at);
+    const agent = spawn(
+      process.execPath,
+      ["-e", "setInterval(() => {}, 1000)"],
+      { env: session.env, stdio: "ignore" },
+    );
+    started.push(agent.pid ?? 0);
+    session.follow(agent, at);
+    // Only once it runs can its settings be read.
+    let named: string[] = [];
+    const end = Date.now() + 60_000;
+    while (named.length === 0 && Date.now() < end)
+      named = await stopSessionsIn(at);
+    assert.equal(named.length, 1);
+    await until(() => !alive(agent.pid ?? 0));
+    assert.deepEqual(await stopSessionsIn(at), []);
+  },
+);

@@ -1,6 +1,6 @@
 // Add: the popup that only throws things in. Tiles for what can be added (an
 // interview recording, a video call, a document, a message), files dropped
-// on it or text pasted, and one button, "Add and let Sieve read". Nothing is
+// on it or text pasted, and one button, "Let Sieve read". Nothing is
 // decided here: the interview is kept at once and Sieve reads it in the
 // background; what it finds shows up in the list.
 
@@ -109,7 +109,7 @@ function DropArea({
       }}
       onDrop={drop}
       className={cn(
-        "grid gap-2 rounded-[12px] border border-dashed border-border p-3",
+        "grid grid-cols-[minmax(0,1fr)] gap-2 rounded-[12px] border border-dashed border-border p-3",
         over && "border-foreground bg-wash",
       )}
     >

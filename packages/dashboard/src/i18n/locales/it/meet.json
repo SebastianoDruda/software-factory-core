@@ -64,11 +64,13 @@
   "calm": {
     "support": "Risponde a una domanda",
     "explorer": "Esplora un'idea",
+    "explorerPlanning": "Pianifica un ticket",
     "builder": "Costruisce #{{number}}",
     "builderCard": "Costruisce una scheda",
     "tester": "Prova con una persona",
     "releaser": "Impacchetta la prossima versione",
     "sorter": "Smista i segnali",
+    "sorterTrying": "Prova un bug",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} al lavoro",
     "atWork_many": "{{count}} al lavoro",

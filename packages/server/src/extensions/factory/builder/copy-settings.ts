@@ -19,7 +19,7 @@ import {
 } from "@software-factory/core";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
-import { sessionEnvOf } from "./copy-env.ts";
+import { sessionEnvOf } from "./copy-addresses.ts";
 import { copyParts } from "./copy-servers.ts";
 
 // A setting that points at a port of the copy: the port itself, or a web or

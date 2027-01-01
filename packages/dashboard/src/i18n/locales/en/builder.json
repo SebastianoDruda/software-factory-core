@@ -6,7 +6,6 @@
     "nothingYet": "Nothing yet."
   },
   "stuck": {
-    "title": "Stuck",
     "answerOn": "Answer the builder on card #{{n}}",
     "send": "Send answer",
     "carryOn": "Carry on where you stopped.",
@@ -25,8 +24,6 @@
     "reported": "Already reported to Kobble. Retry once it is fixed.",
     "tried": "It tried",
     "whyCannot": "Why it cannot decide",
-    "waiting_one": "1 card waits for you",
-    "waiting_other": "{{count}} cards wait for you",
     "readMore": "Read more",
     "own": "Or say it in your own words",
     "goOn": "Let it try again",

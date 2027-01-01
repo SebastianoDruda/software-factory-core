@@ -6,8 +6,35 @@
 export const RESULTS = ["failed", "partly", "untried", "works"] as const;
 export type Result = (typeof RESULTS)[number];
 
+// The kinds of computer a line may need: a short, fixed list.
+export const COMPUTERS = ["mac", "windows", "linux"] as const;
+export type ComputerKind = (typeof COMPUTERS)[number];
+
+// Where a line was last tried after the card was handed over, and by whom.
+export type Seen = {
+  by: "mimic" | "owner";
+  computer: string;
+  kind: ComputerKind | null;
+  // The commit Mimic tried, and whether the branch has moved since.
+  commit?: string;
+  changed?: true;
+};
+
+// A run on what is still open on a card, as the board shows it. `computer`
+// names another computer; null: this one.
+export type OpenRun = {
+  phase: "waiting" | "running";
+  count: number;
+  computer: string | null;
+};
+
 export type PageLine = {
   result: Result;
+  // The kind of computer it needs to be tried on, when it needs one.
+  needs?: ComputerKind;
+  // Only a person can try it: its steps are under it.
+  person?: true;
+  seen?: Seen;
   // The words of the line.
   text: string;
   // What is written under it, in Markdown: shown when it is opened.
@@ -50,6 +77,11 @@ export type Proven = {
 export const VERDICTS = ["works", "broken", "needs you"] as const;
 export type Verdict = (typeof VERDICTS)[number];
 
-// Try it's word as a card shows it; `say`: with "needs you", what the person
-// should decide or look at ("" when it said nothing).
-export type TryWord = { word: Verdict; say: string };
+// What the person reads beside the word when a card waits for them: what they
+// get from the change, what Mimic would do and why, and a first draft of what
+// to change if they send it back. Each may be left out.
+export type Told = { gets?: string; advice?: string; change?: string };
+
+// Try it's word as a card shows it; `say`: with "needs you", how it stands in
+// a few words ("" when it said nothing). `since`: when it was said.
+export type TryWord = { word: Verdict; say: string; since?: string } & Told;

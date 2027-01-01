@@ -22,7 +22,6 @@ const TICKET = {
   group: "Basket",
   type: "bug" as const,
   way: "easy" as const,
-  would: "Show the price with the delivery in it.",
   signals: ["S-0002"],
 };
 

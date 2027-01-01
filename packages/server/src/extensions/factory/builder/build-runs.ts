@@ -21,7 +21,6 @@ import type { Kept } from "./kept.ts";
 import { runDiagnostic } from "./run-diagnostic.ts";
 import { withRunsLock } from "./run-lock.ts";
 import { keptPart, type PartKind, type StepPart } from "./run-parts.ts";
-import type { Outcome } from "./walk.ts";
 
 export type StepOutcome = "now" | "passed" | "failed" | "stopped";
 
@@ -50,6 +49,21 @@ export type StepRun = {
   note: string | null;
   reason?: RunReason;
   parts?: StepPart[];
+  // What was still running when it ended, and was stopped (step-closing.ts).
+  stopped?: Stopped;
+};
+
+export type Stopped = {
+  // The names of the programs.
+  programs: string[];
+  // Whether an agent's session itself was still running.
+  session: boolean;
+  // Whether the copy held work not committed.
+  changes: boolean;
+  // The last thing the step was seen doing.
+  last?: string | null;
+  // Left by an earlier Kobble and stopped when this one started.
+  before?: string[];
 };
 
 // What a run that stopped at opening the pull request (GitHub did not
@@ -160,6 +174,8 @@ export class BuildRun {
   private readonly file: string;
   private readonly run: CardRun;
   private readonly now: () => Date;
+  // The last line of the step that is on.
+  private line: string | null = null;
 
   constructor(
     file: string,
@@ -197,8 +213,29 @@ export class BuildRun {
     });
   }
 
+  // A line of what the step is doing.
+  heard(line: string): void {
+    this.line = line;
+  }
+
+  // Whether a step is on now.
+  stepOpen(): boolean {
+    return this.run.steps.at(-1)?.outcome === "now";
+  }
+
+  // What had to be stopped when the step that is on ended.
+  stopped(found: Stopped): void {
+    const step = this.run.steps.at(-1);
+    if (!step) return;
+    // A last line says how far a step got only for what that step ran.
+    const last = found.programs.length > 0 ? runDiagnostic(this.line) : null;
+    step.stopped = { ...found, last };
+    this.save();
+  }
+
   // A step starts.
   begin(step: string): void {
+    this.line = null;
     this.run.steps.push({
       step,
       outcome: "now",
@@ -282,7 +319,7 @@ function appendRun(file: string, run: CardRun): void {
 // factory closed or restarted on it): what the next job on the card need
 // not do again (build-line.ts). None when its last run ended.
 export function passedBeforeStop(runs: CardRun[], card: number): string[] {
-  const last = runs.filter((one) => one.card === card && !one.merge).at(-1);
+  const last = lastRunThatGotOn(runs, card);
   if (!last || (last.ended !== null && !last.cutOff)) return [];
   return last.steps
     .filter((one) => one.outcome === "passed")
@@ -292,7 +329,10 @@ export function passedBeforeStop(runs: CardRun[], card: number): string[] {
 // The card's last run, past those that only waited before reaching the work
 // (no room on the disk yet, GitHub silent): what the run before them left
 // still holds.
-function lastRunThatGotOn(runs: CardRun[], card: number): CardRun | undefined {
+export function lastRunThatGotOn(
+  runs: CardRun[],
+  card: number,
+): CardRun | undefined {
   return runs.findLast((one) => {
     const step = one.steps.at(-1);
     const waited =
@@ -339,33 +379,4 @@ export function runsView(
     for (const step of failed) failures[step] = (failures[step] ?? 0) + 1;
   }
   return { last, failures };
-}
-
-// How a step's outcome is kept in the card's run.
-export function recordedOf(
-  outcome: Outcome,
-): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
-  if (outcome.kind === "pass") return ["passed", null];
-  if (outcome.kind === "end") return ["passed", outcome.note ?? null];
-  if (outcome.kind === "fail" && outcome.expected)
-    return ["passed", outcome.report];
-  if (outcome.kind === "fail")
-    return ["failed", outcome.report, "check-failed"];
-  if (outcome.kind === "stop") {
-    const reason = outcome.reason ?? stopReason(outcome.note);
-    const note =
-      reason === "owner-decision"
-        ? "Waiting for an owner decision."
-        : outcome.text;
-    return ["stopped", note, reason];
-  }
-  return ["stopped", "Left to the person working on it by hand."];
-}
-
-function stopReason(note: string): RunReason {
-  if (note === "blocked" || note === "question") return "owner-decision";
-  if (note === "setup-failed") return "environment";
-  if (note === "out-of-sessions") return "exhausted";
-  if (note === "checks-failed") return "check-failed";
-  return "failed";
 }

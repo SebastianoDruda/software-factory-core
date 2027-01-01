@@ -23,6 +23,16 @@ const stepSchema = z.object({
   outcome: z.enum(["now", "passed", "failed", "stopped"]),
   note: z.string().nullable(),
   reason: reasonSchema.nullable(),
+  // What still ran when the step ended, and was stopped.
+  stopped: z
+    .object({
+      programs: z.array(z.string()),
+      session: z.boolean(),
+      changes: z.boolean(),
+      last: z.string().nullable().optional(),
+      before: z.array(z.string()).optional(),
+    })
+    .optional(),
   parts: z
     .array(
       z.object({
@@ -33,6 +43,7 @@ const stepSchema = z.object({
           "github",
           "merge-turn",
           "products",
+          "claude",
         ]),
         name: z.string().optional(),
         at: z.string(),

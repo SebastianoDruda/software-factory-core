@@ -18,7 +18,7 @@ function Choices({
   onPick,
 }: Readonly<{
   choices: NonNullable<NonNullable<SortGroup["plan"]>["question"]>["answers"];
-  onPick: (said: string) => void;
+  onPick: (said: string) => unknown;
 }>) {
   return (
     <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -52,14 +52,13 @@ export function PlanQuestions({
 }: Readonly<{
   group: SortGroup;
   onSaid: (said: string) => void;
-  onExplore: () => void;
+  onExplore: () => unknown;
 }>) {
   const t = useTranslation().t;
   const question = group.plan?.question;
   const answers = group.plan?.answers ?? [];
-  const answer = (said: string) => {
-    void sendPost("plan/answer", { group: group.id, answer: said }, onSaid);
-  };
+  const answer = (said: string) =>
+    sendPost("plan/answer", { group: group.id, answer: said }, onSaid);
   return (
     <section
       aria-label={t("signals.plan.questions")}
@@ -99,7 +98,7 @@ export function PlanQuestions({
       )}
       {question ? (
         <>
-          <Choices choices={question.answers} onPick={answer} />
+          <Choices choices={question.answers} onPick={(said) => answer(said)} />
           <OwnWords label={t("signals.plan.yourAnswer")} onSend={answer} />
         </>
       ) : (

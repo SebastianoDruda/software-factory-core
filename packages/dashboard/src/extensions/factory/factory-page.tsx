@@ -3,9 +3,9 @@
 // only in a special case (board-card.tsx). The builder, which builds the
 // cards in To do, is one pill with its switch in the header
 // (builder-pill.tsx), with "Read it again" as an icon beside it. Above
-// the columns, what waits for the owner: the builder's questions, the keys
-// the products need from the owner (Needs setup) and the cards it got stuck
-// on (Stuck). Without a board, the page says so and
+// the columns, what waits for the owner: the keys the products need from them
+// (Needs setup) and the cards on which nothing happens until they act (Your
+// turn, turn-bar.tsx). Without a board, the page says so and
 // leads to connecting one. "How it builds", at the head of Building, opens
 // the build line the builder follows (/build/flow, flow-dialog.tsx).
 
@@ -23,22 +23,20 @@ import { type Read, useRead } from "@/api/query";
 import { type FactoryView, factoryViewSchema } from "@/api/schemas/factory";
 import { CARD } from "@/components/page-bits";
 
-import { OpenCard } from "./board-card";
+import { OpenCard } from "./open-card";
 import type { BuildNext } from "./card-menu";
 import { Builder } from "./builder-pill";
 import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
 import { MergesHere } from "./card-review";
 import { HowItBuilds } from "./flow-dialog";
-import { HaltedCards } from "./halted-cards";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
 import type { MoveCard } from "./card-order";
 import { boardAddress } from "./board-address";
 import { useTodoOrder } from "./todo-order";
 import { SetupList } from "./setup-keys";
-import { StuckBar } from "./stuck-bar";
-import { WaitingCards } from "./waiting-card";
+import { TurnBar, WithTurns } from "./turn-bar";
 
 export function FactoryPage({
   state,
@@ -198,8 +196,8 @@ type TodoOrder = {
   problem: string | null;
 };
 
-// The factory's hold for the new Kobble, what waits for the owner
-// (questions, keys to set up, stuck cards), then the columns.
+// The factory's hold for the new Kobble, what waits for the owner (keys to
+// set up, the cards that are their turn), then the columns.
 function Board({
   view,
   products,
@@ -217,16 +215,12 @@ function Board({
       </p>
     );
   return (
-    <>
+    <WithTurns view={view}>
       <HoldLine hold={view.hold} />
-      {view.connected && <WaitingCards waiting={view.waiting} />}
-      {view.connected && (
-        <HaltedCards halted={view.halted} columns={view.columns} />
-      )}
       <SetupList products={products} />
-      {view.connected && <StuckBar stuck={view.stuck} />}
+      {view.connected && <TurnBar />}
       <Columns view={view} {...order} />
-    </>
+    </WithTurns>
   );
 }
 

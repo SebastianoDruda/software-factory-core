@@ -1,0 +1,16 @@
+{
+  "title": "Pianificazione",
+  "state": {
+    "drawing": "Doodle sta disegnando",
+    "asks": "Ti chiede qualcosa",
+    "ready": "Pronto da costruire",
+    "sent": "Con Bolt"
+  },
+  "another": "Un altro segnale",
+  "hide": "Nascondi, Doodle continua",
+  "whole": "Apri la pagina intera",
+  "smaller": "Torna alla finestra",
+  "meanwhile": "Intanto, questa ti chiede qualcosa",
+  "close": "Chiudi {{title}}",
+  "going": "In pianificazione"
+}

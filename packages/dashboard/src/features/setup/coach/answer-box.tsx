@@ -10,11 +10,23 @@ import {
 } from "@/components/ai-elements/prompt-input";
 import { TalkButton } from "@/components/talk-button";
 import { Button } from "@/components/ui/button";
+import { useSendOnce } from "@/hooks/use-send-once";
+import { withoutSent } from "@/lib/one-at-a-time";
 import { cn } from "@/lib/utils";
 import { showsVoice } from "@/lib/voice/call";
 import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
+
+// What is in the box. Held by whoever shows the box, so it is still there
+// when Sprocket's window is closed and opened again.
+export function useAnswerDraft() {
+  const [text, setText] = useState("");
+  const [sending, once] = useSendOnce();
+  return { text, setText, sending, once };
+}
+
+type AnswerDraft = ReturnType<typeof useAnswerDraft>;
 
 // Where the owner answers (shadcn AI Elements' Prompt Input pattern): the
 // box to type in, with Talk beside it (or, as
@@ -22,6 +34,7 @@ import { VoiceView } from "@/components/voice/voice-view";
 export function Answer({
   call,
   coach,
+  draft,
   onSay,
   placeholder,
   className,
@@ -30,7 +43,9 @@ export function Answer({
   call: VoiceCall;
   // Whether it is answering, and why it could not.
   coach: Pick<CoachView, "working" | "problem">;
-  onSay: (text: string) => Promise<unknown>;
+  draft: AnswerDraft;
+  // Resolves to whether it was accepted.
+  onSay: (text: string) => Promise<boolean>;
   placeholder?: string;
   className?: string;
   // The first box on a page: a few lines to write in, the buttons below.
@@ -50,6 +65,7 @@ export function Answer({
     );
   return (
     <Reply
+      draft={draft}
       working={coach.working}
       placeholder={placeholder ?? t("setup.coach.answer")}
       className={className}
@@ -63,6 +79,7 @@ export function Answer({
 }
 
 function Reply({
+  draft,
   working,
   placeholder,
   className,
@@ -70,19 +87,23 @@ function Reply({
   onSay,
   onTalk,
 }: Readonly<{
+  draft: AnswerDraft;
   working: boolean;
   placeholder: string;
   className: string | undefined;
   big: boolean;
-  onSay: (text: string) => Promise<unknown>;
+  onSay: (text: string) => Promise<boolean>;
   onTalk: () => void;
 }>) {
   const t = useTranslation().t;
-  const [text, setText] = useState("");
+  const { text, setText, sending, once } = draft;
   const send = () => {
     if (!text.trim() || working) return;
-    void onSay(text.trim());
-    setText("");
+    once(() =>
+      onSay(text.trim()).then((accepted) => {
+        if (accepted) setText((now) => withoutSent(now, text));
+      }),
+    );
   };
   return (
     <PromptInput
@@ -105,7 +126,7 @@ function Reply({
       />
       <PromptInputFooter className={cn(big && "justify-end")}>
         <Buttons
-          canSend={!working && text.trim() !== ""}
+          canSend={!working && !sending && text.trim() !== ""}
           big={big}
           onTalk={onTalk}
         />

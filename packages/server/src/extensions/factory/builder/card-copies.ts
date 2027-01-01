@@ -30,7 +30,7 @@ import { bringMemory } from "../../../memory/bring.ts";
 import { clearFinished } from "./finished-cards.ts";
 import { folderBusyPause } from "./folder-busy.ts";
 import { cardClaim, claimed, claimsIn } from "./job-claims.ts";
-import { holdsOwnWork, SavedWork } from "./saved-work.ts";
+import { folderAt, holdsOwnWork, SavedWork } from "./saved-work.ts";
 import type { BuildCopy } from "./turn.ts";
 
 // A card's folder, and the ones an older Kobble switched from card to card.
@@ -168,7 +168,7 @@ export class CardCopies {
     const name = cardCopyName(number);
     if (!existsSync(this.at(name))) return;
     if ((await this.claims.takenBy(number)) !== null) return;
-    if (!(await this.saved.save(await this.options.copyOf(name), number)))
+    if (!(await this.saved.save(folderAt(this.at(name)), number)))
       throw new Error(`${this.at(name)} stays as it is: ${NEWER}.`);
   }
 
@@ -298,7 +298,7 @@ export class CardCopies {
     if ((await branchIn(path)) === null) return "it is no copy git knows";
     // An older Kobble may still be at work there, or a person's terminal.
     if (SLOT.test(name) && (await isBusy(path))) return BUSY;
-    const copy = await this.options.copyOf(name);
+    const copy = folderAt(path);
     // What the code host has now, not what it had: else nothing goes.
     await confirmed(path);
     if (await holdsOwnWork(copy)) {

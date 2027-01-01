@@ -37,17 +37,24 @@ a database.
 it lists them. It works only in a project made as a demo, with its code host
 inside it.
 
-| Case                                                      | What you get                                   |
-| --------------------------------------------------------- | ---------------------------------------------- |
-| `ready-to-merge`, `main-moved-on`, `clashes`, `red-tests` | A card in Review with real code                |
-| `old-review`, `unfinished-work`, `interrupted`            | An older card, unfinished work, a cut-off card |
-| `no-internet`, `full-disk`, `failing-step`                | A pretended failure, in the demo only          |
-| `real-github`                                             | The demo connected to a real GitHub project    |
-| `end`                                                     | Ends the failures and the GitHub run           |
+| Case                                                      | What you get                                    |
+| --------------------------------------------------------- | ----------------------------------------------- |
+| `ready-to-merge`, `main-moved-on`, `clashes`, `red-tests` | A card in Review with real code                 |
+| `old-review`, `unfinished-work`, `interrupted`            | An older card, unfinished work, a cut-off card  |
+| `no-internet`, `full-disk`, `failing-step`                | A pretended failure, in the demo only           |
+| `github-limit`, `github-limit-after-build`, `-after-try`  | GitHub's hourly limit used up, in the demo only |
+| `real-github`                                             | The demo connected to a real GitHub project     |
+| `end`                                                     | Ends the failures and the GitHub run            |
 
-- `end` also takes away the cut-off cards of `interrupted`.
+- `end` also takes away the cut-off cards of `interrupted`. Their numbers are
+  not given out again, so the next run starts clean.
 - A case that fails to set up takes back what it made.
 - A card waiting for the full disk carries on at the time it names.
+- A pretended GitHub limit opens again two minutes after it runs out. It does
+  not ask the real GitHub, and git's pushes and fetches go through.
+- In the two `after` cases it runs out as that step ends. Until `end`, a
+  stand-in answers the agent's steps at once, so no AI is asked. They do not
+  work on Windows, or with the demo's builder on Codex.
 - `real-github` works with one private project, set up under **Needs setup** as
   [a key for trying](../factory-keys.md). Every other one is refused, and `end`
   takes away only what that run made. Nothing else in the demo reaches GitHub.
@@ -65,6 +72,13 @@ inside it.
 - **`makeEnvironment(demo, into)`** copies the demo and lays each product's kit
   starter under it. `openEnvironment(project)` makes it a git project with its
   board on this computer.
+- **A start never waits for the old demo.** `make-environment.ts` renames what
+  an earlier start left (`<copy>-demo…-old-<time>`), and the start commands
+  delete it in a process of their own, which says when that takes more than a
+  minute or fails (`scripts/demo-case/old-demo.ts`). The prototype start moves
+  the old demo and its home aside itself, also for a copy of an older code.
+- **Both start commands say each step as it begins** (on the error output), so
+  a slow one can be told from the others.
 - **The demo server's project** also has the factory's skills and guides, so a
   card built there can reach Review.
 - **In the demo, `npx software-factory` is the code of the checkout that made

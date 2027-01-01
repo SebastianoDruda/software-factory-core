@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { computerName, KobbleStore, run } from "@software-factory/core";
+import { allKits } from "@software-factory/kits";
 
 import { branchOf } from "../../packages/server/src/cards/cards.ts";
 import {
@@ -29,11 +30,12 @@ import { writePage } from "../../packages/server/src/extensions/factory/builder/
 import { readPage } from "../../packages/server/src/extensions/factory/builder/page.ts";
 import { markComment } from "../../packages/server/src/extensions/factory/builder/protocol.ts";
 import { pageMark } from "../../packages/server/src/extensions/factory/builder/review-note.ts";
+import { KOBBLE_EXTENSIONS } from "../../packages/server/src/app/modules.ts";
 import {
   copiesFolder,
   copyMaker,
 } from "../../packages/server/src/extensions/factory/builder/work-for.ts";
-import { said } from "../../packages/server/src/extensions/local/cards.ts";
+import { said } from "../../packages/server/src/extensions/local/who.ts";
 import { localCodeHost } from "../../packages/server/src/extensions/local/code-host.ts";
 import { Refused } from "../../packages/server/src/refused.ts";
 import { type Case, CASES, type Files } from "./cases.ts";
@@ -58,6 +60,8 @@ type Making = {
   // in a clone there, so the demo project's folder is never touched.
   scratch: string;
 };
+
+const available = { extensions: KOBBLE_EXTENSIONS, kits: allKits };
 
 const git = (folder: string, ...args: string[]) =>
   run("git", [
@@ -94,7 +98,12 @@ export async function makeCase(project: string, name: string): Promise<Made> {
       `The demo in ${project} was made before there were cases. Start the demo anew, then try again.`,
     );
   const store = new KobbleStore(join(project, "factory"));
-  const number = Number(store.nextId("cards"));
+  // Never the number of a card `end` took away: the builder's runs and the
+  // pull request kept under it would be taken for the new card's.
+  const number = Math.max(
+    Number(store.nextId("cards")),
+    takenAway(project) + 1,
+  );
   const title = `${one.title} (${one.name.replaceAll("-", " ")})`;
   const scratch = mkdtempSync(join(tmpdir(), "demo-case-"));
   const making: Making = { demo, store, number, title, undo: [], scratch };
@@ -119,7 +128,7 @@ export async function makeCase(project: string, name: string): Promise<Made> {
 }
 
 async function takeBack(undo: Undo): Promise<void> {
-  for (const step of undo.reverse())
+  for (const step of undo.toReversed())
     try {
       await step();
     } catch (error) {
@@ -271,6 +280,7 @@ async function unfinished(
     project,
     copies,
     localCodeHost(home, () => store),
+    available,
   )(`card-${String(number)}`);
   undo.push(async () => {
     rmSync(copy.path, { recursive: true, force: true });
@@ -311,6 +321,15 @@ function keepMade(project: string, number: number): void {
   );
 }
 
+// The highest number among the cards `end` took away.
+const takenFile = (project: string) =>
+  join(project, ".git", "kobble-demo-taken");
+
+const takenAway = (project: string): number =>
+  existsSync(takenFile(project))
+    ? Number(readFileSync(takenFile(project), "utf8"))
+    : 0;
+
 // Takes the interrupted cards away, with their copies and claims.
 export async function endInterrupted(project: string): Promise<number[]> {
   const { home } = await demoAt(project);
@@ -327,6 +346,7 @@ export async function endInterrupted(project: string): Promise<number[]> {
       project,
       copies,
       localCodeHost(home, () => store),
+      available,
     )(`card-${String(number)}`);
     rmSync(copy.path, { recursive: true, force: true });
     await git(project, "worktree", "prune");
@@ -336,6 +356,10 @@ export async function endInterrupted(project: string): Promise<number[]> {
     await claims.release(number);
     store.remove("cards", String(number));
   }
+  writeFileSync(
+    takenFile(project),
+    String(Math.max(takenAway(project), ...numbers)),
+  );
   rmSync(madeFile(project), { force: true });
   return numbers;
 }

@@ -37,3 +37,11 @@
   a check that takes too much memory or processor time, and who repairs it?
 - [How much faster: timing a speed promise](speed-promise.md): how is a promised
   speed gain measured, so that Bolt and Mimic get the same answer?
+- [Run the checks: what is still open on a card, tried here](run-the-checks.md):
+  how does a card in Review get its open lines tried, on which computer, and
+  what can a person say of a line themselves?
+- [Checks of several cards at once](checks-side-by-side.md): how do the checks
+  of different cards run side by side without meeting each other's test servers
+  and data?
+- [A check that did not finish](unfinished-check.md): what does a red check say
+  when it found nothing, because it was stopped or could not start?

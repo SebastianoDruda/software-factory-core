@@ -7,9 +7,11 @@
 // packages/dashboard/product.json). It builds the page (unless the copy's
 // start just did, FACTORY_PRODUCTS_BUILT), starts this copy's server on a
 // demo project and opens the main pages, a card with buttons, a sketch with
-// controls, a prototype's frame, the microphone's worklet and the marketplace
-// on a phone in each language. A script error, a stopped card or a phone page
-// that scrolls sideways fails it, and it says which. No AI, no GitHub: nothing
+// controls, a prototype's frame, the microphone's worklet, and on a phone in
+// each language the marketplace, the heading of Signals and the Add popup with
+// a long file name. A script error, a stopped card, a phone page that scrolls
+// sideways, a covered heading or a popup too wide for it fails it, and it says
+// which. No AI, no GitHub: nothing
 // the page would change reaches the server.
 //
 // A card that adds a page or a new kind of drawing adds it here
@@ -79,6 +81,17 @@ async function answers(url, server) {
   throw new Error("The server did not answer.");
 }
 
+// Ends the server and waits until it has: it still writes into its home while
+// it stops, and the folder cannot be removed from under it.
+async function stop(server) {
+  if (server.exitCode !== null || server.signalCode !== null) return;
+  const ended = new Promise((done) => server.once("exit", done));
+  server.kill();
+  const tooLong = setTimeout(() => server.kill("SIGKILL"), 20_000);
+  await ended;
+  clearTimeout(tooLong);
+}
+
 const temp = mkdtempSync(join(tmpdir(), "built-page-check-"));
 let server;
 let browser;
@@ -126,6 +139,12 @@ try {
   } else process.stdout.write("The built page opens and works.\n");
 } finally {
   await browser?.close();
-  server?.kill();
-  rmSync(temp, { recursive: true, force: true });
+  if (server) await stop(server);
+  // What the server started may take a moment longer to end.
+  rmSync(temp, {
+    recursive: true,
+    force: true,
+    maxRetries: 10,
+    retryDelay: 200,
+  });
 }

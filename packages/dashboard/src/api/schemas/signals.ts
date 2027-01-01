@@ -56,6 +56,10 @@ const sortingViewSchema = z.object({
   groups: z.array(
     sortGroupSchema.extend({
       ready: z.literal(true).optional(),
+      // Why a planned bug does not go by itself.
+      waits: z
+        .enum(["outside", "elsewhere", "unsure", "unseen", "untold"])
+        .optional(),
       // Why its last hand-off did not work.
       failed: z.string().optional(),
     }),
@@ -78,6 +82,10 @@ const sortingViewSchema = z.object({
       back: z.boolean().default(false),
       // A card Bolt has not started yet.
       takeBack: z.boolean().default(false),
+      // The way the team picked, or their own idea.
+      got: z.string().optional(),
+      // Its card waits in Backlog: only Kobble can fix it.
+      held: z.literal(true).optional(),
     }),
   ),
   unsorted: z.array(z.string()),
@@ -113,9 +121,17 @@ const sortingViewSchema = z.object({
       fixBugs: z.boolean(),
       now: z
         .object({
-          doing: z.enum(["sorting", "trying", "planning", "sending"]),
+          doing: z.enum([
+            "sorting",
+            "trying",
+            "waiting",
+            "planning",
+            "sending",
+          ]),
           title: z.string().nullable(),
           kind: z.enum(["wish", "bug"]).nullable(),
+          // How many bugs wait to be tried out, only with "waiting".
+          waiting: z.number().optional(),
         })
         .nullable(),
       startsAt: z.string().nullable(),

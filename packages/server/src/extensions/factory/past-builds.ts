@@ -5,7 +5,9 @@
 // limit. Waiting in To do or for the owner's answer does not count: the
 // builder was not at work then. Hand-offs compare an idea with these
 // (Explorations, through the `work` plug). A card read once is kept: what
-// it took does not change.
+// it took does not change. The list is kept too: whoever asks gets it at once,
+// and one a few minutes old is read again meanwhile, since reading the board
+// takes seconds and Doodle asks at every change of a plan.
 
 import type { Card, Cards } from "../../cards/cards.ts";
 import type { PastBuild } from "../../plugs/work.ts";
@@ -15,6 +17,8 @@ import { readNote, untilOf } from "./builder/protocol.ts";
 const MOST = 30;
 // Cards read from the board at once.
 const AT_ONCE = 6;
+// How old the kept list gets before it is read again.
+const FRESH_MS = 5 * 60_000;
 
 // Notes that end a build up to review (or merged on green).
 const BUILT = new Set<string | null>(["review-ready", "merged"]);
@@ -66,22 +70,36 @@ export function buildMinutes(comments: Comment[]): number | null {
 
 export class PastBuilds {
   private readonly cards: () => Cards;
+  private readonly now: () => number;
   private readonly read = new Map<number, PastBuild | null>();
+  private kept: { list: PastBuild[]; at: number } | null = null;
+  private reading: Promise<PastBuild[]> | null = null;
 
-  constructor(cards: () => Cards) {
+  constructor(cards: () => Cards, now: () => number = Date.now) {
     this.cards = cards;
+    this.now = now;
   }
 
   // The last built cards, newest first; none without a board, or when it
-  // cannot be read (an estimate is then made without them).
+  // cannot be read (an estimate is then made without them). Only the first
+  // read is waited for.
   async list(): Promise<PastBuild[]> {
+    const kept = this.kept;
+    if (kept && this.now() - kept.at < FRESH_MS) return kept.list;
+    this.reading ??= this.fromBoard().finally(() => {
+      this.reading = null;
+    });
+    return kept ? kept.list : await this.reading;
+  }
+
+  private async fromBoard(): Promise<PastBuild[]> {
     let cards: Cards;
     let all: Card[];
     try {
       cards = this.cards();
       all = await cards.list();
     } catch {
-      return [];
+      return this.kept?.list ?? [];
     }
     const built = all
       .filter(
@@ -95,10 +113,12 @@ export class PastBuilds {
       await Promise.all(
         unread.slice(at, at + AT_ONCE).map((card) => this.readOne(cards, card)),
       );
-    return built
+    const list = built
       .map((card) => this.read.get(card.number) ?? null)
       .filter((one): one is PastBuild => one !== null)
       .slice(0, MOST);
+    this.kept = { list, at: this.now() };
+    return list;
   }
 
   private async readOne(cards: Cards, card: Card): Promise<void> {

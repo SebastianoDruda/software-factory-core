@@ -60,11 +60,13 @@
   "calm": {
     "support": "Answering a question",
     "explorer": "Exploring an idea",
+    "explorerPlanning": "Planning a ticket",
     "builder": "Building #{{number}}",
     "builderCard": "Building a card",
     "tester": "Testing with a persona",
     "releaser": "Packing the next release",
     "sorter": "Sorting signals",
+    "sorterTrying": "Trying out a bug",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} at work",
     "atWork_other": "{{count}} at work",

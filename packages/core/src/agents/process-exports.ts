@@ -18,9 +18,13 @@ export {
   resultOf,
   type ClaudeResult,
   type Refusal,
+  type ToolWritten,
 } from "./events.ts";
 export {
   clearDeadSessions,
   SESSION_MARK,
   sessionsSwept,
+  stopSessionsIn,
+  takeDeadLeftovers,
+  takeSessionLeftovers,
 } from "./session-mark.ts";

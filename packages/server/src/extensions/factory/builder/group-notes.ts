@@ -1,6 +1,7 @@
 // What a card says once its group is through (merge-group.ts): merged, with
 // its own page and Mimic's word, or why nothing was merged.
 
+import { MERGE_ROUNDS } from "../flow-steps.ts";
 import { afterMerge, leftOf, stillOpen } from "../../../cards/part-left.ts";
 import { run } from "@software-factory/core";
 
@@ -79,16 +80,19 @@ export async function noteMerged(parts: MergeParts, done: Merged) {
   );
 }
 
-export async function noteLeft(
+// Main moved every time: each waits in Review, saying so.
+export async function noteMovedOn(
   { options }: MergeParts,
-  card: BoardCard,
-  why: string,
+  cards: BoardCard[],
 ): Promise<void> {
-  if (card.stage === "doing") await options.cards.move(card.number, "review");
-  await options.cards.comment(
-    card.number,
-    markComment(haltComment(halt("moved", "merge", why)), "halted"),
-  );
+  const why = `Main moved on every time they were tested together, ${String(MERGE_ROUNDS + 1)} times`;
+  for (const card of cards) {
+    if (card.stage === "doing") await options.cards.move(card.number, "review");
+    await options.cards.comment(
+      card.number,
+      markComment(haltComment(halt("moved", "merge", why)), "halted"),
+    );
+  }
 }
 
 // A card stopped while its group ran. One still in In progress is taken to

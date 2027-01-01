@@ -27,6 +27,7 @@ import {
   withPortSettings,
 } from "./copy-settings.ts";
 import { prepareCopyTools } from "./copy-tools.ts";
+import { columnOf, demoColumns } from "./card-column.ts";
 import type { BoardCard } from "./decide.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import type { Holds } from "./holds.ts";
@@ -38,15 +39,6 @@ import { tryItOf } from "./copy-stand-ins.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
 const DEFAULT_TURN_LIMIT = 3 * 60 * 60_000;
-
-// The board's columns as a person names them (wait_for).
-const COLUMNS = {
-  backlog: "Backlog",
-  todo: "To do",
-  doing: "Building",
-  review: "Review",
-  done: "Done",
-};
 
 type AgentTurn = {
   card: BoardCard;
@@ -84,9 +76,10 @@ export async function buildAgent(
   const id = turn.conversation.id;
   const stop = (why: string) => options.claude.interrupt?.(id, why);
   try {
-    return await holds.turn(card.number, stop, () =>
+    return await holds.turn(card.number, stop, (stopped) =>
       builderTurn({
         claude: options.claude,
+        stopped,
         copy,
         card,
         prompt: withGuides(
@@ -100,6 +93,7 @@ export async function buildAgent(
         now: options.now?.() ?? new Date(),
         browser: opened.browser ? browserMcp(opened.browser) : null,
         tools,
+        ...(turn.needs?.during ? { during: turn.needs.during } : {}),
         phone: phone.mcp,
         beforeCommit: () => {
           phone.note();
@@ -111,6 +105,7 @@ export async function buildAgent(
         },
         conversation: turn.conversation,
         prepared: true,
+        ...(turn.needs?.readOnly ? { readOnly: true } : {}),
         clashes: turn.clashes ?? [],
       }),
     );
@@ -123,18 +118,20 @@ export async function buildAgent(
 
 // The session's own tools (step-tools.ts), with what they may wait for.
 const toolsFor = (
-  { available, cards, wait }: JobsOptions,
-  { step, card, needs }: AgentTurn,
+  { available, boards, cards, wait }: JobsOptions,
+  { step, card, needs, onActivity }: AgentTurn,
   copy: string,
   opened: Awaited<ReturnType<typeof turnBrowser>>,
 ) =>
   startStepTools({
     step,
+    ...(needs?.report ? { report: needs.report } : {}),
     copy,
     card: card.number,
-    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
-    column: async (number) =>
-      COLUMNS[(await cards.show(number)).stage ?? "backlog"],
+    onActivity,
+    ...(opened.browser?.watch ? { watch: opened.browser.watch } : {}),
+    column: (number) => columnOf(cards, number),
+    ...(boards ? { demoColumn: demoColumns(copy, boards) } : {}),
     apps: needs?.apps ?? (() => []),
     situations: tryItOf(copy, available).length > 0,
     databaseOf: (product) => databaseIn(copy, available, product),

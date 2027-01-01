@@ -16,6 +16,7 @@ export type TurnRights = Pick<
   | "editFolder"
   | "ownFolder"
   | "shell"
+  | "env"
   | "writable"
   | "afterWrite"
   | "model"

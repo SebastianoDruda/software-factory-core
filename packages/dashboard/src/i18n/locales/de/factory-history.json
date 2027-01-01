@@ -66,6 +66,17 @@
     "push": "Commit und Push, mit den Git-Hooks",
     "github": "Wartet auf GitHub",
     "merge-turn": "Wartet, bis sie mit dem Merge an der Reihe ist",
-    "products": "Startet die Produkte der Kopie"
+    "products": "Startet die Produkte der Kopie",
+    "claude": "Wartet auf Claude"
+  },
+  "stopped": {
+    "session": {
+      "build": "Bolts Sitzung lief noch.",
+      "try": "Mimics Sitzung lief noch."
+    },
+    "programs": "Beim Ende des Schritts gestoppt: {{programs}}.",
+    "last": "Zuletzt dabei gesehen: {{line}}",
+    "before": "Von vor dem Neustart von Kobble übrig und gestoppt: {{programs}}.",
+    "changes": "Arbeit blieb ohne Commit."
   }
 }

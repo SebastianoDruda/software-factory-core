@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { messageOf, post } from "@/api/client";
+import { besideHere } from "@/api/project";
 import { queryClient, readOf } from "@/api/query";
 import { type TryItView, tryItViewSchema } from "@/api/schemas/factory";
 
@@ -21,8 +22,8 @@ export type TryIt = {
   // The tab could not be opened by the browser (a blocked pop-up).
   blocked: boolean;
   problem: string | null;
-  press: () => void;
-  stop: () => void;
+  press: () => unknown;
+  stop: () => unknown;
   touch: () => void;
 };
 
@@ -53,23 +54,25 @@ export function useTryIt(number: number, enabled: boolean): TryIt {
     press: () => {
       setProblem(null);
       // At the press, so the browser lets it open.
-      const opened = window.open(tryTabPath(number), "_blank");
+      const opened = window.open(besideHere(tryTabPath(number)), "_blank");
       setBlocked(opened === null);
       if (opened) {
         opened.opener = null;
         return;
       }
       // Blocked: the card starts it, and offers Open it again.
-      post<TryItView>("/api/kobble/factory/try-it", { number }).then((next) => {
-        queryClient.setQueryData([path], next);
-      }, said);
-    },
-    stop: () => {
-      post("/api/kobble/factory/try-it/stop", { number }).then(
-        () => queryClient.invalidateQueries({ queryKey: [path] }),
+      return post<TryItView>("/api/kobble/factory/try-it", { number }).then(
+        (next) => {
+          queryClient.setQueryData([path], next);
+        },
         said,
       );
     },
+    stop: () =>
+      post("/api/kobble/factory/try-it/stop", { number }).then(
+        () => queryClient.invalidateQueries({ queryKey: [path] }),
+        said,
+      ),
     touch: () => {
       post("/api/kobble/factory/try-it/touch", { number }).catch(
         () => undefined,

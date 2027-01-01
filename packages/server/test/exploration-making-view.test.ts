@@ -35,6 +35,7 @@ test("the list says which version Doodle makes in an exploration, for the sideba
       activity: null,
       doing: null,
       step: 0 as const,
+      drawing: null,
       problem: null,
       pointed: null,
     };
@@ -85,6 +86,7 @@ test("the list says which hand-off stopped part-way, and whether it runs now", a
         activity: null,
         doing: null,
         step: 0,
+        drawing: null,
         problem: null,
         pointed: null,
       }),

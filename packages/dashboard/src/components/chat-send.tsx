@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 export function ChatSend({
   busy,
   typed,
+  sending = false,
   onStop,
   className,
   label,
@@ -20,6 +21,8 @@ export function ChatSend({
   busy: boolean;
   // Something is typed to send.
   typed: boolean;
+  // What is typed is on its way: Send waits.
+  sending?: boolean;
   // A promise back: Stop spins until the kobold was told.
   onStop: () => Promise<unknown>;
   className?: string;
@@ -50,7 +53,7 @@ export function ChatSend({
       aria-label={label ?? t("chat.send")}
       title={busy ? t("chat.steer") : (label ?? t("chat.send"))}
       className={cn("disabled:opacity-30", className)}
-      disabled={!typed}
+      disabled={!typed || sending}
     >
       <ArrowUp aria-hidden className="size-4" />
     </Button>

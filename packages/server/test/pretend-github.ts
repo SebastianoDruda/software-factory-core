@@ -212,6 +212,12 @@ export function pretendGitHub(taking: Taking = {}) {
     const [, verb, number] = args;
     const found = issues.get(Number(number));
     const value = (flag: string) => args[args.indexOf(flag) + 1] ?? "";
+    if (verb === "view" && !found)
+      return Promise.resolve({
+        code: 1,
+        out: "",
+        err: `GraphQL: Could not resolve to an issue or pull request with the number of ${String(number)}. (repository.issue)\n`,
+      });
     if (verb === "view" && found)
       return says({
         title: found.title,

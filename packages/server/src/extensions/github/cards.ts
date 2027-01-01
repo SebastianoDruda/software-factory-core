@@ -27,14 +27,9 @@ import {
   writePlan,
 } from "./card-changes.ts";
 import { moveCard, nowOf } from "./card-place.ts";
+import { type Alone, type AloneIssue, showAlone } from "./card-alone.ts";
 import { SeenBoard } from "./seen-board.ts";
-import {
-  detailOf,
-  type Issue,
-  ISSUE_FIELDS,
-  type IssueText,
-  offBoard,
-} from "./issue-card.ts";
+import { detailOf, type IssueText } from "./issue-card.ts";
 
 // The board as board.json keeps it.
 export type GitHubBoard = {
@@ -100,6 +95,8 @@ class GitHubCards {
   // What GitHub still allows after the last list.
   budget: Budget | null = null;
   private readonly seen: SeenBoard;
+  // The board being read for cards GitHub puts on none.
+  private lookingUp: Promise<Card[]> | undefined;
 
   // Run in the project's folder, so the paths a text names are found.
   private gh = async (args: string[]) => {
@@ -134,10 +131,15 @@ class GitHubCards {
   }
 
   async show(number: number, listed?: Card): Promise<CardDetail> {
-    const card =
-      listed ?? this.seen.card(number) ?? (await this.onBoardOrIssue(number));
-    const read = await this.issue<IssueText>(number, "body,comments");
-    const related = await relationsOf(this.cli, this.board.repository, number);
+    const card = listed ?? this.seen.card(number);
+    if (!card) {
+      const read = showAlone(this.alone, number);
+      return await limited(this.cli, this.budget, read);
+    }
+    const [read, related] = await Promise.all([
+      this.issue<IssueText>(number, "body,author,comments"),
+      relationsOf(this.cli, this.board.repository, number),
+    ]);
     return detailOf(card, read, related);
   }
 
@@ -151,6 +153,21 @@ class GitHubCards {
     await moveCard(this.onBoard, number, stage, made, () =>
       this.placeOf(number),
     );
+  }
+
+  private get alone(): Alone {
+    return {
+      cli: this.cli,
+      board: this.board,
+      seen: this.seen,
+      issue: (number, fields) => this.issue<AloneIssue>(number, fields),
+      readBoard: () => {
+        this.lookingUp ??= this.list().finally(() => {
+          this.lookingUp = undefined;
+        });
+        return this.lookingUp;
+      },
+    };
   }
 
   private get onBoard() {
@@ -281,23 +298,6 @@ class GitHubCards {
       close: (number) => this.close(number),
       gh: this.gh,
     };
-  }
-
-  // The card with that number as the board lists it, or, when the board no
-  // longer lists it (a card closed, or merged into another, whose text still
-  // holds what was agreed), the issue itself, outside every column.
-  private async onBoardOrIssue(number: number): Promise<Card> {
-    try {
-      return (await this.find(number)).card;
-    } catch (error) {
-      if (!(error instanceof Refused)) throw error;
-      return offBoard(
-        number,
-        await this.issue<Issue>(number, ISSUE_FIELDS).catch(() => {
-          throw error;
-        }),
-      );
-    }
   }
 
   // The card with that number, when the board lists it.

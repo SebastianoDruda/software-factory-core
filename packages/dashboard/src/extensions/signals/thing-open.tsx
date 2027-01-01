@@ -1,48 +1,54 @@
 // A ticket opened in place: its description and what people said, then
-// Doodle's plan in a box of its own (plan-box.tsx), or what Sieve would do and
-// one button that says who does what and, quietly at the right, what is
-// rarely needed (Dismiss stands beside the title, thing-row.tsx). A ticket given to Bolt says
+// Doodle's plan in a box of its own (plan-box.tsx), or one
+// button that says who does what and, quietly at the right, what is rarely
+// needed (Dismiss stands beside the title, thing-row.tsx). A ticket given to Bolt says
 // so instead, with Take back while Bolt has not started. Without the signals
 // on this computer, the words are not there: only how many there are.
 
-import { Check, Play, Square, Undo2, X } from "lucide-react";
+import { Check, Hourglass, Play, Square, Undo2, X } from "lucide-react";
+import type { MouseEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import type { SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
 import { Markdown } from "@/components/markdown";
-import { SourceIcon } from "@/components/page-bits";
 import { Button } from "@/components/ui/button";
-import { issueWords } from "@/lib/signals-view";
 
 import { BoltName } from "./bolt-name";
-import { CaughtLine } from "./caught-line";
-import { BacklogFrom, KoboldFaceOf } from "./sieve-bits";
+import { KoboldFaceOf } from "./sieve-bits";
 import { MainButton } from "./main-button";
+import { OpeningBox } from "./opening-box";
+import { OwnIdea } from "./own-idea";
 import { PlanBox } from "./plan-box";
 import { sendPost } from "./send-post";
-import { Would } from "./would";
-import { placeOf, voiceOf, whenOf } from "./thing-groups";
+import { Said } from "./thing-said";
 import { TryOutResult } from "./try-out-result";
 import { tryOutButton } from "./try-out-words";
 import type { ThingActing } from "./use-thing-act";
-import { isDropped, isPlanned, wayOf } from "./way-out";
+import { hasOpening, isDropped, isPlanned, wayOf } from "./way-out";
 
 // What a row needs from the list it is in.
 export type Around = {
-  onPlaceBefore: (ticket: string) => void;
-  onStep: (step: -1 | 1) => void;
+  onPlaceBefore: (ticket: string) => unknown;
+  onStep: (step: -1 | 1) => unknown;
 };
 
-// A ticket Bolt has now: take back, while it is still possible.
-export type WithBolt = { takeBack: (() => void) | null };
+// A ticket Bolt has now: take back, while it is still possible. `held` is
+// its card ("#41") when that one waits in Backlog for Kobble instead.
+export type WithBolt = {
+  held: string | null;
+  // The way or the idea it got, if the team picked one.
+  got?: string;
+  takeBack: ((event: MouseEvent) => unknown) | null;
+};
 
 export function ThingOpen({
   group,
   signals,
   acting,
   withBolt,
+  exploring = false,
   onSaid,
 }: Readonly<{
   group: SortGroup;
@@ -50,6 +56,8 @@ export function ThingOpen({
   // The row's own (use-thing-act.ts), so one press at a time.
   acting: ThingActing;
   withBolt?: WithBolt;
+  // Doodle plans it with the team: only its details, no buttons of its own.
+  exploring?: boolean;
   onSaid: (said: string) => void;
 }>) {
   const t = useTranslation().t;
@@ -59,7 +67,6 @@ export function ThingOpen({
         <Markdown text={group.detail || group.why} />
       </div>
       <Said group={group} signals={signals} />
-      {!isPlanned(group) && <Would group={group} />}
       {group.ticket?.number != null && group.ticket.url && (
         <a
           href={group.ticket.url}
@@ -79,21 +86,35 @@ export function ThingOpen({
           />
         </p>
       )}
-      {withBolt ? (
-        <Given withBolt={withBolt} />
-      ) : (
+      {withBolt && <Given withBolt={withBolt} />}
+      {!withBolt && !exploring && (
         <>
           {group.type === "bug" && (
             <TryOutResult group={group} acting={acting} />
           )}
           <Proposals group={group} acting={acting} />
-          {isPlanned(group) ? (
-            <PlanBox group={group} acting={acting} onSaid={onSaid} />
-          ) : (
-            <Foot group={group} acting={acting} onSaid={onSaid} />
-          )}
+          <Next group={group} acting={acting} onSaid={onSaid} />
         </>
       )}
+    </div>
+  );
+}
+
+// What Doodle prepared, else the ticket's own buttons, with room for an idea of
+// one's own either way.
+function Next(
+  props: Readonly<{
+    group: SortGroup;
+    acting: ThingActing;
+    onSaid: (said: string) => void;
+  }>,
+) {
+  if (hasOpening(props.group)) return <OpeningBox {...props} />;
+  if (isPlanned(props.group)) return <PlanBox {...props} />;
+  return (
+    <div>
+      <Foot {...props} />
+      <OwnIdea group={props.group} acting={props.acting} />
     </div>
   );
 }
@@ -105,10 +126,17 @@ function Given({ withBolt }: Readonly<{ withBolt: WithBolt }>) {
       role="status"
       className="flex min-h-8 flex-wrap items-center gap-2 text-[13.5px]"
     >
-      <KoboldFaceOf who="builder" size={22} />
-      <span>
+      {withBolt.held ? (
+        <Hourglass aria-hidden className="size-4 flex-none text-faint" />
+      ) : (
+        <KoboldFaceOf who="builder" size={22} />
+      )}
+      <span className="min-w-0 flex-1 basis-60">
         <Trans
-          i18nKey="signals.sieve.boltHas"
+          i18nKey={
+            withBolt.held ? "signals.sieve.heldOpen" : "signals.sieve.boltHas"
+          }
+          values={{ id: withBolt.held }}
           components={{
             page: (
               <Link
@@ -131,41 +159,6 @@ function Given({ withBolt }: Readonly<{ withBolt: WithBolt }>) {
         </Button>
       )}
     </div>
-  );
-}
-
-function Said({
-  group,
-  signals,
-}: Readonly<{ group: SortGroup; signals: SignalRow[] }>) {
-  const t = useTranslation().t;
-  // A ticket from another computer: its signals are over there.
-  if (group.signals.length === 0)
-    return (
-      <p className="m-0 text-[13px] text-muted-foreground">
-        {t("signals.sieve.wordsElsewhere")}
-      </p>
-    );
-  return (
-    <section>
-      <h3 className="m-0 py-1 text-[13.5px] font-medium">
-        {t("signals.sieve.said", { count: group.signals.length })}
-      </h3>
-      <div className="mt-1 grid gap-2">
-        {signals.map((signal) => (
-          <Quote
-            key={signal.id}
-            signal={signal}
-            fresh={group.fresh.includes(signal.id)}
-          />
-        ))}
-        {signals.length === 0 && (
-          <p className="m-0 text-[13px] text-muted-foreground">
-            {t("signals.sieve.wordsElsewhere")}
-          </p>
-        )}
-      </div>
-    </section>
   );
 }
 
@@ -193,9 +186,7 @@ function Proposals({
         size="sm"
         variant="grey"
         disabled={busy}
-        onClick={() => {
-          answer(one.id, true);
-        }}
+        onClick={() => answer(one.id, true)}
       >
         <Check aria-hidden className="size-3.5" />
         {t("signals.sieve.yes")}
@@ -204,9 +195,7 @@ function Proposals({
         size="sm"
         variant="ring"
         disabled={busy}
-        onClick={() => {
-          answer(one.id, false);
-        }}
+        onClick={() => answer(one.id, false)}
       >
         <X aria-hidden className="size-3.5" />
         {t("signals.sieve.no")}
@@ -247,9 +236,7 @@ function Foot({
           size="sm"
           variant="ghost"
           disabled={busy}
-          onClick={() => {
-            act("explore");
-          }}
+          onClick={() => act("explore")}
         >
           <KoboldFaceOf who="explorer" size={18} />
           {t("signals.sieve.exploreFirst")}
@@ -262,9 +249,7 @@ function Foot({
             variant="ghost"
             className="text-muted-foreground"
             disabled={busy}
-            onClick={() => {
-              act(tryOut.route);
-            }}
+            onClick={() => act(tryOut.route)}
           >
             {tryOut.words === "stop" ? (
               <Square aria-hidden />
@@ -275,41 +260,6 @@ function Foot({
           </Button>
         )}
       </span>
-    </div>
-  );
-}
-
-function Quote({
-  signal,
-  fresh,
-}: Readonly<{ signal: SignalRow; fresh: boolean }>) {
-  const { t, i18n } = useTranslation();
-  return (
-    <div className="flex items-start gap-2.5 text-[13px]">
-      <SourceIcon source={signal.source} size={22} />
-      <p className="m-0 min-w-0 break-words">
-        {issueWords(signal)?.title ?? signal.text}
-        <span className="flex flex-wrap gap-x-3 text-[12px] text-muted-foreground">
-          <span className="font-medium">
-            {t(`signals.sieve.voice.${voiceOf(signal)}`)}
-          </span>
-          <span>
-            {signal.issue ? (
-              <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
-            ) : (
-              placeOf(signal, t)
-            )}
-          </span>
-          <span>{whenOf(signal, i18n.language)}</span>
-          {signal.version && <span>{signal.version}</span>}
-          {fresh && (
-            <span className="font-medium text-blue">
-              {t("signals.sieve.quoteNew")}
-            </span>
-          )}
-        </span>
-        <CaughtLine signals={[signal]} />
-      </p>
     </div>
   );
 }

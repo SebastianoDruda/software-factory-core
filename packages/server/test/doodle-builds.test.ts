@@ -29,6 +29,9 @@ function rights() {
 test("Doodle's session edits and runs commands only in the idea's copies, never in the product's folder or in .env files", () => {
   const given = rights();
   assert.equal(given.editFolder, `${project}-prototypes/X-1`);
+  assert.deepEqual(given.env, {
+    SOFTWARE_FACTORY_HOME: `${project}-prototypes/X-1/.kobble-home`,
+  });
   for (const tool of ["Edit", "Write", "Bash"])
     assert.ok(given.tools?.includes(tool), `${tool} is there`);
   const args = claudeArgs({
@@ -123,6 +126,11 @@ test("where the computer can hold the limits, Doodle gets a shell of its own, wi
     },
   );
   assert.match(given.shell?.env.NODE_OPTIONS ?? "", /outside\/guard\./);
+  // A Kobble tried there keeps its settings among these copies.
+  assert.equal(
+    given.shell?.env.SOFTWARE_FACTORY_HOME,
+    `${project}-prototypes/X-1/.kobble-home`,
+  );
   assert.equal(given.allow, undefined);
   assert.ok(given.deny?.every((rule) => rule.includes(".env")));
   const args = claudeArgs({

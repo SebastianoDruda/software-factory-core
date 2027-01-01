@@ -129,6 +129,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
         tests: plugs.tests.now(),
         column: (issue) => columnOf(issue, work),
         started: () => false,
+        stillHeld: () => false,
         interviews: [],
         sorting: {
           sorting: false,

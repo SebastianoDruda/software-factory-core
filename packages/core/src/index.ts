@@ -152,6 +152,9 @@ export {
   TOOL_FAILED,
 } from "./agents/activity.ts";
 export { Codex, type CodexModel, type CodexStatus } from "./agents/codex.ts";
+export { CODEX_STOPPED } from "./agents/codex-app-server.ts";
+export { CODEX_DOES_NOT_RUN, CodexOutOfReach } from "./agents/codex-errors.ts";
+export { CODEX_UNKNOWN_SETTING } from "./agents/codex-check.ts";
 export * from "./agents/model-setting.ts";
 export {
   askOverMinutes,
@@ -191,6 +194,7 @@ export {
 } from "./copies/workspace.ts";
 export { run } from "./processes.ts";
 export { runBehind } from "./run-behind.ts";
+export { type ProgramEnd, whyUnfinished } from "./how-it-ended.ts";
 export * from "./log/exports.ts";
 export { alreadyFor, titleOf } from "./kobble/already.ts";
 export { UNNAMED } from "./kobble/unnamed.ts";

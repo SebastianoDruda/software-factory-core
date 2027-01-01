@@ -1,7 +1,8 @@
 // A card in Review on the board: what the person should decide, the lines
 // left open by name and, where Kobble merges itself, a small Merge. A card
-// that clashes with main has its Merge on the clash line instead
-// (conflict-box.tsx).
+// that clashes with main has its button on the clash line instead
+// (conflict-box.tsx). One that is the owner's turn has only its title: its
+// window says the rest and has the buttons (turn-bar.tsx).
 
 import { GitMerge } from "lucide-react";
 import { createContext, use } from "react";
@@ -11,7 +12,9 @@ import type { FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { openLines, RESULT_LOOK } from "@/lib/result-look";
+import { CardLine } from "@/components/card-line";
 
+import { TryingLine } from "./open-lines";
 import { useMerge } from "./use-merge";
 import { askBeforeMerge, type Ask } from "./verdict-sign";
 
@@ -26,14 +29,10 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
     merges &&
     card.pullRequestState === "open" &&
     !card.conflict &&
-    !card.merging;
+    !card.merging &&
+    !card.openRun;
   return (
     <>
-      {card.verdict?.say && (
-        <p className="w-full text-xs leading-[1.4] break-words">
-          {card.verdict.say}
-        </p>
-      )}
       {open.length > 0 && (
         <ul className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
           {open.map(({ result, text }, at) => {
@@ -45,12 +44,15 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
                   aria-label={t(`factory.review.group.${result}`)}
                   className={cn("mt-0.5 size-3 flex-none", icon)}
                 />
-                <span className="min-w-0">{text}</span>
+                <span className="min-w-0">
+                  <CardLine text={text} />
+                </span>
               </li>
             );
           })}
         </ul>
       )}
+      {card.openRun && <TryingLine run={card.openRun} kind={null} />}
       {canMerge && (
         <SmallMerge
           number={card.number}

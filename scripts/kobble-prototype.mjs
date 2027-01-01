@@ -3,7 +3,8 @@
 // (a fresh project made from examples/acme, next to the copy), and Vite serving the
 // copy's page with its data requests sent to that server, so every change
 // the kobold makes shows within a second. Prints FACTORY_URL=… once the
-// page answers; runs until the factory stops it.
+// page answers; runs until the factory stops it. Each step is said on the
+// error output as it begins, so a slow one can be told from the others.
 
 import { spawn, spawnSync } from "node:child_process";
 import {
@@ -17,7 +18,11 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+// This script's own, not the copy's: an older copy has none.
+import { deleteInBackground, moveAside } from "./demo-case/old-demo.ts";
+
 const copy = process.env.FACTORY_COPY ?? process.cwd();
+const say = (step) => process.stderr.write(`${step}\n`);
 
 // The packages: the factory cloned the project's into the copy already;
 // brought up to the copy's own lock file when they are not installed from
@@ -27,6 +32,7 @@ function packages() {
   const lock = readFileSync(join(copy, "package-lock.json"), "utf8");
   const installed = join(copy, "node_modules", ".prototype-lock.json");
   if (existsSync(installed) && readFileSync(installed, "utf8") === lock) return;
+  say("Installing the copy's packages.");
   const done = spawnSync(
     "npm",
     ["install", "--prefer-offline", "--no-audit", "--no-fund"],
@@ -77,8 +83,12 @@ async function ports() {
 // keeps its code until it is brought up to date) is made the older way: its
 // own examples/acme copied, as that copy's server expects it. The command
 // runs from the project's folder, so it must work with a copy of any age.
+// What an earlier start left is moved aside first, so no copy's way of making
+// it waits for deleting it.
 function demo() {
   const folder = `${copy}-demo`;
+  say("Making the demo project.");
+  moveAside([folder, `${folder}-prototypes`, `${folder}-factory-copies`]);
   const maker = join(copy, "scripts", "make-environment.ts");
   if (existsSync(maker)) madeBy(maker, folder);
   else madeTheOlderWay(folder);
@@ -100,7 +110,6 @@ function madeBy(maker, folder) {
 }
 
 function madeTheOlderWay(folder) {
-  rmSync(folder, { recursive: true, force: true });
   cpSync(join(copy, "examples", "acme"), folder, { recursive: true });
   // Before launch: no signals yet, so the page starts empty.
   rmSync(join(folder, "factory", "kobble", "signals"), {
@@ -139,7 +148,7 @@ async function answers(url) {
 // is refused and never reaches the real board.
 function ownEnv() {
   const home = `${copy}-home`;
-  rmSync(home, { recursive: true, force: true });
+  moveAside([home]);
   const told = Object.entries(process.env).filter(
     ([name]) => !name.startsWith("SOFTWARE_FACTORY_"),
   );
@@ -166,8 +175,12 @@ const pretendEnv = existsSync(pretending)
 const marking = join(copy, "scripts", "demo-case", "demo.ts");
 if (existsSync(marking)) {
   const { markDemo } = await import(pathToFileURL(marking).href);
-  markDemo(folder, { url: `http://127.0.0.1:${port}/` });
+  markDemo(folder, {
+    url: `http://127.0.0.1:${port}/`,
+    home: `${copy}-home`,
+  });
 }
+say("Starting the server.");
 const children = [
   // One process at one address: the server, with the page served from its
   // sources inside it (KOBBLE_DEV_PAGE, packages/server/src/app/dev-page.ts).
@@ -194,7 +207,10 @@ const children = [
     },
   ),
 ];
+// The demo and home of earlier starts, deleted while the server comes up.
+const deleting = deleteInBackground([folder, `${copy}-home`]);
 const stop = () => {
+  deleting?.kill("SIGTERM");
   for (const child of children) child.kill("SIGTERM");
   process.exit(0);
 };

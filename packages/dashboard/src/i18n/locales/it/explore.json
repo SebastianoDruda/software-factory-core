@@ -3,8 +3,10 @@
   "cannotReadAll": "Non riesco a leggere le esplorazioni",
   "cannotRead": "Non riesco a leggere questa esplorazione",
   "didNotWork": "Non ha funzionato",
-  "nothingYet": "Ancora niente di esplorato",
-  "whatItIs": "Un'esplorazione è una lavagna su cui lavori con il kobold: la tua idea, qualche modo in cui può funzionare e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica.",
+  "empty": {
+    "title": "Guarda la tua idea prima che venga costruita",
+    "text": "Un'esplorazione è una lavagna su cui lavori con Doodle: qualche modo in cui la tua idea può funzionare e un prototipo per ognuno. Quello su cui siete d'accordo va alla fabbrica."
+  },
   "exploreSignal": "Esplora un segnale",
   "beingExplored": "In esplorazione",
   "span": {
@@ -90,7 +92,15 @@
     "missing": "Claude Code non è su questo computer",
     "missingHow": "Installalo da claude.com/code e accedi, poi riprova",
     "other": "L’esploratore si è fermato: {{reason}}",
-    "noReason": "L’esploratore si è fermato: nessun motivo indicato"
+    "noReason": "L’esploratore si è fermato: nessun motivo indicato",
+    "namedOther": "{{name}} si è fermato: {{reason}}",
+    "namedNoReason": "{{name}} si è fermato: nessun motivo indicato",
+    "codexMissing": "Codex non è su questo computer",
+    "codexMissingHow": "Installalo e accedi, poi riprova",
+    "codexSignedOut": "Codex non ha effettuato l’accesso",
+    "codexSignedOutHow": "Esegui codex login in un terminale per accedere, poi riprova",
+    "codexEndedWithCode": "Codex si è fermato a metà della risposta (codice di uscita {{code}})",
+    "codexEndedBySignal": "Codex si è fermato a metà della risposta (terminato da {{signal}})"
   },
   "more": "+{{n}} altri",
   "bigger": "Più grande",
@@ -113,6 +123,7 @@
     "stepsAsExpected": "{{good}} di {{all}} passi come previsto",
     "testUnfinished": "Il test non è finito",
     "testing": "Test in corso…",
+    "drawingNow": "Doodle sta disegnando…",
     "ideaHere": "Il kobold scrive qui la vostra idea, con le vostre parole.",
     "running": "{{title}}, in funzione",
     "fileUnreadable": "Non riesco a leggere il file.",

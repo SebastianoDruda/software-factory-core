@@ -89,7 +89,7 @@ export function BarLine({
 }: Readonly<{
   page: ExplorationPage;
   onOpen: () => void;
-  onDone: () => void;
+  onDone: () => unknown;
 }>) {
   const t = useTranslation().t;
   const { exploration, talk } = page;

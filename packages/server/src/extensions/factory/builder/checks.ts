@@ -10,7 +10,7 @@
 import { join } from "node:path";
 
 import type { Disk } from "./disk-pause.ts";
-import { checkEnvOf, envOfCopy } from "./copy-env.ts";
+import { checkEnvIn } from "./copy-addresses.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { pastUnreliable } from "./unreliable.ts";
 import { alsoFolders, counts, touchesAny } from "./touches.ts";
@@ -21,6 +21,10 @@ import {
   mocksReport,
 } from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
+import { reportOf } from "./check-report.ts";
+import { readFailures } from "../../../checks/test-marks.ts";
+import { waitForNewerKobble } from "./older-kobble.ts";
+import { gitIn } from "../../../base-branch.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { madeUpReport } from "./made-up.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
@@ -69,6 +73,8 @@ export type CheckResult = Check & {
   // How long it took, and what it cost the computer (program-costs.ts).
   ms?: number;
   cost?: Cost;
+  // The copy's file with a failed check's full output (check-report.ts).
+  file?: string;
 };
 export type CheckOutcome = {
   passed: boolean;
@@ -79,6 +85,9 @@ export type CheckOutcome = {
   head?: string;
   // Each check that ran, with what it said.
   results?: CheckResult[];
+  // Red only by tests that ran out of time: nothing else failed, and each
+  // failure could be read.
+  timedOut?: boolean;
 };
 // The round before: what failed in it and the commit it ran on.
 export type Earlier = { failed: string[]; head: string };
@@ -106,6 +115,8 @@ type CheckOptions = {
   earlier?: Earlier;
   // These instead of every check the change calls for (quick-checks.ts).
   only?: Check[];
+  // The time a wait is counted from; none: now.
+  now?: () => Date;
 };
 
 // The checks once, and, when they pass, the work published (committed and
@@ -162,9 +173,28 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     );
     checked = withReport(checked, recordsNamedReport(options.card, misnamed));
   }
-  if (!checked.passed || !options.publish) return checked;
+  // The project may have moved to a newer Kobble while the checks ran: then
+  // none of this Kobble's findings count, and nothing is pushed.
+  await gitIn(copy)(["fetch", "--quiet", "origin", base]);
+  await waitForNewerKobble(copy, base, options.now?.() ?? new Date());
+  if (!checked.passed) return { ...checked, timedOut: onlyOutOfTime(checked) };
+  if (!options.publish) return checked;
   const refused = await options.publish(checked.results ?? []);
   return refused === null ? checked : { passed: false, report: refused };
+}
+
+// Whether the tests that ran out of time are all there is to the report:
+// decided on each failed check's full output, not on the report's cut one.
+function onlyOutOfTime({ failed, results, report }: CheckOutcome): boolean {
+  const red = (results ?? []).filter(
+    (one) => !one.ok && (failed ?? []).includes(one.name),
+  );
+  return (
+    red.length > 0 &&
+    // No report of another kind was added to theirs.
+    report === reportOf(red) &&
+    red.every((one) => readFailures(one.output).outOfTime)
+  );
 }
 
 // Of these files, the ones main has never held. A record main had before and
@@ -238,7 +268,7 @@ export function checksFor(
       ...(!itself && reads.changed
         ? { because: becauseItReads(reads.changed) }
         : {}),
-      env: envOfCopy(copy, [checkEnvOf(product)]),
+      env: checkEnvIn(copy, available, [product]),
       ...(testFile ? { testFile } : {}),
     };
     if (typeof command === "string")

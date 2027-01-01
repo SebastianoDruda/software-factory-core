@@ -12,12 +12,18 @@
 
 import { randomUUID } from "node:crypto";
 
-import { type Claude, type Mcp, whereOf } from "@software-factory/core";
+import {
+  type Claude,
+  CLAUDE_UNREACHABLE,
+  type Mcp,
+  whereOf,
+} from "@software-factory/core";
 
 import { browserLimitNote } from "../../../kobble/browser-limit.ts";
 import { headOf } from "../../../push.ts";
 import { commitTurn } from "./branches.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
+import { stepTemp } from "./step-temp.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
@@ -28,6 +34,7 @@ import { clashPrompt, DONE_AGAIN, goAhead, hooksRefused } from "./prompts.ts";
 import { linkRepositoryFiles, ownerAsk } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
+import { claudeWait, type During, notKept } from "./step-parts.ts";
 import { pauseOn } from "./usage-limit.ts";
 
 export type BuildCopy = {
@@ -76,10 +83,18 @@ export type TurnOptions = {
   // With a prepared copy, the files its merge of main left clashing: the
   // turn settles them, and what it leaves clashing stops the card.
   clashes?: string[];
+  // Nothing the turn leaves is committed (Run the checks changes no code).
+  readOnly?: boolean;
   // What its session is told about the copy (copy-env.ts).
   env?: Record<string, string>;
   // How long to wait before each new try when Claude cannot be reached.
   unreachableWaitsMs?: number[];
+  // Set by the owner's Stop or Pause: ends the wait for Claude.
+  stopped?: AbortSignal;
+  // Keeps the waits for Claude in the card's run; none: not kept.
+  during?: During;
+  // Claude answered: the run's own sign, set here to end such a wait.
+  onAnswer?: () => void;
 };
 
 // Times a turn that ended without its word is told to carry on.
@@ -98,7 +113,24 @@ async function ran<R extends { ok: boolean }>(
   return result;
 }
 
+// The step's commands get a temporary folder of their own (step-temp.ts),
+// removed when the step ends, however it ends.
 export async function builderTurn(options: TurnOptions): Promise<Answer> {
+  const temp = await stepTemp(options.copy.path);
+  try {
+    return await turnWith({
+      ...options,
+      tempFolder: temp.folder,
+      env: { ...temp.env, ...options.env },
+    });
+  } finally {
+    await temp.end();
+  }
+}
+
+async function turnWith(
+  options: TurnOptions & { tempFolder: string },
+): Promise<Answer> {
   const { copy, card } = options;
   const branch = branchOf(card.number);
   if (!options.prepared) await copy.prepareSharedBranch(branch);
@@ -114,19 +146,13 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
     id: randomUUID(),
     resume: false,
   };
-  const turn = retryingUnreachable(
-    (text, again, answering) => runIn(options, id, text, again, answering),
-    resume,
-    options.onActivity,
-    options.unreachableWaitsMs,
-    whereOf(copy.path),
-  );
+  const turn = waitingKept(options, id, resume);
   let result = await ran(options.tools, turn, await turn(prompt, resume));
-  result = await oneMoreGo(copy, clashes, result, turn);
+  result = await oneMoreGo(options, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const left = await leftClashing(copy, clashes, result.ok);
   options.beforeCommit?.();
-  const refused = await commitTurn(copy.path, card, options.onActivity);
+  const refused = await committed(options);
   if (refused && !left && isFinished(options.tools, result))
     result = await fixRefused(options, turn, refused);
   if (!result.ok) pauseOn(result.error, options.now);
@@ -141,6 +167,56 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
   return {
     ...answer,
     text: await linkedIn(options.host, copy.path, answer.text),
+  };
+}
+
+// What the turn left, committed; null when the hooks took it or nothing is to
+// be committed.
+async function committed({
+  copy,
+  card,
+  onActivity,
+  readOnly,
+}: TurnOptions): Promise<string | null> {
+  return readOnly ? null : await commitTurn(copy.path, card, onActivity);
+}
+
+// A turn that tries again while Claude cannot be reached, with that wait
+// kept in the card's run: from the line that says so until Claude answers, or
+// the tries are over.
+function waitingKept(
+  options: TurnOptions & { tempFolder: string },
+  id: string,
+  begun: boolean,
+) {
+  const wait = claudeWait(options.during ?? notKept);
+  const onActivity = (line: string) => {
+    if (line === CLAUDE_UNREACHABLE) wait.away();
+    options.onActivity(line);
+  };
+  const turn = retryingUnreachable(
+    (text, again, answering) =>
+      runIn(
+        { ...options, onActivity, onAnswer: wait.back },
+        id,
+        text,
+        again,
+        answering,
+      ),
+    begun,
+    onActivity,
+    options.unreachableWaitsMs,
+    {
+      ...whereOf(options.copy.path),
+      ...(options.stopped ? { stop: options.stopped } : {}),
+    },
+  );
+  return async (text: string, again: boolean) => {
+    try {
+      return await turn(text, again);
+    } finally {
+      wait.back();
+    }
   };
 }
 
@@ -187,7 +263,7 @@ async function linkedIn(
 // working in the copy, running the product's verify while the checks step
 // ran it too (issue #406). The next run continues the same conversation.
 function runIn(
-  options: TurnOptions,
+  options: TurnOptions & { tempFolder: string },
   id: string,
   prompt: string,
   resume: boolean,
@@ -210,6 +286,7 @@ function runIn(
     session: { id, resume },
     once: true,
     timeLimitMs: options.timeLimitMs,
+    ...(options.onAnswer ? { onAnswer: options.onAnswer } : {}),
     onActivity: (line) => {
       onAnswering();
       options.onActivity(line);
@@ -217,6 +294,7 @@ function runIn(
     ...(options.model ? { model: options.model } : {}),
     ...mcpsOf(options),
     codexFullAccess: true,
+    tempFolder: options.tempFolder,
     ...(options.env ? { env: options.env } : {}),
   });
 }
@@ -235,14 +313,16 @@ async function withMain(
 }
 
 // Files left clashing get one more go in the same conversation before the
-// owner is asked.
+// owner is asked. A question stops there: told to carry on, Bolt could answer
+// it for itself, and its later word would replace the question.
 async function oneMoreGo<R extends { ok: boolean }>(
-  copy: BuildCopy,
+  { copy, tools }: TurnOptions,
   clashes: string[],
   result: R,
   turn: (text: string, again: boolean) => Promise<R>,
 ): Promise<R> {
   if (!result.ok || clashes.length === 0) return result;
+  if (tools.ended()?.word === "ask") return result;
   const left = await copy.clashing();
   return left.length > 0 ? await turn(stillClashing(left), true) : result;
 }

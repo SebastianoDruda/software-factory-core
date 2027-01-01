@@ -15,16 +15,11 @@ import {
   setLight,
   viewOf,
 } from "./part-light.ts";
-import { answers, portTaken } from "./probe.ts";
+import { answers, knock } from "./probe.ts";
 import type { Program } from "./programs.ts";
 import { foreignFolder, runsHere } from "./listener.ts";
-import {
-  folderOf,
-  partById,
-  type Starter,
-  startPart,
-  takenByAnotherCopy,
-} from "./start-part.ts";
+import { folderOf, partById, type Starter, startPart } from "./start-part.ts";
+import { takenByAnotherCopy } from "./port-problems.ts";
 
 export class Launcher {
   readonly root: string;
@@ -215,12 +210,14 @@ export class Launcher {
 
   private async watch(part: Part): Promise<void> {
     const inner = this.get(part.id);
-    if (inner.starting || inner.stopping || inner.program) return;
+    if (handled(inner)) return;
     if (inner.light === "none" || inner.light === "problem") return;
+    const before = inner.light;
     const up = await this.answering(part);
-    if (up === null) return;
+    // A start or a stop asked for while this waited goes first.
+    if (up === null || handled(inner) || inner.light !== before) return;
     if (up && inner.light !== "running") {
-      if (this.anotherCopyHas(part, inner)) return;
+      if (await this.anotherCopyHas(part, inner)) return;
       inner.outside = Boolean(part.run);
       this.set(inner, "running", null);
     } else if (!up && inner.light === "running") {
@@ -231,9 +228,13 @@ export class Launcher {
 
   // A program of another copy of the project on the part's port is not this
   // part: it is said as a problem. True when it is so.
-  private anotherCopyHas(part: Part, inner: PartLight): boolean {
+  private async anotherCopyHas(part: Part, inner: PartLight): Promise<boolean> {
     const port = portOf(part, this.parts, this.root);
-    const other = port ? foreignFolder(port, folderOf(this.root, part)) : null;
+    const other = port
+      ? await foreignFolder(port, folderOf(this.root, part))
+      : null;
+    // A start or a stop asked for while this waited goes first.
+    if (handled(inner)) return true;
     if (!port || !other) return false;
     failLight(inner, takenByAnotherCopy(part, port, other));
     this.notify();
@@ -249,9 +250,12 @@ export class Launcher {
       return true;
     // Its own program on its port, on an address the health check does
     // not try (a development server on IPv6 only).
-    if (port && runsHere(port, folderOf(this.root, part))) return true;
+    if (port && (await runsHere(port, folderOf(this.root, part)))) return true;
     if (part.health && address) return false;
-    return port ? await portTaken(port) : null;
+    if (!port) return null;
+    const { said } = await knock(port);
+    // A slow answer leaves the light as it is.
+    return said === "unknown" ? null : said === "taken";
   }
 
   private dependentsOf(part: Part): Part[] {
@@ -290,6 +294,12 @@ export class Launcher {
     if (!inner) throw new Error(`There is no part "${id}".`);
     return inner;
   }
+}
+
+// A start or a stop, or the program it runs, says what the part does: the
+// watch leaves its light alone.
+function handled({ starting, stopping, program }: PartLight): boolean {
+  return Boolean(starting ?? program) || stopping;
 }
 
 // The problem's title, and what the program last printed (else its advice,

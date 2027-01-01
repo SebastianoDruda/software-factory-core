@@ -26,10 +26,30 @@ goes too.
 - Programs running in the folder are stopped.
 - When the host cannot be reached or saving fails, the folder stays, and the log
   says why once.
+- Changes to settings files (`.env` …), deletions too, are not saved and never
+  keep a folder: one the project keeps in git stays as the project has it.
 - A prototype's folder stays while a program runs in it.
 - What git ignores, such as a local database or a build, goes with the folder.
 - A card the board no longer lists counts as closed only when the tracker says
   so.
+
+## A step's temporary files
+
+Each step Bolt or Mimic takes on a card gets a temporary folder of its own,
+inside the computer's temporary folder. The programs it runs make their
+temporary files there (`TMPDIR`, `TMP`, `TEMP`). So nobody tidies up after a
+card:
+
+- When the step ends, also when it failed or was stopped, what still runs
+  there is stopped and the folder is removed.
+  [Kobble's log](../../../built/kobble-log.md) names what was left in it.
+- After a crash, the card's next step removes the old folder, and so does
+  removing the card's folder.
+- Only folders Kobble made itself are removed.
+- **Not caught:** a path written out in full, such as `/tmp/name`. On a Mac, a
+  plain `mktemp -d` may also go past the folder; this is not tried yet.
+
+A file a card should keep therefore does not belong in a temporary folder.
 
 ## After a day unused
 
@@ -77,6 +97,7 @@ stopped. On Windows nothing is stopped.
 | Merged and closed cards         | `finished-cards.ts`                                          |
 | A closed project (the hub)      | `closed-project.ts`                                          |
 | Programs left in a copy         | `leftovers.ts`                                               |
+| A step's temporary files        | `step-temp.ts`                                               |
 | Programs a session left         | `packages/core/src/agents/session-mark.ts`                   |
 | Waiting for a busy folder       | `folder-busy.ts`                                             |
 

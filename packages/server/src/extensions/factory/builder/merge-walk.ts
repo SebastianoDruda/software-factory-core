@@ -6,17 +6,20 @@ import type { MergePhase } from "../../../api-merging.ts";
 import { passedOver } from "../../../log/passed-over.ts";
 import type { HaltView } from "../../../halt-view.ts";
 import { BuildLine } from "./build-line.ts";
-import { BuildRun, readRuns, recordedOf } from "./build-runs.ts";
+import { BuildRun, readRuns } from "./build-runs.ts";
+import { recordedOf } from "./run-outcome.ts";
 import { cardCopyName } from "./card-folders.ts";
+import { closing } from "./step-closing.ts";
 import type { BoardCard } from "./decide.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { halt, haltComment } from "./halt-note.ts";
+import { withTold } from "./halt-told.ts";
 import { Held } from "./holds.ts";
 import { stillOpen } from "./merge-open.ts";
 import type { MergeJob, Ran } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import { pushed } from "./merge-settle.ts";
-import { jobOf, stopSaid } from "./merge-stop.ts";
+import { clashButton, jobOf, stopSaid } from "./merge-stop.ts";
 import { mergeTools, short } from "./merge-tools.ts";
 import { TakenOver } from "./owned.ts";
 import { markComment, type Note } from "./protocol.ts";
@@ -42,20 +45,27 @@ export function walkTools(
 ) {
   const { options } = parts;
   const { number } = card;
-  const at = {
-    name: cardCopyName(number),
-    build: () => options.copies.build(number),
-  };
-  const { record, ...before } = cardRun(parts, number, at.name);
+  const name = cardCopyName(number);
+  const { record, ...before } = cardRun(parts, number, name);
+  const step = closing(
+    { name, build: () => options.copies.build(number) },
+    number,
+    record,
+    (line) => {
+      on.onActivity(line);
+    },
+  );
+  const { at, close } = step;
   const changed: string[] = [];
-  const tools = mergeTools(parts, job, card, on, {
+  const heard = { ...on, onActivity: step.onActivity };
+  const tools = mergeTools(parts, job, card, heard, {
     at,
     ...before,
     changed,
     record,
   });
   const line = new BuildLine(tools);
-  return { at, record, changed, line };
+  return { at, record, changed, line, close };
 }
 
 export type Walk = { parts: MergeParts; job: MergeJob; card: BoardCard } & {
@@ -107,10 +117,11 @@ async function stopped(
 ): Promise<void> {
   record?.end("stopped", "Stopped by the owner.", "owner-paused");
   await inReview(card, line, "you stopped the merge");
+  const button = clashButton(Boolean(parts.options.codeHost.merge));
   await say(
     parts,
     card.number,
-    "Stopped, as you asked: nothing was merged. What was settled so far is kept; **Merge** carries on from there.",
+    `Stopped, as you asked: nothing was merged. What was settled so far is kept; **${button}** carries on from there.`,
     "held",
   );
 }
@@ -128,7 +139,8 @@ function cardRun({ options, now }: MergeParts, number: number, worker: string) {
 }
 
 // One step of the walk: stopped here when asked, kept in the card's run.
-export function stepRunner({ parts, card, on, line, record }: Walk): RunStep {
+export function stepRunner(walk: Walk): RunStep {
+  const { parts, card, on, line, record, close } = walk;
   const { options, holds, status, now } = parts;
   return async (step, input) => {
     if (on.stopped()) throw new Held(step.name);
@@ -141,7 +153,14 @@ export function stepRunner({ parts, card, on, line, record }: Walk): RunStep {
       lookingAt(options, card, now),
       (s, i: Parameters<typeof line.run>[1]) => line.run(s, i),
     );
-    const outcome = await run(step, input);
+    let outcome;
+    try {
+      outcome = await run(step, input);
+    } catch (error) {
+      await close();
+      throw error;
+    }
+    await close();
     record?.end(...recordedOf(outcome));
     return outcome;
   };
@@ -181,10 +200,26 @@ export async function ended(
     );
     return false;
   }
-  const said = stopSaid(walked, job);
+  const merges = Boolean(parts.options.codeHost.merge);
+  const said = stopSaid(walked, job, line.timedOut(), merges);
   await inReview(card, line, said.why);
-  await say(parts, number, said.text, said.note);
+  await saySaid(parts, card, (await at.build()).path, said);
   return false;
+}
+
+// A stop is said with what Mimic reads out of its log.
+async function saySaid(
+  parts: MergeParts,
+  card: BoardCard,
+  copy: string,
+  said: ReturnType<typeof stopSaid>,
+) {
+  if (!("halt" in said)) {
+    await say(parts, card.number, said.text, said.note);
+    return;
+  }
+  const halt = await withTold(parts.options.claude, copy, card, said.halt);
+  await sayHalt(parts, card.number, halt);
 }
 
 export async function sayHalt(

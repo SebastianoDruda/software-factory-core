@@ -5,6 +5,7 @@
 // found, they are at fault only together, or nothing smaller than everything
 // can be run: null, and the group goes on as before (merge-halves.ts).
 
+import { keptOf } from "./check-report.ts";
 import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { checksOfParts, type Red, whatFailed } from "./failed-only.ts";
@@ -58,6 +59,9 @@ async function alone(
   onActivity(`Running what failed on #${String(card.number)} alone`);
   records.begin("checks", [card]);
   const shell = keptShell(options, records.during([card]));
+  // Empty when the failed tests are not in this card. checkOnce still runs, for
+  // what it looks at in every card (its records, its libraries).
+  const only = checksOfParts(copy, available, parts);
   const ran = await checkOnce({
     copy,
     available,
@@ -65,10 +69,18 @@ async function alone(
     cards,
     shell,
     onActivity,
-    only: checksOfParts(copy, available, parts),
+    ...(options.now ? { now: options.now } : {}),
+    only,
   });
   if (ran.passed) {
-    records.end(card.number, "passed", "What failed together passes alone.");
+    const none = parts.length > 0 && only.length === 0;
+    records.end(
+      card.number,
+      "passed",
+      none
+        ? "None of the tests that failed together are in this card."
+        : "What failed together passes alone.",
+    );
     return null;
   }
   const own = await whatFailed(
@@ -77,5 +89,6 @@ async function alone(
   );
   const report = [own.what.join("\n"), ran.report].filter(Boolean).join("\n\n");
   records.end(card.number, "failed", report, "check-failed");
-  return { ...own, report };
+  const kept = keptOf(ran.results ?? []);
+  return { ...own, report, kept, timedOut: ran.timedOut === true };
 }

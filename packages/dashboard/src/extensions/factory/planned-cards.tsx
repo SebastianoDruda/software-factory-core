@@ -10,7 +10,7 @@ import type { FactoryCard } from "@/api/client";
 import { messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
-import { OpenCard } from "./board-card";
+import { OpenCard } from "./open-card";
 
 export function PlannedCards({ cards }: Readonly<{ cards: FactoryCard[] }>) {
   const t = useTranslation().t;
@@ -70,7 +70,7 @@ function PlannedCard({ card }: Readonly<{ card: FactoryCard }>) {
           onClick={() => {
             setSending(true);
             setProblem(null);
-            post("/api/work/let-in", { number: card.number }).then(
+            return post("/api/work/let-in", { number: card.number }).then(
               () => {
                 setSending(false);
               },

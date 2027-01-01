@@ -25,6 +25,8 @@ const saidSchema = z.strictObject({
 });
 
 export const localCardSchema = z.strictObject({
+  // Who wrote it; none on one made before this was kept.
+  author: z.string().optional(),
   id: z.string().regex(/^\d+$/, "a card's id is its number"),
   number,
   title: z.string().trim().min(1),

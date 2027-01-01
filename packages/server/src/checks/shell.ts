@@ -3,7 +3,11 @@
 
 import { spawn } from "node:child_process";
 
-import { runBehind, sharedWorkers } from "@software-factory/core";
+import {
+  runBehind,
+  sharedWorkers,
+  whyUnfinished,
+} from "@software-factory/core";
 import { stopTree } from "@software-factory/launcher";
 
 import { type Cost, costOf } from "../program-costs.ts";
@@ -54,10 +58,12 @@ export function shellWithin(limitMs: number): Shell {
       const costSoFar = costOf(child.pid);
       let output = "";
       let ended = false;
+      let tooLong = false;
       let forced: NodeJS.Timeout | undefined;
       // A time limit of its own: Node's `timeout` option keeps its timer when
       // the command cannot even start.
       const limit = setTimeout(() => {
+        tooLong = true;
         output += `\nStopped after ${durationOf(limitMs)}.`;
         stopTree(child.pid);
         forced = setTimeout(() => {
@@ -80,11 +86,17 @@ export function shellWithin(limitMs: number): Shell {
       };
       child.stdout.on("data", collect);
       child.stderr.on("data", collect);
+      // The last line says why when it did not end by itself; past its time,
+      // that is said already.
       child.on("error", (error) => {
-        done(false, `\n${error.message}`);
+        const why = whyUnfinished("The check", { code: null, error });
+        done(false, `\n${why ?? ""}`);
       });
-      child.on("close", (code) => {
-        done(code === 0);
+      child.on("close", (code, signal) => {
+        const why = tooLong
+          ? null
+          : whyUnfinished("The check", { code, signal });
+        done(code === 0, why ? `\n${why}` : "");
       });
     });
 }

@@ -38,6 +38,8 @@ export type Related = { number: number; title: string; closed: boolean };
 
 export type CardDetail = Card & {
   body: string;
+  // Who opened it, where the tracker says so.
+  author?: string;
   // Whether the card carries an agreed plan.
   agreed: boolean;
   comments: { author: string; body: string; at: string }[];
@@ -133,6 +135,10 @@ export type Cards = {
   assign?: (number: number) => Promise<void>;
   // Takes that account off the card again, once its build let go of it.
   unassign?: (number: number) => Promise<void>;
+  // Whether that account is of the team: the owner's own, or one that may
+  // write to the repository. Null when it cannot be told; a tracker without
+  // it cannot say.
+  mayWrite?: (login: string) => Promise<boolean | null>;
   // Puts these labels on the card as well (made where they are tracked and
   // missing), keeping the ones it has: another program's own labels, such as
   // the build line a card is built on ("line: short").
@@ -151,16 +157,6 @@ export type Cards = {
   // Open again what was closed: in the Backlog.
   reopen?: (number: number) => Promise<void>;
 };
-
-// A clear bug that went to the factory by itself: on its card and pull
-// request, also after it is merged.
-export const AUTO_FIX_LABEL = "auto-fix";
-export const RECURRING_LABEL = "recurring";
-// Which of the two a card carries, for the board to show.
-export const fixMarks = (labels: string[] = []) =>
-  ([AUTO_FIX_LABEL, RECURRING_LABEL] as const).filter((one) =>
-    labels.includes(one),
-  );
 
 // What kind of work a card is, kept as a label ("type: bug").
 // The branch a card is built on: the same one a prototype of the card is

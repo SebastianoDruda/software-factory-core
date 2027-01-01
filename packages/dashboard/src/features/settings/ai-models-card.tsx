@@ -39,7 +39,9 @@ export function AIModelsCard({ group }: Readonly<{ group: GroupView }>) {
     queryKey: ["ai-model-catalog"],
     queryFn: () => get<Catalog>("/api/ai/models"),
     retry: false,
-    staleTime: 60_000,
+    // Without a Codex model the page asks to repair something and reopen
+    // Settings: that answer is not kept.
+    staleTime: ({ state }) => (lacksCodex(state.data) ? 0 : 60_000),
   });
   const changed = Object.keys(savedValues).some(
     (key) => values[key] !== savedValues[key],
@@ -81,7 +83,7 @@ export function AIModelsCard({ group }: Readonly<{ group: GroupView }>) {
         <ProblemBox title={t("settings.form.notSaved")} text={problem} />
       )}
       <div className="flex items-center gap-3">
-        <Button onClick={() => void save()} disabled={!changed}>
+        <Button onClick={save} disabled={!changed}>
           <Check aria-hidden />
           {t("settings.form.save")}
         </Button>
@@ -94,6 +96,11 @@ export function AIModelsCard({ group }: Readonly<{ group: GroupView }>) {
     </Topic>
   );
 }
+
+const lacksCodex = (catalog?: Catalog) =>
+  catalog?.providers.some(
+    (one) => one.id === "codex" && (!!one.problem || one.models.length === 0),
+  ) === true;
 
 function useAgentModelValues(group: GroupView) {
   const valueOf = (key: string) =>

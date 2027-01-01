@@ -25,6 +25,8 @@
   by itself once Mimic says it works, and what happens when it clashes?
 - [A red card](red-cards.md): what happens to a card whose tests are red in the
   merge line?
+- [When a merge stops](merge-stops.md): what does a card say when its merge or
+  Resolve cannot get through, and what helps?
 - [Cards tested together](merging-together.md): what happens when several cards
   wait to be merged at once?
 - [When GitHub hiccups](github-hiccups.md): what does Bolt do when GitHub
@@ -50,3 +52,6 @@
   database?
 - [The team's own build lines](team-lines.md): how does a team add a shorter
   build line of its own, which cards walk it, and what can it leave out?
+- [When main itself is broken: its repair comes first](repairs-first.md): what
+  happens to the cards when the project can't be set up or started, though no
+  card changed anything?

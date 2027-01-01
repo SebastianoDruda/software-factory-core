@@ -62,6 +62,8 @@ export type Mark = {
   // Where the demo's running Kobble answers, and the project's name there.
   url?: string;
   project?: string;
+  // Kobble's home folder of that demo, where its general settings are.
+  home?: string;
 };
 
 const markOf = (project: string) => join(project, ".git", "kobble-demo.json");

@@ -29,6 +29,11 @@
   wait and read again, then clean up when it lost. Keep: the claim is a git
   ref only one push can make (`builder/claims.ts`), taken before the first
   word on the card, so the one that loses has nothing to take back.
+- **A command started fresh has no reading of the board.** `card show` runs as
+  a new process each time, so it asks about the card alone (`card-alone.ts`):
+  reading the whole board to find one card took 13 of its 15 seconds. Keep:
+  what one card needs is asked for that card, and the whole board is read only
+  for a card GitHub puts on none.
 - **A board that was not read, or does not list a card, is not a card that
   closed.** Signals keeps a signal for each Backlog issue and takes it away
   when the issue leaves the Backlog (`signals/backlog.ts`); reading "gone"

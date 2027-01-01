@@ -4,7 +4,7 @@
 
 **Type:** Reference · Answers: how can I see why a card stopped, what the runs before did, and where their time went?
 
-A card that stopped and needs you shows under **Stuck**. **History**, under
+A card that stopped and needs you shows under **Your turn**. **History**, under
 **How it builds**, lists what ran on this computer in the last 30 days, step by
 step.
 
@@ -40,14 +40,23 @@ Each run shows:
 Each step shows how long it took, or how long it runs so far. Under it, what it
 was at when that took more than 10 seconds: Bolt's or Mimic's session, a
 command (all tests, an install), the commit and push through the git hooks,
-GitHub not answering, the wait for its turn to merge, the copy's products
-starting.
+waiting for GitHub (a request it has not answered, such as the merge itself and
+the download of main around it), the wait for its turn to merge, the copy's products
+starting, and **Waiting for Claude**: the time Claude could not be reached.
+That wait happens inside a session, so it is left out of Bolt's or Mimic's time
+at work, while the step's time still counts all of it. Runs from before the wait
+was recorded show it as work. Runs from before the merge was recorded show
+its wait as nothing recorded.
 
 A minute or more that none of these explains says **Nothing recorded for …**.
 So does a minute or more **between steps**, or after the last one. A step that
 runs with a long command is slow; one waiting for GitHub or its turn is
 waiting; one that runs with nothing recorded may be stuck. While History is
 open, it reads the runs again every few seconds.
+
+A step that ended while a session was still working on the card says which one
+Kobble stopped (Bolt's or Mimic's), how many programs, what it was last at, and
+whether it left changes ([when a step ends](one-session.md#when-a-step-ends)).
 
 A run Kobble ended in the middle of says **Cut off**, when and by what
 ([Kobble's log](../../built/kobble-log.md)); the card's panel says it too. The step
@@ -75,6 +84,7 @@ It prints JSON, for your assistant.
 | -------------------- | ------------------------------------------------------------------------------ |
 | Run records, reasons | `packages/server/src/extensions/factory/builder/build-runs.ts`                 |
 | Parts of a step      | `packages/server/src/extensions/factory/builder/run-parts.ts`, `step-parts.ts` |
+| Counting the times   | `packages/server/src/run-times.ts`, shared with Sieve's digest                 |
 | Times on the page    | `packages/dashboard/src/extensions/factory/run-times.ts`, `run-steps.tsx`      |
 | Filters and attempts | `packages/server/src/extensions/factory/builder/run-history.ts`                |
 | The lock             | `packages/server/src/extensions/factory/builder/run-lock.ts`                   |
@@ -90,4 +100,4 @@ It prints JSON, for your assistant.
   folder next to it.
 
 Checked by tests: `factory-run-history.test.ts`, `build-runs.test.ts`,
-`step-parts.test.ts` and `run-times.test.ts`.
+`step-parts.test.ts`, `claude-unreachable.test.ts` and `run-times.test.ts`.

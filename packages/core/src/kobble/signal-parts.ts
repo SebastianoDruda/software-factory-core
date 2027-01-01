@@ -22,6 +22,10 @@ export const issueOfSchema = z.strictObject({
   number: z.number().int().positive(),
   title: text,
   url: text,
+  // Who wrote it, and whether they are of the team (may write to the
+  // repository), as where work is tracked says; none while not known.
+  author: text.optional(),
+  team: z.boolean().optional(),
 });
 
 // An error of Kobble itself, kept by the factory (server's own-errors.ts):

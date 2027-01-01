@@ -149,7 +149,7 @@ function ConnectCard({ app }: Readonly<{ app: string }>) {
         </p>
       )}
       <div className="flex items-center gap-2.5">
-        <Button type="submit" disabled={busy || !isValid}>
+        <Button type="submit" busy={busy} disabled={!isValid}>
           <Plug aria-hidden />
           {busy ? t("signals.connect.checking") : t("signals.connect.connect")}
         </Button>

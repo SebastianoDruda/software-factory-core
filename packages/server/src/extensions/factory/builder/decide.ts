@@ -300,33 +300,6 @@ export function reviewTimeline(card: BoardCard): Message[] {
   );
 }
 
-// The factory's notes after which a card is built and handed over: in
-// Review, or (written by earlier releases) sent back because main moved on.
-const HANDED_OVER: readonly Note[] = ["review-ready", "merge-again"];
-
-// The card is built already and only needs the newest main: since it was
-// last handed over, the owner said nothing on it but Resolve (or nothing at
-// all, when an earlier release sent it back). Any other word is a change, built
-// on the whole line. (Resolve is only offered on an open pull request.)
-export function onlyCatchesUp(
-  card: Pick<BoardCard, "thread"> & Partial<Pick<BoardCard, "pullRequest">>,
-  asks: readonly string[],
-): boolean {
-  // Its request merged with parts left: what comes now is building.
-  if (card.pullRequest?.state === "MERGED" && leftOf(card.thread)) return false;
-  const at = card.thread.findLastIndex((m) => {
-    const note = readNote(m.body);
-    return note !== null && HANDED_OVER.includes(note);
-  });
-  const handed = card.thread[at];
-  if (!handed) return false;
-  const said = card.thread
-    .slice(at + 1)
-    .filter((m) => readNote(m.body) === null);
-  if (!said.every((m) => asks.includes(m.body.trim()))) return false;
-  return said.length > 0 || readNote(handed.body) === "merge-again";
-}
-
 // A card in To do waits while the factory's last question on it (the
 // builder's, or one from before) has no answer from the owner yet. Its text
 // is the plan: it came agreed from an exploration, or from a signal.
@@ -367,14 +340,18 @@ export function lastNote(
 // owner has not answered yet. The question as the Factory page shows it.
 export function waitsForOwner(
   card: Pick<BoardCard, "thread" | "closed"> & { stuck?: boolean },
-): { text: string; ask: Ask | null } | null {
+): { text: string; ask: Ask | null; since: string } | null {
   // A stuck card asks in the Stuck list instead.
   if (card.closed || card.stuck) return null;
   const asking: readonly Note[] = ["question", "blocked"];
   const last = card.thread.findLast((m) => readNote(m.body) !== null);
   if (!last || !asking.includes(readNote(last.body) ?? "started")) return null;
   if (ownerSpokeAfter(card.thread, NOTES)) return null;
-  return { text: stripMarker(last.body), ask: readAsk(last.body) };
+  return {
+    text: stripMarker(last.body),
+    ask: readAsk(last.body),
+    since: last.at,
+  };
 }
 
 // The stuck cards, oldest first, with the builder's last word on each.

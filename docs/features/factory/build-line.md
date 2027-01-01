@@ -36,8 +36,10 @@ built, also when a pull request of it is merged already. The copy's packages
 follow main's lock file.
 
 Files that clash go to **Resolve conflicts**, where Bolt settles them, with one
-more go at what still clashes. What Bolt cannot settle, the card asks you. A
-second clash, because main moved meanwhile, gets a second round.
+more go at what still clashes. A question from Bolt stops there at once: the
+card asks you, and nothing is merged before you answer. So does a clash Bolt
+cannot settle. A second clash, because main moved meanwhile, gets a second
+round.
 
 Kobble settles some clashes itself: lessons pages keep both sides, and the
 [list of decisions](../everywhere/knowledge-base.md#decisions) and overview
@@ -106,6 +108,7 @@ work reaches main only when the card is merged.
 A step that fails because something went wrong is
 [tried again](cards/stuck-and-paused-cards.md#something-went-wrong) before you
 are asked. A card that stops short of Review waits in Backlog, stuck, with why.
+Afterwards, see [where a card goes on](cards/where-a-card-goes-on.md).
 
 ## The same code is never tested twice
 
@@ -122,8 +125,9 @@ shared memory are not code, so changing them calls for no new tests.
 Going back to the check is a normal step, not a failure. After three times the
 card waits for you. A card says "every check passes" only when checks ran on it.
 
-**Merge** and **Resolve** never make Mimic try the card again. After a restart,
-a finished Build is not run again.
+**Merge** and **Resolve** never make Mimic try the card again. Only you do, with
+[Run the checks](checks/run-the-checks.md), for the lines still open. After a restart,
+a finished Build is not run again, unless somebody wrote on the card since.
 
 ## For agents
 

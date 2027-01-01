@@ -4,6 +4,11 @@
 
 import { z } from "zod";
 
+import {
+  openingSchema,
+  planPickedSchema,
+  ticketPlanSchema,
+} from "./ticket-plan.ts";
 import { tryOutSchema } from "./try-out.ts";
 
 const text = z.string().trim().min(1);
@@ -69,56 +74,6 @@ const ticketSchema = z.strictObject({
   wrote: written.nullable(),
   theirs: z.boolean(),
 });
-
-// The parts of Doodle's plan: a wish's, then a bug's.
-export const WISH_PARTS = ["product", "tech", "ux"] as const;
-export const BUG_PARTS = ["wrong", "why", "fix", "elsewhere", "proof"] as const;
-
-// A question only the team can decide, with answers to tap; an answer may
-// lead to the next one, prepared with it, so it is there at once.
-export type PlanQuestion = {
-  ask: string;
-  answers: { label: string; hint?: string; next?: PlanQuestion }[];
-};
-
-export const planQuestionSchema: z.ZodType<PlanQuestion> = z.lazy(() =>
-  z.strictObject({
-    ask: text,
-    answers: z
-      .array(
-        z.strictObject({
-          label: text,
-          hint: z.string().optional(),
-          next: planQuestionSchema.optional(),
-        }),
-      )
-      .min(2)
-      .max(4),
-  }),
-);
-
-// Doodle's plan for a ticket, kept with it. asking: a question waits for the
-// team; due: they answered, and Doodle plans; planned: it waits to be built;
-// dropped: the team did not want it, and it is not planned again.
-export const ticketPlanSchema = z.strictObject({
-  state: z.enum(["asking", "due", "planned", "dropped"]),
-  kind: z.enum(["wish", "bug"]),
-  at: time,
-  // What of the ticket it was made from, to see when the ticket changed since.
-  of: z.string(),
-  // The few lines on the ticket's box, and its sketch in HTML.
-  lines: z.array(text),
-  picture: text.optional(),
-  parts: z.array(
-    z.strictObject({ part: z.enum([...WISH_PARTS, ...BUG_PARTS]), text }),
-  ),
-  // The question to answer next, and those answered, the first first.
-  question: planQuestionSchema.optional(),
-  answers: z.array(
-    z.strictObject({ question: planQuestionSchema, answer: text }),
-  ),
-});
-export type TicketPlan = z.infer<typeof ticketPlanSchema>;
 
 // What Doodle learnt from a plan dropped or a ticket dismissed: a line it
 // wrote in the shared memory or a design page, which can be taken back; or,
@@ -195,9 +150,6 @@ export const sortGroupSchema = z.object({
   // The way out Sieve gave it: clear (it breaks something agreed, written
   // at `agreed`), easy (one obvious answer) or open (two or more).
   way: z.enum(["clear", "easy", "open"]).optional(),
-  // What Sieve would do, for a ticket that can be handed off: a suggestion,
-  // never part of the goal.
-  would: text.optional(),
   agreed: text.optional(),
   // Why Sieve suggests it for Next, while it is there.
   nextWhy: text.optional(),
@@ -209,6 +161,11 @@ export const sortGroupSchema = z.object({
   held: z.boolean().optional(),
   // Doodle's plan for it.
   plan: ticketPlanSchema.optional(),
+  // Really open: what Doodle asks first, with a sketch for each answer. An
+  // answer starts the exploration.
+  opening: openingSchema.optional(),
+  // What the team decided when they sent it on; kept when it is taken back.
+  picked: planPickedSchema.optional(),
   // Its title and text before Sieve last rewrote them.
   before: z.strictObject({ title: text, detail: z.string() }).optional(),
   // Its ticket on the board; none: it stays on this computer (a thing from
@@ -225,8 +182,13 @@ const sortDoneSchema = z.strictObject({
   title: text,
   // When it was done; none in an entry from before it was kept.
   at: time.optional(),
-  // It went by itself: where what it breaks was agreed. It can be taken back.
-  auto: text.optional(),
+  // It went by itself: where what it breaks was agreed ("" when nowhere). It
+  // can be taken back.
+  auto: z.string().optional(),
+  // The way the team picked, or their own idea, that went with it.
+  got: text.optional(),
+  // Its card was held in Backlog: only Kobble can fix it.
+  held: z.literal(true).optional(),
   // A dismissed one, or one that made a card, as it was, so it can come
   // back, and where it stood among the tickets.
   group: sortGroupSchema.optional(),

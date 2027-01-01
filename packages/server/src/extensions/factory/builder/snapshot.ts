@@ -60,7 +60,11 @@ export class KeptDetails {
   }
 }
 
+// A card another computer works on: in progress there, or with its Mimic on
+// the open lines (its status says so, edited in place).
 function builtElsewhere(card: Card, detail: CardDetail, me?: string) {
+  if (card.stage === "review")
+    return detail.comments.some((one) => readStatus(one.body)?.trying);
   return card.stage === "doing" && takenByAnother(detail.comments, me);
 }
 

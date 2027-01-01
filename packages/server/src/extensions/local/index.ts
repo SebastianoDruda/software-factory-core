@@ -19,6 +19,7 @@ import {
 import { Refused } from "../../refused.ts";
 import { localCards } from "./cards.ts";
 import { localCodeHost } from "./code-host.ts";
+import { underPretendedLimit } from "./pretended-limit.ts";
 import { fileOnBranch, makeHome, whatItBrings } from "./home.ts";
 
 export const LOCAL_ID = "local";
@@ -30,6 +31,21 @@ export type LocalBoard = { home: string; label: string; stages: StageMap };
 const COLUMNS = Object.fromEntries(
   STAGES.map((stage) => [stage, STAGE_COLUMNS[stage].title]),
 ) as StageMap;
+
+// The code host on this computer, under a demo's pretended GitHub limit.
+function codeHostAt(home: string, store: () => KobbleStore) {
+  const host = localCodeHost(home, store);
+  return underPretendedLimit(
+    {
+      ...host,
+      releases: underPretendedLimit(host.releases),
+      ...(host.together
+        ? { together: underPretendedLimit(host.together) }
+        : {}),
+    },
+    ["fileLink"],
+  );
+}
 
 // The entry board.json keeps for a board on this computer.
 export const localBoard = (home: string): LocalBoard => ({
@@ -51,9 +67,9 @@ export function localAddOn(): ExtensionModule {
     }),
     serve: (host) => ({ routes: addOnRoutes(LOCAL_ID, routes(host)) }),
     codeHost: (home, factory) =>
-      localCodeHost(home, () => new KobbleStore(factory)),
+      codeHostAt(home, () => new KobbleStore(factory)),
     tasks: (entry, factory) => ({
-      cards: localCards(() => new KobbleStore(factory)),
+      cards: underPretendedLimit(localCards(() => new KobbleStore(factory))),
       repository: (entry as LocalBoard).home,
     }),
   };
@@ -62,7 +78,7 @@ export function localAddOn(): ExtensionModule {
 function routes(host: Host): Record<string, Route> {
   const here = () => {
     const entry = boardOf(host);
-    return localCodeHost(entry.home, host.store);
+    return codeHostAt(entry.home, host.store);
   };
   const numberIn = (value: unknown) => {
     const number = Number(value);

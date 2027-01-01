@@ -153,7 +153,7 @@ test("after a restart the prototype is taken up at the address its start gave, n
     assert.equal(first.state, "running");
     assert.ok(first.url);
     const folder = after.copyOf("X-1", "A").folder;
-    const ports = portsRunningIn(folder);
+    const ports = await portsRunningIn(folder);
     assert.equal(ports.length, 2, "an API and a page run from the copy");
     assert.notEqual(
       Number(URL.parse(first.url)?.port),
@@ -181,7 +181,7 @@ test("an address kept that no longer serves a page is not taken up: the prototyp
     const first = await settled(before);
     const folder = after.copyOf("X-1", "A").folder;
     // What was kept points at the API: it answers, with an error page.
-    const [api] = portsRunningIn(folder);
+    const [api] = await portsRunningIn(folder);
     writeFileSync(
       `${folder}.run.json`,
       JSON.stringify({ url: `http://127.0.0.1:${String(api)}` }),
@@ -230,7 +230,7 @@ test("Doodle sets a prototype's address to a server that runs from its copy", as
     servers.push(mine.child);
     mode.set("X-1", "A", { state: "failed", problem: "no address" });
 
-    mode.setAddress("X-1", "A", `${mine.url}/`);
+    await mode.setAddress("X-1", "A", `${mine.url}/`);
     const run = mode.runOf("X-1", "A");
     assert.equal(run.state, "running");
     assert.equal(run.url, `${mine.url}/`);
@@ -239,8 +239,8 @@ test("Doodle sets a prototype's address to a server that runs from its copy", as
     // Another copy's program is not this prototype's.
     const other = await serving(mode.copyOf("X-1", "B").folder);
     servers.push(other.child);
-    assert.throws(
-      () => mode.setAddress("X-1", "A", other.url),
+    await assert.rejects(
+      mode.setAddress("X-1", "A", other.url),
       (error: unknown) =>
         error instanceof Refused &&
         /runs from this prototype/.test(error.message),
@@ -252,8 +252,8 @@ test("Doodle sets a prototype's address to a server that runs from its copy", as
       "not an address",
       "http://127.0.0.1:1",
     ])
-      assert.throws(
-        () => mode.setAddress("X-1", "A", address),
+      await assert.rejects(
+        mode.setAddress("X-1", "A", address),
         (error: unknown) => error instanceof Refused,
       );
     assert.equal(mode.runOf("X-1", "A").url, `${mine.url}/`);
@@ -264,13 +264,13 @@ test("Doodle sets a prototype's address to a server that runs from its copy", as
   }
 });
 
-test("Doodle's run_app tool answers where the prototype now opens, or why not", () => {
+test("Doodle's run_app tool answers where the prototype now opens, or why not", async () => {
   const asked: string[][] = [];
   const tool = runAppTool("X-1", {
     keyOf: () => "A",
     makers: () =>
       ({
-        address: (id: string, prototype: string, address: string) => {
+        address: async (id: string, prototype: string, address: string) => {
           asked.push([id, prototype, address]);
           if (address.includes("elsewhere"))
             throw new Refused("Not from its copy.");
@@ -279,9 +279,9 @@ test("Doodle's run_app tool answers where the prototype now opens, or why not", 
       }) as never,
   });
   assert.equal(
-    tool.found("card-a", "http://127.0.0.1:5173"),
+    await tool.found("card-a", "http://127.0.0.1:5173"),
     "The card card-a now opens at http://127.0.0.1:5173#build.",
   );
   assert.deepEqual(asked, [["X-1", "A", "http://127.0.0.1:5173"]]);
-  assert.throws(() => tool.found("card-a", "https://elsewhere"), Refused);
+  await assert.rejects(tool.found("card-a", "https://elsewhere"), Refused);
 });

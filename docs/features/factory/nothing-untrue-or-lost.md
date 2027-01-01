@@ -39,6 +39,16 @@ Build is told the same, and Mimic opens again what was saved, on the real
 backend, and tries a new way to see or send people's data as somebody who may
 not.
 
+## A card with nothing built
+
+- **A question is final.** After `ask`, a later `done` in the same session is
+  turned down, in every agent step, and the card waits with the question.
+- **`ready` needs something built.** When the branch holds no change (the
+  card's own page and pictures don't count), Bolt is told once, in the same
+  conversation, to say `nothing to do`, to `ask`, or to build what is missing.
+  If it says `ready` again with nothing built, the card waits with a question
+  that shows what Bolt wrote, and your answer starts Build again.
+
 ## A card with parts still to do
 
 Build ends with `ready` and `still_to_do` while part of the card is not built.

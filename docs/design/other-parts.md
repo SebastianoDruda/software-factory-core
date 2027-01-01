@@ -21,6 +21,7 @@ that have neither.
 | `packages/dashboard/src/components/ai-elements/choice-icons.tsx`    | the small pictures an answer may have              |
 | `packages/dashboard/src/components/ai-elements/confirmation.tsx`    | a statement to confirm with a yes or a change      |
 | `packages/dashboard/src/components/chat-send.tsx`                   | the round send arrow of every chat                 |
+| `packages/dashboard/src/components/chat-stopped.tsx`                | why a kobold could not answer, with Try again      |
 | `packages/dashboard/src/components/chat-pictures.tsx`               | pictures put into a chat                           |
 | `packages/dashboard/src/components/talk-button.tsx`                 | the round microphone of every chat                 |
 | `packages/dashboard/src/components/ui/bubble.tsx`                   | one message                                        |
@@ -76,9 +77,11 @@ that have neither.
 | `packages/dashboard/src/components/card-type.tsx`          | a card's type as a chip                                        |
 | `packages/dashboard/src/components/persona-tile.tsx`       | what a persona's card shows                                    |
 | `packages/dashboard/src/components/status-light.tsx`       | the light of a product's part                                  |
+| `packages/dashboard/src/components/exploration-state.tsx`  | how far an exploration is: Doodle draws, asks, or it is ready  |
 | `packages/dashboard/src/components/work-dot.tsx`           | the still green dot of someone at work                         |
 | `packages/dashboard/src/components/copy-button.tsx`        | a button that copies a text                                    |
 | `packages/dashboard/src/components/markdown.tsx`           | text written in Markdown                                       |
+| `packages/dashboard/src/components/card-line.tsx`          | a card page's line in a row, its Markdown shown                |
 | `packages/dashboard/src/components/markdown-pictures.tsx`  | the pictures and diagrams in that text                         |
 | `packages/dashboard/src/components/qr-code.tsx`            | an address for a phone's camera                                |
 | `packages/dashboard/src/components/arrow.tsx`              | the arrow between products                                     |

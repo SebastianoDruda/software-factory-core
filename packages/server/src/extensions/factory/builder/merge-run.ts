@@ -5,7 +5,7 @@
 // tests are not fixed here: the card leaves the line to be mended
 // (merge-mend.ts).
 
-import type { FlowLine } from "@software-factory/core";
+import { type FlowLine, sessionsSwept } from "@software-factory/core";
 
 import type { BoardCard } from "./decide.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
@@ -88,6 +88,8 @@ export async function runMerge(
     : null;
   let renew: NodeJS.Timeout | undefined;
   try {
+    // What a Kobble that ended badly left running is gone first.
+    await sessionsSwept();
     // A job stopped before it began has nothing to do for a card in Review.
     if (on.stopped() && card.stage !== "doing") {
       await leftRed(parts, job);
@@ -137,7 +139,7 @@ async function gotStuck(
     return {};
   }
   if (error instanceof Paused) {
-    await waitedOn(parts.options.cards, card.number, error, {
+    await waitedOn(parts.options, card.number, error, {
       onActivity: on.onActivity,
       onPause: on.onPause,
     });
@@ -192,6 +194,7 @@ function handingToBolt(
     red = line.red() ?? {
       report,
       parts: [],
+      timedOut: line.timedOut(),
       complete: true,
       narrow: true,
       what: [],

@@ -5,8 +5,6 @@
 // (expert-said.tsx); the kobold's reply while it writes, with what it is
 // doing, and why it could not answer; the Expert's face while it looks.
 
-import { useTranslation } from "react-i18next";
-
 import type { ExplorationPage } from "@/api/client";
 import {
   Chat,
@@ -16,7 +14,7 @@ import {
   ChatTurn,
 } from "@/components/ai-elements/chat";
 import { Markdown } from "@/components/markdown";
-import { stopWords } from "@/i18n/server-texts";
+import { ChatStopped } from "@/components/chat-stopped";
 import { waitingFrom } from "@/lib/waiting-words";
 
 import { isQuestion } from "../../../../core/src/kobble/ask.ts";
@@ -30,6 +28,7 @@ import { MemoryLines } from "./memory-lines";
 import { rememberedIn } from "./remembered.ts";
 import { Said } from "./said";
 import { endsWithStep, piecesOf, withoutQuestion } from "./said-pieces";
+import { Meanwhile } from "./meanwhile";
 import { useDoing } from "./use-doing";
 import { useNewestOwnTurn } from "./newest-own-turn";
 import { WrapUp } from "./wrap-up";
@@ -48,7 +47,7 @@ export function Messages({
   refused: string | null;
   // Puts the cursor in the chat's box, to answer in their own words.
   onOwnWords: () => void;
-  onTryAgain: () => void;
+  onTryAgain: () => unknown;
 }>) {
   const { talk } = page;
   const anchor = useNewestOwnTurn(talk.messages);
@@ -253,31 +252,15 @@ function Problem({
 }: Readonly<{
   problem: string | null;
   refused: string | null;
-  onTryAgain: () => void;
+  onTryAgain: () => unknown;
 }>) {
-  const t = useTranslation().t;
   if (!problem)
     return (
       <p role="alert" className="text-xs text-destructive">
         {refused}
       </p>
     );
-  // The way out: how to fix it, and Try again, as a button.
-  const again = t("explore.talk.tryAgain");
-  const words = stopWords(problem, t);
-  const how = words.how === again ? "" : words.how;
-  return (
-    <p role="alert" className="text-xs text-destructive">
-      {[words.reason, how].filter(Boolean).join(". ")}.{" "}
-      <button
-        type="button"
-        className="font-medium underline underline-offset-2 hover:no-underline"
-        onClick={onTryAgain}
-      >
-        {again}
-      </button>
-    </p>
-  );
+  return <ChatStopped problem={problem} onTryAgain={onTryAgain} />;
 }
 
 // The kobold's answer while it writes, or what it is doing before it does.
@@ -292,7 +275,12 @@ function Writing({
   looking: boolean;
 }>) {
   const doing = useDoing(talk);
-  const line = looking ? null : <ChatStatus>{doing.line}</ChatStatus>;
+  const line = looking ? null : (
+    <>
+      <ChatStatus>{doing.line}</ChatStatus>
+      <Meanwhile />
+    </>
+  );
   // Nothing to show yet (only the question box's step, which is not drawn).
   if (!talk.writing || piecesOf(talk.writing).length === 0)
     return looking ? null : (

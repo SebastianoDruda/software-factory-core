@@ -13,7 +13,7 @@ file by file, and an upgrade never touches it. `docs/our-way.md` in each is
 where a team says how it wants things ("Start with Tech.", "No Expert before I
 ask."), or tells Doodle.
 
-Two pages of `docs/` always hold. `think-further.md`: two or three really
+Three pages of `docs/` always hold. `think-further.md`: two or three really
 different ways, ideas of its own, one at a time, and Product, Tech and UI/UX all
 covered before the hand-off is offered; small changes stay small.
 `remember.md`: where what is decided in a talk is kept
@@ -30,6 +30,20 @@ other parts are named with the file, to open when the talk needs one
 (`doodle-files.ts`). A drawing shows how it will be, with
 [one circle](sketch-notes.md) on what is new; what could go wrong is said in
 the talk.
+
+Doodle speaks first, then works: what it knows or understood stands in the chat
+after a few seconds, and only what is new comes after. A card is on the board as
+soon as Doodle begins to write it, with its title and **Doodle is drawing…**,
+where the finished one will stand; a card that is changed glows meanwhile. With
+Codex the card comes once it is finished.
+
+`drawing.md` is the third: drawings look like a page of a product team's plan, in the product's own look,
+and somebody who never built software understands them alone. What the team asks
+picks the kind: a real screen, how things fit together, steps, what is kept, or
+one example from start to end; `cards/` has one of each. For a real screen,
+Doodle is told the pictures the factory took of the app (the newest 120
+in `factory/runs/`), each with its caption or its card's title
+(`product-screens.ts`), and starts from the newest one of that page.
 
 Drawings are for finding the way and for what happens behind the scenes. Once
 the way is clear and a screen people already have changes, or it depends on how

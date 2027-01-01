@@ -154,7 +154,10 @@ const field = () => screen.queryByRole("button", { name: "Plan a run" });
 test("opening the empty page starts nothing; Start does, and Plan a run right away passes it", async () => {
   const sent = await open({});
   assert.ok(has("See your app through other people’s eyes"));
-  assert.equal(field(), null);
+  assert.equal(
+    screen.queryAllByRole("button", { name: "Plan a run" }).length,
+    0,
+  );
   assert.deepEqual(sent, []);
   fireEvent.click(screen.getByRole("button", { name: "Start" }));
   await waitFor(() => {
@@ -188,7 +191,10 @@ test("while it looks, waits, or is done: each row says how it went", async () =>
   });
   assert.ok(has("Can I get in?"));
   assert.ok(has("Mimic waits until the card being built is done."));
-  assert.equal(button("Check again"), null);
+  assert.equal(
+    screen.queryAllByRole("button", { name: "Check again" }).length,
+    0,
+  );
   cleanup();
 
   await open({

@@ -6,27 +6,39 @@ import { ProblemBox } from "@/components/layout/problem-box";
 
 import type { VoiceCall } from "@/lib/voice/voice-call";
 
-import { Answer } from "./answer-box";
+import { Answer, useAnswerDraft } from "./answer-box";
 import { CoachRouteContext } from "./route";
 
 type Attached = { id: string; name: string };
 
 // Sending the owner's words to the coach, with the pieces of the canvas
-// they are about; why it failed, if it did.
+// they are about. Says whether it was accepted, and why not, if not.
 export function useSay(attached: Attached[], onSent: () => void) {
   const route = use(CoachRouteContext);
   const [problem, setProblem] = useState<string | null>(null);
   const say = (text: string) => {
     setProblem(null);
-    onSent();
     return post(route.say, {
       ...route.with,
       text: text + aboutLine(attached),
-    }).catch((error: unknown) => {
-      setProblem(messageOf(error));
-    });
+    }).then(
+      () => {
+        onSent();
+        return true;
+      },
+      (error: unknown) => {
+        setProblem(messageOf(error));
+        return false;
+      },
+    );
   };
   return { say, problem };
+}
+
+// Asks Sprocket the same again, after it could not answer while Kobble is
+// set up; the page shows what comes of it.
+export function tryAgain() {
+  void post("/api/setup/again", {}).catch(() => undefined);
 }
 
 // Before the first answer: nothing but a box to answer the coach's first
@@ -39,6 +51,7 @@ export function CoachStart({
 }: Readonly<{ coach: CoachView; call: VoiceCall }>) {
   const t = useTranslation().t;
   const { say, problem } = useSay([], () => undefined);
+  const draft = useAnswerDraft();
   return (
     <section
       aria-label={t("setup.coach.label")}
@@ -47,6 +60,7 @@ export function CoachStart({
       <Answer
         call={call}
         coach={coach}
+        draft={draft}
         onSay={say}
         placeholder={t("setup.coach.build")}
         className="glow-ring p-3 pl-5 text-base shadow-big"

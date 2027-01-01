@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { markComment } from "../src/extensions/factory/builder/protocol.ts";
@@ -7,8 +10,13 @@ import {
   reviewedIn,
 } from "../src/extensions/factory/builder/review-note.ts";
 import { readPage } from "../src/extensions/factory/builder/page.ts";
+import {
+  type ProvenTools,
+  whyNotMerged,
+} from "../src/extensions/factory/builder/proven-step.ts";
+import type { Verdict } from "../src/page-view.ts";
 import { now, project, settled, setUp } from "./builder-stage.ts";
-import { notProven, proven, type Seen } from "./check-stage.ts";
+import { linesOf, notProven, proven, type Seen } from "./check-stage.ts";
 import { aCard, checksThat, merging, writesHello } from "./merge-stage.ts";
 import { DECIDE, found } from "./pretend-finish.ts";
 import { isTry } from "./step-prompts.ts";
@@ -37,30 +45,41 @@ const TICKED = [proven("It greets.")];
 const OPEN = [proven("It greets."), notProven("It greets a phone.", "None.")];
 const NONE = [notProven("It greets.", "No way to see it.")];
 
-const PAGES: [string, Seen[], boolean][] = [
-  ["every line ticked", TICKED, true],
-  ["a line open", OPEN, true],
-  ["nothing ticked", NONE, false],
-  ["no lines at all", [], false],
-];
-
-for (const [name, lines, merged] of PAGES) {
-  test(`works, ${name}: ${merged ? "merged" : "Review"}`, async () => {
-    const { card } = await built(found({ promises: lines }));
-    assert.equal(card.stage, merged ? "done" : "review");
-  });
-
-  test(`needs you, ${name}: Review`, async () => {
-    const { card } = await built(found({ promises: lines }, "needs-you"));
-    assert.equal(card.stage, "review");
-  });
-
-  test(`broken, ${name}: never merged`, async () => {
-    const { card, host } = await built(found({ promises: lines }, "back"));
-    assert.notEqual(card.stage, "done");
-    assert.equal(host.prs.made.length, 0);
-  });
+// The rule itself, asked without building a card.
+async function mayMerge(word: Verdict, lines: Seen[]): Promise<boolean> {
+  const copy = mkdtempSync(join(tmpdir(), "word-"));
+  mkdirSync(join(copy, "factory", "runs"), { recursive: true });
+  writeFileSync(
+    join(copy, "factory", "runs", "issue-2.md"),
+    linesOf({ promises: lines }),
+  );
+  const why = await whyNotMerged({
+    card: { number: 2, thread: [] },
+    at: { build: () => Promise.resolve({ path: copy }) },
+    word: () => word,
+    mergeOnGreen: () => true,
+  } as unknown as ProvenTools);
+  return why === null;
 }
+
+test("with Auto-merge on, only a card that works and has a ticked line is merged", async () => {
+  const pages: [string, Seen[], boolean][] = [
+    ["every line ticked", TICKED, true],
+    ["a line open", OPEN, true],
+    ["nothing ticked", NONE, false],
+    ["no lines at all", [], false],
+  ];
+  for (const [name, lines, merged] of pages) {
+    assert.equal(await mayMerge("works", lines), merged, `works, ${name}`);
+    assert.ok(!(await mayMerge("needs you", lines)), `needs you, ${name}`);
+    assert.ok(!(await mayMerge("broken", lines)), `broken, ${name}`);
+  }
+});
+
+test("a card that works with a line open is merged by itself", async () => {
+  const { card } = await built(found({ promises: OPEN }));
+  assert.equal(card.stage, "done");
+});
 
 test("needs you: the card keeps the sentence for the person", async () => {
   const said = `${DECIDE}Decide whether old orders are deleted.`;

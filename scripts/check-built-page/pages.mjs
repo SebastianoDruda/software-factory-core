@@ -232,6 +232,38 @@ async function microphoneProblems(page, say) {
 // Italian.
 const PHONE = { width: 390, height: 844 };
 
+// A name with nothing to break it at: a popup cuts it off, and does not grow
+// past the screen with it (#1339).
+const LONG_FILE = {
+  name: `${"Interview_with_a_customer_".repeat(4)}.txt`,
+  mimeType: "text/plain",
+  buffer: Buffer.from("Said."),
+};
+
+// How far Signals' heading sticks out of its own space, and so under the
+// button beside it (#1354).
+async function headingOverflow(page, address) {
+  await page.goto(`${address}/signals`);
+  await page
+    .locator("main header button:has(svg.lucide-plus)")
+    .waitFor({ timeout: WAIT_MS });
+  await page.evaluate(() => document.fonts.ready);
+  return page
+    .locator("main header h1")
+    .evaluate((heading) => heading.scrollWidth - heading.clientWidth);
+}
+
+// On the Signals page that headingOverflow left open.
+async function addPopupOverflow(page) {
+  await page.locator("main button:has(svg.lucide-plus)").first().click({
+    timeout: WAIT_MS,
+  });
+  const popup = page.getByRole("dialog");
+  await popup.locator('input[type="file"]').setInputFiles(LONG_FILE);
+  await popup.getByText(LONG_FILE.name).waitFor({ timeout: WAIT_MS });
+  return popup.evaluate((box) => box.scrollWidth - box.clientWidth);
+}
+
 async function phoneProblems(browser, address, say) {
   for (const locale of ["de-DE", "it-IT", "en-US"]) {
     say.where = `the marketplace on a phone, ${locale}`;
@@ -245,6 +277,12 @@ async function phoneProblems(browser, address, say) {
     );
     if (wide > PHONE.width)
       say.problem(`scrolls sideways by ${wide - PHONE.width}px`);
+    say.where = `the heading of Signals on a phone, ${locale}`;
+    const out = await headingOverflow(page, address);
+    if (out > 0) say.problem(`is covered: ${out}px stick out of its space`);
+    say.where = `the Add popup with a long file name on a phone, ${locale}`;
+    const over = await addPopupOverflow(page);
+    if (over > 0) say.problem(`is ${over}px too wide`);
     await context.close();
   }
 }

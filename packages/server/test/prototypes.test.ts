@@ -114,6 +114,11 @@ test("stop and remove run the project's commands; remove deletes the copy and ke
 test("list names each copy; a project command that fails fails the command", async () => {
   const project = projectWith({ start: "exit 3" });
   assert.equal((await said(["list"], project)).said, "No prototypes.");
+  // Neither installed packages nor a trial Kobble's settings are prototypes.
+  const home = join(project, "..", "shop-prototypes");
+  mkdirSync(join(home, "node_modules", ".bin"), { recursive: true });
+  mkdirSync(join(home, "X-1", ".kobble-home"), { recursive: true });
+  assert.equal((await said(["list"], project)).said, "No prototypes.");
   assert.equal((await said(["6"], project)).code, 3);
   assert.match(
     (await said(["list"], project)).said,

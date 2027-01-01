@@ -31,7 +31,7 @@ export function ReadyBox({
   const action = useAction();
   const ship = () => {
     const number = coming.next ?? "";
-    action.ask("/api/releases", { number, seen: coming.seen }, () => {
+    void action.ask("/api/releases", { number, seen: coming.seen }, () => {
       onShipped(number);
     });
   };

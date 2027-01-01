@@ -24,7 +24,9 @@ into a result), the guide `packages/skills/guides/try-out.md` and, on the page,
   them wait while the builder is at work on a card (`work` plug's `busy`), so a
   build is never slowed. The team goes on with the ticket meanwhile.
 - **Stop trying it out** takes a waiting one out of the line or ends the one at
-  work; the ticket shows what it showed before.
+  work; the ticket shows what it showed before. **Stop** on the row on top of
+  Signals does that for all of them ([by itself](sieve-by-itself.md)). One that
+  waits for the builder is let go at once.
 - **One hour** (`TRY_OUT_LIMIT_MS`), which only catches a try-out that hangs.
   Sieve is then asked once, in the same conversation, to write what it has.
   Its guide does not mention it.
@@ -60,7 +62,9 @@ are in `kobble/signals/tryouts/<G-n>/`, on this computer like the quotes.
 
 An answer Sieve gives that cannot be read is also **Could not try**. While
 it works the row says "Sieve is trying it out" (or that it waits its turn)
-with Stop.
+with Stop. The row on top of Signals says "Sieve is trying out a bug" only
+while one is; when bugs only wait, it says how many wait until Bolt is free,
+and nothing on it moves. Sorting, planning and sending come first.
 
 **Other bugs found on the way** are listed under the result as found by
 Sieve. One becomes a signal only when the team presses **Add as a signal**

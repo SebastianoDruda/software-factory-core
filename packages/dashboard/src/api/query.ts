@@ -28,6 +28,9 @@ export const queryClient = new QueryClient({
       retry: false,
       refetchOnWindowFocus: false,
       refetchOnReconnect: false,
+      // Kobble's server is on this computer: a browser that says it is
+      // offline reads from it all the same.
+      networkMode: "always",
     },
   },
 });

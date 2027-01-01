@@ -10,9 +10,8 @@
   what can the team do with one?
 - [Sieve](sieve.md): how does Sieve go through what waits, what does it make of
   it, and what can the team do with a ticket?
-- [Sieve's ways out](sieve-ways-out.md): how does a ticket leave Signals, what
-  does Sieve say it would do, when is a bug ready for Bolt, and how is it taken
-  back?
+- [Sieve's ways out](sieve-ways-out.md): how does a ticket leave Signals, when
+  is a bug ready for Bolt, and how is it taken back?
 - [Sieve's tickets on the board](sieve-board.md): how are Sieve's tickets
   written to the team's board, and what happens to issues that were there
   already?
@@ -30,3 +29,6 @@
 - [By itself: sorting and planning](sieve-by-itself.md): when does Sieve start
   by itself, what does Doodle plan, what may go to Bolt without a person, and
   what does a plan look like?
+- [What waits for you: a plan, ways or a question](ways-to-pick.md): what has
+  Doodle prepared on a ticket, what does the team do with it, and how are
+  several tickets planned at the same time?

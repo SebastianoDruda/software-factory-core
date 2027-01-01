@@ -47,7 +47,10 @@ example that Whisper is not installed, with how to get it on this computer's
 system). A damaged recording, one with no sound, or a failing Whisper says so
 in words; what the program complained is kept on the interview, not shown.
 One that was being worked on when Kobble stopped says so; it is not
-picked up again. When Sieve found nothing about the product, the interview
+picked up again. A failed one has an X that removes it, after asking once:
+Kobble's record, its copy of the file and its words are deleted, the person's
+own file is not touched, and signals already taken out of it stay. A new one
+never gets the number a signal still names. When Sieve found nothing about the product, the interview
 says so.
 
 ## What Sieve makes of it
@@ -57,6 +60,8 @@ Taking the things out is part of Sieve's one run (`take out a signal`; how, in
 not in the text (spaces and line breaks aside). Each becomes a signal from the
 source `interview` that names the interview. **Stop** leaves an unread
 interview waiting with the rest; a later round takes it ([by itself](sieve-by-itself.md)).
+A later round also takes a text Sieve failed on: the row stays failed, with its
+reason, until a round has ended well.
 
 A card made from an interview's signals carries Sieve's summary and says it
 is from an interview. It never carries the person's name or words, nor the

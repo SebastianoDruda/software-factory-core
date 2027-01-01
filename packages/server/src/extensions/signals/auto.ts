@@ -9,18 +9,22 @@
 // whenever something changed; `tick` also looks at the clock.
 
 import { usageLimitUntil } from "../../claude-limit.ts";
+import { signalsOf } from "./authors.ts";
+import { askedAbout, logWaitOf, sendToBolt } from "./to-bolt.ts";
 import { changeGroup } from "./group-change.ts";
 import { logOn, Planner } from "./planner.ts";
 import {
   type AutoOptions,
   type AutoView,
   doingNow,
+  isoAt,
   trying,
 } from "./auto-view.ts";
 import { nextJob } from "./next-job.ts";
-import { wantsTryOut } from "./rules.ts";
+import { OwnTries } from "./own-tries.ts";
+import { type Wait, waitsBecause, wantsTryOut } from "./rules.ts";
 import type { Switches } from "./settings.ts";
-import { textsWaiting } from "./sieve-round.ts";
+import { textsWaiting } from "./sieve-deps.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 
 // How long after the last new signal Sieve starts.
@@ -44,12 +48,16 @@ export class Auto {
   private rounds: Promise<void> | null = null;
   private working: Promise<void> | null = null;
   private sending: string | null = null;
-  // The try-outs it asked for itself, taken back when it is stopped.
-  private readonly asked = new Set<string>();
+  // The tickets whose authors could not be told: asked again with the next
+  // new signal, Start now or a switch.
+  private readonly untold = new Set<string>();
+  // The try-outs it asked for itself.
+  readonly tries: OwnTries;
 
   constructor(options: AutoOptions) {
     this.options = options;
     this.planner = new Planner(options);
+    this.tries = new OwnTries(options.tries);
   }
 
   private clock(): number {
@@ -117,6 +125,7 @@ export class Auto {
         this.seen.add(id);
         this.lastNew = now;
         this.halted = false;
+        this.untold.clear();
       }
   }
 
@@ -176,7 +185,7 @@ export class Auto {
         `Until ${until.toISOString()}`,
       );
     this.pausedUntil = until.getTime();
-    this.stopTries();
+    this.tries.takeBack();
     this.options.changed();
     return true;
   }
@@ -186,6 +195,7 @@ export class Auto {
     this.pausedUntil = null;
     this.once = true;
     this.attempted.clear();
+    this.untold.clear();
     this.options.sorter().forget();
     if (this.waiting().length > 0) this.sortInRounds();
     else this.look();
@@ -197,12 +207,13 @@ export class Auto {
     this.once = false;
     this.options.sorter().stop();
     this.planner.stop("The team pressed Stop");
-    this.stopTries();
+    this.tries.stopAll();
     this.options.changed();
   }
 
   switch(next: Switches): void {
     this.options.setting.save(next);
+    this.untold.clear();
     if (next.sortAndPlan) {
       this.halted = false;
       this.tick();
@@ -210,14 +221,14 @@ export class Auto {
       this.once = false;
       if (this.rounds) this.options.sorter().stop();
       this.planner.stop("Signals no longer sort by themselves");
-      this.stopTries();
+      this.tries.takeBack();
     }
     this.options.changed();
   }
 
   // Somebody stopped its try-out: from now on it waits for a person.
   tryOutStopped(id: string): void {
-    this.asked.delete(id);
+    this.tries.forget(id);
     const store = this.options.store();
     if (!store) return;
     changeGroup(store, id, (group) => ({ ...group, held: true }));
@@ -227,11 +238,6 @@ export class Auto {
   answered(): void {
     this.halted = false;
     this.look();
-  }
-
-  private stopTries(): void {
-    for (const id of this.asked) this.options.tries.stop(id);
-    this.asked.clear();
   }
 
   atWork(): boolean {
@@ -257,18 +263,21 @@ export class Auto {
     const { groups } = this.options.sorter().state();
     if (this.switches().sortAndPlan || this.once)
       for (const group of groups)
-        if (wantsTryOut(group)) {
-          this.asked.add(group.id);
-          this.options.tries.start(group.id);
-        }
+        if (wantsTryOut(group)) this.tries.start(group.id);
     if (this.next()) this.work();
     // Start now is over once there is nothing left to do.
     else if (!this.working && !groups.some((one) => trying(one)))
       this.once = false;
   }
 
-  private issuesIn = (group: SortGroup): boolean =>
-    group.signals.some((id) => this.options.store()?.get("signals", id)?.issue);
+  private signalsOf = (group: SortGroup) =>
+    signalsOf(this.options.store(), group);
+
+  // Why a planned bug waits, where bugs go by themselves.
+  waits = (group: SortGroup): Wait | null =>
+    this.switches().fixBugs
+      ? waitsBecause(group, this.signalsOf(group), this.untold.has(group.id))
+      : null;
 
   private next(): (() => Promise<void>) | null {
     if (this.resting() || this.halted) return null;
@@ -279,12 +288,11 @@ export class Auto {
       working,
       planning: sortAndPlan || this.once,
       fixBugs,
-      issuesIn: this.issuesIn,
+      signalsOf: this.signalsOf,
+      untold: this.untold,
     });
     if (!job) return null;
-    return job.do === "send"
-      ? () => this.send(job.group)
-      : () => this.plan(job.group);
+    return () => this[job.do](job.group);
   }
 
   private work(): void {
@@ -297,9 +305,10 @@ export class Auto {
     });
   }
 
-  private async plan(group: SortGroup): Promise<void> {
+  private plan = async (group: SortGroup): Promise<void> => {
     try {
       await this.planner.plan(group);
+      logWaitOf(this.options, this.waits, group.id);
     } catch (error) {
       const why = error instanceof Error ? error.message : String(error);
       // Said on the ticket, and not tried again until Start now or a restart.
@@ -307,29 +316,23 @@ export class Auto {
       this.options.sorter().failed(group.id, why);
       logOn(this.options.project, "plan.failed", why, group);
     }
-  }
+  };
 
-  private async send(group: SortGroup): Promise<void> {
+  private ask = async (group: SortGroup): Promise<void> => {
+    if (!(await askedAbout(this.options, this.waits, group)))
+      this.untold.add(group.id);
+    this.options.changed();
+  };
+
+  private send = async (group: SortGroup): Promise<void> => {
     this.sending = group.id;
     this.options.changed();
     try {
-      await this.options
-        .sorter()
-        .handOff(group.id, this.options.cards, { alone: true });
-      logOn(
-        this.options.project,
-        "bug.sent",
-        "It is clear, was seen and is planned",
-        group,
-      );
-    } catch (error) {
-      const why = error instanceof Error ? error.message : String(error);
-      this.options.sorter().failed(group.id, why);
-      logOn(this.options.project, "bug.waits", why, group);
+      await sendToBolt(this.options, group);
     } finally {
       this.sending = null;
     }
-  }
+  };
 
   view(): AutoView {
     const switches = this.switches();
@@ -348,11 +351,8 @@ export class Auto {
             planning: this.planner.id,
           })
         : null,
-      startsAt: waits ? new Date(this.lastNew + QUIET_MS).toISOString() : null,
-      pausedUntil:
-        this.pausedUntil === null
-          ? null
-          : new Date(this.pausedUntil).toISOString(),
+      startsAt: isoAt(waits ? this.lastNew + QUIET_MS : null),
+      pausedUntil: isoAt(this.pausedUntil),
       planning: this.planner.id,
     };
   }

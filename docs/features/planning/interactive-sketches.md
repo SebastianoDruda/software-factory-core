@@ -47,6 +47,10 @@ Until it has said its first word a sketch gets 10 seconds (a busy computer is
 slow to start one), after that 5 seconds of silence stop it. So one whose
 script never ends from the start takes about 20 seconds to be stopped, and the
 board's other sketches may not respond until then.
+When the board goes silent, all sketches are taken away and each is tried
+alone. Then they come back one by one, each once the one before is heard, so
+slow ones do not silence each other again. The one somebody clicked is blamed
+only if all had started when the silence began.
 Each sketch is marked on the page, out of sight, as starting, running or
 stopped (`data-sketch`): the built page's check and `look` wait on it.
 The browser saying a resize came too late to be told, which a busy computer
@@ -58,6 +62,8 @@ Doodle's notes failing to draw does not stop a card.
 Doodle's `look` gives a picture of the board and of one card, taken from the
 running page in a browser of its own that changes nothing
 (`board-look.ts`), so it sees a card that stopped, is cut off or has no look.
+It is taken once every card has said a few times that it is alive. With a card
+that has not, or a running app on the board, it waits 7.5 seconds.
 
 ## Where it lives
 

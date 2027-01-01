@@ -17,6 +17,30 @@ export type During = <T>(
 
 export const notKept: During = (_what, _name, work) => work();
 
+// The waits for Claude in an agent's turn, one line for each time it was out
+// of reach: `away` when it cannot be reached, `back` once it answers or the
+// session ends. Saying either again changes nothing.
+export function claudeWait(during: During) {
+  let back: (() => void) | null = null;
+  return {
+    away: (): void => {
+      if (back) return;
+      void during(
+        "claude",
+        undefined,
+        () =>
+          new Promise<void>((done) => {
+            back = done;
+          }),
+      );
+    },
+    back: (): void => {
+      back?.();
+      back = null;
+    },
+  };
+}
+
 // A wait that ends when the work gets going, not when it is done: `work`
 // calls `going` then.
 export function untilGoing<T>(
@@ -36,6 +60,20 @@ export function untilGoing<T>(
     Promise.race([started, done.then(over, over)]),
   );
   return done;
+}
+
+// The turn to merge, with the wait for it kept as a part.
+export function timedTurn(
+  during: During,
+  inMergeTurn: LineTools["inMergeTurn"],
+): LineTools["inMergeTurn"] {
+  return (work) =>
+    untilGoing(during, "merge-turn", (going) =>
+      inMergeTurn(() => {
+        going();
+        return work();
+      }),
+    );
 }
 
 // Calls to the code host and the board, each kept as a part.
@@ -76,16 +114,16 @@ export function timed(tools: LineTools): LineTools {
     ...tools,
     agent: (prompt, conversation, clashes, needs, step) =>
       during("agent", step ?? "build", () =>
-        tools.agent(prompt, conversation, clashes, needs, step),
+        tools.agent(
+          prompt,
+          conversation,
+          clashes,
+          { browser: false, ...needs, during },
+          step,
+        ),
       ),
     shell: (folder, command, env) =>
       during("command", command, () => shell(folder, command, env)),
-    inMergeTurn: (work) =>
-      untilGoing(during, "merge-turn", (going) =>
-        tools.inMergeTurn(() => {
-          going();
-          return work();
-        }),
-      ),
+    inMergeTurn: timedTurn(during, tools.inMergeTurn),
   };
 }

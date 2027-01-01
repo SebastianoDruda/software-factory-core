@@ -1,7 +1,8 @@
 // On top of an opened card in Review: Try it's word, what the person should
 // decide, and the three things to do with it: Merge, Try it (the card's
 // version running in a copy, try-it.tsx) and Ask for a change (its field opens
-// right here). Merge asks first for a card that needs a person or is broken.
+// right here). Merge asks first for a card that needs a person or is broken,
+// and is left out while the card's question is open.
 
 import {
   CircleAlert,
@@ -21,6 +22,14 @@ import { Button } from "@/components/ui/button";
 import { FIELD_AREA } from "@/lib/field-style";
 import { cn } from "@/lib/utils";
 
+import { openAsk } from "./card-view";
+import {
+  neededElsewhere,
+  RunButton,
+  runnable,
+  TryingLine,
+  type useOpenLines,
+} from "./open-lines";
 import { Counts } from "./proven-sign";
 import { TryItStatus } from "./try-it";
 import { useMerge } from "./use-merge";
@@ -40,38 +49,43 @@ const LOOK = {
 export function ReviewBox({
   panel,
   onSent,
-}: Readonly<{ panel: CardPanel; onSent: () => unknown }>) {
+  open,
+}: Readonly<{
+  panel: CardPanel;
+  onSent: () => unknown;
+  open: ReturnType<typeof useOpenLines>;
+}>) {
   const t = useTranslation().t;
-  const { number, proven, verdict } = panel;
+  const { number, proven, verdict, openLines } = panel;
   const tryIt = useTryIt(number, true);
   const merge = useMerge(number, askBeforeMerge(t, proven, verdict), onSent);
   const [changing, setChanging] = useState(false);
   const sign = reviewSign(t, proven, verdict);
   const look = LOOK[sign?.tone ?? "none"];
-  const canMerge = panel.pullRequest?.canMerge === true;
+  // While a question is open, the answer is what to do.
+  const canMerge = panel.pullRequest?.canMerge === true && !openAsk(panel.said);
+  const running = openLines?.run ?? null;
   return (
     <section
       aria-label={t("factory.review.title")}
       className={cn("grid gap-3 rounded-xl border p-4", look.frame)}
     >
       <Word Icon={look.Icon} sign={sign} verdict={verdict} />
+      <ChecksRunning panel={panel} onStop={() => open.stop()} />
       <div className="flex flex-wrap items-center gap-2">
-        {canMerge && (
-          <Button size="sm" busy={merge.busy} onClick={merge.press}>
-            <GitMerge aria-hidden />
-            {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}
-          </Button>
-        )}
+        {canMerge && <MergeButton merge={merge} off={running !== null} />}
         {tryIt.view?.canRun === true && (
           <Button size="sm" variant="ring" onClick={tryIt.press}>
             <FlaskConical aria-hidden />
             {t("tryIt.button")}
           </Button>
         )}
+        <RunOffer panel={panel} onRun={() => open.run()} />
         <Button
           size="sm"
           variant="ring"
           aria-expanded={changing}
+          disabled={running !== null}
           onClick={() => {
             setChanging(!changing);
           }}
@@ -80,14 +94,72 @@ export function ReviewBox({
           {t("factory.change.title")}
         </Button>
       </div>
+      <NeededElsewhere panel={panel} />
+      <Problem words={open.problem} />
       {merge.ask}
-      {merge.problem && (
-        <p className="text-[13px] text-destructive">{merge.problem}</p>
-      )}
-      {changing && <ChangeField number={number} onSent={onSent} />}
+      <Problem words={merge.problem} />
+      {changing && !running && <ChangeField number={number} onSent={onSent} />}
       <TryItStatus tryIt={tryIt} />
     </section>
   );
+}
+
+function MergeButton({
+  merge,
+  off,
+}: Readonly<{ merge: ReturnType<typeof useMerge>; off: boolean }>) {
+  const t = useTranslation().t;
+  return (
+    <Button size="sm" busy={merge.busy} disabled={off} onClick={merge.press}>
+      <GitMerge aria-hidden />
+      {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}
+    </Button>
+  );
+}
+
+// Mimic at the open lines: the calm line with Stop, and why the other buttons
+// are off.
+function ChecksRunning({
+  panel,
+  onStop,
+}: Readonly<{ panel: CardPanel; onStop: () => unknown }>) {
+  const t = useTranslation().t;
+  const openLines = panel.openLines;
+  if (!openLines?.run) return null;
+  return (
+    <>
+      <TryingLine run={openLines.run} kind={openLines.kind} onStop={onStop} />
+      <p className="text-xs text-muted-foreground">
+        {t("factory.review.open.blocked")}
+      </p>
+    </>
+  );
+}
+
+// Run the checks, where a line is open that this computer can try and no run
+// is on the card.
+function RunOffer({
+  panel,
+  onRun,
+}: Readonly<{ panel: CardPanel; onRun: () => unknown }>) {
+  const { openLines } = panel;
+  if (!openLines || openLines.run || runnable(panel).length === 0) return null;
+  return <RunButton onRun={onRun} />;
+}
+
+// The kinds of computer open lines need that this one is not.
+function NeededElsewhere({ panel }: Readonly<{ panel: CardPanel }>) {
+  const t = useTranslation().t;
+  return neededElsewhere(panel).map((kind) => (
+    <p key={kind} className="text-xs text-muted-foreground">
+      {t(`factory.review.open.needs.${kind}`)}
+    </p>
+  ));
+}
+
+function Problem({ words }: Readonly<{ words: string | null }>) {
+  if (!words) return null;
+  return <p className="text-[13px] text-destructive">{words}</p>;
 }
 
 // Try it's word, and with "needs you" what the person should decide.

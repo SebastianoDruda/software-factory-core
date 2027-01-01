@@ -73,6 +73,8 @@ export const droppedCard = (thing: Thing) =>
 // SVG, whose cards size themselves to what they show (diagram-size.ts,
 // sketch-widths.ts).
 const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
+  idea: 300,
+  heard: 320,
   concept: 280,
   picture: 300,
   file: 280,

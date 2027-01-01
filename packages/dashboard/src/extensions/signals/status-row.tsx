@@ -1,8 +1,14 @@
 // One moving row that says what is being done now and by whom, with Stop while
-// somebody works and Start now at rest. At rest it says only when it last
+// somebody works and Start now at rest. While bugs only wait to be tried out,
+// Sieve rests and nothing moves, with Stop. At rest it says only when it last
 // sorted, or what waits and when Sieve starts.
 
-import { type ReactNode, useEffect, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import type { SortingView } from "@/api/schemas/signals";
@@ -36,13 +42,29 @@ type Said = {
   line: string | null;
   // What the button does: stop, or start (with its words).
   button: "stop" | "start" | "go" | null;
+  // Nothing is at work, only waiting: Sieve rests.
+  resting?: boolean;
 };
 
 // While somebody works: who, and what.
 function useWorking({ auto, progress, doing: did }: SortingView): Said | null {
   const t = useTranslation().t;
   if (!auto.now) return null;
-  const { doing, title, kind } = auto.now;
+  const { doing, title, kind, waiting } = auto.now;
+  if (doing === "waiting")
+    return {
+      who: "sorter",
+      title: (
+        <Trans
+          i18nKey="signals.auto.waiting"
+          count={waiting}
+          components={BOLT}
+        />
+      ),
+      line: null,
+      button: "stop",
+      resting: true,
+    };
   if (doing === "sorting") {
     const done = progress
       ? t("signals.sieve.progress", { done: progress.done, of: progress.of })
@@ -161,6 +183,23 @@ function Press({
   );
 }
 
+// Who it is about, with the moving picture of what is being done.
+function Faces({
+  said,
+  doing,
+}: Readonly<{
+  said: Said;
+  doing: ComponentProps<typeof ActivityArt>["doing"] | null;
+}>) {
+  return (
+    <span className="flex flex-none items-center gap-1.5">
+      <KoboldFaceOf who={said.who} size={46} asleep={said.resting} />
+      {doing && <ActivityArt doing={doing} />}
+      {doing === "sending" && <KoboldFaceOf who="builder" size={38} />}
+    </span>
+  );
+}
+
 export function StatusRow({
   sorting,
   news,
@@ -174,7 +213,9 @@ export function StatusRow({
   const t = useTranslation().t;
   const said = useSaid(sorting, news);
   if (!said) return null;
-  const doing = sorting.auto.now?.doing ?? null;
+  // What moves: nothing while bugs only wait.
+  const now = sorting.auto.now?.doing;
+  const doing = now && now !== "waiting" ? now : null;
   const sending = doing === "sending";
   const { progress } = sorting;
   return (
@@ -182,11 +223,7 @@ export function StatusRow({
       aria-label={t("signals.auto.label")}
       className="relative mb-3 flex flex-wrap items-center gap-x-3.5 gap-y-2 overflow-hidden rounded-[16px] border border-border bg-panel px-4 py-3.5"
     >
-      <span className="flex flex-none items-center gap-1.5">
-        <KoboldFaceOf who={said.who} size={46} />
-        {doing && <ActivityArt doing={doing} />}
-        {sending && <KoboldFaceOf who="builder" size={38} />}
-      </span>
+      <Faces said={said} doing={doing} />
       <div role="status" className="min-w-0 flex-1 basis-40">
         <p
           className={cn(

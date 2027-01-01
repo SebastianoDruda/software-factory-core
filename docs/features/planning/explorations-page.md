@@ -9,7 +9,8 @@
 The page (`/planning`) begins with a box, **What do you want to plan?**: write,
 add pictures or talk, and send. Only then is the exploration made, and its own
 page opens with those words in the chat and Doodle answering
-(`POST /api/kobble/explorations/begin`, `beginning.ts`; sent twice, it is one).
+(`POST /api/kobble/explorations/begin`, `beginning.ts`; sent again unchanged, it
+is one idea; with other words or pictures, it is a new one).
 When sending fails, the words stay in the box with the reason under it.
 **New idea** on Home, and Sprocket asked for a new exploration without saying
 what about (`new_exploration`), open the page with the cursor in the box
@@ -33,7 +34,14 @@ Only **open** boards, a small card each
 Waiting list and no Later. A card is one picture on the board's dotted ground,
 the title and one grey line: what Doodle does now, that it has a question, or
 how far the idea is. Below them one quiet line counts what was handed off or
-dropped, and opens. With nothing open the page says what an exploration is.
+dropped, and opens. With nothing open, that line is all there is under the
+box.
+
+A project that never explored anything shows the
+[empty page](../../design/patterns/empty.md) under the box instead: what an
+exploration gets you, and **Explore a signal** quietly below. The box is what
+begins, so it has no dark button. While the list loads, or when it cannot be
+read, neither shows.
 
 **The picture** is the live picture of its prototype when it has one (the
 server photographs the running prototype's opening page each time it changes;

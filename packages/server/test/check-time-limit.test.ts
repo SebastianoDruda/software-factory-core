@@ -24,6 +24,8 @@ test(
     const result = await shellWithin(1000)(folder, command);
     assert.equal(result.ok, false);
     assert.match(result.output, /Stopped after 1 second/);
+    // One reason: the stop is its own.
+    assert.doesNotMatch(result.output, /did not finish/);
     const grandchild = Number(readFileSync(pidFile, "utf8"));
     assert.ok(grandchild > 0);
     await until(() => !alive(grandchild));

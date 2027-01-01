@@ -31,6 +31,23 @@ card's folder are stopped.
 Between computers, a card belongs to one factory
 ([taking over a card](cards/taking-over-a-card.md)).
 
+## When a step ends
+
+A step on a card ends passed, failed, stopped or cut off. Either way, Kobble
+then stops what still works in the card's folder or carries a mark of a session
+that worked there, and starts no more agent sessions for that step. **Resume**,
+**Retry** and a planned retry begin the step again. When something had to be
+stopped, the step's line in [History](factory-history.md) says which session,
+what it was last at and whether it left changes. The products the factory
+started for trying are not sessions and keep running.
+
+After a restart, no job starts until the sessions the last Kobble left are gone. What had to be stopped then is named in
+History under the first step the card takes afterwards, as left from before the
+restart.
+
+On Windows, sessions are not marked, and a program is not found by its folder:
+there, only what Kobble started itself is stopped.
+
 ## When a card has nothing left to build
 
 A card in To do goes straight to Done, with no new word from you, when:
@@ -56,7 +73,8 @@ When there is nothing to do, it goes to Done.
 | "Is its work on main?"    | `packages/core/src/copies/on-main.ts`                           |
 
 - The note is `factory/settings/running.json`. It counts only while its process
-  is there and its port answers, so a crash holds nobody back.
+  is there and its port does not refuse a connection (a slow answer counts), so
+  a crash holds nobody back.
 - A claim is a file in `claims/` in the copies' folder.
 - A Kobble older than these claims does not see them.
 

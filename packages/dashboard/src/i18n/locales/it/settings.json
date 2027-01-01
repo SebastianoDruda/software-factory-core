@@ -35,7 +35,9 @@
   },
   "language": {
     "about": "La lingua che Kobble e i suoi kobold parlano su questo computer.",
-    "browser": "Come il browser ({{name}})"
+    "browser": "Come il browser ({{name}})",
+    "unread": "La lingua salvata non si può leggere",
+    "unreadText": "{{reason}} Intanto Kobble usa la lingua del browser e continua a riprovare."
   },
   "updatesAbout": "Il lavoro unito arriva su questo computer da GitHub; le nuove versioni di Kobble arrivano come scheda per il costruttore.",
   "computerAbout": "Per chi non usa un terminale.",
@@ -75,6 +77,11 @@
     "available": "Disponibile per questo account",
     "codexBuilderContainers": "Su Linux con Codex, i comandi di Bolt non possono avviare container senza root (Podman). I database di prova funzionano.",
     "noCodexModels": "Non sono stati restituiti modelli Codex. Accedi a Codex e riapri le impostazioni.",
+    "tileBroken": "È su questo computer, ma non si avvia",
+    "tileMissing": "Non è su questo computer",
+    "codexBroken": "Codex non si avvia. Esegui codex --version in un terminale per capire perché. Se non funziona nemmeno lì, reinstalla Codex. Poi riapri le impostazioni.",
+    "codexMissing": "Installa Codex e accedi, poi riapri le impostazioni.",
+    "noCodexModelsTryAgain": "Non sono stati restituiti modelli Codex. Riapri le impostazioni per riprovare.",
     "providers": {
       "claude": "Claude Code",
       "codex": "Codex"

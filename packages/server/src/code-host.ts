@@ -63,8 +63,10 @@ export type PullRequests = {
   comment: (number: number, text: string) => Promise<void>;
   said: (number: number) => Promise<Message[]>;
   // Merges the pull request into the main branch; the commit that brought
-  // it in. A host without it cannot merge by itself.
-  merge?: (number: number) => Promise<string>;
+  // it in. With `head`, only while the branch is still on that commit (the
+  // one the checks ran on), else Refused. A host without it cannot merge by
+  // itself.
+  merge?: (number: number, head?: string) => Promise<string>;
   // Merges a tested group in one step, the branches it holds with it, when
   // `possible`. Without it, cards are merged one by one.
   together?: {
@@ -100,6 +102,10 @@ export type HostRelease = {
   body: string;
   draft: boolean;
 };
+
+// Why a merge of a commit that is no longer the branch's was turned down.
+export const BRANCH_MOVED =
+  "The branch moved after the checks, so it was not merged.";
 
 // A pull request merged into the main branch.
 export type MergedRequest = {

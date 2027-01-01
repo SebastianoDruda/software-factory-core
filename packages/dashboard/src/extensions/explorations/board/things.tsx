@@ -6,6 +6,7 @@
 
 import { titleShown } from "@/lib/exploration-title";
 import { Handle, type NodeProps, Position } from "@xyflow/react";
+import { Quote } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { PersonaFace } from "@/components/kobold-face";
@@ -16,14 +17,26 @@ import { ExpertLabel } from "./expert-label";
 import { Frame } from "./frame";
 import { HeardReport } from "./heard-report";
 import type { ThingNode } from "./nodes";
+import { drawingSource } from "../row-picture";
 import { Sticky } from "./sticky";
 
 export function IdeaNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
-  const { exploration, personas } = data.page;
+  const { exploration, personas, drawing } = data.page;
   return (
-    <Frame data={data} title={titleShown(exploration.title, t)}>
-      <div className="text-[13.5px] leading-[1.45]">
+    <Frame data={data}>
+      {drawing && (
+        <img
+          src={drawingSource(drawing)}
+          // The drawing says nothing the title under it does not.
+          alt=""
+          className="aspect-[12/7] w-full rounded-[10px] bg-background object-contain p-2"
+        />
+      )}
+      <div className="pt-0.5 text-[17px] leading-snug font-semibold text-balance">
+        {titleShown(exploration.title, t)}
+      </div>
+      <div className="text-[13.5px] leading-[1.45] text-muted-foreground">
         <Markdown text={exploration.idea || t("explore.board.ideaHere")} />
       </div>
       {personas.length > 0 && (
@@ -43,18 +56,29 @@ export function IdeaNode({ data }: NodeProps<ThingNode>) {
   );
 }
 
+// Each report as something somebody said: who, then their words, on a quiet
+// ground of its own.
 export function HeardNode({ data }: NodeProps<ThingNode>) {
   return (
     <Frame data={data}>
       {data.page.heard.map((signal) => (
         <div
           key={signal.id}
-          className="flex gap-2 border-t border-border-soft pt-1.5 text-[13.5px] leading-[1.45] first-of-type:border-t-0 first-of-type:pt-0"
+          className="flex gap-2.5 rounded-[10px] bg-background p-3 text-[14px] leading-[1.45]"
         >
-          {signal.personaFace && (
-            <PersonaFace face={signal.personaFace} size={18} />
+          {signal.personaFace ? (
+            <PersonaFace face={signal.personaFace} size={26} />
+          ) : (
+            <Quote aria-hidden className="mt-0.5 size-4 shrink-0 text-blue" />
           )}
-          <HeardReport text={signal.text} />
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            {signal.personaName && (
+              <span className="text-xs font-medium text-muted-foreground">
+                {signal.personaName}
+              </span>
+            )}
+            <HeardReport text={signal.text} />
+          </div>
         </div>
       ))}
     </Frame>

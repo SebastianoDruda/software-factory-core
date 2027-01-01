@@ -1,5 +1,6 @@
 // A browser's MCP server reached through the factory: every message passed
 // on and its answer back, so that the factory can read them, or change them.
+// A tool call that gets no answer is answered in words (mcp-failed.ts).
 
 import {
   createServer,
@@ -7,6 +8,15 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { AddressInfo } from "node:net";
+
+import {
+  type Call,
+  type Failure,
+  failureOf,
+  givenUp,
+  mustAnswer,
+  toolCallOf,
+} from "./mcp-failed.ts";
 
 // What happens to one message: the body passed on; `answered` reads the
 // answer; `change` rewrites it (the answer is then sent once, whole).
@@ -19,9 +29,12 @@ export type Passing = {
   headers?: Record<string, string>;
   // Given the answer's headers; says which of them the client gets instead.
   heard?: (headers: Headers) => Record<string, string>;
-  // When the signal aborts, the wait ends and the client gets `instead`.
+  // When the signal aborts, the wait ends.
   signal?: AbortSignal;
-  instead?: string;
+  // Why it cannot be passed on: the call is never sent.
+  unsent?: Error;
+  // The words for a tool call that got no answer, when not the usual ones.
+  failed?: (failure: Failure) => string | Promise<string>;
   // The message was answered, or given up on.
   over?: () => void;
 };
@@ -31,6 +44,8 @@ export type McpProxy = { url: string; close: () => void };
 type On = (
   body: Buffer,
   headers: Record<string, string>,
+  // The request's HTTP method.
+  method: string,
 ) => Passing | Promise<Passing>;
 
 // Headers the proxy sets itself (the body is passed on as it comes).
@@ -98,11 +113,18 @@ async function pass(
   response: ServerResponse,
 ): Promise<void> {
   let passing: Passing | undefined;
+  let call: Call | undefined;
+  let sent = false;
   try {
-    passing = await on(await bodyOf(request), headersOf(request));
-    await passTo(target, passing, request, response);
-  } catch {
-    givenUp(passing, response);
+    const body = await bodyOf(request);
+    call = toolCallOf(body);
+    passing = await on(body, headersOf(request), request.method ?? "GET");
+    if (passing.unsent !== undefined) throw passing.unsent;
+    passing.signal?.throwIfAborted();
+    sent = true;
+    await passTo(target, passing, call, request, response);
+  } catch (error) {
+    await givenUp(failureOf(error, sent), call, passing?.failed, response);
   } finally {
     passing?.over?.();
   }
@@ -111,49 +133,40 @@ async function pass(
 async function passTo(
   target: URL,
   passing: Passing,
+  call: Call | undefined,
   request: IncomingMessage,
   response: ServerResponse,
 ): Promise<void> {
-  const answer = await fetch(
-    new URL(request.url ?? "/", passing.to ?? target),
-    {
-      method: request.method ?? "GET",
-      headers: { ...headersOf(request), ...passing.headers },
-      ...(passing.body.length > 0
-        ? { body: new Uint8Array(passing.body) }
-        : {}),
-      ...(passing.signal ? { signal: passing.signal } : {}),
-    },
-  );
-  const headers = {
-    ...responseHeaders(answer),
-    ...passing.heard?.(answer.headers),
-  };
-  if (passing.change) {
-    const said = passing.change(await answer.text());
-    response.writeHead(answer.status, headers);
-    response.end(said);
+  const answer = await send(target, passing, request);
+  const headers = headersBack(answer, passing);
+  // An error the browser explains itself is passed on as it is.
+  const awaited = answer.ok ? call : undefined;
+  const stream = answer.headers.get("content-type")?.includes("event-stream");
+  // A tool's answer that is not a stream is sent whole: one cut off half way
+  // could not be followed by words.
+  if (passing.change || (awaited && !stream)) {
+    await sendWhole(answer, headers, passing, awaited, response);
     return;
   }
   response.writeHead(answer.status, headers);
-  const said = await passOn(answer, response, !!passing.answered);
+  const said = await passOn(answer, response, !!passing.answered || !!awaited);
+  mustAnswer(said, awaited);
   response.end();
   passing.answered?.(said);
 }
 
-// A message that got no answer: the words for it when it was given up on
-// (as one more event when a stream had already begun), else an error.
-function givenUp(passing: Passing | undefined, response: ServerResponse): void {
-  const instead = passing?.signal?.aborted ? passing.instead : undefined;
-  if (instead === undefined) {
-    if (!response.headersSent) response.writeHead(502);
-    response.end();
-  } else if (response.headersSent)
-    response.end(`\n\nevent: message\ndata: ${instead}\n\n`);
-  else {
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(instead);
-  }
+async function sendWhole(
+  answer: Response,
+  headers: Record<string, string>,
+  passing: Passing,
+  awaited: Call | undefined,
+  response: ServerResponse,
+): Promise<void> {
+  const whole = await answer.text();
+  mustAnswer(whole, awaited);
+  const said = passing.change?.(whole) ?? whole;
+  response.writeHead(answer.status, headers);
+  response.end(said);
 }
 
 // The answer passed on piece by piece as it comes (a stream stays open),
@@ -171,6 +184,28 @@ async function passOn(
     response.write(piece);
   }
   return Buffer.concat(said).toString();
+}
+
+// The message sent on.
+function send(
+  target: URL,
+  passing: Passing,
+  request: IncomingMessage,
+): Promise<Response> {
+  return fetch(new URL(request.url ?? "/", passing.to ?? target), {
+    method: request.method ?? "GET",
+    headers: { ...headersOf(request), ...passing.headers },
+    ...(passing.body.length > 0 ? { body: new Uint8Array(passing.body) } : {}),
+    ...(passing.signal ? { signal: passing.signal } : {}),
+  });
+}
+
+// The answer's headers, as the client gets them.
+function headersBack(
+  answer: Response,
+  passing: Passing,
+): Record<string, string> {
+  return { ...responseHeaders(answer), ...passing.heard?.(answer.headers) };
 }
 
 function headersOf(request: IncomingMessage): Record<string, string> {

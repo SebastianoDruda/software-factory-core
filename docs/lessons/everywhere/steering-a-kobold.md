@@ -67,3 +67,10 @@
   from the order of messages: a reply typed while Doodle is still writing is
   kept before the Expert's message, which is posted after Doodle's answer
   ([card 692](../../../factory/runs/issue-692-expert-asks.md)).
+- **What a step must always do goes on its main page.** A step is given its
+  `SKILL.md` whole and only the addresses of its other pages. A new question
+  for Mimic in `docs/screens.md` was read in one trial run of three, also
+  with a line on the main page sending it there; on the main page itself, all
+  three runs acted on it. Keep: put what must not be skipped in `SKILL.md`,
+  and look in the run's transcript for what was opened
+  ([card 1411](../../../factory/runs/issue-1411.md)).

@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Claude, ClaudeResult, RunOptions } from "@software-factory/core";
+import {
+  type Claude,
+  type ClaudeResult,
+  CODEX_DOES_NOT_RUN,
+  type RunOptions,
+} from "@software-factory/core";
 
-import { problemOf, Talk } from "../src/coach/talk.ts";
+import { Talk } from "../src/coach/talk.ts";
+import { problemOf } from "../src/coach/talk-parts.ts";
 
 // The chat controls every kobold's conversation has: words said while it
 // answers steer that answer, and Stop ends it.
@@ -251,8 +257,29 @@ test("why a turn failed ends with one full stop", () => {
   );
 });
 
+test("a Codex that does not run is told so, whatever words it printed", () => {
+  const broken = `${CODEX_DOES_NOT_RUN}: see why. It said: auth: spawn node ENOENT`;
+  assert.equal(
+    problemOf(broken, "Sprocket", "codex"),
+    `Sprocket stopped: ${broken}. Try again.`,
+  );
+});
+
 test("only Claude Code failing to start is called not installed", () => {
   assert.match(problemOf("spawn claude ENOENT"), /not on this computer/);
+  assert.match(
+    problemOf("spawn codex ENOENT", "Sprocket", "codex"),
+    /^Codex is not on this computer/,
+  );
   const other = "ENOENT: no such file or directory, open '/tmp/notes.md'";
   assert.ok(problemOf(other).includes(other));
+});
+
+test("Codex failing to start is not called Claude Code missing", () => {
+  const said = problemOf(
+    "Codex is not on this computer. Install it, or set CODEX_PATH to where it is and restart Kobble.",
+    "Doodle",
+  );
+  assert.match(said, /^Doodle stopped: Codex is not on this computer/);
+  assert.doesNotMatch(said, /Claude/);
 });

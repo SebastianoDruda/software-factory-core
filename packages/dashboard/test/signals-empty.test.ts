@@ -12,6 +12,7 @@ import { createServer, type ViteDevServer } from "vite";
 // The Signals page with nothing on it, mounted as in a browser: a page that
 // never had anything says what it is for, one that sorted everything is
 // quiet, one that could not load shows the problem; and opening it only reads.
+// And what the page's Watch tells the sidebar while a sort goes on.
 
 const dom = new JSDOM("<!doctype html><body></body>", {
   url: "http://localhost/",
@@ -139,7 +140,7 @@ async function open(signals: object | string, testing = true) {
   return asked;
 }
 
-const nothingYet = () => screen.queryByText("Hear what people need");
+const nothingYet = () => screen.queryByText("Hear what people need") !== null;
 const button = (name: string) => screen.queryAllByRole("button", { name });
 
 test("a page that never had anything says what it is for, and opening it only reads", async () => {
@@ -169,7 +170,7 @@ test("Add opens the popup, and the live app's way opens and closes", async () =>
   await open(view());
   fireEvent.click(screen.getByRole("button", { name: "Connect the live app" }));
   assert.ok(screen.getByText("Connect your app"));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   fireEvent.click(screen.getByRole("button", { name: "Back" }));
   assert.ok(nothingYet());
 });
@@ -177,7 +178,10 @@ test("Add opens the popup, and the live app's way opens and closes", async () =>
 test("without Testing there is no Mimic to send; once connected, nothing to connect", async () => {
   await open(view(), false);
   assert.ok(nothingYet());
-  assert.equal(screen.queryByRole("link", { name: "Send Mimic in" }), null);
+  assert.equal(
+    screen.queryAllByRole("link", { name: "Send Mimic in" }).length,
+    0,
+  );
   cleanup();
 
   await open(view({}, true));
@@ -188,13 +192,13 @@ test("without Testing there is no Mimic to send; once connected, nothing to conn
 
 test("all sorted is one quiet line, and the empty page does not come back", async () => {
   await open(view({ heard: true }));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   assert.ok(screen.getByText("All quiet"));
   assert.equal(button("Add interviews or notes").length, 1);
   cleanup();
 
   await open(view({ heard: true }, true));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   assert.ok(screen.getByRole("button", { name: "See handled signals" }));
 });
 
@@ -208,7 +212,7 @@ test("personas in a test show in place of the empty page", async () => {
     doing: null,
   };
   await open(view({ tests: [persona] }));
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
   assert.ok(screen.getByText("Robin"));
 });
 
@@ -218,5 +222,41 @@ test("a page that could not load shows the problem, not the empty page", async (
     assert.ok(screen.getByRole("alert"));
   });
   assert.match(document.body.textContent, /records cannot be read/);
-  assert.equal(nothingYet(), null);
+  assert.equal(nothingYet(), false);
+});
+
+test("Sieve is reported at work while a sort goes on, also with nothing left", async () => {
+  const empty = view();
+  globalThis.fetch = () =>
+    Promise.resolve(
+      Response.json({
+        ...empty,
+        sorting: { ...empty.sorting, sorting: true },
+      }),
+    );
+  const load = (path: string) => vite.ssrLoadModule(path);
+  const [{ signals }, { queryClient }, { i18n }, meet] = await Promise.all([
+    load("/src/extensions/signals/index.tsx"),
+    load("/src/api/query.ts"),
+    load("/src/i18n/messages.ts"),
+    load("/src/lib/meet.ts"),
+  ]);
+  const [page] = (signals as { pages: { Watch: FunctionComponent }[] }).pages;
+  assert.ok(page);
+  (queryClient as { clear: () => void }).clear();
+  render(
+    createElement(I18nextProvider, {
+      i18n: i18n as never,
+      children: createElement(QueryClientProvider, {
+        client: queryClient as never,
+        children: createElement(page.Watch),
+      }),
+    }),
+  );
+  await waitFor(() => {
+    const { sorter } = (
+      meet as { reportsNow: () => { sorter?: { now: string | null } } }
+    ).reportsNow();
+    assert.equal(sorter?.now, "Sorting signals");
+  });
 });

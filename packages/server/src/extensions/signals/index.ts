@@ -17,12 +17,13 @@ import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { field } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
-import { dismissSignal, exploreSignal, fixSignals } from "./actions.ts";
+import { dismissSignal } from "./actions.ts";
 import { arrangeRoutes } from "./arrange-routes.ts";
 import { autoRoutes, learnFrom } from "./auto-routes.ts";
 import { signalSettings } from "./settings.ts";
 import { BacklogSync } from "./backlog.ts";
 import type { Interviews } from "./interviews.ts";
+import { sendToBuilder, sendToExplore } from "./send.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
 import { interviewsOf, kobblesHeld, sortingOf } from "./wiring.ts";
@@ -33,7 +34,7 @@ import { connect, disconnect } from "./connect.ts";
 import { liveSettings } from "./live-source.ts";
 import { signalsPlug as supportPlug } from "./support.ts";
 import { LiveSync } from "./sync.ts";
-import { handledView, signalsView } from "./views.ts";
+import { handledView, signalsView, stillHeld } from "./views.ts";
 
 export const extension = defineExtension({
   id: "signals",
@@ -78,8 +79,12 @@ function routesOf(
     "POST /api/kobble/interviews": (body) => ({
       interview: interviews.add(body),
     }),
+    "POST /api/kobble/interviews/remove": changingOf(host)((body) => {
+      interviews.remove(field(body, "id"));
+      return {};
+    }),
     ...liveRoutes(host, sync),
-    ...buttonRoutes(host),
+    ...buttonRoutes(host, sorter),
     ...groupRoutes(host, sorter),
     ...arrangeRoutes(host, sorter),
     ...tryOutRoutes(host, tries, auto),
@@ -121,6 +126,7 @@ export function serve(host: Host): Served {
     support: () =>
       supportPlug({
         store: host.store,
+        sorter,
         cards: host.cards,
         ready: kobblesHeld(host),
         isOn: host.isOn,
@@ -188,6 +194,7 @@ function readRoutes(
               ?.cards.find((one) => `#${String(one.number)}` === issue)?.stage;
             return stage === "doing" || stage === "done";
           },
+          stillHeld: (issue) => stillHeld(issue, host.plug("work")),
           sorting: sorter.view(),
           interviews: interviews.view(),
         });
@@ -221,18 +228,27 @@ function liveRoutes(host: Host, sync: LiveSync): Record<string, Route> {
 
 // The buttons: Fix, Explore (or Add to), Dismiss. Each change is told to
 // the page; a record that does not fit is refused with why.
-function buttonRoutes(host: Host): Record<string, Route> {
+function buttonRoutes(host: Host, sorter: Sorter): Record<string, Route> {
   const changing = changingOf(host);
   return {
-    // One signal (id) or a group (ids): one card.
+    // One signal (id) or several (ids), each with its ticket (send.ts).
     "POST /api/kobble/signals/fix": changing(async (body) => {
-      const signals = await fixSignals(host.store(), idsOf(body), host.cards, {
-        ready: kobblesHeld(host),
-      });
-      return { signal: signals[0], signals };
+      const { signals, held, added } = await sendToBuilder(
+        {
+          store: host.store(),
+          sorter,
+          cards: host.cards,
+          ready: kobblesHeld(host),
+        },
+        idsOf(body),
+      );
+      return { signal: signals[0], signals, held, added };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>
-      exploreSignal(host.store(), field(body, "id"), host.plug("ideas")),
+      sendToExplore(
+        { store: host.store(), sorter, ideas: host.plug("ideas") },
+        field(body, "id"),
+      ),
     ),
     "POST /api/kobble/signals/dismiss": changing((body) => ({
       signal: dismissSignal(host.store(), field(body, "id")),
@@ -270,16 +286,19 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       await sorter.putOnBoard();
       return { sorting: sorter.view() };
     }),
-    "POST /api/kobble/signals/group/handoff": changing(async (body) => ({
-      done: await sorter.handOff(id(body), host.cards),
-    })),
+    // With what the team decided, if anything (picked.ts).
+    "POST /api/kobble/signals/group/handoff": changing(async (body) => {
+      sorter.pick(id(body), body);
+      return { done: await sorter.handOff(id(body), host.cards) };
+    }),
     "POST /api/kobble/signals/group/handoff-all": changing(async (body) => {
       const { groups } = handOffAllSchema.parse(body);
       return { done: await sorter.handOffAll(groups, host.cards) };
     }),
-    "POST /api/kobble/signals/group/explore": changing((body) => ({
-      done: sorter.explore(id(body), host.plug("ideas")),
-    })),
+    "POST /api/kobble/signals/group/explore": changing((body) => {
+      sorter.pick(id(body), body);
+      return { done: sorter.explore(id(body), host.plug("ideas")) };
+    }),
     "POST /api/kobble/signals/group/dismiss": changing(async (body) => {
       const why = (body as { why?: unknown } | null)?.why;
       const done = await sorter.dismiss(id(body), host.cards);

@@ -18,11 +18,19 @@ be pasted, dropped or chosen (kept in the factory's
 `kobble/support-pictures/`, which git ignores, and Sprocket looks at them),
 and the microphone starts a voice call with Sprocket.
 
+What is in the box, words and pictures, stays when the window closes, and is
+there when it is opened again, also after a refused send and why it was
+refused. The same holds for Doodle's box in the window, for each exploration,
+and for the setup coach's window. Reloading the page drops it: nothing is
+stored.
+
 A change to the product, small or large, Sprocket hands to Doodle at once,
 and it is planned in the same window
 ([decision 0062](../../decisions/0062-a-change-is-planned-in-sprockets-window.md)):
 Doodle joins, its chat and a strip for the plan show, and the window grows
-wide to check the plan and hand it off. Doodle keeps the canvas in the
+wide to check the plan and hand it off. On a narrow screen (under 1024 px)
+the plan then fills the window and the chat is hidden behind it, with what was
+typed kept; **Send it to be built** brings the chat back. Doodle keeps the canvas in the
 background as it would on the canvas page: **Open the canvas** opens the
 exploration's page, with all of it there. The window shows that button
 itself, with a row counting what Doodle drew; Doodle says what it drew but
@@ -32,16 +40,19 @@ pointing there does not carry over. An extension draws
 its work in the window through its page's `Dock` (`lib/page-module.ts`); the
 explorations one is `extensions/explorations/dock.tsx`.
 
-An exploration a page starts with a topic (**Explore** on a signal,
-**Talk it through** on a waiting idea, the field on the Docs page) joins the window the same way, but
-as a chat only: the window opens at its bigger size over the page the team
-is on, with no canvas (`joinExploration` in `lib/join-exploration.ts`; the
-window hears it in `useJoined`). The dock marks it as planned in the window
-(`POST /api/kobble/explorations/in-window`, so Doodle hears where the team
-is and takes its first look when there is an idea) and goes to the canvas
-page the first time a drawing, a choice or a prototype is on the board
-(`jumpsToCanvas` in `dock-jump.ts`). One reopened with things already on its
-board stays in the window, and so does one Sprocket handed over, with its
-button to open the canvas at any time.
+An exploration a page starts (**Explore** on a signal, **Talk it through** on a
+waiting card, the field on the Docs page) opens in
+[the planning window](../signals/ways-to-pick.md#the-planning-window) instead,
+with its board.
 
 [Sprocket](sprocket.md) says what the guide does and what plugs into it.
+
+## When it cannot answer
+
+The chat says why under the question (Claude Code or Codex missing or signed
+out, or the reason the AI gave) and offers **Try again**. That asks the last
+question once more, with its pictures and the page it was asked from, and
+without showing it twice. When Sprocket had already changed something before it
+stopped, it is told what, so that it does not do it again. The setup coach's
+chat does the same, and the setup's step also shows the line, so it is seen
+with the bar closed.

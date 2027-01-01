@@ -2,21 +2,16 @@
 // the corresponding conversation.
 
 import type { ClaudeResult, Refusal } from "./events.ts";
+import { ActiveCodex } from "./codex-active.ts";
 import { CodexAppServer, type Wire } from "./codex-app-server.ts";
 import { checkSettings } from "./codex-check.ts";
-import { changedFiles, refusalOf, stepsOf } from "./codex-events.ts";
+import { changedFiles, failureOf, refusalOf, stepsOf } from "./codex-events.ts";
 import { type CodexLimits, codexLimits, PROFILE } from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
 import { storedThread, storeThread } from "./codex-threads.ts";
 import { hookTrust } from "./codex-hooks.ts";
 import { REFUSED_NOTE } from "./own-folder.ts";
 import { within, writtenInPlaces } from "./written-places.ts";
-
-export type ActiveCodex = {
-  server: CodexAppServer;
-  threadId: string;
-  turnId: string | null;
-};
 
 export async function runCodex(
   executable: string,
@@ -26,22 +21,32 @@ export async function runCodex(
 ): Promise<ClaudeResult> {
   let server: CodexAppServer | undefined;
   const sessionKey = options.session?.id;
+  const active = new ActiveCodex((threadId) => {
+    if (!sessionKey) return;
+    threads.set(sessionKey, threadId);
+    storeThread(sessionKey, threadId, options.env);
+  });
+  // Listed before the first wait, so a Stop finds it from the start.
+  if (sessionKey) activeTurns.set(sessionKey, active);
   try {
     const limits = codexLimits(executable, options);
-    await checkSettings(executable, options, limits);
-    server = await CodexAppServer.start(executable, options);
-    const threadId = await threadFor(server, limits, options, threads);
-    if (sessionKey) {
-      threads.set(sessionKey, threadId);
-      storeThread(sessionKey, threadId, options.env);
-    }
-    const active: ActiveCodex = { server, threadId, turnId: null };
-    if (sessionKey) activeTurns.set(sessionKey, active);
-    return await turnWith(server, active, limits, options);
+    await checkSettings(executable, options, limits, active);
+    active.goOn();
+    server = await CodexAppServer.start(executable, options, {
+      spawned: (one) => {
+        active.hold(one);
+      },
+    });
+    active.goOn();
+    active.threadId = await threadFor(server, limits, options, threads);
+    active.goOn();
+    return active.result(await turnWith(server, active, limits, options));
   } catch (error) {
-    return failure(error);
+    return active.result(failure(error));
   } finally {
-    if (sessionKey) activeTurns.delete(sessionKey);
+    active.done();
+    if (sessionKey && activeTurns.get(sessionKey) === active)
+      activeTurns.delete(sessionKey);
     server?.close();
     // The answer comes once nothing it started runs any more.
     await server?.swept();
@@ -105,7 +110,7 @@ function turnWith(
   options: RunOptions,
 ): Promise<ClaudeResult> {
   const { threadId } = active;
-  const output = { text: "" };
+  const output: Answer = { text: "" };
   const refused: Refusal[] = [];
   let completed = false;
   let timer: NodeJS.Timeout | undefined;
@@ -126,27 +131,37 @@ function turnWith(
       written(server, active, options, message.params?.item);
       tell(options, message.params?.item, "completed");
     }
-    output.text = hear(message, output.text, active, options, finish);
+    hear(message, output, active, options, finish);
+  });
+  // Ended without saying the turn is over: nothing more will come.
+  const unheard = server.onEnd((error) => {
+    finish({ ...failure(error), text: output.text, session: threadId });
   });
   const started = beginTurn(server, threadId, limits, options).then(
     (turnId) => {
       active.turnId = turnId;
-      if (!completed && options.timeLimitMs && options.timeLimitMs > 0)
-        timer = timeLimit(server, active, options, output, finish);
+      active.interrupt();
     },
   );
   void started.catch((error: unknown) => {
     finish(failure(error));
   });
+  // From when the question is sent: a Codex that never confirms ends too.
+  if (options.timeLimitMs && options.timeLimitMs > 0)
+    timer = timeLimit(server, active, options, output, finish);
   return result
     .then((answer) =>
       refused.length > 0 ? { ...answer, refused: [...refused] } : answer,
     )
     .finally(() => {
       unlisten();
+      unheard();
       if (timer) clearTimeout(timer);
     });
 }
+
+// The answer so far, and the message its last words belong to.
+type Answer = { text: string; message?: unknown };
 
 // What it does now, when it starts; a search of the web once it is done, as
 // only then Codex says what it looked for.
@@ -155,9 +170,11 @@ function tell(
   item: unknown,
   when: "started" | "completed",
 ): void {
-  const search = (item as { type?: string } | null)?.type === "webSearch";
-  if (search !== (when === "completed")) return;
-  for (const line of stepsOf(item, options.cwd)) options.onActivity(line);
+  const { type, id } = (item ?? {}) as { type?: string; id?: string };
+  const failed = when === "completed" ? failureOf(item) : null;
+  if (failed) options.onActivity(failed, id);
+  if ((type === "webSearch") !== (when === "completed")) return;
+  for (const line of stepsOf(item, options.cwd)) options.onActivity(line, id);
 }
 
 // Told right after it wrote one of the places it is given, as Claude Code's
@@ -205,33 +222,51 @@ async function beginTurn(
 
 function hear(
   message: Wire,
-  writing: string,
+  output: Answer,
   active: ActiveCodex,
   options: RunOptions,
   finish: (result: ClaudeResult) => void,
-): string {
+): void {
   const params = message.params ?? {};
   if (message.method === "turn/started") {
     const turn = params.turn as { id?: string } | undefined;
     if (turn?.id) active.turnId = turn.id;
+    active.confirm();
+    active.interrupt();
+  }
+  if (fromModel(message)) {
+    active.confirm();
+    options.onAnswer?.();
   }
   if (message.method === "item/agentMessage/delta")
-    writing = streamText(params.delta, writing, options.onText);
+    streamText(params, output, options.onText);
   if (message.method === "item/started") tell(options, params.item, "started");
-  if (message.method === "turn/completed")
-    finish(turnResult(params.turn, writing, active.threadId));
-  return writing;
+  if (message.method === "turn/completed") {
+    const result = turnResult(params.turn, output.text, active.threadId);
+    if (result.ok) active.confirm();
+    finish(result);
+  }
 }
 
+// A part of the model's reply, or something it does: not the words sent to
+// it, which Codex also lists as an item.
+function fromModel(message: Wire): boolean {
+  if (message.method === "item/agentMessage/delta") return true;
+  const item = message.params?.item as { type?: string } | undefined;
+  return message.method === "item/started" && item?.type !== "userMessage";
+}
+
+// One answer can be several messages: each starts a paragraph of its own.
 function streamText(
-  delta: unknown,
-  writing: string,
+  { delta, itemId }: Record<string, unknown>,
+  output: Answer,
   onText: RunOptions["onText"],
-): string {
-  if (typeof delta !== "string") return writing;
-  const next = writing + delta;
-  onText?.(next);
-  return next;
+): void {
+  if (typeof delta !== "string" || !delta) return;
+  const another = output.text && itemId !== output.message;
+  output.text += another ? `\n\n${delta}` : delta;
+  output.message = itemId;
+  onText?.(output.text);
 }
 
 function turnResult(
@@ -246,6 +281,7 @@ function turnResult(
     ok: false,
     text,
     error: turn?.error?.message ?? `Codex turn ${turn?.status ?? "failed"}.`,
+    by: "codex",
     session,
   };
 }
@@ -254,7 +290,7 @@ function timeLimit(
   server: CodexAppServer,
   active: ActiveCodex,
   options: RunOptions,
-  output: { text: string },
+  output: Answer,
   finish: (result: ClaudeResult) => void,
 ): NodeJS.Timeout {
   const timer = setTimeout(() => {
@@ -268,6 +304,7 @@ function timeLimit(
         ok: false,
         text: output.text,
         error: "Codex reached the time limit.",
+        by: "codex",
         session: active.threadId,
       });
     }, 3_000);
@@ -289,5 +326,5 @@ function promptFor(options: RunOptions): string {
 
 function failure(error: unknown): ClaudeResult {
   const message = error instanceof Error ? error.message : String(error);
-  return { ok: false, text: "", error: message };
+  return { ok: false, text: "", error: message, by: "codex" };
 }

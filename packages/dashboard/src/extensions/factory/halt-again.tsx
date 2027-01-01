@@ -1,45 +1,22 @@
-// The button that helps after a merge or Resolve stopped: the same again.
-// Merge asks first here too, when Mimic's word says to look before merging.
+// The button that helps after a Resolve stopped: the same again.
 
 import { GitMerge } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
-import type { FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
-
-import { useMerge } from "./use-merge";
-import { askBeforeMerge } from "./verdict-sign";
-
-export function MergeAgain({
-  card,
-  onSent,
-}: Readonly<{ card: FactoryCard; onSent?: () => unknown }>) {
-  const t = useTranslation().t;
-  const merge = useMerge(
-    card.number,
-    askBeforeMerge(t, card.proven, card.verdict),
-    onSent ?? (() => undefined),
-  );
-  return (
-    <>
-      <Button size="sm" variant="ring" busy={merge.busy} onClick={merge.press}>
-        <GitMerge aria-hidden />
-        {t("factory.halt.mergeAgain")}
-      </Button>
-      {merge.ask}
-      {merge.problem && (
-        <p className="text-[13px] text-destructive">{merge.problem}</p>
-      )}
-    </>
-  );
-}
 
 export function ResolveAgain({
   number,
   onSent,
-}: Readonly<{ number: number; onSent?: () => unknown }>) {
+  dialog = false,
+}: Readonly<{
+  number: number;
+  onSent?: () => unknown;
+  // The main button of a window, not one of a panel.
+  dialog?: boolean;
+}>) {
   const t = useTranslation().t;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -62,7 +39,11 @@ export function ResolveAgain({
   };
   return (
     <>
-      <Button size="sm" variant="ring" busy={busy} onClick={resolve}>
+      <Button
+        {...(dialog ? {} : ({ size: "sm", variant: "ring" } as const))}
+        busy={busy}
+        onClick={resolve}
+      >
         <GitMerge aria-hidden />
         {t("factory.halt.resolveAgain")}
       </Button>

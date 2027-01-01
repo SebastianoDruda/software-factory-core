@@ -20,7 +20,7 @@ import {
 } from "./group-copy.ts";
 import { Held } from "./holds.ts";
 import { cardClaim, claimAll } from "./job-claims.ts";
-import { noteLeft, noteMerged, noteStopped, others } from "./group-notes.ts";
+import { noteMerged, noteMovedOn, noteStopped, others } from "./group-notes.ts";
 import { GroupRecords } from "./group-records.ts";
 import type { CheckOutcome } from "./checks.ts";
 import { findCulprits } from "./merge-culprits.ts";
@@ -29,12 +29,15 @@ import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import {
   groupCopy,
+  groupWaited,
+  groupWaitsForKobble,
   openOnly,
   openRequests,
+  askTogether,
   settleClashes,
 } from "./group-members.ts";
 import { TakenOver } from "./owned.ts";
-import { waitedOn } from "./stopped-step.ts";
+import { timedTurn } from "./step-parts.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 
 // The group's own end for a card whose turn came out otherwise than planned.
@@ -74,6 +77,7 @@ class Group {
     let members = cards;
     try {
       members = await openOnly(this.parts, cards, this.done);
+      await groupWaitsForKobble(this.parts);
       const together = this.parts.options.codeHost.together;
       if (!together || !(await together.possible()) || members.length < 2)
         return this.alone(members);
@@ -121,11 +125,7 @@ class Group {
       return this.alone(members);
     }
     if (error instanceof Paused) {
-      for (const card of members)
-        await waitedOn(this.parts.options.cards, card.number, error, {
-          onActivity: this.on.onActivity,
-          onPause: this.on.onPause,
-        });
+      await groupWaited(this.parts, this.on, members, error);
       return { done: this.done, retryAt: error.until, paused: error.reason };
     }
     this.on.onActivity(`They could not be merged together: ${why}`);
@@ -180,7 +180,9 @@ class Group {
         const round = await this.round(copy.path, members);
         if (round !== "moved") return round;
       }
-      return await this.leftInReview(members);
+      await noteMovedOn(this.parts, members);
+      this.done.push(...members.map((card) => card.number));
+      return { done: this.done };
     } finally {
       await backToBranch(copy.path, last.number);
     }
@@ -206,10 +208,15 @@ class Group {
     });
     this.stopIfAsked();
     if (!outcome.passed) return await this.red(copy, base, tested, outcome);
-    return await this.parts.inMergeTurn(async () => {
-      if (await movedOn(copy, base, combined)) return this.movedOn();
-      return await this.merge(copy, base, combined);
-    });
+    const during = this.records.during(tested);
+    return await timedTurn(
+      during,
+      this.parts.inMergeTurn,
+    )(async () =>
+      (await during("github", undefined, () => movedOn(copy, base, combined)))
+        ? this.movedOn()
+        : await this.merge(copy, base, combined),
+    );
   }
 
   private each(step: string, cards: BoardCard[]): void {
@@ -261,7 +268,9 @@ class Group {
     const together = codeHost.together;
     const tested = combined.members.map((one) => one.card);
     if (!together) return this.alone(tested);
-    const open = await openRequests(codeHost, combined);
+    const open = await this.records.during(tested)("github", undefined, () =>
+      openRequests(codeHost, combined),
+    );
     if (!open) return this.movedOn();
     const { requests, urls } = open;
     this.stopIfAsked();
@@ -273,20 +282,16 @@ class Group {
     }
     this.each("merge", tested);
     try {
-      await together.merge({
-        folder: copy,
-        base,
-        head: combined.head,
-        requests,
-        check: async () => {
-          this.stopIfAsked();
-          if (await movedOn(copy, base, combined))
-            throw new Error("Main or a card's branch moved on");
+      await askTogether(
+        this.records.during(tested),
+        together,
+        { folder: copy, base, head: combined.head, requests },
+        combined,
+        {
+          on: this.on,
+          stopIfAsked: this.stopIfAsked.bind(this),
         },
-        waiting: (waits) => {
-          this.on.phase(waits ? "host" : "merging");
-        },
-      });
+      );
     } catch (error) {
       if (error instanceof Held) throw error;
       if (await movedOn(copy, base, combined)) return this.movedOn();
@@ -308,10 +313,14 @@ class Group {
     combined: Combined,
     urls: Map<number, string>,
   ): Promise<void> {
-    this.records.endAll("passed", null);
-    await fetch(copy);
-    const merged = await shaOf(copy, `origin/${base}`);
     const tested = combined.members.map((one) => one.card);
+    // The new main is downloaded as part of the merge step.
+    try {
+      await this.records.during(tested)("github", undefined, () => fetch(copy));
+    } finally {
+      this.records.endAll("passed", null);
+    }
+    const merged = await shaOf(copy, `origin/${base}`);
     for (const card of tested) {
       await noteMerged(this.parts, {
         card,
@@ -324,15 +333,5 @@ class Group {
       });
       this.done.push(card.number);
     }
-  }
-
-  // Main moved every time: each waits in Review, saying so.
-  private async leftInReview(members: BoardCard[]): Promise<GroupRan> {
-    const why = `Main moved on every time they were tested together, ${String(MERGE_ROUNDS + 1)} times`;
-    for (const card of members) {
-      await noteLeft(this.parts, card, why);
-      this.done.push(card.number);
-    }
-    return { done: this.done };
   }
 }

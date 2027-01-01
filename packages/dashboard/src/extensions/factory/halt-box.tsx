@@ -13,14 +13,13 @@ export function HaltBox({
   halt,
   mark = false,
   action,
-  dialog = false,
+  also,
 }: Readonly<{
   halt: Halt;
+  // One more line under it: what else the button settles.
+  also?: string | null;
   mark?: boolean;
   action?: ReactNode;
-  // In a dialog its buttons are normal, like the ones under them; the
-  // action passed in takes the same size.
-  dialog?: boolean;
 }>) {
   const t = useTranslation().t;
   return (
@@ -39,18 +38,19 @@ export function HaltBox({
           <p className="text-[13px] text-muted-foreground">
             {haltText(halt, t)}
           </p>
+          {also && <p className="text-[13px] text-muted-foreground">{also}</p>}
         </div>
       </div>
-      <Details detail={halt.detail} action={action} dialog={dialog} />
+      <HaltLog detail={halt.detail} action={action} />
     </div>
   );
 }
 
-function Details({
+// The button that helps, and what the programs said behind Show details.
+export function HaltLog({
   detail,
   action,
-  dialog,
-}: Readonly<{ detail: string; action: ReactNode; dialog: boolean }>) {
+}: Readonly<{ detail: string; action?: ReactNode }>) {
   const t = useTranslation().t;
   const [open, setOpen] = useState(false);
   if (!action && !detail) return null;
@@ -60,7 +60,7 @@ function Details({
         {action}
         {detail && (
           <Button
-            size={dialog ? "default" : "sm"}
+            size="sm"
             variant="ghost"
             aria-expanded={open}
             onClick={() => {
