@@ -76,7 +76,7 @@ async function runningAlready(
 ): Promise<boolean> {
   if (part.health && address && (await answers(address + part.health)))
     return true;
-  return port !== null && runsHere(port, folderOf(s.root, part));
+  return port !== null && (await runsHere(port, folderOf(s.root, part)));
 }
 
 export function folderOf(root: string, part: Part, step?: Step): string {

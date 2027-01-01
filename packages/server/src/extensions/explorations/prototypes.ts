@@ -306,7 +306,7 @@ export class ExplorationPrototypes {
     await stopRuns(this.mode, (run) => run.idea === exploration);
     // What a start left running that nothing tracks.
     for (const folder of ideaCopyFolders(this.options.project, exploration))
-      endStrays(folder, undefined);
+      await endStrays(folder, undefined);
     const kept = await removeIdeaCopies(this.options.project, exploration);
     return kept.map((one) => `${one.path} (${one.why})`);
   }

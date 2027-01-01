@@ -31,8 +31,8 @@ export function runAppTool(
       ].join(" ");
     },
     check: (card) => makers().check(id, keyOf(card)),
-    found: (card, address) => {
-      const opens = makers().address(id, keyOf(card), address);
+    found: async (card, address) => {
+      const opens = await makers().address(id, keyOf(card), address);
       return `The card ${card} now opens at ${opens}.`;
     },
     data: (asked) => makers().data(id, asked),

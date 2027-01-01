@@ -54,8 +54,8 @@ export function makersFor(
     notStarting: (id) => notStartingIn(prototypes.mode.view(id)),
     start: async (id, asked) =>
       done(await prototypes.start(explorationIn(id), asked)),
-    address: (id, prototype, address) =>
-      done(addressSet(prototypes.mode, store(), id, prototype, address)),
+    address: async (id, prototype, address) =>
+      done(await addressSet(prototypes.mode, store(), id, prototype, address)),
     ...statesMakers(store, prototypes, options.onChange, situations.worlds),
     finish: async (id, turn) => {
       const kept = await prototypes.finish(explorationIn(id), turn);
